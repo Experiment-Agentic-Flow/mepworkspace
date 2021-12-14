@@ -27,21 +27,12 @@ export class MenuProjectsConfig {
       })
     );
 
-    const projectsLink$ = this.licenseFacade.featureProjects$.pipe(
-      map((featureProjects) => {
-        return featureProjects ? [this.menuDefinition.projects(), this.menuDefinition.separator()] : [];
-      })
-    );
+    const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
-    const estimatesLink$ = combineLatest([
-      this.licenseFacade.featureProjects$,
-      this.projectsFacade.selectedProjectId$,
-    ]).pipe(
-      map(([featureProjects, selectedProjectId]) => {
+    const estimatesLink$ = this.projectsFacade.selectedProjectId$.pipe(
+      map((selectedProjectId) => {
         const estimatesMenu = this.menuDefinition.estimates();
-        if (featureProjects) {
-          estimatesMenu.link += `/${selectedProjectId}`;
-        }
+        estimatesMenu.link += `/${selectedProjectId}`;
         return [estimatesMenu];
       })
     );
@@ -52,8 +43,8 @@ export class MenuProjectsConfig {
       })
     );
 
-    this.menuOptions$ = combineLatest([projectsLink$, estimatesLink$, attachmentsLink$, distributorManagement$]).pipe(
-      map(([projects, estimates, attachments, distributorManagement]) => {
+    this.menuOptions$ = combineLatest([ estimatesLink$, attachmentsLink$, distributorManagement$]).pipe(
+      map(([estimates, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(projects, estimates, attachments);
 
         const menuButtomItems: Menu[] = [].concat(
