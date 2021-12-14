@@ -260,6 +260,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
 
+        if(this.adderElevationMode === 'Elevation') {
+          this.adderOrElevationValue = null;
+        }
+
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
           isScaleSet: this.isScaleSet,
