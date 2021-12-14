@@ -38,7 +38,8 @@ export class CanvasSettingsComponent implements OnChanges {
     this.canvasSettingsForm = this.formBuilder.group({
       verticalLength: [this.canvasSettingsViewModel.verticalLength, [Validators.required]],
       adderValue: [{ value: this.canvasSettingsViewModel.adderValue, disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false }, [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(\.[0-9]{1,2})?$'), Validators.min(0)]],
-      showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas, [Validators.requiredTrue]]
+      showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas],
+      showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength]
     });
 
   }

@@ -165,6 +165,15 @@ export const clearSelectedAnnotationId = createAction(
   '[Annotations] Clear Selected Annotation Id'
 );
 
+export const setSelectedCountAnnotations = createAction(
+  '[Annotations] Set Selected Count Annotations',
+  (annotations: Annotation[]) => ({ annotations })
+);
+
+export const clearSelectedCountAnnotations = createAction(
+  '[Annotations] Clear Selected Count Annotations'
+);
+
 export const includeInCount = createAction(
   '[Annotations] Include In Count',
   (counted: boolean) => ({ counted })
@@ -239,6 +248,8 @@ const allAnnotationActions = union({
   annotationStyleChanged,
   setSelectedAnnotationId,
   clearSelectedAnnotationId,
+  setSelectedCountAnnotations,
+  clearSelectedCountAnnotations,
   includeInCount,
   annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
