@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -133,12 +133,12 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   disableDetailScale(detailScale: Scale){
-    if (detailScale?.name === 'Not To Scale / Isometric') {
+    if (detailScale?.scaleType === ScaleType.NoScale) {
       this.form.controls['detailScale'].disable();
     }
     else {
       this.scales$ = this.scales$.pipe(map((scales) => {
-        const scaleslist = scales.filter((x) => x.name !== 'Not To Scale / Isometric');
+        const scaleslist = scales.filter((x) => x.scaleType !== ScaleType.NoScale);
         return scaleslist
       }
       ));

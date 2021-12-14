@@ -57,15 +57,15 @@ describe('CreateWorkspacePopupComponent', () => {
   });
   it('should disable scale input when selected scale isNot To Scale / Isometric ', () => {
     const scalesService = TestBed.inject(ScalesService);
-    scalesService.scales$ = of(<any>[{ id: "1244", name: "Not To Scale / Isometric" }])
+    scalesService.scales$ = of(<any>[{ id: "1244", name: "Not To Scale / Isometric", scaleType: 4 }])
     component.display({
-      workspace: { detailScale: { id: "1244", name: "Not To Scale / Isometric" } },
+      workspace: { detailScale: { id: "1244", name: "Not To Scale / Isometric" , scaleType: 4} },
     } as SaveWorkspaceCallbackData);
-    const scale = <any>{ id: "1244", name: "Not To Scale / Isometric" }
+    const scale = <any>{ id: "1244", name: "Not To Scale / Isometric" , scaleType: 4}
     component.disableDetailScale(scale);
     expect(component.form.controls['detailScale'].disabled).toBeTruthy();
   })
-  
+
   it('should not be visible initially', () => {
     const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
     expect(dxPopupElement.visible).toBeFalsy();
