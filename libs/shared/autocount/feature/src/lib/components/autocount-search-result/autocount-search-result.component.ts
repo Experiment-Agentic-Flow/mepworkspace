@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -14,6 +14,7 @@ export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
   @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -44,7 +45,7 @@ export class AutoCountSearchResultComponent {
 
       this.searchResult = searchResult;
 
-      this.currentSearchConfidence = searchResult.confidence * 100;
+      this.currentSearchConfidence = Math.trunc(searchResult.confidence * 100);
 
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
@@ -74,7 +75,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches
+      matches: this.filteredMatches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -95,10 +96,22 @@ export class AutoCountSearchResultComponent {
     if (Array.isArray(selectedMatches) && selectedMatches.length) {
       const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
-        matches: selectedMatches
-      }
+        matches: selectedMatches,
+      };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
     }
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit({
+      centerX: match.centerX,
+      centerY: match.centerY,
+      height: match.height,
+      searchId: this.searchResult.searchId,
+      width: match.width,
+    });
+
+    this.onClose();
   }
 }
