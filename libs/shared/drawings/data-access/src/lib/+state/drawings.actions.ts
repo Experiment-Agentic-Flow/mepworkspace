@@ -12,6 +12,9 @@ export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
   LoadDrawings = '[Drawings] Load Drawings',
+  BeginConversion = '[Drawings] Begin Conversion',
+  BeginConversionSuccess = '[Drawings] Begin Conversion Success',
+  SaveDocumentToConvert = '[Drawings] Save Document To Convert',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
   ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
@@ -96,6 +99,21 @@ export class EffectsInit implements Action {
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
   constructor(public estimateId: string) { }
+}
+
+export class BeginConversion implements Action {
+  readonly type = DrawingsActionTypes.BeginConversion;
+  constructor(public originalFileName: string, public estimateId: string, public drawingId: string) { }
+}
+
+export class BeginConversionSuccess implements Action {
+  readonly type = DrawingsActionTypes.BeginConversionSuccess;
+  constructor(public drawingId) { }
+}
+
+export class SaveDocumentToConvert implements Action {
+  readonly type = DrawingsActionTypes.SaveDocumentToConvert;
+  constructor(public fileName: string, public estimateId: string, public drawingId: string) { }
 }
 
 export class ConvertDrawing implements Action {

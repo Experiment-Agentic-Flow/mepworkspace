@@ -6,6 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
@@ -33,14 +34,22 @@ import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
+  let trimbleConversionService: TrimbleConversionService;
+
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
 
+    trimbleConversionService = MockService(TrimbleConversionService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      providers: [provideMockStore(), { provide: StateService, useFactory: () => stateService }],
+      providers: [
+        provideMockStore(),
+        { provide: StateService, useFactory: () => stateService },
+        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+      ],
     });
   });
 
