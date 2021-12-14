@@ -138,6 +138,16 @@ describe('CanvasToolbarComponent', () => {
     expect(component._selectedScaleId).toEqual('test-scale-2');
   });
 
+  it('should set isIsoMetricNTS to true if selectedScale is IsoMetric scale', () => {
+    component.isIsoMetricNTS = false;
+    component.availableScales = [];
+    component.selectedScale = { id: 'test-scale', name: 'Not To Scale / Isometric' };
+
+    fixture.detectChanges();
+
+    expect(component.isIsoMetricNTS).toBeTruthy();
+  });
+
   it('should emit toolSelected event when onToolSelected() is called', () => {
     const toolsSelectedSpy = spyOn(component.toolSelected, 'emit');
     component.onToolSelected(null);

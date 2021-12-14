@@ -71,6 +71,7 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
+        [isIsoMetricNTS]= "isIsoMetricNTS"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
