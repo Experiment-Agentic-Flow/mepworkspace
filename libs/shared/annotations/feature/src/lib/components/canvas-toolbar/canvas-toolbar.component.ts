@@ -7,7 +7,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, ScaleType, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -34,7 +34,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() calibrateDrawingButtonText: string;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
-    this.isIsometric = scale.name === 'Not To Scale / Isometric' ? true : false;
+    this.isIsometric = scale.scaleType === ScaleType.NoScale ? true : false;
   }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
