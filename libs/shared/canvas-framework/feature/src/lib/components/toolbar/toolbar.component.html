@@ -10,7 +10,7 @@
       }"
       class="btn btn-light"
       title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
-      [disabled]="!tool.enabled || readOnly"
+      [disabled]="!tool.enabled || readOnly || (tool.name ==='Dimension' && isIsoMetricNTS)"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool, $event)"
     >
