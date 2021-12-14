@@ -4,5 +4,8 @@ export const ROUTE_PATHS = {
   DRAWINGS: 'drawings',
   GRAPHICAL_TAKEOFF: 'graphical-takeoff',
   TAKEOFF: 'takeoff',
-  REGION: 'region'
+  REGION: 'region',
+  SETTINGS: 'settings',
+  COMPANY_SETTINGS: 'companysettings',
+  API_ERROR: 'apiError',
 };
