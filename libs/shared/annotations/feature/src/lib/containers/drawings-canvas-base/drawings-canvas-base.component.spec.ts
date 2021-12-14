@@ -2474,6 +2474,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('drawing changed', () => {
+      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        component.adderOrElevationValue = 200;
+        component.adderElevationMode = 'Elevation';
+
+        //fixture.detectChanges();
+
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
+
+        expect(component.adderOrElevationValue).toEqual(null);
+      });
+    });
+
     describe('annotationProperties', () => {
 
       describe('isAnnotationPanelEnabled$', () => {
