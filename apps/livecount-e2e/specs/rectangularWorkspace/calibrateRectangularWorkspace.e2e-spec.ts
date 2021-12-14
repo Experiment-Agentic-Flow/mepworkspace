@@ -36,7 +36,7 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       await _annotationHelper.moveMouseToXYCoordLeftClick(1010, 95);
     });
 
-    fit('should verify annotation annotation side panel properties for placed Rectangular Workspace annotation with CALIBRATED SCALE', async () => {
+    it('should verify annotation annotation side panel properties for placed Rectangular Workspace annotation with CALIBRATED SCALE', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
