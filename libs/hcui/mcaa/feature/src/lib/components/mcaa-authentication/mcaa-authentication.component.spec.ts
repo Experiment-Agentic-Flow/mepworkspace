@@ -50,7 +50,6 @@ describe('McaaAuthenticationComponent', () => {
 
     const stateServiceStub: StateService = <any>{
       featureFlagData$: of({ TruEst_MCAA_Labor: true }),
-      featureProjects$: EMPTY
     };
 
     const mcaaFacadeStub = {
@@ -211,9 +210,7 @@ describe('McaaAuthenticationComponent', () => {
     });
   });
 
-  it('should navigate to /projects when onNavigateToHome() is called and projects feature flag is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureProjects$ = of(true);
+  it('should navigate to /projects when onNavigateToHome() is called', () => {
 
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
@@ -225,22 +222,6 @@ describe('McaaAuthenticationComponent', () => {
     component.onNavigateToHome();
 
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
-  });
-
-  it('should navigate to /estimates when onNavigateToHome() is called and projects feature flag is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureProjects$ = of(false);
-
-    const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    component.onNavigateToHome();
-
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
   describe('Wizard State', () => {
