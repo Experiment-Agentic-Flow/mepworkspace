@@ -145,7 +145,7 @@ const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup,
 
 const getSelectedAnnotationAdderElevation = createSelector(getSelectedAnnotationGroup, getSelectedAnnotationId, (selectedAnnotation, selectedAnnotationId) => {
   if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-    const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
+    const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId && x.type === AnnotationsConstants.TYPE.circle);
     return annotation[0]?.hasOwnProperty('adder') && annotation[0].adder !== null ? annotation[0].adder : annotation[0]?.elevation;
   }
 });
