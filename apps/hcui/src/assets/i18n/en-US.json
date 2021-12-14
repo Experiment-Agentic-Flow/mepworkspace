@@ -738,7 +738,8 @@
       "title": "Replace Item",
       "findAMatchTitle": "Find A Match",
       "itemToReplaceTitle": "Item To Replace",
-      "selectedReplacementItemTitle": "Selected Replacement"
+      "selectedReplacementItemTitle": "Selected Replacement",
+      "replaceItemTooltip": "To replace an item, select a size of an item first"
     },
     "footer": {
       "nextSummary": "Next: Summary"

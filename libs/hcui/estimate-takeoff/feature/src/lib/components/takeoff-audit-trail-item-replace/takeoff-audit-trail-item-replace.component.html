@@ -22,19 +22,20 @@
 
     <ng-template #panelContent>
       <div class="replace-action-items">
-        <div id="replaceItemDiv" #replaceItemDiv>
-        <button
-          id="replaceItemButton"
-          class="theme-button-primary replace-item"
-          [disabled]="!(isReplaceItemButtonEnabled$ | async)"
-          (click)="onReplaceItemClicked()"
-        >
-          {{ t('title') }}
-        </button>
-      </div>
-        <dx-tooltip target="#replaceItemDiv" position="left" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div id="replaceItemDiv" #replaceItemDiv (mouseenter)="setTooltipVisibility()" (mouseleave)="setTooltipVisibility()">
+          <button
+            id="replaceItemButton"
+            class="theme-button-primary replace-item"
+            [disabled]="!(isReplaceItemButtonEnabled$ | async)"
+            (click)="onReplaceItemClicked()">
+            {{ t('title') }}
+          </button>
+        </div>
+        <dx-tooltip target="#replaceItemDiv" position="left"
+          [visible]="(isTooltipVisible && !(isReplaceItemButtonEnabled$ | async) && selectedReplacementItem!=null)"
+          [closeOnOutsideClick]="false">
           <div *dxTemplate="let data of 'content'">
-            <p>{{ (isReplaceItemButtonEnabled$ | async) ? "Enabled" : "Disabled" }}</p>
+            <p>{{ t('replaceItemTooltip') }}</p>
           </div>
         </dx-tooltip>
       </div>
