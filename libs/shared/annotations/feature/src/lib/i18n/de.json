@@ -50,7 +50,8 @@
     "nameRequired": "Name ist erforderlich",
     "scaleLabel": "Masstab",
     "pointText": "Punkttext",
-    "pointTextPlaceholder": "Punkttext eingeben"
+    "pointTextPlaceholder": "Punkttext eingeben",
+    "adderElevationLabel": "Addierer / Höhe"
 
   },
   "sidebar": {

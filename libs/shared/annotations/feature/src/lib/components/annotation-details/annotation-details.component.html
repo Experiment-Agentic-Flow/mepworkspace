@@ -32,10 +32,10 @@
             <form id="updateAdderElevationForm" [formGroup]="updateAdderElevationForm" *ngIf="showAdderElevationForm">
               <div class="form-group">
                 <label for="updateAdderElevationTextInput" class="theme-input-label">
-                  Adder / Elevation
+                  {{ t('adderElevationLabel') }}
                 </label>
-                <input #updateAdderElevationTextInput id="updateAdderElevationTextInput"  (keyup)="onChangeAdderElevation($event.target.value)" class="theme-input" name="adderElevationControl"
-                  formControlName="adderOrElevationValue" placeholder="Enter your Adder / Elevation" />
+                <input #updateAdderElevationTextInput id="updateAdderElevationTextInput" (keyup)="onChangeAdderElevation($event.target.value)" class="theme-input" name="adderElevationControl"
+                  formControlName="adderOrElevationValue" />
               </div>
             </form>
             <form id="updatNoteForm" [formGroup]="updateNoteform" *ngIf="annotationType?.includes('Note')">

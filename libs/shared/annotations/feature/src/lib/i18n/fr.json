@@ -50,7 +50,8 @@
     "nameRequired": "Le nom est requis",
     "scaleLabel": "Échelle",
     "pointText": "Texte de puce",
-    "pointTextPlaceholder": "Entrer le texte de puce"
+    "pointTextPlaceholder": "Entrer le texte de puce",
+    "adderElevationLabel": "Additionneur / Élévation"
   },
   "sidebar": {
     "annotation": "Annotation",

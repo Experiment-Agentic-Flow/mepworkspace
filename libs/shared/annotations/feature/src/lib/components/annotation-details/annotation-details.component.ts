@@ -153,8 +153,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.annotationsFacade.selectedAnnotations$.pipe().subscribe(selectedAnnotations => {
-      this.showAdderElevationForm = selectedAnnotations?.length > 0;
+    this.annotationsFacade.selectedConnectedLineCircleAnnotations$.pipe().subscribe(selectedConnectedLineCircleAnnotations => {
+      this.showAdderElevationForm = selectedConnectedLineCircleAnnotations?.length > 0;
     });
   }
 
