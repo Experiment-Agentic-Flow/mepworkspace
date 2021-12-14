@@ -53,7 +53,7 @@ describe('RegionSelectionComponent', () => {
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
       }),
-      featureProjects$: EMPTY
+      appUserRoutePath$: of()
     };
 
     const configStub: ApplicationSettingsConfig = <any>{
@@ -207,9 +207,9 @@ describe('RegionSelectionComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
     });
 
-    it('goToHome() should navigate to /projects when projects feature flag is true', () => {
+    it('goToHome() should navigate to /projects when appUserRoutePath has projects', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(true);
+      stateService.appUserRoutePath$ = of('projects');
   
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -223,10 +223,10 @@ describe('RegionSelectionComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   
-    it('goToHome() should navigate to /estimates when projects feature flag is false', () => {
+    it('goToHome() should navigate to /estimates when appUserRoutePath has estimates', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(false);
-  
+      stateService.appUserRoutePath$ = of('estimates');
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();

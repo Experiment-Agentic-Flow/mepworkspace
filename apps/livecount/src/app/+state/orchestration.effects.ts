@@ -38,13 +38,12 @@ export class OrchestrationEffects {
     )
   );
 
-
-  // clearCompanySettings$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(LicenseActionTypes.LicenseCheckedOut),
-  //     map(() => new ClearCompanySettings())
-  //   )
-  // );
+  clearCompanySettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActionTypes.LicenseCheckedOut),
+      map(() => new ClearCompanySettings())
+    )
+  );
 
   selectRegion$ = createEffect(() =>
     this.actions$.pipe(
@@ -52,18 +51,6 @@ export class OrchestrationEffects {
       map(() => OrchestrationActions.navigateToRegion())
     )
   );
-
-  // workBehindFeatureFlag$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-  //       AppSettingsActionTypes.CompanySettingsLoaded,
-  //       AppSettingsActionTypes.CompanySettingsSaved
-  //     ),
-  //     mergeMap(() => [
-  //       new OrchestrationActions.doWorkBehindFeatureFlag(),
-  //       new UpdateCompanySettingsLoading(true),
-  //     ])
-  // );
 
   workBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
     ofType<CompanySettingsLoaded | CompanySettingsSaved>(
