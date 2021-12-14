@@ -42,6 +42,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
 
+  isTooltipVisible = false;
+
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -154,6 +156,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
           this.changeDetectorRef.markForCheck();
         }
       );
+  }
+
+  setTooltipVisibility() {
+    this.isTooltipVisible = !this.isTooltipVisible;
   }
 
   private closePanel() {
