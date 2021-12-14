@@ -1,39 +1,36 @@
 import { Injectable } from '@angular/core';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
-import { Vector } from './vector.model';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor(private translocoService: TranslocoService,) {}
+  constructor(private translocoService: TranslocoService) {}
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
     estimateLineItem: EstimateLineItem
   ): Observable<EstimateLineItem[]> {
-    //find the circles (connectorPoints) which indicates the bends locations
-    //eventually extract into a different method
-    let connectorPoints = annotationGroup?.annotations.filter((a) => a.type === 'circle');
-    if (connectorPoints[connectorPoints.length - 1].counted) {
-      connectorPoints = connectorPoints.slice(0, connectorPoints.length - 1);
+    if (annotationGroup == null || annotationGroup.annotations == null) {
+      return of([]);
     }
-    if (connectorPoints[0].counted) {
-      connectorPoints = connectorPoints.slice(1);
+    if (estimateLineItem == null) {
+      return of([]);
     }
-    connectorPoints = connectorPoints.filter((c) => c.counted);
 
-    const bends: EstimateLineItem[] = [];
+    const connectorPoints = this.getConnectorPoints(annotationGroup);
+    const lineItemsBends: EstimateLineItem[] = [];
 
     connectorPoints.forEach((connectorPoint) => {
       //get the connected lines
-      const lines: Annotation[] = [];
+      const annotationLines: Annotation[] = [];
       connectorPoint.connectionIds.forEach((connectionId) => {
-        lines.push(annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId));
+        annotationLines.push(annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId));
       });
 
-      const bendAngle = this.getBendAngle(lines[0], lines[1]);
+      const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
       const lineItemSolution: EstimateLineItem = {
         annotationGroupId: annotationGroup.id,
@@ -44,7 +41,11 @@ export class AutomaticFittingsSolverService {
         estimateId: estimateLineItem.estimateId,
         id: null,
         isAssembly: false,
-        itemDescription: `${this.translocoService.translate('graphicalTakeoff.automaticFittings.bend')} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`,
+        itemDescription: `${this.translocoService.translate(
+          'graphicalTakeoff.automaticFittings.bend'
+        )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${
+          estimateLineItem.itemDescription
+        } ${estimateLineItem.sizeString}`,
         itemId: null,
         itemType: '',
         labor: 0,
@@ -68,10 +69,22 @@ export class AutomaticFittingsSolverService {
         workBreakdown4: estimateLineItem.workBreakdown4,
       };
 
-      bends.push(lineItemSolution);
+      lineItemsBends.push(lineItemSolution);
     });
 
-    return of(bends);
+    return of(lineItemsBends);
+  }
+
+  private getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
+    //find the circles (connectorPoints) which indicates the bends locations
+    let connectorPoints = annotationGroup.annotations.filter((a) => a.type === 'circle');
+    if (connectorPoints[connectorPoints.length - 1].counted) {
+      connectorPoints = connectorPoints.slice(0, connectorPoints.length - 1);
+    }
+    if (connectorPoints[0].counted) {
+      connectorPoints = connectorPoints.slice(1);
+    }
+    return connectorPoints.filter((c) => c.counted);
   }
 
   private getBendAngle(line1: any, line2: any): number {
@@ -105,14 +118,14 @@ export class AutomaticFittingsSolverService {
   }
 
   private normalizeVector(vector: Vector) {
-    const length = this.getLength(vector);
+    const length = this.getVectorLength(vector);
     if (length > 0.000001) {
       vector.X = vector.X / length;
       vector.Y = vector.Y / length;
     }
   }
 
-  private getLength(vector: Vector) {
+  private getVectorLength(vector: Vector) {
     return Math.sqrt(vector.X * vector.X + vector.Y * vector.Y);
   }
 

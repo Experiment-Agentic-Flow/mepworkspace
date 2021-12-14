@@ -76,6 +76,9 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false),
+      get featureAutomaticFittings$() {
+        return EMPTY;
+      },
     };
 
     const priceLaborServiceStub = <any>{
@@ -759,6 +762,9 @@ describe('Orchestration effects', () => {
 
   describe('buildLineItemAndAutomaticFittings$', () => {
     it('should dispatch generateAutomaticFittings action with an estimate line item without wbs information', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       actions$ = hot('a', {
         a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
@@ -777,6 +783,9 @@ describe('Orchestration effects', () => {
     });
 
     it('should set wbs information for Base WBS on the estimate line item and dispatch generateAutomaticFittings action', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       const workBreakdown = <any>{
         id: '11',
@@ -816,6 +825,9 @@ describe('Orchestration effects', () => {
     });
 
     it('should set wbs information for PRO WBS on the estimate line item and dispatch generateAutomaticFittings action', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       const workBreakdown2 = <any>{
         id: '12',
@@ -868,6 +880,9 @@ describe('Orchestration effects', () => {
     });
 
     it('should set wbs information for assemblies items on the estimate line item and dispatch generateAutomaticFittings action', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem = <any>{ id: '1234', isAssembly: true, children: [{ id: '11' }] };
       const workBreakdown3 = <any>{
         id: '13',
@@ -939,6 +954,9 @@ describe('Orchestration effects', () => {
     });
 
     it('should not set wbs information for assemblies items when children array is undefined', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem = <any>{ id: '1234', isAssembly: true };
       const workBreakdown4 = <any>{
         id: '14',
@@ -980,6 +998,9 @@ describe('Orchestration effects', () => {
 
   describe('createLineItemsWithAutomaticFittings$', () => {
     it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+
       const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
       const automaticFittings: EstimateLineItem[] = [
         <any>{ itemDescription: 'Bend 1' },

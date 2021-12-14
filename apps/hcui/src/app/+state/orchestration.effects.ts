@@ -303,7 +303,9 @@ export class OrchestrationEffects {
   buildLineItemAndAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.buildLineItemWithAutomaticFittings),
-      map((action) => {
+      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
         //set any wbs tags on estimate line item
         if (action.wbsNodes != null && action.wbsNodes.length > 0) {
@@ -319,7 +321,9 @@ export class OrchestrationEffects {
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
-      map((action) => {
+      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
