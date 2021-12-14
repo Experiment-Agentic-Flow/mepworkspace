@@ -20,6 +20,7 @@ export class AnnotationsConstants {
     searchResults: 'searchResults',
     polygonWorkspace: 'polygonWorkspace',
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
+    secondarySearchAreaRectangle: 'secondarySearchAreaRectangle',
   };
 
   static TYPE = {
