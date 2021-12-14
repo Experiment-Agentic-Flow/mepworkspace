@@ -95,15 +95,6 @@ describe('DrawingGridComponent', () => {
     }
   }
 
-  const stateServiceStub = {
-    userId$: of(),
-    selectedEstimateId$: of(),
-    accessToken$: of(),
-    updateAnnotationsScale() { },
-    updateEstimateItemsScale() { },
-    clearSession() { }
-  };
-
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
@@ -148,6 +139,16 @@ describe('DrawingGridComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    const stateServiceStub = {
+      userId$: of(),
+      selectedEstimateId$: of(),
+      accessToken$: of(),
+      useTrimbleConversionService$: of(false),
+      updateAnnotationsScale() { },
+      updateEstimateItemsScale() { },
+      clearSession() { }
+    };
+
     (dialog as any).custom = originalDialog;
 
     TestBed.configureTestingModule({
@@ -1164,4 +1165,3 @@ describe('DrawingGridComponent', () => {
   });
 
 });
-

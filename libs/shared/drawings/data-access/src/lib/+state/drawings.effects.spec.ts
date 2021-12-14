@@ -13,11 +13,10 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
-import { UploadRequest } from '../models/upload-request';
-import { UploadRequestResponse } from '../models/upload-request-response';
 import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ConvertDrawing,
   ConvertDrawingError,
@@ -65,6 +64,7 @@ import { DrawingsEffects } from './drawings.effects';
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
 
+  let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
 
@@ -86,6 +86,8 @@ describe('DrawingsEffects', () => {
     const drawingsServiceStub = MockService(DrawingsService);
 
     const toastServiceStub = MockService(ToastService);
+
+    trimbleConversionService = MockService(TrimbleConversionService);
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(key) {
@@ -130,6 +132,7 @@ describe('DrawingsEffects', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: StateService, useFactory: () => stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
