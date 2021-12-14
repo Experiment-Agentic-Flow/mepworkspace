@@ -10,7 +10,10 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/fe
 import { CustomerGuard } from './services/guards/customer.guard';
 import { JobsGuard } from './services/guards/jobs.guard'
 import { ROUTE_PATHS } from './app.constants';
-import { LiveCountMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+
+import { menuType } from './menu/menu-type';
+
 
 const jobsRoutes: Route[] = [
   {
@@ -44,7 +47,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.JOBS, children: [...jobsRoutes],
     canActivate: [MepAuthenticateGuard, CustomerGuard],
     data: {
-      menuType: LiveCountMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuJobs']
     }
   },
@@ -55,7 +58,7 @@ const routes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
-      menuType: LiveCountMenuType.Jobs,
+      menuType: menuType.jobs,
       menuItemIds: ['menuDrawings'],
     },
   },
@@ -66,7 +69,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, CustomerGuard, JobsGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
-      menuType: LiveCountMenuType.Jobs,
+      menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
   },
@@ -96,4 +99,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

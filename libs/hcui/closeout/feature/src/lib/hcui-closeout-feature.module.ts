@@ -6,7 +6,7 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -82,7 +82,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: hcuiMenuType.estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
         },
       },
@@ -96,7 +96,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: hcuiMenuType.estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
         },
       },
@@ -110,7 +110,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: hcuiMenuType.estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
         },
       },
@@ -124,7 +124,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: hcuiMenuType.estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
         },
       },
@@ -138,7 +138,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: hcuiMenuType.estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
         },
       },

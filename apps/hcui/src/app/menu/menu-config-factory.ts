@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { MenuType } from '@hcworkspace/shared/navigation/model';
-
-import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
@@ -18,13 +16,13 @@ export class MenuConfigFactory {
     private menuProjectsConfig: MenuProjectsConfig
   ) { }
 
-  getMenuOptions(viewType: MenuType) {
+  getMenuOptions(viewType: string) {
     switch (viewType) {
-      case hcuiMenuType.home:
+      case menuType.home:
         return this.menuHomeConfig.menuOptions$;
-      case hcuiMenuType.estimates:
+      case menuType.estimates:
         return this.menuEstimatesConfig.menuOptions$;
-      case hcuiMenuType.projects:
+      case menuType.projects:
         return this.menuProjectsConfig.menuOptions$;
     }
   }

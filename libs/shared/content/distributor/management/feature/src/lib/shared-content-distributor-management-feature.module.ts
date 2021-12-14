@@ -1,4 +1,3 @@
-import { MenuType } from '@hcworkspace/shared/navigation/model';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule } from 'devextreme-angular';
