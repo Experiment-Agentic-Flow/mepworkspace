@@ -5,14 +5,13 @@
   [attr.data-test-field]="cell.column.dataField"
 >
   <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.addItem'">
-    <div *ngIf="selectedItemData && (availableLineItemSizes$ | async)?.length > 1; else nonMultipleSizes">
+    <div *ngIf="(availableLineItemSizes$ | async)?.length > 1; else nonMultipleSizes">
       <ng-select
         id="sizeSelect"
         class="replace-size-select"
         [clearable]="false"
         [searchable]="false"
         name="sizeString"
-        [(ngModel)]="selectedItemData.sizeString"
         (change)="onSizeChanged($event)"
         appendTo="body"
       >
