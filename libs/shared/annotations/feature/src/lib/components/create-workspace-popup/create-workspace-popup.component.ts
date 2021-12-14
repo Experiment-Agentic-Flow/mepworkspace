@@ -62,6 +62,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.workspace = data.workspace;
     this.label.setValue(this.workspace.label);
     this.setDetailScaleValue(this.workspace.detailScale);
+    this.disableDetailScale(this.workspace.detailScale)
 
     this.saveCallback = data.saveCallback;
     this.cancelCallback = data.cancelCallback;
@@ -129,5 +130,18 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.cancelCallback = null;
 
     this.isFormSubmitted = false;
+  }
+
+  disableDetailScale(detailScale: Scale){
+    if (detailScale?.name === 'Not To Scale / Isometric') {
+      this.form.controls['detailScale'].disable();
+    }
+    else {
+      this.scales$ = this.scales$.pipe(map((scales) => {
+        const scaleslist = scales.filter((x) => x.name !== 'Not To Scale / Isometric');
+        return scaleslist
+      }
+      ));
+    }
   }
 }
