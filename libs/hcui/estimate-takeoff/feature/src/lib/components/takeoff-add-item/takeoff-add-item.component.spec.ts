@@ -850,6 +850,7 @@ describe('TakeoffAddItemComponent', () => {
 
       const automaticFittingsToggle = fixture.debugElement.query(By.css('#automaticFittingsToggle'));
       expect(automaticFittingsToggle).toBeFalsy();
+      expect(fixture.componentInstance.showAutomaticFittings).toBe(false);
     });
 
     describe('Assembly details', () => {
