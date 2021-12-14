@@ -264,7 +264,7 @@ describe('AutomaticFittingsSolverService', () => {
   });
 
   describe('bend properties assignment logic', () => {
-    it('should assing to the bend solution the correct annotation group identifier', () => {
+    it('should assign to the bend solution the correct annotation group identifier', () => {
       //        .
       //  .___./|.     ---->      .___./
       annotationGroup.annotations.slice(0, 4);
