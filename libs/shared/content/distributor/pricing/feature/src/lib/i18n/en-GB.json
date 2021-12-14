@@ -6,8 +6,8 @@
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
     "getPricesDisableTooltip": "To get prices, select distributors first",
-    "priceLoaderHeader": "Running Pricing",
-    "priceLoaderMessage": "Getting distributor pricing may take a few minutes"
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting distributor pricing may take a few minutes"
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results"

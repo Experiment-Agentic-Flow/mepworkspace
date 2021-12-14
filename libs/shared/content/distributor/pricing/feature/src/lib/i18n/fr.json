@@ -9,8 +9,8 @@
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification",
-    "priceLoaderHeader": "Obtention des prix en cours",
-    "priceLoaderMessage": "L'obtention des prix du distributeur peut prendre quelques minutes"
+    "priceReceivingHeader": "Obtention des prix en cours",
+    "priceReceivingMessage": "L'obtention des prix du distributeur peut prendre quelques minutes"
   },
   "priceResultsGrid": {
     "itemDescription": "Description de l'élément",

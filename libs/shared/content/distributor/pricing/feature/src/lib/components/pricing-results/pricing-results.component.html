@@ -6,12 +6,12 @@
     <mep-grid [gridOptions]="gridOptions"></mep-grid>
   </div>
 
-  <mep-pricing-loader
-    *ngIf="isPricingLoaderVisible"
+  <mep-pricing-status
+    *ngIf="isPriceReceiving"
     [groupId]="correlationId$ | async"
-    [loaderHeading]="t('priceLoaderHeader')"
-    [loaderMessage]="t('priceLoaderMessage')"
+    [statusHeading]="t('priceReceivingHeader')"
+    [statusMessage]="t('priceReceivingMessage')"
     [methodName]="loaderStopMethodName"
     (close)="onCloseLoader($event)"
-  ></mep-pricing-loader>
+  ></mep-pricing-status>
 </div>

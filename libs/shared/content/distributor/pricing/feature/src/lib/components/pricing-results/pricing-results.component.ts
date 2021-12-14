@@ -28,7 +28,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   correlationId$ = this.distributorPricingFacade.correlationId$;
 
   gridOptions: MEPGridOptions;
-  isPricingLoaderVisible = true;
+  isPriceReceiving = true;
   loaderStopMethodName = 'DistributorPricesReceived';
 
   private requestOptions: PricingResultsRequestOptions = {
@@ -77,7 +77,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   onCloseLoader(isSuccess: Boolean) {
-    this.isPricingLoaderVisible = false;
+    this.isPriceReceiving = false;
 
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();

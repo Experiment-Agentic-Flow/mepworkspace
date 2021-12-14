@@ -9,8 +9,8 @@
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results",
-    "priceLoaderHeader": "Running Pricing",
-    "priceLoaderMessage": "Getting distributor pricing may take a few minutes"
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting distributor pricing may take a few minutes"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",

@@ -9,8 +9,8 @@
   },
   "priceResultsPage": {
     "priceResults": "Preisfindungsergebnisse",
-    "priceLoaderHeader": "Preisermittlung ausführen",
-    "priceLoaderMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern"
+    "priceReceivingHeader": "Preisermittlung ausführen",
+    "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
