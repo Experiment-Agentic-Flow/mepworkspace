@@ -123,7 +123,7 @@ export class DrawingsEffects {
   saveDocumentToConvert$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.SaveDocumentToConvert),
-      concatMap((action: { fileName: string; estimateId: string; drawingId: string }) => {
+      mergeMap((action: { fileName: string; estimateId: string; drawingId: string }) => {
         return this.drawingService.saveDocumentToConvert(action.drawingId, action.estimateId).pipe(
           map(() => {
             return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
@@ -136,7 +136,7 @@ export class DrawingsEffects {
   beginConversion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.BeginConversion),
-      concatMap((action: { originalFileName: string; estimateId: string; drawingId: string }) => {
+      mergeMap((action: { originalFileName: string; estimateId: string; drawingId: string }) => {
         return this.trimbleConversionService.begin(action.drawingId, action.estimateId, action.originalFileName).pipe(
           map(() => {
             return new BeginConversionSuccess(action.drawingId);
