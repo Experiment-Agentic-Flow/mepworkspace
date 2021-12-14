@@ -295,11 +295,6 @@ export class OrchestrationEffects {
     )
   );
 
-  navigateApiError(errorString: any) {
-    const errorStringText = JSON.stringify(errorString);
-    this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
-  }
-
   buildLineItemAndAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.buildLineItemWithAutomaticFittings),
@@ -329,6 +324,11 @@ export class OrchestrationEffects {
       })
     )
   );
+
+  navigateApiError(errorString: any) {
+    const errorStringText = JSON.stringify(errorString);
+    this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
 
   //after all estimates are loaded: set the workBreakdownTreeList in state
   private updateEstimateWbsTreeList(estimate: HcuiEstimate) {
