@@ -4,7 +4,7 @@ import { AutomaticFittingsSolverService } from './automatic-fittings-solver.serv
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
-describe('Service: AutomaticFittingsSolver', () => {
+describe('AutomaticFittingsSolverService', () => {
   let annotationGroup: any;
   let estimateLineItem: any;
 
@@ -28,7 +28,7 @@ describe('Service: AutomaticFittingsSolver', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        AutomaticFittingsSolverService
+        AutomaticFittingsSolverService,
       ],
     });
     automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
@@ -145,6 +145,37 @@ describe('Service: AutomaticFittingsSolver', () => {
   it('should be created', inject([AutomaticFittingsSolverService], (service: AutomaticFittingsSolverService) => {
     expect(service).toBeTruthy();
   }));
+
+  it('should return empty bends list when the annotationGroup input is null', () => {
+    let bends = null;
+    automaticFittingsSolverService.generateAutomaticFittings(null, estimateLineItem).subscribe((af) => (bends = af));
+
+    expect(bends.length).toEqual(0);
+  });
+
+  it('should return empty bends list when the annotations list is null', () => {
+    let bends = null;
+    const annotationGroup = <any>{
+      annotations: null,
+    };
+
+    automaticFittingsSolverService
+      .generateAutomaticFittings(annotationGroup, estimateLineItem)
+      .subscribe((af) => (bends = af));
+
+    expect(bends.length).toEqual(0);
+  });
+
+  it('should return empty bends list when the estimateLineItem input is null', () => {
+    let bends = null;
+    const annotationGroup = <any>{
+      annotations: [<any>{}],
+    };
+
+    automaticFittingsSolverService.generateAutomaticFittings(annotationGroup, null).subscribe((af) => (bends = af));
+
+    expect(bends.length).toEqual(0);
+  });
 
   describe('bend detection logic', () => {
     it('should return the correct number of bends when there are just counted circles into the annotation group', () => {

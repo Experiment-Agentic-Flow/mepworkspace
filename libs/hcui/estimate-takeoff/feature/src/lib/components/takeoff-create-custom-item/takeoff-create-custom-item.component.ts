@@ -169,7 +169,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId },
       measureType: this.measureType,
     });
-    this.measureTypeSubject.next(measureType);
+    this.measureTypeSubject.next(this.measureType);
   }
 
   onCancelButtonClicked() {

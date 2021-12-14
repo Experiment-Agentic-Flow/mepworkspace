@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -32,6 +32,10 @@ export class EstimateTakeoffFacade {
 
   createLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createLineItem({ item }));
+  }
+
+  createLineItems(lineItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.createLineItems({ lineItems }));
   }
 
   deleteLineItem(itemId: string) {
@@ -82,19 +86,15 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
   }
 
+  buildLineItemWithAutomaticFittings(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
+    this.store.dispatch(EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem, wbsNodes }));
+  }
+
   resetIsAuditTrailLoaded() {
     this.store.dispatch(EstimateTakeoffActions.resetIsAuditTrailLoaded());
   }
 
   setIsAutoFittingsToggled(isAutoFittingsToggled: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
-  }
-
-  buildLineItemWithAutomaticFittings(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
-    this.store.dispatch(EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem, wbsNodes }));
-  }
-
-  createLineItems(lineItems: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.createLineItems({ lineItems }));
   }
 }
