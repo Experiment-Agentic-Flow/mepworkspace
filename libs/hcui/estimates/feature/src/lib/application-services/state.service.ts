@@ -11,7 +11,6 @@ export abstract class StateService {
   abstract featureMCAALabor$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract featureProjects$: Observable<boolean>;
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;
