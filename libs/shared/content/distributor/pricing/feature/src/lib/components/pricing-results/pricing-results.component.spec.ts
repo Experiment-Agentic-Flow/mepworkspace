@@ -10,7 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { PricingLoaderComponent } from '../pricing-loader/pricing-loader.component';
+import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
 
 describe('PriceResultsComponent', () => {
@@ -30,7 +30,7 @@ describe('PriceResultsComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingLoaderComponent)],
+      declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
@@ -88,7 +88,7 @@ describe('PriceResultsComponent', () => {
   });
 
   describe('Pricing Loader Component', () => {
-    let pricingLoaderComponent: PricingLoaderComponent;
+    let pricingStatusComponent: PricingStatusComponent;
     beforeEach(() => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.correlationId$ = of('correlation-id-1');
@@ -102,30 +102,30 @@ describe('PriceResultsComponent', () => {
           },
         },
       };
-      pricingLoaderComponent = fixture.debugElement
-        .query(By.directive(PricingLoaderComponent))
-        .injector.get(PricingLoaderComponent);
+      pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
     });
     it('should set correlation id as group id', () => {
-      expect(pricingLoaderComponent.groupId).toEqual('correlation-id-1');
+      expect(pricingStatusComponent.groupId).toEqual('correlation-id-1');
     });
 
     it('should should set method name to stop loader', () => {
-      expect(pricingLoaderComponent.methodName).toEqual('DistributorPricesReceived');
+      expect(pricingStatusComponent.methodName).toEqual('DistributorPricesReceived');
     });
 
     it('should not show loader if close loader emitted', () => {
-      pricingLoaderComponent.close.emit(false);
+      pricingStatusComponent.close.emit(false);
       fixture.detectChanges();
 
-      const loaderComponent = fixture.debugElement.query(By.directive(PricingLoaderComponent));
-      expect(loaderComponent).toBeNull();
+      const statusComponent = fixture.debugElement.query(By.directive(PricingStatusComponent));
+      expect(statusComponent).toBeNull();
     });
 
     it('should refresh grid when loader is stopped', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
-      pricingLoaderComponent.close.emit(true);
+      pricingStatusComponent.close.emit(true);
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
