@@ -57,7 +57,7 @@ describe('TakeoffAddItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
-        
+
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
@@ -840,6 +840,18 @@ describe('TakeoffAddItemComponent', () => {
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
     });
 
+    it('should not show option to switch automatic fittings if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement.query(By.css('#automaticFittingsToggle'));
+      expect(automaticFittingsToggle).toBeFalsy();
+    });
+
     describe('Assembly details', () => {
       it('should NOT show assembly details when the current line item is not assembly item', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -1199,7 +1211,7 @@ describe('TakeoffAddItemComponent', () => {
     component.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(true);
-  });  
+  });
 
   it('setIsAutoFittingsToggled() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -1214,7 +1226,7 @@ describe('TakeoffAddItemComponent', () => {
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
 
-  describe('automaticFittingsToggle', () => {      
+  describe('automaticFittingsToggle', () => {
     [
       { showAutomaticFittings: true, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Length },
       { showAutomaticFittings: false, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Length },
@@ -1265,8 +1277,8 @@ describe('TakeoffAddItemComponent', () => {
       component.showAutomaticFittings = true;
         component.estimateLineItem = <any>{
         measureType : ItemMeasureType.Length
-      };   
-      fixture.detectChanges();   
+      };
+      fixture.detectChanges();
       const automaticFittingsToggle = fixture.debugElement
       .query(By.directive(ToggleButtonComponent))
       .injector.get(ToggleButtonComponent);
