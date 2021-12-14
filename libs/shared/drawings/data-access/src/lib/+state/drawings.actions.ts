@@ -410,6 +410,7 @@ export class RefreshDrawingsSuccess implements Action {
 
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
+  | BeginConversion
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
