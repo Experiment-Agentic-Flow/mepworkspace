@@ -4,7 +4,7 @@ import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/
 import { Observable, Subject } from 'rxjs';
 import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
@@ -38,6 +38,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   previouseAdderElevationValue: number;
   updateAdderElevationValue: Subject<number> = new Subject();
   updateAdderElevationValue$ = this.updateAdderElevationValue.asObservable();
+  adderOrElevationValue = 0;
 
   get label() {
     return this.form.get('label');
@@ -51,8 +52,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.updateNoteform.get('text');
   }
 
-  get adder() {
-    return this.updateAdderElevationForm.get('adder');
+  get adderElevationControl() {
+    return this.updateAdderElevationForm.get('adderOrElevationValue');
   }
 
   constructor(
@@ -69,9 +70,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.updateNoteform = formBuilder.group({
       text: [''],
     });
-    this.updateAdderElevationForm = formBuilder.group({
-      adder: [''],
-    });
+
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
 
@@ -84,6 +83,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.createAdderElevationForm();
+
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
       if (this.annotationGroupDetails?.annotations[0]) {
@@ -133,6 +134,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       )
       .subscribe((selectedAdderElevationValue) => {
         this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue);
+        this.adderOrElevationValue = selectedAdderElevationValue;
       });
 
     this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((annotationId) => {
@@ -143,10 +145,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
         this.annotationsFacade.selectedAnnotationAdderElevation$
           .pipe(takeWhile(() => this.alive))
-          .subscribe((adder) => {
-            if (adder) {
-              this.previouseAdderElevationValue = adder;
-              this.adder.setValue(adder);
+          .subscribe((adderElevation) => {
+            if (adderElevation) {
+              this.previouseAdderElevationValue = adderElevation;
+              this.adderElevationControl.setValue(adderElevation);
             }
           });
       }
@@ -185,4 +187,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       this.updateAdderElevationValue.next(Number(event));
     }
   }
+
+  createAdderElevationForm(): void {
+    this.updateAdderElevationForm = new FormGroup({
+      adderOrElevationValue: new FormControl(this.adderOrElevationValue)
+    });
+  }
+
 }

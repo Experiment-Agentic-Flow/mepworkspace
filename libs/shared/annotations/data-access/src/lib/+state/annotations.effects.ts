@@ -402,11 +402,15 @@ export class AnnotationsEffects {
 
   annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationAdderElevationValueChanged),
-    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
-    concatMap(([action, selectedAnnotation]) => {
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const annotation = selectedAnnotationGroup.annotations.filter((x) => x.id === selectedAnnotationId);
+      const isAdder = annotation[0]?.hasOwnProperty('adder') && annotation[0].adder !== null ? true : false;
       const commandArgs = {
-        groupId: selectedAnnotation?.id,
+        groupId: selectedAnnotationGroup?.id,
+        selectedAnnotationId: selectedAnnotationId,
         adderElevationValue: action.value,
+        isAdder: isAdder
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;
