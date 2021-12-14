@@ -25,7 +25,7 @@ export class CanvasToolbarComponent implements OnInit {
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
-  isIsoMetricNTS = false;
+  isIsometric = false;
 
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() availableScales: Scale[];
@@ -34,7 +34,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() calibrateDrawingButtonText: string;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
-    this.isIsoMetricNTS = scale.name === 'Not To Scale / Isometric' ? true : false;
+    this.isIsometric = scale.name === 'Not To Scale / Isometric' ? true : false;
   }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;

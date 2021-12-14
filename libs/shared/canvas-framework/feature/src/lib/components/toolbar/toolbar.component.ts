@@ -18,7 +18,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() readOnly: boolean;
   @Input() stackVertical: boolean;
   @Input() isAutoCountResultsEnabled: boolean;
-  @Input() isIsoMetricNTS: boolean;
+  @Input() isIsometric: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
