@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { UserAppData } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData } from '@hcworkspace/shared/user-settings/model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';

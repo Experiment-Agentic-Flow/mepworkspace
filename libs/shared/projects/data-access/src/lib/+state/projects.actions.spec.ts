@@ -1,39 +1,39 @@
 import * as fromProjects from './projects.actions';
-import { ProjectModel, ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
-    expect(fromProjects.loadProjects({accountId: 'asdf'}).type).toBe(
+    expect(fromProjects.loadProjects({ accountId: 'asdf' }).type).toBe(
       '[Projects] Load Customer Projects'
     );
   });
 
   it('should return loadProjectsSuccess action', () => {
-    expect(fromProjects.loadProjectsSuccess({projects: []}).type).toBe(
+    expect(fromProjects.loadProjectsSuccess({ projects: [] }).type).toBe(
       '[Projects] Load Customer Projects Success'
     );
   });
 
   it('should return loadProjectsFailure action', () => {
-    expect(fromProjects.loadProjectsFailure({errorMessage: "failed"}).type).toBe(
+    expect(fromProjects.loadProjectsFailure({ errorMessage: "failed" }).type).toBe(
       '[Projects] Load Customer Projects Failure'
     );
   });
 
   it('should return setCustomersConnectLicenseId action', () => {
-    expect(fromProjects.setCustomersConnectLicenseId({accountId: '', productSku: ''}).type).toBe(
+    expect(fromProjects.setCustomersConnectLicenseId({ accountId: '', productSku: '' }).type).toBe(
       '[Projects] Set Customers Connect License Id'
     );
   });
 
   it('should return setCustomersConnectLicenseIdSuccess action', () => {
-    expect(fromProjects.setCustomersConnectLicenseIdSuccess({licenseId: ''}).type).toBe(
+    expect(fromProjects.setCustomersConnectLicenseIdSuccess({ licenseId: '' }).type).toBe(
       '[Projects] Set Customers Connect License Id Success'
     );
   });
 
   it('should return setCustomersConnectLicenseIdFailure action', () => {
-    expect(fromProjects.setCustomersConnectLicenseIdFailure({errorMessage: {}}).type).toBe(
+    expect(fromProjects.setCustomersConnectLicenseIdFailure({ errorMessage: {} }).type).toBe(
       '[Projects] Set Customers Connect License Id Failure'
     );
   });
@@ -106,19 +106,19 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadUsersForProject action', () => {
-    expect(fromProjects.loadUsersForProject({projectId: 'asdf'}).type).toBe(
+    expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe(
       '[Projects] Load Users For Project'
     );
   });
 
   it('should return loadUsersForProjectSuccess action', () => {
-    expect(fromProjects.loadUsersForProjectSuccess({users: []}).type).toBe(
+    expect(fromProjects.loadUsersForProjectSuccess({ users: [] }).type).toBe(
       '[Projects] Load Users For Project Success'
     );
   });
 
   it('should return loadUsersForProjectFailure action', () => {
-    expect(fromProjects.loadUsersForProjectFailure({errorMessage: "failed"}).type).toBe(
+    expect(fromProjects.loadUsersForProjectFailure({ errorMessage: "failed" }).type).toBe(
       '[Projects] Load Users For Project Failure'
     );
   });

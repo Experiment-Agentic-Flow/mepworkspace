@@ -30,7 +30,7 @@ import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-i
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { NewDrawingListComponent } from './components/new-drawing-list/new-drawing-list.component';
+import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -85,7 +85,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingListItemComponent,
     DrawingTabComponent,
     FileUploadServerlessComponent,
-    NewDrawingListComponent,
+    DrawingGridComponent,
     DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
@@ -101,7 +101,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingListComponent,
     DrawingTabComponent,
     FileUploadServerlessComponent,
-    NewDrawingListComponent,
+    DrawingGridComponent,
     DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,

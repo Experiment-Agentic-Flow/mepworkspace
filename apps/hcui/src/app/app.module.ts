@@ -28,6 +28,8 @@ import { DrawingsDataAccessStateService } from './module-services/drawings-data-
 import { NavigationService } from './services/navigation.service';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
+import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
@@ -305,6 +307,10 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
+      provide: SharedCanvasFrameworkUtilStateServiceInterface,
+      useExisting: SharedCanvasFrameworkUtilStateService,
+    },
+    {
       provide: SharedAutocountFeatureStateServiceInterface,
       useExisting: SharedAutocountFeatureStateService,
     },
@@ -318,7 +324,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig as EstimatesConfig ,
+      useValue: estimatesConfig as EstimatesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
@@ -422,5 +428,5 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

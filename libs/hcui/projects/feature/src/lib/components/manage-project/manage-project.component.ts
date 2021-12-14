@@ -1,10 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectModel, ProjectUser, ProjectUserRole, ProjectStatus, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { filter, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';
+import { ProjectModel, ProjectStatus, ProjectUser, ProjectUserRole, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 
 @Component({
   selector: 'mep-manage-project',
@@ -27,7 +27,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   showSpinner = false;
   selectedProjectUsers: UserDetailsResponse[] = [];
 
-  constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) {}
+  constructor(private formBuilder: FormBuilder, private projectsFacade: ProjectsFacade) { }
 
   ngOnInit() {
     this.projectForm = this.formBuilder.group({
@@ -77,13 +77,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.projectsFacade.editProject(config);
     }
 
-    this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status)  => {
-      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
+    this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
+      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess) {
         this.isFormSubmitted = false;
         this.closePopUp();
         this.showSpinner = false;
       }
-      else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
+      else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed) {
         this.showSpinner = false;
       }
     });
