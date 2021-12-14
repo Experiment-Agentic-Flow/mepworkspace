@@ -50,7 +50,8 @@
     "nameRequired": "Name is required",
     "scaleLabel": "Scale",
     "pointText": "Point Text",
-    "pointTextPlaceholder": "Enter Point Text"
+    "pointTextPlaceholder": "Enter Point Text",
+    "adderElevationLabel": "Adder / Elevation"
   },
   "sidebar": {
     "annotation": "Annotation",
