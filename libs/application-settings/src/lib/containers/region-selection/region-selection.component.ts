@@ -50,7 +50,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   allowedRegions: string[] = null;
   isAlive = true;
   skuRegionMappings: Product[] = [];
-  userHome: string;
 
   constructor(
     @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
@@ -82,10 +81,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
-    });
-
-    this.appSettingsStateService.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
-      this.userHome = featureProjects ? 'projects' : 'estimates';
     });
 
     this.skuRegionMappings = [...this.settingsConfig.productSkus, ...this.settingsConfig.trialProductSkus];
@@ -152,7 +147,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   }
 
   goToHome() {
-    this.router.navigate([this.userHome]);
+    this.router.navigate(["projects"]);
   }
 
   ngOnDestroy(): void {

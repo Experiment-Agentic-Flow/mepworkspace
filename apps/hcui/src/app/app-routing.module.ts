@@ -55,15 +55,8 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 const estimatesRoutes: Route[] = [
   {
     path: '',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-    },
-    canActivate: [AntiFeatureFlagGuard],
+    redirectTo: 'projects',
+    pathMatch: 'full'
   },
   {
     path: ':projectId',
@@ -74,12 +67,10 @@ const estimatesRoutes: Route[] = [
       user: UserResolverService,
     },
     data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Projects,
       menuItemIds: ['menuEstimates'],
     },
-    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
-    canActivateChild: [FeatureFlagGuard],
+    canActivate: [EstimatesProjectGuard],
   },
 ];
 
