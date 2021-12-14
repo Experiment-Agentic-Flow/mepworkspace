@@ -23,7 +23,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
 import { cloneDeep } from 'lodash';
-import { EstimateLineItem, PhysicalDrawing, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -69,7 +69,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  private workBreakdownTrees: WorkBreakdownTree[] = [];
+  workBreakdownTrees: WorkBreakdownTree[] = [];
 
   constructor(
     private stateService: StateService,
