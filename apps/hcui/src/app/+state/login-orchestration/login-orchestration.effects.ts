@@ -117,10 +117,8 @@ export class LoginOrchestrationEffects {
   @Effect({ dispatch: false })
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    withLatestFrom(this.licenseFacade.featureProjects$),
-    tap(([_, featureProjects]) => {
-      const home = featureProjects ? 'projects' : 'estimates';
-      this.router.navigate([home]);
+    tap(() => {
+      this.router.navigate(['projects']);
     })
   );
   @Effect()
@@ -200,10 +198,8 @@ export class LoginOrchestrationEffects {
   @Effect()
   navigateToHome$ = this.actions$.pipe(
     ofType(OrchestrationActions.navigateToHome),
-    withLatestFrom(this.licenseFacade.featureProjects$),
-    tap(([_, featureProjects]) => {
-      const home = featureProjects ? 'projects' : 'estimates';
-      this.router.navigate([home]);
+    tap(() => {
+      this.router.navigate(['projects']);
     }),
     switchMap(() => of(new UpdateCompanySettingsLoading(false)))
   );
