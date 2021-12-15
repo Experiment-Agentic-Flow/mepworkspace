@@ -9,7 +9,7 @@ import { UploadRequest } from '../models/upload-request';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StatusType } from '../models/status-type';
 
-interface UploadDocument {
+export interface UploadDocument {
   documentId: string;
   estimateId: string;
   scaleId: string;
