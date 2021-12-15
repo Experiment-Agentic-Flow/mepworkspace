@@ -1039,6 +1039,7 @@
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
+    "drawingCompare": "Zeichnung vergleichen",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
