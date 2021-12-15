@@ -882,6 +882,19 @@ describe('TakeoffAddItemComponent', () => {
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
     });
 
+    it('should not show option to switch automatic fittings if estimate line item is assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      fixture.componentInstance.viewType = ContentViewType.UK;
+      fixture.componentInstance.isOpen = true;
+      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
+
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement.query(By.css('#automaticFittingsToggle'));
+      expect(automaticFittingsToggle).toBeFalsy();
+      expect(fixture.componentInstance.showAutomaticFittings).toBe(false);
+    });
+
     describe('Assembly details', () => {
       it('should NOT show assembly details when the current line item is not assembly item', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);

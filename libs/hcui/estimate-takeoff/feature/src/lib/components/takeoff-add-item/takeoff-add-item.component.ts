@@ -159,6 +159,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
           this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
+          this.showAutomaticFittings = false;
         }
         this.updateLaborAndPriceModel();
       });

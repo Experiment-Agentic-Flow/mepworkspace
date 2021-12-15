@@ -17,7 +17,7 @@
         (onValueChanged)="onValueChanged($event)"
         valueChangeEvent="keyup"
         formControlName="adderOrElevationValue"
-        format="#,##0.##"
+        format="{{adderElevationMode === 'Elevation' && adderOrElevationValue === null ? '#,###.##' : '#,##0.##'}}"
       >
       </dx-number-box>
 

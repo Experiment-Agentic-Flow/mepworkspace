@@ -260,6 +260,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
 
+        if(this.adderElevationMode === 'Elevation') {
+          this.adderOrElevationValue = null;
+        }
+
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
           isScaleSet: this.isScaleSet,
@@ -714,7 +718,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
+        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);  
+        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -724,6 +729,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationId();
+        this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
