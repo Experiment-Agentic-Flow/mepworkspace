@@ -72,3 +72,28 @@
     margin: 16px;
   }
 }
+
+:host .adder-elevation-form ::ng-deep .adder-elevation-input.dx-state-focused {
+  border-bottom: 2px solid $col_trimble_blue;
+}
+
+:host .adder-elevation-form ::ng-deep .adder-elevation-input {
+  border-radius: 0;
+  outline: none;
+  border: 1px solid $col_gray_1;
+  height: $spacing-05;
+
+  & div.dx-texteditor-input-container {
+    height: $spacing-05;
+    width: 100%;
+    & input {
+      height: $spacing-05;
+      min-height: $spacing-05;
+      width: 100%;
+      border-radius: 0px;
+      font-weight: $font-weight-regular;
+      font-size: $font-size-14;
+      color: $col_trimble_gray;
+    }
+  }
+}
