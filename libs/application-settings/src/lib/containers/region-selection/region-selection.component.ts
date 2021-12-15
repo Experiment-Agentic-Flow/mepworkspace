@@ -84,6 +84,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.isIndustrySaved = !!companySettings.industry;
     });
 
+
     this.appSettingsStateService.appUserRoutePath$.pipe(take(1)).subscribe(appRoutePath => {
       this.userHome = appRoutePath;
     });
