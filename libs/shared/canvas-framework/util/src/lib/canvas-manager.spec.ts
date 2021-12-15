@@ -1037,18 +1037,28 @@ describe('CanvasManager', () => {
   });
 
   describe('activateMergeMode', () => {
-    it('should invoke CallbackHandler with activateMergeModeCallback', () => {
+    it('should invoke CallbackHandler with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
       const invocation = {
         name: Constants.CALLBACK.activateMergeModeCallback,
         type: 'notify',
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');
-
-      canvasManager.activateMergeMode({id:"test"});
+      const contextInfo = {selectedObject:{id:"test"}}
+      canvasManager.activateMergeMode(contextInfo);
 
       expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({id:"test"});
     });
   });
+
+  describe('cancelMerge', () => {
+    it('should call cancelMerge on the annotationMergeProcessor', () => {
+      canvasManager.cancelMerge();
+
+      expect(annotationMergeProcessor.cancelMerge).toHaveBeenCalled();
+    });
+  });
+
 
   describe('setAddersAndElevationModeOnCanvas', () => {
     it(`should set ActiveCanvas adderElevationMode`, () => {
