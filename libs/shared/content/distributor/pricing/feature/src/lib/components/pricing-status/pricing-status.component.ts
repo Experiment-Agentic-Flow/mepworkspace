@@ -1,6 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { HubConnection } from '@aspnet/signalr';
-import { DistributorPricingSignalrBuilderService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import {
+  DistributorPricingFacade,
+  DistributorPricingSignalrBuilderService,
+} from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-pricing-status',
@@ -8,15 +12,22 @@ import { DistributorPricingSignalrBuilderService } from '@hcworkspace/shared/con
   styleUrls: ['./pricing-status.component.scss'],
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
-  @Input() groupId = '';
   @Input() methodName = '';
   @Input() statusHeading = '';
   @Input() statusMessage = '';
   @Output() close = new EventEmitter<boolean>();
 
+  private correlationId: string;
   private hubConnection: HubConnection;
 
-  constructor(private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService) {}
+  constructor(
+    private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService,
+    private distributorPricingFacade: DistributorPricingFacade
+  ) {
+    this.distributorPricingFacade.correlationId$
+      .pipe(take(1))
+      .subscribe((correlationId) => (this.correlationId = correlationId));
+  }
 
   ngOnInit(): void {
     try {
@@ -28,18 +39,19 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   }
 
   private initializeHubConnection() {
-    if (!this.groupId?.trim()) {
-      throw 'Group id should not empty.';
+    if (!this.correlationId?.trim()) {
+      throw 'Correlation id should not empty.';
     }
 
     if (!this.methodName?.trim()) {
       throw 'Method name should not empty.';
     }
 
-    this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(this.groupId);
+    this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(this.correlationId);
     this.hubConnection
       .start()
       .then(() => {
+        this.distributorPricingFacade.notifyDistributorPricingStatus(this.correlationId);
         this.hubConnection.on(this.methodName, () => {
           this.close.emit(true);
         });

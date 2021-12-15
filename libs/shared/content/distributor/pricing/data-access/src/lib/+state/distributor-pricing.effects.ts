@@ -54,4 +54,20 @@ export class DistributorPricingEffects {
       )
     )
   );
+
+  notifyDistributorPricingStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.notifyDistributorPricingStatus),
+      switchMap((action) =>
+        this.distributorPricingService.notifyDistributorPricingStatus(action.payload).pipe(
+          map(() => {
+            return DistributorPricingActions.notifyDistributorPricingStatusSuccess();
+          }),
+          catchError(() => {
+            return of(DistributorPricingActions.notifyDistributorPricingStatusFailure());
+          })
+        )
+      )
+    )
+  );
 }

@@ -8,7 +8,6 @@
 
   <mep-pricing-status
     *ngIf="isPriceReceiving"
-    [groupId]="correlationId$ | async"
     [statusHeading]="t('priceReceivingHeader')"
     [statusMessage]="t('priceReceivingMessage')"
     [methodName]="loaderStopMethodName"

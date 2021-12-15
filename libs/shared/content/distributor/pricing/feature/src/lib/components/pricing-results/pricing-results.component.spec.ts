@@ -87,11 +87,9 @@ describe('PriceResultsComponent', () => {
     });
   });
 
-  describe('Pricing Loader Component', () => {
+  describe('Pricing Status Component', () => {
     let pricingStatusComponent: PricingStatusComponent;
     beforeEach(() => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = of('correlation-id-1');
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -105,9 +103,6 @@ describe('PriceResultsComponent', () => {
       pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-    });
-    it('should set correlation id as group id', () => {
-      expect(pricingStatusComponent.groupId).toEqual('correlation-id-1');
     });
 
     it('should should set method name to stop loader', () => {

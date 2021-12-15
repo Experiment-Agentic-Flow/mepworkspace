@@ -69,6 +69,22 @@ describe('DistributorPricingFacade', () => {
     });
   });
 
+  describe('notifyDistributorPricingStatus', () => {
+    it('should dispatch an action to notify distributor pricing status', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.notifyDistributorPricingStatus('correlation-id-1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.notifyDistributorPricingStatus({
+          payload: 'correlation-id-1',
+        })
+      );
+    });
+  });
+
   describe('correlationId$', () => {
     it('should return a correlation id', () => {
       const storeMock = TestBed.inject(Store);
