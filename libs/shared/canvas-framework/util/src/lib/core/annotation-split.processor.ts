@@ -109,80 +109,55 @@ export class AnnotationSplitProcessor {
   }
 
   segmentLineWithPoint(event: any) {
-    console.log("event", event);
-    const clickedPoint = event.selectedObject.clickPoint;
-    console.log("0", clickedPoint);
+    const clickedPoint = new fabric.Point(event.canvasClickPoint.x, event.canvasClickPoint.y);
     const line1 = event.selectedObject;
     const line2 = this.cloneDistinct(line1);
-
-    event.group.map(x => x.ordinal = x.ordinal > line1.ordinal ? x.ordinal + 2 : x.ordinal);
-
     const prevCircle = event.group[line1.ordinal - 2];
     const nextCircle = event.group[line1.ordinal];
+    const circle = this.cloneDistinct(prevCircle);
+    const canvas = line1.canvas;
+
+    // shift everything over in the annotations to make room for the new point and line
+    event.group.map(x => x.ordinal = x.ordinal > line1.ordinal ? x.ordinal + 2 : x.ordinal);
 
     line2.set({
       ordinal: line1.ordinal + 2
     });
 
-    console.log("1", line1.ordinal, line1);
-
-    // let point = ObjectFactory.buildCircle(null, clickedPoint.x / line1.zoomX, clickedPoint.y / line1.zoomY);
-    // line1.canvas.add(point);
-    // console.log("new point", point);
-
-    // point = fabric.util.transformPoint(point, line1.ownMatrixCache.value);
-    // const mid = new fabric.Point(line1.)
-
-
-    // let point = fabric.util.transformPoint(clickedPoint, nextCircle.calcTransformMatrix(), false);
-    // let point = fabric.util.transformPoint(clickedPoint, line1.canvas.viewportTransform, false);
-
-    // point = new fabric.Point(point.x / line1.zoomX, point.y / line1.zoomY);
-
-    // console.log("zoom:", line1.canvas.getZoom());
-
+    // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
     const newCircleLocation = clickedPoint.moveToLine(line1);
-
-    const circle = this.cloneDistinct(prevCircle);
-
-    console.log("a", line1);
     circle.set({
       ordinal: line1.ordinal + 1,
       adder: 0,
       top: newCircleLocation.y,
       left: newCircleLocation.x,
-    })
-    console.log("b", circle);
-    console.log("c", line2);
+    });
 
-    // prevCircle.connectionIds = [];
-    // circle.connectionIds = [];
-    // nextCircle.connectionIds = [];
-
+    // remove any existing connections
+    Connection.disconnect(circle, prevCircle.connectionIds[0]?.lineId);
     Connection.disconnect(prevCircle, line1.id);
-    Connection.disconnect(nextCircle, line1.id);
     Connection.disconnect(circle, line1.id);
-    Connection.disconnect(circle, line2.id);
+    Connection.disconnect(nextCircle, line1.id);
     Connection.disconnect(prevCircle, line2.id);
+    Connection.disconnect(circle, line2.id);
     Connection.disconnect(nextCircle, line2.id);
 
+    // add the new connections
     this.connectLineToCircle(line1, prevCircle, AttachPoint.start);
     this.connectLineToCircle(line1, circle, AttachPoint.end);
-
     this.connectLineToCircle(line2, circle, AttachPoint.start);
     this.connectLineToCircle(line2, nextCircle, AttachPoint.end);
 
-    line1.canvas.add(circle);
-    event.group.splice(circle.ordinal, 0, circle);
-    line1.canvas.add(line2);
-    event.group.splice(line2.ordinal, 0, line2);
+    // put everything on the canvas
+    canvas.add(line2);
+    canvas.add(circle);
+    // and put it into the annotation group
+    event.group.splice(line1.ordinal, 0, circle, line2);
 
+    // make the circle clickable and findable on the canvas
     circle.setCoords();
 
-    // Utilities.recalculateLineFromPoint(circle, this.annotationObjectInfo);
-    Utilities.recalculateLineFromPoint(nextCircle, this.annotationObjectInfo);
-
-    //change that lines length to handle the point that was added
+    // and save
     this.dataSerializer.saveObjectsAsTransaction([...event.group], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
   }
 
