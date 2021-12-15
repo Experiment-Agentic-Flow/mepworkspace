@@ -17,7 +17,8 @@ describe('AnnotationDetailsComponent', () => {
 
   const stateServiceStub = {
     featureAnnotationProperties$: of(),
-    selectedDrawing$: of()
+    selectedDrawing$: of(),
+    canvasSettings$: of()
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
@@ -30,7 +31,10 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationWorkspaceDetailScaleChanged() {},
     includeInCount() { },
     selectedAnnotationId$: of(),
-    countedValueByAnnotationId$: of()
+    countedValueByAnnotationId$: of(),
+    selectedAnnotationAdderElevation$: of(),
+    selectedConnectedLineCircleAnnotations$: of(),
+    selectedAnnotationIsAdder$: of()
   }
 
   const scalesServiceStub: Partial<ScalesService> = {

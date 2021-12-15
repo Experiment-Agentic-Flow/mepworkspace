@@ -162,7 +162,7 @@ const getSelectedConnectedLineCircleAnnotations = createSelector(
 
 const getSelectedAnnotationIsAdder = createSelector(getSelectedConnectedLineCircleAnnotations, (annotations) => {
   if (annotations) {
-    return annotations[0]?.hasOwnProperty('adder') && annotations[0].adder !== null ? true : false;
+    return annotations[0]?.hasOwnProperty('adder') && annotations[0].adder !== null;
   }
 });
 
