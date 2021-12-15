@@ -65,7 +65,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
