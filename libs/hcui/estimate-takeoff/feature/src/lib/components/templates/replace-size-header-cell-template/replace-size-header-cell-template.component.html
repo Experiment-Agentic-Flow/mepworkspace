@@ -1,0 +1,8 @@
+<div id="replaceSizeHeaderCellTemplate" *dxTemplate="let cell of 'replaceSizeHeaderCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+  <div *transloco="let t; read: 'estimateTakeoff'">
+    {{ t('grid.size')}}
+    <span *ngIf="selectedItemData && selectedItemData.sizes?.length > 0"
+      class="dx-field-item-required-mark">&nbsp;*</span>
+  </div>
+</div>

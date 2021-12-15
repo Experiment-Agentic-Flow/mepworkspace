@@ -65,7 +65,7 @@ export class TakeoffContentService {
         : '',
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
-      sizes: contentItem.availableSizes.map(availableSizes => availableSizes.size),
+      sizes: contentItem.availableSizes != null ? contentItem.availableSizes.map((availableSizes) => availableSizes.size) : [],
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
