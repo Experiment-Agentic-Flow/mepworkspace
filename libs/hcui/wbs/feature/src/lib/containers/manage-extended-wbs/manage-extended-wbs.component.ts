@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { map, takeUntil } from 'rxjs/operators';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
@@ -86,7 +86,21 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    combineLatest([this.wbsFacade.customerWbsNodes$, this.wbsStateService.estimateWbsTreeList$])
+    const wbsTreeList$ = this.wbsStateService.estimateWbsTreeList$.pipe(
+      switchMap((estimateWbsTreeList) => {
+        const wbsTreeList = cloneDeep(estimateWbsTreeList);
+        return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+          map((data) => {
+            wbsTreeList.forEach((wbsTree) => {
+              wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
+            });
+            return wbsTreeList;
+          })
+        );
+      })
+    );
+
+    combineLatest([this.wbsFacade.customerWbsNodes$, wbsTreeList$])
       .pipe(
         takeUntil(this.unsubscribe),
         map(([customerWbsNodes, wbsTreeList]) => {
@@ -100,10 +114,12 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
               nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
               treeId: category.id,
               forestId: this.customerForestId,
-              isPlaceholderRow: true,
+              isPlaceholderRow: true
             };
             this.customerWbsNodes.push(newNode);
           });
+
+          this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, this.customerWbsNodes);
 
           //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
           //without updating the data source manually, the node will have the id set with the key of the new added row
@@ -121,6 +137,23 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     this.configureGridOptions();
     this.updateDataSource();
+  }
+
+  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+    return nodes.map((node) => {
+      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
+      const nodeExtended: WbsNodeExtended = {
+        id: node.id,
+        nodeName: node.nodeName,
+        treeId: node.treeId,
+        forestId: node.forestId,
+        treeName: treeInfo?.name,
+        color: treeInfo?.color,
+        isSelected: false,
+      };
+
+      return nodeExtended;
+    });
   }
 
   ngOnChanges() {
