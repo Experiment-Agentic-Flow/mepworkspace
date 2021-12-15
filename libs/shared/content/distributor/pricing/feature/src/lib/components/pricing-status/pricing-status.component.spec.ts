@@ -1,10 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HubConnection } from '@aspnet/signalr';
-import { DistributorPricingSignalrBuilderService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import {
+  DistributorPricingFacade,
+  DistributorPricingSignalrBuilderService,
+} from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
 
 import { PricingStatusComponent } from './pricing-status.component';
 
@@ -27,6 +30,9 @@ describe('PricingStatusComponent', () => {
             on: (methodName: string, newMethod: (...args: any[]) => void) => {},
           },
       });
+      const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+        correlationId$: of('correlation-id-1'),
+      });
       TestBed.configureTestingModule({
         declarations: [PricingStatusComponent],
         providers: [
@@ -38,8 +44,8 @@ describe('PricingStatusComponent', () => {
               }),
           },
           {
-            provide: StateService,
-            useFactory: () => MockService(StateService),
+            provide: DistributorPricingFacade,
+            useFactory: () => distributorPricingFacadeStub,
           },
           {
             provide: DistributorPricingSignalrBuilderService,
@@ -53,7 +59,6 @@ describe('PricingStatusComponent', () => {
   it('should create', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
-    component.groupId = 'group-id-1';
     component.methodName = 'method-name';
     fixture.detectChanges();
     expect(component).toBeTruthy();
@@ -63,7 +68,6 @@ describe('PricingStatusComponent', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
     component.statusHeading = 'Heading';
-    component.groupId = 'group-id-1';
     component.methodName = 'method-name';
     fixture.detectChanges();
     const statusHeadingSpan = fixture.debugElement.query(By.css('.status-information-heading'))
@@ -78,7 +82,6 @@ describe('PricingStatusComponent', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
     component.statusMessage = 'Message';
-    component.groupId = 'group-id-1';
     component.methodName = 'method-name';
     fixture.detectChanges();
     const statusMessageSpan = fixture.debugElement.query(By.css('.status-information-message'))
@@ -90,21 +93,21 @@ describe('PricingStatusComponent', () => {
   });
 
   it('should show error message if group id is empty', () => {
+    const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+    distributorPricingFacade.correlationId$ = EMPTY;
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
-    component.groupId = undefined;
     spyOn(component.close, 'emit');
 
     expect(function () {
       fixture.detectChanges();
-    }).toThrow('Group id should not empty.');
+    }).toThrow('Correlation id should not empty.');
     expect(component.close.emit).toHaveBeenCalledWith(false);
   });
 
   it('should show error message if method name is empty', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
-    component.groupId = 'group-id-1';
     component.methodName = undefined;
     spyOn(component.close, 'emit');
 
@@ -118,7 +121,10 @@ describe('PricingStatusComponent', () => {
     let hubConnection: HubConnection;
     let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
     let hubConnectionStartSpy: jasmine.Spy<() => Promise<void>>;
+    let distributorPricingFacade: DistributorPricingFacade;
     beforeEach(fakeAsync(() => {
+      distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      spyOn(distributorPricingFacade, 'notifyDistributorPricingStatus');
       hubConnection = <HubConnection>{
         start: () => {},
         stop: () => {},
@@ -127,7 +133,7 @@ describe('PricingStatusComponent', () => {
       };
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
       spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
-        .withArgs('group-id-1')
+        .withArgs('correlation-id-1')
         .and.returnValue(hubConnection);
       hubConnectionStartSpy = spyOn(hubConnection, 'start');
       hubConnectionStartSpy.and.returnValue(
@@ -140,7 +146,6 @@ describe('PricingStatusComponent', () => {
       hubConnectionOnSpy = spyOn(hubConnection, 'on');
       fixture = TestBed.createComponent(PricingStatusComponent);
       component = fixture.componentInstance;
-      component.groupId = 'group-id-1';
       component.methodName = 'method-name';
       fixture.detectChanges();
       spyOn(component.close, 'emit');
@@ -149,6 +154,10 @@ describe('PricingStatusComponent', () => {
 
     it('should start signlar hub connect', () => {
       expect(hubConnection.start).toHaveBeenCalled();
+    });
+
+    it('should notify distributor pricing status', () => {
+      expect(distributorPricingFacade.notifyDistributorPricingStatus).toHaveBeenCalledWith('correlation-id-1');
     });
 
     it('should subscribe to input method name', () => {
@@ -177,13 +186,12 @@ describe('PricingStatusComponent', () => {
       hubConnectionStartSpy.and.returnValue(new Promise((_, reject) => reject('Error')));
       fixture = TestBed.createComponent(PricingStatusComponent);
       component = fixture.componentInstance;
-      component.groupId = 'group-id-1';
       component.methodName = 'method-name';
       fixture.detectChanges();
       spyOn(component.close, 'emit');
 
       tick();
-     
+
       expect(component.close.emit).toHaveBeenCalledWith(false);
     }));
   });

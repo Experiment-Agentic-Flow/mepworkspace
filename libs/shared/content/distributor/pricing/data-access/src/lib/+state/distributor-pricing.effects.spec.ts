@@ -156,4 +156,34 @@ describe('DistributorPricingEffects', () => {
       expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
     });
   });
+
+  describe('notifyDistributorPricingStatus$', () => {
+    it('should emit a success action on notify distributor pricing status success', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'notifyDistributorPricingStatus')
+        .withArgs('correlation-id-1')
+        .and.returnValue(of(<any>{}));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.notifyDistributorPricingStatus$.subscribe((result) => emits.push(result));
+
+      actions$.next(DistributorPricingActions.notifyDistributorPricingStatus({ payload: 'correlation-id-1' }));
+
+      expect(emits[0]).toEqual(DistributorPricingActions.notifyDistributorPricingStatusSuccess());
+    });
+
+    it('should emit a failure action on notify distributor pricing status failure', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'notifyDistributorPricingStatus')
+        .withArgs('correlation-id-1')
+        .and.returnValue(throwError('error'));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.notifyDistributorPricingStatus$.subscribe((result) => emits.push(result));
+
+      actions$.next(DistributorPricingActions.notifyDistributorPricingStatus({ payload: 'correlation-id-1' }));
+
+      expect(emits[0]).toEqual(DistributorPricingActions.notifyDistributorPricingStatusFailure());
+    });
+  });
 });
