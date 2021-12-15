@@ -34,17 +34,17 @@ export class TrimbleConversionService {
     );
   }
 
-  begin(drawingId: string, jobId: string, originalFileName: string) {
+  begin(drawingId: string, estimateId: string, originalFileName: string) {
     const idx = originalFileName.lastIndexOf('.');
-    const incomingFormat = originalFileName.substr(idx + 1);
-    const fileName = originalFileName.substr(0, idx);
+    const incomingFormat = originalFileName.substring(idx + 1);
+    const fileName = originalFileName.substring(0, idx);
 
     return this.stateService.currentUserId$.pipe(
       take(1),
       switchMap((userId) => {
         const data = {
           drawingId,
-          jobId,
+          jobId: estimateId,
           incomingFormat,
           fileName,
           outputFormat: 'png',
