@@ -4,14 +4,16 @@
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
-  <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.addItem'">
-    <div *ngIf="selectedItemData && selectedItemData.sizes.length>1; else nonMultipleSizes">
+  <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.replaceItem'">
+    <div *ngIf="selectedItemData && selectedItemData.sizes.length > 0; else nonMultipleSizes">
       <ng-select
         id="sizeSelect"
         class="replace-size-select"
         [clearable]="false"
         [searchable]="false"
+        placeholder="{{ t('selectSizePlaceholder') }}"
         name="sizeString"
+        [(ngModel)]="selectedItemData.sizeString"
         (change)="onSizeChanged($event)"
         appendTo="body"
       >
