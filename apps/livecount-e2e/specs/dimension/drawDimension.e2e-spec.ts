@@ -7,7 +7,7 @@ import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.p
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Dimension annotation and verify annotation properties', () => {
+describe('Draw Dimension annotation with Default Style and Layer and verify annotation properties', () => {
   let _estimate: Estimate;
   const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _annotationHelper = new AnnotationHelper();
@@ -28,16 +28,9 @@ describe('Draw Dimension annotation and verify annotation properties', () => {
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  it('should draw Dimension annotation - verify details Type Annotation from annotation properties', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Dimension');
+  it('should verify Annotation Side Panel Properties for Dimension drawn with Default Style and Layer', async () => {
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationLengthCount()).toBe('95.13 ft');
   });
-
-  it('should draw Dimension annotation - verify details User from annotation properties', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
-  });
-
-  it('should draw Dimension annotation - verify details Total Length from annotation properties', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsTotalLengthAndCount()).toBe('95.13 ft');
-  });
-
 });
