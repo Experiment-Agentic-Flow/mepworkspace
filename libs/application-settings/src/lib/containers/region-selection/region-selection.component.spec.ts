@@ -62,7 +62,7 @@ describe('RegionSelectionComponent', () => {
       },
       get trialProductSkus(){
         return [<any>{}];
-      }, 
+      },
     };
 
     TestBed.configureTestingModule({
@@ -209,17 +209,17 @@ describe('RegionSelectionComponent', () => {
 
     it('goToHome() should navigate to /projects when appUserRoutePath has projects', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.appUserRoutePath$ = of('projects');
-  
+      stateService.appUserRoutePath$ = of('projects');  
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-  
+
       component.goToHome();
-  
+
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   
@@ -238,6 +238,7 @@ describe('RegionSelectionComponent', () => {
   
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
+
   });
 
   describe('in Edit mode', () => {
@@ -393,7 +394,7 @@ describe('RegionSelectionComponent', () => {
       <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: [ 'UK', 'CH' ] },
       <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: [ 'US', 'CA' ] },
     ];
-    
+
     const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
     spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue(productSkus);
     spyOnProperty(applicationSettingsConfigService, 'trialProductSkus').and.returnValue(trialProductSkus);
