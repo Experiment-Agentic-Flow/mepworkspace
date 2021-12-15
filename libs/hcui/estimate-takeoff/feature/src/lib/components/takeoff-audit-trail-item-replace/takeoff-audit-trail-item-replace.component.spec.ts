@@ -450,9 +450,21 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
-    it('should enable replace item button when selectedLineItem$ is defined', () => {
+    it('should disable replace item button when selectedLineItem$ is defined and size is not selected', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1 });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(true);
+    });
+
+    it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '2' });
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.detectChanges();
@@ -636,5 +648,18 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(toastServiceSpy).toHaveBeenCalledWith('Error');
     });
+  });
+
+  it('should set the isTooltipVisible value when setTooltipVisibility() is called', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.isTooltipVisible = true;
+
+    component.setTooltipVisibility();
+    fixture.detectChanges();
+
+    expect(component.isTooltipVisible).toEqual(false);
   });
 });

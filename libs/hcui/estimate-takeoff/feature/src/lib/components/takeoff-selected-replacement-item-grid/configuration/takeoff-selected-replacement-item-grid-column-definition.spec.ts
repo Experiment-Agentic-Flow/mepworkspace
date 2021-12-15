@@ -4,6 +4,8 @@ import {
   PriceLaborUnitCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
+import { ReplaceSizeHeaderCellTemplateComponent } from '../../templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
 
 describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
@@ -42,6 +44,15 @@ describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          allowEditing: true,
+          customHeaderCellTemplate: {
+            templateName: 'replaceSizeHeaderCellTemplate',
+            component: ReplaceSizeHeaderCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'replaceSizeEditCellTemplate',
+            component: ReplaceSizeEditCellTemplateComponent,
+          },
         },
       },
       {
