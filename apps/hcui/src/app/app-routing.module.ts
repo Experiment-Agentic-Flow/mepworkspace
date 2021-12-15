@@ -171,10 +171,9 @@ const appRoutes: Routes = [
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService, EstimatesResolverService },
     data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Home,
       menuItemIds: ['menuProjects'],
     },
