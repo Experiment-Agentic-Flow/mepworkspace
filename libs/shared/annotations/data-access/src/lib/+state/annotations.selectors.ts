@@ -160,13 +160,21 @@ const getSelectedConnectedLineCircleAnnotations = createSelector(
   }
 );
 
-const getSelectedAnnotationAdderElevation = createSelector(getSelectedConnectedLineCircleAnnotations, (annotations) => {
+const getSelectedAnnotationIsAdder = createSelector(getSelectedConnectedLineCircleAnnotations, (annotations) => {
   if (annotations) {
-    return annotations[0]?.hasOwnProperty('adder') && annotations[0].adder !== null
-      ? annotations[0].adder
-      : annotations[0]?.elevation;
+    return annotations[0]?.hasOwnProperty('adder') && annotations[0].adder !== null ? true : false;
   }
 });
+
+const getSelectedAnnotationAdderElevation = createSelector(
+  getSelectedConnectedLineCircleAnnotations,
+  getSelectedAnnotationIsAdder,
+  (annotations, isAdder) => {
+    if (annotations) {
+      return isAdder ? annotations[0].adder : annotations[0]?.elevation;
+    }
+  }
+);
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -191,5 +199,6 @@ export const annotationsQuery = {
   getCountedValueByAnnotationId,
   getSelectedCountAnnotations,
   getSelectedConnectedLineCircleAnnotations,
-  getSelectedAnnotationAdderElevation
+  getSelectedAnnotationIsAdder,
+  getSelectedAnnotationAdderElevation,
 };

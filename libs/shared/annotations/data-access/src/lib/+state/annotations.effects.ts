@@ -402,10 +402,8 @@ export class AnnotationsEffects {
 
   annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationAdderElevationValueChanged),
-    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
-    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
-      const annotation = selectedAnnotationGroup?.annotations.filter((x) => x.id === selectedAnnotationId);
-      const isAdder = annotation[0]?.hasOwnProperty('adder') && annotation[0].adder !== null ? true : false;
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$, this.annotationsFacade.selectedAnnotationIsAdder$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId, isAdder]) => {
       const commandArgs = {
         groupId: selectedAnnotationGroup?.id,
         selectedAnnotationId: selectedAnnotationId,
