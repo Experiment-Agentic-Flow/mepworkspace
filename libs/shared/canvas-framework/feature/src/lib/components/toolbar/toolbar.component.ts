@@ -127,6 +127,10 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  disableTool(tool: CanvasCommand) {
+    return (tool.id === 'canvasToolDimensionLine' && this.isIsometric);
+  }
+
   ngOnDestroy() {
     if (this.keybindings) {
       this.unbindKeys(this.tools, this.keybindings);

@@ -10,7 +10,7 @@
       }"
       class="btn btn-light"
       title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
-      [disabled]="!tool.enabled || readOnly || (tool.id === 'canvasToolDimensionLine' && isIsometric)"
+      [disabled]="!tool.enabled || readOnly || disableTool(tool)"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool, $event)"
     >
