@@ -40,11 +40,11 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
   private initializeHubConnection() {
     if (!this.correlationId?.trim()) {
-      throw 'Correlation id should not empty.';
+      throw 'Correlation id should not be empty.';
     }
 
     if (!this.methodName?.trim()) {
-      throw 'Method name should not empty.';
+      throw 'Method name should not be empty.';
     }
 
     this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(this.correlationId);

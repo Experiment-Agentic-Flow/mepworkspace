@@ -1,3 +1,14 @@
 <div class="summary-grid-container mep-grid mep-grid-compact">
   <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [groupByColumns]="groupByColumns$ | async"></mep-grid>
+
+  <div *transloco="let t; read:'summary.distributorPricing'">
+    <mep-pricing-status
+      *ngIf="isPricingStatusVisible"
+      [statusHeading]="t('updatingPricingHeader')"
+      [statusMessage]="t('updatingPricingMessage')"
+      methodName="DistributorPriceUpdatesApplied"
+      (close)="onClosePricingStatus($event)"
+    >
+    </mep-pricing-status>
+  </div>
 </div>

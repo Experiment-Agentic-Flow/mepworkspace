@@ -69,6 +69,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
 
+  private isPricingStatusVisible = true;
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -399,6 +401,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           options.numberFormat = '0.000';
           break;
       }
+    }
+  }
+
+  onClosePricingStatus(isSuccess: Boolean) {
+    //this.isPricingStatusVisible = false;
+
+    if (isSuccess) {
+      this.mepGrid.dxGrid.instance.refresh();
     }
   }
 }

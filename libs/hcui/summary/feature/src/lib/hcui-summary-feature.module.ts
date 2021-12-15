@@ -51,6 +51,7 @@ import { SummaryNotficationCellTemplateComponent } from './components/summary-gr
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SummaryWorkBreakdownGroupingTemplateComponent } from './components/summary-grid/templates/summary-workbreakdown-grouping-template.component';
+import { SharedContentDistributorPricingStatusFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 export const summaryRoutes: Route[] = [
   {
@@ -96,6 +97,7 @@ export const summaryRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUiModule,
+    SharedContentDistributorPricingStatusFeatureModule,
   ],
   declarations: [
     SummaryComponent,

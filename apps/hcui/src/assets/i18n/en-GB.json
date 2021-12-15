@@ -138,6 +138,10 @@
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
     },
+    "distributorPricing": {
+      "updatingPricingHeader": "Updating Pricing",
+      "updatingPricingMessage": "Updating item distributor and item price from your selection"
+    },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
       "quoteName": "Quote name",
@@ -553,8 +557,8 @@
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
-      "newSearch":"New Search",
-      "repeatSearch":"Repeat Search"
+      "newSearch": "New Search",
+      "repeatSearch": "Repeat Search"
     },
     "autoCountSearch": {
       "cancelButton": "Cancel",
@@ -574,8 +578,8 @@
       "customRotationEndLabel": "End",
       "customRotationIntervalLabel": "Interval",
       "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-      "editSelection":"Edit Selection",
-      "graphicalElement":"Graphical element used for this Auto Count:"
+      "editSelection": "Edit Selection",
+      "graphicalElement": "Graphical element used for this Auto Count:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
@@ -584,14 +588,14 @@
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton":"Review on Drawing",
-      "selectAllResults": "Select All Results"      
+      "reviewOnDrawingButton": "Review on Drawing",
+      "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
       "cancelButton": "Cancel",
-      "contentReviewOnDrawing" : "Review on drawing in progress",
-      "cancelButtonReviewOnDrawing" : "End Review"
+      "contentReviewOnDrawing": "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing": "End Review"
     },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
@@ -817,7 +821,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode"
     },
