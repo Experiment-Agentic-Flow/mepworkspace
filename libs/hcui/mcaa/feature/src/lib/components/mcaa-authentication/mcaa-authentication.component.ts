@@ -23,11 +23,10 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
   featureToggleData$ = this.stateService.featureFlagData$;
   disableSaveButton = true;
   private isAlive = true;
-  userHome: string;
 
   constructor(
-    private stateService: StateService, 
-    private mcaaFacade: McaaFacade, 
+    private stateService: StateService,
+    private mcaaFacade: McaaFacade,
     private router: Router,
   ) { }
 
@@ -42,10 +41,6 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
         }
         this.showBusy$ = of(false);
       }
-    });
-
-    this.stateService.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
-      this.userHome = featureProjects ? 'projects' : 'estimates';
     });
   }
 
@@ -79,7 +74,7 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
   }
 
   onNavigateToHome() {
-    this.router.navigate([this.userHome]);
+    this.router.navigate(["projects"]);
   }
 
   onTryAgain() {

@@ -111,7 +111,6 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
-      featureProjects$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -217,29 +216,14 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should navigate to the correct home path on SameCustomerSelection action when featureProjects$ is false', () => {
-    const licenseFacadeStub = TestBed.inject(LicenseFacade);
-    licenseFacadeStub.featureProjects$ = of(false);
+  it('should navigate to the correct home path on SameCustomerSelection action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SameCustomerSelection() });
 
-    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: [new SameCustomerSelection(), false] }));
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
-  });
-
-  it('should navigate to the correct home path on SameCustomerSelection action when featureProjects$ is true', () => {
-    const licenseFacadeStub = TestBed.inject(LicenseFacade);
-    licenseFacadeStub.featureProjects$ = of(true);
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new SameCustomerSelection() });
-
-    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: [new SameCustomerSelection(), true] }));
+    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: new SameCustomerSelection() }));
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
@@ -347,9 +331,7 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should navigate to the correct home path on navigateToHome action when featureProjects$ is true', () => {
-    const licenseFacadeStub = TestBed.inject(LicenseFacade);
-    licenseFacadeStub.featureProjects$ = of(true);
+  it('should navigate to the correct home path on navigateToHome action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -358,19 +340,6 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.navigateToHome$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
-  });
-
-  it('should navigate to the correct home path on navigateToHome action when featureProjects$ is false', () => {
-    const licenseFacadeStub = TestBed.inject(LicenseFacade);
-    licenseFacadeStub.featureProjects$ = of(false);
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
-
-    expect(subject.navigateToHome$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
   describe('loadAnnotationsTemplateSuccess$', () => {
