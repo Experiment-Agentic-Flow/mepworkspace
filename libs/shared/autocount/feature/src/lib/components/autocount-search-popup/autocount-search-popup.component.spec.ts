@@ -168,12 +168,27 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('cancel()', () => {
-    it('should emit close event', () => {
+    beforeEach(() => {
+      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
+    });
+
+    it('if primary, should emit close event with no id', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
       component.cancel();
 
-      expect(closedSpy).toHaveBeenCalled();
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
+    });
+
+    it('if secondary, it should emit close event with parent search id', () => {
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.init('', {
+        secondarySearchArea: { searchId: 'parent-search-id' },
+      } as PatternSearchArea);
+      component.cancel();
+
+      expect(closedSpy).toHaveBeenCalledWith('parent-search-id');
     });
 
     it('should reset name', () => {

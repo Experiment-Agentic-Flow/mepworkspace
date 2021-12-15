@@ -3188,17 +3188,37 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onCloseAutoCountSearchPattern', () => {
-    it('should close search pattern dialog', () => {
+    it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
       component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
 
-      component.onCloseAutoCountSearchPattern();
+      component.onCloseAutoCountSearchPattern(undefined);
 
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(resultsValue).toEqual(false);
+          done();
+        });
+      });
+    });
+
+    it('if given a parent search id, should close create popup and open results popup', (done) => {
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
+
+      component.onCloseAutoCountSearchPattern('parent-search-id');
+
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(resultsValue).toEqual(true);
+          done();
+        });
       });
     });
   });
-  
+
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },

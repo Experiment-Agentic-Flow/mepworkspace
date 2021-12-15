@@ -28,7 +28,8 @@ export class AutoCountSearchPopupComponent {
   imgDataURL: string;
 
   @Output() editSearchArea = new EventEmitter();
-  @Output() close = new EventEmitter();
+  /** May emit parent search id of cancelled secondary search. */
+  @Output() close = new EventEmitter<string>();
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -142,7 +143,7 @@ export class AutoCountSearchPopupComponent {
 
   private onClose() {
     this.reset();
-    this.close.emit();
+    this.close.emit(this.area?.secondarySearchArea?.searchId);
   }
 
   private reset() {

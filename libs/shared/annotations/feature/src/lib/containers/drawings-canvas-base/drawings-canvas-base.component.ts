@@ -1179,8 +1179,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountSearchResultVisibleSubject.next(false);
   }
 
-  onCloseAutoCountSearchPattern(): void {
+  onCloseAutoCountSearchPattern(parentSearchId: string): void {
     this.isAutoCountSearchPatternVisibleSubject.next(false);
+    if (parentSearchId) {
+      this.isAutoCountSearchResultVisibleSubject.next(true);
+    }
   }
 
   private setDefaultAddersValue(): void {

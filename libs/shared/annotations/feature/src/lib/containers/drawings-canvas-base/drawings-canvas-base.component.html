@@ -167,7 +167,7 @@
     (onContentReady)="onContentReady($event)">
     <mep-autocount-search-popup
       (editSearchArea)="activateAutoCountTool()"
-      (close)="onCloseAutoCountSearchPattern()">
+      (close)="onCloseAutoCountSearchPattern($event)">
     </mep-autocount-search-popup>
   </dx-popup>
   <dx-popup id="{{autoCountSearchResultPopupId}}"
