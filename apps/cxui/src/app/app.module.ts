@@ -1,3 +1,5 @@
+import { projectsConfig } from './module-configs/projects.config';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -33,7 +35,6 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { ProjectsComponent } from './components/projects/projects.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -42,11 +43,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule,
-  StateService as NavigationStateServiceInterface,
-} from '@hcworkspace/shared/navigation/feature';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
@@ -60,9 +57,11 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
 
 @NgModule({
-  declarations: [AppComponent, ProjectsComponent],
+  declarations: [AppComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
@@ -80,6 +79,10 @@ import { distributorManagementConfig } from './module-configs/distributor-manage
     {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
     },
   ],
   imports: [
@@ -116,6 +119,7 @@ import { distributorManagementConfig } from './module-configs/distributor-manage
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
+    SharedProjectsDataAccessModule.forRoot(projectsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
   ],
 
