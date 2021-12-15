@@ -13,9 +13,10 @@ export class ContactsColumnDefinition {
     caption: this.translocoService.translate('contacts.name'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowSearch: true,
+    allowSearch: false,
     allowFiltering: false,
     width: '33%',
+    sortOrder: 'asc',
     calculateCellValue: (rowData) =>
       [rowData.firstName, rowData.lastName].join(' ').trim(),
   });
@@ -25,7 +26,7 @@ export class ContactsColumnDefinition {
     caption: this.translocoService.translate('contacts.email'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowSearch: true,
+    allowSearch: false,
     allowFiltering: false,
     width: '33%',
   });
@@ -35,7 +36,7 @@ export class ContactsColumnDefinition {
     caption: this.translocoService.translate('contacts.company'),
     cssClass: 'read-only-cell',
     allowSorting: false,
-    allowSearch: true,
+    allowSearch: false,
     allowFiltering: false,
     width: '33%',
   });

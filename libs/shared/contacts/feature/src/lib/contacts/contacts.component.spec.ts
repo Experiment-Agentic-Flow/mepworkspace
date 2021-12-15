@@ -22,6 +22,9 @@ describe('ContactsComponent', () => {
   @Component({ selector: 'mep-contacts-panel', template: '' })
   class ContactsPanelComponentStub {
     @Input() isPanelOpen = false;
+    @Input() isSpinnerVisible = false;
+    @Input() width = 122;
+    @Input() selectedContact = {};
   }
 
   const contacts: Contact[] = [
@@ -70,10 +73,10 @@ describe('ContactsComponent', () => {
   ];
 
   contactsFacadeStub = <any>{
-    saveContact(contact) {},
-    openPanel() {},
-    closePanel() {},
-    deleteContact() {},
+    saveContact(contact) { },
+    openPanel() { },
+    closePanel() { },
+    deleteContact() { },
     get contacts$() {
       return of(contacts);
     },
@@ -111,7 +114,7 @@ describe('ContactsComponent', () => {
             mode: undefined,
           },
           scrolling: {
-            showScrollbar: undefined,
+            showScrollbar: 'onHover',
           },
           paging: {
             pageSize: undefined,
@@ -211,7 +214,7 @@ describe('ContactsComponent', () => {
   [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
     it('should call onSelectionChanged', () => {
       const contactsFacade = TestBed.inject(ContactsFacade);
-      const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+      const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => { });
 
       const fixture = TestBed.createComponent(ContactsComponent);
       const component = fixture.componentInstance;
@@ -219,7 +222,7 @@ describe('ContactsComponent', () => {
 
       component.mepGrid = <any>{
         dxGrid: {
-          instance: { getSelectedRowsData() {} },
+          instance: { getSelectedRowsData() { } },
         },
       };
       component.isCreateContactPopUpVisible = true;
@@ -232,7 +235,7 @@ describe('ContactsComponent', () => {
 
   it('should not call editContact when popup is not visible and selection was changed', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -240,7 +243,7 @@ describe('ContactsComponent', () => {
 
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { getSelectedRowsData() {} },
+        instance: { getSelectedRowsData() { } },
       },
     };
     component.isCreateContactPopUpVisible = false;
@@ -252,7 +255,7 @@ describe('ContactsComponent', () => {
 
   it('should not call editContact when popup is not visible and selection was changed', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -260,7 +263,7 @@ describe('ContactsComponent', () => {
 
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { getSelectedRowsData() {} },
+        instance: { getSelectedRowsData() { } },
       },
     };
     component.isCreateContactPopUpVisible = false;
@@ -272,7 +275,7 @@ describe('ContactsComponent', () => {
 
   it('should create a contact', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ContactsComponent);
     const component = fixture.componentInstance;
@@ -382,7 +385,7 @@ describe('ContactsComponent', () => {
 
   it('should call contactsFacade.deleteContact if dialogResult is true', async () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
+    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => { });
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
@@ -400,7 +403,7 @@ describe('ContactsComponent', () => {
 
   it('should not call contactsFacade.deleteContact and deselect all rows if dialogResult is false', async () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
+    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => { });
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -409,7 +412,7 @@ describe('ContactsComponent', () => {
     const component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
-        instance: { deselectAll() {} },
+        instance: { deselectAll() { } },
       },
     };
     const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');

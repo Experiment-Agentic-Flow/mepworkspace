@@ -24,8 +24,9 @@ describe('ContactsColumnDefinition', () => {
         dataField: 'name',
         cssClass: 'read-only-cell',
         allowSorting: false,
-        allowSearch: true,
+        allowSearch: false,
         allowFiltering: false,
+        sortOrder: 'asc',
         width: '33%',
         calculateCellValue: () => 'calculateCellValue',
       },
@@ -36,7 +37,7 @@ describe('ContactsColumnDefinition', () => {
         dataField: 'email',
         cssClass: 'read-only-cell',
         allowSorting: false,
-        allowSearch: true,
+        allowSearch: false,
         allowFiltering: false,
         width: '33%',
       },
@@ -47,7 +48,7 @@ describe('ContactsColumnDefinition', () => {
         dataField: 'company',
         cssClass: 'read-only-cell',
         allowSorting: false,
-        allowSearch: true,
+        allowSearch: false,
         allowFiltering: false,
         width: '33%',
       },
@@ -69,10 +70,16 @@ describe('ContactsColumnDefinition', () => {
       });
     });
 
+    it(`should return the values ordered by name`, () => {
+      const definitions = TestBed.inject(ContactsColumnDefinition);
+
+      expect(definitions['name'].sortOrder).toEqual('asc');
+    });
+
     it(`should return the right value for calculateCellValue`, () => {
       const definitions = TestBed.inject(ContactsColumnDefinition);
 
-      expect(definitions['name'].calculateCellValue({firstName: 'test', lastName: 'test'})).toEqual('test test');
+      expect(definitions['name'].calculateCellValue({ firstName: 'test', lastName: 'test' })).toEqual('test test');
     });
 
     it(`calculateCellValue should not throw for undefined rowData property value`, () => {
