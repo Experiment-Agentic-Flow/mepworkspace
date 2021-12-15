@@ -1,28 +1,31 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
+import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
 describe('Draw Rectangular Workspace annotation and verify annotation properties', () => {
+  let _estimate: Estimate;
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _workspaceHelper = new WorkspaceHelper();
   const _annotationHelper = new AnnotationHelper();
   const _annotationSidePanelPage = new AnnotationSidePanelPage();
-
-  const projectName = 'LCC Automation';
+  
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
+  const distance = 15;
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    _estimate = await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
+    await browser.sleep(3000);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Draw Rectangular Workspace annotation and verify DEFAULT annotation properties', () => {
@@ -79,6 +82,36 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
 
     it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details Scale from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/16" = 1\'');
+    });
+  });
+
+  describe('Draw Rectangular Workspace annotation and verify CUSTOM, CALIBRATED scale annotation properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
+      const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord400];
+
+      await _annotationSidePanelPage.ClickCloseAnnotationSidePanel();
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
+      await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
+      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+    });
+
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details Type Annotation from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Rectangular Workspace');
+    });
+
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details User from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+    });
+
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details Name from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customRectWS');
+    });
+
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details Scale from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.56" = 1\'');
     });
   });
 
