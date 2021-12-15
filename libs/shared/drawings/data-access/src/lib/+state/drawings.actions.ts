@@ -63,10 +63,7 @@ export enum DrawingsActionTypes {
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
-  LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
-  UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
-  SelectUnitOfMeasurement = '[Drawing UoM] Select UoM',
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
   // Serverless Conversion Actions
@@ -335,25 +332,9 @@ export class SaveCalibratedDrawingScaleError implements Action {
   constructor(public payload: any) { }
 }
 
-//TODO verify that units of measurement should be included with drawings or placed somewhere else...
-export class LoadUnitsOfMeasurement implements Action {
-  readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
-  constructor() { }
-}
-
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
   constructor(public payload: UnitOfMeasure[]) { }
-}
-
-export class UnitsOfMeasurementLoadError implements Action {
-  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoadError;
-  constructor(public payload: any) { }
-}
-
-export class SelectUnitOfMeasurement implements Action {
-  readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
-  constructor(public scaleId: string) { }
 }
 
 
@@ -434,8 +415,7 @@ export type DrawingsAction =
   | EditDrawingRotation | EditDrawingRotationSuccess | EditDrawingRotationError
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
-  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
-  | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
+  | UnitsOfMeasurementLoaded
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
@@ -492,10 +472,7 @@ export const fromDrawingsActions = {
   CalibratedScaleSaved,
   SaveCalibratedDrawingScaleError,
 
-  LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,
-  UnitsOfMeasurementLoadError,
-  SelectUnitOfMeasurement,
 
   // Conversion Serverless
   RequestUploadDrawingBatch,
