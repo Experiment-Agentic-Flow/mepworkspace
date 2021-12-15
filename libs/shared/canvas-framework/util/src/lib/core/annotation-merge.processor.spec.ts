@@ -10,14 +10,15 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
 import Connection from './connection';
 import PendingSelectionManager from './pending-selection.manager';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
+import Selector from './selector';
+import { first } from 'rxjs/operators';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let annotationObject: AnnotationObjectInfo;
-  let connection: Connection;
   let pendingSelectionManager: PendingSelectionManager;
 
   beforeEach(() => {
@@ -30,7 +31,6 @@ describe('AnnotationMergeProcessor', () => {
 
     utilities = MockService(Utilities);
     annotationObject = MockService(AnnotationObjectInfo);
-    connection = MockService(Connection);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
@@ -152,10 +152,102 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeAnnotationGroups()', () => {
-    it('should get the oject group of the first and second item selected, check they are valid and call mergePointGroups if the groupTyppe is a pointGroup ', () => {
-      annotationMergeProcessor.cancelMerge();
+    it('should get the oject group of the first and second item selected, check they are valid and call mergePointGroups if the groupType is a pointGroup ', () => {
+      spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
+      {
+        if (groupId === "group1"){
+          return <any>{id: "group1"}
+        }
+        else if (groupId === "group2"){
+          return <any>{id: "group2"}
+        }
+        return null;
+      });
+      spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(true);
+      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
 
-      expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
+      annotationMergeProcessor.mergeAnnotationGroups({groupType: "pointGroup", groupId: "group1"}, {groupId: "group2"})
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
+      expect(annotationMergeProcessor.mergePointGroups).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
+    });
+
+    it('should not call mergePointGroups if the groups arent valid ', () => {
+      spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
+      {
+        if (groupId === "group1"){
+          return <any>{id: "group1"}
+        }
+        else if (groupId === "group2"){
+          return <any>{id: "group2"}
+        }
+        return null;
+      });
+      spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(false);
+      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
+
+      annotationMergeProcessor.mergeAnnotationGroups({groupType: "pointGroup", groupId: "group1"}, {groupId: "group2"})
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
+      expect(annotationMergeProcessor.mergePointGroups).not.toHaveBeenCalled();
+    });
+
+    it('should not call mergePointGroups if the first selected item is not a pointGroup', () => {
+      spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
+      {
+        if (groupId === "group1"){
+          return <any>{id: "group1"}
+        }
+        else if (groupId === "group2"){
+          return <any>{id: "group2"}
+        }
+        return null;
+      });
+      spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(true);
+      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
+
+      annotationMergeProcessor.mergeAnnotationGroups({groupType: "line", groupId: "group1"}, {groupId: "group2"})
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
+      expect(annotationMergeProcessor.mergePointGroups).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mergePointGroups()', () => {
+    it('should call dataSerializer.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted', () => {
+      const firstGroupSelected = [
+        {id: "item1", groupId: "group1", ordinal: 1, set(){}},
+        {id: "item2", groupId: "group1", ordinal: 2, set(){}},
+        {id: "item3", groupId: "group1", ordinal: 3, set(){}},
+      ];
+      const secondGroupSelected = [
+        {id: "item4", groupId: "group2", ordinal: 1, set(){}},
+        {id: "item5", groupId: "group2", ordinal: 2,set(){}},
+        {id: "item6", groupId: "group2", ordinal: 3,set(){}},
+      ];
+
+      const expectedSaveObjects = [
+        {
+          group: [  
+            jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1}),
+            jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2}),
+            jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
+            jasmine.objectContaining({id: "item4", ordinal: 5}),
+            jasmine.objectContaining({id: "item5", ordinal: 6}),
+            jasmine.objectContaining({id: "item6", ordinal: 7})
+          ],
+          crudOperation: "save"
+        },
+        { group: [ {groupId: "group2"}], crudOperation: "delete" }
+      ]
+
+      annotationMergeProcessor.mergePointGroups(firstGroupSelected,secondGroupSelected);
+
+      expect(dataSerializer.saveAnnotationGroups)
+        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
     });
   });
 });

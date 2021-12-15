@@ -76,8 +76,6 @@ export class AnnotationMergeProcessor {
   }
 
   mergePointGroups(firstGroupSelected,secondGroupSelected){
-   
-
     const lastPointOfStartGroup = firstGroupSelected[firstGroupSelected.length - 1];
     const firstPointOfEndGroup = secondGroupSelected[0];
     const secondGroupId = firstPointOfEndGroup.groupId;
