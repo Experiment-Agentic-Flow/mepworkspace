@@ -9,6 +9,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
 import Connection from './connection';
+import { FabricExtensionsPoint } from '../extensions/fabric.extensions.point';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -20,6 +21,7 @@ describe('AnnotationSplitProcessor', () => {
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+    jasmine.getEnv().allowRespy(true);
 
     utilities = MockService(Utilities);
     annotationObject = MockService(AnnotationObjectInfo);
@@ -62,7 +64,7 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         selectedObject: null
       }
-     
+
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
@@ -84,7 +86,7 @@ describe('AnnotationSplitProcessor', () => {
         selectedObject: {id: "123"},
         group: null,
       }
-     
+
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
@@ -94,9 +96,9 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         objects: [{id:"1234"}],
         selectedObject: {id: "123"},
-        group: [] 
+        group: []
       }
-     
+
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
@@ -118,9 +120,9 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         objects: [annotation],
         selectedObject: {id: "123"},
-        group: [annotation] 
+        group: [annotation]
       }
-     
+
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
@@ -128,17 +130,17 @@ describe('AnnotationSplitProcessor', () => {
 
     describe('splitPointGroup', () => {
       it('should save the objects if NEW annotations were denoted as part of the split and is a group of points', () => {
-        spyOn(ObjectUtils, 'generateGuid').and.returnValue("NEW_GUID");      
-  
+        spyOn(ObjectUtils, 'generateGuid').and.returnValue("NEW_GUID");
+
         const annotation = {id:"456", groupId:"1234", takeoffId: "123"}
         const event = {
           objects: [annotation],
           group: [{id:"1234", groupId:"1234", takeoffId: "123"},annotation] ,
           selectedObject: {}
         }
-       
+
         annotationSplitProcessor.splitAnnotationGroup(event);
-  
+
         expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(
           [annotation,{id:"1234", groupId:"NEW_GUID"}],
           { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
@@ -148,7 +150,7 @@ describe('AnnotationSplitProcessor', () => {
     describe('split Connected Line At A Point', () => {
       it('should call splitConnectedLineAtACirclePoint if groupType is connectedLine, selectedObject is not null and selected split location is a point', () => {
         spyOn(annotationSplitProcessor,"splitConnectedLineAtACirclePoint").and.returnValue();
-  
+
         const annotationCircle1 = {groupId:"1234", type: "circle"}
         const annotationLine = {groupId:"1234", type: "line"}
         const annotationCircle2 = {groupId:"1234", type: "circle",groupType: "connectedLine"}
@@ -158,9 +160,9 @@ describe('AnnotationSplitProcessor', () => {
           group: [{annotations: [annotationCircle1,annotationLine, annotationCircle2] }],
           selectedObject: annotationCircle2
         }
-       
+
         annotationSplitProcessor.splitAnnotationGroup(event);
-  
+
         expect(annotationSplitProcessor.splitConnectedLineAtACirclePoint).toHaveBeenCalledWith(annotationCircle2,event.group);
       });
     });
@@ -171,18 +173,18 @@ describe('AnnotationSplitProcessor', () => {
       spyOn(ObjectUtils, 'generateGuid').and.callFake(() => {
         uniqueId++;
         return "NEW_GUID_" + uniqueId;
-      });      
+      });
 
 
         spyOn(utilities,"setObjectSpecialStyle").and.returnValue();
         spyOn(annotationSplitProcessor,"addCircleToLine").and.returnValue();
-  
+
         const annotationCircle1 = {groupId:"1234", type: "circle", id: "1"};
         const annotationLine = {groupId:"1234", type: "line", id: "2"};
         const annotationCircle2 = {
-          groupId:"1234", 
-          type: "circle", 
-          id: "3",  
+          groupId:"1234",
+          type: "circle",
+          id: "3",
           clone: function (cloneCallback) {
             cloneCallback(Object.assign({}, this));
           },
@@ -193,17 +195,121 @@ describe('AnnotationSplitProcessor', () => {
         const expectedGroup = [
           jasmine.objectContaining(annotationCircle2),
           annotationLine2,
-          annotationCircle3,          
+          annotationCircle3,
           {groupId:"NEW_GUID_1", type: "circle", id: "1"},
           {groupId:"NEW_GUID_1", type: "line", id: "2"},
           jasmine.objectContaining({groupId:"NEW_GUID_1", type: "circle", id: "NEW_GUID_2"}),
         ]
 
-        const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2,annotationLine2,annotationCircle3] 
-         
+        const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2,annotationLine2,annotationCircle3]
+
         annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2,selectedGroup);
 
         expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(expectedGroup, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+    });
+  });
+
+  describe('segmentLineWithPoint', () => {
+    let annotationCircle1, annotationLine, annotationCircle2;
+
+    beforeEach(() => {
+      FabricExtensionsPoint.initialize();
+
+      annotationCircle1 = {
+        groupId:"1234",
+        type: "circle",
+        ordinal: 1,
+        connectionIds:[{lineId: '1'}],
+        canvas: {add: function(){}},
+        setCoords: function(){},
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set(item){
+          this.ordinal = item.ordinal;
+          this.adder = item.adder;
+          this.top = item.top;
+          this.left = item.left;
+        },
+      }
+      annotationLine = {
+        groupId:"1234",
+        type: "line",
+        ordinal: 2,
+        canvas: {add: function(){}},
+        setCoords: function(){},
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set(item){
+          this.ordinal = item.ordinal;
+          this.adder = item.adder;
+          this.top = item.top;
+          this.left = item.left;
+        },
+      }
+      annotationCircle2 = {
+        groupId:"1234",
+        type: "circle",
+        ordinal: 3,
+        connectionIds:[{lineId: '2'}],
+        canvas: {add: function(){}},
+        groupType: "connectedLine",
+        setCoords: function(){},
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set(item){
+          this.ordinal = item.ordinal;
+          this.adder = item.adder;
+          this.top = item.top;
+          this.left = item.left;
+        },
+      }
+    });
+    it('should return a line segment with 3 circles and 2 lines', () => {
+      const saveSpy = spyOn(dataSerializer, 'saveObjectsAsTransaction');
+
+      const event = {
+        group: [annotationCircle1,annotationLine, annotationCircle2],
+        selectedObject: annotationLine,
+        canvasClickPoint: {x: 5, y: 5}
+      }
+
+      annotationSplitProcessor.segmentLineWithPoint(event);
+
+      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      expect(saveGroup.length).toEqual(5);
+      expect(saveGroup.filter(x => x.type === "circle").length).toEqual(3);
+      expect(saveGroup.filter(x => x.type === "line").length).toEqual(2);
+    });
+
+    it('should return a line segment with 4 circles and 3 lines', () => {
+      const saveSpy = spyOn(dataSerializer, 'saveObjectsAsTransaction');
+
+      let event = {
+        group: [annotationCircle1,annotationLine, annotationCircle2],
+        selectedObject: annotationLine,
+        canvasClickPoint: {x: 5, y: 5}
+      }
+
+      annotationSplitProcessor.segmentLineWithPoint(event);
+
+      let saveGroup = saveSpy.calls.mostRecent().args[0];
+
+      event = {
+        group: saveGroup,
+        selectedObject: saveGroup[3],
+        canvasClickPoint: {x: 10, y: 10}
+      }
+
+      annotationSplitProcessor.segmentLineWithPoint(event);
+
+      saveGroup = saveSpy.calls.mostRecent().args[0];
+
+      expect(saveGroup.length).toEqual(7);
+      expect(saveGroup.filter(x => x.type === "circle").length).toEqual(4);
+      expect(saveGroup.filter(x => x.type === "line").length).toEqual(3);
     });
   });
 
@@ -211,22 +317,22 @@ describe('AnnotationSplitProcessor', () => {
     it('should set the top, left ordinal and adder properties on the new circle and add the circle to the canvas', () => {
       spyOn(annotationSplitProcessor,"findLocationOnLineCloseToCircle").and.returnValue(<any>{x: 20, y:30});
       spyOn(annotationSplitProcessor,"connectLineToCircle").and.returnValue();
-      spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();      
+      spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const line =  {
-        groupId:"NEW_GROUP_ID", 
-        type: "line", 
-        id: "2", 
-        ordinal: 5, 
-        canvas: { 
+        groupId:"NEW_GROUP_ID",
+        type: "line",
+        id: "2",
+        ordinal: 5,
+        canvas: {
           add(){}
         }
       };
       const newCircle =  {
-        groupId:"NEW_GROUP_ID", 
-        type: "circle", 
-        id: "NEW_GUID2", 
-        ordinal: 0, 
+        groupId:"NEW_GROUP_ID",
+        type: "circle",
+        id: "NEW_GUID2",
+        ordinal: 0,
         top: 0,
         left: 0,
         set(item){
@@ -239,7 +345,7 @@ describe('AnnotationSplitProcessor', () => {
       };
       spyOn(newCircle,'setCoords');
       spyOn(line.canvas,'add');
-        
+
       annotationSplitProcessor.addCircleToLine(line, newCircle);
 
       expect(annotationSplitProcessor.connectLineToCircle).toHaveBeenCalledWith(line,newCircle,'end');
@@ -252,9 +358,9 @@ describe('AnnotationSplitProcessor', () => {
   describe('connectLineToCircle', () => {
     it('should set the connection properties on the circle to be the line', () => {
       spyOn(connection,"connect").and.returnValue();
-    
+
       const line =  {id: "LINE_123"};
-      const newCircle =  {id: "NEW_CIRCLE"} 
+      const newCircle =  {id: "NEW_CIRCLE"}
 
       annotationSplitProcessor.connectLineToCircle(line, newCircle,'end');
 
@@ -272,7 +378,7 @@ describe('AnnotationSplitProcessor', () => {
         y1: 0.3638504222536625,
         y2: -0.3638504222536625
       };
-      const newCircle =  {id: "NEW_CIRCLE", radius: 3, strokeWidth: 3} 
+      const newCircle =  {id: "NEW_CIRCLE", radius: 3, strokeWidth: 3}
 
       const circleLocation = annotationSplitProcessor.findLocationOnLineCloseToCircle(line, newCircle);
 
