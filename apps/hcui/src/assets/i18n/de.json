@@ -562,6 +562,7 @@
       "searchButton": "Suchen",
       "autoCountLabel": "Automatische Zählung",
       "primarySearchLabel": "Neue Primärsuche",
+      "secondarySearchLabel": "Neue Sekundärsuche",
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "confidenceLabel": "Konfidenz",
