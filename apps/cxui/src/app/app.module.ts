@@ -125,4 +125,4 @@ import { TranslocoRootModule } from './transloco-root.module';
 
   bootstrap: [AppComponent],
 })
-export class AppModule {}o sa vad maine
+export class AppModule {}
