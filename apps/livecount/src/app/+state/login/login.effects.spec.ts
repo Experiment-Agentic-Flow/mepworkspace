@@ -115,6 +115,14 @@ describe('LoginEffects', () => {
     });
   });
 
+  it(`should navigateto "${ROUTE_PATHS.API_ERROR}" route on [Customer] No Customer Available`, (done) => {
+    actions$ = of({ type: '[Customer] No Customer Available' });
+
+    effects.noCustomers$.subscribe(() => {
+      expectNavigatedTo(ROUTE_PATHS.API_ERROR);
+      done();
+    });
+  });
 
   it(`should navigateto "${ROUTE_PATHS.REGION}" route on [Orchestration] Navigate to home`, (done) => {
     actions$ = of({ type: '[Orchestration] Navigate to region' });
