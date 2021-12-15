@@ -190,20 +190,27 @@ describe('AnnotationSplitProcessor', () => {
         const annotationLine2 = {groupId:"1234", type: "line", id: "4"};
         const annotationCircle3 = {groupId:"1234", type: "circle", id: "5"};
 
-        const expectedGroup = [
-          jasmine.objectContaining(annotationCircle2),
-          annotationLine2,
-          annotationCircle3,          
-          {groupId:"NEW_GUID_1", type: "circle", id: "1"},
-          {groupId:"NEW_GUID_1", type: "line", id: "2"},
-          jasmine.objectContaining({groupId:"NEW_GUID_1", type: "circle", id: "NEW_GUID_2"}),
+        const expectedSaveObjects = [
+          {
+            group: [ jasmine.objectContaining(annotationCircle2), annotationLine2, annotationCircle3 ],
+            crudOperation: "save"
+          },
+          {
+            group: [ 
+              {groupId:"NEW_GUID_1", type: "circle", id: "1"},
+              {groupId:"NEW_GUID_1", type: "line", id: "2"},
+              jasmine.objectContaining({groupId:"NEW_GUID_1", type: "circle", id: "NEW_GUID_2"}),
+             ],
+            crudOperation: "save"
+          },
         ]
 
         const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2,annotationLine2,annotationCircle3] 
          
         annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2,selectedGroup);
 
-        expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedGroup, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+        expect(dataSerializer.saveAnnotationGroups)
+        .toHaveBeenCalledWith(expectedSaveObjects, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
     });
   });
 

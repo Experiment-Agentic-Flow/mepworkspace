@@ -426,7 +426,6 @@ export class CanvasManager {
       type: 'notify'
     });
 
-    // Call the merge processor (to be implemented)
     this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
   }
 
