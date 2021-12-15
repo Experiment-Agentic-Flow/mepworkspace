@@ -16,6 +16,7 @@ import {
   LicenseActionTypes,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
+  RequestTrial,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
@@ -77,7 +78,13 @@ export class LoginEffects {
     ofType(LicenseActionTypes.SameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
-
+    
+  //Note: this actually needed to be navigated to create trial page
+  //this should be taken care while we implementing LC SKU
+  noCustomers$ = createEffect(() => this.actions$.pipe(
+    ofType(CustomerActionTypes.NoCustomerAvailable),
+    tap(() => this.navigateToApiError())
+  ), { dispatch: false });
 
   checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
@@ -148,5 +155,9 @@ export class LoginEffects {
 
   private navigateToRegion() {
     this.router.navigate([ROUTE_PATHS.REGION]);
+  }
+
+  private navigateToApiError() {
+    this.router.navigate([ROUTE_PATHS.API_ERROR]);
   }
 }
