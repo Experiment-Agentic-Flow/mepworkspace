@@ -38,9 +38,9 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    // './specs/logon/logon.e2e-spec.ts',
+     './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
-     './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
+    // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
     // './specs/lineHighlighter/drawLineHighlighter.e2e-spec.ts',
     // './specs/polygon/drawPolygon.e2e-spec.ts',
