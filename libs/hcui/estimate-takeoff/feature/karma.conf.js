@@ -18,10 +18,10 @@ module.exports = function(config) {
       dir: join(__dirname, '../../../../testreports/hcui-estimate-takeoff-feature/coverage'),
       thresholds: {
         global: {
-          statements: 97,
+          statements: 98,
           branches: 90,
           functions: 96,
-          lines: 97
+          lines: 98
         }
       }
     }
