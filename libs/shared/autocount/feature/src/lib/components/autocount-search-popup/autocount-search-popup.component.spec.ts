@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -91,7 +91,7 @@ describe('AutocountSearchPopupComponent', () => {
       expect(closedSpy).toHaveBeenCalled();
     });
 
-    it('should create pattern search', () => {
+    it('should create primary pattern search', () => {
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
@@ -104,6 +104,39 @@ describe('AutocountSearchPopupComponent', () => {
       component.search();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: undefined,
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+      });
+    });
+
+    it('should create secondary pattern search', () => {
+      component.searchName = 'My Fixture';
+      component.selectedConfidence = 65;
+
+      component.init('test-url', {
+        patternHeight: 4,
+        patternWidth: 5,
+        patternX: 6,
+        patternY: 7,
+        secondarySearchArea: {
+          searchId: 'parent-search-id',
+          centerX: 8,
+          centerY: 9,
+          height: 2,
+          width: 3,
+        },
+      });
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: 'parent-search-id',
         x: 6,
         y: 7,
         width: 5,

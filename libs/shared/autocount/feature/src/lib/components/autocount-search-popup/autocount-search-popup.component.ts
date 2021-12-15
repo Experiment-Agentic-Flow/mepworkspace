@@ -74,6 +74,7 @@ export class AutoCountSearchPopupComponent {
   private createPatternSearch() {
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
+      searchId: this.area.secondarySearchArea?.searchId,
       x: this.area.patternX,
       y: this.area.patternY,
       width: this.area.patternWidth,
