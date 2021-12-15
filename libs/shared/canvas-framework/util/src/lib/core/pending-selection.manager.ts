@@ -30,15 +30,10 @@ export default class PendingSelectionManager {
   }
 
   verifySelection(selection) {
-    if (!this.initialSelection) {
-        return false;
-    }
-
-    try {
-      return true;
-    } catch (err) {
+    if (!selection || !selection.groupId){
       return false;
-    }
+    } 
+    return true;
   }
 
   cancelSelection(){
