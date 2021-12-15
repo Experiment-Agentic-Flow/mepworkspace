@@ -1884,4 +1884,62 @@ describe('CanvasManager', () => {
       })
     );
   });
+
+  describe('updateObjectAdderElevationValue', () => {
+    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; set: any; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, set: jasmine.createSpy('set'), dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with updated adder value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 12, isAdder: true  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(groupObj1.set).toHaveBeenCalledWith({ adder: 12, elevation: 0 });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should save objects with updated elevation value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 13, isAdder: false  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(groupObj1.set).toHaveBeenCalledWith({ adder: null, elevation: 13 });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id and selected annotation id are undefined', () => {
+      const properties = { groupId: undefined, selectedAnnotationId: undefined };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(groupObj1.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not update adder/elevation object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1' };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(groupObj1.dirty).toBeFalsy();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
 });
