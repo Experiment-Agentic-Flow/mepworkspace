@@ -7,7 +7,7 @@ import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationH
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Manual Count annotation and verify annotation properties', () => {
+describe('Draw Manual Count annotation with Default Style and Layer and verify annotation properties', () => {
   let _estimate: Estimate;
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _annotationHelper = new AnnotationHelper();
@@ -24,7 +24,7 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Draw a 3 point manual count annotation group and verify annotation properties with the checkbox of Include in Count selected', () => {
+  describe('Draw a 3 point manual count annotation group with Default Style and Layer and verify annotation properties with the checkbox of Include in Count SELECTED', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
@@ -34,20 +34,14 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw 3 point manual count annotation group - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Count');
-    });
-  
-    it('should draw 3 point manual count annotation group - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
-    });
-  
-    it('should draw 3 point manual count annotation group - verify details Total Length from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsTotalLengthAndCount()).toBe('3 of 3');
+    it('should verify Annotation Side Panel Properties for Manual Count annotation group drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationLengthCount()).toBe('3 of 3');
     });
   }); 
 
-  describe('Draw a 3 point manual count annotation group and verify annotation properties with the checkbox of Include in Count deselected', () => {
+  describe('Draw a 3 point manual count annotation group with Default Style and Layer and verify annotation properties with the checkbox of Include in Count DESELECTED', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
       const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
@@ -62,17 +56,10 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
     });
 
-    it('should draw 3 point manual count annotation group - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Count');
-    });
-  
-    it('should draw 3 point manual count annotation group - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
-    });
-  
-    it('should draw 3 point manual count annotation group - verify details Total Length from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsTotalLengthAndCount()).toBe('2 of 3');
+    it('should verify Annotation Side Panel Properties for Manual Count annotation group drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationLengthCount()).toBe('2 of 3');
     });
   });
-
 });

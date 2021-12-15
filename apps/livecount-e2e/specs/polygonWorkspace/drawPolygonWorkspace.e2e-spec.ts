@@ -39,11 +39,11 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
     });
 
     it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
     });
 
     it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details Name from annotation properties', async () => {
@@ -68,11 +68,11 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Name from annotation properties', async () => {
@@ -98,11 +98,11 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Name from annotation properties', async () => {
@@ -127,11 +127,11 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
     });
 
     it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
     });
 
     it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
     });
 
     it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details Name from annotation properties', async () => {

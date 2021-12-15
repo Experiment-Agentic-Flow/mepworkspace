@@ -79,11 +79,11 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 6)).toBe(20);
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 8)).toBe(20);
       // Total Length
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(1)).toBe('133.32 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('133.32 ft');
       // Total Count
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(2)).toBe('5 of 5');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('5 of 5');
       // Total Segments
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(3)).toBe('4 of 4');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(3)).toBe('4 of 4');
     });
   });
 
@@ -131,11 +131,11 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 14)).toBe(40);
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 18)).toBe(50);
       // Total Length
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(1)).toBe('238.81 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('238.81 ft');
       // Total Count
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(2)).toBe('10 of 10');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('10 of 10');
       // Total Segments
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(3)).toBe('9 of 9');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(3)).toBe('9 of 9');
     });
   });
 
@@ -168,11 +168,11 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 6)).toBe(50);
       expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 8)).toBe(50);
       // Total Length
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(1)).toBe('283.32 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('283.32 ft');
       // Total Count
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(2)).toBe('5 of 5');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('5 of 5');
       // Total Segments
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(3)).toBe('4 of 4');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(3)).toBe('4 of 4');
     });
   });
 });

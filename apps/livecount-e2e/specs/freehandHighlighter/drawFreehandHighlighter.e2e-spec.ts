@@ -7,7 +7,7 @@ import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Freehand Highlighter and verify annotation properties', () => {
+describe('Draw Freehand Highlighter with Default Style and Layer and verify annotation properties', () => {
   let _estimate: Estimate;
   const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _annotationHelper = new AnnotationHelper();
@@ -24,7 +24,7 @@ describe('Draw Freehand Highlighter and verify annotation properties', () => {
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Verify annotation group properties for NON-DISCONNECTED Freehand Highlighter ', () => {
+  describe('Verify Annotation Side Panel Properties for NON-DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', () => {
 
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord150, CoordinatesResources.XCoord500];
@@ -35,16 +35,13 @@ describe('Draw Freehand Highlighter and verify annotation properties', () => {
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw NON-DISCONNECTED Freehand Highlighter annotation - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Freehand Highlighter');
-    });
-  
-    it('should draw NON-DISCONNECTED Freehand Highlighter annotation - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+    it('should verify Annotation Side Panel Properties for NON-DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Verify annotation group properties for DISCONNECTED Freehand Highlighter', () => {
+  describe('Verify Annotation Side Panel Properties for DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', () => {
     
     beforeAll(async () => {
       const xArray0 = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord500];
@@ -59,13 +56,9 @@ describe('Draw Freehand Highlighter and verify annotation properties', () => {
       await _annotationHelper.mouseMoveToXYCoordClick(xArray0[0], yArray0[0]);
     });
 
-    it('should draw DISCONNECTED Freehand Highlighter annotation group - verify details Type Annotation from annotation properties', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Freehand Highlighter');
-    });
-
-    it('should draw DISCONNECTED Freehand Highlighter annotation goup - verify details User from annotation properties', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+    it('should verify Annotation Side Panel Properties for DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', async () => {
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
-
 });
