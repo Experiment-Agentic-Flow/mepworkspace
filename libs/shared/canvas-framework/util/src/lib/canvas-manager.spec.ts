@@ -1,7 +1,9 @@
+import { TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import { isNull } from 'util';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
@@ -13,6 +15,7 @@ import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { MODES } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -52,6 +55,7 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
   let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
@@ -65,12 +69,18 @@ describe('CanvasManager', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
+  let spyResults;
+  let spies;
+
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
+    spyOnAllFunctions(annotationMergeProcessor);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -104,22 +114,6 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-
-    canvasManager = new CanvasManager(
-      activeCanvasService,
-      annotationDeleteProcessor,
-      connection,
-      cursorEventsHandler,
-      cursorEventsProcessor,
-      dataSerializer,
-      decoration,
-      fabricExtensionsService,
-      keyboardEventsHandler,
-      objectEventsHandler,
-      panZoomEventsHandler,
-      utilities,
-      workspaceUtil
-    );
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -160,12 +154,8 @@ describe('CanvasManager', () => {
 
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
-  });
 
-  let spyResults;
-  let spies;
 
-  beforeEach(() => {
     spyResults = {
       Selector: {
         getGroupByObject: [],
@@ -196,6 +186,28 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
+
+    
+    canvasManager = TestBed.configureTestingModule({
+      providers: [
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: Connection, useValue: connection },
+        { provide: CursorEventsHandler, useValue: cursorEventsHandler },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: FabricExtensionsService, useValue: fabricExtensionsService },
+        { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ObjectEventsHandler, useValue: objectEventsHandler },
+        { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+
+      ],
+    }).inject(CanvasManager);
+
   });
 
   function buildDocs(length) {
@@ -215,23 +227,7 @@ describe('CanvasManager', () => {
 
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
-      (fabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(
-        activeCanvasService,
-        annotationDeleteProcessor,
-        connection,
-        cursorEventsHandler,
-        cursorEventsProcessor,
-        dataSerializer,
-        decoration,
-        fabricExtensionsService,
-        keyboardEventsHandler,
-        objectEventsHandler,
-        panZoomEventsHandler,
-        utilities,
-        workspaceUtil
-      );
-      expect(fabricExtensionsService.initialize).toHaveBeenCalledWith();
+      expect(fabricExtensionsService.initialize).toHaveBeenCalled();
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
@@ -249,8 +245,10 @@ describe('CanvasManager', () => {
         objectEventsHandler,
         panZoomEventsHandler,
         utilities,
-        workspaceUtil
+        workspaceUtil,
+        annotationMergeProcessor
       );
+
       expect(ActiveTool.setToolCallback).toBeDefined();
     });
   });
@@ -1046,7 +1044,7 @@ describe('CanvasManager', () => {
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
-      canvasManager.activateMergeMode();
+      canvasManager.activateMergeMode({id:"test"});
 
       expect(invokeSpy).toHaveBeenCalledWith(invocation);
     });

@@ -278,13 +278,28 @@ describe('DataSerializer', () => {
     it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
       spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{objects:[{id:"12345"}], options: {test: "test123"} });
 
-      dataSerializer.saveAnnotationGroups([{groupId: "test1"}, {groupId: "test1"}],
-      { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      const annotationGroupSaveObjects = [
+        {
+          group: [{groupId: "test1"}, {groupId: "test1"}],
+          crudOperation: "save"
+        }
+      ]
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split }
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects,saveOptions);
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
-      expect(callbackArgs.data.objects).toEqual([{objects:[{id:"12345"}], options: {test: "test123"} }]);
+      expect(callbackArgs.data.objects).toEqual([
+        {
+          command:{
+            objects:[{id:"12345"}], 
+            options: {test: "test123"} 
+          },
+          crudOperation: "save"
+        }
+      ]);
       expect(callbackArgs.data.options).toEqual({saveType: SaveType.split});
     
     });

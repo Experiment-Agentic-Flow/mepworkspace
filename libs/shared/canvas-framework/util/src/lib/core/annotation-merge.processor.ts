@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
+import { take } from "rxjs/operators";
 import ActiveCanvas from "../+state/active-canvas";
 import Config from "../config/config";
 import Calculate from "./calculate";
@@ -23,19 +24,14 @@ export class AnnotationMergeProcessor {
     private dataSerializer: DataSerializer,
     private pendingSelectionManager: PendingSelectionManager,
     private utilities: Utilities) {
-
-      
-
   }
 
   startMerge(firstItemSelected){
-    this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
-      this.mergeAnnotationGroups(selections.firstItemSelected,selections.secondItemSelected)
+    this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {
+      this.mergeAnnotationGroups(selections.firstItemSelected,selections.secondItemSelected);
     });
 
     this.pendingSelectionManager.startSelection(firstItemSelected);
-    
-    
   }
 
   cancelMerge(){
@@ -43,10 +39,6 @@ export class AnnotationMergeProcessor {
   }
 
   isMergeSelectionValid(firstGroupSelected, secondGroupSelected){
-    if (!AnnotationObjectInfo.supportMerge(firstGroupSelected)) {
-      return;
-    }
-
     if (!firstGroupSelected || firstGroupSelected.length < 1){
       return false;
     }
@@ -60,6 +52,10 @@ export class AnnotationMergeProcessor {
     }
 
     if (firstGroupSelected[0].groupType !== secondGroupSelected[0].groupType) {
+      return false;
+    }
+
+    if (!AnnotationObjectInfo.supportMerge(firstGroupSelected)) {
       return false;
     }
 
@@ -100,8 +96,7 @@ export class AnnotationMergeProcessor {
     ].forEach(prop => {
         commonPropertySet[prop] = propertySetSource[prop];
     });
-    // TODO: MEPLE-5470: determine common detail scale (workspace)
-
+   
     const mergedObjectGroup = []
     if (propertySetSource === firstPointOfEndGroup || 
       Object.keys(commonPropertySet).some(prop => lastPointOfStartGroup[prop] !== commonPropertySet[prop])
@@ -114,10 +109,7 @@ export class AnnotationMergeProcessor {
         mergedObjectGroup.push(startObj);
       });
     }
-    //const canvas = lastPointOfStartGroup.canvas;
-
    
-
     secondGroupSelected.forEach((endObj, i) => {
       endObj.ordinal = lastPointOfStartGroup.ordinal + i + 2;
       endObj.set(commonPropertySet);
