@@ -29,13 +29,13 @@
         <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount>0"><label>{{ t('totalSegments') }}: </label>
           <span class="annotation-detail-value"> {{annotationSegmentsCount.countedSegments}} {{ t('of') }}
             {{annotationSegmentsCount.totalCount}} </span></div>
-            <form id="updateAdderElevationForm" [formGroup]="updateAdderElevationForm" *ngIf="showAdderElevationForm">
+            <form id="updateAdderElevationForm" *ngIf="showAdderElevationForm" [formGroup]="updateAdderElevationForm">
               <div class="form-group">
                 <label for="updateAdderElevationTextInput" class="theme-input-label">
                   {{adderElevationMode === 'Adder' ? t('adderLabel') : t('elevationLabel')}}
                 </label>
                 <input #updateAdderElevationTextInput id="updateAdderElevationTextInput" (keyup)="onChangeAdderElevation($event.target.value)" class="theme-input" name="adderElevationControl"
-                  formControlName="adderOrElevationValue" />
+                  formControlName="adderOrElevationValue"/>
               </div>
             </form>
             <form id="updatNoteForm" [formGroup]="updateNoteform" *ngIf="annotationType?.includes('Note')">

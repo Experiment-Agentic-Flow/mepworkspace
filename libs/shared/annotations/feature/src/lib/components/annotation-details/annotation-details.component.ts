@@ -41,6 +41,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   adderOrElevationValue = 0;
   showAdderElevationForm: boolean;
   adderElevationMode = '';
+  selectedAnnotationIsAdder: boolean;
 
   get label() {
     return this.form.get('label');
@@ -154,13 +155,24 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.annotationsFacade.selectedConnectedLineCircleAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedConnectedLineCircleAnnotations => {
-      this.showAdderElevationForm = selectedConnectedLineCircleAnnotations?.length > 0;
-    });
+    this.annotationsFacade.selectedConnectedLineCircleAnnotations$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedConnectedLineCircleAnnotations) => {
+        this.showAdderElevationForm = selectedConnectedLineCircleAnnotations?.length > 0;
+      });
 
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
       this.adderElevationMode = settings.verticalLength;
     });
+
+    this.annotationsFacade.selectedAnnotationIsAdder$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedAnnotationIsAdder) => {
+        this.selectedAnnotationIsAdder = selectedAnnotationIsAdder;
+        this.isAdderElevationFormDisabled
+          ? this.updateAdderElevationForm.disable()
+          : this.updateAdderElevationForm.enable();
+      });
   }
 
   onWorkspaceLabelChanged() {
@@ -198,7 +210,16 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   createAdderElevationForm(): void {
     this.updateAdderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl(this.adderOrElevationValue)
+      adderOrElevationValue: new FormControl(this.adderOrElevationValue),
     });
+  }
+
+  get isAdderElevationFormDisabled(): boolean {
+    return !(
+      (this.adderElevationMode === 'Adder' && this.selectedAnnotationIsAdder) ||
+      (this.adderElevationMode === 'Elevation' &&
+        !this.selectedAnnotationIsAdder &&
+        this.previouseAdderElevationValue > 0)
+    );
   }
 }

@@ -32,6 +32,7 @@ export class AnnotationsFacade {
   selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
   selectedConnectedLineCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotations);
+  selectedAnnotationIsAdder$ = this.store.select(annotationsQuery.getSelectedAnnotationIsAdder);
   selectedAnnotationAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevation);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
