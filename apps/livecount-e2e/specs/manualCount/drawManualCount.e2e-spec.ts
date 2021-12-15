@@ -34,15 +34,15 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
     });
 
     it('should draw 3 point manual count annotation group - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
     });
   
     it('should draw 3 point manual count annotation group - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
     });
   
     it('should draw 3 point manual count annotation group - verify details Total Length from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsTotalLengthAndCount()).toBe('3 of 3');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationLengthCount()).toBe('3 of 3');
     });
   }); 
 
@@ -59,15 +59,15 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
     });
 
     it('should draw 3 point manual count annotation group - verify details Type Annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
     });
   
     it('should draw 3 point manual count annotation group - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUser()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
     });
   
     it('should draw 3 point manual count annotation group - verify details Total Length from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsTotalLengthAndCount()).toBe('2 of 3');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationLengthCount()).toBe('2 of 3');
     });
   });
 

@@ -1,27 +1,28 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify annotation properties', () => {
+describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify annotation side panel properties', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
-  const _stateHandler = new StateHandler();
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _workspaceHelper = new WorkspaceHelper();
   const distance = 15;
 
-  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+      await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify annotation properties', () => {
@@ -33,22 +34,19 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(1010, 95);
     });
 
-    it('should verify annotation Screen Length from Detail Scale property for placed Polygon Workspace annotation with CALIBRATE SCALE', async () => {
-      expect(await _stateHandler.GetWorkspaceDetailScale('screenLength', 0, 0)).toBe(1)
-    });
-
-    it('should verify annotation Drawing Length from Detail Scale property for placed Polygon Workspace annotation with CALIBRATE SCALE', async () => {
-      expect(await _stateHandler.GetWorkspaceDetailScale('drawingLength', 0, 0)).toBe(1.93);
-    });
-
-    it('should verify annotation Name from Detail Scale property for placed Polygon Workspace annotation with CALIBRATE SCALE', async () => {
-      expect(await _stateHandler.GetWorkspaceDetailScale('name', 0, 0)).toBe('0.52" = 1\'');
+    it('should verify annotation side panel for placed Polygon Workspace annotation with CALIBRATED SCALE', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customPolyWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('0.50" = 1\'');
     });
   });
 
-  describe('Draw Length annotation in CALIBRATED Polygon Workspace annotation and verify annotation properties', () => {
+  describe('Draw Length annotation in CALIBRATED Polygon Workspace annotation and verify annotation side panel properties', () => {
     beforeAll(async () => {
       const xArrayPolygonWS = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord900];
       const yArrayPolygonWS = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
@@ -59,12 +57,18 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength, true);
-
       await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(950, 200);
     });
 
-    it('should verify Length property for Length annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 1)).toBe(2.49);
+    it('should verify annotation side panel for Length annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Length');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2.49 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('2 of 2');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(3)).toBe('1 of 1');
     });
   });
 
@@ -79,20 +83,21 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular, true);
-
       await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(960, 510);
     });
 
-    it('should verify Area property for Rectangle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 4, 0)).toBe(11.78);
-    });
-
-    it('should verify Length property for Rectangle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 4, 0)).toBe(14.44);
+    it('should verify annotation side panel for Rectangle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangle');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('11.82 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('14.46 ft');
     });
   });
 
-  describe('Draw Circle annotation in CALIBRATED Polygon Workspace annotation and verify annotation properties', () => {
+  describe('Draw Circle annotation in CALIBRATED Polygon Workspace annotation and verify annotation side panel properties', () => {
     beforeAll(async () => {
       const xArrayPolygonWS = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500, CoordinatesResources.XCoord500, CoordinatesResources.XCoord300];
       const yArrayPolygonWS = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord250, CoordinatesResources.YCoord250];
@@ -103,20 +108,21 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle, true);
-
       await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(400, 150);
     });
 
-    it('should verify Area property for Circle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 6, 0)).toBe(65.11);
-    });
-
-    it('should verify LENGTH property for Circle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 6, 0)).toBe(28.6044);
+    it('should verify annotation side panel for Circle annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Circle');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('65.12 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('28.61 ft');
     });
   });
 
-  describe('Draw Dimension annotation in CALIBRATED Polygon Workspace annotation and verify annotation properties', () => {
+  describe('Draw Dimension annotation in CALIBRATED Polygon Workspace annotation and verify annotation side panel properties', () => {
     beforeAll(async () => {
       const xArrayPolygonWS = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500, CoordinatesResources.XCoord500, CoordinatesResources.XCoord300];
       const yArrayPolygonWS = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300, CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
@@ -127,16 +133,20 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension, true);
-
       await browser.sleep(1500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 400);
     });
 
-    it('should verify LENGTH property for Dimension annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 8, 0)).toBe(3.75);
+    it('should verify annotation side panel for Dimension annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('3.74 ft');
     });
   });
 
-  describe('Draw Polygon annotation in CALIBRATED Polygon Workspace annotation and verify annotation properties', () => {
+  describe('Draw Polygon annotation in CALIBRATED Polygon Workspace annotation and verify annotation side panel properties', () => {
     beforeAll(async () => {
       const xArrayPolygonWS = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500, CoordinatesResources.XCoord500, CoordinatesResources.XCoord300];
       const yArrayPolygonWS = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord500, CoordinatesResources.YCoord695, CoordinatesResources.YCoord695];
@@ -147,17 +157,17 @@ describe('Draw Polygon Workspace annotation with CALIBRATE SCALE and verify anno
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayPolygonWS, yArrayPolygonWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, true);
-
       await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(410, 605);
     });
 
-    it('should verify Area property for Polygon annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 10, 0)).toBe(701.2975);
+    it('should verify annotation side panel for Polygon annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('13.99 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('22.68 ft');
     });
-
-    it('should verify Length property for Polygon annotation drawn in CALIBRATED Polygon Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 10, 0)).toBe(22.7714);
-    });
-  });
-  
+  });  
 });
