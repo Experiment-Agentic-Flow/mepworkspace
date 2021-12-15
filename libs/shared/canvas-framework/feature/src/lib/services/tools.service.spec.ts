@@ -409,7 +409,7 @@ describe('ToolsService', () => {
       expect(tools).toContain(toolsProvider.drawingCompare);
     });
 
-    it('should not include polar tool', () => {
+    it('should not include drawing compare tool', () => {
       stateService.enableDrawingCompare$ = of(false);
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.drawingCompare);
