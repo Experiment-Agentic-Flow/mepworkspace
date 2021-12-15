@@ -24,6 +24,10 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     return groupingInfo.displayValue;
   };
 
+  getColor = (groupingInfo) => {
+    return groupingInfo.collapsedItems ? groupingInfo.collapsedItems[0].color : groupingInfo.items[0].color;
+  };
+
   onAddRowClick(groupingInfo) {
     const gridInstance: dxDataGrid = groupingInfo.component;
     let existingCategoryItem: any;
