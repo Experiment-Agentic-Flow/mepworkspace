@@ -54,7 +54,9 @@ import {
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
   BeginConversion,
-  BeginConversionSuccess
+  BeginConversionSuccess,
+  SaveDocumentToConvertError,
+  BeginConversionError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -127,6 +129,10 @@ export class DrawingsEffects {
         return this.drawingService.saveDocumentToConvert(action.drawingId, action.estimateId).pipe(
           map(() => {
             return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
           })
         );
       })
@@ -140,6 +146,10 @@ export class DrawingsEffects {
         return this.trimbleConversionService.begin(action.drawingId, action.estimateId, action.originalFileName).pipe(
           map(() => {
             return new BeginConversionSuccess(action.drawingId);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new BeginConversionError(error, action.drawingId));
           })
         );
       })

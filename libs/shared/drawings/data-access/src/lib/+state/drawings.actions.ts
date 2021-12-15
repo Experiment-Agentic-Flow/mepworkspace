@@ -13,8 +13,10 @@ export enum DrawingsActionTypes {
   EffectsInit = '@ngrx/effects/init',
   LoadDrawings = '[Drawings] Load Drawings',
   BeginConversion = '[Drawings] Begin Conversion',
+  BeginConversionError = '[Drawings] Begin Conversion Error',
   BeginConversionSuccess = '[Drawings] Begin Conversion Success',
   SaveDocumentToConvert = '[Drawings] Save Document To Convert',
+  SaveDocumentToConvertError = '[Drawings] Save Document To Convert Error',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
   ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
@@ -108,12 +110,22 @@ export class BeginConversion implements Action {
 
 export class BeginConversionSuccess implements Action {
   readonly type = DrawingsActionTypes.BeginConversionSuccess;
-  constructor(public drawingId) { }
+  constructor(public drawingId: string) { }
+}
+
+export class BeginConversionError implements Action {
+  readonly type = DrawingsActionTypes.BeginConversionError;
+  constructor(public error, public drawingId: string) { }
 }
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
   constructor(public fileName: string, public estimateId: string, public drawingId: string) { }
+}
+
+export class SaveDocumentToConvertError implements Action {
+  readonly type = DrawingsActionTypes.SaveDocumentToConvertError;
+  constructor(public error, public fileName: string, public estimateId: string, public drawingId: string) { }
 }
 
 export class ConvertDrawing implements Action {
@@ -410,7 +422,7 @@ export class RefreshDrawingsSuccess implements Action {
 
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
-  | BeginConversion
+  | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
