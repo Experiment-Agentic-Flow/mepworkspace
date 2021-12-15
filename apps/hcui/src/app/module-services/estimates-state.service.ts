@@ -32,7 +32,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -65,7 +64,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.featureProjects$ = licenseFacade.featureProjects$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
