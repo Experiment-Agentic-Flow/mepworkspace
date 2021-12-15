@@ -399,9 +399,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   };
 
   onChunkUploaded(e) {
-    if (e.component._files.every((file) => file._isLoaded)) {
-      e.component.reset();
-    }
+    this.resetDxFileUploaderIfAllLoaded(e.component);
   }
 
   get uploadHeaders$(): Observable<{ Authorization: string }> {
@@ -424,8 +422,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
 
-    if (event.component._files.every(file => file._isLoaded)) {
-      event.component.reset();
+    this.resetDxFileUploaderIfAllLoaded(event.component);
+  }
+
+  private resetDxFileUploaderIfAllLoaded(dxFileUploaderComponent: { _files: { _isLoaded: boolean }[]; reset: () => void }) {
+    if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
+      dxFileUploaderComponent.reset();
     }
   }
 
