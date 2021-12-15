@@ -34,7 +34,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() calibrateDrawingButtonText: string;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
-    this.isIsometric = scale.scaleType === ScaleType.NoScale ? true : false;
+    this.isIsometric = scale.scaleType === ScaleType.NoScale;
   }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
