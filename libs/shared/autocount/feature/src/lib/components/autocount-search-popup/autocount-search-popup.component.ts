@@ -53,6 +53,10 @@ export class AutoCountSearchPopupComponent {
     this.onChangeRotation();
   }
 
+  isSecondary() {
+    return Boolean(this.area?.secondarySearchArea);
+  }
+
   init(url: string, area: PatternSearchArea) {
     this.url = url;
     this.area = area;
