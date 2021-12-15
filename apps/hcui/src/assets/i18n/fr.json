@@ -597,6 +597,10 @@
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
     }
   },
   "autoCount": {
