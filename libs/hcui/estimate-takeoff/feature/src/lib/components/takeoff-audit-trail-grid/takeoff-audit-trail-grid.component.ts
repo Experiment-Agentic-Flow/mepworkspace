@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -39,6 +39,7 @@ import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -64,7 +65,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   sourceFilterValues: CatalogTranslated[] = [];
   originValues: OriginTranslated[] = [];
 
-  deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
@@ -88,7 +88,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -256,12 +257,26 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           const categoryNodes = customerWbsNodes.filter((node) => node.treeId === tree.id);
           this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
         });
+      });
+
+    this.stateService.estimateWbsTrees$
+      .pipe(
+        switchMap((estimateWbsTreeList) => {
+          const estimateTrees: WorkBreakdownTree[] = cloneDeep(estimateWbsTreeList);
+          return this.stateService.getWorkBreakdownTreeIdColors(estimateTrees.map((tree) => tree.id)).pipe(
+            map((data) => {
+              estimateTrees.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
+              });
+              return estimateTrees;
+            })
+          );
+        })
+      )
+      .subscribe((estimateTrees) => {
         this.estimateWbsTrees = estimateTrees;
       });
 
-    this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
-      this.deletedWbsNodes = deletedWbsNodes;
-    });
     this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;
     });
@@ -383,16 +398,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   loadCellLookupData = (cell: { column: { dataField: string } }) => {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
+    const treeColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
+    const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
+      (wbsColumn) => wbsColumn.dataField === cell.column.dataField
+    );
 
     switch (cell.column.dataField) {
-      case 'workBreakdown1':
+      case wbsColumn.dataField:
         return {
           wbsNodes: activeCategoryNodes,
-          deletedWbsNodes: this.deletedWbsNodes,
-          estimateWbsTrees: this.estimateWbsTrees,
+          categoryColor: treeColor,
         };
-      default:
-        return { wbsNodes: activeCategoryNodes, estimateWbsTrees: this.estimateWbsTrees };
     }
   };
 
