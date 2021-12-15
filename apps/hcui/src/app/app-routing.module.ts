@@ -74,6 +74,7 @@ const estimatesRoutes: Route[] = [
   },
 ];
 
+
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
