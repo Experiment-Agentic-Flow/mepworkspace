@@ -9,11 +9,11 @@ import { ActivatedRoute } from '@angular/router';
 export class LandingPageComponent implements OnInit {
   projectId = null;
 
-  constructor(private route: ActivatedRoute) {
+  constructor(private route: ActivatedRoute) {}
+
+  ngOnInit() {
     this.route.paramMap.subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
   }
-
-  ngOnInit() {}
 }
