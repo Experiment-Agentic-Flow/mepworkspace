@@ -138,6 +138,10 @@
       "upToDate": "Die Preise sind aktuell.",
       "updateFailed": "Die Preisaktualisierung ist fehlgeschlagen."
     },
+    "distributorPricing": {
+      "updatingPricingHeader": "Preisermittlung aktualisieren",
+      "updatingPricingMessage": "Aktualisierung von Artikelanbieter und Artikelpreis aus Ihrer Auswahl"
+    },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
       "quoteName": "Angebotsname",
@@ -542,7 +546,7 @@
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    }, 
+    },
     "loading": "Laden",
     "takeoff": {
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
@@ -575,8 +579,8 @@
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten",
-      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
+      "editSelection": "Auswahl bearbeiten",
+      "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Automatische Zählung",
@@ -585,14 +589,14 @@
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
       "uncountedResults": "ungezählte Suchergebnisse",
-      "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
-      "selectAllResults": "Alle Ergebnisse auswählen"      
+      "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
+      "selectAllResults": "Alle Ergebnisse auswählen"
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
       "cancelButton": "Abbrechen",
-      "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
-      "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
+      "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
+      "cancelButtonReviewOnDrawing": "Überprüfung beenden"
     },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",

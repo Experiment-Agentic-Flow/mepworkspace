@@ -138,6 +138,10 @@
       "upToDate": "Les prix sont mis à jour.",
       "updateFailed": "La mise à jour des prix a échoué."
     },
+    "distributorPricing": {
+      "updatingPricingHeader": "Mise à jour des prix en cours",
+      "updatingPricingMessage": "Mise à jour du distributeur et du prix de l'article de votre sélection en cours"
+    },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
       "quoteName": "Le nom du devis",
@@ -575,8 +579,8 @@
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection",
-      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
+      "editSelection": "Modifier la sélection",
+      "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",
@@ -585,14 +589,14 @@
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
       "uncountedResults": "résultats de recherche non comptés",
-      "reviewOnDrawingButton":"Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"     
+      "reviewOnDrawingButton": "Révision du dessin",
+      "selectAllResults": "Sélectionner tous les résultats"
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
       "cancelButton": "Annuler",
-      "contentReviewOnDrawing" : "Révision du dessin en cours",
-      "cancelButtonReviewOnDrawing" : "Finir la révision"
+      "contentReviewOnDrawing": "Révision du dessin en cours",
+      "cancelButtonReviewOnDrawing": "Finir la révision"
     },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",

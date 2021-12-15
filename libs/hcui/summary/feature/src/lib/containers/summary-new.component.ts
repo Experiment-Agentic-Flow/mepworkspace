@@ -12,7 +12,6 @@ import {
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
