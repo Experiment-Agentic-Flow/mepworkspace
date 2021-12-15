@@ -40,6 +40,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateAdderElevationValue$ = this.updateAdderElevationValue.asObservable();
   adderOrElevationValue = 0;
   showAdderElevationForm: boolean;
+  adderElevationMode = '';
 
   get label() {
     return this.form.get('label');
@@ -145,7 +146,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         });
 
         this.annotationsFacade.selectedAnnotationAdderElevation$
-          .pipe(takeWhile(() => this.alive))
+          .pipe(takeUntil(this.unsubscribe))
           .subscribe((adderElevation) => {
             this.previouseAdderElevationValue = adderElevation;
             this.adderElevationControl.setValue(adderElevation);
@@ -153,8 +154,12 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.annotationsFacade.selectedConnectedLineCircleAnnotations$.pipe().subscribe(selectedConnectedLineCircleAnnotations => {
+    this.annotationsFacade.selectedConnectedLineCircleAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedConnectedLineCircleAnnotations => {
       this.showAdderElevationForm = selectedConnectedLineCircleAnnotations?.length > 0;
+    });
+
+    this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
+      this.adderElevationMode = settings.verticalLength;
     });
   }
 

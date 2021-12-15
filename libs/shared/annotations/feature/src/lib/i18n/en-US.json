@@ -51,7 +51,8 @@
     "scaleLabel": "Scale",
     "pointText": "Point Text",
     "pointTextPlaceholder": "Enter Point Text",
-    "adderElevationLabel": "Adder / Elevation"
+    "adderLabel": "Adder",
+    "elevationLabel": "Elevation"
   },
   "sidebar": {
     "annotation": "Annotation",
