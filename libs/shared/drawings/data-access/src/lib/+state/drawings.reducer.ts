@@ -51,18 +51,26 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = { ...state, convertingList: [] }
       break;
     }
-    case DrawingsActionTypes.BeginConversion: {
+    case DrawingsActionTypes.SaveDocumentToConvert: {
       state = {
         ...state,
         convertingList: [
           ...state.convertingList,
           {
             id: action.drawingId,
-            name: action.originalFileName,
+            name: action.fileName,
             estimateId: action.estimateId,
             isConverting: true,
           },
         ],
+      };
+      break;
+    }
+    case DrawingsActionTypes.SaveDocumentToConvertError:
+    case DrawingsActionTypes.BeginConversionError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter(drawing => drawing.id !== action.drawingId),
       };
       break;
     }
