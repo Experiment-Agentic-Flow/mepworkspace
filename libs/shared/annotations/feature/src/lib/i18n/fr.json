@@ -51,7 +51,8 @@
     "scaleLabel": "Échelle",
     "pointText": "Texte de puce",
     "pointTextPlaceholder": "Entrer le texte de puce",
-    "adderElevationLabel": "Additionneur / Élévation"
+    "adderLabel": "Additionneur",
+    "elevationLabel": "Élévation"
   },
   "sidebar": {
     "annotation": "Annotation",

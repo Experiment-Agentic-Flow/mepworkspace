@@ -51,8 +51,8 @@
     "scaleLabel": "Masstab",
     "pointText": "Punkttext",
     "pointTextPlaceholder": "Punkttext eingeben",
-    "adderElevationLabel": "Addierer / Höhe"
-
+    "adderLabel": "Addierer",
+    "elevationLabel": "Höhe"
   },
   "sidebar": {
     "annotation": "Anmerkung",
