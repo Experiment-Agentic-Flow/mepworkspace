@@ -60,8 +60,16 @@ export class PropertyConstants {
   static maximumPressureDifference = 'maximumPressureDifference';
   static controlType = 'controlType';
   static portToPortLength = 'portToPortLength';
-  static temperatureRange = 'temperatureRange'
+  static temperatureRange = 'temperatureRange';
   static pressureStage = 'pressureStage';
+
+  //stabi filters
+  private static baseStabiExtension = 'stabi.';
+  static stabiFilterDiameter1Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter1Description}`;
+  static stabiFilterDiameter2Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter2Description}`;
+  static stabiFilterDiameter3Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter3Description}`;
+  static stabiFilterDiameter4Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter4Description}`;
+  static stabiFilterProductSeries = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productSeries}`;
 }
 
 export class ComponentPropertyPathConstants {
