@@ -12,6 +12,7 @@ import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
 import { FileResponse } from '../models/file-response';
+import { FilterResponse } from '../models/filters-response';
 import { Manufacturer } from '../models/manufacturer';
 import { PropertyConstants } from '../util/property-constants';
 import { PropertyMapping } from '../util/property-mapping';
@@ -135,8 +136,7 @@ export class ContentService implements IContentService {
    * @param viewBodyFilters
    */
   getAllComponents(viewBodyFilters: ViewBodyFilter[]) {
-    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
+    return this.getView(viewBodyFilters).pipe(
       concatMap((result) => {
         ContentService.viewId = result.viewId;
         return this.httpClient.get<any>(this.getViewSummaryUrl(result.viewId));
@@ -186,8 +186,7 @@ export class ContentService implements IContentService {
     pageIndex: number,
     numberOfItemsOnPage: number
   ): Observable<any> {
-    const viewBodyParameters = this.createViewBodyParameters(viewBodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(), viewBodyParameters).pipe(
+    return this.getView(viewBodyFilters).pipe(
       mergeMap((result) => {
         ContentService.viewId = result.viewId;
         const bodyParameters = this.createComponentsBodyParameters(componentBodyFilers);
@@ -206,6 +205,37 @@ export class ContentService implements IContentService {
   getFiles(fileIds: string[]): Observable<FileResponse> {
     const filesUrl = this.getFilesUrl(fileIds);
     return this.httpClient.get<FileResponse>(filesUrl);
+  }
+
+  /**
+   * Get the view based on the filters
+   * @param viewBodyFilters viewBodyFilters
+   */
+  getView(viewBodyFilters: ViewBodyFilter[]): Observable<any> {
+    if (!viewBodyFilters || !viewBodyFilters.length) {
+      return;
+    }
+    const stabiViewFilter: ViewBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    viewBodyFilters.push(stabiViewFilter);
+    const viewBodyParameters = this.createViewBodyParameters(viewBodyFilters);
+    const viewName = `view${this.composeViewName(viewBodyFilters)}`;
+    return this.httpClient.post<any>(this.getViewCreationUrl(viewName), viewBodyParameters);
+  }
+
+  /**
+   * Get the distinct values of the specified filters from the view
+   * @param filterFields filters
+   */
+  getViewFilters(viewBodyFilters: ViewBodyFilter[], requestedFields: string[]): Observable<FilterResponse> {
+    return this.getView(viewBodyFilters).pipe(
+      concatMap((result) => {
+        ContentService.viewId = result.viewId;
+        return this.httpClient.get<FilterResponse>(this.getViewFiltersUrl(result.viewId, requestedFields));
+      })
+    );
   }
 
   /**
@@ -272,7 +302,7 @@ export class ContentService implements IContentService {
 
   /**
    * Get the view summary url
-   * @param viewName
+   * @param viewId
    */
   private getViewSummaryUrl(viewId: string) {
     return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
@@ -284,6 +314,20 @@ export class ContentService implements IContentService {
    */
   private getViewDeletionUrl(viewId: string) {
     return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
+  }
+
+  /**
+   * Get the view filters url
+   * @param viewId
+   * @param pageSize
+   * @param pageNumber
+   */
+  private getViewFiltersUrl(viewId: string, filterFields: string[]) {
+    let fieldsQuery = filterFields[0];
+    filterFields.slice(1).forEach((field) => {
+      fieldsQuery += `,${field}`;
+    });
+    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}/ComponentFilters?fields=${fieldsQuery}`;
   }
 
   /**
@@ -306,6 +350,21 @@ export class ContentService implements IContentService {
       fileIdsString = `${fileIdsString},${element}`;
     });
     return `${this.filesServiceBaseUrl}Files?FileIds=${fileIdsString}`;
+  }
+
+  /**
+   * Compose the view name based on the filters
+   * @param viewBodyFilters
+   */
+  private composeViewName(viewBodyFilters: ViewBodyFilter[]): string {
+    let hash = 0;
+    const filtersString = [].concat(...viewBodyFilters.map((item) => item.values)).join(this.stringEmpty);
+    for (let i = 0; i < filtersString.length; i++) {
+      const char = filtersString.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash).toString();
   }
 
   /**
@@ -346,12 +405,14 @@ export class ContentService implements IContentService {
       return this.stringEmpty;
     }
 
-    const stabiComponentsFilter: ComponentBodyFilter = {
-      field: 'provider',
-      value: 'stabi',
-      operand: 'eq',
-    };
-    componentBodyFilers.push(stabiComponentsFilter);
+    if (componentBodyFilers.length === 0) {
+      const getAllComponentsFilter: ComponentBodyFilter = {
+        field: 'Units',
+        value: 'Metric',
+        operand: 'eq',
+      };
+      componentBodyFilers.push(getAllComponentsFilter);
+    }
 
     let body = `
     {
