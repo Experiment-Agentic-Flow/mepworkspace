@@ -19,7 +19,6 @@ export class AutoCountSearchResultComponent {
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
   remainingSelectionCount = 0;
-  ignoreCounted = false;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
   private searchResult: SearchResult;
@@ -49,12 +48,18 @@ export class AutoCountSearchResultComponent {
 
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
+      //TODO:fake counted results. Remove it after implement HON-13688
+      if (searchResult.matches.length > 5) {
+        for (let i = 0; i < 5; i++) {
+          searchResult.matches[i].counted = true;
+        }
+      }
+
       searchResult.matches.forEach((match) => (match.selected = true));
       this.allResultsSelected = true;
 
-      this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
-
-      this.filteredMatches = searchResult.matches.filter((match) => !(this.ignoreCounted && match.counted));
+      this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
+      this.remainingSelectionCount = this.filteredMatches.length; // TODO: will be updated in a future story
 
       if (this.currentSearchConfidence !== this.currentConfidence) {
         this.onChangedSearchConfidence(this.currentConfidence);
@@ -75,7 +80,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches,
+      matches: this.searchResult.matches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }

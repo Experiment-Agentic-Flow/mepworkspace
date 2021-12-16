@@ -54,7 +54,7 @@ describe('DistributorPricingService', () => {
   });
 
   describe('publishItemsForDistributorPricing', () => {
-    it('should make a request to the Building Data API for items based on the provided search filter', () => {
+    it('should publish items for distributor pricing', () => {
       const config = TestBed.inject(DistributorPricingDataAccessConfig);
       config.distributorPricingURI = 'https://distributorPricing';
 
@@ -79,7 +79,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/publishitems',
+        url: 'https://distributorPricing/publishItems',
       });
       mockRequest.flush({ correlationId: '1' });
 
@@ -135,6 +135,29 @@ describe('DistributorPricingService', () => {
         ],
       });
       expect(result).toEqual(<any>{});
+    });
+  });
+
+  describe('notifyDistributorPricingStatus', () => {
+    it('should notify the status of distributor pricing', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      subject.notifyDistributorPricingStatus('1').subscribe();
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/notifyStatus/1',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.url).toEqual('https://distributorPricing/notifyStatus/1');
     });
   });
 

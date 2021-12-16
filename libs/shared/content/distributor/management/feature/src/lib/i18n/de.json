@@ -22,6 +22,11 @@
     "mile": "Meile",
     "miles": "Meilen",
     "industry": "Branche",
+    "industries": {
+      "Mechanical": "Gebäudetechnik",
+      "Electrical": "Elektro",
+      "Plumbing": "Installation"
+    },
     "search": "Suche",
     "beginYourSearchTextTitle": "Suchkriterien eingeben",
     "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
