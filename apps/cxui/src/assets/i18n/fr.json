@@ -23,5 +23,8 @@
   "leftNavigation": {
     "projects": "Projets",
     "myDistributors": "Mes distributeurs"
-  }
+  },
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "cancelButton": "Annuler"
 }
