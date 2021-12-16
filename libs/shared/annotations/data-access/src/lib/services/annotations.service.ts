@@ -106,9 +106,8 @@ export class AnnotationsService {
   }
 
   saveAnnotationGroups(annotationGroups: AnnotationGroup[]) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(annotationGroups));
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroups);
+    const headers = { headers: { 'No-Toast-On-Error': 'true' } };
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroups, headers);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

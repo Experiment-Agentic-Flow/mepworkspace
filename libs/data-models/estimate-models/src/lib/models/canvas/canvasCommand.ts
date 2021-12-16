@@ -46,7 +46,7 @@ export enum TOOL_TYPE {
   annotation = 'annotation',
   annotationList = 'annotationList',
   toggle = 'toggle',
-  compare = 'compare',
+  drawing = 'drawing',
   simple = 'simple',
   state = 'state'
 }
@@ -62,7 +62,8 @@ export enum TOOL_CATEGORY {
   modes = 'modes',
   annotations = 'annotations',
   commands = 'commands',
-  singleUseCommand = 'singleUseCommand'
+  singleUseCommand = 'singleUseCommand',
+  drawing = 'drawing'
 }
 
 export enum COMMAND {
