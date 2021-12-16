@@ -248,4 +248,50 @@ describe('PanZoomEventsProcessor', () => {
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
   });
+
+  describe('onMouseWheel', () => {
+    it('should not zoom to point if delta is not defined', () => {
+      const e = ({
+        offsetX: 2,
+        offsetY: 3,
+        preventDefault: jasmine.createSpy(),
+        stopPropagation: jasmine.createSpy(),
+      } as any) as WheelEvent;
+      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+
+      panZoomEventsProcessor.onMouseWheel(e);
+
+      expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+    });
+
+    it('should zoom to point if wheelDelta is not defined, but detail is defined', () => {
+      const e = ({
+        offsetX: 2,
+        offsetY: 3,
+        detail: 2,
+        preventDefault: jasmine.createSpy(),
+        stopPropagation: jasmine.createSpy(),
+      } as any) as WheelEvent;
+      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+
+      panZoomEventsProcessor.onMouseWheel(e);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(2, 3), 2.98);
+    });
+
+    it('should zoom to point if wheelDelta is defined', () => {
+      const e = ({
+        offsetX: 2,
+        offsetY: 3,
+        wheelDelta: -120,
+        preventDefault: jasmine.createSpy(),
+        stopPropagation: jasmine.createSpy(),
+      } as any) as WheelEvent;
+      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
+
+      panZoomEventsProcessor.onMouseWheel(e);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(2, 3), 2.88);
+    });
+  });
 });
