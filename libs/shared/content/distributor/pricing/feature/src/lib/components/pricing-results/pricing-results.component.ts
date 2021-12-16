@@ -11,6 +11,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -30,6 +31,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isPriceReceiving = true;
   loaderStopMethodName = 'DistributorPricesReceived';
+  isPriceSelectionInProgress = false;
+  selectedDistributors: Distributor[];
 
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
@@ -46,6 +49,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
+        this.selectedDistributors = selectedDistributors;
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
@@ -74,6 +78,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.selection.mode = 'none';
+    this.gridOptions.onCellClick = this.onCellClicked;
   }
 
   onCloseLoader(isSuccess: Boolean) {
@@ -83,6 +89,30 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       this.mepGrid.dxGrid.instance.refresh();
     }
   }
+
+  onCellClicked = (e) => {
+    if (
+      e.rowType == 'data' &&
+      !this.isPriceSelectionInProgress &&
+      this.selectedDistributors.find((x) => x.distributorId === e.column.dataField) != null &&
+      e.data.distributors.find((d) => d.distributorId === e.column.dataField).isPriceExists
+    ) {
+      var id = e.key;
+      var selectedDistributorId = e.column.dataField;
+      this.isPriceSelectionInProgress = true;
+      if (e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected) {
+        this.distributorPricingService.clearAcceptedDistributorPrice(id).subscribe((x) => {
+          this.mepGrid.dxGrid.instance.refresh();
+          this.isPriceSelectionInProgress = false;
+        });
+      } else {
+        this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId).subscribe((x) => {
+          this.mepGrid.dxGrid.instance.refresh();
+          this.isPriceSelectionInProgress = false;
+        });
+      }
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
