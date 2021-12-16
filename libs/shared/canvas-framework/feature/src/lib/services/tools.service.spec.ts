@@ -23,6 +23,7 @@ describe('ToolsService', () => {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
     enablePolygonWorkspaceTool$: of(true),
@@ -398,6 +399,20 @@ describe('ToolsService', () => {
       stateService.enablePolarModeTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getModeTools();
       expect(tools).not.toContain(toolsProvider.polar);
+    });
+  });
+
+  describe('getDrawingTools()', () => {
+    it('should include drawing compare tool', () => {
+      stateService.enableDrawingCompare$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.drawingCompare);
+    });
+
+    it('should not include drawing compare tool', () => {
+      stateService.enableDrawingCompare$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).not.toContain(toolsProvider.drawingCompare);
     });
   });
 
