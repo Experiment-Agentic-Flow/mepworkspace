@@ -19,13 +19,14 @@ describe('AutocountSearchPopupComponent', () => {
 
   let autocountFacade: AutocountFacade;
   let cropImageService: CropImageService;
-  const promisedData = ['__test__'];
+  const dataUrls = ['__test__'];
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
 
     cropImageService = MockService(CropImageService);
+    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(dataUrls));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
@@ -60,10 +61,6 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('init()', () => {
-    beforeEach(() => {
-      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
-    });
-
     it('should call getDataUrls', () => {
       component.init('', {} as PatternSearchArea);
 
@@ -73,15 +70,11 @@ describe('AutocountSearchPopupComponent', () => {
     it('should set image data url', async () => {
       await component.init('', {} as PatternSearchArea);
 
-      expect(component.imgDataURL).toEqual(promisedData[0]);
+      expect(component.imgDataURL).toEqual(dataUrls[0]);
     });
   });
 
   describe('search()', () => {
-    beforeEach(() => {
-      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
-    });
-
     it('should emit close event', () => {
       component.init('', {} as PatternSearchArea);
       const closedSpy = spyOn(component.close, 'emit');
@@ -168,10 +161,6 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('cancel()', () => {
-    beforeEach(() => {
-      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
-    });
-
     it('if primary, should emit close event with no id', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
@@ -252,12 +241,28 @@ describe('AutocountSearchPopupComponent', () => {
       expect(closedSpy).toHaveBeenCalled();
     });
 
-    it('should emit editSearchArea event', () => {
+    it('if primary, should emit editSearchArea event without secondary area', () => {
       spyOn(component.editSearchArea, 'emit');
 
       component.editSelection();
 
-      expect(component.editSearchArea.emit).toHaveBeenCalled();
+      expect(component.editSearchArea.emit).toHaveBeenCalledWith(undefined);
+    });
+
+    it('if secondary, should emit editSearchArea event with secondary area', () => {
+      spyOn(component.editSearchArea, 'emit');
+      const secondarySearchArea = {
+        searchId: 'parent-search-id',
+        centerX: 8,
+        centerY: 9,
+        height: 2,
+        width: 3,
+      };
+      component.init('', { secondarySearchArea } as PatternSearchArea);
+
+      component.editSelection();
+
+      expect(component.editSearchArea.emit).toHaveBeenCalledWith(secondarySearchArea);
     });
 
     it('should reset image data url', () => {
