@@ -1,21 +1,21 @@
 {
-  "autoCount": {
-  "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
-  "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
-  "deleteSearchFailed": "Erreur lors de la suppression"
+  "action": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
+    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
+    "deleteSearchFailed": "Erreur lors de la suppression"
   },
-  "autoCountToast": {
+  "toast": {
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
     "cancelButton": "Annuler",
     "contentReviewOnDrawing" : "Révision du dessin en cours",
     "cancelButtonReviewOnDrawing" : "Finir la révision"
   },
-  "autoCountPanel": {
+  "panel": {
     "autoCount": "Comptage automatique",
     "newSearch": "Nouvelle recherche",
     "repeatSearch": "Répéter la recherche"
   },
-  "autoCountSearch": {
+  "search": {
     "cancelButton": "Annuler",
     "searchButton": "Rechercher",
     "autoCountLabel": "Comptage automatique",
@@ -36,7 +36,7 @@
     "editSelection":"Modifier la sélection",
     "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
   },
-  "autoCountSearchResult": {
+  "searchResult": {
     "autoCountLabel": "Comptage automatique",
     "primarySearchLabel": "Recherche primaire:",
     "confidenceLabel": "Confiance",

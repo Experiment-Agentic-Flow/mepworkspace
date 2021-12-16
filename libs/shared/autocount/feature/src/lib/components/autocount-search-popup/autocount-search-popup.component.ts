@@ -46,15 +46,15 @@ export class AutoCountSearchPopupComponent {
         this.rotationsList = [
           {
             value: this.ORIGINAL_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.autoCountSearch.originalRotation`),
+            label: this.translocoService.translate(`${featureScopeName}.search.originalRotation`),
           },
           {
             value: this.CARDINAL_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.autoCountSearch.cardinalRotations`),
+            label: this.translocoService.translate(`${featureScopeName}.search.cardinalRotations`),
           },
           {
             value: this.CUSTOM_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.autoCountSearch.customRotations`),
+            label: this.translocoService.translate(`${featureScopeName}.search.customRotations`),
           },
         ];
         this.selectedRotation = this.rotationsList[0];
@@ -109,11 +109,11 @@ export class AutoCountSearchPopupComponent {
 
   formatRangeSliderLabel = (value: number) => {
     if (value === 0) {
-      return this.translocoService.translate(`${featureScopeName}.autoCountSearch.customRotationStartLabel`);
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationStartLabel`);
     }
 
     if (value === 360) {
-      return this.translocoService.translate(`${featureScopeName}.autoCountSearch.customRotationEndLabel`);
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationEndLabel`);
     }
 
     return value + '';
