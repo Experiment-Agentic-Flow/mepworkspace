@@ -10,9 +10,10 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-aut
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
   startingBreadcrumb$: Observable<Breadcrumb[]>;
+  sessionToken$: Observable<SessionToken>;
+
   pricingRoute = '/summary/pricing';
   priceResultsRoute = '/summary/pricing/pricing-results';
-  sessionToken$: Observable<SessionToken>;
 
   constructor(
     navigationFacade: NavigationFacade,
