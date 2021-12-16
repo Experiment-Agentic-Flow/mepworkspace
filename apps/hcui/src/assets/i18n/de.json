@@ -597,6 +597,10 @@
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
+    },
+    "split": {
+      "success": "Anmerkung wurde erfolgreich aufgeteilt",
+      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
     }
   },
   "autoCount": {
