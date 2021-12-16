@@ -398,16 +398,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   loadCellLookupData = (cell: { column: { dataField: string } }) => {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
-    const treeColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
+    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
-      (wbsColumn) => wbsColumn.dataField === cell.column.dataField
+      (col) => col.dataField === cell.column.dataField
     );
 
     switch (cell.column.dataField) {
       case wbsColumn.dataField:
         return {
           wbsNodes: activeCategoryNodes,
-          categoryColor: treeColor,
+          color: categoryColor,
         };
     }
   };
