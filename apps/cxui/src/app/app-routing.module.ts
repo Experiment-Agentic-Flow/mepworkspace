@@ -6,29 +6,8 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from './services/redirect.guard';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { LandingPageComponent, ProjectsComponent } from '@hcworkspace/cxui/procurement-projects/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 
-const projectRoutes: Route[] = [
-  {
-    path: '',
-    canActivate: [MepAuthenticateGuard],
-    component: ProjectsComponent,
-    data: {
-      menuType: CxuiMenuType.Home,
-      menuItemIds: ['menuProjects'],
-    },
-  },
-  {
-    path: ':projectId',
-    pathMatch: 'full',
-    component: LandingPageComponent,
-    data: {
-      menuType: CxuiMenuType.Home,
-      menuItemIds: ['menuProjects'],
-    },
-  },
-];
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
