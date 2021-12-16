@@ -1018,15 +1018,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call cancel run command on onScaleChanged', () => {
-      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      const toolsService = TestBed.inject(ToolsService);
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
-
       component.activeDrawing = <any>{ id: 'drawing1' };
       component.onScaleChanged(<any>{ id: 'test-scale' });
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
-      expect(setActiveCommandSpy).toHaveBeenCalled();
+      expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
@@ -2505,16 +2500,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call cancel run command', () => {
-      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      const toolsService = TestBed.inject(ToolsService);
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
-
+    it('should call cancel run command', () => {     
       const selectedDrawing = {};
       component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
-      expect(setActiveCommandSpy).toHaveBeenCalled();
+      expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
