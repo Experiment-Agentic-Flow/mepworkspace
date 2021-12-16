@@ -6,7 +6,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly type: string;
   readonly showToasts: boolean;
-  readonly tpassUrl: string;
+  readonly tpaasUrl: string;
   readonly redirectUrl: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
@@ -17,6 +17,7 @@ export interface IEnvironment {
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
+  readonly logRocketKey: string;
 
   readonly ampURI: string;
   readonly autocountURI: string;
@@ -32,6 +33,7 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly contentPricingSignalrURI: string;
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -75,7 +77,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
   drawingList: boolean;
-  newScales: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
@@ -95,6 +96,8 @@ interface IEnvironmentFeatures {
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
+  insertPoint: boolean;
+  drawingCompare: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -104,7 +107,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   showToasts = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -130,6 +133,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  contentPricingSignalrURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
@@ -168,4 +172,5 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
+  logRocketKey = null;
 }

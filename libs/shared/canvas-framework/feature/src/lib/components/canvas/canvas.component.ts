@@ -17,8 +17,10 @@ import {
   COMMAND,
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings, SegmentLengths,
+} from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -62,9 +64,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
-  @Input() isListExpanded: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
+  @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
 
   @Input() canvasCommand: CanvasCommand;
@@ -77,7 +79,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   currentRotation = 0;
   resizeId = null;
   options = null;
-  currentViewport = null;
+  currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
 
@@ -86,13 +88,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+    let showSegmentLength;
     this.isCanvasRefreshEnabled = true;
-
-    // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
-    const viewport = { height: 1000, width: 1680 };
+    this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedSegmentLength => {
+        showSegmentLength = selectedSegmentLength === SegmentLengths.showWhenSelected ? true : false;
+      });
 
     this.options = {
-      viewport: viewport,
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings ? this.appSettings.drawingId : '',
       drawingName: this.appSettings ? this.appSettings.drawingName : '',
@@ -108,14 +111,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       adderValue: this.adderValue,
       showAdderAndElevation: true,
       canvasLock: false,
-      enableDevMode: true,
       allowCanvasEdits: false,
-      showStaticContextMenu: false,
       // one callback to rule them all
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+      showSegmentLength: showSegmentLength
     };
 
     this.canvasManager.init(this.options);
@@ -171,7 +173,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   canvasResized() {
     this.currentViewport = this.calculateCanvasSize();
-    this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true);
+    this.canvasManager.setViewport(this.currentViewport);
   }
 
   calculateCanvasSize() {
@@ -238,7 +240,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if(propName === 'isInAdderMode') {
-          this.canvasManager.toggleAdderMode(changedProp.currentValue);
+          this.canvasManager.setAdderModeOnCanvas(changedProp.currentValue);
         }
 
         if(propName === 'adderValue') {
@@ -350,7 +352,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+            this.canvasManager.setViewport(this.currentViewport);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import {
   EquipmentPayloadModel,
   EquipmentViewModel,
@@ -23,7 +23,7 @@ import { of, Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -139,30 +139,6 @@ describe('CloseoutComponent', () => {
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
-
-    CL_ChangeDirectLaborType: 'Closeout - Change Direct Labor Type',
-    NewType: 'NewType',
-    WasOldFilledIn: 'Was Old Filled In',
-    IsNewFilledIn: 'Is New Filled In',
-
-    CL_ChangeTax: 'Closeout - Change Tax',
-    CL_ChangeOverhead: 'Closeout - Change Overhead',
-    CL_ChangeMarkup: 'Closeout - Change Markup',
-    CL_ChangeAdjustment: 'Closeout - Change Adjustment',
-
-    Activity: 'Activity',
-    Level: 'Level',
-    IsChange: 'Is Change',
-    Value: 'Value',
-
-    CL_ChangeBurden: 'Closeout - Change Burden',
-    CL_ChangeFringe: 'Closeout - Change Fringe',
-    TableType: 'Table Type',
-    AreBothPopulated: 'Are Both Populated',
-
-    CL_ChangeCalcLaborName: 'Closeout - Change Calculated Labor Name',
-    RowNum: 'Row #',
-    NewName: 'New Name',
   };
 
   beforeEach(() => {
@@ -186,7 +162,7 @@ describe('CloseoutComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
-        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
@@ -1116,8 +1092,8 @@ describe('CloseoutComponent', () => {
     });
   });
 
-  it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should get the currency$ from HcuiEstimatesFacade and set the belonging currencySymbol$', () => {
+    const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);

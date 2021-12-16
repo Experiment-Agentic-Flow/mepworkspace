@@ -1,0 +1,30 @@
+:host ::ng-deep .dx-toolbar {
+  margin-bottom: 0;
+  .dx-toolbar-items-container {
+    height: 48px;
+  }
+  .dx-toolbar-before {
+    padding: 0 8px;
+
+    .dx-datagrid-search-panel {
+      margin: 0;
+    }
+    
+  }
+  .dx-toolbar-after {
+    padding: 0 8px;
+  }
+}
+
+
+@mixin trimble-toolbar-icon-wrapper {
+  @include trimble-icon-wrapper;
+  font-size: $font-size-20;
+
+  &.icon-small {
+    font-size: $font-size-18;
+  }
+  &.icon-large {
+    font-size: $font-size-22;
+  }
+}

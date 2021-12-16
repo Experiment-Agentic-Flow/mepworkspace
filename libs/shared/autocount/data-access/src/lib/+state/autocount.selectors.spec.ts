@@ -1,6 +1,6 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
-import { getActiveDrawingSearches } from './autocount.selectors';
+import { getActiveDrawingSearches, getActiveDrawingUrl, getSelectedSearchId } from './autocount.selectors';
 
 describe('Autocount Selectors', () => {
   let state: AutocountPartialState;
@@ -24,4 +24,29 @@ describe('Autocount Selectors', () => {
       expect(result).toEqual(activeDrawingSearches);
     });
   });
+
+  describe('getActiveDrawingUrl', () => {
+    it('should return activeDrawingUrl', () => {
+      const drawingUrl = 'drawingUrl';
+
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingUrl = drawingUrl;
+
+      const result = getActiveDrawingUrl(state);
+
+      expect(result).toEqual(drawingUrl);
+    });
+  });
+
+  describe('getSelectedSearchId', () => {
+    it('should return selectedSearchId', () => {
+      const searchId = 'searchId';
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = searchId;
+
+      const result = getSelectedSearchId(state);
+
+      expect(result).toEqual(searchId);
+    });
+  });
+
 });

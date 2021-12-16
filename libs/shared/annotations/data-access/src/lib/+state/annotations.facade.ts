@@ -1,12 +1,11 @@
 import { Injectable } from "@angular/core";
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
-import { Scale } from "@hcworkspace/shared/drawings/data-access";
 
 @Injectable()
 export class AnnotationsFacade {
@@ -28,6 +27,10 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
+  selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
+  selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
+  countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -80,6 +83,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
+  splitAnnotations(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  }
+
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
@@ -96,8 +103,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotationGroup(annotationId: string) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationId));
+  setSelectedAnnotationGroup(annotationGroupId: string) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationGroupId));
   }
 
   clearSelectedAnnotationGroup() {
@@ -108,11 +115,39 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 
+  setSelectedAnnotationId(annotationId: string){
+    this.store.dispatch(AnnotationActions.setSelectedAnnotationId(annotationId));
+  }
+
+  clearSelectedAnnotationId(){
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotationId());
+  }
+
+  includeInCount(counted: boolean){
+    this.store.dispatch(AnnotationActions.includeInCount(counted));
+  }
+  
+  
+  selectedAnnotationNoteTextChanged(text: string) {
+    this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
+  }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
   }
 
   selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
+  }
+
+  selectedAnnotationLayerChanged(layerId: string){
+    this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  }
+  
+  setSelectedCountAnnotations(annotations: Annotation[]){
+    this.store.dispatch(AnnotationActions.setSelectedCountAnnotations(annotations));
+  }
+
+  clearSelectedCountAnnotations(){
+    this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
 }

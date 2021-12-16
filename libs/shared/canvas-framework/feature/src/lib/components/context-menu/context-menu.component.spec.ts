@@ -7,8 +7,9 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
   AnnotationDeleteProcessor,
+  AnnotationSplitProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -33,12 +34,14 @@ describe('ContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
 
   beforeEach(() => {
     const stateServiceStub: StateService = <any>{
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
+      enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder'}),
     };
 
@@ -57,6 +60,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
+    spyOnAllFunctions(annotationSplitProcessor);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -67,38 +72,16 @@ describe('ContextMenuComponent', () => {
       ],
       imports: [TranslocoTestingModule],
       providers: [
-        {
-          provide: AnnotationDeleteProcessor,
-          useValue: annotationDeleteProcessor,
-        },
-        {
-          provide: CanvasManager,
-          useValue: canvasManager,
-        },
-        {
-          provide: ContextProcessor,
-          useValue: contextProcessor,
-        },
-        {
-          provide: CursorEventsProcessor,
-          useValue: cursorProcessor,
-        },
-        {
-          provide: KeyboardEventsHandler,
-          useValue: keyboardEventsHandler,
-        },
-        {
-          provide: ToolsService,
-          useValue: toolsService,
-        },
-        {
-          provide: AnnotationClipboard,
-          useValue: annotationClipboard,
-        },
-        {
-          provide: StateService,
-          useValue: stateServiceStub
-        }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: ContextProcessor, useValue: contextProcessor },
+        { provide: CursorEventsProcessor, useValue: cursorProcessor },
+        { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ToolsService, useValue: toolsService },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor}
       ],
     }).compileComponents();
 
@@ -142,7 +125,7 @@ describe('ContextMenuComponent', () => {
       describe('if contextInfo is returned', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
-          contextInfo = {} as ContextInfo;
+          contextInfo = { objects: [{id:'test'}] } as ContextInfo;
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
@@ -153,7 +136,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.undoInRun');
+          expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
 
           item.callback();
           expect(canvasManager.undoInRun).toHaveBeenCalledWith();
@@ -166,63 +149,130 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'commitRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.commit');
+          expect(item.text).toBe('en.canvas.contextMenu.commit');
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
         });
 
-        it('should show enable adders item if canToggleAdders is true and isInAdderMode is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+        describe('AddersAndElevations', () => {
+          describe('Adders (vertical length is type Adder)', () => {
+            it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.adderElevationPaneOpen = false;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.adder.enable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              component['isAddersAndElevationsEnabled'] = false;
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.adderElevationPaneOpen = true;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.adder.disable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+  
+          });
 
-          component.isInAdderMode = false;
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
-
-          item.callback();
-          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+          describe('Elevations (vertical length is type Elevation)', () => {
+            beforeEach(() => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation'});
+              fixture = TestBed.createComponent(ContextMenuComponent);
+              component = fixture.componentInstance;
+              fixture.detectChanges();
+            });
+          
+            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.adderElevationPaneOpen = false;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.elevation.enable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+            it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              component['isAddersAndElevationsEnabled'] = false;
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.adderElevationPaneOpen = true;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.elevation.disable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+          });
         });
-
-        it('should not show adders item if canToggleAdders is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(false);
-
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).not.toBeDefined();
-
-          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
-        });
-
-        it('should not show adders item if canToggleAdders is true and isAddersAndElevationsEnabled is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
-          component['isAddersAndElevationsEnabled'] = false;
-
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).not.toBeDefined();
-
-          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
-        });
-
-        it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
-
-          component.isInAdderMode = true;
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
-
-          item.callback();
-          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(false);
-        });
-
+      
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
@@ -230,7 +280,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.cancel');
+          expect(item.text).toBe('en.canvas.contextMenu.cancel');
 
           item.callback();
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
@@ -255,7 +305,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.paste');
+          expect(item.text).toBe('en.canvas.contextMenu.paste');
 
           item.callback();
           expect(annotationClipboard.paste).toHaveBeenCalledWith();
@@ -280,56 +330,58 @@ describe('ContextMenuComponent', () => {
             contextInfo.selectedObject = selectedObject;
           });
 
-          it('should show bring to front item if z order can be changed', () => {
-            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+          describe('Bring Forward and Backwards', () => {
+            it('should show bring to front item if z order can be changed', () => {
+              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'annotationBringToFront');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringToFront');
+              const item = component.items.find((x) => x.id === 'annotationBringToFront');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.bringToFront');
 
-            item.callback();
-            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
-          });
+              item.callback();
+              expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
+            });
 
-          it('should show bring forward item if z order can be changed', () => {
-            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+            it('should show bring forward item if z order can be changed', () => {
+              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'annotationBringForward');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringForward');
+              const item = component.items.find((x) => x.id === 'annotationBringForward');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.bringForward');
 
-            item.callback();
-            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
-          });
+              item.callback();
+              expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
+            });
 
-          it('should show send backward item if z order can be changed', () => {
-            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+            it('should show send backward item if z order can be changed', () => {
+              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'annotationSendBackward');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendBackward');
+              const item = component.items.find((x) => x.id === 'annotationSendBackward');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.sendBackward');
 
-            item.callback();
-            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
-          });
+              item.callback();
+              expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
+            });
 
-          it('should show send to back item if z order can be changed', () => {
-            (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+            it('should show send to back item if z order can be changed', () => {
+              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'annotationSendToBack');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendToBack');
+              const item = component.items.find((x) => x.id === 'annotationSendToBack');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.sendToBack');
 
-            item.callback();
-            expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
+              item.callback();
+              expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
+            });
           });
 
           [true, false].forEach((locked) => {
@@ -346,7 +398,7 @@ describe('ContextMenuComponent', () => {
 
                 const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
                 expect(item).toBeDefined();
-                expect(item.text).toBe('en.graphicalTakeoff.contextMenu.' + (locked ? 'unlock' : 'lock'));
+                expect(item.text).toBe('en.canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
                 expect(item.cssStyle).toEqual(BORDER_TOP_STYLE);
 
                 item.callback();
@@ -360,159 +412,256 @@ describe('ContextMenuComponent', () => {
             });
           });
 
-          it('should show the "Add to Run" item if the selected object support add to run', () => {
-            selectedObject.groupType = 'groupType';
-            selectedObject.groupId = 'test-group-Id';
-            (contextProcessor.canAddToRun as any).and.returnValue(true);
+          describe('Add to Run', () => {
+            it('should show the "Add to Run" item if the selected object support add to run', () => {
+              selectedObject.groupType = 'groupType';
+              selectedObject.groupId = 'test-group-Id';
+              (contextProcessor.canAddToRun as any).and.returnValue(true);
 
-            const commandTool = <any>{ tool: { name: 'groupType' } };
-            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
+              const commandTool = <any>{ tool: { name: 'groupType' } };
+              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
+              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.addToRun');
 
-            item.callback();
-            expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+              item.callback();
+              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+            });
+
+            it('should NOT display the "Add to Run" item without isAddition tool', () => {
+              (contextProcessor.canAddToRun as any).and.returnValue(true);
+
+              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+              expect(item).not.toBeDefined();
+            });
+
+            it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
+              (contextProcessor.canAddToRun as any).and.returnValue(false);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+              expect(item).toBeUndefined();
+
+              expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
+              expect(canvasManager.changeTool).not.toHaveBeenCalled();
+            });
+
           });
 
-          it('should NOT display the "Add to Run" item without isAddition tool', () => {
-            (contextProcessor.canAddToRun as any).and.returnValue(true);
-
-            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).not.toBeDefined();
-          });
-
-          it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
-            (contextProcessor.canAddToRun as any).and.returnValue(false);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(item).toBeUndefined();
-
-            expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-            expect(canvasManager.changeTool).not.toHaveBeenCalled();
-          });
-
-          it('should show the "Split" item if the selected object supports split', () => {
-            selectedObject.groupType = 'groupType';
-            selectedObject.groupId = 'test-group-Id';
-            (contextProcessor.canSplit as any).and.returnValue(true);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'splitMenuItem');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.split');
-
-            // This could be implemented in future task
-            // item.callback();
-            // expect callback to have been called
-          });
+          describe('Add Point To Line', () => {
+            it('should show the "Add Point" item if the selected object supports add point', () => {
+              selectedObject.groupType = 'groupType';
+              selectedObject.groupId = 'test-group-Id';
+              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
   
-          it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
-            (contextProcessor.canSplit as any).and.returnValue(false);
-
-            component.onShowing(e);
-
-            expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'addPointMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.addPoint');
+            });
+    
+            it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
+              (contextProcessor.canAddPointToLine as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Add Point" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableInsertPoint$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
+            });
           });
 
-          it('should NOT show the "Split" item if the feature flag is not enabled', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-            const fixture = TestBed.createComponent(ContextMenuComponent);
-            const component = fixture.componentInstance;
-            (contextProcessor.canSplit as any).and.returnValue(true);
-
-            component.onShowing(e);
-
-            expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
+          describe('Split Annotations', () => {
+            it('should show the "Split" item if the selected object supports split', () => {
+              selectedObject.groupType = 'groupType';
+              selectedObject.groupId = 'test-group-Id';
+              (contextProcessor.canSplit as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'splitMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.split');
+            });
+    
+            it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
+              (contextProcessor.canSplit as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Split" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canSplit as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
+            });
+            it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
+              (contextProcessor.canSplit as any).and.returnValue(true);
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'splitMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.split');
+    
+              item.callback();
+    
+              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
+            });
           });
 
-          it('should not show the "Delete" item if the activeRun is in progress', () => {
-            (contextProcessor.canDelete as any).and.returnValue(false);
+          describe('Merge Annotations', () => {
+            it('should show the "Merge" item if the selected object supports merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'mergeMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.merge');
+            });
+    
+            it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
+            });
 
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
-            expect(item).toBeUndefined();
-
-            expect(annotationDeleteProcessor.deleteActiveObjects).not.toHaveBeenCalled();
+            it('should call activateMergeMode when merge is chosen', () => {
+              (contextProcessor.canMerge as any).and.returnValue(true);
+    
+              component.onShowing(e);
+              const item = component.items.find((x) => x.id === 'mergeMenuItem');
+              item.callback();
+    
+              expect(canvasManager.activateMergeMode).toHaveBeenCalled();
+            });
           });
 
-          it('should show the "Delete" item if the activeRun is not in progress', () => {
-            (contextProcessor.canDelete as any).and.returnValue(true);
+          describe('Delete', () => {
+            it('should not show the "Delete" item if the activeRun is in progress', () => {
+              (contextProcessor.canDelete as any).and.returnValue(false);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
-            expect(item).toBeDefined();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
+              const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+              expect(item).toBeUndefined();
 
-            item.callback();
+              expect(annotationDeleteProcessor.deleteActiveObjects).not.toHaveBeenCalled();
+            });
 
-            expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith();
+            it('should show the "Delete" item if the activeRun is not in progress', () => {
+              (contextProcessor.canDelete as any).and.returnValue(true);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.deleteAnnotation');
+
+              item.callback();
+
+              expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith();
+            });
+
           });
 
-          it('should show the "Copy" item if the selected object can be copy', () => {
-            (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
-            (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(true);
+          describe('Copy', () => {
+            it('should show the "Copy" item if the selected object can be copy', () => {
+              (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
+              (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(true);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const item = component.items.find((x) => x.id === 'copyMenuItem');
-            expect(item).toBeDefined();
-            expect(item.disabled).toBeFalsy();
-            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+              const item = component.items.find((x) => x.id === 'copyMenuItem');
+              expect(item).toBeDefined();
+              expect(item.disabled).toBeFalsy();
+              expect(item.text).toBe('en.canvas.contextMenu.copy');
 
-            expect(annotationClipboard.canCopy).toHaveBeenCalled();
+              expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
-            item.callback();
-            expect(annotationClipboard.copy).toHaveBeenCalledWith();
+              item.callback();
+              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+            });
+
+            it('should show disabled "Copy" item if selected object can\'t copy', () => {
+              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
+              (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
+              (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
+              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
+
+              component.onShowing(e);
+
+              const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
+              expect(copyItem).toBeDefined();
+              expect(copyItem.disabled).toBeTruthy();
+              expect(copyItem.cssStyle).toEqual('');
+              expect(copyItem.text).toBe('en.canvas.contextMenu.copy');
+
+              expect(annotationClipboard.canCopy).toHaveBeenCalled();
+
+              copyItem.callback();
+              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+
+              const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
+              expect(addToRunItem).toBeDefined();
+              expect(addToRunItem.disabled).toBeFalsy();
+              expect(addToRunItem.cssStyle).toEqual(BORDER_BOTTOM_STYLE);
+            });
           });
 
-          it('should show disabled "Copy" item if selected object can\'t copy', () => {
-            (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
-            (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
-            (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
-            (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
+          describe('Paste', () => {
+            it('should not show the "Paste" item if is selected object', () => {
+              (contextProcessor.canPaste as any).and.returnValue(false);
 
-            component.onShowing(e);
+              component.onShowing(e);
 
-            const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
-            expect(copyItem).toBeDefined();
-            expect(copyItem.disabled).toBeTruthy();
-            expect(copyItem.cssStyle).toEqual('');
-            expect(copyItem.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+              const item = component.items.find((x) => x.id === 'pasteMenuItem');
+              expect(item).toBeUndefined();
 
-            expect(annotationClipboard.canCopy).toHaveBeenCalled();
-
-            copyItem.callback();
-            expect(annotationClipboard.copy).toHaveBeenCalledWith();
-
-            const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
-            expect(addToRunItem).toBeDefined();
-            expect(addToRunItem.disabled).toBeFalsy();
-            expect(addToRunItem.cssStyle).toEqual(BORDER_BOTTOM_STYLE);
-          });
-
-          it('should not show the "Paste" item if is selected object', () => {
-            (contextProcessor.canPaste as any).and.returnValue(false);
-
-            component.onShowing(e);
-
-            const item = component.items.find((x) => x.id === 'pasteMenuItem');
-            expect(item).toBeUndefined();
-
-            expect(annotationClipboard.paste).not.toHaveBeenCalled();
+              expect(annotationClipboard.paste).not.toHaveBeenCalled();
+            });
           });
         });
       });

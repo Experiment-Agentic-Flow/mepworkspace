@@ -105,6 +105,11 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations', annotationGroup);
   }
 
+  saveAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+    const headers = { headers: { 'No-Toast-On-Error': 'true' } };
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroups, headers);
+  }
+
   loadAnnotationsForDrawing(drawingId: string) {
     return this.httpClient.get(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
   }

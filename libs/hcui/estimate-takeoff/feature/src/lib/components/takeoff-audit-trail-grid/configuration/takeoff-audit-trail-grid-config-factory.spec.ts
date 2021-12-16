@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { of } from 'rxjs';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 
-describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
+describe('TakeoffAuditTrailGridConfig', () => {
   const catalogNaMechanical: CatalogTranslated[] = [
     {
       key: 'BuildingData',
@@ -33,12 +35,19 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       translation: 'IGH',
     },
   ];
+  
+  const stateServiceStub = {
+    get selectedEstimate$() {
+     return of();
+    },
+    get isAutomaticFittingsEnabled$() {
+     return of(false);
+    },
+  };
 
   beforeEach(() => {
-    const stateServiceStub = <any>{
-      currencySymbol$: of('$e')
-    };
     TestBed.configureTestingModule({
+      imports: [ TranslocoTestingModule ],
       providers: [
         TakeoffAuditTrailGridConfigFactory,
         {
@@ -77,6 +86,11 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
             },
           }),
         },
+        { 
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } }
+        },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -127,6 +141,94 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const result = gridConfigFactory.getSourceFilterValues(ContentViewType.Swiss);
 
     expect(result).toEqual(catalogSwiss);
+  });
+
+  [
+    {
+      isModelBased: true,
+      isAutomaticFittingsEnabled: true,
+      expectedResult: [
+        {
+          key: 'Automatic',
+          translation: 'Automatic',
+        },
+        {
+          key: 'Manual',
+          translation: 'Manual',
+        },
+        {
+          key: '3D Model',
+          translation: 'Model3D',
+        },
+      ],
+    },
+    {
+      isModelBased: true,
+      isAutomaticFittingsEnabled: false,
+      expectedResult: [
+        {
+          key: 'Manual',
+          translation: 'Manual',
+        },
+        {
+          key: '3D Model',
+          translation: 'Model3D',
+        },
+      ],
+    },
+    {
+      isModelBased: false,
+      isAutomaticFittingsEnabled: true,
+      expectedResult: [
+        {
+          key: 'Automatic',
+          translation: 'Automatic',
+        },
+        {
+          key: 'Manual',
+          translation: 'Manual',
+        },
+      ],
+    },
+    {
+      isModelBased: false,
+      isAutomaticFittingsEnabled: false,
+      expectedResult: [
+        {
+          key: 'Manual',
+          translation: 'Manual',
+        },
+      ],
+    },
+  ].forEach((testCase) => {
+    it('should show the origin value in the alphabetical order', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'origin.Manual') {
+          return <any>'Manual';
+        }
+        if (text === 'origin.Model3D') {
+          return <any>'Model3D';
+        }
+        if (text === 'origin.Automatic') {
+          return <any>'Automatic';
+        }
+      };
+
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimate = {
+        isModelBased: testCase.isModelBased,
+      };
+      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate));
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
+        of(testCase.isAutomaticFittingsEnabled)
+      );
+
+      const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+      const result = gridConfigFactory.getOriginValues();
+
+      expect(result).toEqual(testCase.expectedResult);
+    });
   });
 });
 

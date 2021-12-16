@@ -16,9 +16,9 @@ class FormGroupStubDirective {
   @Input() formGroup;
 }
 
-@Directive({ selector: '[uniqueItemName]' })
+@Directive({ selector: '[mepUniqueItemName]' })
 class UniqueItemNameStubDirective {
-  @Input('uniqueItemName') originalName;
+  @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
 
   validate() {

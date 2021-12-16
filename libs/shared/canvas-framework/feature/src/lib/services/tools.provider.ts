@@ -318,23 +318,23 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
-      active: false,      
+      active: false,
     };
   }
 
   get polar(): CanvasCommand {
     return {
-      id: 'canvasToolPolar',    
+      id: 'canvasToolPolar',
       type: TOOL_TYPE.toggle,
-      command:  COMMAND.togglePolar,
+      command: COMMAND.togglePolar,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
-      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),             
+      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),
       svgIcon: this.assetPath('polar.svg'),
       enabled: true,
-      active: false,   
-      state: false,      
+      active: false,
+      state: false,
     };
   }
 
@@ -351,10 +351,25 @@ export class ToolsProvider {
         isAddition: false,
         groupId: '',
         hoverCursor: 'default',
+        secondarySearchArea: null,
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
-      active: false,      
+      active: false,
+    };
+  }
+
+  get drawingCompare() {
+    return {
+      id: 'canvasDrawingCompare',
+      type: TOOL_TYPE.drawing,
+      command: null,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.drawingCompare'),
+      svgIcon: this.assetPath('drawing_compare.svg'),
+      enabled: true,
+      active: false,
     };
   }
 

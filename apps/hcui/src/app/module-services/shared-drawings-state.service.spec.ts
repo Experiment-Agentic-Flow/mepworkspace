@@ -8,7 +8,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
@@ -22,7 +22,8 @@ describe('SharedDrawingsStateService', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of()
+    selectedEstimateId$: of(),
+    isMetric$: of()
   }
 
   const mockDrawingConfig = <any>{
@@ -158,17 +159,6 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
-  describe('enableNewScales$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableNewDrawingList$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -236,5 +226,16 @@ describe('SharedDrawingsStateService', () => {
     subject.selectedEstimateId$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('Estimate Id 1');
+  });
+
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

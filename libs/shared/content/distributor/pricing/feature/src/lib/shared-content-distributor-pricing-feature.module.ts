@@ -7,6 +7,14 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { PricingStatusComponent } from './components/pricing-status/pricing-status.component';
+import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -17,6 +25,14 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         path: '',
         component: PriceSettingsComponent,
       },
+      {
+        path: 'pricing-results',
+        component: PricingResultsComponent,
+        data: {
+          menuType: 'Estimates',
+          menuItemIds: ['menuSummary'],
+        },
+      },
     ],
   },
 ];
@@ -25,10 +41,21 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(distributorsPricingFeatureRoutes),
     TranslocoModule,
+    TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
+    DxTooltipModule,
+    SharedContentDistributorSharedUiModule,
+    SharedContentDistributorManagementFeatureModule,
+    UtilsCommonModule,
   ],
-  declarations: [DistributorPricingComponent, PriceSettingsComponent],
+  declarations: [
+    DistributorPricingComponent,
+    PriceSettingsComponent,
+    PricingResultsComponent,
+    PricingStatusComponent,
+    DistributorPriceCellTemplateComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

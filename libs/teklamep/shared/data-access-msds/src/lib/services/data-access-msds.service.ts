@@ -255,7 +255,14 @@ export class DataAccessMsdsService implements IContentService {
       const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
       const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
       const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${shapeFilter}&${categoryFilter}${productLineFilter}`;
-      return this.getBatchData(url);
+      return this.getBatchData(url).pipe(
+        map((data) => {
+          if (fitting.toUpperCase() === 'BEND') {
+            return data.filter((item) => !item.attributeSets.catalogArticle.data.type.includes('Flexible'));
+          }
+          return data;
+        })
+      );
     }
     return EMPTY;
   }

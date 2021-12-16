@@ -5,7 +5,7 @@ export interface IEnvironment {
   envType: string;
   applicationId: string;
   readonly production: boolean;
-  tpassUrl: string;
+  tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
   consumerKey: string;
@@ -38,12 +38,13 @@ export interface IEnvironment {
   };
   readonly organizerURI: string;
   readonly connectEcomURI: string;
+  readonly logRocketKey: string;
+  readonly aptrinsicKey: string;
 }
 
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
   drawingList: boolean;
-  newScales: boolean,
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
@@ -63,6 +64,9 @@ interface IEnvironmentFeatures {
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
+  insertPoint: boolean;
+  createJobs: boolean;
+  drawingCompare: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -71,7 +75,7 @@ export class IEnvironmentTest implements IEnvironment {
   envType = null;
   applicationId = null;
   production = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -102,4 +106,6 @@ export class IEnvironmentTest implements IEnvironment {
   symbolPointsURI = null;
   organizerURI = null;
   connectEcomURI = null;
+  logRocketKey = null;
+  aptrinsicKey = null;
 }

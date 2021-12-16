@@ -46,7 +46,7 @@ export enum TOOL_TYPE {
   annotation = 'annotation',
   annotationList = 'annotationList',
   toggle = 'toggle',
-  compare = 'compare',
+  drawing = 'drawing',
   simple = 'simple',
   state = 'state'
 }
@@ -62,7 +62,8 @@ export enum TOOL_CATEGORY {
   modes = 'modes',
   annotations = 'annotations',
   commands = 'commands',
-  singleUseCommand = 'singleUseCommand'
+  singleUseCommand = 'singleUseCommand',
+  drawing = 'drawing'
 }
 
 export enum COMMAND {
@@ -83,6 +84,7 @@ export enum COMMAND {
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
+  updateObjectNoteText = 'updateObjectNoteText',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
@@ -103,7 +105,11 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
-  resetActiveTool = 'resetActiveTool'
+  resetActiveTool = 'resetActiveTool',
+  updateObjectCountById = "updateObjectCountById",
+  updateObjectLayer = "updateObjectLayer",
+  drawReviewResults = "drawReviewResults",  
+  drawSearchResults = "drawSearchResults"
 }
 
 export enum KEY_BINDING_ACTION {
@@ -154,8 +160,9 @@ export enum CANVAS_CALLBACK {
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleAdderModeCallback = 'toggleAdderModeCallback',
-  patternSearchAreaCallBack = 'patternSearchAreaCallBack'
+  addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
+  patternSearchAreaCallBack = 'patternSearchAreaCallBack',
+  activateMergeModeCallback = 'activateMergeModeCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

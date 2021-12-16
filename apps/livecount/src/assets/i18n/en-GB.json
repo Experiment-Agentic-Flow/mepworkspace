@@ -1,0 +1,185 @@
+{
+  "save": "Save",
+  "cancel": "Cancel",
+  "name": "Name",
+  "edit": "Edit",
+  "remove": "Remove",
+  "start": "Start",
+  "continue": "Continue",
+  "statusLabel": "Status",
+  "ok": "Ok",
+  "clear": "Clear",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
+  "currentUser": {
+    "signOut": "Sign Out"
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
+  },
+  "menu": {
+    "takeoff": "Takeoff"
+  },
+  "drawings": {
+    "editDrawingName": "Failed to update the drawing name to "
+  },
+  "ticksheet": {
+    "noDrawing": "No drawing"
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
+  },
+  "graphicalTakeoff": {
+    "drawingScale": {
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName": "Not To Scale",
+      "meters": "Meter",
+      "feet": "Feet"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Results",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
+      "editSelection":"Edit Selection",
+      "graphicalElement":"Graphical element used for this Auto Count:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
+      "closeButton": "Close",
+      "drawResultsButton": "Draw Results",
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
+      "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
+    "deleteSearchSuccess": "Auto Count was successfully deleted",
+    "deleteSearchFailed": "Failed to delete"
+  },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "Successfully deleted",
+      "failureDelete": "Failed to delete from Estimate"
+    }
+  },
+  "takeoff": {
+    "footer": {
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "select": "Select",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
+      "polygon": "Polygon",
+      "dimension": "Dimension",
+      "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
+      "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
+      "count": "Count",
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
+    }
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
+    "calibratedScaleName": "Calibrated",
+    "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+      }
+    }
+  },
+  "leftNavigation": {
+    "jobs": "Jobs",
+    "drawings": "Drawings",
+    "takeoff": "Takeoff",
+    "settings": "Settings"
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
+    }
+  }
+}

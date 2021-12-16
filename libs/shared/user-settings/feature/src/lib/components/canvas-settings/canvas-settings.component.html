@@ -5,11 +5,11 @@
       <label>{{ t('canvasSettings.verticalLength')}}<span class="text-danger" *ngIf="canvasSettingsForm.get('verticalLength').errors && 
                           canvasSettingsForm.get('verticalLength').hasError('required')">*</span></label>
       <div>
-        <input type="radio" class=" vertical-length" value="Elevation" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
+        <input type="radio" class="settings-radio-btn" value="Elevation" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
           [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required}">
         <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
         <div class="margin-top">
-          <input type="radio" class="vertical-length" value="Adder" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
+          <input type="radio" class="settings-radio-btn" value="Adder" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
             [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required}">
           <span class="label-text">{{ t('canvasSettings.adder') }}</span>
         </div>
@@ -38,17 +38,18 @@
     </div>
 
     <div class="form-group" *ngIf="enableShowOnDrawingFeature$ | async">
-      <label>{{ t('canvasSettings.showOnCanvas') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('showOnCanvas').errors && 
-                              canvasSettingsForm.get('showOnCanvas').hasError('required')">*</span></label>
       <div>
-        <input type="checkbox" id="show-on-drawing" class="form-control show-on-drawing" formControlName="showOnCanvas"
-          [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine &&  canvasSettingsForm.get('showOnCanvas').errors }">
-        <div *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('showOnCanvas').errors"
-          class="invalid-feedback">
-          <div *ngIf="canvasSettingsForm.get('showOnCanvas').errors.required"> {{ t('canvasSettings.showOnCanvasRequired')
-            }}</div>
+        <h3>{{ t('canvasSettings.showOnCanvas') }}
+        </h3>
+      </div>
+      <label>{{ t('canvasSettings.segmentLength')}}</label>
+      <div>
+        <input type="radio" class="settings-radio-btn" value="Show when selected" formControlName="showSegmentLength">
+        <span class="label-text">{{ t('canvasSettings.showWhenSelected')}}</span>
+        <div class="margin-top">
+          <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showSegmentLength">
+          <span class="label-text">{{ t('canvasSettings.showNever')}}</span>
         </div>
-
       </div>
     </div>
   </form>

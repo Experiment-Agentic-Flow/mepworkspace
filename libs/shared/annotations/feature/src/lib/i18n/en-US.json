@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Annotation Filters",
     "users": "Users",
+    "layers": "Layers",
+    "layerDefault": "Default",
     "annotationType": "Annotation Type",
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",
@@ -41,10 +43,14 @@
     "totalSegments": "Total Segments",
     "area": "Area",
     "perimeter": "Perimeter",
+    "includeInCount": "Include in Count",
+    "text": "Text",
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "nameRequired": "Name is required",
-    "scaleLabel": "Scale"
+    "scaleLabel": "Scale",
+    "pointText": "Point Text",
+    "pointTextPlaceholder": "Enter Point Text"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -53,5 +59,37 @@
   },
   "canvas": {
     "calibratedScaleName": "Calibrated"
+  },
+  "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "delete": "Delete",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Create Workspace",
+    "cancelButton": "Cancel",
+    "saveButton": "Save",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale",
+    "doNotAskAgainThisSession": "Don't ask me again this session"
+  },
+  "deleteTakeoff": {
+    "title": "Delete Takeoff",
+    "deleteButton": "Delete",
+    "cancelButton": "Cancel",
+    "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
   }
 }

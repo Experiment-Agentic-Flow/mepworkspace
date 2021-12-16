@@ -6,7 +6,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly type: string;
   applicationId: string;
-  tpassUrl: string;
+  tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
   consumerKey: string;
@@ -22,6 +22,8 @@ export interface IEnvironment {
   featureFlagURI: string;
   readonly aptrinsicKey: string;
   readonly termsURI: string;
+  readonly distributorManagementURI: string;
+  readonly logRocketKey: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -31,7 +33,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   applicationId = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -47,4 +49,6 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   aptrinsicKey = null;
   termsURI = null;
+  distributorManagementURI = null;
+  logRocketKey = null;
 }

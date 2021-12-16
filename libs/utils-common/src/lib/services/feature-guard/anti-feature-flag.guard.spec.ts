@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { EMPTY, Observable, of } from 'rxjs';
 import { AntiFeatureFlagGuard } from './anti-feature-flag.guard';
@@ -131,11 +132,8 @@ describe('AntiFeatureFlagGuard', () => {
 
     [
       { projectsFlag: true, redirect: '', useDefaultRedirect: true, expected: 'projects' },
-      { projectsFlag: false, redirect: '', useDefaultRedirect: true, expected: 'estimates' },
       { projectsFlag: true, redirect: '', useDefaultRedirect: false, expected: 'projects' },
-      { projectsFlag: false, redirect: '', useDefaultRedirect: false, expected: 'estimates' },
       { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: true, expected: 'projects' },
-      { projectsFlag: false, redirect: 'my-route', useDefaultRedirect: true, expected: 'estimates' },
       { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
       { projectsFlag: false, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
     ].forEach(({ projectsFlag, redirect, useDefaultRedirect, expected }) => {

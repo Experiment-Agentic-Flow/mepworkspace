@@ -5,14 +5,16 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -25,7 +27,8 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of()
+    selectedEstimateMeasurementSystem$: of(),
+    isMetric$: of()
   }
 
   const drawingFacadeStub = {
@@ -42,6 +45,7 @@ describe('SharedAnnotationStateService', () => {
     suggestedScale$: of(),
     allDrawings$: of(),
     allScales$: of(),
+    allLayers$: of(),
     convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
@@ -71,6 +75,7 @@ describe('SharedAnnotationStateService', () => {
 
   const stylesFacadeStub = {
     activeStyleId$: of(),
+    activeStyle$: of(),
     setActiveStyle(){}
   }
 
@@ -79,6 +84,11 @@ describe('SharedAnnotationStateService', () => {
     activeLayerId$: of(),
     setActiveLayer(){}
   }
+
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+  };
 
 
   beforeEach(() => {
@@ -103,6 +113,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
       ],
     });
   });
@@ -229,16 +240,6 @@ describe('SharedAnnotationStateService', () => {
     subject.setActiveStyle('test');
 
     expect(facadeSpy).toHaveBeenCalledWith('test');
-  });
-  describe('enableNewScales$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('enableAddersElevation$', () => {
@@ -385,10 +386,39 @@ describe('SharedAnnotationStateService', () => {
     expect(emits[0]).toEqual('12');
   });
 
-  it('should return style id based on active layer with styleReferenceId undefined', () => {
+  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
     const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined} };
     const layersFacadeStub = TestBed.inject(LayersFacade);
     layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if metadata is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: undefined };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if layer is undefined', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(undefined);
     const stylesFacadeStub = TestBed.inject(StylesFacade);
     stylesFacadeStub.activeStyleId$ = of('1');
 
@@ -409,5 +439,28 @@ describe('SharedAnnotationStateService', () => {
     subject.activeLayerId$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual('1');
+  });
+
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+  }); 
+  
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

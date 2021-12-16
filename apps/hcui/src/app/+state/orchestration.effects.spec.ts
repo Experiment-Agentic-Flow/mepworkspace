@@ -5,7 +5,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimateActions, Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -41,10 +40,13 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
-import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
+import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access'
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
@@ -54,9 +56,6 @@ describe('Orchestration effects', () => {
     };
 
     const estimateTakeoffFacadeStub = <any>{
-      get isEstimateTakeoffActivated$() {
-        return EMPTY;
-      },
       get estimateItemToCreate$() {
         return EMPTY;
       },
@@ -78,7 +77,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false),
-      featureProWBS$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
@@ -302,76 +300,12 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATION,
-      payload: {
-        routerState: {
-          url: '/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.activateEstimateTakeoff$).toBeObservable(
-      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: true }) })
-    );
-  });
-
-  it('should  not be starts with /estimate-takeoff to dispatch  setActivateTakeoff  false on ROUTER_REQUEST action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_REQUEST,
-      payload: {
-        routerState: {
-          url: '/not/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.deactivateEstimateTakeoff$).toBeObservable(
-      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: false }) })
-    );
-  });
-
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  describe('hideOpenedSlidersAndTakeoffButton$', () => {
-    using
-      .cases(
-        '/estimate-takeoff/audit-trail',
-        '/estimate-takeoff/custom-item',
-        '/estimate-takeoff/search',
-        '/graphical-takeoff'
-      )
-      .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider when navigating to another page',
-        (urlValue) => {
-          const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-          const routerNavigatedAction = {
-            type: ROUTER_NAVIGATED,
-            payload: {
-              routerState: {
-                url: urlValue,
-              },
-            },
-          };
-          actions$ = hot('-a', { a: routerNavigatedAction });
-          expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
-            hot('-(abc)', {
-              a: EstimateTakeoffActions.clearSelectedLineItem(),
-              b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
-            })
-          );
-        }
-      );
   });
 
   describe('graphicalQuantityChanged$', () => {
@@ -634,89 +568,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch [Wbs] Set Or Create WorkBreakdown action on [EstimateTakeoff] Cache Line Item To Create action', () => {
-    const node: WbsNode = <any>{};
-    const estimateLineItem: EstimateLineItem = <any>{ estimateId: '123', wbsMetadata: {} };
-
-    actions$ = hot('a', {
-      a: EstimateTakeoffActions.cacheLineItemToCreate({
-        lineItem: estimateLineItem,
-        node: node,
-      }),
-    });
-
-    const effect = TestBed.inject(OrchestrationEffects);
-
-    expect(effect.cacheLineItemToCreate$).toBeObservable(
-      hot('a', { a: WbsActions.setOrCreateWorkBreakdown({ node: node }) })
-    );
-  });
-
-  describe('populateAndCreateLineItem$', () => {
-    it('should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Set Last User Wbs Node action', () => {
-      const estimateLineItem: EstimateLineItem = <any>{};
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
-
-      actions$ = hot('a', {
-        a: WbsActions.setLastUserWbsNode({
-          node: null,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.populateAndCreateLineItem$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
-      );
-    });
-
-    using
-      .cases(
-        [
-          true,
-          [
-            { id: '123', quantity: 3 },
-            { id: '1234', quantity: 5 },
-          ],
-        ],
-        [false, null]
-      )
-      .it(
-        'should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Create Node Success action',
-        (isAssembly, children) => {
-          const node: WbsNode = { id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
-          const estimateLineItem: EstimateLineItem = <any>{
-            isAssembly: isAssembly,
-            children: children,
-            wbsMetadata: {},
-          };
-
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
-
-          actions$ = hot('a', {
-            a: WbsActions.createNodeSuccess({
-              node: node,
-            }),
-          });
-
-          const effect = TestBed.inject(OrchestrationEffects);
-
-          expect(effect.populateAndCreateLineItem$).toBeObservable(
-            hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
-          );
-          expect(estimateLineItem.wbsMetadata).not.toBeNull();
-          expect(estimateLineItem.wbsMetadata['workBreakdown1']).toEqual({
-            nodeId: node.id,
-            forestId: node.forestId,
-            treeId: node.treeId,
-          });
-        }
-      );
-  });
-
   describe('updateLicenseAccessToken$', () => {
     it('should update the license access token when a token refresh occurs', () => {
       const licenseService = TestBed.inject(RestLicenseService);
@@ -781,14 +632,14 @@ describe('Orchestration effects', () => {
       ];
 
       const estimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [],
           estimateid: 'estimateId',
         },
       ];
 
       const expectedEstimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [
             <WorkBreakdownTree>{
               color: expectedWbsReferenceData[0].color,
@@ -830,7 +681,7 @@ describe('Orchestration effects', () => {
       ];
 
       const estimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [
             <WorkBreakdownTree>{
               color: expectedWbsReferenceData[0].color,
@@ -879,7 +730,7 @@ describe('Orchestration effects', () => {
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success when featureProWbs is true', () => {
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
       wbsMetadata: {
@@ -890,9 +741,6 @@ describe('Orchestration effects', () => {
         },
       },
     };
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
 
     actions$ = hot('a', {
       a: EstimateTakeoffActions.createLineItemSuccess({

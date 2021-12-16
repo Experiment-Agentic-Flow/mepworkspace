@@ -1,4 +1,4 @@
-import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimates/model';
 import { TestBed } from '@angular/core/testing';
 import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';

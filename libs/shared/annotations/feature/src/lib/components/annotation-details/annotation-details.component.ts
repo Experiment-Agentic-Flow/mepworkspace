@@ -2,12 +2,13 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Observable, Subject } from 'rxjs';
-import { map, takeWhile, takeUntil } from 'rxjs/operators';
+import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -19,11 +20,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
-  annotationType: string;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
+  annotationType: string;
+  updateNoteform: FormGroup;
   annotationCount: {counted:number, totalCount:number};
+  previouseText:boolean = false;
   annotationSegmentsCount: {countedSegments:number, totalCount:number};
+  includeInCount: boolean;
   scales$: Observable<Scale[]>;
   form: FormGroup;
   unsubscribe = new Subject();
@@ -35,11 +39,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   get detailScale() {
     return this.form.get('detailScale');
   }
-
+  previouseNoteTextValue: string;
+   updateNotetextValue: Subject<string> = new Subject();
+   updateNotetextValue$ = this.updateNotetextValue.asObservable();
+  get text() {
+    return this.updateNoteform.get('text');
+  }
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, private scalesService: ScalesService) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
+    });
+    this.updateNoteform = formBuilder.group({
+      text: [''],    
     });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
@@ -59,6 +71,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
+        if (this.annotationGroupDetails.annotations[0].groupType ===  AnnotationsConstants.GROUP_TYPE.stickyNote) {
+          this.previouseNoteTextValue = this.annotationGroupDetails.annotations[0].text;
+          this.text.setValue(this.annotationGroupDetails.annotations[0].text);
+        }
       }
     });
 
@@ -77,6 +93,18 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
       this.annotationType = annotationType;
     });
+    
+    this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
+      this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+    });
+
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
+      if (annotationId) {
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {
+          this.includeInCount = this.annotationCount?.counted === 0 ? false  : counted;
+        });
+      }
+    });
   }
 
   onWorkspaceLabelChanged() {
@@ -94,5 +122,15 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
     this.unsubscribe.next();
+  }
+  
+  onIncludeInCountChange(e) {
+    this.annotationsFacade.includeInCount(e.target.checked);
+  }
+  
+  onChangeNoteText(event: string) {
+    if (event && this.previouseNoteTextValue != event) {
+    this.updateNotetextValue.next(event);
+    }
   }
 }

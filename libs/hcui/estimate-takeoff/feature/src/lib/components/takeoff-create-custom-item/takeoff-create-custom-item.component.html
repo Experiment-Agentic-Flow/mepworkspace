@@ -37,7 +37,7 @@
 
         <div class="quantity-form-container">
           <mep-item-quantity
-            id="item-quantity"
+            id="itemQuantity"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             [measureTypeTitle]="t('itemIs')"
             [value]="priceLaborQuantity?.quantity"
@@ -46,20 +46,21 @@
             (quantityCleared)="onQuantityCleared()"
           ></mep-item-quantity>
         </div>
+        <div class="row" *transloco="let tr; read: 'estimateTakeoff'">
+          <div class="col-12 col-md-12">
+            <mep-toggle-button
+              id="automaticFittingsToggle"
+              *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && measureType !== 'count'"
+              [isDisabled]="measureType === 'count'"
+              [value]="isAutoFittingsToggled$ | async"
+              [labelValue]="tr('automaticFittingsLabel')"
+              (toggleClicked)="setAutoFittingsToggleValue($event)">
+            </mep-toggle-button>
+          </div>
+        </div>
 
         <div class="wbs-form">
-          <mep-work-breakdown-selection
-            *ngIf="!(isFeatureProWbsEnabled$ | async)"
-            #workBreakdownSelection
-            [form]="itemForm"
-            [items]="wbsNodes$ | async"
-            [selectedItem]="selectedWbsNode$ | async"
-            (onManageWbsOptionClicked)="onManageWbsClicked()"
-          >
-          </mep-work-breakdown-selection>
-
           <mep-wbs-extended-selection
-            *ngIf="isFeatureProWbsEnabled$ | async"
             #wbsSelectionPro
             [form]="itemForm"
             (manageWbsOptionClicked)="onManageWbsClicked()"
@@ -111,16 +112,8 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-manage-work-breakdowns
-    *ngIf="isManageWbsVisible && !(isFeatureProWbsEnabled$ | async)"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
-  >
-  </mep-manage-work-breakdowns>
-
   <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible && (isFeatureProWbsEnabled$ | async)"
+    *ngIf="isManageWbsVisible"
     [isSliderOpened]="isManageWbsVisible"
     [panelHeight]="panelHeight + '40px'"
     [panelTopPosition]="panelTopPosition"
