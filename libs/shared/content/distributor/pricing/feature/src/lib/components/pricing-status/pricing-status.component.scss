@@ -1,0 +1,41 @@
+.status-container {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0px;
+    left: 0px;
+    z-index: 1601;
+    .status-background {
+      height: 100%;
+      width: 100%;
+      background-color: black;
+      opacity: 0.5;
+      position: absolute;
+    }
+    .status-information {
+      width: 355px;
+      min-height: 114px;
+      left:  calc(50% - 175px);
+      top: calc(50% - 55px);
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid #f3f3f7;
+      box-sizing: border-box;
+      .status-information-heading {
+        width: 100%;
+        font-weight: 600;
+        font-size: 18px;
+        color: #363545;
+      }
+      .status-information-message {
+        width: 100%;
+        margin-top: 7px;
+        color: #363545;
+      }
+    }
+  }
+  
