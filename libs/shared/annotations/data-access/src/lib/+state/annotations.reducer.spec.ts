@@ -1,6 +1,6 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, CrudOperation, ActionType } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 
@@ -412,8 +412,8 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: null,
             measureType: null
           },
-          crudOperation: "save",
-          actionType: "SPLIT"
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split
         },
         {
           annotationGroup: {
@@ -424,8 +424,8 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: null,
             measureType: null
           },
-          crudOperation: "save",
-          actionType: "SPLIT"
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split
         }
       ]
 
@@ -486,8 +486,8 @@ describe('Annotations Reducer', () => {
     ]
 
     const annotationGroupSaveObjects = [
-      { annotationGroup: { ...annotationGroups[0]}, crudOperation: "save", actionType: "SPLIT" },
-      { annotationGroup: { ...annotationGroups[1]}, crudOperation: "save", actionType: "SPLIT" },
+      { annotationGroup: { ...annotationGroups[0]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
+      { annotationGroup: { ...annotationGroups[1]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
     ]
 
 
@@ -531,8 +531,8 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: null,
             measureType: null
           },
-          crudOperation: "delete",
-          actionType: "MERGE"
+          crudOperation: CrudOperation.delete,
+          actionType: ActionType.merge
         },
         {
           annotationGroup: {
@@ -543,8 +543,8 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: null,
             measureType: null
           },
-          crudOperation: "save",
-          actionType: "MERGE"
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge
         }
       ]
 

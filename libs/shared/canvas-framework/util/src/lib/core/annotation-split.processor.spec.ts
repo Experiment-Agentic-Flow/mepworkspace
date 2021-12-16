@@ -140,7 +140,10 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitAnnotationGroup(event);
   
         expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-          [annotation,{id:"1234", groupId:"NEW_GUID"}],
+          [
+            { group:[annotation], crudOperation: 'save'},
+            { group:[{id:"1234", groupId:"NEW_GUID"}],crudOperation: 'save'}
+          ],
           { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
       });
     });
