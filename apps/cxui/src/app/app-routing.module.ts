@@ -67,7 +67,8 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    children: [...projectRoutes],
+    loadChildren: () =>
+    import('@hcworkspace/cxui/procurement-projects/feature').then((m) => m.CxuiProcurementProjectsFeatureModule),
     canActivate: [MepAuthenticateGuard],
     resolve: { ProjectsResolverService },
     data: {

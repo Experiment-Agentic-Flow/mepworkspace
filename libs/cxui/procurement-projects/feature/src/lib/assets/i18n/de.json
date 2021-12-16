@@ -1,0 +1,9 @@
+﻿{
+  "projectsDetails": {
+    "startDate": "Startdatum",
+    "completionDate": "Abschlussdatum",
+    "createdOn": "Erstellt am",
+    "createdBy": "Erstellt von",
+    "address":"Adresse"
+  }
+}
