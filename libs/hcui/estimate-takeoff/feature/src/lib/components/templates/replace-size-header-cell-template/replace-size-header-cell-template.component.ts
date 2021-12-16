@@ -1,9 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-replace-size-header-cell-template',
@@ -13,20 +9,16 @@ import { takeUntil } from 'rxjs/operators';
 export class ReplaceSizeHeaderCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
-  selectedItemData: EstimateLineItem;
-  private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
+  constructor() {
     super();
   }
 
-  ngOnInit(): void {
-    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
-      this.selectedItemData = selectedLineItem;
-    });
-  }
+  ngOnInit(): void {}
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
+  displayStar(cell) {
+    const selectedItemData = super.loadCellLookupData(cell);
+
+    return selectedItemData && selectedItemData.sizes?.length > 1 ? true : false;
   }
 }

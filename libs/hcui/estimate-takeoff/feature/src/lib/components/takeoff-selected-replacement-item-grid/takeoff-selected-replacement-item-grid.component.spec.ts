@@ -133,4 +133,18 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
     
     expect(sizeColumn.allowEditing).toBe(true);
   });
+
+  it('loadCellLookupData() should return the selectedReplacementItem if the dataField is sizeString', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    const selectedReplacementItem = <any>{ id: '1', sizes: ['2', '3'] };
+    component.selectedReplacementItem = selectedReplacementItem;
+    const cell = { column: { dataField: 'sizeString' } };
+
+    fixture.detectChanges();
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual(selectedReplacementItem);
+  });
 });

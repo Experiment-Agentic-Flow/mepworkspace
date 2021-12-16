@@ -1,6 +1,6 @@
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, OnDestroy, OnInit, OnChanges } from '@angular/core';
-import { addOrRemoveReadOnlyCSS, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { addOrRemoveReadOnlyCSS, createExtensionMethods, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
@@ -25,6 +25,9 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
   constructor(private gridConfig: TakeoffSelectedReplacementItemGridConfig) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      loadCellLookupData: this.loadCellLookupData,
+    });
   }
 
   ngOnChanges() {
@@ -50,6 +53,12 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
       });
     this.gridOptions.dataSource = this.dataSource;
   }
+
+  loadCellLookupData = (cell: { column: { dataField: string } }) => {
+    if (cell.column.dataField === 'sizeString') {
+      return this.selectedReplacementItem;
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
