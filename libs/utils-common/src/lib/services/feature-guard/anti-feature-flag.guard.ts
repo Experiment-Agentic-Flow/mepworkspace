@@ -29,7 +29,7 @@ export class AntiFeatureFlagGuard implements CanActivate, CanActivateChild {
     return this.stateService.featureFlagData$.pipe(
       switchMap((featureFlagData) => {
         if (featureFlagData[next.data?.antiFeatureFlagGuard?.name]) {
-          let redirect = featureFlagData.TruEst_Projects ? 'projects' : 'estimates';
+          let redirect = 'projects';
           const redirectTo = next.data.antiFeatureFlagGuard.redirectTo;
           const useDefaultRedirect = next.data.antiFeatureFlagGuard.useDefaultRedirect;
           if (useDefaultRedirect === false && redirectTo !== '') {
