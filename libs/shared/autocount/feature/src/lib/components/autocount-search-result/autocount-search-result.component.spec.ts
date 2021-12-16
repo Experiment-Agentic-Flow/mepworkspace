@@ -80,7 +80,7 @@ describe('AutoCountSearchResultComponent', () => {
           orientation: 10,
           height: 10,
           width: 10,
-          counted: true,
+          counted: false,
           selected: true,
           imgDataURL: '',
         },
@@ -102,7 +102,7 @@ describe('AutoCountSearchResultComponent', () => {
           orientation: 10,
           height: 10,
           width: 10,
-          counted: true,
+          counted: false,
           selected: true,
           imgDataURL: '',
         },
@@ -124,7 +124,7 @@ describe('AutoCountSearchResultComponent', () => {
           orientation: 10,
           height: 10,
           width: 10,
-          counted: true,
+          counted: false,
           selected: true,
           imgDataURL: '',
         },
@@ -146,7 +146,7 @@ describe('AutoCountSearchResultComponent', () => {
           orientation: 10,
           height: 10,
           width: 10,
-          counted: true,
+          counted: false,
           selected: true,
           imgDataURL: '',
         },
@@ -392,7 +392,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
             selected: true,
             imgDataURL: '',
           },
@@ -414,7 +414,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
             selected: true,
             imgDataURL: '',
           },
@@ -436,7 +436,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
             selected: true,
             imgDataURL: '',
           },
@@ -537,7 +537,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
             selected: true,
             imgDataURL: '',
           },
@@ -625,7 +625,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
             selected: true,
             imgDataURL: '',
           },
@@ -643,10 +643,11 @@ describe('AutoCountSearchResultComponent', () => {
       fixture.detectChanges();
 
       component.init(searchResult.searchId);
+      const filteredMatches = searchResult.matches.filter((match) => !match.counted);
 
       const resultsToDraw: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: searchResult.matches,
+        matches: filteredMatches,
       };
 
       const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
@@ -714,7 +715,7 @@ describe('AutoCountSearchResultComponent', () => {
           orientation: 10,
           height: 10,
           width: 10,
-          counted: true,
+          counted: false,
           selected: true,
           imgDataURL: '',
         },

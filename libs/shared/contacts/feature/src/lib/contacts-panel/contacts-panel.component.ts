@@ -180,19 +180,6 @@ export class ContactsPanelComponent implements OnInit {
     });
   }
 
-  onDelete() {
-    if (!this.awaitingDeleteResult){
-      const deleteDialog = this.confirmationDialog.deleteConfirmation();
-      this.awaitingDeleteResult = true
-      deleteDialog.afterClosed$.pipe(take(1)).subscribe(dialogResult => {
-        this.awaitingDeleteResult = false;
-        if (dialogResult) {
-          this.deleteContact.emit(this.currentSelectedContact.id);
-        }
-      });
-    }
-  }
-
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
 

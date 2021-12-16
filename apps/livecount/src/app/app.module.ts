@@ -117,9 +117,10 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { gainsightConfig } from './module-configs/gainsight.config';
+import { ApierrorComponent } from './apierror/apierror.component';
 
 @NgModule({
-  declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
+  declarations: [AppComponent, NavHeaderComponent, CurentUserComponent, ApierrorComponent],
   imports: [
     CommonModule,
     NgSelectModule,
