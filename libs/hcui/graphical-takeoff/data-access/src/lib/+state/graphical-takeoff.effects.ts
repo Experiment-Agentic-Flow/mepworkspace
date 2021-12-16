@@ -3,14 +3,8 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import {
-  AnnotationsFacade,
-  AnnotationsService,
-} from '@hcworkspace/shared/annotations/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 
 import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
@@ -19,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -31,7 +26,8 @@ export class GraphicalTakeoffEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
-    private stateService: StateService
+    private stateService: StateService,
+    private automaticFittingsSolverService: AutomaticFittingsSolverService
   ) {}
 
   saveAnnotations$ = createEffect(() =>
@@ -57,8 +53,8 @@ export class GraphicalTakeoffEffects {
               if (!item.user) {
                 item.user = {
                   id: userId,
-                  name: userName
-                }
+                  name: userName,
+                };
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 map(() => this.annotationsFacade.persistAnnotation(item)),
@@ -260,6 +256,23 @@ export class GraphicalTakeoffEffects {
         // this.takeoffFacade.addCanvasCommand(command);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());
       })
+    )
+  );
+
+  generateAutomaticFittings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.generateAutomaticFittings),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      switchMap(([action, currentAnnotation]) =>
+        this.automaticFittingsSolverService.generateAutomaticFittings(currentAnnotation, action.estimateLineItem).pipe(
+          map((automaticFittings) => {
+            return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
+              estimateLineItem: action.estimateLineItem,
+              automaticFittings: automaticFittings,
+            });
+          })
+        )
+      )
     )
   );
 }
