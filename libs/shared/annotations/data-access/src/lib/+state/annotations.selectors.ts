@@ -144,10 +144,9 @@ const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup,
 });
 
 const getSelectedConnectedLineCircleAnnotations = createSelector(
-  getAnnotationsState,
   getSelectedAnnotationGroup,
   getSelectedAnnotationId,
-  (state, selectedAnnotation, selectedAnnotationId) => {
+  (selectedAnnotation, selectedAnnotationId) => {
     if (
       selectedAnnotationId &&
       selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
@@ -156,7 +155,6 @@ const getSelectedConnectedLineCircleAnnotations = createSelector(
         (annotation) => annotation.id === selectedAnnotationId && annotation.type === AnnotationsConstants.TYPE.circle
       );
     }
-    return state.SelectedCountAnnotations;
   }
 );
 

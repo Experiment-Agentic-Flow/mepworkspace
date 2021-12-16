@@ -130,7 +130,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
 
-
   selectedAnnotationNoteTextChanged(text: string) {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
   }
