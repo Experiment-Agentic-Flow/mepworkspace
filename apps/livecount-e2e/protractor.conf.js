@@ -76,14 +76,14 @@ exports.config = {
     // './specs/polygon/deletePolygonVerifyGreenToaster.e2e-spec.ts',
     // './specs/polygonWorkspace/deletePolygonWorkspaceVerifyGreenToaster.e2e-spec.ts',
     // './specs/rectangularWorkspace/deleteRectangularWorkspaceVerifyGreenToaster.e2e-spec.ts',
-     './specs/length/drawLengthRunWithPolarModeEnabled.e2e-spec.ts',
+    // './specs/length/drawLengthRunWithPolarModeEnabled.e2e-spec.ts',
     // './specs/copyPaste/copyPastePolygonWorkspaceAnnotation.e2e-spec.ts',
     // './specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
     // './specs/userSettings/styles/createStyle.e2e-spec.ts',
     // './specs/copyPaste/copyPasteLineHighlighter.e2e-spec.ts',
     // './specs/length/multipleSelectMoveLengthAnnotation.e2e-spec.ts',
     // './specs/length/multipleSelectDeleteLengthAnnotation.e2e-spec.ts',
-    // './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
+     './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
     // './specs/manualCount/multipleSelectMoveCountAnnotation.e2e-spec.ts'
     // './specs/manualCount/multipleSelectDeleteCountAnnotation.e2e-spec.ts'
     // './specs/primaryAutoCount/autoCountNewPrimarySearchVerifyModal.e2e-spec.ts'
