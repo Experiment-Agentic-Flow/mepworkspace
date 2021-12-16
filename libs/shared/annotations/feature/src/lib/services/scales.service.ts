@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
 @Injectable({
@@ -32,7 +32,7 @@ export class ScalesService {
 
         const orphanedOldScale = oldScales.find(x => x.id === drawing?.scaleId);
         const metricOrIsoScale = [];
-        if (isometricScale && drawing?.scale?.name !== 'Not To Scale / Isometric') {
+        if (isometricScale && drawing?.scale?.scaleType !== ScaleType.NoScale) {
           if (isMetric) {
             metricOrIsoScale.push(this.isometricScaleService.getIsoMetricScale());
           } else {
