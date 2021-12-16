@@ -212,6 +212,16 @@ export const annotationLayerChanged = createAction(
   (selectedLayerId: string) => ({ selectedLayerId })
 );
 
+export const assignIsoLength = createAction(
+  '[Annotations] Assign ISO length for annotation',
+  (groupId: string, length: number) => ({ groupId, length })
+);
+
+export const isIsometric = createAction(
+  '[Annotations] set isIsometric',
+  (isIsometric: boolean) => ({ isIsometric })
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -257,7 +267,9 @@ const allAnnotationActions = union({
   splitAnnotations,
   splitAnnotationsSuccess,
   splitAnnotationsError,
-  annotationLayerChanged
+  annotationLayerChanged,
+  assignIsoLength,
+  isIsometric
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -21,7 +21,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId, setSelectedCountAnnotations, clearSelectedCountAnnotations
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId, setSelectedCountAnnotations, clearSelectedCountAnnotations, isIsometric
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -41,6 +41,7 @@ export interface AnnotationsState {
   selectedAnnotationGroupId: string;
   selectedAnnotationId: string;
   SelectedCountAnnotations: Annotation[];
+  isIsometric: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -56,7 +57,8 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationId: null,
-  SelectedCountAnnotations: []
+  SelectedCountAnnotations: [],
+  isIsometric: false
 };
 
 export interface AnnotationsPartialState {
@@ -292,6 +294,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         SelectedCountAnnotations: null
+      };
+      break;
+    }
+    case isIsometric.type: {
+      state = {
+        ...state,
+        isIsometric: action.isIsometric
       };
       break;
     }

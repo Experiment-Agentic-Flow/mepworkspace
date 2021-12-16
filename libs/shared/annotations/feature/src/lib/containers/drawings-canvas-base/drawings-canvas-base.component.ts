@@ -3,7 +3,8 @@ import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,
   KEY_BINDING_ACTION,
-  Scale
+  Scale,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
@@ -89,6 +90,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   isMergeToastShown = false;
+  showQuantityPopup = false;
+  isIsometric = false;
+  quantityEventData;
+  
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -259,7 +264,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.resetAnnotations(drawing.id);
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
-
+        this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType  === ScaleType.NoScale;
+        this.annotationsFacade.setIsometric(this.isIsometric);
         if(this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
         }
@@ -450,6 +456,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
+    this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType  === ScaleType.NoScale;
+    this.annotationsFacade.setIsometric(this.isIsometric);
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
@@ -690,6 +698,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
+        console.log('cancel', event)
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
@@ -758,6 +767,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
   }
 
+  toggleQuantityPopup(state: boolean): void {
+    this.showQuantityPopup = state;
+  }
+
   onDataChanged(event: any) {
     switch (event?.action) {
       case 'save': {
@@ -769,11 +782,54 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
         } else {
           const { objects, groupCount, options } = event.data;
+          if (event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
+            this.quantityEventData = event.data;
+            this.annotationsFacade.setIsometric(this.isIsometric);
+            this.toggleQuantityPopup(true);
+            event.data.objects[1].isIsometric = true;
+          } else {
           this.saveAnnotationObjects(objects, groupCount, options);
+          }
         }
         break;
       }
     }
+  }
+
+  onQuantitySubmitted(quantity) {
+    this.annotationsFacade.setSelectedAnnotationIsoLength(this.quantityEventData.objects[1].groupId, quantity);
+    setTimeout(() => {
+      this.saveIsoQuantity(this.quantityEventData.objects)
+    })
+  }
+
+  onQuantityCanceled() {
+    // setTimeout(()=>{
+    //   this.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack });
+    // })
+    this.canvasManager.removeGroupById(this.quantityEventData.objects[1].groupId);
+    this.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack })
+    this.toggleQuantityPopup(false);
+  }
+
+  private saveIsoQuantity(
+    objects: (Annotation & { rawShape: string })[]
+  ) {
+    if (objects?.length < 1) {
+      return;
+    }
+    const partialGroup = this.annotationSerializer.groupObjects(objects, this.selectedItemId);
+    this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+    const isLinked = Boolean(objects[0].takeoffId);
+    if (isLinked) {
+      setTimeout(() => {
+        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        return;
+      })
+    } else {
+      this.saveUnlinkedAnnotationObjects(objects);
+    }
+    this.toggleQuantityPopup(false);
   }
 
   private saveAnnotationObjects(
@@ -784,7 +840,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (objects?.length < 1) {
       return;
     }
-
     const isLinked = Boolean(objects[0].takeoffId);
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
@@ -796,6 +851,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
+    this.toggleQuantityPopup(false);
   }
 
   //Saves multiple annotationGroups in one transaction
