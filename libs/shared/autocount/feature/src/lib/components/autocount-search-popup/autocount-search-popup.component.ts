@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { CropImageService } from '../../application-services/crop-image.service';
 
@@ -27,7 +27,7 @@ export class AutoCountSearchPopupComponent {
   private area: PatternSearchArea;
   imgDataURL: string;
 
-  @Output() editSearchArea = new EventEmitter();
+  @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
   @Output() close = new EventEmitter<string>();
 
@@ -92,7 +92,7 @@ export class AutoCountSearchPopupComponent {
   }
 
   editSelection() {
-    this.editSearchArea.emit();
+    this.editSearchArea.emit(this.area?.secondarySearchArea);
     this.onClose();
   }
 
