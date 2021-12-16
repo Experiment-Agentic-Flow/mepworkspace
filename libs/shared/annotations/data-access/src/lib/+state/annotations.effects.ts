@@ -14,7 +14,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -245,7 +245,7 @@ export class AnnotationsEffects {
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
       action.payload.forEach((saveObject) => {
-        if (!saveObject.annotationGroup.user) {
+        if (!saveObject.annotationGroup.user || saveObject.actionType === ActionType.merge) {
           saveObject.annotationGroup.user = {
             id: userId,
             name: userName
@@ -255,14 +255,14 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload[0]?.actionText === "SPLIT"){
+          if (action.payload[0]?.actionType === ActionType.split){
             this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
           }
 
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          if (action.payload[0]?.actionText === "SPLIT"){
+          if (action.payload[0]?.actionType === ActionType.split){
             this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
           }
 

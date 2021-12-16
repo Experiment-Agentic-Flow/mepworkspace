@@ -249,6 +249,6 @@ interface SaveOptions {
 }
 
 export enum SaveType {
-  split = "SPLIT",
-  merge = "MERGE"
+  split = "split",
+  merge = "merge"
 }

@@ -413,7 +413,7 @@ describe('Annotations Reducer', () => {
             measureType: null
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         },
         {
           annotationGroup: {
@@ -425,7 +425,7 @@ describe('Annotations Reducer', () => {
             measureType: null
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }
       ]
 
@@ -486,8 +486,8 @@ describe('Annotations Reducer', () => {
     ]
 
     const annotationGroupSaveObjects = [
-      { annotationGroup: { ...annotationGroups[0]}, crudOperation: "save", actionText: "SPLIT" },
-      { annotationGroup: { ...annotationGroups[1]}, crudOperation: "save", actionText: "SPLIT" },
+      { annotationGroup: { ...annotationGroups[0]}, crudOperation: "save", actionType: "SPLIT" },
+      { annotationGroup: { ...annotationGroups[1]}, crudOperation: "save", actionType: "SPLIT" },
     ]
 
 
@@ -532,7 +532,7 @@ describe('Annotations Reducer', () => {
             measureType: null
           },
           crudOperation: "delete",
-          actionText: "MERGE"
+          actionType: "MERGE"
         },
         {
           annotationGroup: {
@@ -544,7 +544,7 @@ describe('Annotations Reducer', () => {
             measureType: null
           },
           crudOperation: "save",
-          actionText: "MERGE"
+          actionType: "MERGE"
         }
       ]
 

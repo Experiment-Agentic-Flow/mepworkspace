@@ -1,4 +1,4 @@
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -125,13 +125,17 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case saveAnnotationGroupsSuccess.type:{  
-      const allGroupsChanged = action.payload.map(x => x.annotationGroup);
-      const annotationGroupsSaved: AnnotationGroup[] = action.payload.filter(x => x.crudOperation !== "delete").map(x => x.annotationGroup);
+      //Get a list of the annotation groups contained in the payload
+      const annotationGroupsInPayload = action.payload.map(x => x.annotationGroup);
+
+      //Get all the annotation groups contained in the payload but remove the deleted ones
+      const annotationGroupsInPayloadWithoutDeletedOnes: AnnotationGroup[] = action.payload.filter(x => x.crudOperation !== CrudOperation.delete).map(x => x.annotationGroup);
       
-      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  allGroupsChanged.findIndex((group) => group.id === item.id) === -1);
+      //Get all the groups in state, but remove the ones included in the payload
+      const groupsInStateWithoutUpdatedOnes = state.annotationGroups.filter((item) =>  annotationGroupsInPayload.findIndex((group) => group.id === item.id) === -1);
       state = {
         ...state, 
-        annotationGroups:[ ...updatedGroupsRemoved, ...annotationGroupsSaved], 
+        annotationGroups:[ ...groupsInStateWithoutUpdatedOnes, ...annotationGroupsInPayloadWithoutDeletedOnes], 
         isCanvasRefreshEnabled: false 
       };
       break;
