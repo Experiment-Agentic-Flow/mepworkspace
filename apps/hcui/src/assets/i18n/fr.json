@@ -598,6 +598,10 @@
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
     },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
+    },
     "autoCountRepeatSearch": {
       "cancelButton": "Annuler",
       "searchButton": "Rechercher",
@@ -1046,6 +1050,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "drawingCompare": "Comparaison de dessins",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

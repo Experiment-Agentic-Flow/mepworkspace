@@ -48,7 +48,10 @@
     "nameLabel": "Name",
     "namePlaceholder": "Name eingeben",
     "nameRequired": "Name ist erforderlich",
-    "scaleLabel": "Masstab"
+    "scaleLabel": "Masstab",
+    "pointText": "Punkttext",
+    "pointTextPlaceholder": "Punkttext eingeben"
+
   },
   "sidebar": {
     "annotation": "Anmerkung",
