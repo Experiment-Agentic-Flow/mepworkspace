@@ -59,3 +59,7 @@
 .mcaa-link {
   text-decoration: underline;
 }
+
+::ng-deep .estimate-project-select.ng-dropdown-panel {
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
+}

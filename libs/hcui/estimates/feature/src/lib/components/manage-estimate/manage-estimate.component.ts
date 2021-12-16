@@ -12,6 +12,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -57,6 +58,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isMCAAValid: boolean;
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
+  projects: ProjectModel[];
+  selectedProject: ProjectModel;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -116,6 +119,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe(applicationId => {
       this.applicationId = applicationId;
     });
+    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe(projects => {
+      this.projects = projects;
+    })
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(([key, value]) => ({
       type: key,
       name: value,
@@ -221,6 +227,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
       ? false
       : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidProject() {
+    return this.selectedProject == null && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {

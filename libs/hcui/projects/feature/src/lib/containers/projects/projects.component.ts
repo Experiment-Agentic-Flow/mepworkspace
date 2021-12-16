@@ -3,7 +3,11 @@ import { Router } from '@angular/router';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
-import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultLinkToolbarItem,
+  defaultSecondaryButtonToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -81,6 +85,15 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         location: 'after',
         hideItem$: this.hideEstimatesWithoutAProjectLink$,
       },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        id: 'createEstimate',
+        text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createEstimate();
+        },
+      },
+
       ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
       //This will be reimplemented when creating an estimate from the project page is reintroduced
       // {
@@ -122,5 +135,9 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe.next();
+  }
+
+  createEstimate() {
+    this.router.navigate([{ outlets: { 'mep-manage-estimates': ['project-estimate'] } }]);
   }
 }

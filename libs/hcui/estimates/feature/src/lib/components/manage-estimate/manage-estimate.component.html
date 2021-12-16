@@ -174,6 +174,27 @@
             </div>
           </ng-template>
         </div>
+
+        <div class="form-group">
+          <label class="theme-input-label">{{ t('mepEstimates.selectProject') }} </label>
+          <ng-select
+            id="estimateProjects"
+            class="estimate-project-select"
+            [items]="projects"
+            [(ngModel)]="selectedProject"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="{{ t('mepEstimates.projectPlaceholder') }}"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="true"
+            appendTo="body"
+          >
+          </ng-select>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidProject">
+            {{ t('mepEstimates.requiredProject') }}
+          </label>
+        </div>
       </form>
     </ng-template>
     <ng-template #liveCountForm>
@@ -188,7 +209,7 @@
             {{ t('mepEstimates.estimates.nameRequired') }}
           </label>
         </div>
-    
+
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
           <label class="theme-input-label  t-input-required-asterisk">{{ t('mepEstimates.estimates.measurementUnits') }}</label>
           <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
