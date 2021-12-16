@@ -1,0 +1,49 @@
+{
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
+    "deleteSearchSuccess": "Auto Count was successfully deleted",
+    "deleteSearchFailed": "Failed to delete"
+  },
+  "autoCountToast": {
+    "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+    "cancelButton": "Cancel",
+    "contentReviewOnDrawing" : "Review on drawing in progress",
+    "cancelButtonReviewOnDrawing" : "End Review"
+  },
+  "autoCountPanel": {
+    "autoCount": "Auto Count",
+    "newSearch":"New Search",
+    "repeatSearch":"Repeat Search"
+  },
+  "autoCountSearch": {
+    "cancelButton": "Cancel",
+    "searchButton": "Search",
+    "autoCountLabel": "Auto Count",
+    "primarySearchLabel": "New Primary Search",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "confidenceLabel": "Confidence",
+    "rotationLabel": "Rotation",
+    "originalRotation": "Original Rotation",
+    "cardinalRotations": "90° Rotations",
+    "customRotations": "Custom Rotations",
+    "customRotationLabel": "Custom Rotation",
+    "customRotationResultsLabel": "Rotation Results",
+    "customRotationStartLabel": "Start",
+    "customRotationEndLabel": "End",
+    "customRotationIntervalLabel": "Interval",
+    "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
+    "editSelection":"Edit Selection",
+    "graphicalElement":"Graphical element used for this Auto Count:"
+  },
+  "autoCountSearchResult": {
+    "autoCountLabel": "Auto Count",
+    "primarySearchLabel": "Primary Search:",
+    "confidenceLabel": "Confidence",
+    "closeButton": "Close",
+    "drawResultsButton": "Draw Results",
+    "uncountedResults": "uncounted search results",
+    "reviewOnDrawingButton":"Review on Drawing",
+    "selectAllResults": "Select All Results"      
+  }
+}

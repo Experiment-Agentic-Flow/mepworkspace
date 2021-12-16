@@ -54,7 +54,7 @@ module.exports = () => {
         }
       }
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+    reporters: ['progress', 'junit', 'kjhtml'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
