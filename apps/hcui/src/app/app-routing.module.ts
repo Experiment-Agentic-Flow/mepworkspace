@@ -56,15 +56,8 @@ import { menuType } from './menu/menu-type';
 const estimatesRoutes: Route[] = [
   {
     path: '',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-    },
-    canActivate: [AntiFeatureFlagGuard],
+    redirectTo: 'projects',
+    pathMatch: 'full'
   },
   {
     path: ':projectId',
@@ -75,14 +68,13 @@ const estimatesRoutes: Route[] = [
       user: UserResolverService,
     },
     data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
-    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
-    canActivateChild: [FeatureFlagGuard],
+    canActivate: [EstimatesProjectGuard],
   },
 ];
+
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -181,7 +173,7 @@ const appRoutes: Routes = [
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService, EstimatesResolverService },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -14,11 +14,11 @@ export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
   @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
   remainingSelectionCount = 0;
-  ignoreCounted = false;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
   private searchResult: SearchResult;
@@ -44,16 +44,22 @@ export class AutoCountSearchResultComponent {
 
       this.searchResult = searchResult;
 
-      this.currentSearchConfidence = searchResult.confidence * 100;
+      this.currentSearchConfidence = Math.trunc(searchResult.confidence * 100);
 
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+
+      //TODO:fake counted results. Remove it after implement HON-13688
+      if (searchResult.matches.length > 5) {
+        for (let i = 0; i < 5; i++) {
+          searchResult.matches[i].counted = true;
+        }
+      }
 
       searchResult.matches.forEach((match) => (match.selected = true));
       this.allResultsSelected = true;
 
-      this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
-
-      this.filteredMatches = searchResult.matches.filter((match) => !(this.ignoreCounted && match.counted));
+      this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
+      this.remainingSelectionCount = this.filteredMatches.length; // TODO: will be updated in a future story
 
       if (this.currentSearchConfidence !== this.currentConfidence) {
         this.onChangedSearchConfidence(this.currentConfidence);
@@ -74,7 +80,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches
+      matches: this.searchResult.matches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -95,10 +101,22 @@ export class AutoCountSearchResultComponent {
     if (Array.isArray(selectedMatches) && selectedMatches.length) {
       const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
-        matches: selectedMatches
-      }
+        matches: selectedMatches,
+      };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
     }
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit({
+      centerX: match.centerX,
+      centerY: match.centerY,
+      height: match.height,
+      searchId: this.searchResult.searchId,
+      width: match.width,
+    });
+
+    this.onClose();
   }
 }

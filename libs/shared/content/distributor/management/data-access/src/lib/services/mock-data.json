@@ -530,7 +530,7 @@
           "stateProvince": "VA",
           "country": "USA",
           "postalCode": "24540",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
@@ -611,7 +611,7 @@
           "stateProvince": "VA",
           "country": "USA",
           "postalCode": "24540",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
@@ -701,7 +701,7 @@
           "stateProvince": "Province444",
           "country": "USA",
           "postalCode": "10444",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
@@ -766,7 +766,7 @@
           "stateProvince": "Province999",
           "country": "USA",
           "postalCode": "10999",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
@@ -1216,7 +1216,7 @@
           "stateProvince": "Province333",
           "country": "USA",
           "postalCode": "10333",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
@@ -1255,7 +1255,7 @@
           "stateProvince": "Province666",
           "country": "USA",
           "postalCode": "10666",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
@@ -1281,7 +1281,7 @@
           "stateProvince": "Province888",
           "country": "USA",
           "postalCode": "10888",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
@@ -1307,7 +1307,7 @@
           "stateProvince": "Province999",
           "country": "USA",
           "postalCode": "10999",
-          "industry": "H&V",
+          "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Rejected"
         },

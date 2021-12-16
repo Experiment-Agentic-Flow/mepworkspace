@@ -1,3 +1,4 @@
+import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import Constants from '../config/constants';
 
 export interface CanvasTool {
@@ -15,6 +16,7 @@ export interface CanvasTool {
   //todo refactor out runinfo and drawing counts for a better continued drawing implementation
   runInfo?: any;
   drawingCounts?: any;
+  secondarySearchArea?: SecondarySearchArea
 }
 
 export default class ActiveTool {
@@ -25,6 +27,7 @@ export default class ActiveTool {
     groupId: '',
     takeoffId: '',
     takeoffItem: null,
+    secondarySearchArea: null,
   };
 
   static get tool(): CanvasTool {
