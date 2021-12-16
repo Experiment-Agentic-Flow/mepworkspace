@@ -96,6 +96,9 @@
       "lost": "Verloren",
       "pending": "Anstehend",
       "won": "Gewonnen"
-    }
+    },
+    "selectProject": "Projekt auswählen",
+    "requiredProject": "Projekt ist erforderlich",
+    "projectPlaceholder": "Projekt erstellen"
   }
 }
