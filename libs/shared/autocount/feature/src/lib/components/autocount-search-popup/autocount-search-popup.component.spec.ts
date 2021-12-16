@@ -69,7 +69,6 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   it('should create', () => {
-    //const subject = TestBed.inject(AutoCountSearchPopupComponent);
     expect(component).toBeTruthy();
   });
 
