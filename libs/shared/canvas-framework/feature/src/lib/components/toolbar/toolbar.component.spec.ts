@@ -269,4 +269,23 @@ describe('ToolbarComponent', () => {
       });
     });
   });
+
+  describe('disableTool', () => {
+    it('should call disableTool and return true if tool.name is dimensionLine', () => {
+      const mockCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        category: TOOL_CATEGORY.commands,
+        state: false,
+        name: 'name',
+        cssIcon: 'css',
+        id: 'aaa',
+        tool: { name: 'dimensionLine' }
+      };
+      component.isIsometric = true;
+     const result = component.disableTool(mockCommand);
+
+      expect(result).toBeTruthy();
+      expect(component.isIsometric).toBeTruthy();
+    });
+  });
 });

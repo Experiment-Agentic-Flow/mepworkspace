@@ -46,7 +46,7 @@ export enum TOOL_TYPE {
   annotation = 'annotation',
   annotationList = 'annotationList',
   toggle = 'toggle',
-  compare = 'compare',
+  drawing = 'drawing',
   simple = 'simple',
   state = 'state'
 }
@@ -62,7 +62,8 @@ export enum TOOL_CATEGORY {
   modes = 'modes',
   annotations = 'annotations',
   commands = 'commands',
-  singleUseCommand = 'singleUseCommand'
+  singleUseCommand = 'singleUseCommand',
+  drawing = 'drawing'
 }
 
 export enum COMMAND {
@@ -108,6 +109,7 @@ export enum COMMAND {
   updateObjectCountById = "updateObjectCountById",
   updateObjectLayer = "updateObjectLayer",
   drawReviewResults = "drawReviewResults",  
+  drawSearchResults = "drawSearchResults"
 }
 
 export enum KEY_BINDING_ACTION {

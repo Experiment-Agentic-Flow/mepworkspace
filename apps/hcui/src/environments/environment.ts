@@ -68,7 +68,8 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false
+    insertPoint: false,
+    drawingCompare: false
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -121,6 +122,10 @@ export const environment: IEnvironment = {
   get contactsURI() {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
+  },
+  get contentPricingSignalrURI() {
+    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';

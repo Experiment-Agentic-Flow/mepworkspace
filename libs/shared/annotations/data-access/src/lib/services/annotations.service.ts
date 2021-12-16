@@ -106,7 +106,8 @@ export class AnnotationsService {
   }
 
   saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects);
+    const headers = { headers: { 'No-Toast-On-Error': 'true' } };
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects, headers);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

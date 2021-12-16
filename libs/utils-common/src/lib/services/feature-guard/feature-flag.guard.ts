@@ -31,7 +31,7 @@ export class FeatureFlagGuard implements CanActivate, CanActivateChild {
         }
 
         // Else: redirect to default home path or a custom path
-        let redirect = featureFlagData.TruEst_Projects ? 'projects' : 'estimates';
+        let redirect =  'projects'
         const redirectTo = next.data?.featureFlagGuard?.redirectTo;
         const useDefaultRedirect = next.data?.featureFlagGuard?.useDefaultRedirect;
         if (useDefaultRedirect === false && redirectTo !== '') {
