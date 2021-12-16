@@ -30,7 +30,7 @@ export class DistributorPricingService {
     pricingItems: PricingItem[]
   ): Observable<PublishItemsForDistributorPricingResponse> {
     return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
-      `${this.env.distributorPricingURI}/publishitems`,
+      `${this.env.distributorPricingURI}/publishItems`,
       { applicationId, aggregateId, pricingItems },
       this.headers
     );
@@ -41,7 +41,15 @@ export class DistributorPricingService {
       correlationId,
       distributors,
     };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/publishDistributors', body, this.headers);
+    return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body, this.headers);
+  }
+
+  notifyDistributorPricingStatus(correlationId: string): Observable<void> {
+    return this.httpClient.post<void>(
+      `${this.env.distributorPricingURI}/notifyStatus/${correlationId}`,
+      null,
+      this.headers
+    );
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {

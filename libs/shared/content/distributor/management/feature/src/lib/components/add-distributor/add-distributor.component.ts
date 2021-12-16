@@ -30,6 +30,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   showBusy = false;
   searchCriteriaForm: FormGroup;
+  industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
     { description: '1 mile', distance: 1609 },
     { description: '5 miles', distance: 8047 },
@@ -37,7 +38,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: '15 miles', distance: 24140 },
     { description: 'over 20 miles', distance: -1 },
   ];
-  industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
 
   get zipCodeControl() {
     return this.searchCriteriaForm?.get('zipCodeFormControl');
@@ -64,6 +64,10 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.industries = Object.entries(this.translocoService.translateObject('distributorManagement.addDistributors.industries')).map(([key, value]) => ({
+      industryKey: key,
+      industryValue: value,
+    }));
     this.gridOptions = this.setupGridOptions();
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required]),
@@ -84,7 +88,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
       this.distanceControl.value.distance,
-      this.industryControl.value
+      this.industryControl.value.industryKey
     );
   }
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { takeWhile } from 'rxjs/operators';
 
@@ -18,6 +18,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() readOnly: boolean;
   @Input() stackVertical: boolean;
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isIsometric: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
@@ -124,6 +125,10 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
         );
       }
     }
+  }
+
+  disableTool(tool: CanvasCommand) {
+    return [CANVAS_OBJECT_GROUP_TYPE.dimensionLine].includes(tool?.tool?.name) && this.isIsometric;
   }
 
   ngOnDestroy() {
