@@ -5,7 +5,7 @@
   [attr.data-test-field]="cell.column.dataField"
 >
   <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.replaceItem'">
-    <div *ngIf="selectedItemData && selectedItemData.sizes.length > 0; else nonMultipleSizes">
+    <div *ngIf="selectedItemData && selectedItemData.sizes.length > 1; else nonMultipleSizes">
       <ng-select
         id="sizeSelect"
         class="replace-size-select"
