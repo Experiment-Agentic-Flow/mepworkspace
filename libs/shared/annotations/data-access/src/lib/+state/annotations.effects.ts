@@ -255,14 +255,14 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload[0]?.actionType === ActionType.split){
+          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
             this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
           }
 
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          if (action.payload[0]?.actionType === ActionType.split){
+          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
             this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
           }
 
