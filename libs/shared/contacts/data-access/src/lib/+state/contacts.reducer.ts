@@ -72,7 +72,6 @@ const reducer = createReducer(
     return {
       ...state,
       isBusy: true,
-      isPanelOpen: true,
       alterActionContactStatus: false,
     };
   }),
@@ -80,13 +79,11 @@ const reducer = createReducer(
     ...state,
     contacts: state.contacts.filter((f) => f.id !== action.payload),
     isBusy: false,
-    isPanelOpen: false,
     alterActionContactStatus: true,
   })),
   on(ContactsActions.deleteContactFailure, (state) => ({
     ...state,
     isBusy: false,
-    isPanelOpen: true,
     alterActionContactStatus: false,
   })),
   on(ContactsActions.openPanel, (state) => ({
