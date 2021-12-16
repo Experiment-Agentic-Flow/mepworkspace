@@ -24,9 +24,11 @@ import {
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import {  takeWhile } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import Config from 'libs/shared/canvas-framework/util/src/lib/config/config';
 
 @Component({
   selector: 'mep-canvas',
@@ -90,11 +92,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     let showSegmentLength;
     this.isCanvasRefreshEnabled = true;
+
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
-        showSegmentLength = selectedSegmentLength === SegmentLengths.showWhenSelected ? true : false;
+        showSegmentLength = selectedSegmentLength;
+        Config.showSegmentLength = selectedSegmentLength;
       });
-
+      
     this.options = {
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings ? this.appSettings.drawingId : '',

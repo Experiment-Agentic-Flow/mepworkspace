@@ -615,6 +615,17 @@ export class CanvasManager {
     }
   }
 
+  removeGroupById(groupId: string) {
+     const group = Selector.getObjectGroup(groupId);
+    // // ActiveCanvas.canvas.remove(...group);
+    for (var obj in group) {
+     // this.annotationDeleteProcessor.deleteActiveObjects(group[obj]);
+          ActiveCanvas.canvas.remove(group[obj]);
+      }
+    }
+   
+  
+
   /**
    * Converts json annotation objects into fabric objects
    */
@@ -1079,6 +1090,37 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
+  
+  updateIsoLength(properties: any) {
+    var objectGroup;
+    var objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj, i) => {
+      if (objectGroup.hasOwnProperty(i)) {
+        if (objectGroup[i].type === 'line' && i === 1) {
+          objectGroup[i].set({
+            isoLength: properties.isoLength,
+          });
+        }
+        this.utilities.setObjectSpecialStyle(objectGroup[i]);
+
+        objectGroup[i].dirty = true;
+
+        objectsToSave.push(objectGroup[i]);
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
 
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
