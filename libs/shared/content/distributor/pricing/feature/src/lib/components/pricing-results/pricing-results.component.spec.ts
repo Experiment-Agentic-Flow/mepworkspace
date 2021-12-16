@@ -152,7 +152,6 @@ describe('PriceResultsComponent', () => {
         .and.returnValue(of(<any>{}));
 
       spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      component.selectedDistributors = [{ distributorId: '6789' } as any];
     });
 
     it('Should set selected distributor price as accepted price and refresh the grid', () => {
@@ -168,7 +167,6 @@ describe('PriceResultsComponent', () => {
     });
 
     it('Should not set selected distributor price if price not exists', () => {
-      component.isPriceSelectionInProgress = true;
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -179,8 +177,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('Should not set selected distributor price if we click if it is not a data row', () => {
-      component.isPriceSelectionInProgress = true;
+    it('Should not set selected distributor price if we clicked on a non data row', () => {
       component.onCellClicked({
         rowType: 'heading',
         key: '12345',
@@ -196,18 +193,6 @@ describe('PriceResultsComponent', () => {
         rowType: 'data',
         key: '12345',
         column: { dataField: 'acceptedprice' } as any,
-        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
-      } as any);
-
-      expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
-    });
-
-    it('Should not set selected distributor price if another update is in progress', () => {
-      component.isPriceSelectionInProgress = true;
-      component.onCellClicked({
-        rowType: 'data',
-        key: '12345',
-        column: { dataField: '6789' } as any,
         data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
       } as any);
 
