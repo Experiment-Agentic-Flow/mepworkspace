@@ -11,7 +11,9 @@ import { StateService as ApplicationSettingsStateServiceInterface } from '@hcwor
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
-  MepFeatureApi, MepFeatureAuthApi, SharedFeatureFlagsDataAccessModule
+  MepFeatureApi,
+  MepFeatureAuthApi,
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
@@ -24,7 +26,7 @@ import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/dat
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface
+  StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -56,8 +58,6 @@ import { ProjectsSharedFeatureStateService } from './module-services/shared-proj
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
-
-
 
 @NgModule({
   declarations: [AppComponent],
