@@ -8,7 +8,7 @@ import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationH
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Polygon Workspace annotation and verify annotation properties', () => {
+describe('Draw Polygon Workspace annotation with Default Style and Layer and verify annotation properties', () => {
   let _estimate: Estimate;
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _workspaceHelper = new WorkspaceHelper();
@@ -27,7 +27,7 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Draw Polygon Workspace annotation and verify DEFAULT annotation properties', () => {
+  describe('Draw Polygon Workspace annotation with Default Style and Layer and verify DEFAULT annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord150, CoordinatesResources.XCoord150, CoordinatesResources.XCoord85];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150];
@@ -38,24 +38,15 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details Type Annotation from annotation properties', async () => {
+    it('should verify Annotation Side Panel DEFAULT Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details Name from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Polygon Workspace 1');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details Scale from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/8" = 1\'');
     });
   });
 
-  describe('Draw Polygon Workspace annotation and verify CUSTOM annotation properties', () => {
+  describe('Draw Polygon Workspace annotation with Default Style and Layer and verify CUSTOM annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
@@ -67,24 +58,15 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Type Annotation from annotation properties', async () => {
+    it('should verify Annotation Side Panel CUSTOM Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Name from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customPolyWS');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Scale from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/16" = 1\'');
     });
   });
 
-  describe('Draw Polygon Workspace annotation and verify CUSTOM, CALIBRATED scale annotation properties', () => {
+  describe('Draw Polygon Workspace annotation with Default Style and Layer and verify CUSTOM, CALIBRATED scale annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1000, CoordinatesResources.XCoord900];
       const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150, CoordinatesResources.YCoord200, CoordinatesResources.YCoord250];
@@ -97,24 +79,15 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Type Annotation from annotation properties', async () => {
+    it('should verify Annotation Side Panel CUSTOM, CALIBRATED scale Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details User from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Name from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customPolyWS');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details Scale from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.07" = 1\'');
     });
   });
 
-  describe('Draw a second Polygon Workspace annotation and verify DEFAULT annotation properties', () => {
+  describe('Draw a second Polygon Workspace annotation with Default Style and verify DEFAULT annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord495, CoordinatesResources.XCoord550, CoordinatesResources.XCoord550, CoordinatesResources.XCoord495];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord595, CoordinatesResources.YCoord500];
@@ -126,21 +99,11 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details Type Annotation from annotation properties', async () => {
+    it('should verify Annotation Side Panel DEFAULT Properties for a second Polygon Workspace drawn with Default Style and Layer', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details User from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
-    });
-
-    it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details Name from annotation properties', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Polygon Workspace 2');
-    });
-
-    it('should draw a second Polygon Workspace annotation with DEFAULT annotation properties - verify details Scale from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/8" = 1\'');
     });
   });
-
 });
