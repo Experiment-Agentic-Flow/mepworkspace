@@ -1,4 +1,3 @@
-
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -7,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { RouterModule } from '@angular/router';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { LoggerModule } from '@hcworkspace/logger';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -53,10 +52,36 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 
-import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { distributorManagementConfig } from './module-configs/distributor-management.config';
+
 @NgModule({
   declarations: [AppComponent, ProjectsComponent],
+  providers: [
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpInterceptService,
+      multi: true,
+    },
+    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
+    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
+    },
+  ],
   imports: [
     BrowserModule,
     CommonModule,
@@ -89,23 +114,11 @@ import { TermsStateService } from './module-services/terms-state.service';
     SharedUiModule,
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
-    GainsightModule.forRoot(gainsightConfig),
+    SharedGainsightDataAccessModule,
+    SharedContentDistributorManagementFeatureModule,
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
   ],
-  providers: [
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: HttpInterceptService,
-      multi: true,
-    },
-    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
-    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
-    {
-      provide: NAVIGATION_STATE_SERVICE,
-      useExisting: NavigationStateService,
-    },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-  ],
+
   bootstrap: [AppComponent],
 })
 export class AppModule {}

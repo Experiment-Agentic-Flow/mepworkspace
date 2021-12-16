@@ -7,7 +7,7 @@ export const environment: IEnvironment = {
   production: false,
   type: 'dev',
   showToasts: true,
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -68,8 +67,11 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -120,6 +122,10 @@ export const environment: IEnvironment = {
   get contactsURI() {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
+  },
+  get contentPricingSignalrURI() {
+    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
@@ -256,5 +262,5 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
-  },
+  }
 };

@@ -37,6 +37,7 @@ body {
   font-family: $primary-font;
   font-size: $font-size-regular;
   position: relative;
+  height: 100%;
 }
 
 input {
@@ -222,5 +223,64 @@ input {
   margin-left: auto;
   &:focus {
     box-shadow: none;
+  }
+}
+
+/* Busy Spinner */
+.mep-busy-background {
+  top: 0px;
+  left: 0px;
+  bottom: 0px;
+  right: 0px;
+  position: fixed;
+  background-color: #eeeeee;
+  opacity: 0.4;
+  z-index: 10000;
+}
+
+.mep-busy-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  bottom: 5px;
+  right: 5px;
+  z-index: 10001;
+  background-image: url('/assets/images/yellowSpinner.gif');
+  background-repeat: no-repeat;
+  background-position-x: 50%;
+  background-size: contain;
+  max-height: 96px;
+  max-width: 96px;
+  transform: translate(-50%, -50%);
+}
+
+.mep-spinner {
+  position: absolute;
+  z-index: 10001;
+  max-height: 96px;
+  max-width: 96px;
+}
+.mep-spinner div {
+  display: inline-block;
+  border: 6px solid $col_blue;
+  border-radius: 50%;
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  border-color: $col_blue transparent transparent transparent;
+}
+.mep-spinner div:nth-child(1) {
+  animation-delay: -0.45s;
+}
+.mep-spinner div:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.mep-spinner div:nth-child(3) {
+  animation-delay: -0.15s;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }

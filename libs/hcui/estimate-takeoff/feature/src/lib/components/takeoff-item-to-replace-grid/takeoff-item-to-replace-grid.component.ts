@@ -1,0 +1,35 @@
+
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input, OnInit } from '@angular/core';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import DataSource from 'devextreme/data/data_source';
+import { TakeoffItemToReplaceGridColumnDefinition } from './configuration/takeoff-item-to-replace-grid-column-definition';
+import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
+import ArrayStore from 'devextreme/data/array_store';
+
+
+@Component({
+  selector: 'mep-takeoff-item-to-replace-grid',
+  templateUrl: './takeoff-item-to-replace-grid.component.html',
+  styleUrls: ['./takeoff-item-to-replace-grid.component.scss'],
+  providers: [TakeoffItemToReplaceGridConfig, TakeoffItemToReplaceGridColumnDefinition],
+})
+export class TakeoffItemToReplaceGridComponent implements OnInit {
+  gridOptions: MEPGridOptions;
+  dataSource: DataSource;
+  @Input() itemToReplace: EstimateLineItem;
+
+  constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
+    this.gridOptions = this.gridConfig.options;
+  }
+
+  ngOnInit(): void {
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [this.itemToReplace],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
+  }
+}

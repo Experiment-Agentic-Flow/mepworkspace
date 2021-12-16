@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
@@ -48,7 +48,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -67,8 +66,11 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://stg-portal.mepdevelopment.com/autocount',
@@ -84,6 +86,7 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
+  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet

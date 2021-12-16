@@ -364,4 +364,5 @@ export class AnnotationHelper {
   public async SendDeleteKey() {
     await browser.actions().sendKeys(protractor.Key.DELETE).perform();
   }
+  
 } // end AnnotationHelper

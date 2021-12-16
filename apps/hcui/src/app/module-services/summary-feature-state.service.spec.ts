@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -22,7 +23,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureProWBS$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
     };
 
@@ -78,9 +78,13 @@ describe('SummaryFeatureStateService', () => {
       viewType$: EMPTY,
     };
 
-    const distributorPricingServiceStub = MockService(DistributorPricingService, {
-      publishItemsForDistributorPricing: () => EMPTY,
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      publishPricingItems: () => {},
     });
+
+    const wbsFacadeStub = <any>{
+      getTreeIdColors() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -88,13 +92,14 @@ describe('SummaryFeatureStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LuckinsFacade, useFactory: () => luckinsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
-        { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
     });
   });
@@ -171,7 +176,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "selectedEstimateId$" to value of "selectedEstimateId$" in the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const emits = [];
@@ -182,7 +187,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
 
     const emits = [];
@@ -193,7 +198,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set estimatePhysicalDrawings$ from estimatesFacade selectedEstimatePhysicalDrawings$', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expectedDrawings: PhysicalDrawing[] = [
       <PhysicalDrawing>{
         name: 'drawing1',
@@ -354,7 +359,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "estimateWbsTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const wbsTreeList = <any>[{ id: 'treeId', name: 'treeName', color: 'red' }];
 
     estimatesFacade.wbsTreeList$ = of(wbsTreeList);
@@ -364,17 +369,6 @@ describe('SummaryFeatureStateService', () => {
     subject.estimateWbsTrees$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(wbsTreeList);
-  });
-
-  it('should set "isFeatureProWbsEnabled$" to value of "featureProWBS$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isFeatureProWbsEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should call the checkForPriceUpdate within the luckins facade', () => {
@@ -448,7 +442,7 @@ describe('SummaryFeatureStateService', () => {
 
   it('should set "datePriceUpdateAvailable$" to value of "selectedEstimate$" in the estimate facade', () => {
     const expectedDate = new Date();
-    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{ datePriceUpdateAvailable: expectedDate });
 
     const emits = [];
@@ -459,7 +453,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "isPriceUpdateAvailable" to value of "selectedEstimate$" in the estimate facade', () => {
-    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{ priceUpdateAvailable: true });
 
     const emits = [];
@@ -482,16 +476,24 @@ describe('SummaryFeatureStateService', () => {
 
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ itemId: '1' }, <PricingItem>{ itemId: '2' }];
-    const distributorPricingService = TestBed.inject(DistributorPricingService);
-    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+    const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+    spyOn(distributorPricingFacade, 'publishPricingItems');
 
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
 
-    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-      'hcui',
-      'estimate-id-1',
-      pricingItems
-    );
+    expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('hcui', 'estimate-id-1', pricingItems);
+  });
+
+  it('should call getTreeIdColors from wbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const exportSpy = spyOn(wbsFacade, 'getTreeIdColors');
+
+    const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+    const treeIds: string[] = ['1', '2'];
+
+    subject.getWorkBreakdownTreeIdColors(treeIds);
+
+    expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 });

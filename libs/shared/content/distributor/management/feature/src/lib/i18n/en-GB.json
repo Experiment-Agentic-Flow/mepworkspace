@@ -11,13 +11,22 @@
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address",
     "statusChangeDate": "Status Change Date",
-    "status": "Status"
+    "status": "Status",
+    "noDataInfographicTitle": "No Distributor Connections",
+    "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started"
   },
   "addDistributors": {
     "searchCriteria": "Search Criteria",
     "zipCode": "ZIP / Postal Code",
     "distance": "Distance",
+    "mile": "mile",
+    "miles": "miles",
     "industry": "Industry",
+    "industries": {
+      "Mechanical": "Mechanical",
+      "Electrical": "Electrical",
+      "Plumbing": "Plumbing"
+    },
     "search": "Search",
     "beginYourSearchTextTitle": "Enter Search Criteria",
     "beginYourSearchTextMessage": "Please enter search criteria to find distributors",

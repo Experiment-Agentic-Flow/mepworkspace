@@ -75,6 +75,7 @@ describe('CanvasToolbarComponent', () => {
       toolsService.getTakeoffTools = () => [];
       toolsService.getNonTakeoffTools = () => [];
       toolsService.getModeTools = () => [];
+      toolsService.getDrawingTools = () => [];
 
       TestBed.configureTestingModule({
         imports: [
@@ -130,12 +131,22 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
     component._selectedScaleId = 'test-scale-1';
-    component.availableScales = [{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
+    component.availableScales = <any[]>[{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
     component.selectedScale = { id: 'test-scale-2' };
 
     fixture.detectChanges();
 
     expect(component._selectedScaleId).toEqual('test-scale-2');
+  });
+
+  it('should set isIsometric to true if selectedScale is Isometric scale', () => {
+    component.isIsometric = false;
+    component.availableScales = [];
+    component.selectedScale = { id: 'test-scale', name: 'Not To Scale / Isometric', scaleType: 4 };
+
+    fixture.detectChanges();
+
+    expect(component.isIsometric).toBeTruthy();
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {

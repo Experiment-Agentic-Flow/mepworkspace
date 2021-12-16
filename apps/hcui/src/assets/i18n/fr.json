@@ -38,123 +38,6 @@
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "allText": "Tout",
-  "estimates": {
-    "createEstimate": "Créer une offre",
-    "filterEstimates": "Filtrer les offres",
-    "duplicate": "Dupliquer",
-    "duplicateEstimate": "Dupliquer l'offre",
-    "delete": "Supprimer",
-    "edit": "Modifier",
-    "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
-    "estimateID": "Numéro de l'offre",
-    "idNumberJob": "Numéro de l'offre",
-    "idUsed": "Le numéro est déjà utilisé. Entrez un numéro d'offre unique.",
-    "whatToCopy": "Eléments à copier",
-    "systems": "Systèmes",
-    "closeoutInfo": "Informations sur les offres",
-    "laborUnits": "Unités de main d'œuvre",
-    "contentLanguage": "Langue du contenu",
-    "contentLanguageRequired": "La langue du catalogue est requise",
-    "contentLanguagePlaceholder": "Sélectionner la langue du contenu",
-    "contentLanguageTypes": {
-      "DECH": "Allemand (Suisse)",
-      "FRCH": "Français (Suisse)"
-    },
-    "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)",
-    "deleteEstimate": "Supprimer l'offre",
-    "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
-    "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
-    "here": "ici",
-    "addMCAA": "pour ajouter la solution MCCA.",
-    "toUpdate": "actualiser.",
-    "warningDelete": "Êtes-vous sûr de vouloir supprimer l'offre",
-    "cannotBeUndone": "Cela ne peut pas être annulé.",
-    "editEstimate": "Modifier l'offre",
-    "estimateName": "Nom de l'offre",
-    "estimatorName": "Nom du calculateur",
-    "dateAndTime": "Date limite pour la remise des offres",
-    "select": "Sélectionner",
-    "measurementUnits": "Unités de mesure",
-    "measurementUnitTypes": {
-      "MetricScale": "Métrique (centimètres, mètres)",
-      "UsScale": "Impériale (pieds, pouces)"
-    },
-    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
-    "createEstimateButton": "Créer une offre",
-    "nameRequired": "Le nom est requis",
-    "saveEstimateButton": "Enregistrer l'offre",
-    "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
-    "estimateNameRequired": "Le nom de l'offre est requis",
-    "estimatorNameRequired": "Le nom du calculateur est requis",
-    "invalidFormatDateAndTime": "La date doit avoir le format suivant : jj/mm/aaaa",
-    "invalidDateTooLittle": "Le délai d'envoi doit correspondre à la date de création de l'offre ou une date ultérieure",
-    "invalidDateMessage": "La date de l'offre doit se situer dans un délai d'un an à compter d'aujourd'hui",
-    "unitsRequired": "Les unités sont requises",
-    "mcaaExpiredWarningPart1": "Le token MCAA est expiré. Cliquez",
-    "mcaaExpiredWarningPart2": "ici",
-    "mcaaExpiredWarningPart3": "pour mettre à jour la solution.",
-    "mcaaNotSetOrExpiredPart1": "Le token MCAA n'est pas défini ou a expiré. Cliquez",
-    "mcaaNotSetOrExpiredPart2": "ici",
-    "mcaaNotSetOrExpiredPart3": "pour définir un token",
-    "loggingOut": "Déconnexion...",
-    "statusLabel": "Statut",
-    "editEstimateStatus": "L'offre a bien été mise à jour",
-    "estimateUpdated": "Offre mise à jour",
-    "estimateCreated": "Offre créée",
-    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
-    "estimateStatus": "Statut",
-    "submitDate": "Date d'échéance de l'offre",
-    "submitDatePlaceholder": "jj/mm/aaaa",
-    "submitDateDisplayFormat": "dd/MM/yyyy",
-    "estimateNameLabel": "Nom",
-    "estimateNamePlaceholder": "Entrer un nom",
-    "estimateIdPlaceholder": "Entrer un ID d'offre",
-    "grid": {
-      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
-      "name": "Nom",
-      "estimateId": "Numéro de l'offre",
-      "status": "Statut",
-      "submitByDate": "Date d'échéance de l'offre",
-      "industry": "Secteur industriel",
-      "createdDate": "Créé le",
-      "createdBy": "Créé par",
-      "mechanical": "CVS",
-      "electrical": "Électricité",
-      "search": "Rechercher"
-    },
-    "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
-    "deleteEstimateError": "Erreur lors de la suppression de l'offre"
-  },
-  "projects": {
-    "create": "Créer",
-    "save": "Enregistrer",
-    "project": "Projet",
-    "estimate": "Offre",
-    "createProject": "Créer un projet",
-    "editProject": "Modifier le projet",
-    "projectNameLabel": "Nom",
-    "projectNamePlaceholder": "Entrer un nom",
-    "projectNameRequired": "Le nom est requis",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Entrer une description",
-    "startDate": "Date de début",
-    "endDate": "Date de fin",
-    "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "jj/mm/aaaa",
-    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
-    "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
-    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
-    "addPeopleByEmail": "Ajoutez des adresses mail",
-    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
-    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
-    "estimatesWithoutProject": "Offres sans projet",
-    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
-    "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
-  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -389,33 +272,13 @@
     "errorPageButtonText": "Se déconnecter"
   },
   "drawings": {
-    "title": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
-    "browseFiles": "Parcourer les fichiers",
-    "searchByDrawingName": "Chercher par nom de dessin",
-    "uploaded": "Téléchargé",
-    "continueWithoutDrawings": "Continuer sans dessin",
-    "deleteDrawing": "Supprimer le dessin",
-    "delete": "Supprimer",
-    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "cannotDeleteHeader": "Impossible de supprimer le dessin",
-    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "calibrate": {
-      "title": "Calibrer le dessin",
-      "titleWorkspace": "Calibrer l'espace de travail",
-      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
-      "labelUS": "Distance en pieds",
-      "labelMetric": "Distance en mètres",
-      "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
-    }
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -674,36 +537,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "contextMenu": {
-      "split": "Fractionner",
-      "commit": "Valider",
-      "cancel": "Annuler",
-      "bringToFront": "Mettre au premier plan",
-      "bringForward": "Avancer",
-      "sendBackward": "Reculer",
-      "sendToBack": "Mettre en arrière-plan",
-      "lock": "Verrouiller",
-      "unlock": "Déverrouiller",
-      "addToRun": "Ajouter à l'exécution",
-      "undoInRun": "Annuler",
-      "deleteAnnotation": "Supprimer",
-      "copy": "Copier",
-      "paste": "Coller",
-      "adder": {
-        "enable": "Activer les additionneurs",
-        "disable": "Désactiver les additionneurs"
-      }
-    },
     "drawingScale": {
-      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "Pas à l'échelle",
       "meters": "Mètres",
       "feet": "Pieds"
-    },
-    "filterList": "Filtrer la liste",
-    "footer": {
-      "scale": "Échelle"
     },
     "loading": "Chargement",
     "takeoff": {
@@ -713,24 +551,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
-    "workspaceProperties": {
-      "createWorkspace": "Créer l'espace de travail",
-      "cancelButton": "Annuler",
-      "saveButton": "Enregistrer",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle",
-      "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
-    },
-    "deleteTakeoff": {
-      "title": "Supprimer la sélection",
-      "deleteButton": "Supprimer",
-      "cancelButton": "Annuler",
-      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
@@ -750,6 +570,7 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Rotations personnalisées",
       "customRotationLabel": "Rotation personnalisée",
+      "customRotationResultsLabel": "Résultats de rotation",
       "customRotationStartLabel": "Début",
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
@@ -760,16 +581,32 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",
       "primarySearchLabel": "Recherche primaire:",
+      "confidenceLabel": "Confiance",
       "closeButton": "Fermer",
-      "drawResultsButton": "Dessiner les résultats"
+      "drawResultsButton": "Dessiner les résultats",
+      "uncountedResults": "résultats de recherche non comptés",
+      "reviewOnDrawingButton":"Révision du dessin",
+      "selectAllResults": "Sélectionner tous les résultats"     
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler",
+      "contentReviewOnDrawing" : "Révision du dessin en cours",
+      "cancelButtonReviewOnDrawing" : "Finir la révision"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
+    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
+    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -792,11 +629,13 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
+      "itemIs": "L'article est basé sur",
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "quantityIs": "La quantité est",
@@ -901,7 +740,9 @@
     },
     "replaceItem": {
       "title": "Remplacer l'article",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Article à remplacer",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -916,6 +757,11 @@
       "catalogNumber": "Référence catalogue",
       "size": "Dimensions"
     }
+  },
+  "origin": {
+    "Manual": "Manuel",
+    "Model3D": "Modèle 3D",
+    "Automatic": "Automatique"
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -1049,12 +895,6 @@
       "totalLaborFactor": "Facteur de main d'oeuvre total",
       "totalLaborHours": "Total des heures de main d'œuvre"
     }
-  },
-  "status": {
-    "draft": "En traitement",
-    "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
   },
   "region": {
     "UK": "Royaume-Uni",
@@ -1201,6 +1041,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "drawingCompare": "Comparaison de dessins",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

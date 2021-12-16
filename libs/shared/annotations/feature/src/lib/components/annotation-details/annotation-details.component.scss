@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import "trimbleThemes/hcui/theme.scss";
 
 #annotation-section {
   #annotation-header {
@@ -15,7 +15,7 @@
       font-style: normal;
       font-size: 14px;
       line-height: 21px;
-      font-weight: bold;
+      font-weight: 600;
       color: $col_gray_8;
     }
   }
@@ -40,6 +40,23 @@
       margin: 9px 16px;
       font-size: 14px;
       line-height: 21px;
+    }
+
+    .include-in-checkbox {
+      width: 15px;
+      height: 15px;
+    }
+    
+    .include-in-count-text {
+      margin-left: 10px;
+      vertical-align: top;
+      color: $col_trimble_gray;
+    }
+  }
+  #updatNoteForm {
+    min-width: 264px;
+    .form-group {
+      margin: 16px;
     }
   }
 }

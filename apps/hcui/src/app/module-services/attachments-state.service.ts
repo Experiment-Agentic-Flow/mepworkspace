@@ -1,10 +1,10 @@
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { StateService } from '@hcworkspace/hcui/attachments/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({
   providedIn: 'root',

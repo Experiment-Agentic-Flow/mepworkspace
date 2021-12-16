@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Observable, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -12,9 +12,18 @@ import { map } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
+  @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
+  filteredMatches: Match[] = [];
   dateTimeFormat: string;
+  remainingSelectionCount = 0;
+  allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
+  private searchResult: SearchResult;
+  private currentSearchConfidence = 1;
+  private currentConfidence = 1;
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -27,9 +36,87 @@ export class AutoCountSearchResultComponent {
 
   init(searchId: string) {
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
+
+    this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
+      if (!searchResult) {
+        return;
+      }
+
+      this.searchResult = searchResult;
+
+      this.currentSearchConfidence = Math.trunc(searchResult.confidence * 100);
+
+      searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+
+      //TODO:fake counted results. Remove it after implement HON-13688
+      if (searchResult.matches.length > 5) {
+        for (let i = 0; i < 5; i++) {
+          searchResult.matches[i].counted = true;
+        }
+      }
+
+      searchResult.matches.forEach((match) => (match.selected = true));
+      this.allResultsSelected = true;
+
+      this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
+      this.remainingSelectionCount = this.filteredMatches.length; // TODO: will be updated in a future story
+
+      if (this.currentSearchConfidence !== this.currentConfidence) {
+        this.onChangedSearchConfidence(this.currentConfidence);
+      }
+    });
+  }
+
+  selectAll(state: boolean) {
+    this.filteredMatches.forEach((match) => {
+      match.selected = state;
+    });
   }
 
   isValidDate(date: string): boolean {
     return date && !isNaN(new Date(date).getDate());
+  }
+
+  onReviewOnDrawing() {
+    const reviewResults: ResultsToDraw = {
+      searchId: this.searchResult.searchId,
+      matches: this.searchResult.matches,
+    };
+    this.reviewOnDrawing.emit(reviewResults);
+  }
+
+  formatConfidence(value: number) {
+    return value + '%';
+  }
+
+  onChangedSearchConfidence(confidence: number) {
+    this.filteredMatches.forEach((match) => {
+      const matchConfidence = match.confidence * 100;
+      match.selected = matchConfidence >= confidence;
+    });
+  }
+
+  onDrawSearchResults() {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
+    if (Array.isArray(selectedMatches) && selectedMatches.length) {
+      const resultsToDraw: ResultsToDraw = {
+        searchId: this.searchResult.searchId,
+        matches: selectedMatches,
+      };
+      this.drawAutoCountResults.emit(resultsToDraw);
+      this.close.emit();
+    }
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit({
+      centerX: match.centerX,
+      centerY: match.centerY,
+      height: match.height,
+      searchId: this.searchResult.searchId,
+      width: match.width,
+    });
+
+    this.onClose();
   }
 }

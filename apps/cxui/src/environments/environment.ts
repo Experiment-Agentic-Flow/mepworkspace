@@ -5,7 +5,7 @@ export const environment: IEnvironment = {
   production: false,
   type: 'dev',
   applicationId: 'construction-xchange',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
@@ -21,7 +21,8 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   applicationHome: 'welcome',
-  aptrinsicKey: '',
-  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices' //"http://localhost:50010/termsofservices";
-
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
+  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices', //"http://localhost:50010/termsofservices";
+  distributorManagementURI :'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
+  logRocketKey: 'nrtgow/construction-xchange',
 };

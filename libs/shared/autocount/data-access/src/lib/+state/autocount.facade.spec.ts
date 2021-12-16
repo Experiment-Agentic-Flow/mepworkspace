@@ -62,4 +62,24 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch(template));
     });
   });
+
+  describe('deletePatternSearch', () => {
+    it('should dispatch delete search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSearch('searchId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearch('searchId'));
+    });
+  });
+
+  describe('setSelectedSearchId', () => {
+    it('should dispatch set selected search id action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.setSelectedSearchId('searchId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.setSelectedSearchId('searchId'));
+    });
+  });
 });

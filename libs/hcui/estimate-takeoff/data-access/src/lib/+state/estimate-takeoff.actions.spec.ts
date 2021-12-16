@@ -6,18 +6,6 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.estimateTakeoffError().type).toBe('[EstimateTakeoff] Error');
   });
 
-  it('should return setActivateTakeoff action', () => {
-    expect(EstimateTakeoffActions.setActivateTakeoff({ activated: true }).type).toBe(
-      '[EstimateTakeoff] Set Activate Takeoff'
-    );
-  });
-
-  it('should return toggleAddTakeoffItemSlider action', () => {
-    expect(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }).type).toBe(
-      '[EstimateTakeoff] Toggle Add to Takeoff Item Slider'
-    );
-  });
-
   it('should return createLineItem action', () => {
     expect(EstimateTakeoffActions.createLineItem({ item: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff] Create Line Item'
@@ -49,18 +37,6 @@ describe('EstimateTakeoff Actions', () => {
   it('should return deleteAssemblyItem action', () => {
     expect(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff] Deleting an Assembly Item'
-    );
-  });
-
-  it('should return cacheLineItemToCreate action', () => {
-    expect(
-      EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <EstimateLineItem>{}, node: <WbsNode>{} }).type
-    ).toBe('[EstimateTakeoff] Cache Line Item To Create');
-  });
-
-  it('should return saveLineItem action', () => {
-    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Save Line Item'
     );
   });
 

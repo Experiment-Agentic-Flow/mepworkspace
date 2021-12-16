@@ -38,7 +38,7 @@ export class ObjectFactory {
       strokeWidth: ActiveTool.properties.strokeWidth,
       highlighterWidth: ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: ActiveTool.properties.opacity || 1,
+      opacity: ActiveTool.properties.opacity,
       selectable: false,
       locked: false,
       apprentice: false,
@@ -59,6 +59,7 @@ export class ObjectFactory {
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
       circleStyle: ActiveTool.properties.circleStyle,
+      pointText: null,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }

@@ -5,7 +5,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   applicationId: 'construction-xchange',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
@@ -21,6 +21,8 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   applicationHome: 'welcome',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  logRocketKey: 'nrtgow/construction-xchange',
 };

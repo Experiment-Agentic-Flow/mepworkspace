@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError, EMPTY } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService } from '@ngneat/transloco';

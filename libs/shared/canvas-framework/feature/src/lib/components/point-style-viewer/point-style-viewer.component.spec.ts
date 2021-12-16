@@ -5,24 +5,23 @@ import { PointStyleViewerComponent } from './point-style-viewer.component';
 describe('PointStyleViewerComponent', () => {
   let component: PointStyleViewerComponent;
   let fixture: ComponentFixture<PointStyleViewerComponent>;
-  const mockCanvasObj = <any> {
+  const mockCanvasObj = <any>{
     add: jasmine.createSpy('add'),
     clear: jasmine.createSpy('clear'),
     lowerCanvasEl: {
-      getContext: jasmine.createSpy('getContext')
-    }
+      getContext() {},
+    },
   };
   const mockCircleOptions = {
     circleStyle: 'circle',
     left: 10,
-    top: 10
+    top: 10,
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PointStyleViewerComponent ]
-    })
-    .compileComponents();
+      declarations: [PointStyleViewerComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -36,14 +35,13 @@ describe('PointStyleViewerComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
-
-    it('should update circleOptions based on the changed property', fakeAsync(() =>{
+    it('should update circleOptions based on the changed property', fakeAsync(() => {
       component.canvas = mockCanvasObj;
 
-      spyOnProperty(component,'circleOptions').and.callFake(() => mockCircleOptions);
+      spyOnProperty(component, 'circleOptions').and.callFake(() => mockCircleOptions);
 
       component.ngOnChanges({
-        circleStyle: new SimpleChange(null, 'triangle', true)
+        circleStyle: new SimpleChange(null, 'triangle', true),
       });
 
       fixture.detectChanges();

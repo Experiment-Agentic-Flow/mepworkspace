@@ -3,9 +3,13 @@
   "create": "Erstellen",
   "cancel": "Abbrechen",
   "drawings": {
+    "deleteDrawing": "Zeichnung löschen",
+    "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien suchen",
-   "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
+    "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
     "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
@@ -46,7 +50,10 @@
       "drawScale": "Manuelle Masstabs-Eingabe",
       "dimension": "Abmessung",
       "noScale": "Kein Masstab",
-      "unitOfMeasurement": "Masseinheit"
+      "unitOfMeasurement": "Masseinheit",
+      "isometricScaleName": "Nicht massstabsgetreu / Isometrisch",
+      "meters": "Meter",
+      "feet": "Füße"
     }
   },
   "newDrawingList": {
@@ -79,5 +86,16 @@
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
     }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Liste filtern",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "drawingScale": {
+      "noScale": "Kein Masstab"
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   }
 }

@@ -1,46 +1,63 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
-import { Router } from '@angular/router';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { EMPTY, of, Subject } from 'rxjs';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, Routes } from '@angular/router';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { DxTooltipModule } from 'devextreme-angular';
+import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
+
+class StubComponent {}
 
 describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
-  const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-    selectDistributors() {},
-  });
+  beforeEach(
+    waitForAsync(() => {
+      const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+        isPublishDistributorsSuccess$: EMPTY,
+        isPublishDistributorsFailure$: EMPTY,
+        publishDistributors: () => {},
+      });
 
-  const stateServiceStub = MockService(StateService, {
-    myDistributors$: of([]),
-    startingBreadcrumb$: of([]),
-    loadMyDistributors() {}
-  });
+      const stateServiceStub = MockService(StateService, {
+        startingBreadcrumb$: of([]),
+        priceResultsRoute: 'pricing-results',
+      });
 
-  const router: Router = <any>{
-    navigate() {},
-  };
+      const routes: Routes = [
+        {
+          path: '',
+          component: PriceSettingsComponent,
+          children: [
+            { path: '', component: StubComponent },
+            { path: 'pricing-results', component: StubComponent },
+          ],
+        },
+      ];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: Router, useFactory: () => router }
-      ],
-    }).compileComponents();
-  });
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
+        declarations: [
+          PriceSettingsComponent,
+          MockComponent(DistributorsSelectComponent),
+          MockDirective(BusyDirective),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -57,7 +74,7 @@ describe('PriceSettingsComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('distributorPricing.priceSettings', undefined, 'en')
+      .withArgs('distributorPricing.priceSettingsPage.pickDistributors', undefined, 'en')
       .and.returnValue('translated-title');
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -69,85 +86,128 @@ describe('PriceSettingsComponent', () => {
     expect(panelTitle.textContent).toContain('translated-title');
   });
 
-  describe('distributorsGrid', () => {
-    it('should have a translated title', () => {
+  it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {
+    const distributors = <any>[
+      { distributorId: '1', distributorName: 'abc' },
+      { distributorId: '2', distributorName: 'def' },
+    ];
+
+    component.onDistributorsSelectionChanged(distributors);
+    fixture.detectChanges();
+
+    expect(component.selectedDistributors).toEqual(distributors);
+  });
+
+  describe('getPricesButton', () => {
+    it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('distributorPricing.distributorsGrid.listTitle', undefined, 'en')
-        .and.returnValue('translated-title');
+        .withArgs('distributorPricing.priceSettingsPage.getPrices', undefined, 'en')
+        .and.returnValue('translated-label');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const panelTitle = fixture.debugElement.query(By.css('#distributorGridTitle'))
-        .nativeElement as HTMLHeadingElement;
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
 
-      expect(panelTitle.textContent).toContain('translated-title');
+      expect(btnGetPrices.textContent).toContain('translated-label');
     });
 
-    it('grid selection should call the facade to update store with selected distributors for pricing', () => {
+    it('should be disabled if there are no distributors selected', () => {
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      component.selectedDistributors = <any>[];
+      fixture.detectChanges();
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      expect(btnGetPrices.classList).toContain('btn-disabled');
+    });
+
+    it('should be enabled if there are distributors selected', () => {
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      component.selectedDistributors = <any>[{ id: 1 }, { id: 2 }];
+      fixture.detectChanges();
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      expect(btnGetPrices.classList).not.toContain('btn-disabled');
+    });
+
+    it('should publish distributor when get prices button clicked', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'selectDistributors');
-      const distributorsMock = [{ distributorId: 'id', name: 'example' }];
-  
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
-  
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(distributorsMock);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
     });
 
-    describe('configuration', () => {
-      it('should not allow grid editing', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
-      });
+    it('should show busy when get prices button clicked', () => {
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
 
-      it('should allow multiple selection', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
-        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
-      });
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeTruthy();
     });
 
-    describe('noDataInfographics', () => {
-      it('should set a translate no data infographics title', () => {
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('en.distributorPricing.distributorsGrid.noDataInfographicTitle', undefined, 'en')
-          .and.returnValue('translated-title');
+    it('should navigate to the pricing results when publish distribuors success', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.isPublishDistributorsSuccess$ = of(<any>{});
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
 
-        const fixture = TestBed.createComponent(PriceSettingsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
-      });
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
 
-      it('should set a translate no data infographics message', () => {
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('en.distributorPricing.distributorsGrid.noDataInfographicMessage', undefined, 'en')
-          .and.returnValue('translated-message');
+      expect(router.navigate).toHaveBeenCalledWith(['pricing-results']);
+    });
 
-        const fixture = TestBed.createComponent(PriceSettingsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
-      });
+    it('should not show busy spinner when publish distributors success', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const publishDistributorsSuccessSubject = new Subject<any>();
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.isPublishDistributorsSuccess$ = publishDistributorsSuccessSubject.asObservable();
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+      fixture.detectChanges();
 
-      it('should configure no data infographics to show always', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
-      });
+      publishDistributorsSuccessSubject.next({});
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeFalsy();
+    });
+
+    it('should not show busy spinner when publish distributors failure', () => {
+      const publishDistributorsFailueSubject = new Subject<any>();
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.isPublishDistributorsFailure$ = publishDistributorsFailueSubject.asObservable();
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+      fixture.detectChanges();
+
+      publishDistributorsFailueSubject.next({});
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeFalsy();
     });
   });
 
@@ -157,7 +217,7 @@ describe('PriceSettingsComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('distributorPricing.cancel', undefined, 'en')
+        .withArgs('distributorPricing.priceSettingsPage.cancel', undefined, 'en')
         .and.returnValue('translated-label');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);

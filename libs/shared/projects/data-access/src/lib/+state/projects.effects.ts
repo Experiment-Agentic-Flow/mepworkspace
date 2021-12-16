@@ -1,0 +1,226 @@
+import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
+import { combineLatest, forkJoin, Observable, of } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import * as ProjectsActions from './projects.actions';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { ProjectsService } from '../services/projects.service';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
+
+@Injectable()
+export class ProjectsEffects {
+
+  constructor(
+    private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private projectsService: ProjectsService
+  ) { }
+
+  loadProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadProjects),
+      switchMap((action) => {
+        return forkJoin([
+          this.projectsService.getAllProjects(),
+          this.projectsService.getCurrentUserRoleForAllProjects(),
+        ]).pipe(
+          map(([projects, roles]) => {
+            const filteredProjects: ProjectResponse[] = projects.filter(proj => {
+              return proj.license?.accounts.some(a => a.accountId === action.accountId);
+            });
+
+            filteredProjects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
+
+            return ProjectsActions.loadProjectsSuccess({
+              projects: filteredProjects
+            });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadProjectsFailure({
+                errorMessage: error
+              })
+            );
+          })
+        )
+      })
+    )
+  );
+
+  loadUsersForProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadUsersForProject),
+      switchMap((action) => {
+        return this.projectsService.getUsersForProject(action.projectId).pipe(
+          map((projectUsers: UserDetailsResponse[]) => {
+            return ProjectsActions.loadUsersForProjectSuccess({
+              users: projectUsers
+            });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadUsersForProjectFailure({
+                errorMessage: error
+              })
+            );
+          })
+        )
+      })
+    )
+  );
+
+  setCustomersConnectLicenseId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.setCustomersConnectLicenseId),
+      switchMap((action) => {
+        return this.projectsService.getUsersConnectLicenses().pipe(
+          map((result) => {
+            let licenseId = "";
+            result.forEach(license => {
+              license.accounts.forEach(account => {
+                if (account.accountId === action.accountId && license.sku === action.productSku) {
+                  licenseId = license.id;
+                }
+              });
+            });
+
+            if (licenseId) {
+              return ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId });
+            }
+            else {
+              return ProjectsActions.setCustomersConnectLicenseIdFailure({
+                errorMessage: "Unable to find license Id"
+              })
+            }
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.setCustomersConnectLicenseIdFailure({
+                errorMessage: error
+              })
+            );
+          })
+        )
+      })
+    )
+  );
+
+  createProject$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProject),
+    concatMap((action) => {
+      return this.projectsService.createProject(action.payload.project).pipe(
+        concatMap((project: ProjectResponse) => {
+          if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
+            return of(ProjectsActions.createProjectSuccess(project));
+          }
+          else {
+            const users$: Observable<any>[] = [];
+            action.payload.usersToAdd.forEach(user => {
+              const user$ = this.projectsService.addUsersToProject(project.id, user).pipe(
+                map(() => null),
+                catchError(() => {
+                  return of(user.email);
+                })
+              );
+              users$.push(user$);
+            })
+
+            return forkJoin(users$).pipe(
+              map((failedUsers) => {
+                const filteredUsers = failedUsers.filter((a) => a);
+
+                if (filteredUsers.length > 0) {
+                  const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') + filteredUsers.join(', ');
+                  this.toastService.error(errorMessage, "", 5000);
+                }
+                return ProjectsActions.createProjectSuccess(project);
+              }),
+            );
+          }
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+          return of(ProjectsActions.createProjectError());
+        }))
+    }),
+  ));
+
+  editProject$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.editProject),
+    concatMap(action => {
+
+      const usersToAdd = action.payload.usersToAdd;
+      const usersToRemove = action.payload.usersToRemove;
+
+      return this.projectsService.editProject(action.payload.project).pipe(
+        concatMap((project: ProjectResponse) => {
+          //Set the current user role as this isnt returned in the project response.
+          project.currentUserRole = action.payload.currentUserRole
+
+          if (usersToAdd.length === 0 && usersToRemove.length === 0) {
+            return of(ProjectsActions.editProjectSuccess(project));
+          }
+
+          const addUsers$ = usersToAdd.map(user => this.projectsService.addUsersToProject(project.id, user).pipe(
+            catchError(() => of({ addFail: user.email }))
+          ));
+
+          const removeUsers$ = usersToRemove.map(user => this.projectsService.removeUserFromProject(project.id, user.id).pipe(
+            catchError(() => of({ removeFail: user.email }))
+          ));
+
+          const combinedRequests = [...removeUsers$, ...addUsers$];
+
+          return forkJoin(combinedRequests).pipe(
+            map((combinedResponses) => {
+              // Remove nulls in the array (comes from the delete requests)
+              combinedResponses = combinedResponses.filter(response => !!response);
+              const failedToAdd = combinedResponses.filter(response => !!response?.addFail).map(response => response.addFail);
+              const failedToRemove = combinedResponses.filter(response => !!response?.removeFail).map(response => response.removeFail);;
+
+              const combinedErrorMessages: string[] = [];
+              if (failedToAdd.length > 0) {
+                const failedToAddMsg = this.translocoService.translate('projects.failedToInvitePeopleToProject') + failedToAdd.join(', ');
+                combinedErrorMessages.push(failedToAddMsg);
+              }
+
+              if (failedToRemove.length > 0) {
+                const failedToRemoveMsg = this.translocoService.translate('projects.failedToRemovePeopleFromProject') + failedToRemove.join(', ');
+                combinedErrorMessages.push(failedToRemoveMsg);
+              }
+
+              if (combinedErrorMessages.length > 0) {
+                this.toastService.error('', '', 5000, combinedErrorMessages);
+              }
+
+              return ProjectsActions.editProjectSuccess(project);
+            }),
+          );
+
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+          return of(ProjectsActions.editProjectError());
+        })
+      );
+
+    })
+  ));
+
+  deleteProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteProject),
+      switchMap(action => {
+        return this.projectsService.deleteProject(action.payload).pipe(
+          map(() => ProjectsActions.deleteProjectSuccess(action.payload)),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('projects.deleteProjectFailed'));
+            return of(ProjectsActions.deleteProjectError());
+          })
+        );
+      })
+    )
+  );
+}

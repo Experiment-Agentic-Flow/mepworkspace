@@ -11,6 +11,7 @@ import {
   EstimateLineItem,
   ItemMeasureType,
   EstimateLineItemCreationConfig,
+  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
@@ -336,6 +337,7 @@ describe('EstimateLineItemService', () => {
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
+      origin: Origin.Manual,
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',
@@ -401,6 +403,7 @@ describe('EstimateLineItemService', () => {
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
+      origin: Origin.Manual,
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',
@@ -726,5 +729,50 @@ describe('EstimateLineItemService', () => {
       request.flush([]);
       expect(emittedResult).toBeTruthy();
     });
+  });
+
+  it('should replace the EstimateLineItem', () => {
+    const selectedLineItem: EstimateLineItem = {
+      id: "345667",
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
+      sizeString: 'No Size',
+      sizes: [],
+      unitPrice: 123.89,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+
+    const itemToReplaceId = '123456';
+
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.replaceEstimateLineItem(itemToReplaceId, selectedLineItem).subscribe();
+
+    const request = httpTestingController.expectOne(
+      'http://estimatelineitem.service/estimatelineitem/records/replace'
+    );
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body.itemToReplaceId).toEqual(itemToReplaceId);
+    expect(request.request.body.substituteItem).toEqual(selectedLineItem);
   });
 });

@@ -8,8 +8,10 @@ import {
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings,
+} from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
@@ -54,6 +56,7 @@ describe('CanvasComponent', () => {
       return of(polarSettings);
     },
     selectedOrDefaultStyle$: of(),
+    showSegmentLength$: of()
   };
 
   let spyResult: any;
@@ -62,6 +65,7 @@ describe('CanvasComponent', () => {
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
+    @Input() adderElevationPaneOpen;
   }
 
   beforeEach(() => {
@@ -152,7 +156,6 @@ describe('CanvasComponent', () => {
     };
 
     component.activeAnnotations = {};
-    component.currentViewport = {};
     component.masterContainerElement = {};
 
     canvasResizedSpy = spyOn(component, 'canvasResized');
@@ -286,7 +289,7 @@ describe('CanvasComponent', () => {
         isInAdderMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
     });
   });
 
@@ -435,7 +438,7 @@ describe('CanvasComponent', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
-    document.getElementById = jasmine.createSpy().and.returnValue(masterContainerStub);
+    spyOn(document, 'getElementById').and.returnValue(<any>masterContainerStub);
 
     component.ngAfterViewInit();
 
@@ -487,7 +490,7 @@ describe('CanvasComponent', () => {
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
-    expect(component.canvasManager.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
   });
 
   it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
@@ -543,14 +546,17 @@ describe('CanvasComponent', () => {
   });
 
   it('should set the viewport on drawingLoadedCallback', () => {
+    component.currentViewport = { width: 235, height: 576 };
+
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
       name: CANVAS_CALLBACK.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
+
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.canvasManager.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 235, height: 576 });
   });
 
   it('should log to console if callback is not handled', () => {

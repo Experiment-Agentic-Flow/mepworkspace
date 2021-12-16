@@ -4,19 +4,19 @@ import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../environments/environment';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean> = of(true);
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
-  enableNewScales$: Observable<boolean> = of(true);
   enableNewDrawingList$: Observable<boolean> = of(true);
   userId$: Observable<string>;
   accessToken$: Observable<string>;
@@ -30,14 +30,16 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private config: DrawingsDataAccessConfig,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -53,6 +55,8 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

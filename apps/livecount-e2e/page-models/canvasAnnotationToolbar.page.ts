@@ -23,10 +23,13 @@ export class CanvasAnnotationToolbarPage {
   manualCountAnnotationButton = element(by.id('canvasToolManualCount'));
   lengthAnnotationButton = element(by.id('canvasToolLength'));
   freehandHighlighterAnnotationButton = element(by.id('canvasFreeHandHighlighter'));
-  polarModeButton = element(by.id('canvasToolPolar'))
-  autoCountAnnotationButton = element(by.id('canvasToolAutoCount'))
+  polarModeButton = element(by.id('canvasToolPolar'));
+  autoCountAnnotationButton = element(by.id('canvasToolAutoCount'));
   StyleDropdown = element(by.id('style-selector'));
   ItemToSelectInStyleDropdown = element.all(by.css('[class="ng-option-label"]'));
+  LayerDropdown = element(by.id('layer-selector'));
+  ItemToSelectInLayerDropdown = element.all(by.css('[class="ng-option-label"]'));
+  ManageLayers = element(by.id('manage-layers'));
 
   public async GetToolTipCanvasAnnotationToolbar(annotation) {
     let toolTip = '';
@@ -70,13 +73,12 @@ export class CanvasAnnotationToolbarPage {
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotation);
-    };
+    }
 
     return toolTip;
-  };
+  }
 
   public async ClickAnnotationIconDrawToolbar(annotationType) {
-
     switch (annotationType) {
       case 'rectangle':
         await this.EventHandler.Click(this.rectangleAnnotationButton);
@@ -116,19 +118,29 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'autoCount':
         await this.EventHandler.Click(this.autoCountAnnotationButton);
-        break;  
+        break;
       default:
         console.log('Annotation Type is invalid !!!' + annotationType);
-    };
-  };
+    }
+  }
 
   public async ClickStyleDropdown() {
     await this.EventHandler.Click(this.StyleDropdown);
-  };
+  }
 
   public async ClickItemToSelectInStyleDropdown(StyleToSelect) {
     await this.EventHandler.SelectValueFromElement(this.ItemToSelectInStyleDropdown, StyleToSelect);
   }
 
+  public async ClickLayerDropdown() {
+    await this.EventHandler.Click(this.LayerDropdown);
+  }
 
+  public async ClickItemToSelectInLayerDropdown(LayerToSelect) {
+    await this.EventHandler.SelectValueFromElement(this.ItemToSelectInLayerDropdown, LayerToSelect);
+  }
+
+  public async ClickManageLayers() {
+    await this.EventHandler.Click(this.ManageLayers);
+  }
 } // end CanvasAnnotationToolbarPage

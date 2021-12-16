@@ -1,5 +1,5 @@
 <form #drawingEditForm="ngForm" data-save="false" [attr.id]="'drawing_' + index">
-  <div class="row row-holder" [ngClass]="{'editing' : isEditing}" *transloco=" let t; read: 'drawings'">
+  <div class="row row-holder" [ngClass]="{'editing' : isEditing}" *transloco=" let t; read: 'drawingsFeature.drawings'">
     <div class="col-3 image-container" [ngClass]="drawing.rotation % 180 == 0 ? 'drawing-preview-thumbnail':'drawing-preview-thumbnail-rotated'"
     data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing)">
       <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" [ngStyle]="{ 'transform' : 'rotate(' + drawing.rotation + 'deg)' }"
@@ -27,7 +27,7 @@
         <div id="drawingEditor" class="drawing-name-editing" *ngIf="isEditing">
           <input type="text" name="nameEdit" [class.error]="!nameEdit.pristine && nameEdit.invalid"
             data-test="drawing-name-input" data-save="false" #nameEdit="ngModel" [(ngModel)]="drawing.name" mepAutoFocus
-            required pattern=".*\S+.*" [uniqueDrawingName]="originalDrawingName">
+            required pattern=".*\S+.*" [mepUniqueDrawingName]="originalDrawingName">
 
           <div *ngIf="nameEdit.errors?.required" class="text-danger" data-test="name-required-error">Name is required.
           </div>

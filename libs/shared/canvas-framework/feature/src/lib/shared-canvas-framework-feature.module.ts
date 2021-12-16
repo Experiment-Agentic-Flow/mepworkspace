@@ -31,7 +31,8 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
-
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 @NgModule({
   imports: [
     CommonModule,
@@ -81,7 +82,15 @@ import { PointStyleViewerComponent } from './components/point-style-viewer/point
     PointStyleViewerComponent
   ],
   providers:[
-    ToolsService
+    ToolsService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader
+      },
+      multi: true
+    }
   ]
 })
 export class SharedCanvasFrameworkFeatureModule {}

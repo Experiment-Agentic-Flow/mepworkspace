@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -22,6 +22,15 @@ export class DistributorPricingComponent implements OnInit {
     stateService.startingBreadcrumb$
       .pipe(take(1))
       .subscribe((startingBreadcrumb) => (this.startingBreadcrumb = startingBreadcrumb));
+
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((navEnd: NavigationEnd) => {
+        this.urlChange.next(navEnd.url);
+      });      
   }
 
   ngOnInit() {
@@ -29,16 +38,28 @@ export class DistributorPricingComponent implements OnInit {
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {
-    if (url === '/summary/pricing') {
-      return [
-        ...this.startingBreadcrumb,
-        {
-          name: this.translocoService.translateObject('distributorPricing.priceSettings'),
-          path: this.stateService.pricingRoute,
-        },
-      ];
+    switch (url) {
+      case this.stateService.pricingRoute:
+        return [
+          ...this.startingBreadcrumb,
+          {
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
+            path: this.stateService.pricingRoute,
+          },
+        ];
+      case this.stateService.priceResultsRoute:
+        return [
+          ...this.startingBreadcrumb,
+          {
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
+            path: this.stateService.pricingRoute,
+          },
+          {
+            name: this.translocoService.translateObject('distributorPricing.priceResultsPage.priceResults'),
+            path: this.stateService.priceResultsRoute,
+          },
+        ];
     }
-
     return [];
   }
 

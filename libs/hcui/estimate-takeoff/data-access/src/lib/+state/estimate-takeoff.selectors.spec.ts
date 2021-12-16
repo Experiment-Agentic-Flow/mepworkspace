@@ -7,19 +7,6 @@ describe('EstimateTakeoff Selectors', () => {
     storeState = { estimateTakeoff: { activated: true } };
   });
 
-  it("getEstimateTakeoffActivated() should return the current 'activated' status", () => {
-    const result = estimateTakeoffQuery.getEstimateTakeoffActivated(storeState);
-    expect(result).toBe(true);
-  });
-
-  it("getIsAddTakeoffItemSliderOpened() should return the current 'isAddTakeoffSliderOpened' status", () => {
-    const storeState = { estimateTakeoff: { isAddTakeoffSliderOpened: true } };
-
-    const result = estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened(storeState);
-
-    expect(result).toBe(true);
-  });
-
   it("getSelectedLineItem() should return the value of 'selectedEstimateLineItem'", () => {
     const item = <any>{ id: 'test' };
     const storeState = { estimateTakeoff: { selectedEstimateLineItem: item } };
@@ -85,6 +72,14 @@ describe('EstimateTakeoff Selectors', () => {
     const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
 
     const result = estimateTakeoffQuery.getIsAuditTrailLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsAutoFittingsToggled() should return the current 'isAutoFittingsToggled' status", () => {
+    const storeState = { estimateTakeoff: { isAutoFittingsToggled: true } };
+
+    const result = estimateTakeoffQuery.getIsAutoFittingsToggled(storeState);
 
     expect(result).toBe(true);
   });

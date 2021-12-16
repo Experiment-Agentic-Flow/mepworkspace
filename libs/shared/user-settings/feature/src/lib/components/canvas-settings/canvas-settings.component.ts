@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from '@angular/core';
-import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from "rxjs/operators";
 import { Observable } from 'rxjs';
@@ -38,7 +38,8 @@ export class CanvasSettingsComponent implements OnChanges {
     this.canvasSettingsForm = this.formBuilder.group({
       verticalLength: [this.canvasSettingsViewModel.verticalLength, [Validators.required]],
       adderValue: [{ value: this.canvasSettingsViewModel.adderValue, disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false }, [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(\.[0-9]{1,2})?$'), Validators.min(0)]],
-      showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas, [Validators.requiredTrue]]
+      showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas],
+      showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength]
     });
 
   }
@@ -66,5 +67,3 @@ export class CanvasSettingsComponent implements OnChanges {
   }
 
 }
-
-

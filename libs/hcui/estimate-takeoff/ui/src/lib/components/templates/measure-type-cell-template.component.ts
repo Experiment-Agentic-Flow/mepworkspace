@@ -1,0 +1,27 @@
+import { Component, Input } from '@angular/core';
+import { ItemMeasureType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+
+@Component({
+  template: `
+    <div
+      *dxTemplate="let cell of 'measureTypeTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      <span *ngIf="cell.data.measureType">
+        <div *transloco="let t; read: 'takeoff'">
+          {{ t(getMeasureType(cell.data)) }}
+        </div>
+      </span>
+    </div>
+  `,
+})
+export class MeasureTypeCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+
+  getMeasureType(lineItem: EstimateLineItem) {
+    return lineItem.measureType === ItemMeasureType.Count ? 'countBased' : 'lengthBased';
+  }
+}

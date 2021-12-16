@@ -11,13 +11,22 @@
     "distributorName": "Nom du distributeur",
     "distributorAddress": "Adresse du distributeur",
     "statusChangeDate": "Date de changement du statut",
-    "status": "Statut"
+    "status": "Statut",
+    "noDataInfographicTitle": "Aucune connexion avec le distributeur",
+    "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer"
   },
   "addDistributors": {
     "searchCriteria": "Critère de recherche",
     "zipCode": " CP / Code postal",
     "distance": "Distance",
+    "mile": "mille",
+    "miles": "milles",
     "industry": "Secteur",
+    "industries": {
+      "Mechanical": "CVS",
+      "Electrical": "Électricité",
+      "Plumbing": "Plomberie"
+    },
     "search": "Rechercher",
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
     "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",

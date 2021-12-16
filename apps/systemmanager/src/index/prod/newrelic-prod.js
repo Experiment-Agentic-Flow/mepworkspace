@@ -1,15 +1,13 @@
 window.NREUM || (NREUM = {});
-NREUM.init = {
-  privacy: { cookies_enabled: false }
-};
+NREUM.init = { privacy: { cookies_enabled: false }, ajax: { deny_list: ['bam.nr-data.net'] } };
 window.NREUM || (NREUM = {}),
-  (__nr_require = (function(t, e, n) {
+  (__nr_require = (function (t, e, n) {
     function r(n) {
       if (!e[n]) {
         var o = (e[n] = { exports: {} });
         t[n][0].call(
           o.exports,
-          function(e) {
+          function (e) {
             var o = t[n][1][e];
             return r(o || e);
           },
@@ -25,51 +23,51 @@ window.NREUM || (NREUM = {}),
   })(
     {
       1: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r(t) {
             try {
-              c.console && console.log(t);
+              s.console && console.log(t);
             } catch (e) {}
           }
           var o,
             i = t('ee'),
-            a = t(26),
-            c = {};
+            a = t(32),
+            s = {};
           try {
             (o = localStorage.getItem('__nr_flags').split(',')),
               console &&
                 'function' == typeof console.log &&
-                ((c.console = !0),
-                o.indexOf('dev') !== -1 && (c.dev = !0),
-                o.indexOf('nr_dev') !== -1 && (c.nrDev = !0));
-          } catch (s) {}
-          c.nrDev &&
-            i.on('internal-error', function(t) {
+                ((s.console = !0),
+                o.indexOf('dev') !== -1 && (s.dev = !0),
+                o.indexOf('nr_dev') !== -1 && (s.nrDev = !0));
+          } catch (c) {}
+          s.nrDev &&
+            i.on('internal-error', function (t) {
               r(t.stack);
             }),
-            c.dev &&
-              i.on('fn-err', function(t, e, n) {
+            s.dev &&
+              i.on('fn-err', function (t, e, n) {
                 r(n.stack);
               }),
-            c.dev &&
+            s.dev &&
               (r('NR AGENT IN DEVELOPMENT MODE'),
               r(
                 'flags: ' +
-                  a(c, function(t, e) {
+                  a(s, function (t, e) {
                     return t;
                   }).join(', ')
               ));
         },
-        {}
+        {},
       ],
       2: [
-        function(t, e, n) {
-          function r(t, e, n, r, c) {
+        function (t, e, n) {
+          function r(t, e, n, r, s) {
             try {
-              l ? (l -= 1) : o(c || new UncaughtException(t, e, n), !0);
+              l ? (l -= 1) : o(s || new UncaughtException(t, e, n), !0);
             } catch (f) {
               try {
-                i('ierr', [f, s.now(), !0]);
+                i('ierr', [f, c.now(), !0]);
               } catch (d) {}
             }
             return 'function' == typeof u && u.apply(this, a(arguments));
@@ -80,58 +78,61 @@ window.NREUM || (NREUM = {}),
               (this.line = n);
           }
           function o(t, e) {
-            var n = e ? null : s.now();
+            var n = e ? null : c.now();
             i('err', [t, n]);
           }
           var i = t('handle'),
-            a = t(27),
-            c = t('ee'),
-            s = t('loader'),
+            a = t(33),
+            s = t('ee'),
+            c = t('loader'),
             f = t('gos'),
             u = window.onerror,
             d = !1,
-            p = 'nr@seenError',
-            l = 0;
-          (s.features.err = !0), t(1), (window.onerror = r);
-          try {
-            throw new Error();
-          } catch (h) {
-            'stack' in h && (t(13), t(12), 'addEventListener' in window && t(6), s.xhrWrappable && t(14), (d = !0));
+            p = 'nr@seenError';
+          if (!c.disabled) {
+            var l = 0;
+            (c.features.err = !0), t(1), (window.onerror = r);
+            try {
+              throw new Error();
+            } catch (h) {
+              'stack' in h && (t(14), t(13), 'addEventListener' in window && t(7), c.xhrWrappable && t(15), (d = !0));
+            }
+            s.on('fn-start', function (t, e, n) {
+              d && (l += 1);
+            }),
+              s.on('fn-err', function (t, e, n) {
+                d &&
+                  !n[p] &&
+                  (f(n, p, function () {
+                    return !0;
+                  }),
+                  (this.thrown = !0),
+                  o(n));
+              }),
+              s.on('fn-end', function () {
+                d && !this.thrown && l > 0 && (l -= 1);
+              }),
+              s.on('internal-error', function (t) {
+                i('ierr', [t, c.now(), !0]);
+              });
           }
-          c.on('fn-start', function(t, e, n) {
-            d && (l += 1);
-          }),
-            c.on('fn-err', function(t, e, n) {
-              d &&
-                !n[p] &&
-                (f(n, p, function() {
-                  return !0;
-                }),
-                (this.thrown = !0),
-                o(n));
-            }),
-            c.on('fn-end', function() {
-              d && !this.thrown && l > 0 && (l -= 1);
-            }),
-            c.on('internal-error', function(t) {
-              i('ierr', [t, s.now(), !0]);
-            });
         },
-        {}
+        {},
       ],
       3: [
-        function(t, e, n) {
-          t('loader').features.ins = !0;
+        function (t, e, n) {
+          var r = t('loader');
+          r.disabled || (r.features.ins = !0);
         },
-        {}
+        {},
       ],
       4: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r() {
-            _++, (T = g.hash), (this[u] = y.now());
+            U++, (L = g.hash), (this[u] = y.now());
           }
           function o() {
-            _--, g.hash !== T && i(0, !0);
+            U--, g.hash !== L && i(0, !0);
             var t = y.now();
             (this[h] = ~~this[h] + t - this[u]), (this[d] = t);
           }
@@ -139,160 +140,182 @@ window.NREUM || (NREUM = {}),
             E.emit('newURL', ['' + g, e]);
           }
           function a(t, e) {
-            t.on(e, function() {
+            t.on(e, function () {
               this[e] = y.now();
             });
           }
-          var c = '-start',
-            s = '-end',
+          var s = '-start',
+            c = '-end',
             f = '-body',
-            u = 'fn' + c,
-            d = 'fn' + s,
-            p = 'cb' + c,
-            l = 'cb' + s,
+            u = 'fn' + s,
+            d = 'fn' + c,
+            p = 'cb' + s,
+            l = 'cb' + c,
             h = 'jsTime',
             m = 'fetch',
             v = 'addEventListener',
             w = window,
             g = w.location,
             y = t('loader');
-          if (w[v] && y.xhrWrappable) {
-            var x = t(10),
-              b = t(11),
-              E = t(8),
-              R = t(6),
-              O = t(13),
-              N = t(7),
-              M = t(14),
-              P = t(9),
-              S = t('ee'),
-              C = S.get('tracer');
-            t(16), (y.features.spa = !0);
-            var T,
-              _ = 0;
-            S.on(u, r),
+          if (w[v] && y.xhrWrappable && !y.disabled) {
+            var x = t(11),
+              b = t(12),
+              E = t(9),
+              R = t(7),
+              O = t(14),
+              T = t(8),
+              P = t(15),
+              S = t(10),
+              M = t('ee'),
+              N = M.get('tracer'),
+              C = t(23);
+            t(17), (y.features.spa = !0);
+            var L,
+              U = 0;
+            M.on(u, r),
+              b.on(p, r),
               S.on(p, r),
-              S.on(d, o),
+              M.on(d, o),
+              b.on(l, o),
               S.on(l, o),
-              S.buffer([u, d, 'xhr-done', 'xhr-resolved']),
+              M.buffer([u, d, 'xhr-resolved']),
               R.buffer([u]),
-              O.buffer(['setTimeout' + s, 'clearTimeout' + c, u]),
-              M.buffer([u, 'new-xhr', 'send-xhr' + c]),
-              N.buffer([m + c, m + '-done', m + f + c, m + f + s]),
+              O.buffer(['setTimeout' + c, 'clearTimeout' + s, u]),
+              P.buffer([u, 'new-xhr', 'send-xhr' + s]),
+              T.buffer([m + s, m + '-done', m + f + s, m + f + c]),
               E.buffer(['newURL']),
               x.buffer([u]),
-              b.buffer(['propagate', p, l, 'executor-err', 'resolve' + c]),
-              C.buffer([u, 'no-' + u]),
-              P.buffer(['new-jsonp', 'cb-start', 'jsonp-error', 'jsonp-end']),
-              a(M, 'send-xhr' + c),
-              a(S, 'xhr-resolved'),
-              a(S, 'xhr-done'),
-              a(N, m + c),
-              a(N, m + '-done'),
-              a(P, 'new-jsonp'),
-              a(P, 'jsonp-end'),
-              a(P, 'cb-start'),
+              b.buffer(['propagate', p, l, 'executor-err', 'resolve' + s]),
+              N.buffer([u, 'no-' + u]),
+              S.buffer(['new-jsonp', 'cb-start', 'jsonp-error', 'jsonp-end']),
+              a(T, m + s),
+              a(T, m + '-done'),
+              a(S, 'new-jsonp'),
+              a(S, 'jsonp-end'),
+              a(S, 'cb-start'),
               E.on('pushState-end', i),
               E.on('replaceState-end', i),
-              w[v]('hashchange', i, !0),
-              w[v]('load', i, !0),
+              w[v]('hashchange', i, C(!0)),
+              w[v]('load', i, C(!0)),
               w[v](
                 'popstate',
-                function() {
-                  i(0, _ > 1);
+                function () {
+                  i(0, U > 1);
                 },
-                !0
+                C(!0)
               );
           }
         },
-        {}
+        {},
       ],
       5: [
-        function(t, e, n) {
-          function r(t) {}
+        function (t, e, n) {
+          function r() {
+            var t = new PerformanceObserver(function (t, e) {
+              var n = t.getEntries();
+              s(v, [n]);
+            });
+            try {
+              t.observe({ entryTypes: ['resource'] });
+            } catch (e) {}
+          }
+          function o(t) {
+            if ((s(v, [window.performance.getEntriesByType(w)]), window.performance['c' + p]))
+              try {
+                window.performance[h](m, o, !1);
+              } catch (t) {}
+            else
+              try {
+                window.performance[h]('webkit' + m, o, !1);
+              } catch (t) {}
+          }
+          function i(t) {}
           if (window.performance && window.performance.timing && window.performance.getEntriesByType) {
-            var o = t('ee'),
-              i = t('handle'),
-              a = t(13),
-              c = t(12),
-              s = 'learResourceTimings',
-              f = 'addEventListener',
-              u = 'resourcetimingbufferfull',
-              d = 'bstResource',
-              p = 'resource',
-              l = '-start',
-              h = '-end',
-              m = 'fn' + l,
-              v = 'fn' + h,
-              w = 'bstTimer',
-              g = 'pushState',
-              y = t('loader');
-            (y.features.stn = !0), t(8), 'addEventListener' in window && t(6);
-            var x = NREUM.o.EV;
-            o.on(m, function(t, e) {
-              var n = t[0];
-              n instanceof x && (this.bstStart = y.now());
-            }),
-              o.on(v, function(t, e) {
+            var a = t('ee'),
+              s = t('handle'),
+              c = t(14),
+              f = t(13),
+              u = t(6),
+              d = t(23),
+              p = 'learResourceTimings',
+              l = 'addEventListener',
+              h = 'removeEventListener',
+              m = 'resourcetimingbufferfull',
+              v = 'bstResource',
+              w = 'resource',
+              g = '-start',
+              y = '-end',
+              x = 'fn' + g,
+              b = 'fn' + y,
+              E = 'bstTimer',
+              R = 'pushState',
+              O = t('loader');
+            if (!O.disabled) {
+              (O.features.stn = !0), t(9), 'addEventListener' in window && t(7);
+              var T = NREUM.o.EV;
+              a.on(x, function (t, e) {
                 var n = t[0];
-                n instanceof x && i('bst', [n, e, this.bstStart, y.now()]);
+                n instanceof T && (this.bstStart = O.now());
               }),
-              a.on(m, function(t, e, n) {
-                (this.bstStart = y.now()), (this.bstType = n);
-              }),
-              a.on(v, function(t, e) {
-                i(w, [e, this.bstStart, y.now(), this.bstType]);
-              }),
-              c.on(m, function() {
-                this.bstStart = y.now();
-              }),
-              c.on(v, function(t, e) {
-                i(w, [e, this.bstStart, y.now(), 'requestAnimationFrame']);
-              }),
-              o.on(g + l, function(t) {
-                (this.time = y.now()), (this.startPath = location.pathname + location.hash);
-              }),
-              o.on(g + h, function(t) {
-                i('bstHist', [location.pathname + location.hash, this.startPath, this.time]);
-              }),
-              f in window.performance &&
-                (window.performance['c' + s]
-                  ? window.performance[f](
-                      u,
-                      function(t) {
-                        i(d, [window.performance.getEntriesByType(p)]), window.performance['c' + s]();
-                      },
-                      !1
-                    )
-                  : window.performance[f](
-                      'webkit' + u,
-                      function(t) {
-                        i(d, [window.performance.getEntriesByType(p)]), window.performance['webkitC' + s]();
-                      },
-                      !1
-                    )),
-              document[f]('scroll', r, { passive: !0 }),
-              document[f]('keypress', r, !1),
-              document[f]('click', r, !1);
+                a.on(b, function (t, e) {
+                  var n = t[0];
+                  n instanceof T && s('bst', [n, e, this.bstStart, O.now()]);
+                }),
+                c.on(x, function (t, e, n) {
+                  (this.bstStart = O.now()), (this.bstType = n);
+                }),
+                c.on(b, function (t, e) {
+                  s(E, [e, this.bstStart, O.now(), this.bstType]);
+                }),
+                f.on(x, function () {
+                  this.bstStart = O.now();
+                }),
+                f.on(b, function (t, e) {
+                  s(E, [e, this.bstStart, O.now(), 'requestAnimationFrame']);
+                }),
+                a.on(R + g, function (t) {
+                  (this.time = O.now()), (this.startPath = location.pathname + location.hash);
+                }),
+                a.on(R + y, function (t) {
+                  s('bstHist', [location.pathname + location.hash, this.startPath, this.time]);
+                }),
+                u()
+                  ? (s(v, [window.performance.getEntriesByType('resource')]), r())
+                  : l in window.performance &&
+                    (window.performance['c' + p]
+                      ? window.performance[l](m, o, d(!1))
+                      : window.performance[l]('webkit' + m, o, d(!1))),
+                document[l]('scroll', i, d(!1)),
+                document[l]('keypress', i, d(!1)),
+                document[l]('click', i, d(!1));
+            }
           }
         },
-        {}
+        {},
       ],
       6: [
-        function(t, e, n) {
+        function (t, e, n) {
+          e.exports = function () {
+            return 'PerformanceObserver' in window && 'function' == typeof window.PerformanceObserver;
+          };
+        },
+        {},
+      ],
+      7: [
+        function (t, e, n) {
           function r(t) {
             for (var e = t; e && !e.hasOwnProperty(u); ) e = Object.getPrototypeOf(e);
             e && o(e);
           }
           function o(t) {
-            c.inPlace(t, [u, d], '-', i);
+            s.inPlace(t, [u, d], '-', i);
           }
           function i(t, e) {
             return t[1];
           }
           var a = t('ee').get('events'),
-            c = t('wrap-function')(a, !0),
-            s = t('gos'),
+            s = t('wrap-function')(a, !0),
+            c = t('gos'),
             f = XMLHttpRequest,
             u = 'addEventListener',
             d = 'removeEventListener';
@@ -300,80 +323,82 @@ window.NREUM || (NREUM = {}),
             'getPrototypeOf' in Object
               ? (r(document), r(window), r(f.prototype))
               : f.prototype.hasOwnProperty(u) && (o(window), o(f.prototype)),
-            a.on(u + '-start', function(t, e) {
-              var n = t[1],
-                r = s(n, 'nr@wrapped', function() {
+            a.on(u + '-start', function (t, e) {
+              var n = t[1];
+              if (null !== n && ('function' == typeof n || 'object' == typeof n)) {
+                var r = c(n, 'nr@wrapped', function () {
                   function t() {
                     if ('function' == typeof n.handleEvent) return n.handleEvent.apply(n, arguments);
                   }
                   var e = { object: t, function: n }[typeof n];
-                  return e ? c(e, 'fn-', null, e.name || 'anonymous') : n;
+                  return e ? s(e, 'fn-', null, e.name || 'anonymous') : n;
                 });
-              this.wrapped = t[1] = r;
+                this.wrapped = t[1] = r;
+              }
             }),
-            a.on(d + '-start', function(t) {
+            a.on(d + '-start', function (t) {
               t[1] = this.wrapped || t[1];
             });
         },
-        {}
+        {},
       ],
-      7: [
-        function(t, e, n) {
+      8: [
+        function (t, e, n) {
           function r(t, e, n) {
             var r = t[e];
             'function' == typeof r &&
-              (t[e] = function() {
+              (t[e] = function () {
                 var t = i(arguments),
                   e = {};
                 o.emit(n + 'before-start', [t], e);
                 var a;
                 e[m] && e[m].dt && (a = e[m].dt);
-                var c = r.apply(this, t);
+                var s = r.apply(this, t);
                 return (
-                  o.emit(n + 'start', [t, a], c),
-                  c.then(
-                    function(t) {
-                      return o.emit(n + 'end', [null, t], c), t;
+                  o.emit(n + 'start', [t, a], s),
+                  s.then(
+                    function (t) {
+                      return o.emit(n + 'end', [null, t], s), t;
                     },
-                    function(t) {
-                      throw (o.emit(n + 'end', [t], c), t);
+                    function (t) {
+                      throw (o.emit(n + 'end', [t], s), t);
                     }
                   )
                 );
               });
           }
           var o = t('ee').get('fetch'),
-            i = t(27),
-            a = t(26);
+            i = t(33),
+            a = t(32);
           e.exports = o;
-          var c = window,
-            s = 'fetch-',
-            f = s + 'body-',
+          var s = window,
+            c = 'fetch-',
+            f = c + 'body-',
             u = ['arrayBuffer', 'blob', 'json', 'text', 'formData'],
-            d = c.Request,
-            p = c.Response,
-            l = c.fetch,
+            d = s.Request,
+            p = s.Response,
+            l = s.fetch,
             h = 'prototype',
             m = 'nr@context';
           d &&
             p &&
             l &&
-            (a(u, function(t, e) {
+            (a(u, function (t, e) {
               r(d[h], e, f), r(p[h], e, f);
             }),
-            r(c, 'fetch', s),
-            o.on(s + 'end', function(t, e) {
+            r(s, 'fetch', c),
+            o.on(c + 'end', function (t, e) {
               var n = this;
               if (e) {
                 var r = e.headers.get('content-length');
-                null !== r && (n.rxSize = r), o.emit(s + 'done', [null, e], n);
-              } else o.emit(s + 'done', [t], n);
+                null !== r && (n.rxSize = r), o.emit(c + 'done', [null, e], n);
+              } else o.emit(c + 'done', [t], n);
             }));
         },
-        {}
+        {},
       ],
-      8: [
-        function(t, e, n) {
+      9: [
+        function (t, e, n) {
           var r = t('ee').get('history'),
             o = t('wrap-function')(r);
           e.exports = r;
@@ -381,19 +406,21 @@ window.NREUM || (NREUM = {}),
             a = window.history;
           i && i.pushState && i.replaceState && (a = i), o.inPlace(a, ['pushState', 'replaceState'], '-');
         },
-        {}
+        {},
       ],
-      9: [
-        function(t, e, n) {
+      10: [
+        function (t, e, n) {
           function r(t) {
             function e() {
-              s.emit('jsonp-end', [], p), t.removeEventListener('load', e, !1), t.removeEventListener('error', n, !1);
+              f.emit('jsonp-end', [], l),
+                t.removeEventListener('load', e, c(!1)),
+                t.removeEventListener('error', n, c(!1));
             }
             function n() {
-              s.emit('jsonp-error', [], p),
-                s.emit('jsonp-end', [], p),
-                t.removeEventListener('load', e, !1),
-                t.removeEventListener('error', n, !1);
+              f.emit('jsonp-error', [], l),
+                f.emit('jsonp-end', [], l),
+                t.removeEventListener('load', e, c(!1)),
+                t.removeEventListener('error', n, c(!1));
             }
             var r = t && 'string' == typeof t.nodeName && 'script' === t.nodeName.toLowerCase();
             if (r) {
@@ -401,14 +428,14 @@ window.NREUM || (NREUM = {}),
               if (o) {
                 var a = i(t.src);
                 if (a) {
-                  var u = c(a),
-                    d = 'function' == typeof u.parent[u.key];
-                  if (d) {
-                    var p = {};
-                    f.inPlace(u.parent, [u.key], 'cb-', p),
-                      t.addEventListener('load', e, !1),
-                      t.addEventListener('error', n, !1),
-                      s.emit('new-jsonp', [t.src], p);
+                  var d = s(a),
+                    p = 'function' == typeof d.parent[d.key];
+                  if (p) {
+                    var l = {};
+                    u.inPlace(d.parent, [d.key], 'cb-', l),
+                      t.addEventListener('load', e, c(!1)),
+                      t.addEventListener('error', n, c(!1)),
+                      f.emit('new-jsonp', [t.src], l);
                   }
                 }
               }
@@ -418,156 +445,155 @@ window.NREUM || (NREUM = {}),
             return 'addEventListener' in window;
           }
           function i(t) {
-            var e = t.match(u);
+            var e = t.match(d);
             return e ? e[1] : null;
           }
           function a(t, e) {
-            var n = t.match(p),
+            var n = t.match(l),
               r = n[1],
               o = n[3];
             return o ? a(o, e[r]) : e[r];
           }
-          function c(t) {
-            var e = t.match(d);
+          function s(t) {
+            var e = t.match(p);
             return e && e.length >= 3 ? { key: e[2], parent: a(e[1], window) } : { key: t, parent: window };
           }
-          var s = t('ee').get('jsonp'),
-            f = t('wrap-function')(s);
-          if (((e.exports = s), o())) {
-            var u = /[?&](?:callback|cb)=([^&#]+)/,
-              d = /(.*)\.([^.]+)/,
-              p = /^(\w+)(\.|$)(.*)$/,
-              l = ['appendChild', 'insertBefore', 'replaceChild'];
+          var c = t(23),
+            f = t('ee').get('jsonp'),
+            u = t('wrap-function')(f);
+          if (((e.exports = f), o())) {
+            var d = /[?&](?:callback|cb)=([^&#]+)/,
+              p = /(.*)\.([^.]+)/,
+              l = /^(\w+)(\.|$)(.*)$/,
+              h = ['appendChild', 'insertBefore', 'replaceChild'];
             Node && Node.prototype && Node.prototype.appendChild
-              ? f.inPlace(Node.prototype, l, 'dom-')
-              : (f.inPlace(HTMLElement.prototype, l, 'dom-'),
-                f.inPlace(HTMLHeadElement.prototype, l, 'dom-'),
-                f.inPlace(HTMLBodyElement.prototype, l, 'dom-')),
-              s.on('dom-start', function(t) {
+              ? u.inPlace(Node.prototype, h, 'dom-')
+              : (u.inPlace(HTMLElement.prototype, h, 'dom-'),
+                u.inPlace(HTMLHeadElement.prototype, h, 'dom-'),
+                u.inPlace(HTMLBodyElement.prototype, h, 'dom-')),
+              f.on('dom-start', function (t) {
                 r(t[0]);
               });
           }
         },
-        {}
+        {},
       ],
-      10: [
-        function(t, e, n) {
+      11: [
+        function (t, e, n) {
           var r = t('ee').get('mutation'),
             o = t('wrap-function')(r),
             i = NREUM.o.MO;
           (e.exports = r),
             i &&
-              ((window.MutationObserver = function(t) {
+              ((window.MutationObserver = function (t) {
                 return this instanceof i ? new i(o(t, 'fn-')) : i.apply(this, arguments);
               }),
               (MutationObserver.prototype = i.prototype));
         },
-        {}
+        {},
       ],
-      11: [
-        function(t, e, n) {
+      12: [
+        function (t, e, n) {
           function r(t) {
-            var e = a.context(),
-              n = c(t, 'executor-', e),
+            var e = i.context(),
+              n = s(t, 'executor-', e, null, !1),
               r = new f(n);
             return (
-              (a.context(r).getCtx = function() {
+              (i.context(r).getCtx = function () {
                 return e;
               }),
-              a.emit('new-promise', [r, e], e),
               r
             );
           }
-          function o(t, e) {
-            return e;
-          }
-          var i = t('wrap-function'),
-            a = t('ee').get('promise'),
-            c = i(a),
-            s = t(26),
+          var o = t('wrap-function'),
+            i = t('ee').get('promise'),
+            a = t('ee').getOrSetContext,
+            s = o(i),
+            c = t(32),
             f = NREUM.o.PR;
-          (e.exports = a),
+          (e.exports = i),
             f &&
               ((window.Promise = r),
-              ['all', 'race'].forEach(function(t) {
+              ['all', 'race'].forEach(function (t) {
                 var e = f[t];
-                f[t] = function(n) {
+                f[t] = function (n) {
                   function r(t) {
-                    return function() {
-                      a.emit('propagate', [null, !o], i), (o = o || !t);
+                    return function () {
+                      i.emit('propagate', [null, !o], a, !1, !1), (o = o || !t);
                     };
                   }
                   var o = !1;
-                  s(n, function(e, n) {
+                  c(n, function (e, n) {
                     Promise.resolve(n).then(r('all' === t), r(!1));
                   });
-                  var i = e.apply(f, arguments),
-                    c = f.resolve(i);
-                  return c;
+                  var a = e.apply(f, arguments),
+                    s = f.resolve(a);
+                  return s;
                 };
               }),
-              ['resolve', 'reject'].forEach(function(t) {
+              ['resolve', 'reject'].forEach(function (t) {
                 var e = f[t];
-                f[t] = function(t) {
+                f[t] = function (t) {
                   var n = e.apply(f, arguments);
-                  return t !== n && a.emit('propagate', [t, !0], n), n;
+                  return t !== n && i.emit('propagate', [t, !0], n, !1, !1), n;
                 };
               }),
-              (f.prototype['catch'] = function(t) {
+              (f.prototype['catch'] = function (t) {
                 return this.then(null, t);
               }),
               (f.prototype = Object.create(f.prototype, { constructor: { value: r } })),
-              s(Object.getOwnPropertyNames(f), function(t, e) {
+              c(Object.getOwnPropertyNames(f), function (t, e) {
                 try {
                   r[e] = f[e];
                 } catch (n) {}
               }),
-              a.on('executor-start', function(t) {
-                (t[0] = c(t[0], 'resolve-', this)), (t[1] = c(t[1], 'resolve-', this));
+              o.wrapInPlace(f.prototype, 'then', function (t) {
+                return function () {
+                  var e = this,
+                    n = o.argsToArray.apply(this, arguments),
+                    r = a(e);
+                  (r.promise = e), (n[0] = s(n[0], 'cb-', r, null, !1)), (n[1] = s(n[1], 'cb-', r, null, !1));
+                  var c = t.apply(this, n);
+                  return (r.nextPromise = c), i.emit('propagate', [e, !0], c, !1, !1), c;
+                };
               }),
-              a.on('executor-err', function(t, e, n) {
+              i.on('executor-start', function (t) {
+                (t[0] = s(t[0], 'resolve-', this, null, !1)), (t[1] = s(t[1], 'resolve-', this, null, !1));
+              }),
+              i.on('executor-err', function (t, e, n) {
                 t[1](n);
               }),
-              c.inPlace(f.prototype, ['then'], 'then-', o),
-              a.on('then-start', function(t, e) {
-                (this.promise = e), (t[0] = c(t[0], 'cb-', this)), (t[1] = c(t[1], 'cb-', this));
+              i.on('cb-end', function (t, e, n) {
+                i.emit('propagate', [n, !0], this.nextPromise, !1, !1);
               }),
-              a.on('then-end', function(t, e, n) {
-                this.nextPromise = n;
-                var r = this.promise;
-                a.emit('propagate', [r, !0], n);
-              }),
-              a.on('cb-end', function(t, e, n) {
-                a.emit('propagate', [n, !0], this.nextPromise);
-              }),
-              a.on('propagate', function(t, e, n) {
+              i.on('propagate', function (t, e, n) {
                 (this.getCtx && !e) ||
-                  (this.getCtx = function() {
-                    if (t instanceof Promise) var e = a.context(t);
+                  (this.getCtx = function () {
+                    if (t instanceof Promise) var e = i.context(t);
                     return e && e.getCtx ? e.getCtx() : this;
                   });
               }),
-              (r.toString = function() {
+              (r.toString = function () {
                 return '' + f;
               }));
         },
-        {}
+        {},
       ],
-      12: [
-        function(t, e, n) {
+      13: [
+        function (t, e, n) {
           var r = t('ee').get('raf'),
             o = t('wrap-function')(r),
             i = 'equestAnimationFrame';
           (e.exports = r),
             o.inPlace(window, ['r' + i, 'mozR' + i, 'webkitR' + i, 'msR' + i], 'raf-'),
-            r.on('raf-start', function(t) {
+            r.on('raf-start', function (t) {
               t[0] = o(t[0], 'fn-');
             });
         },
-        {}
+        {},
       ],
-      13: [
-        function(t, e, n) {
+      14: [
+        function (t, e, n) {
           function r(t, e, n) {
             t[0] = a(t[0], 'fn-', null, n);
           }
@@ -576,62 +602,63 @@ window.NREUM || (NREUM = {}),
           }
           var i = t('ee').get('timer'),
             a = t('wrap-function')(i),
-            c = 'setTimeout',
-            s = 'setInterval',
+            s = 'setTimeout',
+            c = 'setInterval',
             f = 'clearTimeout',
             u = '-start',
             d = '-';
           (e.exports = i),
-            a.inPlace(window, [c, 'setImmediate'], c + d),
-            a.inPlace(window, [s], s + d),
+            a.inPlace(window, [s, 'setImmediate'], s + d),
+            a.inPlace(window, [c], c + d),
             a.inPlace(window, [f, 'clearImmediate'], f + d),
-            i.on(s + u, r),
-            i.on(c + u, o);
+            i.on(c + u, r),
+            i.on(s + u, o);
         },
-        {}
+        {},
       ],
-      14: [
-        function(t, e, n) {
+      15: [
+        function (t, e, n) {
           function r(t, e) {
-            d.inPlace(e, ['onreadystatechange'], 'fn-', c);
+            d.inPlace(e, ['onreadystatechange'], 'fn-', s);
           }
           function o() {
             var t = this,
               e = u.context(t);
             t.readyState > 3 && !e.resolved && ((e.resolved = !0), u.emit('xhr-resolved', [], t)),
-              d.inPlace(t, g, 'fn-', c);
+              d.inPlace(t, y, 'fn-', s);
           }
           function i(t) {
-            y.push(t), h && (b ? b.then(a) : v ? v(a) : ((E = -E), (R.data = E)));
+            x.push(t), m && (E ? E.then(a) : w ? w(a) : ((R = -R), (O.data = R)));
           }
           function a() {
-            for (var t = 0; t < y.length; t++) r([], y[t]);
-            y.length && (y = []);
-          }
-          function c(t, e) {
-            return e;
+            for (var t = 0; t < x.length; t++) r([], x[t]);
+            x.length && (x = []);
           }
           function s(t, e) {
+            return e;
+          }
+          function c(t, e) {
             for (var n in t) e[n] = t[n];
             return e;
           }
-          t(6);
+          t(7);
           var f = t('ee'),
             u = f.get('xhr'),
             d = t('wrap-function')(u),
-            p = NREUM.o,
-            l = p.XHR,
-            h = p.MO,
-            m = p.PR,
-            v = p.SI,
-            w = 'readystatechange',
-            g = ['onload', 'onerror', 'onabort', 'onloadstart', 'onloadend', 'onprogress', 'ontimeout'],
-            y = [];
+            p = t(23),
+            l = NREUM.o,
+            h = l.XHR,
+            m = l.MO,
+            v = l.PR,
+            w = l.SI,
+            g = 'readystatechange',
+            y = ['onload', 'onerror', 'onabort', 'onloadstart', 'onloadend', 'onprogress', 'ontimeout'],
+            x = [];
           e.exports = u;
-          var x = (window.XMLHttpRequest = function(t) {
-            var e = new l(t);
+          var b = (window.XMLHttpRequest = function (t) {
+            var e = new h(t);
             try {
-              u.emit('new-xhr', [e], e), e.addEventListener(w, o, !1);
+              u.emit('new-xhr', [e], e), e.addEventListener(g, o, p(!1));
             } catch (n) {
               try {
                 u.emit('internal-error', [n]);
@@ -640,32 +667,32 @@ window.NREUM || (NREUM = {}),
             return e;
           });
           if (
-            (s(l, x),
-            (x.prototype = l.prototype),
-            d.inPlace(x.prototype, ['open', 'send'], '-xhr-', c),
-            u.on('send-xhr-start', function(t, e) {
+            (c(h, b),
+            (b.prototype = h.prototype),
+            d.inPlace(b.prototype, ['open', 'send'], '-xhr-', s),
+            u.on('send-xhr-start', function (t, e) {
               r(t, e), i(e);
             }),
             u.on('open-xhr-start', r),
-            h)
+            m)
           ) {
-            var b = m && m.resolve();
-            if (!v && !m) {
-              var E = 1,
-                R = document.createTextNode(E);
-              new h(a).observe(R, { characterData: !0 });
+            var E = v && v.resolve();
+            if (!w && !v) {
+              var R = 1,
+                O = document.createTextNode(R);
+              new m(a).observe(O, { characterData: !0 });
             }
           } else
-            f.on('fn-end', function(t) {
-              (t[0] && t[0].type === w) || a();
+            f.on('fn-end', function (t) {
+              (t[0] && t[0].type === g) || a();
             });
         },
-        {}
+        {},
       ],
-      15: [
-        function(t, e, n) {
+      16: [
+        function (t, e, n) {
           function r(t) {
-            if (!c(t)) return null;
+            if (!s(t)) return null;
             var e = window.NREUM;
             if (!e.loader_config) return null;
             var n = (e.loader_config.accountID || '').toString() || null,
@@ -677,9 +704,9 @@ window.NREUM || (NREUM = {}),
               v = Date.now(),
               w = { spanId: h, traceId: m, timestamp: v };
             return (
-              (t.sameOrigin || (s(t) && p())) &&
+              (t.sameOrigin || (c(t) && p())) &&
                 ((w.traceContextParentHeader = o(h, m)), (w.traceContextStateHeader = i(h, v, n, r, f))),
-              ((t.sameOrigin && !u()) || (!t.sameOrigin && s(t) && d())) && (w.newrelicHeader = a(h, m, v, n, r, f)),
+              ((t.sameOrigin && !u()) || (!t.sameOrigin && c(t) && d())) && (w.newrelicHeader = a(h, m, v, n, r, f)),
               w
             );
           }
@@ -689,21 +716,21 @@ window.NREUM || (NREUM = {}),
           function i(t, e, n, r, o) {
             var i = 0,
               a = '',
-              c = 1,
-              s = '',
+              s = 1,
+              c = '',
               f = '';
-            return o + '@nr=' + i + '-' + c + '-' + n + '-' + r + '-' + t + '-' + a + '-' + s + '-' + f + '-' + e;
+            return o + '@nr=' + i + '-' + s + '-' + n + '-' + r + '-' + t + '-' + a + '-' + c + '-' + f + '-' + e;
           }
           function a(t, e, n, r, o, i) {
             var a = 'btoa' in window && 'function' == typeof window.btoa;
             if (!a) return null;
-            var c = { v: [0, 1], d: { ty: 'Browser', ac: r, ap: o, id: t, tr: e, ti: n } };
-            return i && r !== i && (c.d.tk = i), btoa(JSON.stringify(c));
-          }
-          function c(t) {
-            return f() && s(t);
+            var s = { v: [0, 1], d: { ty: 'Browser', ac: r, ap: o, id: t, tr: e, ti: n } };
+            return i && r !== i && (s.d.tk = i), btoa(JSON.stringify(s));
           }
           function s(t) {
+            return f() && c(t);
+          }
+          function c(t) {
             var e = !1,
               n = {};
             if (
@@ -745,14 +772,14 @@ window.NREUM || (NREUM = {}),
               !!NREUM.init.distributed_tracing.cors_use_tracecontext_headers
             );
           }
-          var l = t(23),
-            h = t(17);
-          e.exports = { generateTracePayload: r, shouldGenerateTrace: c };
+          var l = t(29),
+            h = t(18);
+          e.exports = { generateTracePayload: r, shouldGenerateTrace: s };
         },
-        {}
+        {},
       ],
-      16: [
-        function(t, e, n) {
+      17: [
+        function (t, e, n) {
           function r(t) {
             var e = this.params,
               n = this.metrics;
@@ -763,17 +790,19 @@ window.NREUM || (NREUM = {}),
                 ((n.duration = a.now() - this.startTime),
                 this.loadCaptureCalled || 4 !== t.readyState ? null == e.status && (e.status = 0) : i(this, t),
                 (n.cbTime = this.cbTime),
-                u.emit('xhr-done', [t], t),
-                c('xhr', [e, n, this.startTime]));
+                s('xhr', [e, n, this.startTime, this.endTime, 'xhr'], this));
             }
           }
           function o(t, e) {
-            var n = s(e),
+            var n = c(e),
               r = t.params;
-            (r.host = n.hostname + ':' + n.port),
+            (r.hostname = n.hostname),
+              (r.port = n.port),
+              (r.protocol = n.protocol),
+              (r.host = n.hostname + ':' + n.port),
               (r.pathname = n.pathname),
-              (t.parsedOrigin = s(e)),
-              (t.sameOrigin = t.parsedOrigin.sameOrigin);
+              (t.parsedOrigin = n),
+              (t.sameOrigin = n.sameOrigin);
           }
           function i(t, e) {
             t.params.status = e.status;
@@ -785,22 +814,24 @@ window.NREUM || (NREUM = {}),
             t.loadCaptureCalled = !0;
           }
           var a = t('loader');
-          if (a.xhrWrappable) {
-            var c = t('handle'),
-              s = t(17),
-              f = t(15).generateTracePayload,
+          if (a.xhrWrappable && !a.disabled) {
+            var s = t('handle'),
+              c = t(18),
+              f = t(16).generateTracePayload,
               u = t('ee'),
               d = ['load', 'error', 'abort', 'timeout'],
               p = d.length,
               l = t('id'),
-              h = t(21),
-              m = t(20),
-              v = t(18),
-              w = window.XMLHttpRequest;
+              h = t(24),
+              m = t(22),
+              v = t(19),
+              w = t(23),
+              g = NREUM.o.REQ,
+              y = window.XMLHttpRequest;
             (a.features.xhr = !0),
-              t(14),
-              t(7),
-              u.on('new-xhr', function(t) {
+              t(15),
+              t(8),
+              u.on('new-xhr', function (t) {
                 var e = this;
                 (e.totalCbs = 0),
                   (e.called = 0),
@@ -810,27 +841,28 @@ window.NREUM || (NREUM = {}),
                   (e.xhrGuids = {}),
                   (e.lastSize = null),
                   (e.loadCaptureCalled = !1),
+                  (e.params = this.params || {}),
+                  (e.metrics = this.metrics || {}),
                   t.addEventListener(
                     'load',
-                    function(n) {
+                    function (n) {
                       i(e, t);
                     },
-                    !1
+                    w(!1)
                   ),
                   (h && (h > 34 || h < 10)) ||
-                    window.opera ||
                     t.addEventListener(
                       'progress',
-                      function(t) {
+                      function (t) {
                         e.lastSize = t.loaded;
                       },
-                      !1
+                      w(!1)
                     );
               }),
-              u.on('open-xhr-start', function(t) {
+              u.on('open-xhr-start', function (t) {
                 (this.params = { method: t[0] }), o(this, t[1]), (this.metrics = {});
               }),
-              u.on('open-xhr-end', function(t, e) {
+              u.on('open-xhr-end', function (t, e) {
                 'loader_config' in NREUM &&
                   'xpid' in NREUM.loader_config &&
                   this.sameOrigin &&
@@ -846,7 +878,7 @@ window.NREUM || (NREUM = {}),
                     r && (this.dt = n);
                 }
               }),
-              u.on('send-xhr-start', function(t, e) {
+              u.on('send-xhr-start', function (t, e) {
                 var n = this.metrics,
                   r = t[0],
                   o = this;
@@ -855,7 +887,7 @@ window.NREUM || (NREUM = {}),
                   i && (n.txSize = i);
                 }
                 (this.startTime = a.now()),
-                  (this.listener = function(t) {
+                  (this.listener = function (t) {
                     try {
                       'abort' !== t.type || o.loadCaptureCalled || (o.params.aborted = !0),
                         ('load' !== t.type ||
@@ -867,36 +899,39 @@ window.NREUM || (NREUM = {}),
                       } catch (r) {}
                     }
                   });
-                for (var c = 0; c < p; c++) e.addEventListener(d[c], this.listener, !1);
+                for (var s = 0; s < p; s++) e.addEventListener(d[s], this.listener, w(!1));
               }),
-              u.on('xhr-cb-time', function(t, e, n) {
+              u.on('xhr-cb-time', function (t, e, n) {
                 (this.cbTime += t),
                   e ? (this.onloadCalled = !0) : (this.called += 1),
                   this.called !== this.totalCbs || (!this.onloadCalled && 'function' == typeof n.onload) || this.end(n);
               }),
-              u.on('xhr-load-added', function(t, e) {
+              u.on('xhr-load-added', function (t, e) {
                 var n = '' + l(t) + !!e;
                 this.xhrGuids && !this.xhrGuids[n] && ((this.xhrGuids[n] = !0), (this.totalCbs += 1));
               }),
-              u.on('xhr-load-removed', function(t, e) {
+              u.on('xhr-load-removed', function (t, e) {
                 var n = '' + l(t) + !!e;
                 this.xhrGuids && this.xhrGuids[n] && (delete this.xhrGuids[n], (this.totalCbs -= 1));
               }),
-              u.on('addEventListener-end', function(t, e) {
-                e instanceof w && 'load' === t[0] && u.emit('xhr-load-added', [t[1], t[2]], e);
+              u.on('xhr-resolved', function () {
+                this.endTime = a.now();
               }),
-              u.on('removeEventListener-end', function(t, e) {
-                e instanceof w && 'load' === t[0] && u.emit('xhr-load-removed', [t[1], t[2]], e);
+              u.on('addEventListener-end', function (t, e) {
+                e instanceof y && 'load' === t[0] && u.emit('xhr-load-added', [t[1], t[2]], e);
               }),
-              u.on('fn-start', function(t, e, n) {
-                e instanceof w &&
+              u.on('removeEventListener-end', function (t, e) {
+                e instanceof y && 'load' === t[0] && u.emit('xhr-load-removed', [t[1], t[2]], e);
+              }),
+              u.on('fn-start', function (t, e, n) {
+                e instanceof y &&
                   ('onload' === n && (this.onload = !0),
                   ('load' === (t[0] && t[0].type) || this.onload) && (this.xhrCbStart = a.now()));
               }),
-              u.on('fn-end', function(t, e) {
+              u.on('fn-end', function (t, e) {
                 this.xhrCbStart && u.emit('xhr-cb-time', [a.now() - this.xhrCbStart, this.onload, e], e);
               }),
-              u.on('fetch-before-start', function(t) {
+              u.on('fetch-before-start', function (t) {
                 function e(t, e) {
                   var n = !1;
                   return (
@@ -910,53 +945,77 @@ window.NREUM || (NREUM = {}),
                 }
                 var n,
                   r = t[1] || {};
-                'string' == typeof t[0] ? (n = t[0]) : t[0] && t[0].url && (n = t[0].url),
-                  n && ((this.parsedOrigin = s(n)), (this.sameOrigin = this.parsedOrigin.sameOrigin));
+                'string' == typeof t[0]
+                  ? (n = t[0])
+                  : t[0] && t[0].url
+                  ? (n = t[0].url)
+                  : window.URL && t[0] && t[0] instanceof URL && (n = t[0].href),
+                  n && ((this.parsedOrigin = c(n)), (this.sameOrigin = this.parsedOrigin.sameOrigin));
                 var o = f(this.parsedOrigin);
                 if (o && (o.newrelicHeader || o.traceContextParentHeader))
-                  if ('string' == typeof t[0]) {
+                  if ('string' == typeof t[0] || (window.URL && t[0] && t[0] instanceof URL)) {
                     var i = {};
                     for (var a in r) i[a] = r[a];
                     (i.headers = new Headers(r.headers || {})),
                       e(i.headers, o) && (this.dt = o),
                       t.length > 1 ? (t[1] = i) : t.push(i);
                   } else t[0] && t[0].headers && e(t[0].headers, o) && (this.dt = o);
+              }),
+              u.on('fetch-start', function (t, e) {
+                (this.params = {}),
+                  (this.metrics = {}),
+                  (this.startTime = a.now()),
+                  (this.dt = e),
+                  t.length >= 1 && (this.target = t[0]),
+                  t.length >= 2 && (this.opts = t[1]);
+                var n,
+                  r = this.opts || {},
+                  i = this.target;
+                'string' == typeof i
+                  ? (n = i)
+                  : 'object' == typeof i && i instanceof g
+                  ? (n = i.url)
+                  : window.URL && 'object' == typeof i && i instanceof URL && (n = i.href),
+                  o(this, n);
+                var s = ('' + ((i && i instanceof g && i.method) || r.method || 'GET')).toUpperCase();
+                (this.params.method = s), (this.txSize = m(r.body) || 0);
+              }),
+              u.on('fetch-done', function (t, e) {
+                (this.endTime = a.now()), this.params || (this.params = {}), (this.params.status = e ? e.status : 0);
+                var n;
+                'string' == typeof this.rxSize && this.rxSize.length > 0 && (n = +this.rxSize);
+                var r = { txSize: this.txSize, rxSize: n, duration: a.now() - this.startTime };
+                s('xhr', [this.params, r, this.startTime, this.endTime, 'fetch'], this);
               });
           }
         },
-        {}
+        {},
       ],
-      17: [
-        function(t, e, n) {
+      18: [
+        function (t, e, n) {
           var r = {};
-          e.exports = function(t) {
+          e.exports = function (t) {
             if (t in r) return r[t];
             var e = document.createElement('a'),
               n = window.location,
               o = {};
             (e.href = t), (o.port = e.port);
             var i = e.href.split('://');
-            !o.port &&
-              i[1] &&
-              (o.port = i[1]
-                .split('/')[0]
-                .split('@')
-                .pop()
-                .split(':')[1]),
+            !o.port && i[1] && (o.port = i[1].split('/')[0].split('@').pop().split(':')[1]),
               (o.port && '0' !== o.port) || (o.port = 'https' === i[0] ? '443' : '80'),
               (o.hostname = e.hostname || n.hostname),
               (o.pathname = e.pathname),
               (o.protocol = i[0]),
               '/' !== o.pathname.charAt(0) && (o.pathname = '/' + o.pathname);
             var a = !e.protocol || ':' === e.protocol || e.protocol === n.protocol,
-              c = e.hostname === document.domain && e.port === n.port;
-            return (o.sameOrigin = a && (!e.hostname || c)), '/' === o.pathname && (r[t] = o), o;
+              s = e.hostname === document.domain && e.port === n.port;
+            return (o.sameOrigin = a && (!e.hostname || s)), '/' === o.pathname && (r[t] = o), o;
           };
         },
-        {}
+        {},
       ],
-      18: [
-        function(t, e, n) {
+      19: [
+        function (t, e, n) {
           function r(t, e) {
             var n = t.responseType;
             return 'json' === n && null !== e
@@ -967,78 +1026,98 @@ window.NREUM || (NREUM = {}),
               ? o(t.responseText)
               : void 0;
           }
-          var o = t(20);
+          var o = t(22);
           e.exports = r;
         },
-        {}
+        {},
       ],
-      19: [
-        function(t, e, n) {
+      20: [
+        function (t, e, n) {
           function r() {}
-          function o(t, e, n) {
-            return function() {
-              return i(t, [f.now()].concat(c(arguments)), e ? null : this, n), e ? void 0 : this;
+          function o(t, e, n, r) {
+            return function () {
+              return (
+                u.recordSupportability('API/' + e + '/called'),
+                i(t + e, [f.now()].concat(s(arguments)), n ? null : this, r),
+                n ? void 0 : this
+              );
             };
           }
           var i = t('handle'),
-            a = t(26),
-            c = t(27),
-            s = t('ee').get('tracer'),
+            a = t(32),
+            s = t(33),
+            c = t('ee').get('tracer'),
             f = t('loader'),
-            u = NREUM;
-          'undefined' == typeof window.newrelic && (newrelic = u);
-          var d = [
+            u = t(25),
+            d = NREUM;
+          'undefined' == typeof window.newrelic && (newrelic = d);
+          var p = [
               'setPageViewName',
               'setCustomAttribute',
               'setErrorHandler',
               'finished',
               'addToTrace',
               'inlineHit',
-              'addRelease'
+              'addRelease',
             ],
-            p = 'api-',
-            l = p + 'ixn-';
-          a(d, function(t, e) {
-            u[e] = o(p + e, !0, 'api');
+            l = 'api-',
+            h = l + 'ixn-';
+          a(p, function (t, e) {
+            d[e] = o(l, e, !0, 'api');
           }),
-            (u.addPageAction = o(p + 'addPageAction', !0)),
-            (u.setCurrentRouteName = o(p + 'routeName', !0)),
+            (d.addPageAction = o(l, 'addPageAction', !0)),
+            (d.setCurrentRouteName = o(l, 'routeName', !0)),
             (e.exports = newrelic),
-            (u.interaction = function() {
+            (d.interaction = function () {
               return new r().get();
             });
-          var h = (r.prototype = {
-            createTracer: function(t, e) {
+          var m = (r.prototype = {
+            createTracer: function (t, e) {
               var n = {},
                 r = this,
                 o = 'function' == typeof e;
               return (
-                i(l + 'tracer', [f.now(), t, n], r),
-                function() {
-                  if ((s.emit((o ? '' : 'no-') + 'fn-start', [f.now(), r, o], n), o))
+                i(h + 'tracer', [f.now(), t, n], r),
+                function () {
+                  if ((c.emit((o ? '' : 'no-') + 'fn-start', [f.now(), r, o], n), o))
                     try {
                       return e.apply(this, arguments);
                     } catch (t) {
-                      throw (s.emit('fn-err', [arguments, this, t], n), t);
+                      throw (c.emit('fn-err', [arguments, this, t], n), t);
                     } finally {
-                      s.emit('fn-end', [f.now()], n);
+                      c.emit('fn-end', [f.now()], n);
                     }
                 }
               );
-            }
+            },
           });
-          a('actionText,setName,setAttribute,save,ignore,onEnd,getContext,end,get'.split(','), function(t, e) {
-            h[e] = o(l + e);
+          a('actionText,setName,setAttribute,save,ignore,onEnd,getContext,end,get'.split(','), function (t, e) {
+            m[e] = o(h, e);
           }),
-            (newrelic.noticeError = function(t, e) {
-              'string' == typeof t && (t = new Error(t)), i('err', [t, f.now(), !1, e]);
+            (newrelic.noticeError = function (t, e) {
+              'string' == typeof t && (t = new Error(t)),
+                u.recordSupportability('API/noticeError/called'),
+                i('err', [t, f.now(), !1, e]);
             });
         },
-        {}
+        {},
       ],
-      20: [
-        function(t, e, n) {
-          e.exports = function(t) {
+      21: [
+        function (t, e, n) {
+          function r(t) {
+            if (NREUM.init) {
+              for (var e = NREUM.init, n = t.split('.'), r = 0; r < n.length - 1; r++)
+                if (((e = e[n[r]]), 'object' != typeof e)) return;
+              return (e = e[n[n.length - 1]]);
+            }
+          }
+          e.exports = { getConfiguration: r };
+        },
+        {},
+      ],
+      22: [
+        function (t, e, n) {
+          e.exports = function (t) {
             if ('string' == typeof t && t.length) return t.length;
             if ('object' == typeof t) {
               if ('undefined' != typeof ArrayBuffer && t instanceof ArrayBuffer && t.byteLength) return t.byteLength;
@@ -1052,50 +1131,118 @@ window.NREUM || (NREUM = {}),
             }
           };
         },
-        {}
+        {},
       ],
-      21: [
-        function(t, e, n) {
+      23: [
+        function (t, e, n) {
+          var r = !1;
+          try {
+            var o = Object.defineProperty({}, 'passive', {
+              get: function () {
+                r = !0;
+              },
+            });
+            window.addEventListener('testPassive', null, o), window.removeEventListener('testPassive', null, o);
+          } catch (i) {}
+          e.exports = function (t) {
+            return r ? { passive: !0, capture: !!t } : !!t;
+          };
+        },
+        {},
+      ],
+      24: [
+        function (t, e, n) {
           var r = 0,
             o = navigator.userAgent.match(/Firefox[\/\s](\d+\.\d+)/);
           o && (r = +o[1]), (e.exports = r);
         },
-        {}
+        {},
       ],
-      22: [
-        function(t, e, n) {
+      25: [
+        function (t, e, n) {
+          function r(t, e) {
+            var n = [a, t, { name: t }, e];
+            return i('storeMetric', n, null, 'api'), n;
+          }
+          function o(t, e) {
+            var n = [s, t, { name: t }, e];
+            return i('storeEventMetrics', n, null, 'api'), n;
+          }
+          var i = t('handle'),
+            a = 'sm',
+            s = 'cm';
+          e.exports = {
+            constants: { SUPPORTABILITY_METRIC: a, CUSTOM_METRIC: s },
+            recordSupportability: r,
+            recordCustom: o,
+          };
+        },
+        {},
+      ],
+      26: [
+        function (t, e, n) {
+          function r() {
+            return s.exists && performance.now
+              ? Math.round(performance.now())
+              : (i = Math.max(new Date().getTime(), i)) - a;
+          }
+          function o() {
+            return i;
+          }
+          var i = new Date().getTime(),
+            a = i,
+            s = t(34);
+          (e.exports = r), (e.exports.offset = a), (e.exports.getLastTimestamp = o);
+        },
+        {},
+      ],
+      27: [
+        function (t, e, n) {
+          function r(t) {
+            return !(!t || !t.protocol || 'file:' === t.protocol);
+          }
+          e.exports = r;
+        },
+        {},
+      ],
+      28: [
+        function (t, e, n) {
           function r(t, e) {
             var n = t.getEntries();
-            n.forEach(function(t) {
+            n.forEach(function (t) {
               'first-paint' === t.name
-                ? d('timing', ['fp', Math.floor(t.startTime)])
-                : 'first-contentful-paint' === t.name && d('timing', ['fcp', Math.floor(t.startTime)]);
+                ? p('timing', ['fp', Math.floor(t.startTime)])
+                : 'first-contentful-paint' === t.name && p('timing', ['fcp', Math.floor(t.startTime)]);
             });
           }
           function o(t, e) {
             var n = t.getEntries();
-            n.length > 0 && d('lcp', [n[n.length - 1]]);
+            if (n.length > 0) {
+              var r = n[n.length - 1];
+              if (c && c < r.startTime) return;
+              p('lcp', [r]);
+            }
           }
           function i(t) {
-            t.getEntries().forEach(function(t) {
-              t.hadRecentInput || d('cls', [t]);
+            t.getEntries().forEach(function (t) {
+              t.hadRecentInput || p('cls', [t]);
             });
           }
           function a(t) {
-            if (t instanceof h && !v) {
+            if (t instanceof v && !g) {
               var e = Math.round(t.timeStamp),
                 n = { type: t.type };
-              e <= p.now()
-                ? (n.fid = p.now() - e)
-                : e > p.offset && e <= Date.now()
-                ? ((e -= p.offset), (n.fid = p.now() - e))
-                : (e = p.now()),
-                (v = !0),
-                d('timing', ['fi', e, n]);
+              e <= l.now()
+                ? (n.fid = l.now() - e)
+                : e > l.offset && e <= Date.now()
+                ? ((e -= l.offset), (n.fid = l.now() - e))
+                : (e = l.now()),
+                (g = !0),
+                p('timing', ['fi', e, n]);
             }
           }
-          function c(t) {
-            d('pageHide', [p.now(), t]);
+          function s(t) {
+            'hidden' === t && ((c = l.now()), p('pageHide', [c]));
           }
           if (
             !(
@@ -1105,41 +1252,43 @@ window.NREUM || (NREUM = {}),
               NREUM.init.page_view_timing.enabled === !1
             )
           ) {
-            var s,
+            var c,
               f,
               u,
-              d = t('handle'),
-              p = t('loader'),
-              l = t(25),
-              h = NREUM.o.EV;
+              d,
+              p = t('handle'),
+              l = t('loader'),
+              h = t(31),
+              m = t(23),
+              v = NREUM.o.EV;
             if ('PerformanceObserver' in window && 'function' == typeof window.PerformanceObserver) {
-              s = new PerformanceObserver(r);
+              f = new PerformanceObserver(r);
               try {
-                s.observe({ entryTypes: ['paint'] });
-              } catch (m) {}
-              f = new PerformanceObserver(o);
+                f.observe({ entryTypes: ['paint'] });
+              } catch (w) {}
+              u = new PerformanceObserver(o);
               try {
-                f.observe({ entryTypes: ['largest-contentful-paint'] });
-              } catch (m) {}
-              u = new PerformanceObserver(i);
+                u.observe({ entryTypes: ['largest-contentful-paint'] });
+              } catch (w) {}
+              d = new PerformanceObserver(i);
               try {
-                u.observe({ type: 'layout-shift', buffered: !0 });
-              } catch (m) {}
+                d.observe({ type: 'layout-shift', buffered: !0 });
+              } catch (w) {}
             }
             if ('addEventListener' in document) {
-              var v = !1,
-                w = ['click', 'keydown', 'mousedown', 'pointerdown', 'touchstart'];
-              w.forEach(function(t) {
-                document.addEventListener(t, a, !1);
+              var g = !1,
+                y = ['click', 'keydown', 'mousedown', 'pointerdown', 'touchstart'];
+              y.forEach(function (t) {
+                document.addEventListener(t, a, m(!1));
               });
             }
-            l(c);
+            h(s);
           }
         },
-        {}
+        {},
       ],
-      23: [
-        function(t, e, n) {
+      29: [
+        function (t, e, n) {
           function r() {
             function t() {
               return e ? 15 & e[n++] : (16 * Math.random()) | 0;
@@ -1148,8 +1297,8 @@ window.NREUM || (NREUM = {}),
               n = 0,
               r = window.crypto || window.msCrypto;
             r && r.getRandomValues && (e = r.getRandomValues(new Uint8Array(31)));
-            for (var o, i = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx', a = '', c = 0; c < i.length; c++)
-              (o = i[c]),
+            for (var o, i = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx', a = '', s = 0; s < i.length; s++)
+              (o = i[s]),
                 'x' === o
                   ? (a += t().toString(16))
                   : 'y' === o
@@ -1176,10 +1325,10 @@ window.NREUM || (NREUM = {}),
           }
           e.exports = { generateUuid: r, generateSpanId: o, generateTraceId: i };
         },
-        {}
+        {},
       ],
-      24: [
-        function(t, e, n) {
+      30: [
+        function (t, e, n) {
           function r(t, e) {
             if (!o) return !1;
             if (t !== o) return !1;
@@ -1192,35 +1341,36 @@ window.NREUM || (NREUM = {}),
             i = null,
             a = /Version\/(\S+)\s+Safari/;
           if (navigator.userAgent) {
-            var c = navigator.userAgent,
-              s = c.match(a);
-            s && c.indexOf('Chrome') === -1 && c.indexOf('Chromium') === -1 && ((o = 'Safari'), (i = s[1]));
+            var s = navigator.userAgent,
+              c = s.match(a);
+            c && s.indexOf('Chrome') === -1 && s.indexOf('Chromium') === -1 && ((o = 'Safari'), (i = c[1]));
           }
           e.exports = { agent: o, version: i, match: r };
         },
-        {}
+        {},
       ],
-      25: [
-        function(t, e, n) {
+      31: [
+        function (t, e, n) {
           function r(t) {
             function e() {
-              t(a && document[a] ? document[a] : document[o] ? 'hidden' : 'visible');
+              t(s && document[s] ? document[s] : document[i] ? 'hidden' : 'visible');
             }
-            'addEventListener' in document && i && document.addEventListener(i, e, !1);
+            'addEventListener' in document && a && document.addEventListener(a, e, o(!1));
           }
+          var o = t(23);
           e.exports = r;
-          var o, i, a;
+          var i, a, s;
           'undefined' != typeof document.hidden
-            ? ((o = 'hidden'), (i = 'visibilitychange'), (a = 'visibilityState'))
+            ? ((i = 'hidden'), (a = 'visibilitychange'), (s = 'visibilityState'))
             : 'undefined' != typeof document.msHidden
-            ? ((o = 'msHidden'), (i = 'msvisibilitychange'))
+            ? ((i = 'msHidden'), (a = 'msvisibilitychange'))
             : 'undefined' != typeof document.webkitHidden &&
-              ((o = 'webkitHidden'), (i = 'webkitvisibilitychange'), (a = 'webkitVisibilityState'));
+              ((i = 'webkitHidden'), (a = 'webkitvisibilitychange'), (s = 'webkitVisibilityState'));
         },
-        {}
+        {},
       ],
-      26: [
-        function(t, e, n) {
+      32: [
+        function (t, e, n) {
           function r(t, e) {
             var n = [],
               r = '',
@@ -1231,10 +1381,10 @@ window.NREUM || (NREUM = {}),
           var o = Object.prototype.hasOwnProperty;
           e.exports = r;
         },
-        {}
+        {},
       ],
-      27: [
-        function(t, e, n) {
+      33: [
+        function (t, e, n) {
           function r(t, e, n) {
             e || (e = 0), 'undefined' == typeof n && (n = t ? t.length : 0);
             for (var r = -1, o = n - e || 0, i = Array(o < 0 ? 0 : o); ++r < o; ) i[r] = t[e + r];
@@ -1242,35 +1392,35 @@ window.NREUM || (NREUM = {}),
           }
           e.exports = r;
         },
-        {}
+        {},
       ],
-      28: [
-        function(t, e, n) {
+      34: [
+        function (t, e, n) {
           e.exports = {
             exists:
               'undefined' != typeof window.performance &&
               window.performance.timing &&
-              'undefined' != typeof window.performance.timing.navigationStart
+              'undefined' != typeof window.performance.timing.navigationStart,
           };
         },
-        {}
+        {},
       ],
       ee: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r() {}
           function o(t) {
             function e(t) {
-              return t && t instanceof r ? t : t ? s(t, c, i) : i();
+              return t && t instanceof r ? t : t ? f(t, c, a) : a();
             }
-            function n(n, r, o, i) {
-              if (!p.aborted || i) {
-                t && t(n, r, o);
-                for (var a = e(o), c = m(n), s = c.length, f = 0; f < s; f++) c[f].apply(a, r);
-                var d = u[y[n]];
-                return d && d.push([x, n, r, a]), a;
+            function n(n, r, o, i, a) {
+              if ((a !== !1 && (a = !0), !l.aborted || i)) {
+                t && a && t(n, r, o);
+                for (var s = e(o), c = m(n), f = c.length, u = 0; u < f; u++) c[u].apply(s, r);
+                var p = d[y[n]];
+                return p && p.push([x, n, r, s]), s;
               }
             }
-            function l(t, e) {
+            function i(t, e) {
               g[t] = m(t).concat(e);
             }
             function h(t, e) {
@@ -1281,47 +1431,51 @@ window.NREUM || (NREUM = {}),
               return g[t] || [];
             }
             function v(t) {
-              return (d[t] = d[t] || o(n));
+              return (p[t] = p[t] || o(n));
             }
             function w(t, e) {
-              f(t, function(t, n) {
-                (e = e || 'feature'), (y[n] = e), e in u || (u[e] = []);
-              });
+              l.aborted ||
+                u(t, function (t, n) {
+                  (e = e || 'feature'), (y[n] = e), e in d || (d[e] = []);
+                });
             }
             var g = {},
               y = {},
               x = {
-                on: l,
-                addEventListener: l,
+                on: i,
+                addEventListener: i,
                 removeEventListener: h,
                 emit: n,
                 get: v,
                 listeners: m,
                 context: e,
                 buffer: w,
-                abort: a,
-                aborted: !1
+                abort: s,
+                aborted: !1,
               };
             return x;
           }
-          function i() {
-            return new r();
+          function i(t) {
+            return f(t, c, a);
           }
           function a() {
-            (u.api || u.feature) && ((p.aborted = !0), (u = p.backlog = {}));
+            return new r();
+          }
+          function s() {
+            (d.api || d.feature) && ((l.aborted = !0), (d = l.backlog = {}));
           }
           var c = 'nr@context',
-            s = t('gos'),
-            f = t(26),
-            u = {},
+            f = t('gos'),
+            u = t(32),
             d = {},
-            p = (e.exports = o());
-          p.backlog = u;
+            p = {},
+            l = (e.exports = o());
+          (e.exports.getOrSetContext = i), (l.backlog = d);
         },
-        {}
+        {},
       ],
       gos: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r(t, e, n) {
             if (o.call(t, e)) return t[e];
             var r = n();
@@ -1334,27 +1488,27 @@ window.NREUM || (NREUM = {}),
           var o = Object.prototype.hasOwnProperty;
           e.exports = r;
         },
-        {}
+        {},
       ],
       handle: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r(t, e, n, r) {
             o.buffer([t], r), o.emit(t, e, n);
           }
           var o = t('ee').get('handle');
           (e.exports = r), (r.ee = o);
         },
-        {}
+        {},
       ],
       id: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r(t) {
             var e = typeof t;
             return !t || ('object' !== e && 'function' !== e)
               ? -1
               : t === window
               ? 0
-              : a(t, i, function() {
+              : a(t, i, function () {
                   return o++;
                 });
           }
@@ -1363,173 +1517,199 @@ window.NREUM || (NREUM = {}),
             a = t('gos');
           e.exports = r;
         },
-        {}
+        {},
       ],
       loader: [
-        function(t, e, n) {
+        function (t, e, n) {
           function r() {
-            if (!E++) {
-              var t = (b.info = NREUM.info),
-                e = l.getElementsByTagName('script')[0];
-              if ((setTimeout(u.abort, 3e4), !(t && t.licenseKey && t.applicationID && e))) return u.abort();
-              f(y, function(e, n) {
+            if (!P++) {
+              var t = (T.info = NREUM.info),
+                e = v.getElementsByTagName('script')[0];
+              if ((setTimeout(f.abort, 3e4), !(t && t.licenseKey && t.applicationID && e))) return f.abort();
+              c(R, function (e, n) {
                 t[e] || (t[e] = n);
               });
               var n = a();
-              s('mark', ['onload', n + b.offset], null, 'api'), s('timing', ['load', n]);
-              var r = l.createElement('script');
-              (r.src = 'https://' + t.agent), e.parentNode.insertBefore(r, e);
+              s('mark', ['onload', n + T.offset], null, 'api'), s('timing', ['load', n]);
+              var r = v.createElement('script');
+              0 === t.agent.indexOf('http://') || 0 === t.agent.indexOf('https://')
+                ? (r.src = t.agent)
+                : (r.src = h + '://' + t.agent),
+                e.parentNode.insertBefore(r, e);
             }
           }
           function o() {
-            'complete' === l.readyState && i();
+            'complete' === v.readyState && i();
           }
           function i() {
-            s('mark', ['domContent', a() + b.offset], null, 'api');
+            s('mark', ['domContent', a() + T.offset], null, 'api');
           }
-          function a() {
-            return R.exists && performance.now
-              ? Math.round(performance.now())
-              : (c = Math.max(new Date().getTime(), c)) - b.offset;
-          }
-          var c = new Date().getTime(),
+          var a = t(26),
             s = t('handle'),
-            f = t(26),
-            u = t('ee'),
-            d = t(24),
-            p = window,
-            l = p.document,
-            h = 'addEventListener',
-            m = 'attachEvent',
-            v = p.XMLHttpRequest,
-            w = v && v.prototype;
+            c = t(32),
+            f = t('ee'),
+            u = t(30),
+            d = t(27),
+            p = t(21),
+            l = t(23),
+            h = p.getConfiguration('ssl') === !1 ? 'http' : 'https',
+            m = window,
+            v = m.document,
+            w = 'addEventListener',
+            g = 'attachEvent',
+            y = m.XMLHttpRequest,
+            x = y && y.prototype,
+            b = !d(m.location);
           NREUM.o = {
             ST: setTimeout,
-            SI: p.setImmediate,
+            SI: m.setImmediate,
             CT: clearTimeout,
-            XHR: v,
-            REQ: p.Request,
-            EV: p.Event,
-            PR: p.Promise,
-            MO: p.MutationObserver
+            XHR: y,
+            REQ: m.Request,
+            EV: m.Event,
+            PR: m.Promise,
+            MO: m.MutationObserver,
           };
-          var g = '' + location,
-            y = {
+          var E = '' + location,
+            R = {
               beacon: 'bam.nr-data.net',
               errorBeacon: 'bam.nr-data.net',
-              agent: 'js-agent.newrelic.com/nr-spa-1177.min.js'
+              agent: 'js-agent.newrelic.com/nr-spa-1212.min.js',
             },
-            x = v && w && w[h] && !/CriOS/.test(navigator.userAgent),
-            b = (e.exports = { offset: c, now: a, origin: g, features: {}, xhrWrappable: x, userAgent: d });
-          t(19),
-            t(22),
-            l[h]
-              ? (l[h]('DOMContentLoaded', i, !1), p[h]('load', r, !1))
-              : (l[m]('onreadystatechange', o), p[m]('onload', r)),
-            s('mark', ['firstbyte', c], null, 'api');
-          var E = 0,
-            R = t(28);
+            O = y && x && x[w] && !/CriOS/.test(navigator.userAgent),
+            T = (e.exports = {
+              offset: a.getLastTimestamp(),
+              now: a,
+              origin: E,
+              features: {},
+              xhrWrappable: O,
+              userAgent: u,
+              disabled: b,
+            });
+          if (!b) {
+            t(20),
+              t(28),
+              v[w]
+                ? (v[w]('DOMContentLoaded', i, l(!1)), m[w]('load', r, l(!1)))
+                : (v[g]('onreadystatechange', o), m[g]('onload', r)),
+              s('mark', ['firstbyte', a.getLastTimestamp()], null, 'api');
+            var P = 0;
+          }
         },
-        {}
+        {},
       ],
       'wrap-function': [
-        function(t, e, n) {
-          function r(t) {
-            return !(t && t instanceof Function && t.apply && !t[a]);
-          }
-          var o = t('ee'),
-            i = t(27),
-            a = 'nr@original',
-            c = Object.prototype.hasOwnProperty,
-            s = !1;
-          e.exports = function(t, e) {
-            function n(t, e, n, o) {
+        function (t, e, n) {
+          function r(t, e) {
+            function n(e, n, r, c, f) {
               function nrWrapper() {
-                var r, a, c, s;
+                var i, a, u, p;
                 try {
-                  (a = this), (r = i(arguments)), (c = 'function' == typeof n ? n(r, a) : n || {});
-                } catch (f) {
-                  p([f, '', [r, a, o], c]);
+                  (a = this), (i = d(arguments)), (u = 'function' == typeof r ? r(i, a) : r || {});
+                } catch (l) {
+                  o([l, '', [i, a, c], u], t);
                 }
-                u(e + 'start', [r, a, o], c);
+                s(n + 'start', [i, a, c], u, f);
                 try {
-                  return (s = t.apply(a, r));
-                } catch (d) {
-                  throw (u(e + 'err', [r, a, d], c), d);
+                  return (p = e.apply(a, i));
+                } catch (h) {
+                  throw (s(n + 'err', [i, a, h], u, f), h);
                 } finally {
-                  u(e + 'end', [r, a, s], c);
+                  s(n + 'end', [i, a, p], u, f);
                 }
               }
-              return r(t) ? t : (e || (e = ''), (nrWrapper[a] = t), d(t, nrWrapper), nrWrapper);
+              return a(e) ? e : (n || (n = ''), (nrWrapper[p] = e), i(e, nrWrapper, t), nrWrapper);
             }
-            function f(t, e, o, i) {
-              o || (o = '');
-              var a,
+            function r(t, e, r, o, i) {
+              r || (r = '');
+              var s,
                 c,
-                s,
-                f = '-' === o.charAt(0);
-              for (s = 0; s < e.length; s++) (c = e[s]), (a = t[c]), r(a) || (t[c] = n(a, f ? c + o : o, i, c));
+                f,
+                u = '-' === r.charAt(0);
+              for (f = 0; f < e.length; f++) (c = e[f]), (s = t[c]), a(s) || (t[c] = n(s, u ? c + r : r, o, c, i));
             }
-            function u(n, r, o) {
-              if (!s || e) {
-                var i = s;
-                s = !0;
+            function s(n, r, i, a) {
+              if (!h || e) {
+                var s = h;
+                h = !0;
                 try {
-                  t.emit(n, r, o, e);
-                } catch (a) {
-                  p([a, n, r, o]);
+                  t.emit(n, r, i, e, a);
+                } catch (c) {
+                  o([c, n, r, i], t);
                 }
-                s = i;
+                h = s;
               }
             }
-            function d(t, e) {
-              if (Object.defineProperty && Object.keys)
-                try {
-                  var n = Object.keys(t);
-                  return (
-                    n.forEach(function(n) {
-                      Object.defineProperty(e, n, {
-                        get: function() {
-                          return t[n];
-                        },
-                        set: function(e) {
-                          return (t[n] = e), e;
-                        }
-                      });
-                    }),
-                    e
-                  );
-                } catch (r) {
-                  p([r]);
-                }
-              for (var o in t) c.call(t, o) && (e[o] = t[o]);
-              return e;
-            }
-            function p(e) {
+            return t || (t = u), (n.inPlace = r), (n.flag = p), n;
+          }
+          function o(t, e) {
+            e || (e = u);
+            try {
+              e.emit('internal-error', t);
+            } catch (n) {}
+          }
+          function i(t, e, n) {
+            if (Object.defineProperty && Object.keys)
               try {
-                t.emit('internal-error', e);
-              } catch (n) {}
-            }
-            return t || (t = o), (n.inPlace = f), (n.flag = a), n;
-          };
+                var r = Object.keys(t);
+                return (
+                  r.forEach(function (n) {
+                    Object.defineProperty(e, n, {
+                      get: function () {
+                        return t[n];
+                      },
+                      set: function (e) {
+                        return (t[n] = e), e;
+                      },
+                    });
+                  }),
+                  e
+                );
+              } catch (i) {
+                o([i], n);
+              }
+            for (var a in t) l.call(t, a) && (e[a] = t[a]);
+            return e;
+          }
+          function a(t) {
+            return !(t && t instanceof Function && t.apply && !t[p]);
+          }
+          function s(t, e) {
+            var n = e(t);
+            return (n[p] = t), i(t, n, u), n;
+          }
+          function c(t, e, n) {
+            var r = t[e];
+            t[e] = s(r, n);
+          }
+          function f() {
+            for (var t = arguments.length, e = new Array(t), n = 0; n < t; ++n) e[n] = arguments[n];
+            return e;
+          }
+          var u = t('ee'),
+            d = t(33),
+            p = 'nr@original',
+            l = Object.prototype.hasOwnProperty,
+            h = !1;
+          (e.exports = r), (e.exports.wrapFunction = s), (e.exports.wrapInPlace = c), (e.exports.argsToArray = f);
         },
-        {}
-      ]
+        {},
+      ],
     },
     {},
-    ['loader', 2, 16, 5, 3, 4]
+    ['loader', 2, 17, 5, 3, 4]
   ));
 NREUM.loader_config = {
-  accountID: '2330551',
+  accountID: '3062819',
   trustKey: '2320350',
-  agentID: '576389122',
-  licenseKey: '0a96cfd305',
-  applicationID: '576389122'
+  agentID: '1103081578',
+  licenseKey: 'NRJS-120241fa22cc750a731',
+  applicationID: '1103081578',
 };
 NREUM.info = {
   beacon: 'bam.nr-data.net',
   errorBeacon: 'bam.nr-data.net',
-  licenseKey: '0a96cfd305',
-  applicationID: '576389122',
-  sa: 1
+  licenseKey: 'NRJS-120241fa22cc750a731',
+  applicationID: '1103081578',
+  sa: 1,
 };

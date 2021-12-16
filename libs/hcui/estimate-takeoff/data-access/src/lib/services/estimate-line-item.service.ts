@@ -5,6 +5,7 @@ import {
   ContentItem,
   EstimateLineItemCreationConfig,
   Catalog,
+  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -53,7 +54,7 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       formData,
       this.headers
-    );    
+    );
   }
 
   calculateAssemblyPriceLabor(
@@ -87,6 +88,19 @@ export class EstimateLineItemService {
     return this.httpClient.put(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       formData,
+      this.headers
+    );
+  }
+
+  replaceEstimateLineItem(itemToReplaceId: string, selectedLineItem: EstimateLineItem) {
+    const request = {
+      itemToReplaceId: itemToReplaceId,
+      substituteItem: selectedLineItem
+    };
+
+    return this.httpClient.put(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
+      request,
       this.headers
     );
   }
@@ -230,6 +244,7 @@ export class EstimateLineItemService {
       catalogNumber: contentItem.catalogNumber,
       material: contentItem.materialName,
       measureType: contentItem.measureType,
+      origin: Origin.Manual,
       priceLaborUnit: contentItem.priceLaborUnit,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`

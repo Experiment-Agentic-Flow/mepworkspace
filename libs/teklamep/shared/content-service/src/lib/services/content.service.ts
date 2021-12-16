@@ -53,8 +53,8 @@ export class ContentService implements IContentService {
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductClass,
-      values: fittings.map((fitting) => PropertyMapping.ProductClassNameMap.get(fitting)),
+      property: PropertyConstants.ProductType,
+      values: [].concat(...fittings.map((fitting) => PropertyMapping.ProductTypeNameMap.get(fitting))),
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
@@ -105,21 +105,14 @@ export class ContentService implements IContentService {
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductClass,
-      values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+      property: PropertyConstants.ProductType,
+      values: PropertyMapping.ProductTypeNameMap.get(fitting),
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-    if (PropertyMapping.ProductClassNameMap.get(fitting) === 'Pipe') {
-      const fittingTypeFilter: ViewBodyFilter = {
-        property: PropertyConstants.ProductType,
-        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
-      };
-      bodyFilters.push(fittingTypeFilter);
-    }
     if (discipline !== Discipline.Piping) {
       const shapeFilter: ViewBodyFilter = {
         property: '',
@@ -127,7 +120,14 @@ export class ContentService implements IContentService {
       }; //add implementation for filtering based on shape
       bodyFilters = [...bodyFilters, shapeFilter];
     }
-    return this.getAllComponents(bodyFilters);
+    return this.getAllComponents(bodyFilters).pipe(
+      map((data) => {
+        if (fitting.toLocaleUpperCase() === 'BEND') {
+          return data.filter((item) => !item.product.name.includes('Flexible'));
+        }
+        return data;
+      })
+    );
   }
 
   /**
@@ -149,29 +149,6 @@ export class ContentService implements IContentService {
         }
         const numberOfConcurrentRequests = 10;
         return this.getBatchData(this.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
-      })
-    );
-  }
-
-  /**
-   * Get components based on view filters and components filters
-   * @param viewBodyFilters view filters
-   * @param componentsBodyFilters components filters
-   */
-  getComponents(viewBodyFilters: ViewBodyFilter[], componentsBodyFilters: ComponentBodyFilter[]) {
-    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
-      concatMap((result) => {
-        ContentService.viewId = result.viewId;
-        const bodyParameters = this.createComponentsBodyParameters(componentsBodyFilters);
-        return this.getBatchData(
-          this.batchGet({
-            url: this.getComponentsUrl(result.viewId),
-            bodyParameters: bodyParameters,
-            pageToken: false,
-            pageNumber: this.firstPage,
-          })
-        );
       })
     );
   }
@@ -369,15 +346,13 @@ export class ContentService implements IContentService {
       return this.stringEmpty;
     }
 
-    if (componentBodyFilers.length === 0) {
-      const getAllComponentsFilter: ComponentBodyFilter = {
-        property: 'attributes',
-        attribute: 'Units',
-        value: 'Metric',
-        operand: 'eq',
-      };
-      componentBodyFilers.push(getAllComponentsFilter);
-    }
+    const stabiComponentsFilter: ComponentBodyFilter = {
+      field: 'provider',
+      value: 'stabi',
+      operand: 'eq',
+    };
+    componentBodyFilers.push(stabiComponentsFilter);
+
     let body = `
     {
       "expressions": [`;
@@ -447,7 +422,6 @@ export class ContentService implements IContentService {
   private batchGetJoinedRequests(requests: Observable<any>[], numberOfConcurrentRequests: number): Observable<any> {
     return this.getJoinedRequests(requests, numberOfConcurrentRequests).pipe(
       concatMap((result: any) => {
-        console.log(result);
         if (!result || !result.moreRequests) {
           return of(result);
         } else {

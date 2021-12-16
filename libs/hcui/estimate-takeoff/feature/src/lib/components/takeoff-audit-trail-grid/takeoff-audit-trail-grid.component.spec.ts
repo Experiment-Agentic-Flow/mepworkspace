@@ -59,9 +59,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get currencySymbol$() {
         return of('US');
       },
-      get isFeatureProWbsEnabled$() {
-        return of(false);
-      },
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
@@ -70,7 +67,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get featureReplaceLineItem$() {
         return of();
-      }
+      },
+      get selectedEstimate$() {
+       return of();
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -728,11 +728,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } }
 
     fixture.detectChanges();
 
     const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1';
-
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 

@@ -650,35 +650,6 @@
       },
       "schematics": {}
     },
-    "gainsight": {
-      "projectType": "library",
-      "root": "libs/gainsight",
-      "sourceRoot": "libs/gainsight/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/gainsight/tsconfig.lib.json", "libs/gainsight/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/gainsight/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/gainsight/src/test.ts",
-            "tsConfig": "libs/gainsight/tsconfig.spec.json",
-            "karmaConfig": "libs/gainsight/karma.conf.js"
-          },
-          "outputs": ["testreports/gainsight"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "estimate-models": {
       "projectType": "library",
       "root": "libs/data-models/estimate-models",
@@ -2426,6 +2397,35 @@
         }
       },
       "schematics": {}
+    },
+    "hcui-estimates-model": {
+      "projectType": "library",
+      "root": "libs/hcui/estimates/model",
+      "sourceRoot": "libs/hcui/estimates/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/estimates/model/tsconfig.lib.json", "libs/hcui/estimates/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimates/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimates/model/src/test.ts",
+            "tsConfig": "libs/hcui/estimates/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimates/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-estimates-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     },
     "systemmanager": {
       "projectType": "application",
@@ -4399,237 +4399,6 @@
         }
       }
     },
-    "constructionxchange": {
-      "projectType": "application",
-      "schematics": {
-        "@nrwl/workspace:component": {
-          "style": "scss"
-        }
-      },
-      "root": "apps/constructionxchange",
-      "sourceRoot": "apps/constructionxchange/src",
-      "prefix": "mep",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-angular:browser",
-          "options": {
-            "outputPath": "dist/apps/constructionxchange",
-            "index": "apps/constructionxchange/src/index.html",
-            "main": "apps/constructionxchange/src/main.ts",
-            "polyfills": "apps/constructionxchange/src/polyfills.ts",
-            "tsConfig": "apps/constructionxchange/tsconfig.app.json",
-            "aot": true,
-            "assets": ["apps/constructionxchange/src/favicon.ico", "apps/constructionxchange/src/assets"],
-            "styles": ["apps/constructionxchange/src/styles.scss"],
-            "scripts": [],
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
-          },
-          "configurations": {
-            "dev": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/constructionxchange/src/environments/environment.ts",
-                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
-                }
-              ],
-              "index": "apps/constructionxchange/src/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
-                }
-              ]
-            },
-            "stg": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/constructionxchange/src/environments/environment.ts",
-                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
-                }
-              ],
-              "index": "apps/constructionxchange/src/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
-                }
-              ]
-            },
-            "production": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/constructionxchange/src/environments/environment.ts",
-                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
-                }
-              ],
-              "index": "apps/constructionxchange/src/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb"
-                }
-              ]
-            },
-            "production-e2e": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/constructionxchange/src/environments/environment.ts",
-                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
-                }
-              ],
-              "index": "apps/constructionxchange/src/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb"
-                }
-              ]
-            }
-          }
-        },
-        "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "browserTarget": "constructionxchange:build"
-          },
-          "configurations": {
-            "dev": {
-              "browserTarget": "constructionxchange:build:dev"
-            },
-            "stg": {
-              "browserTarget": "constructionxchange:build:stg"
-            },
-            "production": {
-              "browserTarget": "constructionxchange:build:production"
-            },
-            "production-e2e": {
-              "browserTarget": "constructionxchange:build:production-e2e"
-            }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "browserTarget": "constructionxchange:build"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "apps/constructionxchange/tsconfig.app.json",
-              "apps/constructionxchange/tsconfig.spec.json",
-              "apps/constructionxchange/tsconfig.editor.json"
-            ],
-            "exclude": ["**/node_modules/**", "!apps/constructionxchange/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "apps/constructionxchange/src/test.ts",
-            "tsConfig": "apps/constructionxchange/tsconfig.spec.json",
-            "karmaConfig": "apps/constructionxchange/karma.conf.js",
-            "polyfills": "apps/constructionxchange/src/polyfills.ts",
-            "styles": [],
-            "scripts": [],
-            "assets": []
-          },
-          "outputs": ["testreports/constructionxchange"]
-        }
-      }
-    },
-    "constructionxchange-e2e": {
-      "root": "apps/constructionxchange-e2e",
-      "sourceRoot": "apps/constructionxchange-e2e/src",
-      "projectType": "application",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "apps/constructionxchange-e2e/protractor.conf.js",
-            "devServerTarget": "constructionxchange:serve"
-          },
-          "configurations": {
-            "dev": {
-              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:serve:production-e2e"
-            },
-            "stg": {
-              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:serve:production-e2e"
-            },
-            "production": {
-              "protractorConfig": "apps/constructionxchange-e2e/protractor-prod.conf.js",
-              "devServerTarget": "constructionxchange:serve:production-e2e"
-            }
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": "apps/constructionxchange-e2e/tsconfig.e2e.json",
-            "exclude": ["**/node_modules/**", "!apps/constructionxchange-e2e/**/*"]
-          }
-        }
-      }
-    },
     "shared-mep-authenticate-data-access": {
       "projectType": "library",
       "root": "libs/shared/mep-authenticate/data-access",
@@ -5068,11 +4837,10 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/livecount",
-            "index": "apps/livecount/src/index.html",
+            "index": "apps/livecount/src/index/index.html",
             "main": "apps/livecount/src/main.ts",
             "polyfills": "apps/livecount/src/polyfills.ts",
             "tsConfig": "apps/livecount/tsconfig.app.json",
-            "aot": true,
             "assets": [
               "apps/livecount/src/favicon.ico",
               "apps/livecount/src/assets",
@@ -5109,6 +4877,7 @@
                   "with": "apps/livecount/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/livecount/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5132,6 +4901,7 @@
                   "with": "apps/livecount/src/environments/environment.stg.ts"
                 }
               ],
+              "index": "apps/livecount/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5155,6 +4925,7 @@
                   "with": "apps/livecount/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/livecount/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -5178,6 +4949,7 @@
                   "with": "apps/livecount/src/environments/environment.prod-eu.ts"
                 }
               ],
+              "index": "apps/livecount/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -6177,38 +5949,6 @@
         }
       }
     },
-    "hcui-projects-data-access": {
-      "projectType": "library",
-      "root": "libs/hcui/projects/data-access",
-      "sourceRoot": "libs/hcui/projects/data-access/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/projects/data-access/tsconfig.lib.json",
-              "libs/hcui/projects/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/projects/data-access/src/test.ts",
-            "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-projects-data-access"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hcui-projects-model": {
       "projectType": "library",
       "root": "libs/hcui/projects/model",
@@ -6270,30 +6010,6 @@
         }
       }
     },
-    "hcui-adminpicklist": {
-      "root": "libs/hcui/adminpicklist",
-      "sourceRoot": "libs/hcui/adminpicklist/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/adminpicklist/src/test.ts",
-            "tsConfig": "libs/hcui/adminpicklist/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/adminpicklist/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-adminpicklist"]
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/hcui/adminpicklist/tsconfig.lib.json", "libs/hcui/adminpicklist/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "cxui": {
       "root": "apps/cxui",
       "sourceRoot": "apps/cxui/src",
@@ -6317,6 +6033,11 @@
             "assets": [
               "apps/cxui/src/favicon.ico",
               "apps/cxui/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets/estimation",
+                "output": "/assets/estimation"
+              },
               {
                 "glob": "**/*",
                 "input": "assets/shared",
@@ -7534,6 +7255,725 @@
             "karmaConfig": "libs/shared/content/distributor/shared/ui/karma.conf.js"
           },
           "outputs": ["testreports/shared-content-distributor-shared-ui"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-projects-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/projects/data-access",
+      "sourceRoot": "libs/shared/projects/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/projects/data-access/tsconfig.lib.json",
+              "libs/shared/projects/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/projects/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/projects/data-access/src/test.ts",
+            "tsConfig": "libs/shared/projects/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/projects/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-projects-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-estimates-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/estimates/data-access",
+      "sourceRoot": "libs/shared/estimates/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/estimates/data-access/tsconfig.lib.json",
+              "libs/shared/estimates/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/estimates/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/estimates/data-access/src/test.ts",
+            "tsConfig": "libs/shared/estimates/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/estimates/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-estimates-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-estimates-feature": {
+      "projectType": "library",
+      "root": "libs/shared/estimates/feature",
+      "sourceRoot": "libs/shared/estimates/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/estimates/feature/tsconfig.lib.json",
+              "libs/shared/estimates/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/estimates/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/estimates/feature/src/test.ts",
+            "tsConfig": "libs/shared/estimates/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/estimates/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-estimates-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-estimates-model": {
+      "projectType": "library",
+      "root": "libs/shared/estimates/model",
+      "sourceRoot": "libs/shared/estimates/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/estimates/model/tsconfig.lib.json",
+              "libs/shared/estimates/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/estimates/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/estimates/model/src/test.ts",
+            "tsConfig": "libs/shared/estimates/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/estimates/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-estimates-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-canvas-framework-model": {
+      "projectType": "library",
+      "root": "libs/shared/canvas-framework/model",
+      "sourceRoot": "libs/shared/canvas-framework/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/canvas-framework/model/tsconfig.lib.json",
+              "libs/shared/canvas-framework/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/canvas-framework/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/canvas-framework/model/src/test.ts",
+            "tsConfig": "libs/shared/canvas-framework/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/canvas-framework/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-canvas-framework-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-content-providers-model": {
+      "projectType": "library",
+      "root": "libs/hcui/content-providers/model",
+      "sourceRoot": "libs/hcui/content-providers/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/content-providers/model/tsconfig.lib.json",
+              "libs/hcui/content-providers/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/content-providers/model/src/test.ts",
+            "tsConfig": "libs/hcui/content-providers/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/content-providers/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-content-providers-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-contacts-model": {
+      "projectType": "library",
+      "root": "libs/shared/contacts/model",
+      "sourceRoot": "libs/shared/contacts/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/contacts/model/tsconfig.lib.json",
+              "libs/shared/contacts/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/contacts/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/contacts/model/src/test.ts",
+            "tsConfig": "libs/shared/contacts/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/contacts/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-contacts-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-sites-model": {
+      "projectType": "library",
+      "root": "libs/shared/sites/model",
+      "sourceRoot": "libs/shared/sites/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/shared/sites/model/tsconfig.lib.json", "libs/shared/sites/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/sites/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/sites/model/src/test.ts",
+            "tsConfig": "libs/shared/sites/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/sites/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-sites-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-estimate-takeoff-model": {
+      "projectType": "library",
+      "root": "libs/hcui/estimate-takeoff/model",
+      "sourceRoot": "libs/hcui/estimate-takeoff/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/estimate-takeoff/model/tsconfig.lib.json",
+              "libs/hcui/estimate-takeoff/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimate-takeoff/model/src/test.ts",
+            "tsConfig": "libs/hcui/estimate-takeoff/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimate-takeoff/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-estimate-takeoff-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-item-manager-model": {
+      "projectType": "library",
+      "root": "libs/hcui/item-manager/model",
+      "sourceRoot": "libs/hcui/item-manager/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/item-manager/model/tsconfig.lib.json",
+              "libs/hcui/item-manager/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/item-manager/model/src/test.ts",
+            "tsConfig": "libs/hcui/item-manager/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/item-manager/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-item-manager-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-graphical-takeoff-model": {
+      "projectType": "library",
+      "root": "libs/hcui/graphical-takeoff/model",
+      "sourceRoot": "libs/hcui/graphical-takeoff/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/graphical-takeoff/model/tsconfig.lib.json",
+              "libs/hcui/graphical-takeoff/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/graphical-takeoff/model/src/test.ts",
+            "tsConfig": "libs/hcui/graphical-takeoff/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/graphical-takeoff/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-graphical-takeoff-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-scales-model": {
+      "projectType": "library",
+      "root": "libs/shared/scales/model",
+      "sourceRoot": "libs/shared/scales/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/shared/scales/model/tsconfig.lib.json", "libs/shared/scales/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/scales/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/scales/model/src/test.ts",
+            "tsConfig": "libs/shared/scales/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/scales/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-scales-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-settings-model": {
+      "projectType": "library",
+      "root": "libs/shared/user-settings/model",
+      "sourceRoot": "libs/shared/user-settings/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-settings/model/tsconfig.lib.json",
+              "libs/shared/user-settings/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-settings/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-settings/model/src/test.ts",
+            "tsConfig": "libs/shared/user-settings/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-settings/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-settings-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-styles-model": {
+      "projectType": "library",
+      "root": "libs/shared/styles/model",
+      "sourceRoot": "libs/shared/styles/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/shared/styles/model/tsconfig.lib.json", "libs/shared/styles/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/styles/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/styles/model/src/test.ts",
+            "tsConfig": "libs/shared/styles/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/styles/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-styles-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-symbol-points-model": {
+      "projectType": "library",
+      "root": "libs/shared/symbol-points/model",
+      "sourceRoot": "libs/shared/symbol-points/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/symbol-points/model/tsconfig.lib.json",
+              "libs/shared/symbol-points/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/symbol-points/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/symbol-points/model/src/test.ts",
+            "tsConfig": "libs/shared/symbol-points/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/symbol-points/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-symbol-points-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-old-takeoff-model": {
+      "projectType": "library",
+      "root": "libs/hcui/old-takeoff/model",
+      "sourceRoot": "libs/hcui/old-takeoff/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/old-takeoff/model/tsconfig.lib.json",
+              "libs/hcui/old-takeoff/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/old-takeoff/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/old-takeoff/model/src/test.ts",
+            "tsConfig": "libs/hcui/old-takeoff/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/old-takeoff/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-old-takeoff-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-wbs-model": {
+      "projectType": "library",
+      "root": "libs/hcui/wbs/model",
+      "sourceRoot": "libs/hcui/wbs/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/wbs/model/tsconfig.lib.json", "libs/hcui/wbs/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/wbs/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/wbs/model/src/test.ts",
+            "tsConfig": "libs/hcui/wbs/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/wbs/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-wbs-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-drawings-model": {
+      "projectType": "library",
+      "root": "libs/shared/drawings/model",
+      "sourceRoot": "libs/shared/drawings/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/drawings/model/tsconfig.lib.json",
+              "libs/shared/drawings/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/drawings/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/drawings/model/src/test.ts",
+            "tsConfig": "libs/shared/drawings/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/drawings/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-drawings-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-mep-license-model": {
+      "projectType": "library",
+      "root": "libs/shared/mep-license/model",
+      "sourceRoot": "libs/shared/mep-license/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/mep-license/model/tsconfig.lib.json",
+              "libs/shared/mep-license/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/mep-license/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/mep-license/model/src/test.ts",
+            "tsConfig": "libs/shared/mep-license/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/mep-license/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-mep-license-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-projects-model": {
+      "projectType": "library",
+      "root": "libs/shared/projects/model",
+      "sourceRoot": "libs/shared/projects/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/projects/model/tsconfig.lib.json",
+              "libs/shared/projects/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/projects/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/projects/model/src/test.ts",
+            "tsConfig": "libs/shared/projects/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/projects/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-projects-model"]
+        }
+      }
+    },
+    "shared-gainsight-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/gainsight/data-access",
+      "sourceRoot": "libs/shared/gainsight/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/gainsight/data-access/tsconfig.lib.json",
+              "libs/shared/gainsight/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/gainsight/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/gainsight/data-access/src/test.ts",
+            "tsConfig": "libs/shared/gainsight/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/gainsight/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-gainsight-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-gainsight-model": {
+      "projectType": "library",
+      "root": "libs/shared/gainsight/model",
+      "sourceRoot": "libs/shared/gainsight/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/gainsight/model/tsconfig.lib.json",
+              "libs/shared/gainsight/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/gainsight/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/gainsight/model/src/test.ts",
+            "tsConfig": "libs/shared/gainsight/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/gainsight/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-gainsight-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-projects-feature": {
+      "projectType": "library",
+      "root": "libs/shared/projects/feature",
+      "sourceRoot": "libs/shared/projects/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/projects/feature/tsconfig.lib.json",
+              "libs/shared/projects/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/projects/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/projects/feature/src/test.ts",
+            "tsConfig": "libs/shared/projects/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/projects/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-projects-feature"]
         }
       },
       "schematics": {

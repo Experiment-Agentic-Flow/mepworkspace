@@ -1,3 +1,4 @@
+export * from './lib/application-services/state.service';
 export { ObjectConnection, ObjectConnectionIds } from './lib/core/connection';
 export * from './lib/canvas-manager';
 export * from './lib/core/annotation-delete.processor';
@@ -11,3 +12,5 @@ export * from './lib/extensions/fabric.extensions.service';
 export { default as WorkspaceUtil } from './lib/core/utilities.workspace';
 export { SaveWorkspaceCallbackData, DeletePreventedCallbackData } from './lib/core/callback-handler';
 export { ObjectFactory } from './lib/core/object-factory';
+export * from './lib/core/annotation-split.processor';
+export * from './lib/core/data-serializer';

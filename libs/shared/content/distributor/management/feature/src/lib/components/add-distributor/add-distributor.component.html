@@ -8,7 +8,7 @@
           {{ t('zipCode') }}
           <span class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
-        <input id="txtZipCode" class="theme-input" formControlName="zipCodeFormControl" type="search" clearButton />
+        <input id="txtZipCode" class="theme-input" formControlName="zipCodeFormControl" type="search" mepClearButton />
       </div>
 
       <div id="distance" class="search-criteria-input">
@@ -30,7 +30,7 @@
         </div>
         <ng-select id="industrySelect" formControlName="industryFormControl" [clearable]="false" [searchable]="false">
           <ng-option *ngFor="let industry of industries" [value]="industry">
-            {{ industry }}
+            {{ industry.industryValue }}
           </ng-option>
         </ng-select>
       </div>
@@ -52,7 +52,6 @@
       #distributorsGrid
       id="distributorsGrid"
       class="mep-grid mep-grid-list"
-      [ngClass]="searchPerformed ? 'distributors-grid' : ''"
       [gridOptions]="gridOptions"
     ></mep-grid>
   </div>
