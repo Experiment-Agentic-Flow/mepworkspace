@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DistributorPriceCellTemplateComponent } from '../../../templates/distributor-price-cell-template.component';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 
 describe('PricingResultsGridDistributorColumnDefinition', () => {
@@ -24,5 +25,14 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
     const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
     const distributorColumn = columnDefenition.distributor({ distributorId: '1', name: 'distributor1' } as any);
     expect(distributorColumn.cssClass).toContain('distributorColumn');
+  });
+
+  it('should configure with distributor price template', () => {
+    const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
+    const distributorColumn = columnDefenition.distributor({ distributorId: '1', name: 'distributor1' } as any);
+    expect(distributorColumn.customCellTemplate).toEqual({
+      templateName: 'distributorPriceTemplate',
+      component: DistributorPriceCellTemplateComponent,
+    });
   });
 });
