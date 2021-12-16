@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { GetSession, LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
@@ -16,6 +16,7 @@ import {
   LicenseActionTypes,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
+  RequestTrial,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
@@ -24,6 +25,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
+import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 @Injectable()
 export class LoginEffects {
@@ -60,6 +62,12 @@ export class LoginEffects {
   ));
 
 
+  applicationSettingsError$ = createEffect(() => this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
+    switchMap(() => [new UpdateCompanySettingsLoading(false)]),
+    tap(() => this.router.navigate(['apiError']))
+  ));
+
   clearCustomerState$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
     tap(() => this.router.navigate([ROUTE_PATHS.CUSTOMERS]))
@@ -70,7 +78,13 @@ export class LoginEffects {
     ofType(LicenseActionTypes.SameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
-
+    
+  //Note: this actually needed to be navigated to create trial page
+  //this should be taken care while we implementing LC SKU
+  noCustomers$ = createEffect(() => this.actions$.pipe(
+    ofType(CustomerActionTypes.NoCustomerAvailable),
+    tap(() => this.navigateToApiError())
+  ), { dispatch: false });
 
   checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
@@ -97,6 +111,10 @@ export class LoginEffects {
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
+  navigateToRegion$ = createEffect(() => this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToRegion),
+    tap(() => this.navigateToRegion())
+  ), { dispatch: false });
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
@@ -133,5 +151,13 @@ export class LoginEffects {
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
     this.toastService.info('Welcome to LiveCount!');
+  }
+
+  private navigateToRegion() {
+    this.router.navigate([ROUTE_PATHS.REGION]);
+  }
+
+  private navigateToApiError() {
+    this.router.navigate([ROUTE_PATHS.API_ERROR]);
   }
 }

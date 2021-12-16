@@ -42,7 +42,7 @@
   </mep-adder-elevation-pane>
 </div>
 
-<div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
+<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
   <mep-calibrate-drawing-pane
     #calibratePane
     *ngIf="isCalibratePaneVisible"
@@ -63,7 +63,7 @@
 
 <div id="takeoffMasterContainer" class="takeoff-master-container">
   <!-- Delete confirmation dialog for drawings-->
-  <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
+  <div id="deleteDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawings'">
     <dx-popup
       id="deleteDialog"
       #deleteDialog
@@ -122,7 +122,7 @@
     </dx-popup>
   </div>
 
-  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
+  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       id="deleteTakeoffItemDialog"
       #deleteTakeoffDialog
@@ -154,7 +154,8 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-  <dx-popup id="{{autoCountSearchPatternPopupId}}"
+  <dx-popup
+    id="{{ autoCountSearchPatternPopupId }}"
     [height]="'auto'"
     [width]="'800px'"
     [showTitle]="false"
@@ -164,7 +165,7 @@
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)">
-    <mep-autocount-search-popup 
+    <mep-autocount-search-popup
       (editSearchArea)="activateAutoCountTool()"
       (close)="onCloseAutoCountSearchPattern()">
     </mep-autocount-search-popup>
@@ -172,17 +173,19 @@
   <dx-popup id="{{autoCountSearchResultPopupId}}"
     [visible]="isAutoCountSearchResultVisible$ | async" 
     [width]="'1088px'"
-    [height]="'532px'" 
-    [showTitle]="false" 
-    [closeOnOutsideClick]="false" 
+    [height]="'532px'"
+    [showTitle]="false"
+    [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)">
     <mep-autocount-search-result 
       (close)="onCloseAutoCountSearchResult()" 
       (reviewOnDrawing)="onReviewOnDrawing($event)"       
-      (drawAutoCountResults)="onDrawAutoCountResults($event)">       
+      (drawAutoCountResults)="onDrawAutoCountResults($event)"      
+      (defineSecondarySearchArea)="activateAutoCountTool($event)">
     </mep-autocount-search-result>
   </dx-popup>
-  <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
+  <mep-slider-panel
+    *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
     [canTrapFocus]="true"
@@ -195,7 +198,7 @@
     [showCloseBtn]="false"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
     </ng-template>
     <ng-template #panelContent>
       <mep-annotation-filters-panel
@@ -247,13 +250,13 @@
 
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
-  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"  
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
-  >
+>
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component 
+<mep-autocount-toast-component
   [isShown]="isAutoCountToasterShown"
   (autoCountToastCancelled)="onAutoCountToastCancelled()"
   [content]="autoCountToastContent"  

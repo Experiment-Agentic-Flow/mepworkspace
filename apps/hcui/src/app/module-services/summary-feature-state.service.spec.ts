@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
@@ -81,6 +82,10 @@ describe('SummaryFeatureStateService', () => {
       publishPricingItems: () => {},
     });
 
+    const wbsFacadeStub = <any>{
+      getTreeIdColors() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
@@ -94,6 +99,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
     });
   });
@@ -477,5 +483,17 @@ describe('SummaryFeatureStateService', () => {
     subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
 
     expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('hcui', 'estimate-id-1', pricingItems);
+  });
+
+  it('should call getTreeIdColors from wbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const exportSpy = spyOn(wbsFacade, 'getTreeIdColors');
+
+    const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+    const treeIds: string[] = ['1', '2'];
+
+    subject.getWorkBreakdownTreeIdColors(treeIds);
+
+    expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 });
