@@ -5,5 +5,7 @@ export abstract class AppSettingsStateService {
   abstract selectedCustomer$: Observable<Customer>;
   abstract featureFlagsLoaded$: Observable<boolean>;
   abstract license$: Observable<TrimbleLicense>;
+  abstract appUserRoutePath$: Observable<string>;
+  
   abstract createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string>;
 }
