@@ -31,8 +31,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isPriceReceiving = true;
   loaderStopMethodName = 'DistributorPricesReceived';
-  isPriceSelectionInProgress = false;
-  selectedDistributors: Distributor[];
+  private isPriceSelectionInProgress = false;
 
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
@@ -49,7 +48,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
-        this.selectedDistributors = selectedDistributors;
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
@@ -94,8 +92,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     if (
       e.rowType === 'data' &&
       !this.isPriceSelectionInProgress &&
-      this.selectedDistributors.find((x) => x.distributorId === e.column.dataField) != null &&
-      e.data.distributors.find((d) => d.distributorId === e.column.dataField).isPriceExists
+      e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
     ) {
       const id = e.key;
       const selectedDistributorId = e.column.dataField;
@@ -107,7 +104,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
         : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
 
-        acceptedPriceSelectionChange$.subscribe((_) => {
+      acceptedPriceSelectionChange$.subscribe((_) => {
         this.mepGrid.dxGrid.instance.refresh();
         this.isPriceSelectionInProgress = false;
       });
