@@ -63,7 +63,7 @@ describe('Multiple select and move Manual Count points then verify annotation pr
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 1)).toBe(groupId1);
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 2)).toBe(groupId1);
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 3)).toBe(groupId1);
-        expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(1)).toBe('4 of 4')
+        expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('4 of 4')
     });
 
     it('should verify annotation 2 point manual count annotation group resulting from split', async () => {
@@ -73,7 +73,7 @@ describe('Multiple select and move Manual Count points then verify annotation pr
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 1, 1)).not.toBe(groupId1);
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 1, 0)).toBe(groupId2);
         expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 1, 1)).toBe(groupId2);
-        expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantiyByIndex(1)).toBe('2 of 2')
+        expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2')
     });
   });
 });

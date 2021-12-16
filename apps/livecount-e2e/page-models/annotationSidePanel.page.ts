@@ -17,7 +17,6 @@ export class AnnotationSidePanelPage {
   annotationPropertiesDetailsUserName = element(by.id('annotation-content')).element(by.css('div:nth-of-type(2) > .annotation-detail-value'));
   annotationPropertiesDetailsWorkspaceName = element(by.id('updateWorkspaceNameInput'));
   annotationPropertiesDetailsWorkspaceScale = element(by.id('updateWorkspaceScaleInput'));
-  annotationPropertiesDetailsTotalLengthAndCount = element(by.id('annotation-content')).element(by.css('ddiv:nth-of-type(3) .annotation-detail-value'));
   closeAnnotationSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
   annotationSidePanelQuantityByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   annotationSidePanelStyleDropdown = element(by.id('style-section')).element(by.id('style-selector'));
