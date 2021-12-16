@@ -53,7 +53,6 @@ describe('RegionSelectionComponent', () => {
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
       }),
-      featureProjects$: EMPTY
     };
 
     const configStub: ApplicationSettingsConfig = <any>{
@@ -62,7 +61,7 @@ describe('RegionSelectionComponent', () => {
       },
       get trialProductSkus(){
         return [<any>{}];
-      }, 
+      },
     };
 
     TestBed.configureTestingModule({
@@ -207,36 +206,19 @@ describe('RegionSelectionComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
     });
 
-    it('goToHome() should navigate to /projects when projects feature flag is true', () => {
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(true);
-  
+    it('goToHome() should navigate to /projects', () => {
+
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-  
+
       component.goToHome();
-  
+
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
-    });
-  
-    it('goToHome() should navigate to /estimates when projects feature flag is false', () => {
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(false);
-  
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-  
-      component.goToHome();
-  
-      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 
@@ -393,7 +375,7 @@ describe('RegionSelectionComponent', () => {
       <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: [ 'UK', 'CH' ] },
       <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: [ 'US', 'CA' ] },
     ];
-    
+
     const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
     spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue(productSkus);
     spyOnProperty(applicationSettingsConfigService, 'trialProductSkus').and.returnValue(trialProductSkus);

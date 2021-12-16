@@ -38,34 +38,6 @@
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "allText": "Tout",
-  "projects": {
-    "create": "Créer",
-    "save": "Enregistrer",
-    "project": "Projet",
-    "estimate": "Offre",
-    "createProject": "Créer un projet",
-    "editProject": "Modifier le projet",
-    "projectNameLabel": "Nom",
-    "projectNamePlaceholder": "Entrer un nom",
-    "projectNameRequired": "Le nom est requis",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Entrer une description",
-    "startDate": "Date de début",
-    "endDate": "Date de fin",
-    "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "jj/mm/aaaa",
-    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
-    "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
-    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
-    "addPeopleByEmail": "Ajoutez des adresses mail",
-    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
-    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
-    "estimatesWithoutProject": "Offres sans projet",
-    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
-    "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
-  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -300,33 +272,13 @@
     "errorPageButtonText": "Se déconnecter"
   },
   "drawings": {
-    "title": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
-    "browseFiles": "Parcourer les fichiers",
-    "searchByDrawingName": "Chercher par nom de dessin",
-    "uploaded": "Téléchargé",
-    "continueWithoutDrawings": "Continuer sans dessin",
-    "deleteDrawing": "Supprimer le dessin",
-    "delete": "Supprimer",
-    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "cannotDeleteHeader": "Impossible de supprimer le dessin",
-    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "calibrate": {
-      "title": "Calibrer le dessin",
-      "titleWorkspace": "Calibrer l'espace de travail",
-      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
-      "labelUS": "Distance en pieds",
-      "labelMetric": "Distance en mètres",
-      "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
-    }
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -645,6 +597,10 @@
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
     }
   },
   "autoCount": {
@@ -1085,6 +1041,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "drawingCompare": "Comparaison de dessins",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

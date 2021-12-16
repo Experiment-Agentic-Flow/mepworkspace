@@ -4,7 +4,7 @@ import { combineLatest, Observable, of} from 'rxjs';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
-import { map } from 'rxjs/operators';
+import { map, pluck } from 'rxjs/operators';
 import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -32,7 +32,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
+  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
+  showSegmentLength$: Observable<string>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade) {
     super();
@@ -47,6 +49,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableInsertPoint$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
+    );
+    this.enableDrawingCompare$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
@@ -79,6 +84,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
+    this.showSegmentLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showSegmentLength')
+    );
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {

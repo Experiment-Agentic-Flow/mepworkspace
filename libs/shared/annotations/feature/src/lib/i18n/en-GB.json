@@ -48,7 +48,9 @@
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "nameRequired": "Name is required",
-    "scaleLabel": "Scale"
+    "scaleLabel": "Scale",
+    "pointText": "Point Text",
+    "pointTextPlaceholder": "Enter Point Text"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -57,6 +59,22 @@
   },
   "canvas": {
     "calibratedScaleName": "Calibrated"
+  },
+  "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "delete": "Delete",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Metres",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",

@@ -38,34 +38,6 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
-  "projects": {
-    "create": "Create",
-    "save": "Save",
-    "project": "Project",
-    "estimate": "Estimate",
-    "createProject": "Create Project",
-    "editProject": "Edit Project",
-    "projectNameLabel": "Name",
-    "projectNamePlaceholder": "Enter name",
-    "projectNameRequired": "Name is required",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Enter description",
-    "startDate": "Start Date",
-    "endDate": "End Date",
-    "dateDisplayFormat": "MM/dd/yyyy",
-    "datePlaceholder": "mm/dd/yyyy",
-    "saveProjectFailed": "Failed to save project",
-    "deleteProjectFailed": "Failed to delete project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
-    "inviteOthersToProject": "Invite Others To This Project",
-    "addPeopleByEmail": "Add people by email address",
-    "invalidEmailValidationError": "One or more email addresses are invalid",
-    "failedToInvitePeopleToProject": "Failed to invite people to project: ",
-    "estimatesWithoutProject": "Estimates Without A Project",
-    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
-    "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
-  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -300,33 +272,13 @@
     "errorPageButtonText": "Log Out"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "continueWithoutDrawings": "Continue without drawings",
-    "deleteDrawing": "Delete drawing",
-    "delete": "Delete",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -645,6 +597,10 @@
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
     }
   },
   "autoCount": {
@@ -1085,6 +1041,7 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
