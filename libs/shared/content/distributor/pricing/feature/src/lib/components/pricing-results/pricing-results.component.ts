@@ -8,7 +8,7 @@ import { PricingResultsGridColumnDefinition } from './configuration/pricing-resu
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -100,17 +100,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       const id = e.key;
       const selectedDistributorId = e.column.dataField;
       this.isPriceSelectionInProgress = true;
-      if (e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected) {
-        this.distributorPricingService.clearAcceptedDistributorPrice(id).subscribe((x) => {
-          this.mepGrid.dxGrid.instance.refresh();
-          this.isPriceSelectionInProgress = false;
-        });
-      } else {
-        this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId).subscribe((x) => {
-          this.mepGrid.dxGrid.instance.refresh();
-          this.isPriceSelectionInProgress = false;
-        });
-      }
+      let acceptedPriceSelectionChange$: Observable<boolean>;
+
+      acceptedPriceSelectionChange$ = e.data.distributors.find((d) => d.distributorId === selectedDistributorId)
+        .isSelected
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
+        : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
+
+        acceptedPriceSelectionChange$.subscribe((_) => {
+        this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
+      });
     }
   };
 
