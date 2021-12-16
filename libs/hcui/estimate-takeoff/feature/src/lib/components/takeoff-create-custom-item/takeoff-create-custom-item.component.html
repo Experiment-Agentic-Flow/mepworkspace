@@ -50,7 +50,7 @@
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"
-              *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && measureType !== 'count'"
+              *ngIf="isAutoFittingsToggleVisible$ | async"
               [isDisabled]="measureType === 'count'"
               [value]="isAutoFittingsToggled$ | async"
               [labelValue]="tr('automaticFittingsLabel')"
