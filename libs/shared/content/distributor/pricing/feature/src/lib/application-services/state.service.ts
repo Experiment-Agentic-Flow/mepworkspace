@@ -1,6 +1,5 @@
 import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export abstract class StateService {

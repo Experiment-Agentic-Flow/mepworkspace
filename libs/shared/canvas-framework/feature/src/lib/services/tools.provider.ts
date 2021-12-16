@@ -359,6 +359,20 @@ export class ToolsProvider {
     };
   }
 
+  get drawingCompare() {
+    return {
+      id: 'canvasDrawingCompare',
+      type: TOOL_TYPE.drawing,
+      command: null,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.drawingCompare'),
+      svgIcon: this.assetPath('drawing_compare.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;
