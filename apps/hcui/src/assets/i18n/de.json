@@ -542,7 +542,7 @@
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    }, 
+    },
     "loading": "Laden",
     "takeoff": {
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
@@ -586,7 +586,7 @@
       "drawResultsButton": "Ergebnisse zeichnen",
       "uncountedResults": "ungezählte Suchergebnisse",
       "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
-      "selectAllResults": "Alle Ergebnisse auswählen"      
+      "selectAllResults": "Alle Ergebnisse auswählen"
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -601,6 +601,10 @@
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+    },
+    "automaticFittings": {
+      "bend": "Biegung",
+      "degree": "Grad"
     }
   },
   "autoCount": {
