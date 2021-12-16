@@ -23,5 +23,8 @@
   "leftNavigation": {
     "projects": "Projekte",
     "myDistributors": "Meine Lieferanten"
-  }
+  },
+  "yesDelete": "Ja, löschen",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "cancelButton": "Abbrechen"
 }
