@@ -1,21 +1,21 @@
 {
-  "autoCount": {
-  "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
-  "deleteSearchSuccess": "Auto Count was successfully deleted",
-  "deleteSearchFailed": "Failed to delete"
+  "action": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
+    "deleteSearchSuccess": "Auto Count was successfully deleted",
+    "deleteSearchFailed": "Failed to delete"
   },
-  "autoCountToast": {
+  "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
     "cancelButton": "Cancel",
     "contentReviewOnDrawing" : "Review on drawing in progress",
     "cancelButtonReviewOnDrawing" : "End Review"
   },
-  "autoCountPanel": {
+  "panel": {
     "autoCount": "Auto Count",
     "newSearch": "New Search",
     "repeatSearch": "Repeat Search"
   },
-  "autoCountSearch": {
+  "search": {
     "cancelButton": "Cancel",
     "searchButton": "Search",
     "autoCountLabel": "Auto Count",
@@ -36,7 +36,7 @@
     "editSelection":"Edit Selection",
     "graphicalElement":"Graphical element used for this Auto Count:"
   },
-  "autoCountSearchResult": {
+  "searchResult": {
     "autoCountLabel": "Auto Count",
     "primarySearchLabel": "Primary Search:",
     "confidenceLabel": "Confidence",

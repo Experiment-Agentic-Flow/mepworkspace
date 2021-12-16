@@ -190,14 +190,14 @@ describe('AutocountSearchPopupComponent', () => {
       const value = 0;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual(`${featureScopeName}.autoCountSearch.customRotationStartLabel`);
+      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
     });
 
     it('should return "End" if the value = 360', () => {
       const value = 360;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual(`${featureScopeName}.autoCountSearch.customRotationEndLabel`);
+      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
     });
 
     it('should return the value as string if value !== 0 or value !==360', () => {

@@ -45,7 +45,7 @@ export class AutocountEffects {
         const drawingUrl = action.template.url;
         return this.autocountService.createPatternSearch(action.template).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCountFeature.autoCount.createSearchSuccess');
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.toastService.success(message);
 
             return AutocountActions.loadSearches(drawingUrl);
@@ -65,7 +65,7 @@ export class AutocountEffects {
         const searchId = action.searchId;
         return this.autocountService.deletePatternSearchResult(searchId).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCountFeature.autoCount.deleteSearchSuccess');
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
             this.toastService.success(message);
             return AutocountActions.deletePatternSearchSuccess(searchId);
           }),
@@ -82,7 +82,7 @@ export class AutocountEffects {
       ofType(AutocountActions.deletePatternSearchFailure),
       withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
       map(([_, activeDrawingUrl]) => {
-        const message = this.translocoService.translate('autoCountFeature.autoCount.deleteSearchFailed');
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
         this.toastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);

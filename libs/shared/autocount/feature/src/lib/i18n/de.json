@@ -1,21 +1,21 @@
 {
-  "autoCount": {
+  "action": {
     "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
     "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
     "deleteSearchFailed": "Fehler beim Löschen"
   },
-  "autoCountToast": {
+  "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
     "cancelButton": "Abbrechen",
     "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
     "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
   },
-  "autoCountPanel": {
+  "panel": {
     "autoCount": "Automatische Zählung",
     "newSearch": "Neue Suche",
     "repeatSearch": "Suche wiederholen"
   },
-  "autoCountSearch": {
+  "search": {
     "cancelButton": "Abbrechen",
     "searchButton": "Suchen",
     "autoCountLabel": "Automatische Zählung",
@@ -36,7 +36,7 @@
     "editSelection":"Auswahl bearbeiten",
     "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
   },
-  "autoCountSearchResult": {
+  "searchResult": {
     "autoCountLabel": "Automatische Zählung",
     "primarySearchLabel": "Primärsuche:",
     "confidenceLabel": "Konfidenz",
