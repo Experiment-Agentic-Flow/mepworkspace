@@ -15,7 +15,7 @@ export class DistributorPricingFacade {
   isPublishDistributorsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsSuccess));
   isPublishDistributorsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsFailure));
   correlationId$ = this.store.select(distributorPricingQuery.getCorrelationId);
-  selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors)
+  selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors);
 
   constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
 
