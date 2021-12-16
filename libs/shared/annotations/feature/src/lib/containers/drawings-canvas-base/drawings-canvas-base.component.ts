@@ -3,7 +3,8 @@ import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,
   KEY_BINDING_ACTION,
-  Scale
+  Scale,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
@@ -40,7 +41,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$ = this.scalesService.scales$;
+  scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
   drawingsAndConversions$: Observable<any>;
@@ -171,13 +172,28 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
-
+    this.enableIsometricScale();
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
   }
-
+  enableIsometricScale() {
+    this.scales$ = combineLatest([
+      this.annotationsFacade.annotationGroups$,
+      this.scalesService.scales$
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(
+        ([annotations, scales]) => {
+          if (annotations.length > 0) {
+            return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+          }
+          return scales
+        }
+      )
+    );
+  }
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
@@ -255,7 +271,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
         this.activeDrawing = drawing;
-
         this.resetAnnotations(drawing.id);
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';

@@ -738,6 +738,23 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
     });
 
+    it('should call enableIsometricScale ', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component.scalesData = <any>[{ scaleType: ScaleType.NoScale, id: "test1234" }, { id: "test123", scaleType: 4 }];
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'scaleId',
+        editorOptions: { searchEnabled: true },
+        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: "test1234" } } }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      component.enableIsometricScale(editingEvent.row.data)
+
+      expect(component.scalesData.length).toEqual(2);
+    });
 
     it('should check searchEnabled when dataField is other than status ', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
