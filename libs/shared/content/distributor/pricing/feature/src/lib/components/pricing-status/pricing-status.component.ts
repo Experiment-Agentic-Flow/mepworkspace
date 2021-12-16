@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { HubConnection } from '@aspnet/signalr';
 import {
   DistributorPricingFacade,
+  DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { take } from 'rxjs/operators';
@@ -22,7 +23,8 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
   constructor(
     private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService,
-    private distributorPricingFacade: DistributorPricingFacade
+    private distributorPricingFacade: DistributorPricingFacade,
+    private distributorPricingService: DistributorPricingService
   ) {
     this.distributorPricingFacade.correlationId$
       .pipe(take(1))
@@ -51,7 +53,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     this.hubConnection
       .start()
       .then(() => {
-        this.distributorPricingFacade.notifyDistributorPricingStatus(this.correlationId);
+        this.distributorPricingService.notifyDistributorPricingStatus(this.correlationId).subscribe();
         this.hubConnection.on(this.methodName, () => {
           this.close.emit(true);
         });

@@ -10,31 +10,32 @@ describe('ApplicationSettingsApiService', () => {
     flagsLoaded$: of(),
     license$: of(),
     isEUContent$: of(),
-    isCHLicenseFlag$: of()
+    isCHLicenseFlag$: of(),
+    featureProjects$: of(false)
   };
   const applicationSettingsFacade = <any>{
     companyIndustry$: of()
   };
   const lauckinsSetupService = <any>{
-    createCustomer () { },
-    createContractManagementDb () {}
+    createCustomer() { },
+    createContractManagementDb() { }
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService, 
+      providers: [ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
-        { provide: CustomerFacade, useValue: {}}],
+        { provide: CustomerFacade, useValue: {} }],
     });
   });
 
- it('should call createLuckinsCustomer', () => { 
+  it('should call createLuckinsCustomer', () => {
     const luckinsSetupService: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
     const luckinsSetupServiceSpy = spyOn(luckinsSetupService, 'createCustomer');
     const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
 
-    subject.createLuckinsCustomer('customer-name','UK');
+    subject.createLuckinsCustomer('customer-name', 'UK');
 
     expect(luckinsSetupServiceSpy).toHaveBeenCalled();
   });

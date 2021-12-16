@@ -295,10 +295,8 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     subject.resetIsAuditTrailLoaded();
-    
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.resetIsAuditTrailLoaded(),
-    );
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsAuditTrailLoaded());
   });
 
   it('isAutoFittingsToggled$ should return true if automatic fittings is on', () => {
@@ -324,9 +322,34 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     subject.setIsAutoFittingsToggled(true);
-    
+
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.setIsAutoFittingsToggled({isAutoFittingsToggled: true}),
+      EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled: true })
     );
+  });
+
+  it('buildLineItemWithAutomaticFittings should dispatch buildLineItemWithAutomaticFittings action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const lineItem: EstimateLineItem = <any>{};
+    const wbsNodes: WbsNodeExtended[] = [<any>{}];
+
+    subject.buildLineItemWithAutomaticFittings(lineItem, wbsNodes);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem: lineItem, wbsNodes: wbsNodes })
+    );
+  });
+
+  it('createLineItems should dispatch createLineItems action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const lineItems: EstimateLineItem[] = [<any>{}];
+
+    subject.createLineItems(lineItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
   });
 });

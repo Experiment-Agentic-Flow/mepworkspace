@@ -38,8 +38,4 @@ export class DistributorPricingFacade {
       })
     );
   }
-
-  notifyDistributorPricingStatus(correlationId: string) {
-    this.store.dispatch(DistributorPricingActions.notifyDistributorPricingStatus({ payload: correlationId }));
-  }
 }

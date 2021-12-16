@@ -52,6 +52,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SummaryWorkBreakdownGroupingTemplateComponent } from './components/summary-grid/templates/summary-workbreakdown-grouping-template.component';
 import { SharedContentDistributorPricingStatusFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -118,7 +119,7 @@ export const summaryRoutes: Route[] = [
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
-    SummaryWorkBreakdownGroupingTemplateComponent,
+    SummaryWbsGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,
@@ -129,7 +130,7 @@ export const summaryRoutes: Route[] = [
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
-    SummaryWorkBreakdownGroupingTemplateComponent,
+    SummaryWbsGroupingTemplateComponent,
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })
