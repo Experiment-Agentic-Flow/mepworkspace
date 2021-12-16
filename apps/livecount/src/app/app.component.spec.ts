@@ -16,6 +16,8 @@ import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworksp
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
@@ -44,7 +46,10 @@ const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()],
       declarations: [AppComponent, MockComponent(NavHeaderComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
@@ -80,6 +85,7 @@ describe('AppComponent', () => {
               aptrinsicIdentify() { }
             }),
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
