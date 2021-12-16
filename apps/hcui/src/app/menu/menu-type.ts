@@ -9,3 +9,4 @@ export const menuType: IMenuType = {
   estimates: "Estimates",
   projects: "Projects"
 }
+

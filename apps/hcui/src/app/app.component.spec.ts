@@ -25,7 +25,7 @@ import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { menuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from './menu/menu-type';
 
 
 @Component({ selector: 'mep-layout', template: '' })
