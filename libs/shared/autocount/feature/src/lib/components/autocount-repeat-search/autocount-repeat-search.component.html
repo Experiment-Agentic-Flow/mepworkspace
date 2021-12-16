@@ -1,0 +1,61 @@
+<div id="autoCountRepeatSearchContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountRepeatSearch'">
+  <div id="autoCountRepeatSearchHeader">
+    <h2 id="autoCountRepeatSearchAutoCountLabel">{{ t('autoCountLabel') }}</h2>
+    <h3 id="autoCountRepeatSearchLabel">{{ t('repeatSearchLabel') }}</h3>
+    <h5 id="autoCountRepeatSearchCommentLabel">
+      {{ t('commentLabel') }}
+    </h5>
+  </div>
+  <div id="autoCountRepeatSearchListContainer" class="row">
+    <div class="col-6">
+      <label>{{ t('previousSearchesLabel') }}</label>
+
+      <div class="autoCountRepeatSearchList">
+        <dx-list
+          #searchesList
+          [dataSource]="searchResults$ | async"
+          height="300"
+          [showSelectionControls]="true"
+          [selectionMode]="multiple"
+          keyExpr="searchId"
+        >
+          <div *dxTemplate="let item of 'item'">
+            <div>{{ item.name }}</div>
+          </div>
+        </dx-list>
+      </div>
+    </div>
+    <div class="col-6">
+      <label> {{ t('drawingsLabel') }} </label>
+
+      <div class="autoCountRepeatSearchList">
+        <dx-list
+          #drawingsList
+          [dataSource]="allDrawings$ | async"
+          height="300"
+          [showSelectionControls]="true"
+          [selectionMode]="multiple"
+          keyExpr="id"
+        >
+          <div *dxTemplate="let item of 'item'">
+            <div>{{ item.name }}</div>
+          </div>
+        </dx-list>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-buttons">
+    <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="onCancel()">
+      {{ t('cancelButton') }}
+    </button>
+    <button
+      id="createSearchButton"
+      type="submit"
+      class="theme-button-primary"
+      [disabled]="!(searchesList.selectedItemKeys.length > 0) || !(drawingsList.selectedItemKeys.length > 0)"
+      (click)="onSearch()"
+    >
+      {{ t('searchButton') }}
+    </button>
+  </div>
+</div>

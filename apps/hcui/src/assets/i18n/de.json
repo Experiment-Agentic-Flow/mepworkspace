@@ -597,6 +597,15 @@
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
+    },
+    "autoCountRepeatSearch": {
+      "cancelButton": "Abbrechen",
+      "searchButton": "Suchen",
+      "autoCountLabel": "Automatische Zählung",
+      "repeatSearchLabel": "Suche wiederholen",
+      "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
+      "previousSearchesLabel": "Frühere Suchanfragen",
+      "drawingsLabel": "Zeichnungen"
     }
   },
   "autoCount": {
