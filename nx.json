@@ -584,6 +584,9 @@
     },
     "cxui-procurement-projects-feature": {
       "tags": ["scope:cxui", "type:feature"]
+    },
+    "cxui-procurement-projects-model": {
+      "tags": ["scope:hcui", "type:model"]
     }
   }
 }
