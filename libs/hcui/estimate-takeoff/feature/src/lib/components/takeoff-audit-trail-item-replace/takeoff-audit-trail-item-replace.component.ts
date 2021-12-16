@@ -176,7 +176,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers
-          .filter((provider) => provider.providerKey != "assemblies")
+          .filter((provider) => provider.providerKey !== "assemblies")
           .map((provider) => provider.contentSearchConfig);
       });
   }
