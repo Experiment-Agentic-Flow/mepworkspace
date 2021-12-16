@@ -22,7 +22,7 @@ import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -45,8 +45,12 @@ describe('SummaryGridComponent', () => {
         allDrawings$: EMPTY,
         estimatePhysicalDrawings$: EMPTY,
         currencySymbol$: of('US'),
-        estimateWbsTrees$: of(<any>[]),
+        estimateWbsTrees$: EMPTY,
         userId$: EMPTY,
+
+        getWorkBreakdownTreeIdColors(){
+          return of([]);
+        }
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -67,6 +71,7 @@ describe('SummaryGridComponent', () => {
         unitPrice: {},
         labor: {},
         netPrice: {},
+        workBreakdownExtendedColumns: [],
       });
 
       const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
@@ -1357,7 +1362,8 @@ describe('SummaryGridComponent', () => {
     stateService.allDrawings$ = of(drawings);
     component.requestOptions.estimateId = estimateId;
 
-    component.ngOnInit();
+    fixture.detectChanges();
+
     const result = component.loadCellLookupData(cell);
 
     expect(result).toEqual({ estimateId: estimateId, drawingName: drawings[0].name });
@@ -1389,9 +1395,84 @@ describe('SummaryGridComponent', () => {
     stateService.estimatePhysicalDrawings$ = of(physicalDrawings);    
     component.requestOptions.estimateId = estimateId;
 
-    component.ngOnInit();
+    fixture.detectChanges();
+
     const result = component.loadCellLookupData(cell);
 
     expect(result).toEqual({ estimateId: estimateId, drawingName: physicalDrawings[0].name });
+  });
+
+  [
+    { dataField: 'workBreakdown1', id: 'id1', name: 'Work Breakdown', color: 'red' },
+    { dataField: 'workBreakdown2', id: 'id2', name: 'WorkBreakdown2', color: 'yellow' },
+  ].forEach((testCase) =>
+    it('loadCellLookupData() should return the tree color for workBreakdownExtendedColumns', () => {
+      const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
+      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+        dataField: 'drawingId',
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      const cell = { column: { dataField: testCase.dataField } };
+
+      const estimateWbsTreeList = [
+        <WorkBreakdownTree>{
+          id: testCase.id,
+          name: testCase.name,
+        },
+      ];
+      const treeIdColors = [
+        {
+          treeId: testCase.id,
+          color: testCase.color,
+        },
+      ];
+
+      const stateService = TestBed.inject(StateService);
+      stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
+      spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
+
+      fixture.detectChanges();
+
+      const result = component.loadCellLookupData(cell);
+
+      expect(result).toEqual({ color: testCase.color });
+    })
+  );
+
+  it('should set the tree color foreach estimateWbsTrees$ on ngOnInit()', () => {
+    const fixture = TestBed.createComponent(SummaryGridComponent);
+    const component = fixture.componentInstance;
+
+    const estimateWbsTreeList = [
+      <WorkBreakdownTree>{
+        id: 'id1',
+        name: 'Work Breakdown',
+      },
+    ];
+    const treeIdColors = [
+      {
+        treeId: 'id1',
+        color: 'red',
+      },
+    ];
+
+    const expectedResult = [
+      {
+        id: 'id1',
+        name: 'Work Breakdown',
+        color: 'red',
+      },
+    ];
+
+    const stateService = TestBed.inject(StateService);
+    stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
+    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
+
+    fixture.detectChanges();
+
+    expect(component.workBreakdownTrees).toEqual(expectedResult);
   });
 });

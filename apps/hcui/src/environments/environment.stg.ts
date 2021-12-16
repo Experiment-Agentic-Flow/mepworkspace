@@ -67,7 +67,8 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false
+    insertPoint: false,
+    drawingCompare: false
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -85,6 +86,7 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
+  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet

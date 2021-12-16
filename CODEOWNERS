@@ -62,6 +62,7 @@ libs/hcui/mcaa/	                                                  @@EstimationGr
 libs/hcui/mep-license/	                                          @@EstimationGroup
 libs/hcui/picklist/	                                              @@EstimationGroup
 libs/hcui/shared/ui/	                                            @@EstimationGroup
+libs/hcui/projects/	                                              @@Beethoven @@Phoenix
 libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
 libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
@@ -98,6 +99,7 @@ libs/shared/ui/	                                                  @@EstimationGr
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
 libs/shared/util/	                                                @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
+libs/shared/projects/	                                            @@Beethoven @@Phoenix
 libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup

@@ -351,8 +351,23 @@ export class ToolsProvider {
         isAddition: false,
         groupId: '',
         hoverCursor: 'default',
+        secondarySearchArea: null,
       },
       svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get drawingCompare() {
+    return {
+      id: 'canvasDrawingCompare',
+      type: TOOL_TYPE.drawing,
+      command: null,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.drawingCompare'),
+      svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
       active: false,
     };

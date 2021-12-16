@@ -15,7 +15,10 @@
     "adderValueValidation": "Adder value must be a number greater than or equal to 0",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
-    "stylesSettings": "Styles"
+    "stylesSettings": "Styles",
+    "segmentLength": "Segment Length",
+    "showWhenSelected": "Show when selected",
+    "showNever": "Show never"
   },
   "polarSettings": {
     "polarSettings": "Polar Settings",

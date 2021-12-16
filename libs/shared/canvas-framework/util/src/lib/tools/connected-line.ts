@@ -115,8 +115,10 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.lineInProgress = ObjectFactory.buildLine(this.options, points);
     }
 
-    const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
-    this.decoration.attach(this.lineInProgress, lengthText, false);
+    if (Config.showSegmentLength) {
+      const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
+    }
 
     //line is drawn first but counts second in the run so change the ordinal back one for the next circle.
     this.options.ordinal = this.options.ordinal - 1;
