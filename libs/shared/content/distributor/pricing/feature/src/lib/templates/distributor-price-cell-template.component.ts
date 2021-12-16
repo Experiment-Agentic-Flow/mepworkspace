@@ -27,8 +27,6 @@ export class DistributorPriceCellTemplateComponent extends BaseCellTemplateCompo
     distributorId: string,
     distributors: {
       distributorId: string;
-      distributorPrice: number;
-      uom: string;
       isPriceExists: boolean;
       distributorTotalPrice: number;
     }[]

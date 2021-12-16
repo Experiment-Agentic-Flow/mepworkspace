@@ -92,13 +92,13 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onCellClicked = (e) => {
     if (
-      e.rowType == 'data' &&
+      e.rowType === 'data' &&
       !this.isPriceSelectionInProgress &&
       this.selectedDistributors.find((x) => x.distributorId === e.column.dataField) != null &&
       e.data.distributors.find((d) => d.distributorId === e.column.dataField).isPriceExists
     ) {
-      var id = e.key;
-      var selectedDistributorId = e.column.dataField;
+      const id = e.key;
+      const selectedDistributorId = e.column.dataField;
       this.isPriceSelectionInProgress = true;
       if (e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected) {
         this.distributorPricingService.clearAcceptedDistributorPrice(id).subscribe((x) => {
