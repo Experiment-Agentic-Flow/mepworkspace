@@ -7,7 +7,10 @@
     </h5>
   </div>
   <div id="autoCountSearchResults">
-    <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
+    <mep-autocount-result-matches
+      [matches]="filteredMatches"
+      (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
+    ></mep-autocount-result-matches>
   </div>
   <div id="autoCountSearchResultUncountedResults">
     <h4 class="uncounted-results">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
@@ -48,7 +51,7 @@
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
-    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary">
+    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary" (click)="onDrawSearchResults()">
       {{ t('drawResultsButton') }}
     </button>
   </div>

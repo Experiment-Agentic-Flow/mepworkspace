@@ -33,6 +33,7 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly contentPricingSignalrURI: string;
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -96,6 +97,7 @@ interface IEnvironmentFeatures {
   mergeSplit: boolean;
   canvasRendering: boolean;
   insertPoint: boolean;
+  drawingCompare: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -131,6 +133,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  contentPricingSignalrURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;

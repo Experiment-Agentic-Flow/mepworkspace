@@ -34,7 +34,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -1072,7 +1072,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.title');
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.title');
       });
 
       it('should set pane title for workspace calibration if pending', () => {
@@ -1082,7 +1082,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.titleWorkspace');
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.titleWorkspace');
       });
     });
 
@@ -2557,6 +2557,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('drawing changed', () => {
+      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        component.adderOrElevationValue = 200;
+        component.adderElevationMode = 'Elevation';
+
+        //fixture.detectChanges();
+
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
+
+        expect(component.adderOrElevationValue).toEqual(null);
+      });
+    });
+
     describe('annotationProperties', () => {
 
       describe('isAnnotationPanelEnabled$', () => {
@@ -2601,6 +2619,24 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
+
+      it('should set secondarySearchArea property on auto count tool', ()=>{
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
+
+        const secondarySearchArea: SecondarySearchArea = {
+          centerX: 10,
+          centerY: 12,
+          searchId: 'searchId',
+          width: 100,
+          height: 200,
+        };
+
+        component.activateAutoCountTool(secondarySearchArea);
+        autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      })
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId = '_searchId_';
@@ -3272,7 +3308,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onReviewOnDrawing', () => {
-    let reviewResult;
+    let resultsToDraw: ResultsToDraw;
     beforeEach(()=> {
       const matches = [
         {
@@ -3320,15 +3356,15 @@ describe('DrawingsCanvasBaseComponent', () => {
           imgDataURL: '',
         }]
 
-        reviewResult = {
+        resultsToDraw = {
           searchId: '_searchId_',
-          matches: matches,
+          matches: matches
         };  
     }); 
 
     it('should hide auto count search result dialog', (done) => {
       component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.onReviewOnDrawing(reviewResult);
+      component.onReviewOnDrawing(resultsToDraw);
 
       component.isAutoCountSearchResultVisible$.subscribe((value) => {
         expect(value).toEqual(false);
@@ -3340,9 +3376,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
-      component.onReviewOnDrawing(reviewResult);
+      component.onReviewOnDrawing(resultsToDraw);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, reviewResult);
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+    }); 
+
+    it('should call drawSearchResults command', () => {            
+      const toolsService = TestBed.inject(ToolsService);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      component.onDrawAutoCountResults(resultsToDraw);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
     }); 
   });
 
@@ -3402,6 +3447,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       
       expect(component.isMergeToastShown).toBe(false);
     });
+  });
+  
+  it('should remove review annotations when change drawing', () => { 
+    const stateService = TestBed.inject(StateService);        
+    stateService.selectedDrawing$ = of();
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
   });
 
 });

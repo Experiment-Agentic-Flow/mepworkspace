@@ -26,17 +26,17 @@ export class DrawingListComponent implements OnInit, OnDestroy {
   drawingsDataSource: DataSource;
   hasImageLoaded = false;
   private originalDrawingName: string;
-  
+
   selectionModeValue = 'none';
   selectedDrawingIds: string[];
   showBusy$ = new BehaviorSubject(false);
-  
+
   @Input() isNewGraphicalTakeoff: boolean;
   @Output() deleteClicked = new EventEmitter<void>();
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
-  
-  ngOnInit(): void {    
+
+  ngOnInit(): void {
     this.drawingsFacade.selectedDrawingIds$.pipe(takeWhile(_ => this.alive)).subscribe(ids => this.selectedDrawingIds = ids);
     this.stateService.enableMultiSelection$.pipe(takeWhile(_ => this.alive)).subscribe(value => this.selectionModeValue = value ? 'multiple' : 'none' );
     const isConverting$ = this.allDrawings$.pipe(
@@ -143,8 +143,8 @@ export class DrawingListComponent implements OnInit, OnDestroy {
 
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
-  
-  onSelectionChanged(e) {    
+
+  onSelectionChanged(e) {
     this.drawingsFacade.setSelectedDrawingIds(this.selectedDrawingIds);
   }
 
@@ -157,16 +157,16 @@ export class DrawingListComponent implements OnInit, OnDestroy {
 
     if (!canDeleteDrawing) {
       alert(
-        this.translocoService.translate('drawings.cannotDeleteMessage'),
-        this.translocoService.translate('drawings.cannotDeleteHeader'));
+        this.translocoService.translate('drawingsFeature.drawings.cannotDeleteMessage'),
+        this.translocoService.translate('drawingsFeature.drawings.cannotDeleteHeader'));
     }
     else {
       const confirmDelete: Promise<boolean> = custom({
-        title: this.translocoService.translate('drawings.deleteDrawing'),
-        messageHtml: this.translocoService.translate('drawings.sureToDelete', { drawingName: drawing.name }),
+        title: this.translocoService.translate('drawingsFeature.drawings.deleteDrawing'),
+        messageHtml: this.translocoService.translate('drawingsFeature.drawings.sureToDelete', { drawingName: drawing.name }),
         buttons: [
           { text: this.translocoService.translate('cancel'), onClick: () => false },
-          { text: this.translocoService.translate('drawings.deleteDrawing'), elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
+          { text: this.translocoService.translate('drawingsFeature.drawings.deleteDrawing'), elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
         ],
         showTitle: true
       }).show();

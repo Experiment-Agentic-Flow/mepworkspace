@@ -725,4 +725,20 @@ describe('Annotations Reducer', () => {
       expect(result.selectedAnnotationId).toBeNull();
     });
   });
+  describe('setSelectedCountAnnotations', () => {
+    it('should set setSelectedCountAnnotations', () => {
+      const annotation = <any>[{ id: 'test', pointText: 'text' }]
+      const action = annotationsActions.setSelectedCountAnnotations(annotation);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.SelectedCountAnnotations).toEqual(annotation);
+    });
+  });
+
+  describe('clearSelectedCountAnnotations', () => {
+    it('should clear clearSelectedCountAnnotations', () => {
+      const action = annotationsActions.clearSelectedCountAnnotations();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.SelectedCountAnnotations).toBeNull();
+    });
+  });
 });
