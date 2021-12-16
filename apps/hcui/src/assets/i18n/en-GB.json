@@ -585,7 +585,7 @@
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
       "reviewOnDrawingButton":"Review on Drawing",
-      "selectAllResults": "Select All Results"      
+      "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
@@ -600,6 +600,10 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     },
     "autoCountRepeatSearch": {
       "cancelButton": "Cancel",
