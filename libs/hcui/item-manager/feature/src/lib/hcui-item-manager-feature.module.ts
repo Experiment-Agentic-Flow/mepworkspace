@@ -6,8 +6,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { menuType } from '@hcworkspace/hcui/menu/model';
-
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import {
@@ -49,7 +47,7 @@ import { ItemListGridComponent } from './components/item-list-grid/item-list-gri
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
-export const itemManagerRoutes: Routes = [
+export const itemManagerRoutes = (menuType) => [
   {
     path: '',
     data: { itemManagerRouteEnabled: true },

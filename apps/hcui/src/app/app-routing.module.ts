@@ -38,7 +38,6 @@ import {
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
-import { menuType } from '@hcworkspace/hcui/menu/model';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -52,6 +51,7 @@ import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { menuType } from './menu/menu-type';
 
 const estimatesRoutes: Route[] = [
   {
@@ -191,7 +191,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent',
-    children: [...itemManagerRoutes],
+    children: itemManagerRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
@@ -252,7 +252,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    children: [...estimateTakeoffRoutes],
+    children: estimateTakeoffRoutes(menuType),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
@@ -350,7 +350,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-closeout',
-    children: [...estimateCloseoutRoutes],
+    children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: menuType.estimates },
   },

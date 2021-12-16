@@ -581,9 +581,6 @@
     },
     "shared-projects-model": {
       "tags": ["scope:shared", "type:model"]
-    },
-    "hcui-menu-model": {
-      "tags": ["”scope:hcui", "type:model”"]
     }
   }
 }

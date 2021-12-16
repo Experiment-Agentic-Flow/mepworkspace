@@ -9,7 +9,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
-import { menuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
 
 describe('NavigationStateService', () => {

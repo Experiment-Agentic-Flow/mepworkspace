@@ -2,12 +2,12 @@ import { inject, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { menuType } from '@hcworkspace/hcui/menu/model';
 
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
+import { menuType } from './menu-type';
 
 describe('MenuConfigFactory', () => {
   const menuConfigStub = <any>{

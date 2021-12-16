@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 
-import { menuType } from '@hcworkspace/hcui/menu/model';
 
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
+import { menuType } from './menu-type';
 
 @Injectable({
   providedIn: 'root',
