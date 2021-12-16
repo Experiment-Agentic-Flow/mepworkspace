@@ -149,11 +149,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
-     this.handleAddersAndElevations();
+      this.handleAddersAndElevations();
     }
   }
 
-  private handleAddersAndElevations(){
+  private handleAddersAndElevations() {
     this.toggleAdderElevationPane(!this.showAdderElevationPane);
     if (this.adderElevationMode === 'Adder') {
       this.toggleAdderMode(!this.isInAdderMode);
@@ -260,7 +260,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
 
-        if(this.adderElevationMode === 'Elevation') {
+        if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
         }
 
@@ -345,7 +345,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
       if (isAutoCountTool) {
         this.isAutoCountSearchResultVisibleSubject.next(false);
-        this.isAutoCountSearchPatternVisibleSubject.next(false);     
+        this.isAutoCountSearchPatternVisibleSubject.next(false);
       }
     });
 
@@ -527,13 +527,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
-      displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.setActiveCommand(command);
+    this.canvasManager.setDrawingScale(this.activeScale)
   }
 
   //canvas toolbar related
@@ -719,7 +713,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);  
+        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
         this.isAnnotationPropertiesOpen.next(true);
         break;
@@ -854,7 +848,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private getLinkedAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
-  ): {annotationGroup: AnnotationGroup, quantity: number} {
+  ): { annotationGroup: AnnotationGroup, quantity: number } {
     const estimateLineItemId = objects[0].takeoffId;
     const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
@@ -870,7 +864,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
 
-    return {annotationGroup: annotationGroup, quantity: quantity};
+    return { annotationGroup: annotationGroup, quantity: quantity };
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
@@ -884,7 +878,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ) {
     const group = this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, groupCount);
 
-    if(!group){
+    if (!group) {
       return;
     }
 
@@ -976,7 +970,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
 
-    if(secondarySearchArea){
+    if (secondarySearchArea) {
       autoCountTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.setActiveCommand(autoCountTool);
@@ -1105,7 +1099,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const matchesSelectedLayer = !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
       const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
 
-      if(!matchesSelectedLayer && !matchesDefaultLayer) {
+      if (!matchesSelectedLayer && !matchesDefaultLayer) {
         shouldInclude = false;
       }
 
@@ -1197,8 +1191,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private cancelRun(): void {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null);
-    this.setActiveCommand(command);
+    this.canvasManager.cancelRun(null)
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
