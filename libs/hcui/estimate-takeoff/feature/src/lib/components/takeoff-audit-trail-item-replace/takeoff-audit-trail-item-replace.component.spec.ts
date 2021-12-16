@@ -16,6 +16,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/utils-common';
+import { DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -79,6 +80,7 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
+        MockComponent(DxTooltipComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -661,5 +663,20 @@ describe('TakeoffReplaceItemComponent', () => {
     fixture.detectChanges();
 
     expect(component.isTooltipVisible).toEqual(false);
+  });
+
+  it('should display the tooltip when selectedLineItem$ is defined and size is not selected', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
+
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    component.isTooltipVisible = true;
+
+    fixture.detectChanges();
+
+    const tooltip = fixture.debugElement.query(By.directive(DxTooltipComponent)).componentInstance as DxTooltipComponent;
+
+    expect(tooltip.visible).toEqual(true);
   });
 });
