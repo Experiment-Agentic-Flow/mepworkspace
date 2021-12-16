@@ -34,7 +34,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -2474,6 +2474,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('drawing changed', () => {
+      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        component.adderOrElevationValue = 200;
+        component.adderElevationMode = 'Elevation';
+
+        //fixture.detectChanges();
+
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
+
+        expect(component.adderOrElevationValue).toEqual(null);
+      });
+    });
+
     describe('annotationProperties', () => {
 
       describe('isAnnotationPanelEnabled$', () => {
@@ -2518,6 +2536,24 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
+
+      it('should set secondarySearchArea property on auto count tool', ()=>{
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
+
+        const secondarySearchArea: SecondarySearchArea = {
+          centerX: 10,
+          centerY: 12,
+          searchId: 'searchId',
+          width: 100,
+          height: 200,
+        };
+
+        component.activateAutoCountTool(secondarySearchArea);
+        autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      })
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId = '_searchId_';
@@ -3328,6 +3364,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       
       expect(component.isMergeToastShown).toBe(false);
     });
+  });
+  
+  it('should remove review annotations when change drawing', () => { 
+    const stateService = TestBed.inject(StateService);        
+    stateService.selectedDrawing$ = of();
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
   });
 
 });

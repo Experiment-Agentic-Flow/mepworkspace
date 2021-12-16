@@ -30,7 +30,7 @@
         </div>
         <ng-select id="industrySelect" formControlName="industryFormControl" [clearable]="false" [searchable]="false">
           <ng-option *ngFor="let industry of industries" [value]="industry">
-            {{ industry }}
+            {{ industry.industryValue }}
           </ng-option>
         </ng-select>
       </div>
