@@ -71,6 +71,7 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
+        [isIsometric]= "isIsometric"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
@@ -82,6 +83,17 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="modeTools"
+        [keybindings]="keybindings"
+        (toolSelectedEvent)="onToolSelected($event)"
+      >
+      </canvas-toolbar>
+    </div>
+  </div>
+  <div class="control-section" *ngIf="drawingTools.length > 0">
+    <div class="inner-container">
+      <canvas-toolbar
+        [readOnly]="!_selectedScaleId"
+        [tools]="drawingTools"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
