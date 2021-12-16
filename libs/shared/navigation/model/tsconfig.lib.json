@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts", "../../../../apps/cxui/src/app/menu/cxui-menu-type.ts", "../../../../apps/livecount/src/app/menu/livecount-menu-type.ts"]
+  "include": ["**/*.ts"]
 }
