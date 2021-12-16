@@ -601,6 +601,10 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     }
   },
   "autoCount": {
