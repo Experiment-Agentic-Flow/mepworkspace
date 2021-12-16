@@ -257,6 +257,19 @@ describe('AutoCountSearchResultComponent', () => {
       expect(component.filteredMatches).toEqual(searchResult.matches);
     });
 
+    it('should filter matches by counted if ignoreCounted = true', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ignoreCounted = true;
+
+      component.init(searchResult.searchId);
+
+      expect(component.filteredMatches).toEqual(searchResult.matches.filter((m) => !m.counted));
+    });
+
     describe('selectAll', () => {
       it('should select all filtered matches if given state is true', () => {
         component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];

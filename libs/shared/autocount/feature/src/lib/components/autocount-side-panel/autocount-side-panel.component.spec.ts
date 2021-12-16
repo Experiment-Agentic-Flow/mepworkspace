@@ -135,7 +135,7 @@ describe('AutocountSidePanelComponent', () => {
 
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeDrawingSearches$ = NEVER;
+    autocountFacade.activeDrawingSearches$ = of([] as SearchResult[]);
 
     stateService = MockService(StateService);
     stateService.activeDrawing$ = NEVER;
@@ -500,5 +500,17 @@ describe('AutocountSidePanelComponent', () => {
       component.deleteSearchResult('searchId');
       expect(autocountFacade.deletePatternSearch).toHaveBeenCalledWith('searchId');
     });
+  });
+
+  describe('onRepeatSearchClicked', () => {
+    it('should emit repeatSearchClicked', fakeAsync(() => {
+      initComponent();
+      const repeatSearchClickedSpy = spyOn(component.repeatSearchClicked, 'emit');
+
+      component.onRepeatSearchClicked();
+
+      fixture.detectChanges();
+      expect(repeatSearchClickedSpy).toHaveBeenCalled();
+    }));
   });
 });

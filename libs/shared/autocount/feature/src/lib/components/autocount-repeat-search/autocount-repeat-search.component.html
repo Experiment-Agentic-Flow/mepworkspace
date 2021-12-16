@@ -52,7 +52,7 @@
       id="createSearchButton"
       type="submit"
       class="theme-button-primary"
-      [disabled]="!(searchesList.selectedItemKeys.length > 0) || !(drawingsList.selectedItemKeys.length > 0)"
+      [disabled]="!(searchesList.selectedItemKeys?.length > 0) || !(drawingsList.selectedItemKeys?.length > 0)"
       (click)="onSearch()"
     >
       {{ t('searchButton') }}
