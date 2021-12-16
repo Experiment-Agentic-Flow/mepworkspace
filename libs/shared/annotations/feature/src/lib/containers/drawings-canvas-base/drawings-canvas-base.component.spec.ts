@@ -1997,7 +1997,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }]);
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
       });
@@ -2039,7 +2039,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           {
             annotationGroup:{ ...existingGroup, annotations: mockCanvasObjects },
             crudOperation: "save",
-            actionText: "SPLIT"
+            actionType: "SPLIT"
           }]);
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
       });
@@ -2085,7 +2085,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
         component.onDataChanged(fakeEvent);
-        const saveObject1 = {annotationGroup:  { ...existingGroup, annotations: mockCanvasObjects },  crudOperation: "save", actionText: "SPLIT"};
+        const saveObject1 = {annotationGroup:  { ...existingGroup, annotations: mockCanvasObjects },  crudOperation: "save", actionType: "SPLIT"};
         const saveObject2 = {
           annotationGroup:  {
             id: 'a2',
@@ -2096,7 +2096,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },  
           crudOperation: "save", 
-          actionText: "SPLIT"};
+          actionType: "SPLIT"};
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(
@@ -2147,7 +2147,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
         component.onDataChanged(fakeEvent);
-        const saveObject1 = {annotationGroup:  { ...existingGroup, annotations: mockCanvasObjects },  crudOperation: "save", actionText: "MERGE"};
+        const saveObject1 = {annotationGroup:  { ...existingGroup, annotations: mockCanvasObjects },  crudOperation: "save", actionType: "MERGE"};
         const saveObject2 = {
           annotationGroup:  {
             id: 'a2',
@@ -2158,7 +2158,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },  
           crudOperation: "delete", 
-          actionText: "MERGE"};
+          actionType: "MERGE"};
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(

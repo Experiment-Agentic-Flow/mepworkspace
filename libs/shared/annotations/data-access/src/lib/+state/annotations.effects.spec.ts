@@ -290,7 +290,7 @@ const mockStyle = {
             annotations:[<any>{id: "test"}]
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         },
         {
           annotationGroup:{
@@ -302,15 +302,15 @@ const mockStyle = {
             annotations:[<any>{id: "test"}]
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }
       ]
 
 
       const expected =
       [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: { id: '', name: '' }},  crudOperation: "save", actionText: "SPLIT" },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup,  user: { id: '', name: '' }}, crudOperation: "save", actionText: "SPLIT" },
+        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: { id: '', name: '' }},  crudOperation: "save", actionType: "SPLIT" },
+        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup,  user: { id: '', name: '' }}, crudOperation: "save", actionType: "SPLIT" },
       ]
 
 
@@ -340,7 +340,7 @@ const mockStyle = {
             annotations:[<any>{id: "test"}]
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         },
         {
           annotationGroup:{
@@ -352,14 +352,14 @@ const mockStyle = {
             annotations:[<any>{id: "test"}]
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }
       ]
 
       const expected =
       [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: {   id: 'abc42',name: 'weasley' }},  crudOperation: "save", actionText: "SPLIT" },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup, user: {   id: 'abc42',name: 'weasley' }}, crudOperation: "save", actionText: "SPLIT" },
+        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: {   id: 'abc42',name: 'weasley' }},  crudOperation: "save", actionType: "SPLIT" },
+        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup, user: {   id: 'abc42',name: 'weasley' }}, crudOperation: "save", actionType: "SPLIT" },
       ]
 
       const stateServiceStub = TestBed.inject(StateService);
@@ -392,7 +392,7 @@ const mockStyle = {
             }
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         },
         {
           annotationGroup: {
@@ -408,7 +408,7 @@ const mockStyle = {
             }
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }
       ]
 
@@ -433,7 +433,7 @@ const mockStyle = {
             user: { id: '', name: '' }
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         },
         {
           annotationGroup: {
@@ -441,7 +441,7 @@ const mockStyle = {
             user: { id: '', name: '' }
           },
           crudOperation: "save",
-          actionText: "SPLIT"
+          actionType: "SPLIT"
         }
       ]
 

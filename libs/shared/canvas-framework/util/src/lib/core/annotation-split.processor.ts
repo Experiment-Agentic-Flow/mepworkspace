@@ -65,9 +65,11 @@ export class AnnotationSplitProcessor {
       }
     });
 
+    const saveObjects = [{group: objectsToSplit, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
     if (newGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
     }
   }
 
