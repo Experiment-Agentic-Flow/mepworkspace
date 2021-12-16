@@ -634,6 +634,7 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
     "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",
