@@ -41,7 +41,7 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
       }),
     });
     const allowUpdating =
-      this.selectedReplacementItem != null && this.selectedReplacementItem.sizes.length > 0 ? true : false;
+      this.selectedReplacementItem != null && this.selectedReplacementItem.sizes.length > 1 ? true : false;
     this.gridOptions.columns
       .filter((column) => column.dataField === 'sizeString')
       .forEach((column) => {
