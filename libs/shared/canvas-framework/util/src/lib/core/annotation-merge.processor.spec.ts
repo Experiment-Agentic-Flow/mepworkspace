@@ -13,6 +13,7 @@ import PendingSelectionManager from './pending-selection.manager';
 import { Subject } from 'rxjs';
 import Selector from './selector';
 import { first } from 'rxjs/operators';
+import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -66,10 +67,15 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('cancelMerge()', () => {
-    it('should call pendingSelectionManager.cancelSelection$', () => {
+    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', () => {
+      annotationMergeProcessor.startMerge({id:"123456"});
+
+      const observers = pendingSelectionManager.annotationsSelected$.observers.length;
       annotationMergeProcessor.cancelMerge();
 
+      expect(observers).toBe(1);
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
+      expect(pendingSelectionManager.annotationsSelected$.observers).toBeNull();
     });
   });
 
