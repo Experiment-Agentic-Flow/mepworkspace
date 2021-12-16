@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { HubConnection } from '@aspnet/signalr';
 import {
   DistributorPricingFacade,
+  DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -33,6 +34,11 @@ describe('PricingStatusComponent', () => {
       const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
         correlationId$: of('correlation-id-1'),
       });
+      const distributorPricingServiceStub = MockService(DistributorPricingService, {
+        notifyDistributorPricingStatus: (correlationId: string) => {
+          return of(<any>{});
+        },
+      });
       TestBed.configureTestingModule({
         declarations: [PricingStatusComponent],
         providers: [
@@ -46,6 +52,10 @@ describe('PricingStatusComponent', () => {
           {
             provide: DistributorPricingFacade,
             useFactory: () => distributorPricingFacadeStub,
+          },
+          {
+            provide: DistributorPricingService,
+            useFactory: () => distributorPricingServiceStub,
           },
           {
             provide: DistributorPricingSignalrBuilderService,
@@ -121,10 +131,12 @@ describe('PricingStatusComponent', () => {
     let hubConnection: HubConnection;
     let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
     let hubConnectionStartSpy: jasmine.Spy<() => Promise<void>>;
-    let distributorPricingFacade: DistributorPricingFacade;
+    let distributorPricingService: DistributorPricingService;
     beforeEach(fakeAsync(() => {
-      distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      spyOn(distributorPricingFacade, 'notifyDistributorPricingStatus');
+      distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'notifyDistributorPricingStatus')
+        .withArgs('correlation-id-1')
+        .and.returnValue(of(<any>{}));
       hubConnection = <HubConnection>{
         start: () => {},
         stop: () => {},
@@ -157,7 +169,7 @@ describe('PricingStatusComponent', () => {
     });
 
     it('should notify distributor pricing status', () => {
-      expect(distributorPricingFacade.notifyDistributorPricingStatus).toHaveBeenCalledWith('correlation-id-1');
+      expect(distributorPricingService.notifyDistributorPricingStatus).toHaveBeenCalledWith('correlation-id-1');
     });
 
     it('should subscribe to input method name', () => {

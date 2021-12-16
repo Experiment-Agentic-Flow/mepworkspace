@@ -589,7 +589,7 @@
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton": "Review on Drawing",
+      "reviewOnDrawingButton":"Review on Drawing",
       "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
@@ -601,6 +601,14 @@
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     }
   },
   "autoCount": {
@@ -629,6 +637,7 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
     "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
@@ -1041,6 +1050,7 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"

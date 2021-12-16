@@ -8,6 +8,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '../../../application-services/state.service';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
+import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -35,6 +36,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
             allowGrouping: true,
+            customGroupCellTemplate: {
+              templateName: 'summaryWbsGroupTemplate',
+              component: SummaryWbsGroupingTemplateComponent,
+            },
             visible: false,
             sortOrder: 'asc',
           });
