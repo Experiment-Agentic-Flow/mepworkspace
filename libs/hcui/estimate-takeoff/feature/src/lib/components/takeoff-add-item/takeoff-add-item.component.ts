@@ -157,6 +157,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
           this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
+          this.showAutomaticFittings = false;
         }
         this.updateLaborAndPriceModel();
       });
@@ -197,7 +198,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
-    
+
     this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }

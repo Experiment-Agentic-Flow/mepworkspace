@@ -597,6 +597,10 @@
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
+    },
+    "split": {
+      "success": "Anmerkung wurde erfolgreich aufgeteilt",
+      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
     }
   },
   "autoCount": {
@@ -1038,6 +1042,7 @@
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
+    "drawingCompare": "Zeichnung vergleichen",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
