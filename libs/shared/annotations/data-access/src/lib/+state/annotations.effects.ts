@@ -255,9 +255,11 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
           return AnnotationActions.splitAnnotationsSuccess(action.payload);
         }),
         catchError(_ => {
+          this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
           return of(AnnotationActions.splitAnnotationsError());
         })
       )

@@ -9,7 +9,6 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [showCloseBtn]="true"
-  [showMepBusy]="isSpinnerVisible"
   [mepBusySize]="'medium'"
   (open)="onOpenPanel()"
   (close)="closePanel()"
@@ -99,11 +98,6 @@
     <div class="panel-bottom-spacing"></div>
   </ng-template>
   <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
-      <div class="panel-footer-left">
-        <button type="button" class="theme-button-delete-icon" *ngIf="isEdit" id="deleteContact" (click)="onDelete()">
-          <i class="ticons ticons-trash_outline"></i>
-        </button>
-      </div>
       <div class="panel-footer-right">
         <button type="button" class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
           {{ t('cancelButton') }}
