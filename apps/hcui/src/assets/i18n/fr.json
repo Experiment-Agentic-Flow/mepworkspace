@@ -633,6 +633,7 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
     "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
