@@ -65,11 +65,11 @@ describe('DistributorPricingService', () => {
       // Act
       let result: PublishItemsForDistributorPricingResponse;
       subject
-        .publishItemsForDistributorPricing('hcui', 'estimate-id-1', <PricingItem[]>[
+        .publishItemsForDistributorPricing('mep', 'estimate-id-1', <PricingItem[]>[
           {
             itemId: 'ItemId',
             itemDescription: 'ItemDescription',
-            priceLaborUnit: '1',
+            uom: 1,
             quantity: 1,
             size: 'Size',
           },
@@ -84,13 +84,13 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({ correlationId: '1' });
 
       expect(mockRequest.request.body).toEqual({
-        applicationId: 'hcui',
+        applicationId: 'mep',
         aggregateId: 'estimate-id-1',
         pricingItems: <PricingItem[]>[
           {
             itemId: 'ItemId',
             itemDescription: 'ItemDescription',
-            priceLaborUnit: '1',
+            uom: 1,
             quantity: 1,
             size: 'Size',
           },

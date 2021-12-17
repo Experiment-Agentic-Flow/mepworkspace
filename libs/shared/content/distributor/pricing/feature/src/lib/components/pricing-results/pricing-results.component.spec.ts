@@ -109,8 +109,8 @@ describe('PriceResultsComponent', () => {
       expect(pricingStatusComponent.methodName).toEqual('DistributorPricesReceived');
     });
 
-    it('should not show loader if close loader emitted', () => {
-      pricingStatusComponent.close.emit(false);
+    it('should not show loader if hide loader emitted', () => {
+      pricingStatusComponent.hidden.emit(false);
       fixture.detectChanges();
 
       const statusComponent = fixture.debugElement.query(By.directive(PricingStatusComponent));
@@ -120,7 +120,7 @@ describe('PriceResultsComponent', () => {
     it('should refresh grid when loader is stopped', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
-      pricingStatusComponent.close.emit(true);
+      pricingStatusComponent.hidden.emit(true);
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
