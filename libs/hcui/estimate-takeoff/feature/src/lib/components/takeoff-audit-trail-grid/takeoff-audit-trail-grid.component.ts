@@ -271,7 +271,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               return estimateTrees;
             })
           );
-        })
+        }),
+        take(1)
       )
       .subscribe((estimateTrees) => {
         this.estimateWbsTrees = estimateTrees;
