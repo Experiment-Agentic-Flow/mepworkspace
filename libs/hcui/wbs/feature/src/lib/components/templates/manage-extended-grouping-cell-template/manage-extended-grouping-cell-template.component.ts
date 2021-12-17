@@ -1,6 +1,6 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { Component, Input } from '@angular/core';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
@@ -24,10 +24,6 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     return groupingInfo.displayValue;
   };
 
-  getColor = (groupingInfo) => {
-    return groupingInfo.collapsedItems ? groupingInfo.collapsedItems[0].color : groupingInfo.items[0].color;
-  };
-
   onAddRowClick(groupingInfo) {
     const gridInstance: dxDataGrid = groupingInfo.component;
     let existingCategoryItem: any;
@@ -49,17 +45,18 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       this.updateRow(gridInstance, existingCategoryItem, key);
     } else {
       //insert a new row when the category has tags
-      this.insertRow(gridInstance, existingCategoryItem as WbsNode, key);
+      this.insertRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
     }
   }
 
-  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
+  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
     const id = Guid.create().toString();
     const newItem = {
       id: id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
       forestId: this.extensionMethods.customerForestId,
+      color: existingCategoryItem.color,
       isNewNode: true,
     };
 
