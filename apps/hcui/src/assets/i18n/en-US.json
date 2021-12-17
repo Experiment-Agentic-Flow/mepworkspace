@@ -559,6 +559,10 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     }
   },
   "estimateTakeoff": {
@@ -582,6 +586,7 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
     "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",

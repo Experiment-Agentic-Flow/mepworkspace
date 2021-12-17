@@ -559,6 +559,10 @@
     "split": {
       "success": "L'annotation a été divisée avec succès",
       "failure": "L'annotation n'a pas été divisée avec succès"
+    },
+    "automaticFittings": {
+      "bend": "Coude à",
+      "degree": "degrés"
     }
   },
   "estimateTakeoff": {
@@ -582,6 +586,7 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
     "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
