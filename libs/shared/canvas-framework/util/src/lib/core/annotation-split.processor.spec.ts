@@ -229,9 +229,9 @@ describe('AnnotationSplitProcessor', () => {
         ordinal: 0, 
         top: 0,
         left: 0,
+        adder: 22,
         set(item){
           this.ordinal = item.ordinal;
-          this.adder = item.adder;
           this.top = item.top;
           this.left = item.left;
         },
@@ -244,7 +244,7 @@ describe('AnnotationSplitProcessor', () => {
 
       expect(annotationSplitProcessor.connectLineToCircle).toHaveBeenCalledWith(line,newCircle,'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
-      expect(newCircle).toEqual(jasmine.objectContaining(<any>{groupId:"NEW_GROUP_ID", type: "circle", id: "NEW_GUID2", ordinal: 6 ,adder: 0, top: 30, left: 20 }));
+      expect(newCircle).toEqual(jasmine.objectContaining(<any>{groupId:"NEW_GROUP_ID", type: "circle", id: "NEW_GUID2", ordinal: 6 ,adder: 22, top: 30, left: 20 }));
       expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle,annotationObject);
     });
   });
