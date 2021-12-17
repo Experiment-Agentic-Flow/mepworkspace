@@ -57,7 +57,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(CxuiMenuType.Home).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(menuType.home).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });
