@@ -24,8 +24,7 @@ import {
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
-import {  takeWhile } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import Config from 'libs/shared/canvas-framework/util/src/lib/config/config';
@@ -92,7 +91,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     let showSegmentLength;
     this.isCanvasRefreshEnabled = true;
-
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
         showSegmentLength = selectedSegmentLength;

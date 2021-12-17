@@ -114,6 +114,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
+  @Component({ selector: 'mep-quantity-popup', template: '' })
+  class MockQuantityPopupComponent {
+    @Input() showQuantityPopup;
+
+    @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
+    @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
+  }
+
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
@@ -313,6 +321,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
+        MockQuantityPopupComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
