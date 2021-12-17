@@ -59,15 +59,6 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
-    },
-    "autoCountRepeatSearch": {
-      "cancelButton": "Cancel",
-      "searchButton": "Search",
-      "autoCountLabel": "Auto Count",
-      "repeatSearchLabel": "Repeat Search",
-      "commentLabel": "Choose the search(s) you wish to repeat, then select the drawing(s) you wish to search on",
-      "previousSearchesLabel": "Previous Searches",
-      "drawingsLabel": "Drawings"
     }
   },
   "estimateTakeoff": {
