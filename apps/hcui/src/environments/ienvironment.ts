@@ -33,10 +33,12 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly contentPricingSignalrURI: string;
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly drawingConvertURI: string;
+  readonly drawingTrimbleConversionURI: string
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly estimateDataURI: string;
@@ -132,10 +134,12 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  contentPricingSignalrURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   drawingConvertURI = null;
+  drawingTrimbleConversionURI = null;
   drawingScalesURI = null;
   drawingsURI = null;
   estimateDataURI = null;

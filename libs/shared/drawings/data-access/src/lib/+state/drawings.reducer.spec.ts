@@ -43,6 +43,9 @@ import {
   UploadDrawing,
   UploadDrawingSuccess,
   ClearDrawings,
+  SaveDocumentToConvert,
+  SaveDocumentToConvertError,
+  BeginConversionError,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -73,6 +76,51 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
+    it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
+      const state = { convertingList: [] };
+      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
+
+      expect(result.convertingList).toEqual(
+        jasmine.arrayContaining(<Drawing[]>[
+          { id: 'drawing-id', name: 'file-name', estimateId: 'estimate-id', isConverting: true },
+        ])
+      );
+    });
+
+    it('SaveDocumentToConvertError - should remove the drawing from the conversion list', () => {
+      const state = {
+        convertingList: [
+          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ],
+      };
+
+      const result = drawingsReducer(
+        <any>state,
+        new SaveDocumentToConvertError('err', 'file-name', 'estimate-id', 'drawing-id')
+      );
+      expect(result.convertingList).toEqual([
+        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+      ]);
+    });
+
+    it('BeginConversionError - should remove the drawing from the conversion list', () => {
+      const state = {
+        convertingList: [
+          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ],
+      };
+
+      const result = drawingsReducer(
+        <any>state,
+        new BeginConversionError('err', 'drawing-id')
+      );
+      expect(result.convertingList).toEqual([
+        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+      ]);
+    });
+
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
       const result = drawingsReducer(
@@ -87,7 +135,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('DrawingConvertSuccess - should remove the drawing from the conversion list', () => {
+    it('ConvertDrawingSuccess - should remove the drawing from the conversion list', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
