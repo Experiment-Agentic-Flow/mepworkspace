@@ -79,7 +79,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       this.selectedReplacementItem = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
-        if(selectedLineItem.sizeString) {
+        if(selectedLineItem.sizeString || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
           this.enableReplaceItemButton.next(true);
         }
         else {
