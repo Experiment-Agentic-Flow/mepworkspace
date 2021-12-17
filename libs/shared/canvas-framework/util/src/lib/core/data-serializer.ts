@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -91,7 +92,7 @@ export default class DataSerializer {
       name: Constants.CALLBACK.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
-      data: { objects: commandObjects, options: {saveType: options.saveType}},
+      data: { objects: commandObjects, options: {actionType: options.actionType}},
     });
   }
 
@@ -245,10 +246,5 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  saveType?: SaveType;  
-}
-
-export enum SaveType {
-  split = "split",
-  merge = "merge"
+  actionType?: ActionType;  
 }

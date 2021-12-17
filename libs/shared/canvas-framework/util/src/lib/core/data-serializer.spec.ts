@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { util } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
-import DataSerializer, { SaveType } from "./data-serializer";
+import DataSerializer from "./data-serializer";
 import Utilities from './utilities';
 
 describe('DataSerializer', () => {
@@ -284,7 +285,7 @@ describe('DataSerializer', () => {
           crudOperation: "save"
         }
       ]
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split }
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects,saveOptions);
 
@@ -300,7 +301,7 @@ describe('DataSerializer', () => {
           crudOperation: "save"
         }
       ]);
-      expect(callbackArgs.data.options).toEqual({saveType: SaveType.split});
+      expect(callbackArgs.data.options).toEqual({actionType: ActionType.split});
     
     });
   });

@@ -1,19 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
-import CallbackHandler from './callback-handler';
-import DataSerializer, { SaveType } from './data-serializer';
+import DataSerializer from './data-serializer';
 import {AnnotationMergeProcessor} from './annotation-merge.processor';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
-import Connection from './connection';
 import PendingSelectionManager from './pending-selection.manager';
 import { Subject } from 'rxjs';
 import Selector from './selector';
-import { first } from 'rxjs/operators';
-import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -253,7 +249,7 @@ describe('AnnotationMergeProcessor', () => {
       annotationMergeProcessor.mergePointGroups(firstGroupSelected,secondGroupSelected);
 
       expect(dataSerializer.saveAnnotationGroups)
-        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
+        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
     });
   });
 });

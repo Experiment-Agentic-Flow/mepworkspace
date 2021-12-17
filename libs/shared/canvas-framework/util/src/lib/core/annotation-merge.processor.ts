@@ -1,10 +1,8 @@
 import { Injectable } from "@angular/core";
-import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
+import { ActionType } from "@hcworkspace/shared/annotations/model";
+import { AnnotationObjectInfo } from "@hcworkspace/shared/annotations/util";
 import { take } from "rxjs/operators";
-import ActiveCanvas from "../+state/active-canvas";
-import Config from "../config/config";
-import Calculate from "./calculate";
-import DataSerializer, { SaveType } from "./data-serializer";
+import DataSerializer from "./data-serializer";
 import { ObjectFactory } from "./object-factory";
 import PendingSelectionManager from "./pending-selection.manager";
 import Selector from "./selector";
@@ -119,7 +117,7 @@ export class AnnotationMergeProcessor {
     const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: secondGroupId}], crudOperation: 'delete'}];
    
     if (mergedObjectGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
     }    
   }
 }
