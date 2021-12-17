@@ -227,6 +227,14 @@ export class EstimateLineItemService {
     );
   }
 
+  createMultipleEstimateLineItems(estimateLineItems: EstimateLineItem[]) {
+    return this.httpClient.post<EstimateLineItem[]>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      estimateLineItems,
+      this.headers
+    );
+  }
+
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
     const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
