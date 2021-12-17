@@ -542,7 +542,7 @@
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    }, 
+    },
     "loading": "Laden",
     "takeoff": {
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
@@ -587,7 +587,7 @@
       "drawResultsButton": "Ergebnisse zeichnen",
       "uncountedResults": "ungezählte Suchergebnisse",
       "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
-      "selectAllResults": "Alle Ergebnisse auswählen"      
+      "selectAllResults": "Alle Ergebnisse auswählen"
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -598,6 +598,14 @@
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
+    },
+    "split": {
+      "success": "Anmerkung wurde erfolgreich aufgeteilt",
+      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+    },
+    "automaticFittings": {
+      "bend": "Biegung",
+      "degree": "Grad"
     }
   },
   "autoCount": {
@@ -627,6 +635,7 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
     "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",

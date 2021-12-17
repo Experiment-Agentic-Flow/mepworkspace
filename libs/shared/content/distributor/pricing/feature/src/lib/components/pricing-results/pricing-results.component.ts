@@ -24,12 +24,19 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  correlationId$ = this.distributorPricingFacade.correlationId$;
+
   gridOptions: MEPGridOptions;
-  private unsubscribe = new Subject();
-  requestOptions: PricingResultsRequestOptions = {
+  isPriceReceiving = true;
+  loaderStopMethodName = 'DistributorPricesReceived';
+
+  private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
     authorizationToken: undefined,
   };
+  private unsubscribe = new Subject();
+
   constructor(
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
@@ -45,7 +52,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    combineLatest([this.distributorPricingFacade.correlationId$, this.stateService.sessionToken$])
+    combineLatest([this.correlationId$, this.stateService.sessionToken$])
       .pipe(
         takeUntil(this.unsubscribe),
         filter(([correlationId, accessToken]) => correlationId && accessToken != null)
@@ -67,6 +74,14 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+  }
+
+  onCloseLoader(isSuccess: Boolean) {
+    this.isPriceReceiving = false;
+
+    if (isSuccess) {
+      this.mepGrid.dxGrid.instance.refresh();
+    }
   }
 
   ngOnDestroy(): void {
