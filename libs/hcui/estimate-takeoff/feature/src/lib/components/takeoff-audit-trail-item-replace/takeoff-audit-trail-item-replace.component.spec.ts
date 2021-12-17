@@ -1,6 +1,8 @@
+import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
+import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -16,7 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/utils-common';
-import { DxTooltipComponent } from 'devextreme-angular';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -80,7 +82,10 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
-        MockComponent(DxTooltipComponent)
+        MockComponent(DxTooltipComponent),
+        MockComponent(TakeoffItemToReplaceGridComponent),
+        MockComponent(TakeoffSelectedReplacementItemGridComponent),
+        MockDirective(DxTemplateDirective)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -462,6 +467,18 @@ describe('TakeoffReplaceItemComponent', () => {
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
       expect(replaceItem.disabled).toEqual(true);
+    });
+
+    it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes: [] });
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(false);
     });
 
     it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
