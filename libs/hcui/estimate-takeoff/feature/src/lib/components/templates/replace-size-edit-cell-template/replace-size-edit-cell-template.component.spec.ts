@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { ReplaceSizeEditCellTemplateComponent } from './replace-size-edit-cell-template.component';
@@ -17,7 +19,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
       setSelectedLineItemSize() {},
     };
     await TestBed.configureTestingModule({
-      declarations: [ReplaceSizeEditCellTemplateComponent],
+      declarations: [ReplaceSizeEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [
         ReplaceSizeEditCellTemplateComponent,
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -60,5 +62,40 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
 
     expect(setSelectedLineItemSizeSpy).toHaveBeenCalledTimes(1);
     expect(setSelectedLineItemSizeSpy).toHaveBeenCalledWith(size);
+  });
+
+  [
+    {
+      selectedItemData: null,
+      expectedResult: false,
+    },
+    {
+      selectedItemData: { id: '1', sizes: null },
+      expectedResult: false,
+    },
+    {
+      selectedItemData: { id: '1', sizes: ['2'] },
+      expectedResult: false,
+    },
+    {
+      selectedItemData: { id: '1', sizes: ['2', '3'], catalog: Catalog.Custom },
+      expectedResult: false,
+    },
+    {
+      selectedItemData: { id: '1', sizes: ['2', '3'], catalog: Catalog.Topaz },
+      expectedResult: true,
+    },
+  ].forEach((testCase) => {
+    it('should set "showMultipleSizes" to true if selectedItem has multiple sizes and it is not a Custom item', () => {
+      const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ id: '1' };
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(testCase.selectedItemData));
+
+      const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showMultipleSizes).toEqual(testCase.expectedResult);
+    });
   });
 });
