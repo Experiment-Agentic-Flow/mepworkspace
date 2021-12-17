@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 
@@ -28,6 +29,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
 
   searchResults$: Observable<SearchResult[]>;
+  doneAndRepeatableSearches$: Observable<SearchResult[]>;
+  targetDrawings$: Observable<Drawing[]>;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -35,6 +38,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private cropImageService: CropImageService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
+    this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
+      map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
+    );
+
+    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
+    );
   }
 
   ngOnDestroy(): void {

@@ -12,6 +12,7 @@
 
       <div class="autoCountRepeatSearchList">
         <dx-list
+          id="searchesList"
           #searchesList
           [dataSource]="searchResults$ | async"
           height="300"
@@ -30,6 +31,7 @@
 
       <div class="autoCountRepeatSearchList">
         <dx-list
+          id="drawingsList"
           #drawingsList
           [dataSource]="allDrawings$ | async"
           height="300"

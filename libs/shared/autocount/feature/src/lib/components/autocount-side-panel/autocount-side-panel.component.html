@@ -63,7 +63,7 @@
         id="repeatSearchButton"
         type="button"
         class="theme-button-primary"
-        [disabled]="!((searchResults$ | async)?.length > 0)"
+        [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0 )"
         (click)="onRepeatSearchClicked()"
       >
         {{ t('repeatSearch') }}
