@@ -4,7 +4,6 @@
   [attr.data-test-group-header]="groupingInfo.column.dataField"
   [attr.data-test-group-value]="groupingInfo.key"
 >
-  <span [style.background]="getColor(groupingInfo.data)" class="tree-color"></span>
   <div *transloco="let t; read: 'workBreakdownStructure'">
     <div id="wbsGroupInfo" class="tree-name">
       {{ getTreeName(groupingInfo) }}

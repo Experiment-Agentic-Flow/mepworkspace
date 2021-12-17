@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
@@ -186,7 +186,7 @@ describe('ManageExtendedWbsComponent', () => {
   it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
-    const wbsNode: WbsNode = {
+    const wbsNode = <WbsNodeExtended>{
       id: 'id',
       nodeName: 'nodeName',
       treeId: 'regionIndustryReferenceTreeId',
@@ -202,7 +202,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     component.updateDataSource();
 
-    expect(component.customerWbsNodes).toEqual(<WbsNode[]>[wbsNode]);
+    expect(component.customerWbsNodes).toEqual([wbsNode]);
   });
 
   it('on updateDataSource() should add nodes to empty categories', () => {
@@ -221,7 +221,7 @@ describe('ManageExtendedWbsComponent', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
-    const wbsNode: WbsNode = {
+    const wbsNode = <WbsNodeExtended>{
       id: 'id',
       nodeName: 'nodeName',
       treeId: treeId1,
@@ -314,8 +314,8 @@ describe('ManageExtendedWbsComponent', () => {
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges(); 
-      
+      fixture.detectChanges();
+
       const selectedRowKey = '1';
       const rowIndex = 0;
       component.mepGrid = <any>{
