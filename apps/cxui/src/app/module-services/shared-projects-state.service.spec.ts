@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { of } from 'rxjs';
 import { ProjectsSharedFeatureStateService } from './shared-projects-state.service';
 
@@ -9,7 +9,7 @@ describe('Service: ProjectsSharedStateService', () => {
       license$: of({
         accountId: '123456',
         sku: 'TEST_SKU',
-        uuid: '111',
+        Uuid: '111',
       }),
     };
 
@@ -31,7 +31,7 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(emits[0]).toEqual({
         accountId: '123456',
         sku: 'TEST_SKU',
-        uuid: '111',
+        Uuid: '111',
       });
     });
   });

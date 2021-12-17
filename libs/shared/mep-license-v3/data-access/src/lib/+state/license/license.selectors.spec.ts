@@ -1,8 +1,8 @@
-import { using } from 'jasmine-test-cases';
-
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-
+import { using } from 'jasmine-test-cases';
 import { licenseQuery } from './license.selectors';
+
+
 
 describe('License Selectors', () => {
   let storeState;
@@ -29,6 +29,31 @@ describe('License Selectors', () => {
       const result = licenseQuery.getLicenseLoaded(storeState);
 
       expect(result).toEqual(expectedLoaded);
+    });
+  });
+
+  describe('getLoaded()', () => {
+    it("should return the current 'loaded' status", () => {
+      const result = licenseQuery.getLoaded(storeState);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('getLicense()', () => {
+    it('should return the license if loaded is true', () => {
+      storeState.license.license = {
+        id: 'test_license',
+      };
+      storeState.license.loaded = true;
+      const result = licenseQuery.getLicense(storeState);
+
+      expect(result.id).toEqual('test_license');
+    });
+    it('should return null if loaded is false', () => {
+      storeState.license.loaded = false;
+      const result = licenseQuery.getLicense(storeState);
+
+      expect(result).toEqual(null);
     });
   });
 
@@ -98,11 +123,18 @@ describe('License Selectors', () => {
     });
   });
   describe('licenseCheckedOut()', () => {
-    it("should return the true if the license is not null", () => {
-      storeState.license.license ={};
+    it('should return the true if the license is not null', () => {
+      storeState.license.license = {};
       const result = licenseQuery.licenseCheckedOut(storeState);
 
       expect(result).toEqual(true);
+    });
+
+    it('should return false if the license is null', () => {
+      storeState.license.license = null;
+      const result = licenseQuery.licenseCheckedOut(storeState);
+
+      expect(result).toEqual(false);
     });
   });
 });
