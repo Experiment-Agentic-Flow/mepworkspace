@@ -19,8 +19,8 @@ const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) =
   }
 
   const isLengthBased = state.currentAnnotation.measureType === 'length';
-  if (isLengthBased && state.isIsometric) {
-    return Number(state.currentAnnotation.annotations[1]?.isoLength);
+  if (isLengthBased && state.currentAnnotation.annotations[1]?.isIsometric) {
+    return Number(state.currentAnnotation.annotations[1].isoLength);
   } else {
     return isLengthBased
       ? getAnnotationTotalLength(state.currentAnnotation.annotations)

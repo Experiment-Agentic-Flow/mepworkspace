@@ -953,4 +953,22 @@ const mockStyle = {
       expect(annotationsEffects.annotationLayerChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
     });
   });
+
+  describe('assignIsoLength$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const mockCommand = <any>{
+        command: 'updateObjectLayer',
+        commandArgs: {
+          groupId: 'group1',
+          isoLength: 2,
+        },
+        executeImmediately: true
+      }
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.assignIsoLength('group1', 2) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      
+      expect(annotationsEffects.assignIsoLength$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+    });
+  });
 });

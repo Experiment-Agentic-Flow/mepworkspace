@@ -151,11 +151,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
 
-  setSelectedAnnotationIsoLength(groupId: string, length: number){
+  setSelectedAnnotationIsoLength(groupId: string, length: number) {
     this.store.dispatch(AnnotationActions.assignIsoLength(groupId, length));
-  }
-
-  setIsometric(isIsometric: boolean) {
-    this.store.dispatch(AnnotationActions.isIsometric(isIsometric));
   }
 }

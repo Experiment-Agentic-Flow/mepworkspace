@@ -265,7 +265,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
         this.isIsometric = !!drawing?.scaleId && drawing.scale?.scaleType  === ScaleType.NoScale;
-        this.annotationsFacade.setIsometric(this.isIsometric);
         if(this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
         }
@@ -457,7 +456,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType  === ScaleType.NoScale;
-    this.annotationsFacade.setIsometric(this.isIsometric);
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
@@ -698,7 +696,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
-        console.log('cancel', event)
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
@@ -784,9 +781,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           const { objects, groupCount, options } = event.data;
           if (event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
             this.quantityEventData = event.data;
-            this.annotationsFacade.setIsometric(this.isIsometric);
             this.toggleQuantityPopup(true);
-            event.data.objects[1].isIsometric = true;
           } else {
           this.saveAnnotationObjects(objects, groupCount, options);
           }
@@ -800,19 +795,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.setSelectedAnnotationIsoLength(this.quantityEventData.objects[1].groupId, quantity);
     setTimeout(() => {
       this.saveIsoQuantity(this.quantityEventData.objects)
-    })
+    });
   }
 
   onQuantityCanceled() {
-    // setTimeout(()=>{
-    //   this.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack });
-    // })
     this.canvasManager.removeGroupById(this.quantityEventData.objects[1].groupId);
-    this.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack })
     this.toggleQuantityPopup(false);
   }
 
-  private saveIsoQuantity(
+   saveIsoQuantity(
     objects: (Annotation & { rawShape: string })[]
   ) {
     if (objects?.length < 1) {
@@ -825,7 +816,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
-      })
+      });
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
@@ -851,7 +842,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
-    this.toggleQuantityPopup(false);
   }
 
   //Saves multiple annotationGroups in one transaction

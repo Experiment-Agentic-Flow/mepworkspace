@@ -2115,6 +2115,24 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
         });
       });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeTruthy();
+        });
+      });
     });
   });
 
@@ -3374,6 +3392,35 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
 
     expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
+  });
+
+  it('should call onQuantitySubmitted', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const setSelectedAnnotationIsoLengthSpy = spyOn(annotationsFacade, 'setSelectedAnnotationIsoLength');
+    const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
+    const fakeEvent = {
+      action: 'save',
+      objects: mockObject
+    };
+    component.quantityEventData = fakeEvent;
+    setTimeout(() => {
+      component.saveIsoQuantity(fakeEvent.objects)
+    })
+    component.onQuantitySubmitted(6);
+
+    expect(setSelectedAnnotationIsoLengthSpy).toHaveBeenCalled();
+  });
+
+  it('should call onQuantityCanceled', () => {
+    const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
+    const fakeEvent = {
+      action: 'save',
+      objects: mockObject
+    };
+    component.quantityEventData = fakeEvent;
+    component.onQuantityCanceled();
+
+    expect(canvasManager.removeGroupById as jasmine.Spy).toHaveBeenCalled();
   });
 
 });
