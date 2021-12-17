@@ -552,48 +552,6 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
-    "autoCountPanel": {
-      "autoCount": "Comptage automatique",
-      "newSearch": "Nouvelle recherche",
-      "repeatSearch": "Répéter la recherche"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Annuler",
-      "searchButton": "Rechercher",
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Nouvelle recherche primaire",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "confidenceLabel": "Confiance",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Rotation d'origine",
-      "cardinalRotations": "90° Rotations",
-      "customRotations": "Rotations personnalisées",
-      "customRotationLabel": "Rotation personnalisée",
-      "customRotationResultsLabel": "Résultats de rotation",
-      "customRotationStartLabel": "Début",
-      "customRotationEndLabel": "Fin",
-      "customRotationIntervalLabel": "Intervalle",
-      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection",
-      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Recherche primaire:",
-      "confidenceLabel": "Confiance",
-      "closeButton": "Fermer",
-      "drawResultsButton": "Dessiner les résultats",
-      "uncountedResults": "résultats de recherche non comptés",
-      "reviewOnDrawingButton":"Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"
-    },
-    "autoCountToast": {
-      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-      "cancelButton": "Annuler",
-      "contentReviewOnDrawing" : "Révision du dessin en cours",
-      "cancelButtonReviewOnDrawing" : "Finir la révision"
-    },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
@@ -616,11 +574,6 @@
       "drawingsLabel": "Dessins"
     }
   },
-  "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
-    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
-    "deleteSearchFailed": "Erreur lors de la suppression"
-  },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
     "deleteButtonTooltip": "Supprimer l'article",
@@ -642,6 +595,7 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
     "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
