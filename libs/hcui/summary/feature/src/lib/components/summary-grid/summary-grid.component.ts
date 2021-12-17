@@ -445,9 +445,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  onClosePricingStatus(isSuccess: Boolean) {
-    //this.isPricingStatusVisible = false;
-
+  onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }

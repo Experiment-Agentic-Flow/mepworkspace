@@ -32,7 +32,11 @@ const reducer = createReducer(
   on(DistributorPricingActions.publishDistributors, (state, action) => ({
     ...state,
     selectedDistributors: action.payload,
-  }))
+  })),
+  on(DistributorPricingActions.pricingRequestCompleted, (state, _) => ({
+    ...state,
+    correlationId: undefined,
+  })),
 );
 
 export function distributorPricingReducer(state: DistributorPricingState | undefined, action: Action) {

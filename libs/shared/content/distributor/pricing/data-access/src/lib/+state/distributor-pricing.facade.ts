@@ -38,4 +38,8 @@ export class DistributorPricingFacade {
       })
     );
   }
+
+  pricingRequestCompleted() {
+    this.store.dispatch(DistributorPricingActions.pricingRequestCompleted());
+  }
 }

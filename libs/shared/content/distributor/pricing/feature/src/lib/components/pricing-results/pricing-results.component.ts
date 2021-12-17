@@ -26,10 +26,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   correlationId$ = this.distributorPricingFacade.correlationId$;
-
   gridOptions: MEPGridOptions;
-  isPriceReceiving = true;
-  loaderStopMethodName = 'DistributorPricesReceived';
 
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
@@ -74,11 +71,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    
   }
 
-  onCloseLoader(isSuccess: Boolean) {
-    this.isPriceReceiving = false;
-
+  onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }
