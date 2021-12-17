@@ -27,7 +27,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import Config from 'libs/shared/canvas-framework/util/src/lib/config/config';
 
 @Component({
   selector: 'mep-canvas',
@@ -89,14 +88,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
-    let showSegmentLength;
     this.isCanvasRefreshEnabled = true;
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
-        showSegmentLength = selectedSegmentLength;
-        Config.showSegmentLength = showSegmentLength !== false;
+        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
       });
-      
+
     this.options = {
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings ? this.appSettings.drawingId : '',
@@ -118,8 +115,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
-      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-      showSegmentLength: showSegmentLength
+      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText')
     };
 
     this.canvasManager.init(this.options);

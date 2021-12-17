@@ -1885,10 +1885,16 @@ describe('CanvasManager', () => {
     );
   });
 
-  it('should call removeGroupById', () => {
+  it('removeGroupById should remove objects of group from canvas', () => {
     canvasManager.removeGroupById('groupId');
  
     expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+   });
+
+   it('should set showSegmentLength to config', () => {
+    canvasManager.setShowSegmentLength(true);
+ 
+    expect(Config.showSegmentLength).toBeTruthy();
    });
 
   describe('updateIsoLength', () => {

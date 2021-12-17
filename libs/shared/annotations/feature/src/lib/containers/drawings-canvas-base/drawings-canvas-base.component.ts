@@ -788,7 +788,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onQuantitySubmitted(quantity) {
     this.annotationsFacade.setSelectedAnnotationIsoLength(this.quantityEventData.objects[1].groupId, quantity);
-    setTimeout(() => {
+    setTimeout(() => { // Delay to allow to set isoLength to annotation segment.
       this.saveIsoQuantity(this.quantityEventData.objects)
     });
   }
@@ -808,7 +808,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
     const isLinked = Boolean(objects[0].takeoffId);
     if (isLinked) {
-      setTimeout(() => {
+      setTimeout(() => { // Delay to allow to update current annotation group.
         this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
       });
