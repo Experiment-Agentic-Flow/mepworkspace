@@ -107,24 +107,24 @@ describe('PricingStatusComponent', () => {
     distributorPricingFacade.correlationId$ = EMPTY;
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
-    spyOn(component.close, 'emit');
+    spyOn(component.hidden, 'emit');
 
     expect(function () {
       fixture.detectChanges();
     }).toThrow('Correlation id should not empty.');
-    expect(component.close.emit).toHaveBeenCalledWith(false);
+    expect(component.hidden.emit).toHaveBeenCalledWith(false);
   });
 
   it('should show error message if method name is empty', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
     component = fixture.componentInstance;
     component.methodName = undefined;
-    spyOn(component.close, 'emit');
+    spyOn(component.hidden, 'emit');
 
     expect(function () {
       fixture.detectChanges();
     }).toThrow('Method name should not empty.');
-    expect(component.close.emit).toHaveBeenCalledWith(false);
+    expect(component.hidden.emit).toHaveBeenCalledWith(false);
   });
 
   describe('Signalr connection', () => {
@@ -160,7 +160,7 @@ describe('PricingStatusComponent', () => {
       component = fixture.componentInstance;
       component.methodName = 'method-name';
       fixture.detectChanges();
-      spyOn(component.close, 'emit');
+      spyOn(component.hidden, 'emit');
       tick();
     }));
 
@@ -179,7 +179,7 @@ describe('PricingStatusComponent', () => {
     it('should emit close action subscribed method name is called', () => {
       hubConnectionOnSpy.calls.first().args[1]();
 
-      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(component.hidden.emit).toHaveBeenCalledWith(true);
     });
 
     it('should unsubscribe method when component is destroyed', () => {
@@ -200,11 +200,11 @@ describe('PricingStatusComponent', () => {
       component = fixture.componentInstance;
       component.methodName = 'method-name';
       fixture.detectChanges();
-      spyOn(component.close, 'emit');
+      spyOn(component.hidden, 'emit');
 
       tick();
 
-      expect(component.close.emit).toHaveBeenCalledWith(false);
+      expect(component.hidden.emit).toHaveBeenCalledWith(false);
     }));
   });
 });

@@ -71,7 +71,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
-    
   }
 
   onPricingStatusHidden(isSuccess: Boolean) {

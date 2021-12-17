@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { HubConnection } from '@aspnet/signalr';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { BehaviorSubject } from 'rxjs';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-pricing-status',
@@ -19,7 +19,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   @Input() statusMessage = '';
   @Output() hidden = new EventEmitter<boolean>();
 
-  isVisible$;
+  isVisible$: Observable<boolean>;
   correlationId: string;
   private hubConnection: HubConnection;
 

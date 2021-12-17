@@ -71,8 +71,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
   workBreakdownTrees: WorkBreakdownTree[] = [];
 
-  private isPricingStatusVisible = true;
-
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
