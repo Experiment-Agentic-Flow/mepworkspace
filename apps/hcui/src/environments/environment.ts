@@ -123,6 +123,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
+  get contentPricingSignalrURI() {
+    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
@@ -135,6 +139,9 @@ export const environment: IEnvironment = {
   },
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingTrimbleConversionURI() {
+    return 'https://dev-portal.mepdevelopment.com/conversion';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
