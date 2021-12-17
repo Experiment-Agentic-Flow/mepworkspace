@@ -3,9 +3,10 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsComponent } from './components/projects/projects.component';
 import { RedirectGuard } from './services/redirect.guard';
+import { menuType } from './menu/menu-type';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 
 const routes: Routes = [
@@ -47,7 +48,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -56,7 +57,7 @@ const routes: Routes = [
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard],
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
   },
@@ -94,4 +95,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
