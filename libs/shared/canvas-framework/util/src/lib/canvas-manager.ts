@@ -616,15 +616,10 @@ export class CanvasManager {
   }
 
   removeGroupById(groupId: string) {
-     const group = Selector.getObjectGroup(groupId);
-    // // ActiveCanvas.canvas.remove(...group);
-    for (var obj in group) {
-     // this.annotationDeleteProcessor.deleteActiveObjects(group[obj]);
-          ActiveCanvas.canvas.remove(group[obj]);
-      }
-    }
-   
-  
+    const group = Selector.getObjectGroup(groupId);
+    ActiveCanvas.canvas.remove(...group);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
 
   /**
    * Converts json annotation objects into fabric objects
@@ -1105,6 +1100,7 @@ export class CanvasManager {
         if (objectGroup[i].type === 'line' && i === 1) {
           objectGroup[i].set({
             isoLength: properties.isoLength,
+            isIsometric: true
           });
         }
         this.utilities.setObjectSpecialStyle(objectGroup[i]);

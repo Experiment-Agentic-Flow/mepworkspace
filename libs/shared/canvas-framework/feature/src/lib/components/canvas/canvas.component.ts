@@ -96,7 +96,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
         showSegmentLength = selectedSegmentLength;
-        Config.showSegmentLength = selectedSegmentLength;
+        Config.showSegmentLength = showSegmentLength !== false;
       });
       
     this.options = {

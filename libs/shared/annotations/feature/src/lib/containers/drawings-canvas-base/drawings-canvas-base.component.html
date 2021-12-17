@@ -272,6 +272,6 @@
 
 <dx-popup id="quantityPopupId" [(visible)]="showQuantityPopup" [width]="'300px'" [height]="'250px'"
 title="{{'sharedAnnotations.quantityPopup.lengthMeasurement' | transloco }}"
-[showCloseButton]="true" [closeOnOutsideClick]="false" (onContentReady)="onContentReady($event)">
+[showCloseButton]="false" [closeOnOutsideClick]="false" (onContentReady)="onContentReady($event)">
   <mep-quantity-popup [showQuantityPopup]="showQuantityPopup" (quantitySubmitted)="onQuantitySubmitted($event)" (quantityCanceled)="onQuantityCanceled($event)"></mep-quantity-popup>
 </dx-popup>

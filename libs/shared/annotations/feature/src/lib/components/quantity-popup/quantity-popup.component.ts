@@ -1,15 +1,10 @@
-import { Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mep-quantity-popup',
   templateUrl: './quantity-popup.component.html',
   styleUrls: ['./quantity-popup.component.scss'],
-  // providers: [{
-  //   provide: NG_VALIDATORS,
-  //   useExisting: forwardRef(() => QuantityPopupComponent),
-  //   multi: true
-  // }]
 })
 export class QuantityPopupComponent implements OnChanges {
 
@@ -28,7 +23,7 @@ export class QuantityPopupComponent implements OnChanges {
 
   createQuantityForm(){
     this.quantityForm = this.formBuilder.group({
-      quantity: [0, Validators.required],
+      quantity: [0,[ Validators.required, Validators.min(0)]],
     });
   }
 

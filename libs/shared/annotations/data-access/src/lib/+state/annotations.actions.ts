@@ -217,11 +217,6 @@ export const assignIsoLength = createAction(
   (groupId: string, length: number) => ({ groupId, length })
 );
 
-export const isIsometric = createAction(
-  '[Annotations] set isIsometric',
-  (isIsometric: boolean) => ({ isIsometric })
-)
-
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -268,8 +263,7 @@ const allAnnotationActions = union({
   splitAnnotationsSuccess,
   splitAnnotationsError,
   annotationLayerChanged,
-  assignIsoLength,
-  isIsometric
+  assignIsoLength
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
