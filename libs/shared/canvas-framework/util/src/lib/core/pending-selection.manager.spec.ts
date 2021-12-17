@@ -1,20 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
-import CallbackHandler from './callback-handler';
-import DataSerializer, { SaveType } from './data-serializer';
-import {AnnotationMergeProcessor} from './annotation-merge.processor';
-import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Utilities from './utilities';
-import Connection from './connection';
 import PendingSelectionManager from './pending-selection.manager';
-import { Subject } from 'rxjs';
-import Selector from './selector';
-import { first } from 'rxjs/operators';
-import { ItemsList } from '@ng-select/ng-select/lib/items-list';
-import { ComplexInnerSubscriber } from 'rxjs/internal/innerSubscribe';
 
 describe('PendingSelectionManager', () => {
   let pendingSelectionManager: PendingSelectionManager;

@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -26,7 +26,7 @@ import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/share
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData,  SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -1966,13 +1966,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       it(`should call saveAnnotationGroups on the facade, passing in a new annotation group array when splitting unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const commandObject = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const commandObject = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
         
         const fakeEvent = {
           action: 'saveGroups',
           data: {
             objects: [ { command:commandObject, crudOperation: "save" }],
-            options: {saveType: "split"}
+            options: {actionType: "split"}
           }
         };
        
@@ -2005,13 +2005,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       it(`should use existing annotation group when editing non-takeoff annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const commandObject = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const commandObject = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
         
         const fakeEvent = {
           action: 'saveGroups',
           data: {
             objects: [ { command:commandObject, crudOperation: "save" }],
-            options: {saveType: "split"}
+            options: {actionType: "split"}
           }
         };
 
@@ -2050,8 +2050,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
         const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
 
-        const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
-        const commandObject2 = { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
+        const commandObject2 = { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
 
         const fakeEvent = {
           action: 'saveGroups',
@@ -2060,11 +2060,11 @@ describe('DrawingsCanvasBaseComponent', () => {
               { command: commandObject1, crudOperation: "save" },
               { command: commandObject2, crudOperation: "save" },
             ],
-            options: { saveType: SaveType.split }
+            options: { actionType: ActionType.split }
           }
         };
 
-        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects
@@ -2112,8 +2112,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
         const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
 
-        const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.merge} };
-        const commandObject2 = { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false , saveType: SaveType.merge} };
+        const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.merge} };
+        const commandObject2 = { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false , actionType: ActionType.merge} };
 
         const fakeEvent = {
           action: 'saveGroups',
@@ -2122,11 +2122,11 @@ describe('DrawingsCanvasBaseComponent', () => {
               { command: commandObject1, crudOperation: "save" },
               { command: commandObject2, crudOperation: "delete" },
             ],
-            options: { saveType: SaveType.merge }
+            options: { actionType: ActionType.merge }
           }
         };
 
-        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , actionType: ActionType.split} };
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects
@@ -2169,12 +2169,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
-        const commandObject = { objects: [], options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+        const commandObject = { objects: [], options: { runEnded: false, isNew: false , actionType: ActionType.split} };
         const fakeEvent = {
           action: 'saveGroups',
           data: {
             objects: [ { command:commandObject, crudOperation: "save" }],
-            options: {saveType: "split"}
+            options: {actionType: "split"}
           }
         };
 

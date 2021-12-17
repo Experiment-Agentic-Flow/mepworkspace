@@ -11,7 +11,7 @@ import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -765,7 +765,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
         }
       case 'saveGroups':{
-        this.saveAnnotationGroups(event.data.objects, event.data.options.saveType);
+        this.saveAnnotationGroups(event.data.objects, event.data.options.actionType);
         break;
       }
     }
@@ -794,7 +794,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Saves multiple annotationGroups in one transaction
-  private saveAnnotationGroups(saveObjects, saveType){
+  private saveAnnotationGroups(saveObjects, actionType){
     const annotationGroupSaveObjects = [];
 
     saveObjects.forEach(saveObject => {     
@@ -810,7 +810,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           {
             annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), 
             crudOperation: saveObject.crudOperation, 
-            actionType: ActionType[saveType]
+            actionType: actionType
           });
       }
     });

@@ -125,17 +125,27 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case saveAnnotationGroupsSuccess.type:{  
-      //Get a list of the annotation groups contained in the payload
-      const annotationGroupsInPayload = action.payload.map(x => x.annotationGroup);
+      const updatedGroups = [...state.annotationGroups]
 
-      //Get all the annotation groups contained in the payload but remove the deleted ones
-      const annotationGroupsInPayloadWithoutDeletedOnes: AnnotationGroup[] = action.payload.filter(x => x.crudOperation !== CrudOperation.delete).map(x => x.annotationGroup);
-      
-      //Get all the groups in state, but remove the ones included in the payload
-      const groupsInStateWithoutUpdatedOnes = state.annotationGroups.filter((item) =>  annotationGroupsInPayload.findIndex((group) => group.id === item.id) === -1);
+      action.payload.forEach(saveObject => {
+        const existingIndex = updatedGroups.findIndex(existingGroup => saveObject.annotationGroup.id === existingGroup.id);
+
+        if (existingIndex > -1){
+          if (saveObject.crudOperation === CrudOperation.delete){
+            updatedGroups.splice(existingIndex,1);
+          }
+          else{
+            updatedGroups.splice(existingIndex,1,saveObject.annotationGroup);
+          }
+        }
+        else if (saveObject.crudOperation !== CrudOperation.delete){
+          updatedGroups.push(saveObject.annotationGroup);
+        }
+      });
+     
       state = {
         ...state, 
-        annotationGroups:[ ...groupsInStateWithoutUpdatedOnes, ...annotationGroupsInPayloadWithoutDeletedOnes], 
+        annotationGroups:[ ...updatedGroups], 
         isCanvasRefreshEnabled: false 
       };
       break;

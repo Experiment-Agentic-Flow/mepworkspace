@@ -24,8 +24,8 @@ export interface AnnotationGroupSaveObject{
 }
 
 export enum CrudOperation{
-  delete,
-  save
+  delete = "delete",
+  save = "save"
 }
 
 export enum ActionType{

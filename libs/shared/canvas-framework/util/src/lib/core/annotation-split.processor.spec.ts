@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
-import CallbackHandler from './callback-handler';
-import DataSerializer, { SaveType } from './data-serializer';
+import DataSerializer from './data-serializer';
 import {AnnotationSplitProcessor} from './annotation-split.processor';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
 import Connection from './connection';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -144,7 +143,7 @@ describe('AnnotationSplitProcessor', () => {
             { group:[annotation], crudOperation: 'save'},
             { group:[{id:"1234", groupId:"NEW_GUID"}],crudOperation: 'save'}
           ],
-          { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
       });
     });
 
@@ -213,7 +212,7 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2,selectedGroup);
 
         expect(dataSerializer.saveAnnotationGroups)
-        .toHaveBeenCalledWith(expectedSaveObjects, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+        .toHaveBeenCalledWith(expectedSaveObjects, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
     });
   });
 
