@@ -1,7 +1,6 @@
 import { Guid } from 'guid-typescript';
 import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { ResultType } from '../../common/enums/result-type';
-import { DateHandler } from '../../common/handlers/date-handler';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
@@ -12,11 +11,9 @@ import * as CompanySettingsResources from '../../common/resources/company-settin
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
-import { browser } from 'protractor/built';
 
 describe('Edit Estimate', () => {
   const _customerHelper = new CustomerHelper();
-  const _dateHandler = new DateHandler();
   let _estimate;
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
@@ -44,12 +41,12 @@ describe('Edit Estimate', () => {
     // it('Empty string', async () => {
     //   const estimate = new Estimate(_estimate);
     //   estimate.EstimateName = '';
-    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.IsRequired, EstimatesResources.EstimateName);    
+    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.IsRequired, EstimatesResources.EstimateName);
     // });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.EstimateName = CommonResources.SpecialCharacters;     
+      estimate.EstimateName = CommonResources.SpecialCharacters;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
@@ -80,7 +77,7 @@ describe('Edit Estimate', () => {
     it('Alphanumeric short', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaNumericShort;
-      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);      
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric long', async () => {
@@ -92,7 +89,7 @@ describe('Edit Estimate', () => {
     it('Long length', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
-      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);          
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);
     });
 
     // Commented this test because there is no limitation. You can create tests with duplicate names
@@ -101,9 +98,9 @@ describe('Edit Estimate', () => {
     //   await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     //   await _estimatesHelper.CreateSubsequentEstimate(estimate);
     //   try {
-    //     await _navigationHelper.EditEstimate(_estimate.EstimateName);        
-    //     await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);      
-    //   } finally {        
+    //     await _navigationHelper.EditEstimate(_estimate.EstimateName);
+    //     await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);
+    //   } finally {
     //   //  await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
     //     await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
     //   }
@@ -168,119 +165,118 @@ describe('Edit Estimate', () => {
     //   try {
     //     await _navigationHelper.EditEstimate(_estimate.EstimateName);
     //     await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateId);
-    //   } finally {      
+    //   } finally {
     //   //  await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
     //   await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
     //   }
     // });
   });
 
-    //describe('Bid Date & Time', () => { 
-    // Commented this test because now other characters than number cannot be added in the date field    
-    // it('Empty string', async () => {
-    //    const estimate = new Estimate(_estimate);
-    //    estimate.BidDate = Promise.resolve('');    
-    //    await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);    //  });
+  //describe('Bid Date & Time', () => {
+  // Commented this test because now other characters than number cannot be added in the date field
+  // it('Empty string', async () => {
+  //    const estimate = new Estimate(_estimate);
+  //    estimate.BidDate = Promise.resolve('');
+  //    await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);    //  });
 
-    
-    // it('Special characters', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Special characters', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Leading spaces', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(
-    //     (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
-    //   );
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Leading spaces', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(
+  //     (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
+  //   );
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Trailing spaces', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(
-    //     (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
-    //   );
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Trailing spaces', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(
+  //     (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
+  //   );
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Single alpha', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Single alpha', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Single numeric', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Single numeric', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Alphanumeric short', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Alphanumeric short', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
 
-    // it('Alphanumeric long', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = Promise.resolve(Guid.create().toString());
-    //   await _estimatesHelper.EditEstimateTest(
-    //     estimate,
-    //     ResultType.InvalidDateFormat,
-    //     null,
-    //     CommonResources.DateFormatUSEn
-    //   );
-    // });
+  // it('Alphanumeric long', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = Promise.resolve(Guid.create().toString());
+  //   await _estimatesHelper.EditEstimateTest(
+  //     estimate,
+  //     ResultType.InvalidDateFormat,
+  //     null,
+  //     CommonResources.DateFormatUSEn
+  //   );
+  // });
   //Commented this tests because for now, you cannot delete the date from keayboard. This will be fixed later
-    // it('Yesterday', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = _dateHandler.GetDate(-1);
-    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-    // });
+  // it('Yesterday', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = _dateHandler.GetDate(-1);
+  //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
+  // });
 
-    // it('Tomorrow', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = _dateHandler.GetDate(1);
-    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-    // });
+  // it('Tomorrow', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = _dateHandler.GetDate(1);
+  //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
+  // });
 
-    // it('+1 year - 1 day', async () => {
-    //   const estimate = new Estimate(_estimate);
-    //   estimate.BidDate = _dateHandler.GetDate(364);
-    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-    // });
+  // it('+1 year - 1 day', async () => {
+  //   const estimate = new Estimate(_estimate);
+  //   estimate.BidDate = _dateHandler.GetDate(364);
+  //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
+  // });
 
   //   it('+1 year', async () => {
   //     const estimate = new Estimate(_estimate);
@@ -305,14 +301,13 @@ describe('Edit Estimate', () => {
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
-     await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
   });
 
   describe('Cancel button', () => {
-    
     afterEach(async () => {
-      await _itemManagerHelper.Cleanup();      
+      await _itemManagerHelper.Cleanup();
     });
 
     const _createEstimatePage = new CreateEstimatePage();
