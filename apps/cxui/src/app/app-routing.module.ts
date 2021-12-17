@@ -3,8 +3,9 @@ import { BrowserModule } from '@angular/platform-browser';
 import { Route, RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from './services/redirect.guard';
+import { menuType } from './menu/menu-type';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { LandingPageComponent, ProjectsComponent } from '@hcworkspace/cxui/procurement-projects/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
@@ -15,7 +16,7 @@ const projectRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -24,7 +25,7 @@ const projectRoutes: Route[] = [
     pathMatch: 'full',
     component: LandingPageComponent,
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -71,7 +72,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     resolve: { ProjectsResolverService },
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -80,7 +81,7 @@ const routes: Routes = [
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard],
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
   },
@@ -118,4 +119,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
