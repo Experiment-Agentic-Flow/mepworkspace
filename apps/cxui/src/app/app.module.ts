@@ -54,7 +54,7 @@ import { ApplicationSettingsStateService } from './module-services/application-s
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -81,7 +81,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     },
     {
       provide: ProjectSharedFeatureStateServiceInterface,
-      useExisting: ProjectsSharedFeatureStateService,
+      useExisting: ProjectsStateService,
     },
   ],
   imports: [

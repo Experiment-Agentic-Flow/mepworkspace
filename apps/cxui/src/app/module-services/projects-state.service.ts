@@ -9,7 +9,7 @@ import { map } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsSharedFeatureStateService extends StateService {
+export class ProjectsStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
 
