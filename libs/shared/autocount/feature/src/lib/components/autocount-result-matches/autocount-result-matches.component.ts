@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Match } from '@hcworkspace/shared/autocount/model';
 
 @Component({
@@ -8,13 +8,15 @@ import { Match } from '@hcworkspace/shared/autocount/model';
 })
 export class AutocountResultMatchesComponent {
   @Input() matches: Match[];
+  @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
+
   lastState: boolean = false;
   lastClicked: number = 0;
 
   toggleSelected($event, index) {
     $event.preventDefault();
 
-    this.lastState =  this.matches[index].selected;
+    this.lastState = this.matches[index].selected;
 
     if ($event.shiftKey) {
       //if shift is held iterate up or down the matches array and set them to the next state
@@ -29,9 +31,13 @@ export class AutocountResultMatchesComponent {
       }
     } else {
       //just toggle the one match
-      this.matches[index].selected = ! this.matches[index].selected;
+      this.matches[index].selected = !this.matches[index].selected;
     }
 
     this.lastClicked = index;
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit(match);
   }
 }

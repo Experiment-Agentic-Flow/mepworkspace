@@ -1,10 +1,10 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuJobsConfig } from './menu-jobs-config';
+import { menuType } from './menu-type';
 
 describe('MenuConfigFactory', () => {
   const menuConfigStub = <any>{
@@ -39,7 +39,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(LiveCountMenuType.Home).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(menuType.home).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });
@@ -55,7 +55,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(LiveCountMenuType.Jobs).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(menuType.jobs).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });

@@ -14,6 +14,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
@@ -27,7 +28,7 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   lcFeatures$: Observable<boolean>;
-  convertingDrawings$: Observable<Drawing[]>;
+  convertingDrawings$: Observable<Partial<Drawing>[]>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
@@ -41,7 +42,7 @@ export class SharedAnnotationStateService extends StateService {
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
-  canvasSettings$: Observable<any>;
+  canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
   isometricScale$: Observable<boolean>;
@@ -124,7 +125,7 @@ export class SharedAnnotationStateService extends StateService {
           vertexStroke: style.pointColor,
           highlighterColor: style.highlighterColor,
           highlighterWidth: style.highlighterWidth,
-          linePattern: style.linePattern,
+          linePattern: linePatternMap[style.linePattern],
           styleId: style.id,
           circleStyle: style.pointStyle,
           radius: style.pointSize,

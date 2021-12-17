@@ -9,9 +9,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div *transloco="let t; read: 'takeoff'">
-        {{ t(getMeasureType(cell.data)) }}
-      </div>
+      <span *ngIf="cell.data.measureType">
+        <div *transloco="let t; read: 'takeoff'">
+          {{ t(getMeasureType(cell.data)) }}
+        </div>
+      </span>
     </div>
   `,
 })

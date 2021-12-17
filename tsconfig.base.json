@@ -223,6 +223,7 @@
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
       "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"]
     }

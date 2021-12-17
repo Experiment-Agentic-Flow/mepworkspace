@@ -13,7 +13,7 @@
     [panelWidth]="'100%'"
     [showCloseBtn]="true"
     [isHeaderHidden]="false"
-    [showMepBusy]="isSpinnerVisible"
+    [showMepBusy]="false"
     [mepBusySize]="'medium'"
   >
     <ng-template #headerTitleTemplate>
@@ -37,7 +37,15 @@
             [itemToReplace]="itemToReplace"
           >
           </mep-takeoff-item-to-replace-grid>
-        </div>
+      </div>
+      <h2>{{ t('selectedReplacementItemTitle') }}</h2>
+      <div class="selected-replacement-item-grid">
+        <mep-takeoff-selected-replacement-item-grid
+          [selectedReplacementItem]="selectedLineItem$ | async"
+          [showMepBusy]="isMepBusyShownForSelection$ | async"
+          >
+        </mep-takeoff-selected-replacement-item-grid>
+      </div>
       <h2>{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">

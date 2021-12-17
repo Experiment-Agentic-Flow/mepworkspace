@@ -33,7 +33,7 @@ describe('ToolsProvider', () => {
 
   describe('polar', () => {
     it('should define COMMAND.togglePolar', () => {
-      const canvasCommand = toolsProvider.polar;      
+      const canvasCommand = toolsProvider.polar;
       expect(canvasCommand.command).toEqual(COMMAND.togglePolar)
     });
   });
