@@ -1,0 +1,9 @@
+<div
+  id="summaryWbsGrouping"
+  *dxTemplate="let cell of 'summaryWbsGroupTemplate'"
+  [attr.data-test-group-header]="cell.column.datafield"
+  [attr.data-test-group-value]="cell.key"
+>
+  <span [style.background]="getTreeColor(cell)"></span>
+    {{ getTreeName(cell) }}
+</div>

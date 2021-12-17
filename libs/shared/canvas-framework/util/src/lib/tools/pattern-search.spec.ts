@@ -15,6 +15,7 @@ describe('PatternSearchTool', () => {
 
   let canvas: AnnotationCanvas;
   beforeEach(() => {
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
 
@@ -41,7 +42,7 @@ describe('PatternSearchTool', () => {
         originX: 'center',
         originY: 'center',
       } as fabric.Image;
-      ActiveCanvas.canvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       //create containsPoint with real values to ensure that it works even
       //with those high precisions
       const object: any = {
@@ -93,7 +94,7 @@ describe('PatternSearchTool', () => {
           originX: 'center',
           originY: 'center',
         } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
         //create containsPoint with real values to ensure that it works even
         //with those high precisions
         const object: any = {
@@ -132,7 +133,7 @@ describe('PatternSearchTool', () => {
           originX: 'center',
           originY: 'center',
         } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
         //create containsPoint with real values to ensure that it works even
         //with those high precisions
         const object: any = {
@@ -171,7 +172,7 @@ describe('PatternSearchTool', () => {
           originX: 'center',
           originY: 'center',
         } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
         //create containsPoint with real values to ensure that it works even
         //with those high precisions
         const object: any = {

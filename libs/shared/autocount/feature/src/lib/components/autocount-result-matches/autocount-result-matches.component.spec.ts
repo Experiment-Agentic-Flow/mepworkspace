@@ -169,4 +169,37 @@ describe('AutocountResultMatchesComponent', () => {
       }
     });
   });
+
+  describe('onDefineSecondarySearchArea()', () => {
+    it('should emit defineSecondarySearchArea', () => {
+      const match: Match = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: true,
+        imgDataURL: '',
+      };
+
+      const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
+
+      component.onDefineSecondarySearchArea(match);
+
+      expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith(match);
+    });
+  });
 });

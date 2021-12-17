@@ -38,34 +38,6 @@
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "allText": "Tout",
-  "projects": {
-    "create": "Créer",
-    "save": "Enregistrer",
-    "project": "Projet",
-    "estimate": "Offre",
-    "createProject": "Créer un projet",
-    "editProject": "Modifier le projet",
-    "projectNameLabel": "Nom",
-    "projectNamePlaceholder": "Entrer un nom",
-    "projectNameRequired": "Le nom est requis",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Entrer une description",
-    "startDate": "Date de début",
-    "endDate": "Date de fin",
-    "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "jj/mm/aaaa",
-    "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
-    "deleteProjectFailed": "Erreur lors de la suppression du projet",
-    "noProjects": "Il n'y a pas encore de projets! Cliquez sur «Créer un projet» pour créer votre premier projet",
-    "inviteOthersToProject": "Invitez d'autres personnes dans ce projet",
-    "addPeopleByEmail": "Ajoutez des adresses mail",
-    "invalidEmailValidationError": "Une ou plusieurs adresses mail ne sont pas valides",
-    "failedToInvitePeopleToProject": "Erreur lors de l'invitation de personnes dans le projet: ",
-    "estimatesWithoutProject": "Offres sans projet",
-    "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
-    "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
-  },
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -300,33 +272,13 @@
     "errorPageButtonText": "Se déconnecter"
   },
   "drawings": {
-    "title": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
-    "browseFiles": "Parcourer les fichiers",
-    "searchByDrawingName": "Chercher par nom de dessin",
-    "uploaded": "Téléchargé",
-    "continueWithoutDrawings": "Continuer sans dessin",
-    "deleteDrawing": "Supprimer le dessin",
-    "delete": "Supprimer",
-    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "cannotDeleteHeader": "Impossible de supprimer le dessin",
-    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "calibrate": {
-      "title": "Calibrer le dessin",
-      "titleWorkspace": "Calibrer l'espace de travail",
-      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
-      "labelUS": "Distance en pieds",
-      "labelMetric": "Distance en mètres",
-      "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
-    }
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -585,42 +537,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "contextMenu": {
-      "addPoint": "Ajouter un point",
-      "split": "Fractionner",
-      "merge": "Fusionner",
-      "commit": "Valider",
-      "cancel": "Annuler",
-      "bringToFront": "Mettre au premier plan",
-      "bringForward": "Avancer",
-      "sendBackward": "Reculer",
-      "sendToBack": "Mettre en arrière-plan",
-      "lock": "Verrouiller",
-      "unlock": "Déverrouiller",
-      "addToRun": "Ajouter à l'exécution",
-      "undoInRun": "Annuler",
-      "deleteAnnotation": "Supprimer",
-      "copy": "Copier",
-      "paste": "Coller",
-      "adder": {
-        "enable": "Activer les additionneurs",
-        "disable": "Désactiver les additionneurs"
-      },
-      "elevation": {
-        "enable": "Activer l'élévation",
-        "disable": "Désactiver l'élévation"
-      }
-    },
     "drawingScale": {
-      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "Pas à l'échelle",
       "meters": "Mètres",
       "feet": "Pieds"
-    },
-    "filterList": "Filtrer la liste",
-    "footer": {
-      "scale": "Échelle"
     },
     "loading": "Chargement",
     "takeoff": {
@@ -631,75 +552,18 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
-    "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
-    "workspaceProperties": {
-      "createWorkspace": "Créer l'espace de travail",
-      "cancelButton": "Annuler",
-      "saveButton": "Enregistrer",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle",
-      "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
-    },
-    "deleteTakeoff": {
-      "title": "Supprimer la sélection",
-      "deleteButton": "Supprimer",
-      "cancelButton": "Annuler",
-      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
-    },
-    "autoCountPanel": {
-      "autoCount": "Comptage automatique",
-      "newSearch": "Nouvelle recherche",
-      "repeatSearch": "Répéter la recherche"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Annuler",
-      "searchButton": "Rechercher",
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Nouvelle recherche primaire",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "confidenceLabel": "Confiance",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Rotation d'origine",
-      "cardinalRotations": "90° Rotations",
-      "customRotations": "Rotations personnalisées",
-      "customRotationLabel": "Rotation personnalisée",
-      "customRotationResultsLabel": "Résultats de rotation",
-      "customRotationStartLabel": "Début",
-      "customRotationEndLabel": "Fin",
-      "customRotationIntervalLabel": "Intervalle",
-      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection",
-      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Recherche primaire:",
-      "confidenceLabel": "Confiance",
-      "closeButton": "Fermer",
-      "drawResultsButton": "Dessiner les résultats",
-      "uncountedResults": "résultats de recherche non comptés",
-      "reviewOnDrawingButton":"Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"     
-    },
-    "autoCountToast": {
-      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-      "cancelButton": "Annuler",
-      "contentReviewOnDrawing" : "Révision du dessin en cours",
-      "cancelButtonReviewOnDrawing" : "Finir la révision"
-    },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
+    },
+    "automaticFittings": {
+      "bend": "Coude à",
+      "degree": "degrés"
     }
-  },
-  "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
-    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
-    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -722,6 +586,8 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
+    "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -790,8 +656,7 @@
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
       "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
-      "automaticFittingsHeader": "Raccords générés automatiquement"
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
     "auditTrailAttachments": {
       "title": "Pièces jointes"
@@ -834,7 +699,8 @@
     "replaceItem": {
       "title": "Remplacer l'article",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Article à remplacer"
+      "itemToReplaceTitle": "Article à remplacer",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -1133,6 +999,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "drawingCompare": "Comparaison de dessins",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

@@ -8,8 +8,10 @@ import {
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings,
+} from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
@@ -54,6 +56,7 @@ describe('CanvasComponent', () => {
       return of(polarSettings);
     },
     selectedOrDefaultStyle$: of(),
+    showSegmentLength$: of()
   };
 
   let spyResult: any;
