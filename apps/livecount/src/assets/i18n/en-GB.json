@@ -33,6 +33,7 @@
     "takeoff": "Takeoff"
   },
   "drawings": {
+    "convertDrawing": "Failed to process drawing",
     "editDrawingName": "Failed to update the drawing name to "
   },
   "ticksheet": {

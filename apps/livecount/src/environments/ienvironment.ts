@@ -23,6 +23,7 @@ export interface IEnvironment {
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
+  readonly drawingTrimbleConversionURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
   readonly autocountURI: string;
@@ -94,6 +95,7 @@ export class IEnvironmentTest implements IEnvironment {
   estimateURI = null;
   drawingsURI = null;
   drawingConvertURI = null;
+  drawingTrimbleConversionURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
   autocountURI = null;

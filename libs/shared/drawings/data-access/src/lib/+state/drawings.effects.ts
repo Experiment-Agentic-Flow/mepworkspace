@@ -52,16 +52,20 @@ import {
   EditDrawingStatusSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
-  EditMultipleDrawingsScaleSuccess
+  EditMultipleDrawingsScaleSuccess,
+  BeginConversion,
+  BeginConversionSuccess,
+  SaveDocumentToConvertError,
+  BeginConversionError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
-import { Store } from '@ngrx/store';
 import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
 import { IsometricScalesService } from '../services/isometric-scales.service';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 
 @Injectable({
   providedIn: 'root',
@@ -74,6 +78,7 @@ export class DrawingsEffects {
     private toastService: ToastService,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
+    private trimbleConversionService: TrimbleConversionService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
   ) { }
@@ -117,6 +122,39 @@ export class DrawingsEffects {
     )
   );
 
+  saveDocumentToConvert$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.SaveDocumentToConvert),
+      mergeMap((action: { fileName: string; estimateId: string; drawingId: string }) => {
+        return this.drawingService.saveDocumentToConvert(action.drawingId, action.estimateId).pipe(
+          map(() => {
+            return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
+          })
+        );
+      })
+    )
+  );
+
+  beginConversion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.BeginConversion),
+      mergeMap((action: { originalFileName: string; estimateId: string; drawingId: string }) => {
+        return this.trimbleConversionService.begin(action.drawingId, action.estimateId, action.originalFileName).pipe(
+          map(() => {
+            return new BeginConversionSuccess(action.drawingId);
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(new BeginConversionError(error, action.drawingId));
+          })
+        );
+      })
+    )
+  );
 
   convertDrawing$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {

@@ -13,12 +13,14 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
-import { UploadRequest } from '../models/upload-request';
-import { UploadRequestResponse } from '../models/upload-request-response';
-import { DrawingsService } from '../services/drawings.service';
+import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
+  BeginConversion,
+  BeginConversionError,
+  BeginConversionSuccess,
   ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
@@ -57,6 +59,8 @@ import {
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
+  SaveDocumentToConvert,
+  SaveDocumentToConvertError,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
@@ -65,6 +69,8 @@ import { DrawingsEffects } from './drawings.effects';
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
 
+  let drawingsService: DrawingsService;
+  let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
 
@@ -83,9 +89,11 @@ describe('DrawingsEffects', () => {
     stateService.isometricScale$ = of(false);
     stateService.enableAutoCount$ = of(false);
 
-    const drawingsServiceStub = MockService(DrawingsService);
+    drawingsService = MockService(DrawingsService);
 
     const toastServiceStub = MockService(ToastService);
+
+    trimbleConversionService = MockService(TrimbleConversionService);
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(key) {
@@ -126,10 +134,11 @@ describe('DrawingsEffects', () => {
       providers: [
         DrawingsEffects,
         DataPersistence,
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
+        { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: StateService, useFactory: () => stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -226,6 +235,66 @@ describe('DrawingsEffects', () => {
       expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('saveDocumentToConvert$', () => {
+    it('should dispatch BeginConversion on success', () => {
+      spyOn(drawingsService, 'saveDocumentToConvert').and.callFake(() => {
+        return of({} as UploadDocument);
+      });
+      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
+        hot('-a-|', {
+          a: new BeginConversion('file-name', 'estimate-id', 'drawing-id'),
+        })
+      );
+    });
+
+    it('should dispatch SaveDocumentToConvertError on error', () => {
+      spyOn(drawingsService, 'saveDocumentToConvert').and.returnValue(cold('#', {}, 'sad thing'));
+      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
+        hot('-a-|', {
+          a: new SaveDocumentToConvertError('sad thing', 'file-name', 'estimate-id', 'drawing-id'),
+        })
+      );
+    });
+  });
+
+  describe('beginConversion$', () => {
+    it('should dispatch BeginConversionSuccess on success', () => {
+      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a-|', { a: new BeginConversion('file-name', 'estimate-id', 'drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.beginConversion$).toBeObservable(
+        hot('-a-|', {
+          a: new BeginConversionSuccess('drawing-id'),
+        })
+      );
+    });
+
+    it('should dispatch BeginConversionError on error', () => {
+      spyOn(trimbleConversionService, 'begin').and.returnValue(cold('#', {}, 'sad thing'));
+      actions$ = hot('-a-|', { a: new BeginConversion('file-name', 'estimate-id', 'drawing-id') });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.beginConversion$).toBeObservable(
+        hot('-a-|', {
+          a: new BeginConversionError('sad thing', 'drawing-id'),
+        })
+      );
     });
   });
 
@@ -350,6 +419,7 @@ describe('DrawingsEffects', () => {
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
+
   describe('deleteDrawings', () => {
     it('should call the service to delete the drawings', () => {
       actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
@@ -1004,6 +1074,7 @@ describe('DrawingsEffects', () => {
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
+
   describe('editDrawingStatus$', () => {
     it('should call updateDrawing with correct params', () => {
       actions$ = hot('a', { a: new EditDrawingStatus('drawingId', 1, 2) });
@@ -1052,6 +1123,7 @@ describe('DrawingsEffects', () => {
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
+
   describe('getDrawingsWithAnnotations$', () => {
     it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
       const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
