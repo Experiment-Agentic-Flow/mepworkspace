@@ -214,7 +214,6 @@ describe('Contacts Reducer', () => {
       ...initialState,
       contacts: contactsAfterDelete,
       isBusy: false,
-      isPanelOpen: false,
       alterActionContactStatus: true,
     });
   });
@@ -236,7 +235,6 @@ describe('Contacts Reducer', () => {
     };
 
     initialState.isBusy = true;
-    initialState.isPanelOpen = true;
     initialState.alterActionContactStatus = false;
     initialState.contacts = [contact];
 
@@ -246,18 +244,16 @@ describe('Contacts Reducer', () => {
       ...initialState,
       contacts: [contact],
       isBusy: false,
-      isPanelOpen: false,
       alterActionContactStatus: true,
     });
   });
 
   it('DeleteContact - should update status to busy', () => {
     const deleteContactAction = createAction(ContactsActionTypes.DeleteContact);
-    initialState.isPanelOpen = false;
 
     const newState = contactsReducer(initialState, deleteContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: true, isPanelOpen: true });
+    expect(newState).toEqual({ ...initialState, isBusy: true});
   });
 
   it('DeleteContactFailure - should put the busy status on false', () => {
@@ -266,7 +262,7 @@ describe('Contacts Reducer', () => {
 
     const newState = contactsReducer(initialState, deleteContactAction);
 
-    expect(newState).toEqual({ ...initialState, isBusy: false, isPanelOpen: true });
+    expect(newState).toEqual({ ...initialState, isBusy: false});
   });
 
   it('OpenPanel - should put the panel status on true', () => {
