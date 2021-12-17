@@ -24,10 +24,16 @@
     "company": "Company",
     "continue": "Continue"
   },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
+  },
   "menu": {
     "takeoff": "Takeoff"
   },
   "drawings": {
+    "convertDrawing": "Failed to process drawing",
     "editDrawingName": "Failed to update the drawing name to "
   },
   "ticksheet": {
@@ -91,6 +97,10 @@
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
     }
   },
   "autoCount": {
@@ -176,6 +186,27 @@
       "help": "Help",
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired"
-    }
+    },
+    "companySettings": "Company Settings"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "CH": "Switzerland",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Company Settings",
+    "continue": "Continue",
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industryResetError": "An error occurred, please try again."
   }
 }

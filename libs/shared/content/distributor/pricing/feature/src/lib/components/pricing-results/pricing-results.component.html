@@ -5,4 +5,12 @@
   <div class="price-results-grid-container mep-grid mep-grid-compact">
     <mep-grid [gridOptions]="gridOptions"></mep-grid>
   </div>
+
+  <mep-pricing-status
+    *ngIf="isPriceReceiving"
+    [statusHeading]="t('priceReceivingHeader')"
+    [statusMessage]="t('priceReceivingMessage')"
+    [methodName]="loaderStopMethodName"
+    (close)="onCloseLoader($event)"
+  ></mep-pricing-status>
 </div>

@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access'
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
+  appUserRoutePath$: Observable<string> = of('projects');
 
   constructor(
     private customerFacade: CustomerFacade,

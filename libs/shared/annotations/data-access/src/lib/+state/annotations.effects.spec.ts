@@ -309,11 +309,14 @@ const mockStyle = {
       actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsSuccess(expected) }));
       expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(toastSpy).toHaveBeenCalledWith('en.graphicalTakeoff.split.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -413,11 +416,14 @@ const mockStyle = {
       actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsError() }));
       expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(toastSpy).toHaveBeenCalledWith('en.graphicalTakeoff.split.failure');
     });
   });
 
