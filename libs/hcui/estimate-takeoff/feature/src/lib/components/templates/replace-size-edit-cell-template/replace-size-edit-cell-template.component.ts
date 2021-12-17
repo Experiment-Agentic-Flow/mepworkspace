@@ -2,7 +2,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -14,6 +14,7 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
   selectedItemData: EstimateLineItem;
+  showMultipleSizes: boolean;
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
@@ -23,6 +24,12 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
   ngOnInit(): void {
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedItemData = selectedLineItem;
+      this.showMultipleSizes =
+        this.selectedItemData != null &&
+        this.selectedItemData.sizes?.length > 1 &&
+        this.selectedItemData.catalog != Catalog.Custom
+          ? true
+          : false;
     });
   }
 

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -16,9 +17,11 @@ export class ReplaceSizeHeaderCellTemplateComponent extends BaseCellTemplateComp
 
   ngOnInit(): void {}
 
-  displayStar(cell) {
+  checkIsRequiredField(cell) {
     const selectedItemData = super.loadCellLookupData(cell);
 
-    return selectedItemData && selectedItemData.sizes?.length > 1 ? true : false;
+    return selectedItemData != null && selectedItemData.sizes?.length > 1 && selectedItemData.catalog != Catalog.Custom
+      ? true
+      : false;
   }
 }
