@@ -28,7 +28,7 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   lcFeatures$: Observable<boolean>;
-  convertingDrawings$: Observable<Drawing[]>;
+  convertingDrawings$: Observable<Partial<Drawing>[]>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;

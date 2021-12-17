@@ -111,7 +111,6 @@ export class AnnotationSplitProcessor {
        
     newCircle.set({
       ordinal: line.ordinal + 1,
-      adder: 0,
       top: newCircleLocation.y,
       left: newCircleLocation.x,
     });

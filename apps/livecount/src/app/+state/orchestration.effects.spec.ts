@@ -3,7 +3,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseActionTypes, LicenseCheckedOut, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { InitialFeatureFlagSuccess } from '@hcworkspace/shared/mep-license/data-access';
@@ -15,6 +15,7 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SelectRegionForCompanySettings, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -53,13 +54,74 @@ describe('Orchestration effects', () => {
     expect(service).toBeTruthy();
   }));
 
-  describe('initialFeatureFlagSuccess$', () => {
-    it('should dispatch doWorkBehindFeatureFlag action', () => {
+  describe('loadSettings$', () => {
+    it('should dispatch LoadCompanySettings action on InitialFeatureFlagSuccess', () => {
       actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.initialFeatureFlagSuccess$).toBeObservable(
-        hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() })
+      expect(subject.loadSettings$).toBeObservable(
+        hot('a', { a: new LoadCompanySettings() })
+      );
+    });
+  });
+
+  describe('clearCompanySettings$', () => {
+    it('should dispatch ClearCompanySettings on LicenseCheckedOut action', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
+      expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
+    });
+  });
+
+  describe('workBehindFeatureFlag$', () => {
+    it('should dispatch doWorkBehindFeatureFlag & UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new CompanySettingsLoaded(<any>{}) });
+      expect(subject.workBehindFeatureFlag$).toBeObservable(hot('(ab)', {
+        a: OrchestrationActions.doWorkBehindFeatureFlag(),
+        b: new UpdateCompanySettingsLoading(true)
+      }));
+    });
+
+    it('should dispatch doWorkBehindFeatureFlag & UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new CompanySettingsSaved(<any>{}) });
+      expect(subject.workBehindFeatureFlag$).toBeObservable(hot('(ab)', {
+        a: OrchestrationActions.doWorkBehindFeatureFlag(),
+        b: new UpdateCompanySettingsLoading(true)
+      }));
+    });
+  });
+
+
+  describe('selectRegion$', () => {
+    it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
+      expect(subject.selectRegion$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToRegion() }));
+    });
+  });
+
+  describe('updateCompanySettingsLoading$', () => {
+    it('should dispatch UpdateCompanySettingsLoading action on navigateToHome', () => {
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      actions$ = hot('a', { a: OrchestrationActions.navigateToHome });
+      expect(subject.updateCompanySettingsLoading$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    });
+  });
+
+  describe('loginAndCustomerSetupDone$', () => {
+    it('should dispatch navigateToHome on loginAndCustomerSetupDone action', () => {
+      actions$ = hot('a', {
+        a: OrchestrationActions.loginAndCustomerSetupDone(),
+      });
+
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loginAndCustomerSetupDone$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.navigateToHome(),
+        })
       );
     });
   });
