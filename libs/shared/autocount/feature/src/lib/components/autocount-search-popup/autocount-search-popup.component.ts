@@ -2,7 +2,9 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter, take } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-autocount-search-popup',
@@ -36,22 +38,29 @@ export class AutoCountSearchPopupComponent {
     private translocoService: TranslocoService,
     private cropImageService: CropImageService
   ) {
-    this.rotationsList = [
-      {
-        value: this.ORIGINAL_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.originalRotation'),
-      },
-      {
-        value: this.CARDINAL_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.cardinalRotations'),
-      },
-      {
-        value: this.CUSTOM_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotations'),
-      },
-    ];
-    this.selectedRotation = this.rotationsList[0];
-    this.onChangeRotation();
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
+        take(1)
+      )
+      .subscribe(() => {
+        this.rotationsList = [
+          {
+            value: this.ORIGINAL_ROTATION,
+            label: this.translocoService.translate(`${featureScopeName}.search.originalRotation`),
+          },
+          {
+            value: this.CARDINAL_ROTATION,
+            label: this.translocoService.translate(`${featureScopeName}.search.cardinalRotations`),
+          },
+          {
+            value: this.CUSTOM_ROTATION,
+            label: this.translocoService.translate(`${featureScopeName}.search.customRotations`),
+          },
+        ];
+        this.selectedRotation = this.rotationsList[0];
+        this.onChangeRotation();
+      });
   }
 
   isSecondary() {
@@ -106,11 +115,11 @@ export class AutoCountSearchPopupComponent {
 
   formatRangeSliderLabel = (value: number) => {
     if (value === 0) {
-      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationStartLabel');
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationStartLabel`);
     }
 
     if (value === 360) {
-      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationEndLabel');
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationEndLabel`);
     }
 
     return value + '';

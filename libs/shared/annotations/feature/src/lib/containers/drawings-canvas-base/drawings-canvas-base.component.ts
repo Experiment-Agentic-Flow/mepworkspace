@@ -382,16 +382,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
     this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
+    
     if (isReviewOnDrawingInProgress) {
       this.autoCountToastContent = this.translocoService.translate(
-        'graphicalTakeoff.autoCountToast.contentReviewOnDrawing'
+        'autoCount.toast.contentReviewOnDrawing'
       );
       this.autoCountToastCancelButton = this.translocoService.translate(
-        'graphicalTakeoff.autoCountToast.cancelButtonReviewOnDrawing'
+        'autoCount.toast.cancelButtonReviewOnDrawing'
       );
-    } else {
-      this.autoCountToastContent = this.translocoService.translate('graphicalTakeoff.autoCountToast.toastContent');
-      this.autoCountToastCancelButton = this.translocoService.translate('graphicalTakeoff.autoCountToast.cancelButton');
+    } else if (isAutoCountTool) {
+      this.autoCountToastContent = this.translocoService.translate('autoCount.toast.toastContent');
+      this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButton');
     }
   }
 
