@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { of } from 'rxjs';
-import { ProjectsSharedFeatureStateService } from './shared-projects-state.service';
+import { ProjectsStateService } from './projects-state.service';
 
 describe('Service: ProjectsSharedStateService', () => {
   beforeEach(() => {
@@ -14,18 +14,18 @@ describe('Service: ProjectsSharedStateService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [ProjectsSharedFeatureStateService, { provide: LicenseFacade, useFactory: () => LicenseFacadeStub }],
+      providers: [ProjectsStateService, { provide: LicenseFacade, useFactory: () => LicenseFacadeStub }],
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ProjectsSharedFeatureStateService);
+    const subject = TestBed.inject(ProjectsStateService);
     expect(subject).toBeTruthy();
   });
 
   describe('licenseId$', () => {
     it('should provide the license', () => {
-      const subject = TestBed.inject(ProjectsSharedFeatureStateService);
+      const subject = TestBed.inject(ProjectsStateService);
       const emits = [];
       subject.license$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({
@@ -38,7 +38,7 @@ describe('Service: ProjectsSharedStateService', () => {
 
   describe('userId$', () => {
     it('should provide the userId$', () => {
-      const subject = TestBed.inject(ProjectsSharedFeatureStateService);
+      const subject = TestBed.inject(ProjectsStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('111');
@@ -48,7 +48,7 @@ describe('Service: ProjectsSharedStateService', () => {
       const lFacadeStub = TestBed.inject(LicenseFacade);
       lFacadeStub.license$ = of(null);
 
-      const subject = TestBed.inject(ProjectsSharedFeatureStateService);
+      const subject = TestBed.inject(ProjectsStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toBeUndefined();
