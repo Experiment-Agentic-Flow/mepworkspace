@@ -275,7 +275,7 @@ describe('DataSerializer', () => {
     });
   });
 
-  describe('saveObjectsAsTransaction', () => {
+  describe('saveAnnotationGroups', () => {
     it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
       spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{objects:[{id:"12345"}], options: {test: "test123"} });
 
