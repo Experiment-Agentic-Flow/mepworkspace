@@ -286,7 +286,6 @@ export class CanvasManager {
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
-    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -352,6 +351,10 @@ export class CanvasManager {
     this.setPolarMode(false);
 
     return true;
+  }
+
+  setShowSegmentLength(segmentLength: boolean) {
+    Config.showSegmentLength = segmentLength !== false;
   }
 
   teardown() {
