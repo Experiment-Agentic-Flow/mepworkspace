@@ -3,14 +3,13 @@
     <h2 class="items" id="priceResultsTitle">{{ t('priceResults') }}</h2>
   </div>
   <div class="price-results-grid-container mep-grid mep-grid-compact">
-    <mep-grid [gridOptions]="gridOptions"></mep-grid>
+    <mep-grid [gridOptions]="gridOptions">
+    </mep-grid>
   </div>
 
   <mep-pricing-status
-    *ngIf="isPriceReceiving"
     [statusHeading]="t('priceReceivingHeader')"
     [statusMessage]="t('priceReceivingMessage')"
-    [methodName]="loaderStopMethodName"
-    (close)="onCloseLoader($event)"
+    (hidden)="onPricingStatusHidden($event)"
   ></mep-pricing-status>
 </div>

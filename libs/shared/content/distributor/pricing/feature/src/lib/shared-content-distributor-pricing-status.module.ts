@@ -7,4 +7,4 @@ import { PricingStatusComponent } from './components/pricing-status/pricing-stat
   declarations: [PricingStatusComponent],
   exports: [PricingStatusComponent],
 })
-export class SharedContentDistributorPricingStatusFeatureModule {}
+export class SharedContentDistributorPricingStatusModule {}

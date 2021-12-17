@@ -3,11 +3,9 @@
 
   <div *transloco="let t; read:'summary.distributorPricing'">
     <mep-pricing-status
-      *ngIf="isPricingStatusVisible"
       [statusHeading]="t('updatingPricingHeader')"
       [statusMessage]="t('updatingPricingMessage')"
-      methodName="DistributorPriceUpdatesApplied"
-      (close)="onClosePricingStatus($event)"
+      (hidden)="onPricingStatusHidden($event)"
     >
     </mep-pricing-status>
   </div>

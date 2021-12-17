@@ -30,7 +30,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject();
   private estimateId: string;
-  private applicationId = 'hcui';
+  private applicationId = 'mep'; // Need to inject this as a token
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   selectedItems = [];
@@ -176,7 +176,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         itemDescription: item.itemDescription,
         quantity: item.quantity,
         size: item.sizeString,
-        priceLaborUnit: item.priceLaborUnitDisplayValue,
+        uom: parseInt(item.priceLaborUnitDisplayValue.trim()),
         source: this.mapDistributorPricingItemSource(item.catalog),
         budget: item.priceTotal,
       }))

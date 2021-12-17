@@ -14,7 +14,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedContentDistributorPricingStatusFeatureModule } from './shared-content-distributor-pricing-status-feature.module';
+import { SharedContentDistributorPricingStatusModule } from './shared-content-distributor-pricing-status.module';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -48,7 +48,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorSharedUiModule,
     SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
-    SharedContentDistributorPricingStatusFeatureModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     DistributorPricingComponent,
