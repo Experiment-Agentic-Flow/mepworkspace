@@ -134,7 +134,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
     this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting as Drawing[]])
     );
 
     this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(
