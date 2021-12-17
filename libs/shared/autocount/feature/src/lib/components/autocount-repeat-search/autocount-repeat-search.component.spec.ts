@@ -4,7 +4,7 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AutocountRepeatSearchComponent } from './autocount-repeat-search.component';
 import { hot } from 'jasmine-marbles';
@@ -72,14 +72,22 @@ describe('AutocountRepeatSearchComponent', () => {
       );
     });
 
-    it('should filter drawings', () => {
-      const drawings: Drawing[] = [{ isDigitalDrawing: true } as Drawing, { isDigitalDrawing: true } as Drawing];
+    it('should filter drawings and exclude actual drawing', () => {
+      const actualDrawing: Drawing = { id: 'drawingId1', isDigitalDrawing: true } as Drawing;
+      const drawings: Drawing[] = [
+        actualDrawing,
+        { id: 'drawingId2', isDigitalDrawing: false } as Drawing,
+        { id: 'drawingId3', isDigitalDrawing: true } as Drawing,
+      ];
 
+      stateService.activeDrawing$ = of(actualDrawing);
       stateService.allDrawings$ = hot('-a|', { a: drawings });
 
       initComponent();
 
-      expect(component.allDrawings$).toBeObservable(hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing) }));
+      expect(component.allDrawings$).toBeObservable(
+        hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id) })
+      );
     });
   });
 
@@ -91,6 +99,16 @@ describe('AutocountRepeatSearchComponent', () => {
 
       expect(cancelSpy).toHaveBeenCalled();
     });
+
+    it('should reset selected items for searches and drawings', () => {
+      component.searchesList.selectedItemKeys = ['searchId1', 'searchId2'];
+      component.drawingsList.selectedItemKeys = ['drawingsId1', 'drawingId2'];
+
+      component.onCancel();
+
+      expect(component.searchesList.selectedItemKeys).toEqual([]);
+      expect(component.drawingsList.selectedItemKeys).toEqual([]);
+    });
   });
 
   describe('onSearch', () => {
@@ -100,6 +118,16 @@ describe('AutocountRepeatSearchComponent', () => {
       component.onSearch();
 
       expect(cancelSpy).toHaveBeenCalled();
+    });
+
+    it('should reset selected items for searches and drawings', () => {
+      component.searchesList.selectedItemKeys = ['searchId1', 'searchId2'];
+      component.drawingsList.selectedItemKeys = ['drawingsId1', 'drawingId2'];
+
+      component.onCancel();
+
+      expect(component.searchesList.selectedItemKeys).toEqual([]);
+      expect(component.drawingsList.selectedItemKeys).toEqual([]);
     });
   });
 });

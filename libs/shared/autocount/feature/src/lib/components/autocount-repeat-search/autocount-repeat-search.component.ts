@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { Observable } from 'rxjs';
+import { DxListComponent } from 'devextreme-angular';
+import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -12,6 +13,9 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./autocount-repeat-search.component.scss'],
 })
 export class AutocountRepeatSearchComponent {
+  @ViewChild('searchesList') searchesList: DxListComponent;
+  @ViewChild('drawingsList') drawingsList: DxListComponent;
+
   @Output() repeatSearch = new EventEmitter();
   @Output() close = new EventEmitter();
 
@@ -23,8 +27,8 @@ export class AutocountRepeatSearchComponent {
       map((searches) => searches.filter((s) => s.isDone && s.isRepeatable))
     );
 
-    this.allDrawings$ = this.stateService.allDrawings$.pipe(
-      map((drawings) => drawings.filter((d) => d.isDigitalDrawing))
+    this.allDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
     );
   }
 
@@ -37,6 +41,9 @@ export class AutocountRepeatSearchComponent {
   }
 
   private reset() {
+    this.searchesList.selectedItemKeys = [];
+    this.drawingsList.selectedItemKeys = [];
+
     this.close.emit();
   }
 }
