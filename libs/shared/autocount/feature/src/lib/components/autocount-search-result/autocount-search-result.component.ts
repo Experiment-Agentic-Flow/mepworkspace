@@ -59,7 +59,7 @@ export class AutoCountSearchResultComponent {
       this.allResultsSelected = true;
 
       this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
-      this.remainingSelectionCount = this.filteredMatches.length; // TODO: will be updated in a future story
+      this.remainingSelectionCount = this.filteredMatches.length;
 
       if (this.currentSearchConfidence !== this.currentConfidence) {
         this.onChangedSearchConfidence(this.currentConfidence);
