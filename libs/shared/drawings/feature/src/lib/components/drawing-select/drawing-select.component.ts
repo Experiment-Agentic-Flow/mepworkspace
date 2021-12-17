@@ -129,7 +129,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     );
 
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all, ...converting])
+      map(([all, converting]) => [...all, ...converting as Drawing[]])
     );
 
     this.featureFlags$ = this.stateService.featureFlags$;

@@ -276,6 +276,14 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(component.contentSearchOptions.actions.addSearchItem.isVisible).toEqual(false);
   });
 
+  it('should not add assemblies in content search options providers', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
+  });
+
   describe('onContentSearchReady', () => {
     it('should disable replace item button and call setSelectedLineItem with null when a search result item is not defined', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
