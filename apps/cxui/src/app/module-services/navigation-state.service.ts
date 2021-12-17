@@ -3,7 +3,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
-import { CxuiMenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
@@ -29,7 +29,7 @@ export class NavigationStateService implements StateService {
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
       filter(([menuType, isLoaded]) => menuType && isLoaded),
-      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType as CxuiMenuType))
+      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
   }
 
