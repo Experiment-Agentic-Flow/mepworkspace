@@ -1885,8 +1885,8 @@ describe('CanvasManager', () => {
     );
   });
 
-  it('removeGroupById should remove objects of group from canvas', () => {
-    canvasManager.removeGroupById('groupId');
+  it('removeAnnotationGroupById should remove objects of group from canvas', () => {
+    canvasManager.removeAnnotationGroupById('groupId');
  
     expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
    });

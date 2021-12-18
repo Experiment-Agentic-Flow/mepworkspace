@@ -764,58 +764,41 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDataChanged(event: any) {
-    switch (event?.action) {
-      case 'save': {
-        if (!event.data) {
-          return;
-        }
-
-        if (event.data.options.saveType === SaveType.split) {
-          this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
-        } else {
-          const { objects, groupCount, options } = event.data;
-          if (event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
-            this.quantityEventData = event.data;
-            this.toggleQuantityPopup(true);
-          } else {
-          this.saveAnnotationObjects(objects, groupCount, options);
+    if (!event.data) {
+      return;
+    }
+    this.quantityEventData = event.data;
+    if (event.data.options.isNew && event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
+      this.toggleQuantityPopup(true);
+    } else {
+      switch (event?.action) {
+        case 'save': {
+          if (event.data.options.saveType === SaveType.split) {
+            this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
           }
+          else if (!this.isIsometric || (this.isIsometric && event.data?.objects[1]?.groupType !== 'connectedLine')) {
+            const { objects, groupCount, options } = event.data;
+            this.saveAnnotationObjects(objects, groupCount, options);
+          }
+          break;
         }
-        break;
       }
     }
   }
 
+  onQuantityCanceled() {
+    this.canvasManager.removeAnnotationGroupById(this.quantityEventData.objects[1].groupId);
+    this.toggleQuantityPopup(false);
+  }
+
   onQuantitySubmitted(quantity) {
+    const options = { isNew: true, runEnded: true }
     this.annotationsFacade.setSelectedAnnotationIsoLength(this.quantityEventData.objects[1].groupId, quantity);
     setTimeout(() => { // Delay to allow to set isoLength to annotation segment.
-      this.saveIsoQuantity(this.quantityEventData.objects)
+      const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
+      this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+      this.saveAnnotationObjects(this.quantityEventData.objects, this.quantityEventData.groupCount, { ...this.quantityEventData.options, ...options })
     });
-  }
-
-  onQuantityCanceled() {
-    this.canvasManager.removeGroupById(this.quantityEventData.objects[1].groupId);
-    this.toggleQuantityPopup(false);
-  }
-
-   saveIsoQuantity(
-    objects: (Annotation & { rawShape: string })[]
-  ) {
-    if (objects?.length < 1) {
-      return;
-    }
-    const partialGroup = this.annotationSerializer.groupObjects(objects, this.selectedItemId);
-    this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-    const isLinked = Boolean(objects[0].takeoffId);
-    if (isLinked) {
-      setTimeout(() => { // Delay to allow to update current annotation group.
-        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
-        return;
-      });
-    } else {
-      this.saveUnlinkedAnnotationObjects(objects);
-    }
-    this.toggleQuantityPopup(false);
   }
 
   private saveAnnotationObjects(
@@ -830,13 +813,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+        setTimeout(() => { // Delay to allow to update current annotation group.
         this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
         return;
+      });
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
+    this.toggleQuantityPopup(false);
   }
 
   //Saves multiple annotationGroups in one transaction

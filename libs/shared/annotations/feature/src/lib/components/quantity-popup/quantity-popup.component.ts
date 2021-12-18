@@ -18,12 +18,13 @@ export class QuantityPopupComponent implements OnChanges {
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnChanges(): void {
+    this.submitted = false;
     this.createQuantityForm();
   }
 
-  createQuantityForm(){
+  createQuantityForm() {
     this.quantityForm = this.formBuilder.group({
-      quantity: [0,[ Validators.required, Validators.min(0)]],
+      quantity: [null, [Validators.required, Validators.min(0.25)]],
     });
   }
 

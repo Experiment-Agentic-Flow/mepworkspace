@@ -618,7 +618,7 @@ export class CanvasManager {
     }
   }
 
-  removeGroupById(groupId: string) {
+  removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
     ActiveCanvas.canvas.remove(...group);
     ActiveCanvas.canvas.requestRenderAll();
