@@ -2047,9 +2047,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
           component.onDataChanged(fakeEvent);
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();;
+          setTimeout(() => {
+            expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+            expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+          });
         })
 
         it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
@@ -2128,13 +2129,31 @@ describe('DrawingsCanvasBaseComponent', () => {
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
-            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
           };
           spyOn(component, 'toggleQuantityPopup').and.callThrough();
           component.isIsometric = true;
           component.onDataChanged(fakeEvent);
 
           expect(component.showQuantityPopup).toBeTruthy();
+        });
+      });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'circle', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeFalsy();
         });
       });
     });
@@ -3392,24 +3411,23 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
   });
 
-  it('should call onQuantitySubmitted', () => {
+  it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const setSelectedAnnotationIsoLengthSpy = spyOn(annotationsFacade, 'setSelectedAnnotationIsoLength');
     const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
     const fakeEvent = {
       action: 'save',
-      objects: mockObject
+      objects: mockObject,
+      groupCount: <any>{ countedLength: 12,  countedCount: 0 },
+      options: { runEnded: false, isNew: false },
     };
     component.quantityEventData = fakeEvent;
-    setTimeout(() => {
-      component.saveIsoQuantity(fakeEvent.objects)
-    })
     component.onQuantitySubmitted(6);
 
     expect(setSelectedAnnotationIsoLengthSpy).toHaveBeenCalled();
   });
 
-  it('should call onQuantityCanceled', () => {
+  it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {
     const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
     const fakeEvent = {
       action: 'save',
@@ -3418,7 +3436,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     component.quantityEventData = fakeEvent;
     component.onQuantityCanceled();
 
-    expect(canvasManager.removeGroupById as jasmine.Spy).toHaveBeenCalled();
+    expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
   });
 
 });

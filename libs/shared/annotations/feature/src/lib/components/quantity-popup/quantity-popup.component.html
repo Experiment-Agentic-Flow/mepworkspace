@@ -1,19 +1,20 @@
-<form [formGroup]="quantityForm" id="quantityForm">
+<form [formGroup]="quantityForm" id="quantityForm" (ngSubmit)="onSave()">
   <div id="quantityPopup" [class.open]="showQuantityPopup" *transloco="let t; read: 'sharedAnnotations.quantityPopup'">
     <div class="form-group">
       <h4 id="header">{{t('enterTotalLength')}}</h4>
       <label class="theme-input-label theme-input-required-asterisk">{{t('quantity')}}</label>
-      <input type="number" class="theme-input" formControlName="quantity" min="0" placeholder="{{t('enterQuantity')}}">
+      <input type="number" class="theme-input" step="0.1" formControlName="quantity" min="0.25" maxLength="9999999999"
+        onKeyPress="if(this.value.length==10) return false;" placeholder="{{t('enterQuantity')}}">
       <div *ngIf="submitted && quantityForm.get('quantity').errors" class="invalid">
         {{ t('quantityRequired') }}
       </div>
     </div>
     <div class="buttons-section">
-      <button class="btn btn-secondary" (click)="cancel()">
+      <button type="button" class="btn btn-secondary" (click)="cancel()">
         {{t('cancel')}}
       </button>
 
-      <button class="btn btn-primary" (click)="onSave()">
+      <button type="submit" class="btn btn-primary">
         {{t('save')}}
       </button>
     </div>
