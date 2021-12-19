@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import {
   DxAccordionModule,
   DxPopupModule,
@@ -49,6 +50,16 @@ import { AutocountResultMatchesComponent } from './components/autocount-result-m
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
     AutoCountToastComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
   ],
 })
 export class SharedAutocountFeatureModule {}

@@ -1362,7 +1362,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('replace audit trail item button', () => {
     [
-      { tooltip: 'estimateTakeoff.enabledReplaceButtonTooltip', state: 'enabled', selectedRowsData: [{}] },
+      {
+        tooltip: 'estimateTakeoff.disabledReplaceAssemblyTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+      },
+      {
+        tooltip: 'estimateTakeoff.enabledReplaceButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: false }],
+      },
       { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
@@ -1373,7 +1382,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
@@ -1413,10 +1423,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', isAssembly: false }] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should not be enabled if selected row has been assembly', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', isAssembly: true }] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
     });
 
     it('should be visible if isLineItemReplaceEnabled is true', () => {

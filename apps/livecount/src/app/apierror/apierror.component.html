@@ -1,0 +1,15 @@
+<div id="errorPageContainer" class="flex-container" *transloco="let t; read: 'error'">
+
+  <div id="errorPageCard" class="card card-small">
+    <div id="errorPageCardBody" class="card-body">
+      <div id="errorPageCardTitle" class="card-title card-text">
+        {{t('errorPageTitle')}}
+      </div>
+      <div id="errorPageCardText" class="card-body-text card-text">
+        {{t('errorPageCardMessage')}}
+      </div>
+      <button id="errorPageCardButton" class="error-card-button btn btn-primary" (click)="logout()">
+        {{t('errorPageButtonText')}}
+      </button>
+    </div>
+</div>
