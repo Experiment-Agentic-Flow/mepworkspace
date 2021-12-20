@@ -42,7 +42,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   private handleNewRow(gridInstance: dxDataGrid, existingCategoryItem: any, key: string) {
     if (existingCategoryItem.isPlaceholderRow) {
       //update the placeholder row when the category has no tags
-      this.updateRow(gridInstance, existingCategoryItem, key);
+      this.updateRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
     } else {
       //insert a new row when the category has tags
       this.insertRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
@@ -78,13 +78,14 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     gridInstance.endUpdate();
   }
 
-  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: any, key: string) {
+  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
     const newItem = {
       id: existingCategoryItem.id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
       forestId: existingCategoryItem.forestId,
       nodeName: '',
+      color: existingCategoryItem.color,
       isNewNode: true,
       isPlaceholderRow: true,
     };
@@ -135,9 +136,10 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       const newItem = {
         id: selectedRowData[0].id,
         treeId: selectedRowData[0].treeId,
-        treeName: newRowKey,
+        treeName: selectedRowData[0]?.treeName,
         forestId: selectedRowData[0].forestId,
         nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+        color: selectedRowData[0].color,
         isPlaceholderRow: true,
       };
       dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);

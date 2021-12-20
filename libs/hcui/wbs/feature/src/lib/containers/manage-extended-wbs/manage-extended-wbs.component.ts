@@ -102,9 +102,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       take(1)
     );
 
-    combineLatest([this.wbsFacade.customerWbsNodes$, wbsTreeList$])
+    combineLatest([this.wbsFacade.customerWbsNodes$, wbsTreeList$, this.wbsFacade.customerForestId$])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([customerWbsNodes, wbsTreeList]) => {
+      .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
+        this.customerForestId = customerForestId;
         this.customerWbsNodes = cloneDeep(customerWbsNodes);
         this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, this.customerWbsNodes);
 
@@ -129,10 +130,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
           this.isNodeReactivated = false;
         }
       });
-
-    this.wbsFacade.customerForestId$.pipe(takeUntil(this.unsubscribe)).subscribe((customerForestId) => {
-      this.customerForestId = customerForestId;
-    });
 
     this.configureGridOptions();
     this.updateDataSource();
