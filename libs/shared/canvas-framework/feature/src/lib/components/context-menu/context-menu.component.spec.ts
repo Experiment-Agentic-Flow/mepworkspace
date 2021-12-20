@@ -593,8 +593,8 @@ describe('ContextMenuComponent', () => {
               component.onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
-
-              expect(canvasManager.activateMergeMode).toHaveBeenCalled();
+    
+              expect(canvasManager.activateMergeMode).toHaveBeenCalledWith(contextInfo);
             });
           });
 

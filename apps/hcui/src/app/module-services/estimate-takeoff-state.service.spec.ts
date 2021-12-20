@@ -61,16 +61,14 @@ describe('EstimateTakeoffStateService', () => {
     get customerWbsNodes$() {
       return EMPTY;
     },
-    get deletedWbsNodes$() {
-      return EMPTY;
-    },
     get allWbsReferenceData$() {
       return EMPTY;
     },
     getWbsReferenceData() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    loadNodes() {}
+    loadNodes() {},
+    getTreeIdColors() {}
   };
 
   beforeEach(() =>
@@ -169,18 +167,6 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.customerWbsNodes$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expected);
-  });
-
-  it('should set deletedWbsNodes$ with the deletedWbsNodes$ from WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = 'testWbsTestNode';
-    spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of(expected));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.deletedWbsNodes$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
@@ -391,5 +377,16 @@ describe('EstimateTakeoffStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
+  });
+
+  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
+    const treeIds = ['treeId1', 'treeId2'];
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.getWorkBreakdownTreeIdColors(treeIds);
+
+    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 });

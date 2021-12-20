@@ -7,6 +7,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
 import Connection from './connection';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -53,7 +54,7 @@ describe('AnnotationSplitProcessor', () => {
     it('should not save the objects if event is null', () => {
       annotationSplitProcessor.splitAnnotationGroup(null)
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if selectedObject is null ', () => {
@@ -63,7 +64,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is null', () => {
@@ -73,7 +74,7 @@ describe('AnnotationSplitProcessor', () => {
       }
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if the annotation group is null ', () => {
@@ -85,7 +86,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if the annotation group is empty', () => {
@@ -97,7 +98,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is empty', () => {
@@ -108,7 +109,7 @@ describe('AnnotationSplitProcessor', () => {
       }
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if no NEW annotations were denoted as part of the split', () => {
@@ -121,7 +122,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     describe('splitPointGroup', () => {
@@ -136,10 +137,13 @@ describe('AnnotationSplitProcessor', () => {
         }
 
         annotationSplitProcessor.splitAnnotationGroup(event);
-
-        expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(
-          [annotation,{id:"1234", groupId:"NEW_GUID"}],
-          { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+  
+        expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+          [
+            { group:[annotation], crudOperation: 'save'},
+            { group:[{id:"1234", groupId:"NEW_GUID"}],crudOperation: 'save'}
+          ],
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
       });
     });
 
@@ -203,11 +207,25 @@ describe('AnnotationSplitProcessor', () => {
         jasmine.objectContaining({groupId:"NEW_GUID_1", type: "circle", id: "NEW_GUID_2"}),
       ]
 
-      const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2,annotationLine2,annotationCircle3]
+        const expectedSaveObjects = [
+          {
+            group: [ jasmine.objectContaining(annotationCircle2), annotationLine2, annotationCircle3 ],
+            crudOperation: "save"
+          },
+          {
+            group: [ 
+              {groupId:"NEW_GUID_1", type: "circle", id: "1"},
+              {groupId:"NEW_GUID_1", type: "line", id: "2"},
+              jasmine.objectContaining({groupId:"NEW_GUID_1", type: "circle", id: "NEW_GUID_2"}),
+             ],
+            crudOperation: "save"
+          },
+        ]
 
       annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2,selectedGroup);
 
-      expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(expectedGroup, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+        expect(dataSerializer.saveAnnotationGroups)
+        .toHaveBeenCalledWith(expectedSaveObjects, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
     });
   });
 
@@ -233,9 +251,9 @@ describe('AnnotationSplitProcessor', () => {
         ordinal: 0,
         top: 0,
         left: 0,
+        adder: 22,
         set(item){
           this.ordinal = item.ordinal;
-          this.adder = item.adder;
           this.top = item.top;
           this.left = item.left;
         },
@@ -248,7 +266,7 @@ describe('AnnotationSplitProcessor', () => {
 
       expect(utilities.connectLineToCircle).toHaveBeenCalledWith(connection, line, newCircle, 'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
-      expect(newCircle).toEqual(jasmine.objectContaining(<any>{groupId:"NEW_GROUP_ID", type: "circle", id: "NEW_GUID2", ordinal: 6 ,adder: 0, top: 30, left: 20 }));
+      expect(newCircle).toEqual(jasmine.objectContaining(<any>{groupId:"NEW_GROUP_ID", type: "circle", id: "NEW_GUID2", ordinal: 6 ,adder: 22, top: 30, left: 20 }));
       expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle,annotationObject);
     });
   });
