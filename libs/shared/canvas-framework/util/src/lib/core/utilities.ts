@@ -701,4 +701,31 @@ export default class Utilities {
   setObjectSpecialStyle(obj) {
     this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
   }
+
+  moveToLine(point, line): fabric.Point {
+    const a = new fabric.Point(line.x1, line.y1);
+    const b = new fabric.Point(line.x2, line.y2);
+
+    const distanceAB = a.distanceFrom(b);
+    const distanceAThis = a.distanceFrom(point);
+    const distanceRatio = distanceAThis / distanceAB;
+
+    const lerp = a.lerp(b, distanceRatio);
+
+    return lerp;
+  }
+
+  cloneDistinct(obj) {
+    let result;
+    obj.clone(cloned => {
+        result = cloned;
+        result.id = ObjectUtils.generateGuid();
+    });
+    return result;
+  }
+
+  connectLineToCircle(connection, line, circle, attachPoint) {
+    const connection1: ObjectConnection = { attach: attachPoint, line: line };
+    connection.connect(circle, [connection1]);
+  }
 }

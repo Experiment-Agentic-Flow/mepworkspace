@@ -17,7 +17,7 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
   providedIn: 'root',
 })
 export class ContextProcessor {
-  buildContextInfo(pointer: { x: number; y: number }, e: MouseEvent) {
+  buildContextInfo(pointer: { x: number; y: number }) {
     if (
       ActiveMode.mode.name === MODES.pan ||
       ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
@@ -55,7 +55,7 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
-      canvasClickPoint: ActiveCanvas.canvas.getPointer(e)
+      canvasClickPoint: null
     };
   }
 

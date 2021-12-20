@@ -1,16 +1,10 @@
-import { find } from './../../../../../../../webgl-viewer-plugin-trimbim/src/GeometryEngine/QueryHandling/find';
 import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
-import ActiveCanvas from "../+state/active-canvas";
 import DataSerializer, { SaveType } from "./data-serializer";
 import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
-import Connection, { ObjectConnection, ObjectConnectionIds } from "./connection";
-import { ObjectFactory } from './object-factory';
+import Connection from "./connection";
+import { AttachPoint } from "./enums";
 
-enum AttachPoint{
-  start = 'start',
-  end = 'end'
-}
 @Injectable({
     providedIn: 'root',
 })
@@ -87,7 +81,7 @@ export class AnnotationSplitProcessor {
     const line = newGroup[newGroup.length - 1];
 
     //Create new circle
-    const newCircle = this.cloneDistinct(circleToSplitFrom);
+    const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
     this.setNewGroupProperties(newCircle, newGroupId);
     newGroup.push(newCircle);
 
@@ -108,64 +102,8 @@ export class AnnotationSplitProcessor {
 
   }
 
-  segmentLineWithPoint(event: any) {
-    const clickedPoint = new fabric.Point(event.canvasClickPoint.x, event.canvasClickPoint.y);
-    const line1 = event.selectedObject;
-    const line2 = this.cloneDistinct(line1);
-    const prevCircle = event.group[line1.ordinal - 2];
-    const nextCircle = event.group[line1.ordinal];
-    const circle = this.cloneDistinct(prevCircle);
-    const canvas = line1.canvas;
-
-    // shift everything over in the annotations to make room for the new point and line
-    event.group.map(x => x.ordinal = x.ordinal > line1.ordinal ? x.ordinal + 2 : x.ordinal);
-
-    line2.set({
-      ordinal: line1.ordinal + 2
-    });
-
-    // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
-    const newCircleLocation = clickedPoint.moveToLine(line1);
-    circle.set({
-      ordinal: line1.ordinal + 1,
-      adder: 0,
-      top: newCircleLocation.y,
-      left: newCircleLocation.x,
-    });
-
-    // remove any existing connections
-    Connection.disconnect(circle, prevCircle.connectionIds[0]?.lineId);
-    Connection.disconnect(prevCircle, line1.id);
-    Connection.disconnect(circle, line1.id);
-    Connection.disconnect(nextCircle, line1.id);
-    Connection.disconnect(prevCircle, line2.id);
-    Connection.disconnect(circle, line2.id);
-    Connection.disconnect(nextCircle, line2.id);
-
-    // add the new connections
-    this.connectLineToCircle(line1, prevCircle, AttachPoint.start);
-    this.connectLineToCircle(line1, circle, AttachPoint.end);
-    this.connectLineToCircle(line2, circle, AttachPoint.start);
-    this.connectLineToCircle(line2, nextCircle, AttachPoint.end);
-
-    // put everything on the canvas
-    canvas.add(line2);
-    canvas.add(circle);
-    // and put it into the annotation group
-    event.group.splice(line1.ordinal, 0, circle, line2);
-
-    // make the circle clickable and findable on the canvas
-    circle.setCoords();
-
-    // and save
-    this.dataSerializer.saveObjectsAsTransaction([...event.group], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
-  }
-
   addCircleToLine(line, newCircle){
-    console.log("a", line);
-    console.log("b", newCircle);
     const newCircleLocation = this.findLocationOnLineCloseToCircle(line, newCircle);
-    console.log("c", newCircleLocation);
 
     newCircle.set({
       ordinal: line.ordinal + 1,
@@ -174,15 +112,10 @@ export class AnnotationSplitProcessor {
       left: newCircleLocation.x,
     });
 
-    this.connectLineToCircle(line,newCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(this.connection, line, newCircle, AttachPoint.end);
     line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
-  }
-
-  connectLineToCircle(line, circle, attachPoint) {
-    const connection1: ObjectConnection = { attach: attachPoint, line: line };
-    this.connection.connect(circle, [connection1]);
   }
 
   findLocationOnLineCloseToCircle(line, circle) {
@@ -196,15 +129,6 @@ export class AnnotationSplitProcessor {
     const start = new fabric.Point(line.x2, line.y2);
     const end = new fabric.Point(line.x1, line.y1);
     return start.lerp(end, lerpRatio);
-  }
-
-  private cloneDistinct(obj) {
-    let result;
-    obj.clone(cloned => {
-        result = cloned;
-        result.id = ObjectUtils.generateGuid();
-    });
-    return result;
   }
 
   private setNewGroupProperties(obj, newGroupId) {

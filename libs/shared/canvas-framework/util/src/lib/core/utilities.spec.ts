@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -73,7 +73,7 @@ describe('Utilities', () => {
   });
 
   describe('getObjectGroupCounts()', function () {
-    it(`Should only add an annotation to the countedLength if 
+    it(`Should only add an annotation to the countedLength if
       length > 0
       groupType is not equal to pointGroup
       counted is true`, function () {
@@ -95,7 +95,7 @@ describe('Utilities', () => {
       counted is true`, function () {
       const groupCount = Utilities.getObjectGroupCounts([
         {groupType: 'connectedLine', type: "testline", length: 100, counted: true},
-        {groupType: 'connectedLine', type: "circle", length: 1, counted: true}      
+        {groupType: 'connectedLine', type: "circle", length: 1, counted: true}
       ]);
 
       expect(groupCount.countedLength).toEqual(100);
@@ -398,7 +398,7 @@ describe('Utilities', () => {
       const testPoint = {
         connections: [
           {
-            attach: 'end', 
+            attach: 'end',
             line:  connectedLine
           }
         ]
@@ -438,7 +438,7 @@ describe('Utilities', () => {
       const testPoint = {
         connections: [
           {
-            attach: 'end', 
+            attach: 'end',
             line:  connectedLine
           }
         ]
@@ -451,12 +451,12 @@ describe('Utilities', () => {
 
       Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
 
-      expect(connectedLine).toEqual(jasmine.objectContaining({       
+      expect(connectedLine).toEqual(jasmine.objectContaining({
         rawLength: 25.11111111111111,
         length:  1255.56
       }));
 
-      
+
     });
 
     it('should not change lengths if isIsometric', () => {
@@ -478,7 +478,7 @@ describe('Utilities', () => {
       const testPoint = {
         connections: [
           {
-            attach: 'end', 
+            attach: 'end',
             line:  connectedLine
           }
         ],
@@ -492,12 +492,12 @@ describe('Utilities', () => {
 
       Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
 
-      expect(connectedLine).toEqual(jasmine.objectContaining({       
+      expect(connectedLine).toEqual(jasmine.objectContaining({
         rawLength: 52.12456,
         length:  78.125648
       }));
 
-      
+
     });
     describe('point is at end of line', () => {
       it('should set properties on the line connected to the point', () => {
@@ -523,7 +523,7 @@ describe('Utilities', () => {
         const testPoint = {
           connections: [
             {
-              attach: 'end', 
+              attach: 'end',
               line:  connectedLine
             }
           ]
@@ -572,7 +572,7 @@ describe('Utilities', () => {
         const testPoint = {
           connections: [
             {
-              attach: 'start', 
+              attach: 'start',
               line:  connectedLine
             }
           ]
@@ -596,9 +596,48 @@ describe('Utilities', () => {
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
       });
     });
-
-
-
   });
 
+  describe('moveToLine', () => {
+    it('should allow calls to fabric.Point.moveToLine', () => {
+      const point = new fabric.Point(1, 1);
+      const moveSpy = spyOn(utilities, 'moveToLine');
+      utilities.moveToLine(point, new fabric.Line());
+      expect(moveSpy).toHaveBeenCalled();
+    });
+
+    it('should return a point on a line given a nearby point', () => {
+      const point = new fabric.Point(51, 49);
+      const expected = new fabric.Point(50, 50)
+      const line = new fabric.Line([0, 0, 100, 100]);
+      const result = utilities.moveToLine(point, line);
+      expect(Math.floor(result.x)).toEqual(expected.x);
+      expect(Math.floor(result.y)).toEqual(expected.y);
+    });
+  });
+
+  describe('connectLineToCircle', () => {
+    it('should set the connection properties on the circle to be the line', () => {
+      const connection = {connect: function(circle, connection){}};
+      spyOn(connection,"connect");
+
+      const line =  {id: "LINE_123"};
+      const newCircle =  {id: "NEW_CIRCLE"}
+
+      utilities.connectLineToCircle(connection, line, newCircle,'end');
+
+      expect(connection.connect).toHaveBeenCalledWith(newCircle,[{attach: 'end', line: line}]);
+    });
+  });
+
+  describe('cloneDistinct', () => {
+    it('should call clone on the object', () => {
+      const obj = {clone: function () {}};
+      const objSpy = spyOn(obj, 'clone');
+
+      utilities.cloneDistinct(obj);
+
+      expect(objSpy).toHaveBeenCalled();
+    });
+  });
 });
