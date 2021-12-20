@@ -12,7 +12,7 @@ import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@
 import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -132,6 +132,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  isDrawingCompareListDialogVisible: boolean = false;
+  drawingCompareList$: Observable<Drawing[]>;
+  isDrawingSelectedToCompare: boolean = false;
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -141,7 +145,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -516,6 +521,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       command.tool.style = this.activeStyle;
     }
     this.setActiveCommand(command);
+
+    if(command.id === "canvasDrawingCompare") {
+      this.launchDrawingsListPopUp()
+    }
   }
 
   onFilterSelected(event) {
@@ -1202,5 +1211,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
     this.setActiveCommand(command);
+  }
+
+  launchDrawingsListPopUp() {
+    this.isDrawingCompareListDialogVisible = true;
+    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing)));
+  }
+
+  onDrawingSelectedToCompare(e: boolean) {
+    // ToDo: Receive the drawing to be compared and compare drawings
+    this.isDrawingSelectedToCompare = e;
+  }
+
+  hideDrawingCompareDialog() {
+    this.isDrawingCompareListDialogVisible = false;
+    this.isDrawingSelectedToCompare = false;
+  }
+
+  cancelDrawingsComparison() {
+    this.hideDrawingCompareDialog();
+  }
+
+  compareDrawings() {
+    // ToDo: Compare drawings
+    console.log('Drawing Compare')
   }
 }

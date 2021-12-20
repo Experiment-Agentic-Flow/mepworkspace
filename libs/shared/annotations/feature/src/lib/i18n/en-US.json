@@ -91,5 +91,10 @@
     "deleteButton": "Delete",
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+  },
+  "drawingCompare" : {
+    "title": "Drawing Compare",
+    "compareButton": "Compare",
+    "cancelButton": "Cancel"
   }
 }

@@ -1,0 +1,31 @@
+@import "libs/ui-common/src/lib/styles/font.scss";
+@import "libs/ui-common/src/lib/styles/colors.scss";
+@import "trimbleThemes/hcui/theme.scss";
+
+:host ::ng-deep #drawingCompareList {
+    font-size: $font-size-regular;
+    line-height: 19px;
+    max-height: 240px;
+    color: $col_trimble_gray !important;
+
+    & .dx-data-row.dx-state-hover > td {
+        background-color: $col_blue_pale;
+        cursor: pointer;
+            & div.dx-template-wrapper {
+                background-color: $col_blue_pale;
+            }
+    }
+
+    & .dx-datagrid tr.dx-row.dx-data-row.disable-data-row td {
+        background-color: $col_gray_neutral_light;
+        pointer-events: none;
+        & div.dx-template-wrapper {
+            background-color: $col_gray_neutral_light;
+        }
+    } 
+
+    & .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td { 
+        color: $col_trimble_gray;
+    }
+
+}
