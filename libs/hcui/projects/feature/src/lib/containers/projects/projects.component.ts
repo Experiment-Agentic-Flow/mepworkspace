@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
@@ -23,12 +24,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
   isDataLoaded = true;
+  isCreateEstimatePopUpVisible: boolean;
+  estimateViewModel: HcuiEstimateViewModel;
+  user: string;
 
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,
     private stateService: StateService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.setHcuiToolbarItems();
   }
@@ -68,6 +73,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.clearSelectedEstimate();
+    this.user = this.route.snapshot.data['user'];
   }
 
   onChildGridRowDblClick = (e) => {
@@ -138,6 +144,13 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   createEstimate() {
-    this.router.navigate([{ outlets: { 'mep-manage-estimates': ['project-estimate'] } }]);
+    this.isCreateEstimatePopUpVisible = true;
+    this.estimateViewModel = new HcuiEstimateViewModel(this.user);
   }
+
+  onClosePopup() {
+    this.isCreateEstimatePopUpVisible = false;
+  }
+
+  
 }

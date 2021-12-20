@@ -175,8 +175,8 @@
           </ng-template>
         </div>
 
-        <div class="form-group">
-          <label class="theme-input-label">{{ t('mepEstimates.selectProject') }} </label>
+        <div class="form-group" *ngIf="isProjectSelectionEnabled">
+          <label class="theme-input-label t-input-required-asterisk">{{ t('mepEstimates.selectProject') }} </label>
           <ng-select
             id="estimateProjects"
             class="estimate-project-select"
@@ -189,6 +189,7 @@
             [clearable]="false"
             [searchable]="true"
             appendTo="body"
+            (change)="onSelectionChanged($event)"
           >
           </ng-select>
           <label class="theme-input-error-message" *ngIf="showWarningForInvalidProject">
