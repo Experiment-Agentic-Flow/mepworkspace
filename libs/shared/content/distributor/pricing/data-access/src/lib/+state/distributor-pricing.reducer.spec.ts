@@ -71,4 +71,15 @@ describe('Distributor Pricing Reducer', () => {
       ]);
     });
   });
+
+  describe('pricingRequestCompleted', () => {
+    it('should clear the correlation id after pricing request is complete', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, correlationId: '1' },
+        DistributorPricingActions.pricingRequestCompleted()
+      );
+
+      expect(newState.correlationId).toBeUndefined();
+    });
+  });
 });
