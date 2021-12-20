@@ -3,6 +3,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -16,7 +18,9 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private logRocketService: LogRocketService,
-    private aptrinsicService: AptrinsicService
+    private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService,
+    private navigationFacade: NavigationFacade
   ) {}
 
   ngOnInit(): void {
@@ -33,6 +37,22 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.logRocketService.initLogRocket();
+
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess'),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((event) => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          },
+        ]);
+      });
   }
 
   logout() {
