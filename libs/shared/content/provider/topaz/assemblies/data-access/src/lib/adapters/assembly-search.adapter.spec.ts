@@ -92,7 +92,7 @@ describe('DiscoveryAssemblySearchAdapter', () => {
       const error = {
         status: 400,
         error: {
-          errors: { '': ["'SearchText' should not empty."] },
+          errors: { '': ["'SearchText' should not beempty."] },
         },
       };
 
@@ -108,7 +108,7 @@ describe('DiscoveryAssemblySearchAdapter', () => {
       );
 
       expect(emits[0]).toEqual(error);
-      expect(toastService.error).toHaveBeenCalledWith("'SearchText' should not empty.");
+      expect(toastService.error).toHaveBeenCalledWith("'SearchText' should not be empty");
     });
 
     it('should not show the toast error message other than bad request', () => {
