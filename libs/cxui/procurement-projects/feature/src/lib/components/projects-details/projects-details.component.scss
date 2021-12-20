@@ -1,5 +1,19 @@
 @import 'trimbleThemes/hcui/theme.scss';
 #projectsDetailsPanel {
   background-color: $col_white;
+  padding: 20px;
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  .label-pair {
+    padding-top: 5px;
+  }
+  .separator {
+    border-top: 1px solid $col_gray_1;
+  }
+  .label-text {
+    font-weight: 300;
+  }
+  .label-text-address {
+    font-size: 10px;
+  }
 }
-
