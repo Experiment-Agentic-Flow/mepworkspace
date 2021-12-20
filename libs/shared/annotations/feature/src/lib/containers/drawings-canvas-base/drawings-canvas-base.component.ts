@@ -769,23 +769,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!event.data) {
       return;
     }
-
-    this.quantityEventData = event.data;
-    if (event.data.options.isNew && event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
-      this.toggleQuantityPopup(true);
-    } else {
+    
     switch (event?.action) {
       case 'save': {
-        if (!this.isIsometric || (this.isIsometric && event.data?.objects[1]?.groupType !== 'connectedLine')) {
+        this.quantityEventData = event.data;
+        if (event.data.options.isNew && event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
+          this.toggleQuantityPopup(true);
+        } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
         }
         break;
       }
-      case 'saveGroups':{
+      case 'saveGroups': {
         this.saveAnnotationGroups(event.data.objects, event.data.options.actionType);
         break;
-      }
       }
     }
   }
@@ -803,6 +801,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
       this.saveAnnotationObjects(this.quantityEventData.objects, this.quantityEventData.groupCount, { ...this.quantityEventData.options, ...options })
     });
+    this.toggleQuantityPopup(false);
   }
 
   private saveAnnotationObjects(
@@ -818,15 +817,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
         setTimeout(() => { // Delay to allow to update current annotation group.
-        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+          this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        });
         return;
-      });
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
-    this.toggleQuantityPopup(false);
   }
 
   //Saves multiple annotationGroups in one transaction
