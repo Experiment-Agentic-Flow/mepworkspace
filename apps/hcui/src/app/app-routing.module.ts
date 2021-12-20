@@ -37,7 +37,7 @@ import {
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
-import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -51,13 +51,14 @@ import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { menuType } from './menu/menu-type';
 
 const estimatesRoutes: Route[] = [
   {
     path: '',
     redirectTo: 'projects',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: ':projectId',
@@ -74,7 +75,6 @@ const estimatesRoutes: Route[] = [
     canActivate: [EstimatesProjectGuard],
   },
 ];
-
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

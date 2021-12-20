@@ -8,7 +8,7 @@ import { PricingResultsGridColumnDefinition } from './configuration/pricing-resu
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 
@@ -27,6 +27,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   correlationId$ = this.distributorPricingFacade.correlationId$;
   gridOptions: MEPGridOptions;
+  isPriceReceiving = true;
+  loaderStopMethodName = 'DistributorPricesReceived';
+  private isPriceSelectionInProgress = false;
 
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
@@ -71,6 +74,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.selection.mode = 'none';
+    this.gridOptions.onCellClick = this.onCellClicked;
   }
 
   onPricingStatusHidden(isSuccess: Boolean) {
@@ -78,6 +83,29 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       this.mepGrid.dxGrid.instance.refresh();
     }
   }
+
+  onCellClicked = (e) => {
+    if (
+      e.rowType === 'data' &&
+      !this.isPriceSelectionInProgress &&
+      e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
+    ) {
+      const id = e.key;
+      const selectedDistributorId = e.column.dataField;
+      this.isPriceSelectionInProgress = true;
+      let acceptedPriceSelectionChange$: Observable<boolean>;
+
+      acceptedPriceSelectionChange$ = e.data.distributors.find((d) => d.distributorId === selectedDistributorId)
+        .isSelected
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
+        : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
+
+      acceptedPriceSelectionChange$.subscribe((_) => {
+        this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
+      });
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
