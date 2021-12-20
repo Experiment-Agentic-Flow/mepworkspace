@@ -13,9 +13,7 @@ describe('WbsChipComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [WbsChipComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -74,7 +72,9 @@ describe('WbsChipComponent', () => {
     const treeNameDiv = fixture.debugElement.query(By.css('.tree-name'));
 
     expect(treeNameDiv).toBeDefined();
-    expect(treeNameDiv.nativeElement.innerHTML.trim()).toEqual('en.workBreakdownStructure.treeNames.' + wbsNode.treeName);
+    expect(treeNameDiv.nativeElement.innerHTML.trim()).toEqual(
+      'en.workBreakdownStructure.treeNames.' + wbsNode.treeName
+    );
   });
 
   it('wbs-display-value div should display the nodeName', () => {
@@ -109,5 +109,35 @@ describe('WbsChipComponent', () => {
 
     expect(wbsTagWrapper).toBeDefined();
     expect(wbsTagWrapper.nativeElement.style.color).toEqual(chipColor);
+  });
+
+  describe('simple mode', () => {
+    it('should not display the category name when simpleMode', () => {
+      component.selectedItem = <WbsNodeExtended>{
+        treeName: 'System',
+        nodeName: 'Level',
+        id: '56',
+        isSelected: true,
+      };
+      component.isSimpleMode = true;
+      fixture.detectChanges();
+
+      const treeNameDiv = fixture.debugElement.query(By.css('.tree-name'));
+      expect(treeNameDiv).toBeNull();
+    });
+
+    it('should not display the X cancel button when simpleMode', () => {
+      component.selectedItem = <WbsNodeExtended>{
+        treeName: 'Area 2',
+        nodeName: 'Level 1',
+        id: '1',
+        isSelected: true,
+      };
+      component.isSimpleMode = true;
+      fixture.detectChanges();
+
+      const cancelBtnSpan = fixture.debugElement.query(By.css('#wbsChip'));
+      expect(cancelBtnSpan).toBeNull();
+    });
   });
 });
