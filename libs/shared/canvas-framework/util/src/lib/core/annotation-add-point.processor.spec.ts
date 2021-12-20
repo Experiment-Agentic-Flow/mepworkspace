@@ -128,7 +128,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
       expect(saveGroup.length).toEqual(5);
       expect(saveGroup.filter(x => x.type === "circle").length).toEqual(3);
       expect(saveGroup.filter(x => x.type === "line").length).toEqual(2);
@@ -141,13 +141,13 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      let saveGroup = saveSpy.calls.mostRecent().args[0];
+      let saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
 
       canvasClickPoint = {x: 10, y: 10}
 
       annotationAddPointProcessor.addPointToLine(saveGroup, saveGroup[3], canvasClickPoint);
 
-      saveGroup = saveSpy.calls.mostRecent().args[0];
+      saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
 
       expect(saveGroup.length).toEqual(7);
       expect(saveGroup.filter(x => x.type === "circle").length).toEqual(4);
@@ -161,7 +161,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
       expect(saveGroup[0].ordinal).toEqual(1);
       expect(saveGroup[0].type).toEqual("circle");
       expect(saveGroup[1].ordinal).toEqual(2);
@@ -181,7 +181,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0];
+      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
       expect(saveGroup[0].connectionIds[0]).toEqual({
         attach: 'start',
         lineId: 'l1'
