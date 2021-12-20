@@ -51,7 +51,6 @@ import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
-import { ManageEstimateContainerComponent } from 'libs/hcui/estimates/feature/src/lib/containers/manage-estimate-container/manage-estimate-container.component';
 
 const estimatesRoutes: Route[] = [
   {
@@ -416,11 +415,6 @@ const appRoutes: Routes = [
     path: '',
     component: McaaUserSettingComponent,
     outlet: 'mep-user-settings-menu-custom-content',
-  },
-  {
-    path: 'project-estimate',
-    component: ManageEstimateContainerComponent,
-    outlet: 'mep-manage-estimates',
   },
 ];
 

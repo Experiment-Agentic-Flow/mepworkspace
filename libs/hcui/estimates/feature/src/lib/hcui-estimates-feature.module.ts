@@ -33,7 +33,6 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { ManageEstimateContainerComponent } from './containers/manage-estimate-container/manage-estimate-container.component';
 
 @NgModule({
   imports: [
@@ -64,7 +63,7 @@ import { ManageEstimateContainerComponent } from './containers/manage-estimate-c
     SharedUserInterfaceMepToolbarModule,
     FlexLayoutModule,
   ],
-  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent, ManageEstimateContainerComponent],
+  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent],
   providers: [
     EstimatesResolverService,
