@@ -465,21 +465,10 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
-    it('should disable replace item button when selectedLineItem$ is defined and size is not selected', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
-
-      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      fixture.detectChanges();
-
-      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
-
-      expect(replaceItem.disabled).toEqual(true);
-    });
-
+    [{ sizeString: '' }, { sizeString: null }, { sizeString: undefined }].forEach((sizeString) => {
     it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes: [] });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.detectChanges();
@@ -488,6 +477,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(replaceItem.disabled).toEqual(false);
     });
+  });
 
     it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -515,16 +505,22 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(showMepBusyForSelectionEmits[0]).toEqual(false);
     });
 
-    it('should not enable replace item button when selectedLineItem$ is undefined', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(undefined);
+    [
+      { selectedLineItem: { id: 1, sizeString: null, sizes: ['3', '2', '1'] } },
+      { selectedLineItem: null },
+      { selectedLineItem: undefined },
+    ].forEach((selectedLineItem) => {
+      it('should not enable replace item button when selectedLineItem$ is undefined', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>selectedLineItem);
 
-      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.detectChanges();
 
-      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+        const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
-      expect(replaceItem.disabled).toEqual(true);
+        expect(replaceItem.disabled).toEqual(true);
+      });
     });
 
     it('should not set to false the showMepBusyForSelection subject when selectedLineItem$ is undefined', () => {
@@ -690,9 +686,9 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(component.isTooltipVisible).toEqual(false);
   });
 
-  it('should display the tooltip when selectedLineItem$ is defined and size is not selected', () => {
+  it('should display the tooltip when selectedLineItem$ is defined, has multiple sizes and size is not selected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes:['3', '2', '1'] });
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
