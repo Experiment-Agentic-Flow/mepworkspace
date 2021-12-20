@@ -1,4 +1,5 @@
 import { Guid } from 'guid-typescript';
+import { browser } from 'protractor/built';
 import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { ResultType } from '../../common/enums/result-type';
 import { DateHandler } from '../../common/handlers/date-handler';
@@ -6,15 +7,15 @@ import { EventHandler } from '../../common/handlers/event-handler';
 import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../common/helpers/estimates/estimates.helper';
+import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
 import { ItemManagerHelper } from '../../common/helpers/item-manager/item-manager.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
+import { LeftHandMenuPage } from '../../page-models/common/left-hand-menu.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
-import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
-import { browser } from 'protractor/built';
 
 describe('Create First Estimate', () => {
   const _customerHelper = new CustomerHelper();
@@ -39,7 +40,7 @@ describe('Create First Estimate', () => {
   });
 
   afterEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.Projects);
+    await new LeftHandMenuPage().ClickProjectsLink();
   });
 
   afterAll(async () => {
@@ -47,11 +48,12 @@ describe('Create First Estimate', () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
-  describe('Estimate Name', () => {
+  describe('Estimate Name', () => {    
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = '';
-      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.IsRequired, EstimatesResources.EstimateName);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.IsRequired, EstimatesResources.EstimateName, null, 'empty string test');
+      await _createEstimatePage.ClickCancelButton();
     });
 
     it('Special characters', async () => {
@@ -168,7 +170,7 @@ describe('Create First Estimate', () => {
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
-    // Commented this test because now other characters than number cannot be added in the date field 
+    // Commented this test because now other characters than number cannot be added in the date field
 
     // it('Special characters', async () => {
     //   const estimate = new Estimate(_estimate);
@@ -264,7 +266,7 @@ describe('Create First Estimate', () => {
     //   const estimate = new Estimate(_estimate);
     //   estimate.BidDate = _dateHandler.GetDate(-1);
     //   await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
-    // });    
+    // });
 
     it('Tomorrow', async () => {
       const estimate = new Estimate(_estimate);
@@ -310,17 +312,16 @@ describe('Create First Estimate', () => {
       const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.Metric;
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
-    });    
+    });
   });
 
   describe('Cancel button', () => {
-
     afterEach(async () => {
-      await _itemManagerHelper.Cleanup();      
+      await _itemManagerHelper.Cleanup();
     });
 
     it('US customary units persisted on Cancel', async () => {
-      await _projectsHelper.CreateProject("Test Project");
+      await _projectsHelper.CreateProject('Test Project');
       await browser.sleep(8000);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
@@ -329,7 +330,7 @@ describe('Create First Estimate', () => {
     });
 
     it('Cancel', async () => {
-      await _projectsHelper.CreateProject("Test Project");
+      await _projectsHelper.CreateProject('Test Project');
       await browser.sleep(8000);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
