@@ -29,7 +29,7 @@ export class FavoritesListPage {
   MechanicalIndustry = element.all(by.css('[class="ng-option-label"]')).get(0);
   SearchIcon = element(by.id('btnSearch'));
   SizeDisplayed = element.all(by.css('[data-test-field="size"]')).get(0);
-  TrashCanIcon = element(by.css('[class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"]'));
+  TrashCanIcon = element(by.css('[class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"]'));
   TypeHereToSearchTextbox = element(by.id('contentSearchInput'));
   XButton = element(by.id('closePanel'));
 
