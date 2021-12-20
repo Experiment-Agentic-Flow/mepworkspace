@@ -1,3 +1,13 @@
+<dx-popup id="quantityPopupId"
+  [(visible)]="showQuantityPopup"
+  [width]="'300px'" [height]="'250px'"
+  title="{{'sharedAnnotations.quantityPopup.lengthMeasurement' | transloco }}"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="false"
+  (onHiding)="quantityCanceled.emit()"
+  (onShown)="onShown($event)"
+>
+
 <form [formGroup]="quantityForm" id="quantityForm" (ngSubmit)="onSave()">
   <div id="quantityPopup" [class.open]="showQuantityPopup" *transloco="let t; read: 'sharedAnnotations.quantityPopup'">
     <div class="form-group">
@@ -20,3 +30,5 @@
     </div>
   </div>
 </form>
+
+</dx-popup>
