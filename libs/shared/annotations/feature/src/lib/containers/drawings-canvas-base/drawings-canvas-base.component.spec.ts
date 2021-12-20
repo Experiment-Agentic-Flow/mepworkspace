@@ -3495,19 +3495,18 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const setSelectedAnnotationIsoLengthSpy = spyOn(annotationsFacade, 'setSelectedAnnotationIsoLength');
-    const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
+    const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+    { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
     const fakeEvent = {
       action: 'save',
-      objects: mockObject,
-      groupCount: <any>{ countedLength: 12,  countedCount: 0 },
-      options: { runEnded: false, isNew: false },
+      groupCount: <any>{ countedLength: 12, countedCount: 0 },
+      data: { objects: mockObject, options: { runEnded: false, isNew: false } },
     };
-    component.quantityEventData = fakeEvent;
+    const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
+    component.quantityEventData = fakeEvent.data;
     component.onQuantitySubmitted(6);
 
-    expect(setSelectedAnnotationIsoLengthSpy).toHaveBeenCalled();
+    expect(toggleQuantityPopupSpy).toHaveBeenCalled();
   });
 
   it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {

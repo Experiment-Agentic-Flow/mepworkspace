@@ -1905,37 +1905,4 @@ describe('CanvasManager', () => {
     expect(Config.showSegmentLength).toBeTruthy();
    });
 
-  describe('updateIsoLength', () => {
-    const GROUP_ID = 'gid';
-    let groupObj1: { groupId: string; isoLength: number; set: any; dirty: boolean };
-    beforeEach(() => {
-      spyOn(canvasManager, 'saveObjects');
-      spyOn(canvasManager, 'bindObjectDecorations');
-      groupObj1 = { groupId: GROUP_ID, isoLength: 7, set: jasmine.createSpy('set'), dirty: false };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-    });
-
-    it('should save objects with isoLength', () => {
-      const properties = { groupId: GROUP_ID, isoLength: 2 };
-      canvasManager.updateIsoLength(properties);
-
-      groupObj1.isoLength = properties.isoLength;
-      groupObj1.dirty = true;
-      const expectedObjectsToSave = groupObj1;
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should not allow to save objects if group id is undefined', () => {
-      const properties = { groupId: undefined, isoLength: 3 };
-      canvasManager.updateIsoLength(properties);
-
-      expect(groupObj1.set).not.toHaveBeenCalledWith({ updateIsoLength: 3 });
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-  });
-
 });

@@ -772,8 +772,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     
     switch (event?.action) {
       case 'save': {
-        this.quantityEventData = event.data;
         if (event.data.options.isNew && event.data?.objects[1]?.groupType === 'connectedLine' && this.isIsometric) {
+          this.quantityEventData = event.data;
           this.toggleQuantityPopup(true);
         } else {
           const { objects, groupCount, options } = event.data;
@@ -794,12 +794,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onQuantitySubmitted(quantity) {
-    const options = { isNew: true, runEnded: true }
-    this.annotationsFacade.setSelectedAnnotationIsoLength(this.quantityEventData.objects[1].groupId, quantity);
-    setTimeout(() => { // Delay to allow to set isoLength to annotation segment.
-      const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
-      this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-      this.saveAnnotationObjects(this.quantityEventData.objects, this.quantityEventData.groupCount, { ...this.quantityEventData.options, ...options })
+    //updating isoLength and isIsometric to first segment of rawShape here(Its not updating properly in this.annotationSerializer.groupObjects)
+    const line = this.quantityEventData.objects[1];
+    const shape = JSON.parse(line.rawShape);
+    shape.isoLength = quantity;
+    shape.isIsometric = true;
+    line.rawShape = JSON.stringify(shape);
+    const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
+    this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+
+    setTimeout(() => { // Delay to allow to update current annotation group.
+      this.saveAnnotationObjects(this.quantityEventData.objects, this.quantityEventData.groupCount, this.quantityEventData.options)
     });
     this.toggleQuantityPopup(false);
   }
@@ -816,9 +821,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        setTimeout(() => { // Delay to allow to update current annotation group.
           this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
-        });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);

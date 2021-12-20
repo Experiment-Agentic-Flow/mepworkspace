@@ -407,17 +407,4 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
-
-  assignIsoLength$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.assignIsoLength),
-    concatMap((action) => {
-      const commandArgs = {
-        groupId: action.groupId,
-        isoLength : action.length
-      };
-      const command = this.toolsService.buildSimpleCommand(COMMAND.updateIsoLength, commandArgs);
-      command.executeImmediately = true;
-      return of(AnnotationActions.setActiveCanvasCommand(command));
-    })
-  ));
 }
