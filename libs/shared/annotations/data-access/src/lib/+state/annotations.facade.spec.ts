@@ -501,14 +501,4 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
     })
   });
-
-  describe('setSelectedAnnotationIsoLength', () => {
-    it('should dispatch a setSelectedAnnotationIsoLength action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.setSelectedAnnotationIsoLength('test', 2);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.assignIsoLength('test', 2));
-    })
-  });
 });

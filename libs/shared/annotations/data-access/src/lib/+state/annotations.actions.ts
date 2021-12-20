@@ -212,11 +212,6 @@ export const annotationLayerChanged = createAction(
   (selectedLayerId: string) => ({ selectedLayerId })
 );
 
-export const assignIsoLength = createAction(
-  '[Annotations] Assign ISO length for annotation',
-  (groupId: string, length: number) => ({ groupId, length })
-);
-
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -262,8 +257,7 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
-  annotationLayerChanged,
-  assignIsoLength
+  annotationLayerChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -150,8 +150,4 @@ export class AnnotationsFacade {
   clearSelectedCountAnnotations(){
     this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
-
-  setSelectedAnnotationIsoLength(groupId: string, length: number) {
-    this.store.dispatch(AnnotationActions.assignIsoLength(groupId, length));
-  }
 }

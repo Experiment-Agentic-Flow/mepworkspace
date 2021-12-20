@@ -1094,38 +1094,6 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  
-  updateIsoLength(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
-    if (!properties.groupId) {
-      return;
-    }
-
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-    objectGroup.forEach((obj, i) => {
-      if (objectGroup.hasOwnProperty(i)) {
-        if (objectGroup[i].type === 'line' && i === 1) {
-          objectGroup[i].set({
-            isoLength: properties.isoLength,
-            isIsometric: true
-          });
-        }
-        this.utilities.setObjectSpecialStyle(objectGroup[i]);
-
-        objectGroup[i].dirty = true;
-
-        objectsToSave.push(objectGroup[i]);
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
-
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
     const objectsToSave = [];
