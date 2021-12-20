@@ -19,6 +19,7 @@ import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
+import PendingSelectionManager from '../core/pending-selection.manager';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +34,8 @@ export class ObjectEventsProcessor {
     private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private pendingSelectionManager: PendingSelectionManager
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -159,6 +161,18 @@ export class ObjectEventsProcessor {
       return;
     }
 
+     //this is used for teh second item to confirm that it was a valid selectiopn after merge was clicked
+     if (this.pendingSelectionManager.anyPendingSelection()) {
+      if (!this.pendingSelectionManager.verifySelection(selObject)) {
+          // discard unwanted selection to prevent unexpected move or delete
+          selObject.canvas.discardActiveObject();
+      }
+      else{
+        this.pendingSelectionManager.completeSelection(selObject);
+      }
+      return;
+    }
+    
     if (this.isCircleOfPolygon(selObject)) {
       return;
     }
