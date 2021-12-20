@@ -27,6 +27,8 @@ describe('PriceResultsComponent', () => {
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => <any>{},
+      acceptDistributorPrice: (id: string, distributorId: string) => <any>{},
+      clearAcceptedDistributorPrice: (id: string) => <any>{},
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -123,6 +125,89 @@ describe('PriceResultsComponent', () => {
       pricingStatusComponent.close.emit(true);
       fixture.detectChanges();
 
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCellClicked', () => {
+    let distributorPricingService: DistributorPricingService;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
+          },
+        },
+      };
+      distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'acceptDistributorPrice')
+        .withArgs('12345', '6789')
+        .and.returnValue(of(<any>{}));
+
+      spyOn(distributorPricingService, 'clearAcceptedDistributorPrice')
+        .withArgs('12345')
+        .and.returnValue(of(<any>{}));
+
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    });
+
+    it('Should set selected distributor price as accepted price and refresh the grid', () => {
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
+      } as any);
+
+      expect(distributorPricingService.acceptDistributorPrice).toHaveBeenCalledWith('12345', '6789');
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('Should not set selected distributor price if price not exists', () => {
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: false }] },
+      } as any);
+
+      expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
+    });
+
+    it('Should not set selected distributor price if we clicked on a non data row', () => {
+      component.onCellClicked({
+        rowType: 'heading',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
+      } as any);
+
+      expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
+    });
+
+    it('Should not set selected distributor price if it is not a distributor price column', () => {
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: 'acceptedprice' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }] },
+      } as any);
+
+      expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
+    });
+
+    it('Should clear selected distributor price and refresh the grid if the distributor was already selected ', () => {
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: true, isPriceExists: true }] },
+      } as any);
+
+      expect(distributorPricingService.clearAcceptedDistributorPrice).toHaveBeenCalledWith('12345');
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
