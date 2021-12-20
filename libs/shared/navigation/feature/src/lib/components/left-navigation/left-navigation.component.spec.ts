@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
@@ -30,7 +30,7 @@ describe('LeftNavigationComponent', () => {
         {
           provide: NavigationFacade,
           useFactory: () =>
-            MockService(NavigationFacade, { menuType$: of(HcuiMenuType.Estimates), isMenuTypeLoaded$: EMPTY }),
+            MockService(NavigationFacade, { menuType$: of("Estimates"), isMenuTypeLoaded$: EMPTY }),
         },
         {
           provide: Router,
@@ -51,11 +51,11 @@ describe('LeftNavigationComponent', () => {
   it('should not call setMenuOptions is menu type is not loaded', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isMenuTypeLoaded$ = of(false);
-    navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+    navigationFacade.menuType$ = of("Estimates");
 
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => { });
     fixture.detectChanges();
 
     expect(setMenuOptionsSpy).not.toHaveBeenCalled();
@@ -64,11 +64,11 @@ describe('LeftNavigationComponent', () => {
   it('should call setMenuOptions if menu type is loaded', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isMenuTypeLoaded$ = of(true);
-    navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+    navigationFacade.menuType$ = of("Estimates");
 
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => { });
     fixture.detectChanges();
 
     expect(setMenuOptionsSpy).toHaveBeenCalled();
@@ -115,7 +115,7 @@ describe('LeftNavigationComponent', () => {
 
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    component.setMenuOptions(HcuiMenuType.Estimates);
+    component.setMenuOptions("Estimates");
 
     const emits = [];
     component.menuOptions$.subscribe((menuOptions) => {
