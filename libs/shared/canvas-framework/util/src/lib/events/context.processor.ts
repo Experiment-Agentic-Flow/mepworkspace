@@ -145,7 +145,7 @@ export class ContextProcessor {
   }
 
   canMerge(contextInfo: ContextInfo) {
-    const { selectedObject, objects, group } = contextInfo;
+    const { selectedObject, group } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportMerge(group));
   }
