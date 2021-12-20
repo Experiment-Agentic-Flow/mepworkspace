@@ -74,7 +74,7 @@ describe('AnnotationAddPointProcessor', () => {
         return null;
       });
 
-      saveSpy = (dataSerializer.saveObjectsAsTransaction as jasmine.Spy);
+      saveSpy = (dataSerializer.saveAnnotationGroups as jasmine.Spy);
 
       annotationCircle1 = {
         groupId:"1234",

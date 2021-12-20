@@ -30,5 +30,6 @@ export enum CrudOperation{
 
 export enum ActionType{
   split = "split",
-  merge = "merge"
+  merge = "merge",
+  addPoint = "addPoint",
 }
