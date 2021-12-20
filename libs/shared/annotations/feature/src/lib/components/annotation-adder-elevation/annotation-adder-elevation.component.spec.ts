@@ -30,7 +30,7 @@ describe('AnnotationAdderElevationComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -45,20 +45,7 @@ describe('AnnotationAdderElevationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should create adder elevation form with adder mode specific validations', () => {
-    component.adderElevationMode = 'Adder';
-    component.createAdderElevationForm();
-    expect(component.updateAdderElevationForm).toBeDefined();
-  });
-
-  it('should create adder elevation form with elevation mode specific validations', () => {
-    component.adderElevationMode = 'Elevation';
-    component.createAdderElevationForm();
-    expect(component.updateAdderElevationForm).toBeDefined();
-  });
-
-  it('should create adder elevation form with basic validations', () => {
-    component.adderElevationMode = undefined;
+  it('should create adder elevation form with validations', () => {
     component.createAdderElevationForm();
     expect(component.updateAdderElevationForm).toBeDefined();
   });
@@ -125,7 +112,6 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture.detectChanges();
     expect(component.adderElevationControl.value).toBe(0);
   });
-
 
   it('should disable adder or elevation form based on the user settings and annotation value', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);

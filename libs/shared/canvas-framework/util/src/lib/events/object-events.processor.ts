@@ -172,7 +172,7 @@ export class ObjectEventsProcessor {
       }
       return;
     }
-    
+
     if (this.isCircleOfPolygon(selObject)) {
       return;
     }
@@ -192,6 +192,7 @@ export class ObjectEventsProcessor {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
       this.selObjectNotify(selObject, clickPoint);
+      return;
     }
 
     if (!ActiveCanvas.processEvent.select || ActiveMode.mode.name === MODES.pan) {

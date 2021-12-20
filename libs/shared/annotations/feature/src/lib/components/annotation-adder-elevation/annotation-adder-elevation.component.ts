@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Validators, FormGroup, FormControl } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '../../application-services/state.service';
-import { distinctUntilChanged, debounceTime, takeUntil } from 'rxjs/operators';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -24,13 +24,14 @@ export class AnnotationAdderElevationComponent implements OnInit {
   get adderElevationControl() {
     return this.updateAdderElevationForm.get('adderOrElevationValue');
   }
+
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {}
 
   ngOnInit(): void {
     this.createAdderElevationForm();
 
     this.updateAdderElevationValue$
-      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
+      .pipe(takeUntil(this.unsubscribe), debounceTime(1000))
       .subscribe((selectedAdderElevationValue) => {
         this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue);
         this.adderOrElevationValue = selectedAdderElevationValue;
@@ -78,14 +79,7 @@ export class AnnotationAdderElevationComponent implements OnInit {
   }
 
   createAdderElevationForm(): void {
-    const validators = [Validators.required, Validators.minLength(1), Validators.max(9999)];
-    if (this.adderElevationMode === 'Adder') {
-      validators.push(Validators.min(0.01)); // ensure non-zero positive values
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      validators.push(Validators.min(-9999));
-    }
-
+    const validators = [Validators.required];
     this.updateAdderElevationForm = new FormGroup({
       adderOrElevationValue: new FormControl(this.adderOrElevationValue, validators),
     });
