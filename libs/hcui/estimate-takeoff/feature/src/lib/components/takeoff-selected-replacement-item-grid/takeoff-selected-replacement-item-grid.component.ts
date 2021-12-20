@@ -50,7 +50,7 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
     const allowEditing =
       this.selectedReplacementItem != null &&
       this.selectedReplacementItem.sizes.length > 1 &&
-      this.selectedReplacementItem.catalog != Catalog.Custom
+      this.selectedReplacementItem.catalog !== Catalog.Custom
         ? true
         : false;
     this.gridOptions.columns
