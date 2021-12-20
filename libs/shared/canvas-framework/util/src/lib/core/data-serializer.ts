@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -59,7 +60,7 @@ export default class DataSerializer {
 
 
   //will send all objects that have changed as one transaction.
-  saveObjectsAsTransaction(objectsToSave: any[], options: SaveOptions) {
+  saveAnnotationGroups(annotationGroupSaveObjects: {group: any[], crudOperation: string}[], options: SaveOptions) {
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -69,26 +70,29 @@ export default class DataSerializer {
       runEnded: false
     };
     options = Object.assign(defaultOptions, options);
+    
+    const commandObjects = [];
 
-    const groupedObjects = _.groupBy(objectsToSave, 'groupId');
-    const transaction = [];
+    annotationGroupSaveObjects.forEach(item => {
+      const groupedObjects = _.groupBy(item.group, 'groupId');
 
-    for (let key in groupedObjects) {
-      if (groupedObjects.hasOwnProperty(key)) {
-        const groupedAnnotations = groupedObjects[key];
-        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
-        // prevent null saves
-        if (commandData?.objects.length > 0) {
-          transaction.push(commandData);
+      for (let key in groupedObjects) {
+        if (groupedObjects.hasOwnProperty(key)) {
+          const groupedAnnotations = groupedObjects[key];
+          const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,item.group,options);
+          // prevent null saves
+          if (commandData?.objects.length > 0) {
+            commandObjects.push({command:commandData,crudOperation:item.crudOperation});
+          }
         }
       }
-    }
+    });
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.saveAnnotationsCallBack,
       type: 'data',
-      action: 'save',
-      data: { objects: transaction, options: {saveType: options.saveType}},
+      action: 'saveGroups',
+      data: { objects: commandObjects, options: {actionType: options.actionType}},
     });
   }
 
@@ -242,11 +246,5 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  saveType?: SaveType;
-}
-
-export enum SaveType {
-  split = "SPLIT",
-  merge = "MERGE",
-  addPoint = "ADD_POINT",
+  actionType?: ActionType;  
 }

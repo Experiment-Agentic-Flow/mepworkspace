@@ -1,9 +1,9 @@
 import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotations/util";
-import DataSerializer, { SaveType } from "./data-serializer";
+import DataSerializer from "./data-serializer";
 import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
-import Connection from "./connection";
-import { AttachPoint } from "./enums";
+import Connection, { ObjectConnection } from "./connection";
+import { ActionType } from "@hcworkspace/shared/annotations/model";
 
 @Injectable({
     providedIn: 'root',
@@ -61,9 +61,11 @@ export class AnnotationSplitProcessor {
       }
     });
 
+    const saveObjects = [{group: objectsToSplit, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
     if (newGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
     }
   }
 
@@ -95,9 +97,11 @@ export class AnnotationSplitProcessor {
     //disconnect existing cirlce from line
     Connection.disconnect(circleToSplitFrom,line.id);
 
+    const saveObjects = [{group: selectedAnnotationGroup, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+
     //change that lines length to handle the point that was added
     if (newGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...selectedAnnotationGroup,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
     }
 
   }
@@ -107,7 +111,6 @@ export class AnnotationSplitProcessor {
 
     newCircle.set({
       ordinal: line.ordinal + 1,
-      adder: 0,
       top: newCircleLocation.y,
       left: newCircleLocation.x,
     });
