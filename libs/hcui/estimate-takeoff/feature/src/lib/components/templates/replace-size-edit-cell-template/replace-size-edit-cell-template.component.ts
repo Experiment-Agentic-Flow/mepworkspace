@@ -27,7 +27,7 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
       this.showMultipleSizes =
         this.selectedItemData != null &&
         this.selectedItemData.sizes?.length > 1 &&
-        this.selectedItemData.catalog != Catalog.Custom
+        this.selectedItemData.catalog !== Catalog.Custom
           ? true
           : false;
     });

@@ -20,7 +20,7 @@ export class ReplaceSizeHeaderCellTemplateComponent extends BaseCellTemplateComp
   checkIsRequiredField(cell) {
     const selectedItemData = super.loadCellLookupData(cell);
 
-    return selectedItemData != null && selectedItemData.sizes?.length > 1 && selectedItemData.catalog != Catalog.Custom
+    return selectedItemData != null && selectedItemData.sizes?.length > 1 && selectedItemData.catalog !== Catalog.Custom
       ? true
       : false;
   }

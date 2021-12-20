@@ -79,6 +79,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       this.selectedReplacementItem = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
+        // if the item has the size selected or no size available the replace item button should be enabled
         if(selectedLineItem.sizeString || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
           this.enableReplaceItemButton.next(true);
         }
