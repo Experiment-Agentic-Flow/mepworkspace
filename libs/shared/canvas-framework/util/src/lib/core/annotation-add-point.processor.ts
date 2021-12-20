@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
-import { ObjectUtils } from "@hcworkspace/shared/annotations/util";
 import Connection from "./connection";
-import DataSerializer, { SaveType } from "./data-serializer";
+import DataSerializer from "./data-serializer";
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AttachPoint } from "./enums";
 import Utilities from "./utilities";
 
@@ -69,6 +69,7 @@ export class AnnotationAddPointProcessor {
     circle.setCoords();
 
     // and save
-    this.dataSerializer.saveObjectsAsTransaction([...group], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.addPoint });
+    const saveObjects = [{group: group, crudOperation: 'save'}];
+    this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
   }
 }

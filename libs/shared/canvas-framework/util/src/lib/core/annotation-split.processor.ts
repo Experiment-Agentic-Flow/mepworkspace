@@ -4,6 +4,7 @@ import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
 import Connection, { ObjectConnection } from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
+import { AttachPoint } from "./enums";
 
 @Injectable({
     providedIn: 'root',
@@ -115,10 +116,15 @@ export class AnnotationSplitProcessor {
       left: newCircleLocation.x,
     });
 
-    this.utilities.connectLineToCircle(this.connection, line, newCircle, AttachPoint.end);
+    this.connectLineToCircle(line,newCircle, AttachPoint.end);
     line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
+  }
+
+  connectLineToCircle(line, circle, attachPoint) {
+    const connection1: ObjectConnection = { attach: attachPoint, line: line };
+    this.connection.connect(circle, [connection1]);
   }
 
   findLocationOnLineCloseToCircle(line, circle) {
@@ -140,4 +146,3 @@ export class AnnotationSplitProcessor {
     this.utilities.setObjectSpecialStyle(obj);
   }
 }
-
