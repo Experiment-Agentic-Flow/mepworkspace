@@ -71,6 +71,16 @@ export class DistributorPricingService {
     return dataSource;
   }
 
+  acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
+    const body = { id, distributorId };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', body, this.headers);
+  }
+
+  clearAcceptedDistributorPrice(id: string): Observable<boolean> {
+    const body = { id };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body, this.headers);
+  }
+
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
     options.headers = {
       Authorization: `Bearer ${requestOptions.authorizationToken}`,

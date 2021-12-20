@@ -45,5 +45,14 @@
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton":"Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats"     
+  },
+  "repeatSearch": {
+    "cancelButton": "Annuler",
+    "searchButton": "Rechercher",
+    "autoCountLabel": "Comptage automatique",
+    "repeatSearchLabel": "Répéter la recherche",
+    "commentLabel": "Choisissez les recherches que vous souhaitez répéter, puis sélectionnez les dessins sur lesquels vous souhaitez effectuer une recherche",
+    "previousSearchesLabel": "Recherches précédentes",
+    "drawingsLabel": "Dessins"
   }
 }
