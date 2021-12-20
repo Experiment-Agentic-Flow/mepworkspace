@@ -115,13 +115,13 @@ export class FavoritesListsHelper {
 
     for (let i = 0; i < (await countOfFavorites); i++) {
       await this.FavoritesListPage.ClickDataTestFieldName(i);
-      await browser.sleep(500);
+      await browser.sleep(1000);
 
       if (await this.FavoritesListPage.IsTrashCanIconVisible()) {
         await this.FavoritesListPage.ClickTrashCanIcon();
-        await browser.sleep(500);
+        await browser.sleep(1000);
         await this.FavoritesListPage.ClickDeleteButtonPopup();
-        await browser.sleep(500);
+        await browser.sleep(1000);
         if (i < (await countOfFavorites)) {
           // when you delete a record you need to decrement the counter i so you are on the new next row
           // and also decrement the entire coutOfFavorites so you don't go past the end of the available records
