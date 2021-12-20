@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -41,6 +42,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         TakeoffSelectedReplacementItemGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
+        MockDirective(SpinnerDirective)
       ],
       providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }],
     })
@@ -116,7 +118,6 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
 
     const sizeColumn = component.gridOptions.columns.find((column) => column.dataField === 'sizeString');
     component.updateDataSource();
-    
 
     expect(sizeColumn.allowEditing).toBe(false);
   });
@@ -130,7 +131,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
 
     const sizeColumn = component.gridOptions.columns.find((column) => column.dataField === 'sizeString');
     component.updateDataSource();
-    
+
     expect(sizeColumn.allowEditing).toBe(true);
   });
 

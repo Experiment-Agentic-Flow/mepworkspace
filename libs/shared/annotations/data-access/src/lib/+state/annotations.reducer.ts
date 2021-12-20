@@ -1,4 +1,4 @@
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -13,7 +13,7 @@ import {
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
-  splitAnnotationsSuccess,
+  saveAnnotationGroupsSuccess,
   annotationsError,
   updateAnnotationGroup,
   deleteAnnotationGroupById,
@@ -124,11 +124,28 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-    case splitAnnotationsSuccess.type:{      
-      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  action.payload.findIndex((group) => group.id === item.id) === -1);
+    case saveAnnotationGroupsSuccess.type:{  
+      const updatedGroups = [...state.annotationGroups]
+
+      action.payload.forEach(saveObject => {
+        const existingIndex = updatedGroups.findIndex(existingGroup => saveObject.annotationGroup.id === existingGroup.id);
+
+        if (existingIndex > -1){
+          if (saveObject.crudOperation === CrudOperation.delete){
+            updatedGroups.splice(existingIndex,1);
+          }
+          else{
+            updatedGroups.splice(existingIndex,1,saveObject.annotationGroup);
+          }
+        }
+        else if (saveObject.crudOperation !== CrudOperation.delete){
+          updatedGroups.push(saveObject.annotationGroup);
+        }
+      });
+     
       state = {
         ...state, 
-        annotationGroups:[ ...updatedGroupsRemoved, ...action.payload], 
+        annotationGroups:[ ...updatedGroups], 
         isCanvasRefreshEnabled: false 
       };
       break;

@@ -1,6 +1,5 @@
-import { Catalog } from './../../../../../../../../data-models/estimate-models/src/lib/models/catalog';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ReplaceSizeHeaderCellTemplateComponent } from './replace-size-header-cell-template.component';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
@@ -49,7 +48,7 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
       expectedResult: true,
     },
   ].forEach((testCase) => {
-    it('checkIsRequiredField() should return true if selectedItem has multiple sizes and it is not a Custom item', () => {
+    it('checkIsRequiredField() should return true if selectedItem has multiple sizes and is not a Custom item and false otherwise', () => {
       const fixture = TestBed.createComponent(ReplaceSizeHeaderCellTemplateComponent);
       const component = fixture.componentInstance;
       const cell = { column: { dataField: 'sizeString' } };

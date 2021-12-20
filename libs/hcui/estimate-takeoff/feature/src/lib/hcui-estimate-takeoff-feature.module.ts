@@ -23,7 +23,6 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
@@ -38,7 +37,7 @@ import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-it
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 
-export const estimateTakeoffRoutes: Route[] = [
+export const estimateTakeoffRoutes = (menuType) => [
   {
     path: '',
     component: EstimateTakeoffComponent,
@@ -53,7 +52,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -67,7 +66,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -81,7 +80,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -95,7 +94,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
