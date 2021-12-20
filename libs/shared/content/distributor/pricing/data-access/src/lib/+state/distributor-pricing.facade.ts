@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-
 import { DistributorPricingPartialState } from './distributor-pricing.reducer';
 import { distributorPricingQuery } from './distributor-pricing.selectors';
 import * as DistributorPricingActions from './distributor-pricing.actions';
@@ -14,6 +13,9 @@ export class DistributorPricingFacade {
   isPublishPricingItemsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsFailure));
   isPublishDistributorsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsSuccess));
   isPublishDistributorsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsFailure));
+  isApplyPricingSelectionsSuccess$ = this.actions$.pipe(
+    ofType(DistributorPricingActions.applyPricingSelectionsSuccess)
+  );
   correlationId$ = this.store.select(distributorPricingQuery.getCorrelationId);
   selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors);
 
@@ -41,5 +43,9 @@ export class DistributorPricingFacade {
 
   pricingRequestCompleted() {
     this.store.dispatch(DistributorPricingActions.pricingRequestCompleted());
+  }
+
+  applyPricingSelections() {
+    this.store.dispatch(DistributorPricingActions.applyPricingSelections());
   }
 }
