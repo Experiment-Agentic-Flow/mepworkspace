@@ -24,11 +24,8 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   correlationId$ = this.distributorPricingFacade.correlationId$;
   gridOptions: MEPGridOptions;
-  isPriceReceiving = true;
-  loaderStopMethodName = 'DistributorPricesReceived';
   private isPriceSelectionInProgress = false;
 
   private requestOptions: PricingResultsRequestOptions = {

@@ -150,8 +150,7 @@ describe('PriceSettingsComponent', () => {
       expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
     });
 
-    //!MW!
-    xit('should show busy when get prices button clicked', () => {
+    it('should show busy when get prices button clicked', () => {
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
       fixture.detectChanges();
 
@@ -159,8 +158,8 @@ describe('PriceSettingsComponent', () => {
       btnGetPrices.click();
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeTruthy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeTruthy();
     });
 
     it('should navigate to the pricing results when publish distribuors success', () => {
@@ -177,8 +176,7 @@ describe('PriceSettingsComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['pricing-results']);
     });
 
-    //!MW!
-    xit('should not show busy spinner when publish distributors success', () => {
+    it('should not show busy spinner when publish distributors success', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const publishDistributorsSuccessSubject = new Subject<any>();
@@ -193,12 +191,11 @@ describe('PriceSettingsComponent', () => {
       publishDistributorsSuccessSubject.next({});
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeFalsy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
 
-    //!MW!
-    xit('should not show busy spinner when publish distributors failure', () => {
+    it('should not show busy spinner when publish distributors failure', () => {
       const publishDistributorsFailueSubject = new Subject<any>();
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.isPublishDistributorsFailure$ = publishDistributorsFailueSubject.asObservable();
@@ -211,8 +208,8 @@ describe('PriceSettingsComponent', () => {
       publishDistributorsFailueSubject.next({});
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeFalsy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
   });
 
