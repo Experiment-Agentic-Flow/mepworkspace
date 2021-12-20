@@ -9,7 +9,7 @@ import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -36,18 +36,7 @@ class DevExtremeFileUploaderStubComponent {
 describe('DrawingGridComponent', () => {
   let component: DrawingGridComponent;
   let fixture: ComponentFixture<DrawingGridComponent>;
-  const drawingsFacadeStub = {
-    allDrawings$: of(),
-    allScales$: of(),
-    convertingDrawings$: of(),
-    editDrawingName: () => { },
-    editDrawingScale: () => { },
-    editDrawingStatus: () => { },
-    deleteDrawings: (deletdrawingIds: string[]) => { },
-    getDrawingsWithAnnotations(estimateId: string) { },
-    editMultipleDrawingsScale: () => { },
-    selectDrawing: () => { }
-  };
+  let drawingsFacade: DrawingsFacade;
 
   const router: Router = <any>{
     navigate() { }
@@ -95,15 +84,6 @@ describe('DrawingGridComponent', () => {
     }
   }
 
-  const stateServiceStub = {
-    userId$: of(),
-    selectedEstimateId$: of(),
-    accessToken$: of(),
-    updateAnnotationsScale() { },
-    updateEstimateItemsScale() { },
-    clearSession() { }
-  };
-
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
@@ -148,13 +128,28 @@ describe('DrawingGridComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.allDrawings$  = of();
+    drawingsFacade.allScales$ = of();
+    drawingsFacade.convertingDrawings$ = of();
+
+    const stateServiceStub = {
+      userId$: of(),
+      selectedEstimateId$: of(),
+      accessToken$: of(),
+      useTrimbleConversionService$: of(false),
+      updateAnnotationsScale() { },
+      updateEstimateItemsScale() { },
+      clearSession() { }
+    };
+
     (dialog as any).custom = originalDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [DrawingGridComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
@@ -937,6 +932,47 @@ describe('DrawingGridComponent', () => {
     );
   });
 
+  describe('uploadChunk', () => {
+    it('should upload given file as a drawing of the selected estimate', async () => {
+      component.selectedEstimateId = 'estimate-id';
+      spyOn(drawingsFacade, 'uploadDrawings');
+      const file = { name: 'file-name.pdf' } as File;
+
+      // calling with a different "this" because that's how dx-file-uploader calls it
+      await component.uploadChunk.call({}, file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([file], 'estimate-id');
+    });
+  });
+
+  describe('onChunkUploaded', () => {
+    it('should reset the dx file uploader component if all files are loaded', () => {
+      const e = {
+        component: {
+          reset: jasmine.createSpy('reset'),
+          _files: [{ _isLoaded: true }],
+        },
+      };
+
+      component.onChunkUploaded(e);
+
+      expect(e.component.reset).toHaveBeenCalled();
+    });
+
+    it('should NOT reset the dx file uploader component if any files are NOT loaded', () => {
+      const e = {
+        component: {
+          reset: jasmine.createSpy('reset'),
+          _files: [{ _isLoaded: false }],
+        },
+      };
+
+      component.onChunkUploaded(e);
+
+      expect(e.component.reset).not.toHaveBeenCalled();
+    });
+  });
+
   describe('uploadDrawings', () => {
     it('uploadHeaders$ should return accessToken with Bearer', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -1164,4 +1200,3 @@ describe('DrawingGridComponent', () => {
   });
 
 });
-
