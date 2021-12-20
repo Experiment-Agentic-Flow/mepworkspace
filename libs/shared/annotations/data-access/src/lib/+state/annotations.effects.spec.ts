@@ -425,62 +425,6 @@ const mockStyle = {
       expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
     });
 
-    it('should add current user info to the annotation data if user info is present but actionType is merge', () => {
-     
-      const annotationGroupSaveObjects = [
-        {
-          annotationGroup:{
-            id: 'id1',
-            drawingId: 'drawingId',
-            estimateId: 'estimateId',
-            estimateLineItemId: null,
-            measureType: null,
-            annotations:[<any>{id: "test"}],
-            user: {
-              id: 'def43',
-              name: 'potter'
-            }
-          },
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
-        },
-        {
-          annotationGroup:{
-            id: 'id2',
-            drawingId: 'drawingId',
-            estimateId: 'estimateId',
-            estimateLineItemId: null,
-            measureType: null,
-            annotations:[<any>{id: "test"}],
-            user: {
-              id: 'def43',
-              name: 'potter'
-            }
-          },
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.merge
-        }
-      ]
-
-      const expected =
-      [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: {   id: 'abc42',name: 'weasley' }},  crudOperation: CrudOperation.save, actionType: ActionType.merge },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup, user: {   id: 'abc42',name: 'weasley' }}, crudOperation: CrudOperation.save, actionType: ActionType.merge },
-      ]
-
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.userId$ = of('abc42');
-      stateServiceStub.userName$ = of('weasley');
-
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(<any>expected) }));
-    });
-
     it('should NOT add current user info to the annotation data if user info is present', () => {
 
       const annotationGroups = [
