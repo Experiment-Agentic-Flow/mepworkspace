@@ -3,7 +3,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import Constants from '../config/constants';
+import Constants, { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextProcessor } from './context.processor';
 
@@ -33,17 +33,17 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === 0 /** left */) {
+    if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === MOUSE_EVENT_BUTTONS.left) {
       let color: string;
-      if (target?.fill === 'rgba(255,255,0,0.4)') {
+      if (target?.fill === REVIEW_COLOR.yellow) {
         return;
       }
 
       if (target.selected === true) {
-        color = 'rgba(255,0,0,0.4)'; //red
+        color = REVIEW_COLOR.red;
         target.selected = false;
       } else {
-        color = 'rgba(0,255,0,0.4)'; //green
+        color = REVIEW_COLOR.green;
         target.selected = true;
       }
 
