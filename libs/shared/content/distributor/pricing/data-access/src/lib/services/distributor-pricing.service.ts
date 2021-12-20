@@ -81,6 +81,11 @@ export class DistributorPricingService {
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body, this.headers);
   }
 
+  applyPricingSelections(id: string) {
+    const body = { correlationId: id, };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
+  } 
+
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
     options.headers = {
       Authorization: `Bearer ${requestOptions.authorizationToken}`,
