@@ -701,7 +701,9 @@
       "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]",
       "itemToReplaceTitle": "Zu ersetzender Artikel",
-      "selectedReplacementItemTitle": "[Selected Replacement]"
+      "selectedReplacementItemTitle": "[Selected Replacement]",
+      "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
+      "selectSizePlaceholder": "Abmessung auswählen"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
