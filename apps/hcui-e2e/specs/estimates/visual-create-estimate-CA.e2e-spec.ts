@@ -7,8 +7,10 @@ import * as PagesResources from '../../common/resources/pages/pages.resources.js
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
+import { ScreenshotHandler } from '../../common/handlers/screenshot-handler';
 
 describe('Visual Create Estimate Canada', () => {
+  const _createEstimatePage = new CreateEstimatePage();
   const _customerHelper = new CustomerHelper();
   const _itemManagerHelper = new ItemManagerHelper();
   const _navigationHelper = new NavigationHelper();
@@ -33,7 +35,13 @@ describe('Visual Create Estimate Canada', () => {
     await new ProjectsHelper().CreateProject("Test Project");
     await browser.sleep(8000);
     await new EstimatesPage().ClickCreateEstimateButton();
-    await browser.sleep(1000);
-    expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(null);
+    await browser.sleep(3000);
+
+    await browser.takeScreenshot().then((png) => {
+      new ScreenshotHandler().writeScreenShot(png);
+    });
+    
+    expect(await _createEstimatePage.IsImperialRadioButtonSelected()).toBe(false);
+    expect(await _createEstimatePage.IsMetricRadioButtonSelected()).toBe(false);
   });
 });

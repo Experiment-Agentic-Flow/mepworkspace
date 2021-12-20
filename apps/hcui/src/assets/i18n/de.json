@@ -611,11 +611,6 @@
       "degree": "Grad"
     }
   },
-  "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
-    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
-    "deleteSearchFailed": "Fehler beim Löschen"
-  },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "deleteButtonTooltip": "Artikel löschen",

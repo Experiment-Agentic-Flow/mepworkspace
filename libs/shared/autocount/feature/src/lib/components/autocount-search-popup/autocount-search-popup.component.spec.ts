@@ -8,10 +8,12 @@ import {
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import { featureScopeName } from '../../transloco.scope';
+import { of } from 'rxjs';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
@@ -20,12 +22,22 @@ describe('AutocountSearchPopupComponent', () => {
   let autocountFacade: AutocountFacade;
   let cropImageService: CropImageService;
   const promisedData = ['__test__'];
-
+  
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
 
     cropImageService = MockService(CropImageService);
+    const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
+      translate(item) {
+        return item;
+      },
+      config: {
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of()
+    };
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
@@ -37,6 +49,7 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -177,14 +190,14 @@ describe('AutocountSearchPopupComponent', () => {
       const value = 0;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual('en.graphicalTakeoff.autoCountSearch.customRotationStartLabel');
+      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
     });
 
     it('should return "End" if the value = 360', () => {
       const value = 360;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual('en.graphicalTakeoff.autoCountSearch.customRotationEndLabel');
+      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
     });
 
     it('should return the value as string if value !== 0 or value !==360', () => {

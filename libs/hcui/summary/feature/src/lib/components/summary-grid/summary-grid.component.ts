@@ -201,7 +201,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         const tree = this.getTreeBywbsDataField(wbsColumn.dataField);
 
         return {
-          color: tree.color,
+          color: tree?.color,
         };
     }
   };
