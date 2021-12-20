@@ -6,11 +6,14 @@ import {
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Router } from '@angular/router';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -27,18 +30,23 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   correlationId$ = this.distributorPricingFacade.correlationId$;
   gridOptions: MEPGridOptions;
   private isPriceSelectionInProgress = false;
+  selectedDistributors: Distributor[];
+  priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  disableGetPricesButton$: Observable<boolean>;
 
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
     authorizationToken: undefined,
   };
   private unsubscribe = new Subject();
+  private rootRoutes: Breadcrumb[] = [];
 
   constructor(
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
-    private distributorPricingService: DistributorPricingService
+    private distributorPricingService: DistributorPricingService,
+    private router: Router
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
@@ -46,6 +54,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
+
+    stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
 
   ngOnInit(): void {
@@ -62,6 +72,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         );
         this.gridOptions.dataSource = pricingResultsDatasource;
       });
+
+    this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
   }
 
   private setupGridOptions() {
@@ -101,8 +113,33 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid.instance.refresh();
         this.isPriceSelectionInProgress = false;
       });
+      if (e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected) {
+        this.distributorPricingService.clearAcceptedDistributorPrice(id).subscribe((x) => {
+          this.mepGrid.dxGrid.instance.refresh();
+          this.isPriceSelectionInProgress = false;
+          this.priceSelectedCount$.next(this.priceSelectedCount$.value - 1);
+        });
+      } else {
+        this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId).subscribe((x) => {
+          this.mepGrid.dxGrid.instance.refresh();
+          this.isPriceSelectionInProgress = false;
+          if (!e.data.distributors.find((d) => d.isSelected)) {
+            this.priceSelectedCount$.next(this.priceSelectedCount$.value + 1);
+          }
+        });
+      }
     }
   };
+
+  onApplySelections() {
+    this.distributorPricingFacade.applyPricingSelections();
+
+    this.distributorPricingFacade.isApplyPricingSelectionsSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.router.navigate([this.rootRoutes[0].path]);    
+      });
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
