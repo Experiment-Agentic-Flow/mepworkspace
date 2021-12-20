@@ -40,6 +40,9 @@ export class QuantityPopupComponent implements OnChanges {
     this.quantityCanceled.emit(this.quantityForm.value.quantity);
   }
 
+  public onShown(e: any){
+    e.component.content().querySelector('input').focus()
+  }
 }
 
 
