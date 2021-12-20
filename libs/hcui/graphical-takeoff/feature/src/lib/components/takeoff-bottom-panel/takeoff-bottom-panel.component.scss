@@ -5,6 +5,8 @@
   position: absolute;
   top: 46px;
   width: 100% !important;
+  border-left: none;
+  border-right: none;
 }
 
 :host ::ng-deep #searchPanelView {
