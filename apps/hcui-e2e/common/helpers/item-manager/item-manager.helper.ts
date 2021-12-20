@@ -1,7 +1,6 @@
 import { browser } from 'protractor/built';
 import { Estimate } from '../../../common/data-setup/estimates/estimate';
 import { AnnotationHelper } from '../../../common/helpers/common/annotations.helper';
-import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { DrawingsHelper } from '../../../common/helpers/estimates/estimate-setup/drawings.helper';
 import { GraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/graphical-takeoff.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
@@ -38,7 +37,6 @@ export class ItemManagerHelper {
     this.LeftHandMenuPage = new LeftHandMenuPage();
     this.ModalHelper = new ModalHelper();
     this.ModalPage = new ModalPage();
-    this.NavigationHelper = new NavigationHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
     this.SearchPage = new SearchPage();
     this.SystemsPage = new SystemsPage();
@@ -57,7 +55,6 @@ export class ItemManagerHelper {
   LeftHandMenuPage: LeftHandMenuPage;
   ModalHelper: ModalHelper;
   ModalPage: ModalPage;
-  NavigationHelper: NavigationHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
   SearchPage: SearchPage;
   SystemsPage: SystemsPage;
