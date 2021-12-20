@@ -19,7 +19,6 @@ export abstract class StateService {
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract featureReplaceLineItem$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
-  abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract customerForest$: Observable<string>;
@@ -36,7 +35,8 @@ export abstract class StateService {
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
-
+  
+  abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);
