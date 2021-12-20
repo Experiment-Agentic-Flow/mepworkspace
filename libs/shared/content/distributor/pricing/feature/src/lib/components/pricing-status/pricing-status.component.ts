@@ -14,7 +14,6 @@ import {
   styleUrls: ['./pricing-status.component.scss'],
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
-  @Input() methodName = '';
   @Input() statusHeading = '';
   @Input() statusMessage = '';
   @Output() hidden = new EventEmitter<boolean>();
@@ -23,8 +22,8 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   correlationId: string;
   private hubConnection: HubConnection;
 
-  // Messages should at some point be configured internally as part of notifications
-  private pricingNotifications = [
+  // Messages displayed for a status can also be configured internally
+  private pricingStatuses = [
     { methodName: 'DistributorPricesRequested', isFinal: false },
     { methodName: 'DistributorPricesReceived', isFinal: true, isSuccess: true },
     { methodName: 'AcceptedItemPricesPublished', isFinal: false },
@@ -40,20 +39,18 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.correlationId$.pipe(take(1)).subscribe((correlationId) => {
       this.correlationId = correlationId;
       if (this.correlationId) {
-        try {
-          this.isVisibleSubject.next(true);
-          this.initializeHubConnection();
-        } catch (error) {
-          this.hideStatus(false);
-          throw error;
-        }
+        this.isVisibleSubject.next(true);
+        this.initializeHubConnection();
       }
     });
   }
 
   ngOnDestroy() {
     if (this.hubConnection) {
-      this.hubConnection.off(this.methodName);
+      this.pricingStatuses.forEach((status) => {
+        this.hubConnection.off(status.methodName);
+      });
+
       this.hubConnection.stop();
     }
   }
@@ -69,12 +66,12 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
       .then(() => {
         this.distributorPricingService.notifyDistributorPricingStatus(this.correlationId).subscribe();
 
-        this.pricingNotifications.forEach((notification) => {
-          this.hubConnection.on(notification.methodName, () => {
+        this.pricingStatuses.forEach((status) => {
+          this.hubConnection.on(status.methodName, () => {
             this.isVisibleSubject.next(true);
-            if (notification.isFinal) {
+            if (status.isFinal) {
               this.distributorPricingFacade.pricingRequestCompleted();
-              this.hideStatus(notification.isSuccess);
+              this.hideStatus(status.isSuccess);
             }
           });
         });

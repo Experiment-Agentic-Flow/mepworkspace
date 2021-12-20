@@ -98,7 +98,7 @@ describe('PriceResultsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh() {},
+            refresh: jasmine.createSpy('refresh'),
           },
         },
       };
@@ -107,23 +107,14 @@ describe('PriceResultsComponent', () => {
         .injector.get(PricingStatusComponent);
     });
 
-    //!MW!
-    xit('should set method name to stop loader', () => {
-      expect(pricingStatusComponent.methodName).toEqual('DistributorPricesReceived');
-    });
-
-    //!MW!
-    xit('should not show loader if hide loader emitted', () => {
+    it('should NOT refresh the grid when the pricing status closes with failure', () => {
       pricingStatusComponent.hidden.emit(false);
       fixture.detectChanges();
-
-      const statusComponent = fixture.debugElement.query(By.directive(PricingStatusComponent));
-      expect(statusComponent).toBeNull();
+      
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
 
-    it('should refresh grid when loader is stopped', () => {
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-
+    it('should refresh grid when the pricing status closes with success', () => {
       pricingStatusComponent.hidden.emit(true);
       fixture.detectChanges();
 

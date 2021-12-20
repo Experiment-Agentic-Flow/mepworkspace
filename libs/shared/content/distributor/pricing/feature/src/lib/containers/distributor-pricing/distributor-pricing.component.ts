@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './distributor-pricing.component.html',
   styleUrls: ['./distributor-pricing.component.scss'],
 })
-export class DistributorPricingComponent implements OnInit {
+export class DistributorPricingComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
   private unsubscribe = new Subject();
   private startingBreadcrumb: Breadcrumb[] = [];
