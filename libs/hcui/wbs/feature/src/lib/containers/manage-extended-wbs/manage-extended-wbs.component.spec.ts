@@ -10,9 +10,10 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
+import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
@@ -23,7 +24,7 @@ describe('ManageExtendedWbsComponent', () => {
 
   const wbsFacadeStub = <any>{
     get customerForestId$() {
-      return EMPTY;
+      return 'forestId';
     },
     get customerWbsNodes$() {
       return of([]);
@@ -37,6 +38,9 @@ describe('ManageExtendedWbsComponent', () => {
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
     createNode() {},
+    getTreeIdColors() {
+      return of([]);
+    },
   };
 
   const wbsStateService = <any>{
@@ -140,6 +144,7 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.gridOptions.paging.enabled).toEqual(true);
       expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
       expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
+      expect(component.gridOptions.onCellPrepared).toBeDefined();
       expect(component.gridOptions.onEditCanceled).toBeDefined();
       expect(component.gridOptions.onEditorPrepared).toBeDefined();
       expect(component.gridOptions.onRowClick).toBeDefined();
@@ -181,66 +186,130 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.isNodeReactivated).toEqual(false);
       expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
     });
-  });
 
-  it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    it('on ngOnInit() should set customerWbsNodes array of type WbsNodeExtended by mapping tree name and color from state', () => {
+      const wbsTree1: WorkBreakdownTree = { id: 'treeId1', name: 'Tree1', color: 'blue' };
+      const wbsTree2: WorkBreakdownTree = { id: 'treeId2', name: 'Tree2', color: 'red' };
 
-    const wbsNode = <WbsNodeExtended>{
-      id: 'id',
-      nodeName: 'nodeName',
-      treeId: 'regionIndustryReferenceTreeId',
-      forestId: 'customerForestId',
-      deleted: false,
-    };
+      const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
+      const treeIdColors = [
+        {
+          treeId: wbsTree1.id,
+          color: wbsTree1.color,
+        },
+        {
+          treeId: wbsTree2.id,
+          color: wbsTree2.color,
+        },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode]));
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
-    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const forestId = 'customerForestId';
+      const wbsNode1: WbsNode = {
+        id: 'id1',
+        nodeName: 'nodeName1',
+        treeId: wbsTree1.id,
+        forestId: forestId,
+        deleted: false,
+      };
+      const wbsNode2: WbsNode = {
+        id: 'id2',
+        nodeName: 'nodeName2',
+        treeId: wbsTree2.id,
+        forestId: forestId,
+        deleted: false,
+      };
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode1, wbsNode2]));
 
-    component.updateDataSource();
+      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.customerWbsNodes).toEqual([wbsNode]);
-  });
+      const expectedWbsNode1: WbsNodeExtended = {
+        id: wbsNode1.id,
+        treeId: wbsNode1.treeId,
+        treeName: wbsTree1.name,
+        forestId: forestId,
+        nodeName: wbsNode1.nodeName,
+        color: wbsTree1.color,
+        isSelected: false,
+      };
+      const expectedWbsNode2: WbsNodeExtended = {
+        id: wbsNode2.id,
+        treeId: wbsNode2.treeId,
+        treeName: wbsTree2.name,
+        forestId: forestId,
+        nodeName: wbsNode2.nodeName,
+        color: wbsTree2.color,
+        isSelected: false,
+      };
+      expect(component.customerWbsNodes).toEqual([expectedWbsNode1, expectedWbsNode2]);
+    });
 
-  it('on updateDataSource() should add nodes to empty categories', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    it('on ngOnInit() should add the node placeholder to an empty category', () => {
+      const wbsTree1: WorkBreakdownTree = { id: 'treeId1', name: 'Area', color: 'blue' };
+      const wbsTree2: WorkBreakdownTree = { id: 'treeId2', name: 'System', color: 'red' };
+      const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
 
-    const treeId1 = '123';
-    const colorTree1 = 'blue';
-    const nameTree1 = 'Area';
-    const treeId2 = '1234';
-    const colorTree2 = 'red';
-    const nameTree2 = 'System';
-    const wbsTrees: WorkBreakdownTree[] = [
-      { id: treeId1, name: nameTree1, color: colorTree1 },
-      { id: treeId2, name: nameTree2, color: colorTree2 },
-    ];
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
-    const wbsNode = <WbsNodeExtended>{
-      id: 'id',
-      nodeName: 'nodeName',
-      treeId: treeId1,
-      forestId: 'customerForestId',
-      deleted: false,
-    };
+      const forestId = 'customerForestId';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
+      const treeIdColors = [
+        {
+          treeId: wbsTree1.id,
+          color: wbsTree1.color,
+        },
+        {
+          treeId: wbsTree2.id,
+          color: wbsTree2.color,
+        },
+      ];
+      const wbsNodeForTree1: WbsNode = {
+        id: 'idNode1',
+        nodeName: 'nodeName1',
+        treeId: wbsTree1.id,
+        forestId: forestId,
+        deleted: false,
+      };
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNodeForTree1]));
+      spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode]));
+      const placeholderIdForTree2 = '4321';
+      Guid.create = jasmine.createSpy('create').and.returnValue(placeholderIdForTree2);
 
-    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.updateDataSource();
+      const expectedWbsNodeForTree1: WbsNodeExtended = {
+        id: wbsNodeForTree1.id,
+        treeId: wbsNodeForTree1.treeId,
+        treeName: wbsTree1.name,
+        forestId: forestId,
+        nodeName: wbsNodeForTree1.nodeName,
+        color: wbsTree1.color,
+        isSelected: false,
+      };
 
-    expect(component.customerWbsNodes[0]).toEqual(wbsNode);
-    expect(component.customerWbsNodes.length).toEqual(2);
-    expect(component.customerWbsNodes[1].treeId).toEqual(treeId2);
-    expect(component.customerWbsNodes[1].nodeName).toEqual('en.workBreakdownStructure.treeNames.emptyCategory');
+      const expectedPlacehoderForTree2 = <any>{
+        id: placeholderIdForTree2,
+        treeId: wbsTree2.id,
+        forestId: forestId,
+        nodeName: 'en.workBreakdownStructure.treeNames.emptyCategory',
+        color: wbsTree2.color,
+        isPlaceholderRow: true,
+      };
+
+      expect(component.customerWbsNodes.length).toEqual(2);
+      expect(component.customerWbsNodes).toEqual([expectedWbsNodeForTree1, expectedPlacehoderForTree2]);
+    });
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
@@ -1181,5 +1250,85 @@ describe('ManageExtendedWbsComponent', () => {
     const forestId = (component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId;
 
     expect(forestId).toEqual(customerForestId);
+  });
+
+  describe('onCellPrepared()', () => {
+    it('should set a left colored border for all rows of type data on event.cellElement', () => {
+      const node = {
+        id: 'nodeid',
+        forestId: 'forestId',
+        nodeName: 'nodeName',
+        treeId: 'treeId',
+        color: 'blue',
+      };
+      const event = <any>{
+        columnIndex: 1,
+        rowType: 'data',
+        data: node,
+        cellElement: <any>{
+          style: <any>{
+            borderLeft: '',
+            borderLeftColor: '',
+          },
+        },
+      };
+
+      component.gridOptions.onCellPrepared(event);
+
+      expect(event.cellElement.style.borderLeft).toEqual('2px solid');
+      expect(event.cellElement.style.borderLeftColor).toEqual(node.color);
+    });
+
+    [
+      {
+        data: {
+          collapsedItems: [
+            {
+              id: 'nodeid',
+              forestId: 'forestId',
+              nodeName: 'nodeName',
+              treeId: 'treeId',
+              color: 'blue',
+            },
+          ],
+          items: null,
+        },
+        color: 'blue',
+      },
+      {
+        data: {
+          collapsedItems: null,
+          items: [
+            {
+              id: 'nodeid',
+              forestId: 'forestId',
+              nodeName: 'nodeName',
+              treeId: 'treeId',
+              color: 'red',
+            },
+          ],
+        },
+        color: 'red',
+      },
+    ].forEach((testCases) => {
+      it('should set a left colored border on event.cellElement for all rows of type group that are displaying the category name using the color from a node item', () => {
+        const event = <any>{
+          displayValue: 'Area',
+          rowType: 'group',
+          data: testCases.data,
+          cellElement: <any>{
+            style: <any>{
+              borderLeft: '',
+              borderLeftColor: '',
+            },
+          },
+        };
+
+        component.gridOptions.onCellPrepared(event);
+
+        expect(event.cellElement.style.borderLeft).toEqual('2px solid');
+        expect(event.cellElement.style.borderLeftColor).toEqual(testCases.color);
+      });
+    });
   });
 });
