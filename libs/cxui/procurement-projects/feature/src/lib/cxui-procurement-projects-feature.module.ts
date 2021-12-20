@@ -10,6 +10,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { Route, RouterModule } from '@angular/router';
 import { CxuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { FlexLayoutModule } from '@angular/flex-layout';
+import { CommonModule } from '@angular/common';
 
 const projectRoutes: Route[] = [
   {
@@ -33,6 +34,7 @@ const projectRoutes: Route[] = [
 ];
 @NgModule({
   imports: [
+    CommonModule,
     SharedProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
