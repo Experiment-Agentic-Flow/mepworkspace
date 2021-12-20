@@ -31,6 +31,22 @@ describe('HttpInterceptService', () => {
   });
 
   describe('intercept', () => {
+    describe('if skipIntercept header exists', () => {
+      it('should NOT set an Authorization header value', () => {
+        const request = new HttpRequest('GET', 'testUri', {
+          headers: new HttpHeaders().set('skipIntercept', 'true'),
+        });
+
+        const subject = TestBed.inject(HttpInterceptService);
+        emitToken('someOtherValue');
+        subject.intercept(request, next);
+
+        const finalRequest: HttpRequest<unknown> = (next.handle as jasmine.Spy).calls.mostRecent().args[0];
+        expect(finalRequest.headers.get('skipIntercept')).toBeFalsy();
+        expect(finalRequest.headers.get('Authorization')).toBeFalsy();
+      });
+    });
+
     describe('if Authorization header already exists', () => {
       it('should NOT replace an existing Authorization header value', () => {
         const existingValue = `Bearer existingAccessToken`;

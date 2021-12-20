@@ -18,7 +18,8 @@
       "home": "Startseite",
       "help": "Hilfe",
       "profile": "Profil"
-    }
+    },
+    "companySettings": "Unternehmenseinstellungen"
   },
   "leftNavigation": {
     "projects": "Projekte",
