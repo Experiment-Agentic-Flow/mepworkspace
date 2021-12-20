@@ -747,7 +747,7 @@ describe('DrawingGridComponent', () => {
         parentType: 'dataRow',
         dataField: 'scaleId',
         editorOptions: { searchEnabled: true },
-        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: "test1234" } } }
+        row: { data: <any>{ hasAnnotations: true, scale: { scaleType: ScaleType.Calibrated, id: "test1234" } } }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);

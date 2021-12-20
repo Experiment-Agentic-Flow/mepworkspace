@@ -257,7 +257,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     }
   }
   enableIsometricScale(drawing) {
-    if (drawing?.hasAnnotations) {
+    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
     }
     return this.scalesData

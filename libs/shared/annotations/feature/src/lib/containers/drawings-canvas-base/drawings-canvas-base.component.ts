@@ -181,12 +181,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   enableIsometricScale() {
     this.scales$ = combineLatest([
       this.annotationsFacade.annotationGroups$,
-      this.scalesService.scales$
+      this.scalesService.scales$,
+      this.stateService.selectedDrawing$
     ]).pipe(
       takeWhile(() => this.alive),
       map(
-        ([annotations, scales]) => {
-          if (annotations.length > 0) {
+        ([annotations, scales, drawing]) => {
+          if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
             return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
           }
           return scales
