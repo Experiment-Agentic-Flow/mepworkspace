@@ -1,6 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of, Subject } from 'rxjs';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
@@ -18,7 +18,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     @Inject(NavigationConfig) private navigationConfig: NavigationConfig,
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.navigationFacade.menuType$
@@ -32,7 +32,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       });
   }
 
-  setMenuOptions(menuType: MenuType) {
+  setMenuOptions(menuType: string) {
     if (menuType === undefined && this.navigationConfig.isDevelopment) {
       const menuOptions: MenuOptions = <any>{
         noMenuMessage:
