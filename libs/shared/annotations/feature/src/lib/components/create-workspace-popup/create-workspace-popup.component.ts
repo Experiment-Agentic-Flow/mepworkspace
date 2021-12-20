@@ -17,6 +17,7 @@ import { ScalesService } from '../../services/scales.service';
 export class CreateWorkspacePopupComponent implements OnInit {
   workspace: any;
   scales$: Observable<Scale[]>;
+  scalesData$: Observable<Scale[]>;
   private saveCallback: () => void;
   private cancelCallback: () => void;
 
@@ -135,11 +136,12 @@ export class CreateWorkspacePopupComponent implements OnInit {
   disableDetailScale(detailScale: Scale){
     if (detailScale?.scaleType === ScaleType.NoScale) {
       this.form.controls['detailScale'].disable();
+      this.scalesData$ = this.scales$
     }
     else {
-      this.scales$ = this.scales$.pipe(map((scales) => {
-        const scaleslist = scales.filter((x) => x.scaleType !== ScaleType.NoScale);
-        return scaleslist
+      this.form.controls['detailScale'].enable();
+      this.scalesData$ = this.scales$.pipe(map((scales) => {
+        return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
       }
       ));
     }

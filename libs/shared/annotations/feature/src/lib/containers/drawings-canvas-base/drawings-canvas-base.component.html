@@ -184,6 +184,20 @@
       (defineSecondarySearchArea)="activateAutoCountTool($event)">
     </mep-autocount-search-result>
   </dx-popup>
+  <dx-popup
+    id="{{ autoCountRepeatSearchPopupId }}"
+    [height]="'auto'"
+    [width]="'800px'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [visible]="isAutoCountRepeatSearchVisible"
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+  </dx-popup>
+
   <mep-slider-panel
     *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -253,6 +267,7 @@
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
+  (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
 
