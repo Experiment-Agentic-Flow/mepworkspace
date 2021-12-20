@@ -240,6 +240,39 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
+  
+  <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
+    <dx-popup
+      id="drawingCompareItemDialog"
+      #drawingCompareDialog
+      class="drawing-compare-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'932px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDrawingCompareListDialogVisible"
+      (onHidden)="hideDrawingCompareDialog()"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <mep-compare-drawings-list 
+          [list]="drawingCompareList$ | async"
+          (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
+        ></mep-compare-drawings-list>
+        <div id="cancelCompareDialogButton" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
+            {{ 'cancelButton' | transloco }}
+          </button>
+          <button id="compareDrawingButton" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">
+            {{ d('compareButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
 </div>
 
 <mep-annotation-properties

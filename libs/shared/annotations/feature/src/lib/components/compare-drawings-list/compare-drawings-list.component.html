@@ -1,0 +1,40 @@
+<p>Choose the drawing you wish to compare with, drawings must not contain annotations to qualify for compare.</p>
+
+<div *ngIf="list.length > 0">
+
+  <dx-data-grid 
+      id="drawingCompareList" 
+      [dataSource]="list" 
+      keyExpr="id" 
+      [showBorders]="true" 
+      [showColumnLines]="false"
+      [showRowLines]="true" 
+      noDataText="No Drawing Compare List" 
+      [hoverStateEnabled]="true"
+      (onRowPrepared)="onRowPrepared($event)" 
+      (onSelectionChanged)="onSelectionChanged($event)">
+
+    <dxo-selection mode="single"></dxo-selection>
+    <dxi-column dataField="name" caption="Name" [allowSorting]="false"></dxi-column>
+    <dxi-column dataField="scale" caption="Scale" [allowSorting]="false" cellTemplate="scaleDescription"></dxi-column>
+    <dxi-column dataField="hasAnnotations" caption="" [allowSorting]="false" cellTemplate="hasAnnotationsIcon"></dxi-column>
+    <dxi-column dataField="createdDate" caption="Uploaded" [allowSorting]="false" cellTemplate="uploadedDateAndTime"></dxi-column>
+
+    <!-- cellTemplate="scaleDescription" -->
+    <div *dxTemplate="let data of 'scaleDescription'">
+      {{data.value?.name ? data.value.name +' '+ data.value.drawingUoM.name : 'No Scale Set' }} <i
+        class="fas fa-caret-down"></i>
+    </div>
+
+    <!-- cellTemplate="hasAnnotationsIcon" -->
+    <div *dxTemplate="let data of 'hasAnnotationsIcon'">
+      <img *ngIf="data.value" src="assets/images/has_annotations.svg" />
+    </div>
+
+    <!-- cellTemplate="uploadedDateAndTime" -->
+    <div *dxTemplate="let data of 'uploadedDateAndTime'">
+      {{ data.value | date: 'medium' }}
+    </div>
+
+  </dx-data-grid>
+</div>
