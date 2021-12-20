@@ -16,3 +16,19 @@ export interface AnnotationUser {
   id: string;
   name: string;
 }
+
+export interface AnnotationGroupSaveObject{
+  annotationGroup: AnnotationGroup;
+  crudOperation: CrudOperation;
+  actionType: ActionType;
+}
+
+export enum CrudOperation{
+  delete = "delete",
+  save = "save"
+}
+
+export enum ActionType{
+  split = "split",
+  merge = "merge"
+}

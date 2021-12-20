@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -13,7 +13,7 @@ import {
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
-  splitAnnotationsSuccess,
+  saveAnnotationGroupsSuccess,
   annotationsError,
   updateAnnotationGroup,
   deleteAnnotationGroupById,
@@ -21,7 +21,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId, setSelectedCountAnnotations, clearSelectedCountAnnotations
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -40,6 +40,7 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationId: string;
+  SelectedCountAnnotations: Annotation[];
 }
 
 export const initialState: AnnotationsState = {
@@ -54,7 +55,8 @@ export const initialState: AnnotationsState = {
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
-  selectedAnnotationId: null
+  selectedAnnotationId: null,
+  SelectedCountAnnotations: []
 };
 
 export interface AnnotationsPartialState {
@@ -122,11 +124,28 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-    case splitAnnotationsSuccess.type:{      
-      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  action.payload.findIndex((group) => group.id === item.id) === -1);
+    case saveAnnotationGroupsSuccess.type:{  
+      const updatedGroups = [...state.annotationGroups]
+
+      action.payload.forEach(saveObject => {
+        const existingIndex = updatedGroups.findIndex(existingGroup => saveObject.annotationGroup.id === existingGroup.id);
+
+        if (existingIndex > -1){
+          if (saveObject.crudOperation === CrudOperation.delete){
+            updatedGroups.splice(existingIndex,1);
+          }
+          else{
+            updatedGroups.splice(existingIndex,1,saveObject.annotationGroup);
+          }
+        }
+        else if (saveObject.crudOperation !== CrudOperation.delete){
+          updatedGroups.push(saveObject.annotationGroup);
+        }
+      });
+     
       state = {
         ...state, 
-        annotationGroups:[ ...updatedGroupsRemoved, ...action.payload], 
+        annotationGroups:[ ...updatedGroups], 
         isCanvasRefreshEnabled: false 
       };
       break;
@@ -276,6 +295,20 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         selectedAnnotationId: null
+      };
+      break;
+    }
+    case setSelectedCountAnnotations.type: {
+      state = {
+        ...state,
+        SelectedCountAnnotations: action.annotations
+      };
+      break;
+    }
+    case clearSelectedCountAnnotations.type: {
+      state = {
+        ...state,
+        SelectedCountAnnotations: null
       };
       break;
     }

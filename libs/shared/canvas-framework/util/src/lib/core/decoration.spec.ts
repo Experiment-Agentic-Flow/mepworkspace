@@ -348,6 +348,66 @@ describe('Decoration', () => {
     });
   });
 
+  describe('drawCrossPoint', () => {
+    it('should return two fabric Lines', () => {
+      const results = Decoration.drawCrossPoint(1, 1, 1, null);
+
+      expect(results.line1).toBeDefined();
+      expect(results.line2).toBeDefined()
+    });
+
+    it('should set identical lineOptions for both lines', () => {
+      const lineOptions = {
+        fill: 'rgba(15, 15, 15, 0.77)',
+        stroke: 'rgba(15, 15, 15, 0.77)',
+        strokeDashArray: null,
+        strokeWidth: 2,
+        originX: 'center',
+        originY: 'center',
+        selectable: false,
+        locked: true,
+        isBehind: false,
+        specialType: 'crossPoint',
+        position: 'center',
+      } as any;
+
+      const lineSpy = spyOn(fabric, 'Line').and.callThrough();
+
+      Decoration.drawCrossPoint(1, 1, 1, null);
+
+      expect(lineSpy).toHaveBeenCalledTimes(2);
+      expect(lineSpy.calls.first().args[1]).toEqual(lineOptions);
+      expect(lineSpy.calls.mostRecent().args[1]).toEqual(lineOptions);
+    });
+
+    it('should set expected x,y coordinates for the two lines', () => {
+      const multiplier = 2.5;
+      const x = 2;
+      const y = 4;
+      const radius = 5;
+      const line1Coords = [
+        x - radius * multiplier,
+        y + radius * multiplier,
+        x + radius * multiplier,
+        y - radius * multiplier
+      ];
+      const line2Coords = [
+        x + radius * multiplier,
+        y + radius * multiplier,
+        x - radius * multiplier,
+        y - radius * multiplier
+      ];
+
+      const lineSpy = spyOn(fabric, 'Line').and.callThrough();
+
+      Decoration.drawCrossPoint(x, y, radius, null);
+
+      expect(lineSpy).toHaveBeenCalledTimes(2);
+      expect(lineSpy.calls.first().args[0]).toEqual(line1Coords);
+      expect(lineSpy.calls.mostRecent().args[0]).toEqual(line2Coords);
+    });
+  });
+
   describe('updateDecorationText', () => {
     [
       {specialType: 'lengthDecoration', isChanged: true},

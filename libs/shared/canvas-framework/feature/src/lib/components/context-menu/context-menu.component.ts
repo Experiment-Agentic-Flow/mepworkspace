@@ -98,7 +98,7 @@ export class ContextMenuComponent implements OnDestroy {
       if (tool) {
         this.items.push({
           id: 'addToRunMenuItem',
-          text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
+          text: this.translocoService.translate('canvas.contextMenu.addToRun'),
           cssStyle: '',
           callback: () => {
             this.canvasManager.changeTool(tool);
@@ -110,7 +110,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.useInsertPointAnnotationsFeature && this.contextProcessor.canAddPointToLine(contextInfo)) {
       this.items.push({
         id: 'addPointMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.addPoint'),
+        text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         cssStyle: '',
         callback: () => {
           // To be implemented in future task
@@ -121,7 +121,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
       this.items.push({
         id: 'splitMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.split'),
+        text: this.translocoService.translate('canvas.contextMenu.split'),
         cssStyle: '',
         callback: () => {
           this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
@@ -132,10 +132,10 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canMerge(contextInfo)) {
       this.items.push({
         id: 'mergeMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.merge'),
+        text: this.translocoService.translate('canvas.contextMenu.merge'),
         cssStyle: '',
         callback: () => {
-          this.canvasManager.activateMergeMode();
+          this.canvasManager.activateMergeMode(contextInfo);
         },
       });
     }
@@ -143,7 +143,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.copy'),
+        text: this.translocoService.translate('canvas.contextMenu.copy'),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         disabled: !this.annotationClipboard.canCopy(),
         callback: () => {
@@ -168,7 +168,7 @@ export class ContextMenuComponent implements OnDestroy {
     ) {
       this.items.push({
         id: 'pasteMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.paste'),
+        text: this.translocoService.translate('canvas.contextMenu.paste'),
         cssStyle: '',
         callback: () => {
           this.annotationClipboard.paste();
@@ -179,7 +179,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.contextProcessor.canDelete(contextInfo)) {
       this.items.push({
         id: 'deleteAnnotationMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
+        text: this.translocoService.translate('canvas.contextMenu.deleteAnnotation'),
         cssStyle: '',
         callback: () => {
           this.annotationDeleteProcessor.deleteActiveObjects();
@@ -192,7 +192,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+        text: this.translocoService.translate('canvas.contextMenu.commit'),
         cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
       });
@@ -221,7 +221,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
+        text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.undoInRun(),
       });
@@ -230,7 +230,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (this.contextProcessor.canCancelRun(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
+        text: this.translocoService.translate('canvas.contextMenu.cancel'),
         cssStyle: '',
         callback: () => this.canvasManager.cancelRun(false),
       });
@@ -239,16 +239,16 @@ export class ContextMenuComponent implements OnDestroy {
 
   private getAdderMenuItemText() {
     if(!this.adderElevationPaneOpen) {
-      return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
+      return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
-    return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
+    return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
     if(!this.adderElevationPaneOpen) {
-      return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.enable');
+      return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
-    return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.disable');
+    return this.translocoService.translate('canvas.contextMenu.elevation.disable');
   }
 
 
@@ -261,25 +261,25 @@ export class ContextMenuComponent implements OnDestroy {
     this.items.push(
       {
         id: 'annotationBringToFront',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
+        text: this.translocoService.translate('canvas.contextMenu.bringToFront'),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {
         id: 'annotationBringForward',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringForward'),
+        text: this.translocoService.translate('canvas.contextMenu.bringForward'),
         cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
       },
       {
         id: 'annotationSendBackward',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendBackward'),
+        text: this.translocoService.translate('canvas.contextMenu.sendBackward'),
         cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
       },
       {
         id: 'annotationSendToBack',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendToBack'),
+        text: this.translocoService.translate('canvas.contextMenu.sendToBack'),
         cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
       }
@@ -296,7 +296,7 @@ export class ContextMenuComponent implements OnDestroy {
     if (selectedObject.locked) {
       this.items.push({
         id: 'annotationWorkspaceUnlock',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.unlock'),
+        text: this.translocoService.translate('canvas.contextMenu.unlock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
           const direction = selectedObject.selectable ? 'back' : 'front';
@@ -307,7 +307,7 @@ export class ContextMenuComponent implements OnDestroy {
     } else {
       this.items.push({
         id: 'annotationWorkspaceLock',
-        text: this.translocoService.translate('graphicalTakeoff.contextMenu.lock'),
+        text: this.translocoService.translate('canvas.contextMenu.lock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
           const direction = selectedObject.selectable ? 'back' : 'front';

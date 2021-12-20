@@ -11,7 +11,7 @@
 <!-- HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2 -->
 <!-- Removed as acceptable change because drawing list functionality is migrating to new takeoff -->
 <!-- [allowItemReordering]="allowReordering$ | async" (onItemReordered)="itemReordered($event)" -->
-<div [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read: 'drawings'">
+<div [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read: 'drawingsFeature.drawings'">
     <dx-list
       *ngIf="drawingModels.length > 0"
       id="drawing-list"
@@ -22,13 +22,13 @@
       [noDataText]=""
       [searchEnabled]="true"
       [pageLoadMode]="scrollBottom"
-      
-      [selectionMode] = "selectionModeValue"  
-      [showSelectionControls]="true"  
+
+      [selectionMode] = "selectionModeValue"
+      [showSelectionControls]="true"
       [(selectedItemKeys)]="selectedDrawingIds"
       (onSelectionChanged)="onSelectionChanged($event)"
 
-      (onItemReordered)="itemReordered($event)"            
+      (onItemReordered)="itemReordered($event)"
       searchExpr="name">
 
     <!-- Removed full-row-reorder class as it breaks the new dx-list reorder  -->
@@ -42,7 +42,7 @@
     </dxo-search-editor-options>
 
     <div *dxTemplate="let item of 'item'; let i = index">
-        <mep-drawings-list-item            
+        <mep-drawings-list-item
             [index]="i"
             [drawing]="item"
             [isEditing]="(currentlyEditingDrawing$ | async) === item"

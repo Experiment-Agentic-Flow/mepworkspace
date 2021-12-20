@@ -49,9 +49,6 @@ describe('EstimatesComponent', () => {
         selectedProjectId$: of(),
         featureFlagData$: EMPTY,
         setProjectId() {},
-        get featureProjects$() {
-          return of();
-        },
       };
 
       TestBed.configureTestingModule({
@@ -83,7 +80,6 @@ describe('EstimatesComponent', () => {
 
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
-    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -100,8 +96,6 @@ describe('EstimatesComponent', () => {
   it('should NOT display the estimates list view when user is not authenticated', () => {
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
-    const stateServiceStub = TestBed.inject(StateService);
-    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -143,7 +137,6 @@ describe('EstimatesComponent', () => {
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
     stateServiceStub.selectedProjectId$ = of('test');
-    spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));
 
     const fixture = TestBed.createComponent(EstimatesComponent);
     const component = fixture.componentInstance;

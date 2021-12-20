@@ -53,7 +53,7 @@ describe('RegionSelectionComponent', () => {
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
       }),
-      featureProjects$: EMPTY
+      appUserRoutePath$: of()
     };
 
     const configStub: ApplicationSettingsConfig = <any>{
@@ -62,7 +62,7 @@ describe('RegionSelectionComponent', () => {
       },
       get trialProductSkus(){
         return [<any>{}];
-      }, 
+      },
     };
 
     TestBed.configureTestingModule({
@@ -207,26 +207,26 @@ describe('RegionSelectionComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
     });
 
-    it('goToHome() should navigate to /projects when projects feature flag is true', () => {
+    it('goToHome() should navigate to /projects when appUserRoutePath has projects', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(true);
-  
+      stateService.appUserRoutePath$ = of('projects');  
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-  
+
       component.goToHome();
-  
+
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   
-    it('goToHome() should navigate to /estimates when projects feature flag is false', () => {
+    it('goToHome() should navigate to /estimates when appUserRoutePath has estimates', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.featureProjects$ = of(false);
-  
+      stateService.appUserRoutePath$ = of('estimates');
+
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -238,6 +238,7 @@ describe('RegionSelectionComponent', () => {
   
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
+
   });
 
   describe('in Edit mode', () => {
@@ -393,7 +394,7 @@ describe('RegionSelectionComponent', () => {
       <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: [ 'UK', 'CH' ] },
       <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: [ 'US', 'CA' ] },
     ];
-    
+
     const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
     spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue(productSkus);
     spyOnProperty(applicationSettingsConfigService, 'trialProductSkus').and.returnValue(trialProductSkus);
