@@ -18,7 +18,8 @@
       "home": "Home",
       "help": "Help",
       "profile": "Profile"
-    }
+    },
+    "companySettings": "Company Settings"
   },
   "leftNavigation": {
     "projects": "Projects",

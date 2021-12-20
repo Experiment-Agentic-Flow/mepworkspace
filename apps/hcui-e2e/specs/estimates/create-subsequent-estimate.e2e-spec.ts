@@ -1,4 +1,5 @@
 import { Guid } from 'guid-typescript';
+import { browser } from 'protractor/built';
 import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { ResultType } from '../../common/enums/result-type';
 import { DateHandler } from '../../common/handlers/date-handler';
@@ -11,10 +12,9 @@ import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
+import { LeftHandMenuPage } from '../../page-models/common/left-hand-menu.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
-import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
-import { browser } from 'protractor/built';
 import { ProjectsPage } from '../../page-models/estimates/projects.page';
 
 describe('Create Subsequent Estimate', () => {
@@ -26,9 +26,9 @@ describe('Create Subsequent Estimate', () => {
   const _estimatesHelper = new EstimatesHelper();
   const _estimatesPage = new EstimatesPage();
   const _navigationHelper = new NavigationHelper();
-  const _projectsHelper = new ProjectsHelper();
   const _projectsPage = new ProjectsPage();
   const _itemManagerHelper = new ItemManagerHelper();
+  const _leftHandMenuPage = new LeftHandMenuPage;
 
   beforeAll(async () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
@@ -42,7 +42,7 @@ describe('Create Subsequent Estimate', () => {
   });
 
   beforeEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.Projects);
+    await _leftHandMenuPage.ClickProjectsLink();
     await _estimatesHelper.CreateFirstEstimate(_firstEstimate);
   });
 
@@ -59,8 +59,11 @@ describe('Create Subsequent Estimate', () => {
         false,
         estimate,
         ResultType.IsRequired,
-        EstimatesResources.EstimateName
+        EstimatesResources.EstimateName,
+        null,
+        'empty string test'
       );
+      await _createEstimatePage.ClickCancelButton();
     });
 
     it('Special characters', async () => {
@@ -354,7 +357,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('US customary units persisted on Cancel', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
       await browser.sleep(3000);
       await _projectsPage.DoubleClickFirstProject();
       await browser.sleep(8000);
@@ -365,7 +368,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Cancel', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
       await browser.sleep(3000);
       await _projectsPage.DoubleClickFirstProject();
       await browser.sleep(8000);

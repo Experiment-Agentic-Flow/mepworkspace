@@ -6,17 +6,22 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
   LogRocketService,
   MepAuthenticateFacade,
-  SessionToken,
+  SessionToken
 } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import * as LogRocket from 'logrocket';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
+  const navigationFacadeStub = {
+    menuType$: EMPTY,
+    isMenuTypeLoaded$: EMPTY,
+  };
+
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
@@ -52,6 +57,7 @@ describe('AppComponent', () => {
               initializeGainsight() {},
             }),
         },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
       ],
     }).compileComponents();
   });
@@ -125,5 +131,18 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(initializeGainsightSpy).toHaveBeenCalled();
+  });
+
+  it('it should set user settings after the translations are loaded', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.events$ = of(<any>{ type: 'translationLoadSuccess' });
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    fixture.detectChanges();
+
+    expect(navigationFacadeSpy).toHaveBeenCalled();
   });
 });

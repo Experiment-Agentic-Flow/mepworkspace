@@ -6,12 +6,12 @@ import {
   Scale
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
+import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -287,6 +287,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
+      this.isMergeToastShown = false;
       this.updateAnnotationFilterCategories();
       if (this.drawingChanged) {
         this.setDefaultAnnotationFilterState();
@@ -754,18 +755,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDataChanged(event: any) {
+    if (!event.data) {
+      return;
+    }
+
     switch (event?.action) {
       case 'save': {
-        if (!event.data) {
-          return;
-        }
-
-        if (event.data.options.saveType === SaveType.split) {
-          this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
-        } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
+        break;
         }
+      case 'saveGroups':{
+        this.saveAnnotationGroups(event.data.objects, event.data.options.actionType);
         break;
       }
     }
@@ -794,28 +795,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Saves multiple annotationGroups in one transaction
-  private saveAnnotationsAsTransaction(transaction, saveType) {
-    const annotationGroups = [];
+  private saveAnnotationGroups(saveObjects, actionType){
+    const annotationGroupSaveObjects = [];
 
-    transaction.forEach(command => {
-      const objects = command.objects;
+    saveObjects.forEach(saveObject => {     
+      const objects = saveObject.command.objects;
       if (objects?.length < 1) {
         return;
       }
 
       const isLinked = Boolean(objects[0].takeoffId);
-      const options = command.options;
+      
       if (!isLinked) {
-        annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
+        annotationGroupSaveObjects.push(
+          {
+            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), 
+            crudOperation: saveObject.crudOperation, 
+            actionType: actionType
+          });
       }
     });
 
-    if (annotationGroups.length > 0) {
-      switch (saveType) {
-        case SaveType.split:
-          this.annotationsFacade.splitAnnotations(annotationGroups);
-          break;
-      }
+    if (annotationGroupSaveObjects.length > 0){
+      this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
     }
   }
 
