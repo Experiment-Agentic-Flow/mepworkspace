@@ -25,13 +25,13 @@ describe('ContextProcessor', () => {
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
       ActiveMode.mode.name = MODES.pan;
-      const result = contextProcessor.buildContextInfo(pointer, null);
+      const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is review on drawing', () => {
       ActiveMode.mode.name = MODES.reviewOnDrawing;
-      const result = contextProcessor.buildContextInfo(pointer, null);
+      const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
@@ -51,7 +51,7 @@ describe('ContextProcessor', () => {
             callback(testObject);
           } as any);
 
-          contextProcessor.buildContextInfo(pointer, null);
+          contextProcessor.buildContextInfo(pointer);
 
           expect(ActiveCanvas.canvas.searchPossibleTarget).toHaveBeenCalled();
           const searchPossibleTargetArgs = (ActiveCanvas.canvas.searchPossibleTarget as jasmine.Spy).calls.mostRecent()
@@ -73,14 +73,14 @@ describe('ContextProcessor', () => {
         it('should return null if the annotation is textDecoration', () => {
           (testAnnotation as any).specialType = 'textDecoration';
 
-          const result = contextProcessor.buildContextInfo(pointer, null);
+          const result = contextProcessor.buildContextInfo(pointer);
           expect(result).toEqual(null);
         });
 
         it('should return null if the annotation is not selectable', () => {
           (testAnnotation as any).selectable = false;
 
-          const result = contextProcessor.buildContextInfo(pointer, null);
+          const result = contextProcessor.buildContextInfo(pointer);
           expect(result).toEqual(null);
         });
 
@@ -88,7 +88,7 @@ describe('ContextProcessor', () => {
           (testAnnotation as any).selectable = false;
           spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
 
-          const result = contextProcessor.buildContextInfo(pointer, null);
+          const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
         });
 
@@ -96,7 +96,7 @@ describe('ContextProcessor', () => {
           (testAnnotation as any).selectable = true;
           testAnnotation.locked = true;
 
-          const result = contextProcessor.buildContextInfo(pointer, null);
+          const result = contextProcessor.buildContextInfo(pointer);
           expect(result).toEqual(null);
         });
 
@@ -106,7 +106,7 @@ describe('ContextProcessor', () => {
 
           spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
 
-          const result = contextProcessor.buildContextInfo(pointer, null);
+          const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
         });
       });

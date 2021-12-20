@@ -7,7 +7,8 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  AnnotationSplitProcessor
+  AnnotationSplitProcessor,
+  AnnotationAddPointProcessor
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -45,7 +46,8 @@ export class ContextMenuComponent implements OnDestroy {
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationSplitProcessor: AnnotationSplitProcessor
+    private annotationSplitProcessor: AnnotationSplitProcessor,
+    private annotationAddPointProcessor: AnnotationAddPointProcessor
   ) {
 
     combineLatest([
@@ -78,9 +80,6 @@ export class ContextMenuComponent implements OnDestroy {
       e.cancel = true;
       return;
     }
-
-    // console.log("contextInfo", contextInfo);
-    // console.log("clickPoint", contextInfo.selectedObject.clickPoint);
 
     this.items.length = 0;
 
@@ -116,8 +115,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         cssStyle: '',
         callback: () => {
-          console.log(contextInfo);
-          this.annotationSplitProcessor.segmentLineWithPoint(contextInfo);
+          this.annotationAddPointProcessor.addPointToLine(contextInfo.group, contextInfo.selectedObject, contextInfo.canvasClickPoint);
         },
       });
     }
