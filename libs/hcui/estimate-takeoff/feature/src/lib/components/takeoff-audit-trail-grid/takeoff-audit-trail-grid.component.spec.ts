@@ -1499,4 +1499,51 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
+
+  it('should set estimateWbsTrees when ngOnInit is called', () => {
+    const estimateReferenceTrees: WorkBreakdownTree[] = <any> [
+      {
+        id: 'testTreeId',
+        name: 'Work Breakdown',
+      },
+      {
+        id: 'testTreeId2',
+        name: 'Work Breakdown2',
+      },
+    ];
+
+    const treeIdColors = [
+      {
+        treeId: 'testTreeId',
+        color: 'blue',
+      },
+      {
+        treeId: 'testTreeId2',
+        color: 'red',
+      },
+    ];
+
+    const expectedWbsTrees: WorkBreakdownTree[] = [
+      {
+        id: 'testTreeId',
+        name: 'Work Breakdown',
+        color: 'blue',
+      },
+      {
+        id: 'testTreeId2',
+        name: 'Work Breakdown2',
+        color: 'red',
+      },
+    ];
+
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.estimateWbsTrees).toEqual(expectedWbsTrees);
+  });
 });
