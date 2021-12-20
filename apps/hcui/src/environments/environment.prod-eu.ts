@@ -48,7 +48,8 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false
+    insertPoint: false,
+    drawingCompare: false
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -66,10 +67,12 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
+  contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
+  drawingTrimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',

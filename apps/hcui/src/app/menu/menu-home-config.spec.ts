@@ -32,7 +32,7 @@ describe('MenuHomeConfig', () => {
         {
           provide: LicenseFacade,
           useFactory: () =>
-            MockService(LicenseFacade, { featureProjects$: of(false), featureDistributorManagement$: of(false) }),
+            MockService(LicenseFacade, { featureDistributorManagement$: of(false) }),
         },
       ],
     });
@@ -42,9 +42,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the home menu with projects when featureProjects is true', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(true);
+  it('should get the home menu with projects', () => {
 
     const subject = TestBed.inject(MenuHomeConfig);
 
@@ -60,23 +58,7 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
   });
 
-  it('should get the home menu with estimates when featureProjects is false', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(false);
 
-    const subject = TestBed.inject(MenuHomeConfig);
-
-    const emissions = [];
-    subject.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuTop.length).toEqual(1);
-    expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuBottom.length).toEqual(2);
-    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
-    expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
-  });
 
   it('should get the bottom menu with distributor management when featureDistributorManagement is true', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);

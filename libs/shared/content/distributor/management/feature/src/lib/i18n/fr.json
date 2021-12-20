@@ -22,6 +22,11 @@
     "mile": "mille",
     "miles": "milles",
     "industry": "Secteur",
+    "industries": {
+      "Mechanical": "CVS",
+      "Electrical": "Électricité",
+      "Plumbing": "Plomberie"
+    },
     "search": "Rechercher",
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
     "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
