@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { QuantityPopupComponent } from './quantity-popup.component';
 
 describe('QuantityPopupComponent', () => {
@@ -10,12 +11,13 @@ describe('QuantityPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        FormsModule, ReactiveFormsModule
+        FormsModule, ReactiveFormsModule, TranslocoTestingModule
       ],
       declarations: [QuantityPopupComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
       .compileComponents();
@@ -25,7 +27,7 @@ describe('QuantityPopupComponent', () => {
     fixture = TestBed.createComponent(QuantityPopupComponent);
     component = fixture.componentInstance;
     component.quantityForm = formBuilder.group({
-      quantity: [0, Validators.required],
+      quantity: [0, [Validators.required, Validators.min(0.25)]],
     });
     fixture.detectChanges();
   });
@@ -68,6 +70,21 @@ describe('QuantityPopupComponent', () => {
       component.cancel();
 
       expect(component.quantityCanceled.emit).toHaveBeenCalledWith(25);
+    });
+  });
+
+  describe('onShown()', () => {
+    it('should get querySelector of input', () => {
+      const mockParentEl = document.createElement("div");
+      const mockEl = document.createElement("input");
+      mockEl.className = "dx-texteditor-input";
+      mockEl.value = "test";
+      mockParentEl.appendChild(mockEl);
+      const event = <any>{ component: { content: () => mockParentEl } };
+      component.onShown(event);
+
+      expect(component.onShown).toBeTruthy();
+      expect(mockEl.value).toBe('test');
     });
   });
 });
