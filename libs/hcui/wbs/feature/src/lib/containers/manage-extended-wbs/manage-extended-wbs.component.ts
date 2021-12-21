@@ -46,7 +46,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   indexOfEditedRow = -1; //used when the selection is changed from a new row which is in edit mode
   isNodeReactivated = false;
   emptyCategories: WorkBreakdownTree[] = [];
-  wbsTreeColorList: WorkBreakdownTree[] = [];
 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
