@@ -11,7 +11,10 @@ const getAnnotationsTemplate = createSelector(
   (state: AnnotationsState) => state.annotationsTemplate
 );
 
-const getCurrentAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => state.currentAnnotation);
+const getCurrentAnnotationGroup = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.currentAnnotation
+);
 
 const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) => {
   if (!state.currentAnnotation?.estimateLineItemId || !state.currentAnnotation.annotations) {
@@ -48,67 +51,95 @@ export const getIsAnnotationScaleUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationScaleUpdated
 );
 
-const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled);
+const getIsCanvasRefreshEnabled = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.isCanvasRefreshEnabled
+);
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
-const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff')
+const getIsTakeoffActive = createSelector(
+  getActiveCanvasCommand,
+  (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff'
+);
 
 const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.annotationGroups?.find(x => x.id === state.selectedAnnotationGroupId);
+  return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
 });
 
 const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
 
-
 const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+  if (
+    currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine ||
+    currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
+  ) {
     return parseFloat(getAnnotationTotalLength(currentAnnotation.annotations).toFixed(2));
   }
 });
 
 const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+  if (isCountedAnnotation(currentAnnotation)) {
     const totalCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle).length;
     let previousElevation = 0;
     const elevationPoints = currentAnnotation.annotations.filter((x) => {
-      if (x.type === AnnotationsConstants.TYPE.circle && 'elevation' in x && typeof(x.elevation) === 'number' && previousElevation !== x.elevation){
-          previousElevation = x.elevation;
-          return x;
-        }
+      if (
+        x.type === AnnotationsConstants.TYPE.circle &&
+        'elevation' in x &&
+        typeof x.elevation === 'number' &&
+        previousElevation !== x.elevation
+      ) {
+        previousElevation = x.elevation;
+        return x;
+      }
     });
 
-    const countedAnnotations = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle && x.counted === true).length;
-    return { counted: countedAnnotations + elevationPoints.filter((x) => x.counted === true).length, totalCount: totalCount + elevationPoints.length };
+    const countedAnnotations = currentAnnotation.annotations.filter(
+      (x) => x.type === AnnotationsConstants.TYPE.circle && x.counted === true
+    ).length;
+    return {
+      counted: countedAnnotations + elevationPoints.filter((x) => x.counted === true).length,
+      totalCount: totalCount + elevationPoints.length,
+    };
   }
 });
 
 const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationGroup, (selectedAnnotation) => {
   if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-    const totalSegmentsCount = selectedAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line).length;
-    const countedSegments = selectedAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line && x.counted === true).length;
+    const totalSegmentsCount = selectedAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line)
+      .length;
+    const countedSegments = selectedAnnotation.annotations.filter(
+      (x) => x.type === AnnotationsConstants.TYPE.line && x.counted === true
+    ).length;
     return { countedSegments: countedSegments, totalCount: totalSegmentsCount };
   }
   return { countedSegments: 0, totalCount: 0 };
 });
 
-const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId);
+const getSelectedAnnotationStyleId = createSelector(
+  getSelectedAnnotationGroup,
+  (state) => state?.annotations[0]?.styleId
+);
 
-const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || '');
+const getSelectedAnnotationLayerId = createSelector(
+  getSelectedAnnotationGroup,
+  (state) => state?.annotations[0]?.layerId || ''
+);
 
 function getAnnotationTotalLength(annotations: Annotation[]) {
   let previousElevation = 0;
   return annotations
     .filter((x) => {
-      const isCountedLine = (x.length > 0 && x.type === AnnotationsConstants.TYPE.line && x.counted === true);
-      const isAdder = (x.type === AnnotationsConstants.TYPE.circle && x.adder && x.adder > 0);
-      const isElevation = (x.type === AnnotationsConstants.TYPE.circle && 'elevation' in x && typeof(x.elevation) === 'number');
+      const isCountedLine = x.length > 0 && x.type === AnnotationsConstants.TYPE.line && x.counted === true;
+      const isAdder = x.type === AnnotationsConstants.TYPE.circle && x.adder && x.adder > 0;
+      const isElevation =
+        x.type === AnnotationsConstants.TYPE.circle && 'elevation' in x && typeof x.elevation === 'number';
       return isCountedLine || isAdder || isElevation;
     })
     .reduce((totalLength, annotation) => {
       let length = totalLength;
-      if(annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
+      if (annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
         length += annotation.length;
       }
 
@@ -116,7 +147,7 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
         if (annotation.adder && annotation.adder > 0) {
           length += annotation.adder;
         }
-        if ('elevation' in annotation && typeof(annotation.elevation) === 'number') {
+        if ('elevation' in annotation && typeof annotation.elevation === 'number') {
           if (annotation.elevation !== previousElevation) {
             const delta = annotation.elevation - previousElevation;
             length += Math.abs(delta);
@@ -129,19 +160,39 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
 }
 
 const getSelectedAnnotationId = createSelector(getAnnotationsState, (state) => state.selectedAnnotationId);
-const getSelectedCountAnnotations = createSelector(getAnnotationsState, getSelectedAnnotationGroup, getSelectedAnnotationId, (state, selectedAnnotation, selectedAnnotationId) => {
-    if (selectedAnnotationId && (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) ) {
-      return selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId && x.type === AnnotationsConstants.TYPE.circle);
-    }
-  return state.SelectedCountAnnotations;
-});
 
-const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup, getSelectedAnnotationId, (selectedAnnotation, selectedAnnotationId) => {
-  if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
-    const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
-    return annotation[0]?.hasOwnProperty('counted') && annotation[0].counted !== null ? annotation[0].counted : false;
+const getSelectedCountAnnotations = createSelector(
+  getAnnotationsState,
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (state, selectedAnnotation, selectedAnnotationId) => {
+    if (selectedAnnotationId && isCountedAnnotation(selectedAnnotation)) {
+      return selectedAnnotation.annotations.filter(
+        (x) => x.id === selectedAnnotationId && x.type === AnnotationsConstants.TYPE.circle
+      );
+    }
+    return state.SelectedCountAnnotations;
   }
-});
+);
+
+const getCountedValueByAnnotationId = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (selectedAnnotation, selectedAnnotationId) => {
+    if (isCountedAnnotation(selectedAnnotation)) {
+      const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
+      return annotation[0]?.hasOwnProperty('counted') && annotation[0].counted !== null ? annotation[0].counted : false;
+    }
+  }
+);
+
+function isCountedAnnotation(selectedAnnotation: any): boolean {
+  return (
+    selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
+    selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
+    selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.searchResults
+  );
+}
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -164,5 +215,5 @@ export const annotationsQuery = {
   getSelectedAnnotationLayerId,
   getSelectedAnnotationId,
   getCountedValueByAnnotationId,
-  getSelectedCountAnnotations
+  getSelectedCountAnnotations,
 };
