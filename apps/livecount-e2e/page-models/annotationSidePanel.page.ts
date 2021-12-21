@@ -21,7 +21,7 @@ export class AnnotationSidePanelPage {
   annotationSidePanelQuantityByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   annotationSidePanelStyleDropdown = element(by.id('style-section')).element(by.id('style-selector'));
   annotationSidePanelLayerDropdown = element(by.id('layer-section')).element(by.id('layer-selector'));
-  CheckboxIncludeInCount = element(by.id('annotation-content')).element(by.css('div.row > div.annotation-details.col > input'));
+  checkboxIncludeInCount = element(by.id('annotation-content')).element(by.css('div.row > div.annotation-details.col > input'));
   annotationPropertiesNoteText = element(by.id('updatNoteForm')).element(by.id('updateNoteTextInput'));
 
   public async GetTextAnnotationSidePanelHeader() {
@@ -85,7 +85,7 @@ export class AnnotationSidePanelPage {
   };
 
   public async ClickCheckboxIncludeInCount() {
-    await this.EventHandler.Click(this.CheckboxIncludeInCount);
+    await this.EventHandler.Click(this.checkboxIncludeInCount);
   }
   public async GetTextAnnotationPropertiesDetailsLengthCount() {
     return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsAnnotationLengthCount);

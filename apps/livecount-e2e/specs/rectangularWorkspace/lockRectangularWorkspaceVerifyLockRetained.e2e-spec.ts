@@ -2,13 +2,11 @@ import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
-import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import { WorkspacePage } from '../../page-models/workspace.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
 describe('Lock rectangular workspace then navigate to Drawings Page and verify lock reatined on return to canvas', () => {
-  let _estimate: Estimate;
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _workspaceHelper = new WorkspaceHelper();
   const _workspacePage = new WorkspacePage();
@@ -17,7 +15,7 @@ describe('Lock rectangular workspace then navigate to Drawings Page and verify l
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    _estimate = await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
   });
 
   afterAll(async () => {
