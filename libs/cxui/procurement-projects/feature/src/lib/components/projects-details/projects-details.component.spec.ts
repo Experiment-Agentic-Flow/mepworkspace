@@ -22,4 +22,8 @@ describe('ProjectsDetailsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should get projectsDetails in ngOnInit ', () => {
+    expect(component.projectsDetails).not.toBeNull();
+  });
 });
