@@ -116,7 +116,7 @@ export class AnnotationSplitProcessor {
       left: newCircleLocation.x,
     });
 
-    this.utilities.connectLineToCircle(this.connection, line, newCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(line, newCircle, AttachPoint.end);
     line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);

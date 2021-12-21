@@ -13,6 +13,7 @@ import Config from '../config/config';
 import { CURSORS, MODES } from '../config/constants';
 import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
+import Connection from './connection';
 import Decoration from './decoration';
 import { ObjectFactory } from './object-factory';
 import Selector from './selector';
@@ -622,13 +623,13 @@ describe('Utilities', () => {
 
   describe('connectLineToCircle', () => {
     it('should set the connection properties on the circle to be the line', () => {
-      const connection = {connect: function(circle, connection){}};
+      const connection = TestBed.inject(Connection);
       spyOn(connection,"connect");
 
-      const line =  {id: "LINE_123"};
+      const line = {id: "LINE_123"};
       const newCircle =  {id: "NEW_CIRCLE"}
 
-      utilities.connectLineToCircle(connection, line, newCircle,'end');
+      utilities.connectLineToCircle(line, newCircle,'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle,[{attach: 'end', line: line}]);
     });
