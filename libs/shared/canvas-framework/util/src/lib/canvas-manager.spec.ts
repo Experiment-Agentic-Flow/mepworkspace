@@ -1894,10 +1894,15 @@ describe('CanvasManager', () => {
   });
 
   it('removeAnnotationGroupById should remove objects of group from canvas', () => {
+    (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+      { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+      { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
+      { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+    ] as any[]);
     canvasManager.removeAnnotationGroupById('groupId');
- 
+
     expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-   });
+  });
 
    it('should set showSegmentLength to config', () => {
     canvasManager.setShowSegmentLength(true);
