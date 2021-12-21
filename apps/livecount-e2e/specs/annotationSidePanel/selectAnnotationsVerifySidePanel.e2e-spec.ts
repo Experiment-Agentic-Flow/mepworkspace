@@ -1,7 +1,7 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
@@ -15,17 +15,16 @@ describe('Draw annotations and verify side panel and annotation properties', () 
   const _workspaceHelper = new WorkspaceHelper();
   const _noteHelper = new NoteHelper();
 
-  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const distance = 15;
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Draw Rectangular Workspace annotation with DEFAULT annotation properties - verify side panel and annotation properties', () => {
