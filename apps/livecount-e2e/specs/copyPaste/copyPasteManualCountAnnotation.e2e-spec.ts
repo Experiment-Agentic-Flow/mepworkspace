@@ -40,12 +40,12 @@ describe('Copy Paste Manual Count Annotation and verify annotation properties', 
       await _annotationHelper.moveMouseToXYCoordLeftClick(200, 85);
     });
 
-    it('should verify annotation property for Pasted Annotation on Same Drawing', async () => {
+    it('should verify annotation property for Pasted Annotation on the Same Drawing', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('1 of ');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('1 of 1');
     });
   });
 
@@ -63,7 +63,7 @@ describe('Copy Paste Manual Count Annotation and verify annotation properties', 
       await _annotationHelper.moveMouseToXYCoordLeftClick(250, 85);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
+    it('should verify annotation side panel properties for Pasted Annotation on the DIFFERENT Drawing with DIFFERENT SCALE', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
@@ -71,5 +71,142 @@ describe('Copy Paste Manual Count Annotation and verify annotation properties', 
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('1 of 1');
     });
   });
-  
+  describe('Selected entire point group with Double Click option and Copy Paste Manual Count Point Group on the SAME DRAWING via Context Menu and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord350];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 1');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('DoubleClick', 350, 85, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 350, 200, 'paste');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 200);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the SAME DRAWING via Context Menu', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
+  describe('Selected entire point group with Double Click option and Copy Paste Manual Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('DoubleClick', 450, 85, 'c');
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 85, 'v');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 85);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
+  describe('Selected entire point group with Control Left Click option and Copy Paste Manual Count Point Group Annotation on the SAME DRAWING via Context Menu and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord350];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 1');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('ControlLeftClick', 350, 85, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 350, 200, 'paste');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 200);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the SAME DRAWING via Context Menu', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
+  describe('Selected entire point group with Control Left Click option and Copy Paste Manual Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('ControlLeftClick', 450, 85, 'c');
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 85, 'v');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 85);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
+  describe('Selected entire point group with Create Box option by drag mouse and Copy Paste Manual Count Point Group Annotation on the SAME DRAWING via Context Menu and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord350];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 1');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('BoxInClick', 350, 85, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 350, 200, 'paste');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 200);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the SAME DRAWING via Context Menu', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
+  describe('Selected entire point group with Create Box option by drag mouse and Copy Paste Manual Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key and verify properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
+
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(500);
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('BoxInClick', 450, 85, 'c');
+      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 85, 'v');
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 85);
+    });
+
+    it('should verify annotation side panel properties for Pasted Count Point Group Annotation on the DIFFERENT DRAWING with DIFFERENT SCALE via Shortcut Key', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsLengthCount()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 2');
+    });
+  });
+
 });
