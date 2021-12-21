@@ -711,8 +711,8 @@ export default class Utilities {
     return result;
   }
 
-  connectLineToCircle(connection, line, circle, attachPoint) {
+  connectLineToCircle(line, circle, attachPoint) {
     const connection1: ObjectConnection = { attach: attachPoint, line: line };
-    connection.connect(circle, [connection1]);
+    this.connection.connect(circle, [connection1]);
   }
 }

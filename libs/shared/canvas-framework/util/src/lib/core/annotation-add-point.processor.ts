@@ -66,10 +66,10 @@ export class AnnotationAddPointProcessor {
     });
 
     // add the new connections
-    this.utilities.connectLineToCircle(this.connection, line, prevCircle, AttachPoint.start);
-    this.utilities.connectLineToCircle(this.connection, line, circle, AttachPoint.end);
-    this.utilities.connectLineToCircle(this.connection, newLine, circle, AttachPoint.start);
-    this.utilities.connectLineToCircle(this.connection, newLine, nextCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(line, prevCircle, AttachPoint.start);
+    this.utilities.connectLineToCircle(line, circle, AttachPoint.end);
+    this.utilities.connectLineToCircle(newLine, circle, AttachPoint.start);
+    this.utilities.connectLineToCircle(newLine, nextCircle, AttachPoint.end);
 
     // put everything on the canvas
     canvas.add(newLine);

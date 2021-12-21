@@ -62,7 +62,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       spyOn(annotationAddPointProcessor, 'movePointToLine').and.returnValue({x: 6, y: 6} as fabric.Point);
 
-      (utilities.connectLineToCircle as jasmine.Spy).and.callFake((connection, line, circle, point) => {
+      (utilities.connectLineToCircle as jasmine.Spy).and.callFake((line, circle, point) => {
         if(!circle.connectionIds) {
           circle.connectionIds = [];
         }

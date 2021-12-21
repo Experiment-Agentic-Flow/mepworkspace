@@ -266,7 +266,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.addCircleToLine(line, newCircle);
 
-      expect(utilities.connectLineToCircle).toHaveBeenCalledWith(connection, line, newCircle, 'end');
+      expect(utilities.connectLineToCircle).toHaveBeenCalledWith(line, newCircle, 'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
       expect(newCircle).toEqual(
         jasmine.objectContaining(<any>{
