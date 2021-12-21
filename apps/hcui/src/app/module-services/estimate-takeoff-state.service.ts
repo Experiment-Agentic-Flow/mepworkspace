@@ -2,7 +2,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
+import { map, takeWhile, filter, switchMap } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -35,7 +35,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isSwissRegion$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
   estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
@@ -85,7 +84,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([
@@ -114,10 +112,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
-
-    this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
+    this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;    
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+  }
+  
+  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
+    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
@@ -136,3 +137,4 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.alive = false;
   }
 }
+

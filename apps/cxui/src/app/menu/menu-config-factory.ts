@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
-import { CxuiMenuType } from '@hcworkspace/shared/navigation/model';
 
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
+import { menuType } from './menu-type';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuConfigFactory {
-  constructor(private menuHomeConfig: MenuHomeConfig, private menuProjectsConfig: MenuProjectsConfig) {}
+  constructor(private menuHomeConfig: MenuHomeConfig, private menuProjectsConfig: MenuProjectsConfig) { }
 
-  getMenuOptions(viewType: CxuiMenuType) {
+  getMenuOptions(viewType: string) {
     switch (viewType) {
-      case CxuiMenuType.Home:
+      case menuType.home:
         return this.menuHomeConfig.menuOptions$;
-      case CxuiMenuType.Projects:
+      case menuType.projects:
         return this.menuProjectsConfig.menuOptions$;
     }
   }

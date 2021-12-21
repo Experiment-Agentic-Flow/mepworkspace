@@ -27,6 +27,7 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
+import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 
 @NgModule({
   imports: [
@@ -63,7 +64,8 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
     AnnotationMergeToastComponent,
-    CompareDrawingsListComponent
+    CompareDrawingsListComponent,
+    QuantityPopupComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

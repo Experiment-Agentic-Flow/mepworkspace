@@ -5,3 +5,4 @@ export * from './lib/+state/distributor-pricing.facade';
 export * from './lib/+state/distributor-pricing.reducer';
 export * from './lib/+state/distributor-pricing.selectors';
 export * from './lib/services/distributor-pricing.service';
+export * from './lib/services/distributor-pricing-signalr-builder.service';
