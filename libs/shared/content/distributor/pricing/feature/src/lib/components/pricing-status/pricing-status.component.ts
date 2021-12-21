@@ -24,10 +24,10 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
   // Messages displayed for a status can also be configured internally
   private pricingStatuses = [
-    { methodName: 'DistributorPricesRequested', isFinal: false },
-    { methodName: 'DistributorPricesReceived', isFinal: true, isSuccess: true },
-    { methodName: 'AcceptedItemPricesPublished', isFinal: false },
-    { methodName: 'ItemPriceUpdatesApplied', isFinal: true, isSuccess: true },
+    { methodName: 'DistributorPricesRequested'},
+    { methodName: 'DistributorPricesReceived', isSuccess: true, isHide: true},
+    { methodName: 'AcceptedItemPricesPublished' },
+    { methodName: 'ItemPriceUpdatesApplied', isFinal: true, isSuccess: true, isHide: true },
   ];
   private isVisibleSubject = new BehaviorSubject(false);
 
@@ -71,6 +71,8 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
             this.isVisibleSubject.next(true);
             if (status.isFinal) {
               this.distributorPricingFacade.pricingRequestCompleted();
+            }
+            if(status.isHide){
               this.hideStatus(status.isSuccess);
             }
           });
