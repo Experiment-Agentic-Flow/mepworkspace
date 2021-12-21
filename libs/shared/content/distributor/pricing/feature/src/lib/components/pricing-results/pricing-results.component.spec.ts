@@ -219,6 +219,22 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.clearAcceptedDistributorPrice).toHaveBeenCalledWith('12345');
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
+
+    it('Should not increase the selected price count if there is already a distributor selected for that row', () => {    
+      let result;
+      component.priceSelectedCount$.subscribe(c => {
+        result = c;
+      })
+
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }, { distributorId: '213', isSelected: true, isPriceExists: true }] },
+      } as any);
+
+      expect(result).toEqual(0);      
+    });
   });
 
   describe('applySelectionsButton', () => {
@@ -248,10 +264,10 @@ describe('PriceResultsComponent', () => {
 
       const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
         .nativeElement as HTMLButtonElement;
-      expect(btnApplySelections.classList).toContain('btn-disabled');
+      expect(btnApplySelections.disabled).toBe(true);
     });
 
-    it('should be disabled if there prices are selected', () => {
+    it('should be enabled if there prices are selected', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       component.priceSelectedCount$ = new BehaviorSubject(0);
@@ -260,7 +276,7 @@ describe('PriceResultsComponent', () => {
 
       const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
         .nativeElement as HTMLButtonElement;
-      expect(btnApplySelections.classList).not.toContain('btn-disabled');
+      expect(btnApplySelections.disabled).toBe(false);
     });
 
     it('should navigate to the summary page on apply selections success', () => {
@@ -271,7 +287,6 @@ describe('PriceResultsComponent', () => {
       component = fixture.componentInstance;
       component.priceSelectedCount$ = new BehaviorSubject<number>(1);
       const router = TestBed.inject(Router);
-
 
       spyOn(router, 'navigate');
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);

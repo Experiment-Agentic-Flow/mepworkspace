@@ -81,8 +81,8 @@ export class DistributorPricingService {
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body, this.headers);
   }
 
-  applyPricingSelections(id: string) {
-    const body = { correlationId: id, };
+  applyPricingSelections(correlationId: string) {
+    const body = { correlationId };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
   } 
 

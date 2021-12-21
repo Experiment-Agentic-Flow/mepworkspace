@@ -5,7 +5,7 @@
       <div class="action-item" #applySelectionsButton> 
         <button id="btnApplySelections" 
                 class="theme-button-primary action-item"
-                [ngClass]="{ 'btn-disabled': (disableGetPricesButton$ | async) }"
+                [disabled]="(disableGetPricesButton$ | async)"
                 (click)="onApplySelections()">
           {{ t('applySelections') }}
         </button>
