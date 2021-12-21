@@ -57,7 +57,7 @@ export default class DataSerializer {
     this.saveObjects(objectsToSave, options);
   }
 
-  
+
 
   //will send all objects that have changed as one transaction.
   saveAnnotationGroups(annotationGroupSaveObjects: {group: any[], crudOperation: string}[], options: SaveOptions) {
@@ -119,7 +119,7 @@ export default class DataSerializer {
         const groupedAnnotations = groupedObjects[key];
 
        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
-       
+
         // prevent null saves
         if (commandData?.objects.length > 0) {
           CallbackHandler.invoke({
@@ -136,7 +136,7 @@ export default class DataSerializer {
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
     let objects = [];
     let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
-    
+
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
         //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
