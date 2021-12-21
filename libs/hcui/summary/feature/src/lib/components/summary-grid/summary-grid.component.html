@@ -2,7 +2,7 @@
   <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [groupByColumns]="groupByColumns$ | async"></mep-grid>
 
   <div *transloco="let t; read:'summary.distributorPricing'">
-    <mep-pricing-status
+    <mep-pricing-status *ngIf="supplierPricingEnabled$ | async" data-test="pricing-status"
       [statusHeading]="t('updatingPricingHeader')"
       [statusMessage]="t('updatingPricingMessage')"
       (hidden)="onPricingStatusHidden($event)"

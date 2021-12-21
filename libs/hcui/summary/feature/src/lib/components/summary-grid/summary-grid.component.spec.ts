@@ -1479,31 +1479,48 @@ describe('SummaryGridComponent', () => {
     expect(component.workBreakdownTrees).toEqual(expectedResult);
   });
 
-  it('should refresh the grid when pricing status message completes successfully', () => {
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    const component = fixture.componentInstance;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
+  fdescribe('Supplier Pricing', () => {
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(true);
+    });
 
-    component.onPricingStatusHidden(true);
+    it('should not configure the supplier pricing status when the functionality is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(false);
 
-    expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-  });
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
+      expect(pricingStatus).toBeNull();
 
-  it('should NOT refresh the grid when pricing status message completes unsuccessfully', () => {
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    const component = fixture.componentInstance;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
+    });
 
-    component.onPricingStatusHidden(false);
-
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    it('should refresh the grid when the pricing request completes successfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+  
+    it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(false);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
   });
 });
