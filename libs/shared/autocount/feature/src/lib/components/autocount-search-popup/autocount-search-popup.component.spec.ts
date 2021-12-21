@@ -38,7 +38,7 @@ describe('AutocountSearchPopupComponent', () => {
       config: {
         reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
 
     await TestBed.configureTestingModule({
@@ -85,6 +85,26 @@ describe('AutocountSearchPopupComponent', () => {
       await component.init('', {} as PatternSearchArea);
 
       expect(component.imgDataURL).toEqual(dataUrls[0]);
+    });
+  });
+
+  describe('isSecondary()', () => {
+    it('should return true if area has secondary area', () => {
+      component.init('', {
+        secondarySearchArea: {
+          searchId: 'parent-search-id',
+        },
+      } as PatternSearchArea);
+
+      expect(component.isSecondary()).toBe(true);
+    });
+
+    it('should return false if area does NOT have secondary area', () => {
+      component.init('', {
+        secondarySearchArea: undefined,
+      } as PatternSearchArea);
+
+      expect(component.isSecondary()).toBe(false);
     });
   });
 

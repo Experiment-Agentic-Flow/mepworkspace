@@ -261,7 +261,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         adderValue: 15
       }),
       selectedSearchId$: of(),
-      setSelectedSearchId() {},
+      setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
     };
 
     scalesService = <any>{
@@ -3269,6 +3269,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
         expect(createValue).toEqual(false);
         component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
           expect(resultsValue).toEqual(false);
           done();
         });
@@ -3284,6 +3285,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
         expect(createValue).toEqual(false);
         component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
           expect(resultsValue).toEqual(true);
           done();
         });
