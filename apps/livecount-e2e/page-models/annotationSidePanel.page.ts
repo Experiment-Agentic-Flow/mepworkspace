@@ -22,7 +22,7 @@ export class AnnotationSidePanelPage {
   annotationSidePanelQuantityByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   annotationSidePanelStyleDropdown = element(by.id('style-section')).element(by.id('style-selector'));
   annotationSidePanelLayerDropdown = element(by.id('layer-section')).element(by.id('layer-selector'));
-  annotationPropertiesNoteText = element(by.id('updateNoteTextInput'));
+  annotationPropertiesNoteText = element(by.id('updatNoteForm')).element(by.id('updateNoteTextInput'));
 
   public async GetTextAnnotationSidePanelHeader() {
     return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
@@ -89,7 +89,7 @@ export class AnnotationSidePanelPage {
   };
 
   public async GetTextAnnotationPropertiesNoteText() {
-    return await this.EventHandler.GetElementText(this.annotationPropertiesNoteText);
+    return await this.EventHandler.GetElementValue(this.annotationPropertiesNoteText);
   };
   
 } // end AnnotationSidePanelPage

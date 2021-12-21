@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    // './specs/logon/logon.e2e-spec.ts',
+     './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -83,7 +83,7 @@ exports.config = {
     // './specs/copyPaste/copyPasteLineHighlighter.e2e-spec.ts',
     // './specs/length/multipleSelectMoveLengthAnnotation.e2e-spec.ts',
     // './specs/length/multipleSelectDeleteLengthAnnotation.e2e-spec.ts',
-     './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
+    // './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
     // './specs/manualCount/multipleSelectMoveCountAnnotation.e2e-spec.ts'
     // './specs/manualCount/multipleSelectDeleteCountAnnotation.e2e-spec.ts'
     // './specs/primaryAutoCount/autoCountNewPrimarySearchVerifyModal.e2e-spec.ts'
@@ -96,7 +96,7 @@ exports.config = {
     // './specs/polygonWorkspace/drawPolygonWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/rectangularWorkspace/drawRectangularWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
-    // './specs/copyPaste/copyPasteManualCountAnnotation.e2e-spec.ts',
+    //  './specs/copyPaste/copyPasteManualCountAnnotation.e2e-spec.ts',
     // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
     // './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
     // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
