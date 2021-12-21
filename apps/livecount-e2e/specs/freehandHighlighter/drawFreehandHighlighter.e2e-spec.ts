@@ -3,12 +3,10 @@ import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDra
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
-import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
 describe('Draw Freehand Highlighter with Default Style and Layer and verify annotation properties', () => {
-  let _estimate: Estimate;
   const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _annotationHelper = new AnnotationHelper();
 
@@ -16,7 +14,7 @@ describe('Draw Freehand Highlighter with Default Style and Layer and verify anno
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    _estimate = await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await browser.sleep(3000);
   });
 
@@ -36,6 +34,8 @@ describe('Draw Freehand Highlighter with Default Style and Layer and verify anno
     });
 
     it('should verify Annotation Side Panel Properties for NON-DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
@@ -57,8 +57,11 @@ describe('Draw Freehand Highlighter with Default Style and Layer and verify anno
     });
 
     it('should verify Annotation Side Panel Properties for DISCONNECTED Freehand Highlighter drawn with Default Style and Layer', async () => {
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
-    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
+
 });

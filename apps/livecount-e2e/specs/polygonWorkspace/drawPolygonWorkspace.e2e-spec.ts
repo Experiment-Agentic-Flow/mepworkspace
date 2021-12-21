@@ -2,14 +2,12 @@ import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
-import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
 describe('Draw Polygon Workspace annotation with Default Style and Layer and verify annotation properties', () => {
-  let _estimate: Estimate;
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _workspaceHelper = new WorkspaceHelper();
   const _annotationHelper = new AnnotationHelper();
@@ -20,7 +18,7 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
   const distance = 15;
 
   beforeAll(async () => {
-    _estimate = await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
   });
 
   afterAll(async () => {
@@ -39,6 +37,8 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
     });
 
     it('should verify Annotation Side Panel DEFAULT Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Polygon Workspace 1');
@@ -59,6 +59,8 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
     });
 
     it('should verify Annotation Side Panel CUSTOM Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customPolyWS');
@@ -80,6 +82,8 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
     });
 
     it('should verify Annotation Side Panel CUSTOM, CALIBRATED scale Properties for Polygon Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customPolyWS');
@@ -100,6 +104,8 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
     });
 
     it('should verify Annotation Side Panel DEFAULT Properties for a second Polygon Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Polygon Workspace 2');
