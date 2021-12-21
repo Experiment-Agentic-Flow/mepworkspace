@@ -6,6 +6,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -21,12 +22,17 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   const layersFacadeStub = {
     activeLayerId$: of()
   };
+  const drawingsFacadeStub = {
+    selectedDrawing$: of()
+  }
+  
     TestBed.configureTestingModule({
       providers: [SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub}
+        { provide: LayersFacade, useFactory: () => layersFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
       ],
     });
   });
