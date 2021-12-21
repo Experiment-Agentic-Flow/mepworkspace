@@ -227,7 +227,7 @@ describe('AnnotationObjectInfo', () => {
 
     it(`should return false if the clicked object is a linked (aka takeoff) annotation`, () => {
       const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
-      const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
+      const clickedObject = { id: 'foo42', groupType: 'connectedLine', takeoffId: 'abc123' };
       const group = [{ id: 'group1', groupType: 'connectedLine' }];
 
       const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
@@ -373,13 +373,26 @@ describe('AnnotationObjectInfo', () => {
       expect(result).toEqual(false);
     });
 
+    it(`should return false if the selected group is a linked (aka takeoff) annotation`, () => {
+      const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
+      const expected = { id: 'foo42', groupType: 'pointGroup', takeoffId: 'abc123' };
+      const group = [expected];
+
+      const result = AnnotationObjectInfo.supportMerge(group);
+
+      expect(result).toEqual(false);
+      expect(linkedSpy).toHaveBeenCalledWith(expected);
+    });
+
     it('should return false if valid group input and haveMultipageLink returns true', () => {
+      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
       const result = AnnotationObjectInfo.supportMerge([{}]);
       expect(result).toEqual(false);
     });
 
     it('should return false if valid group input but an object with incorrect group type exists', () => {
+      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
       const result = AnnotationObjectInfo.supportMerge([
         {groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace},
@@ -390,6 +403,7 @@ describe('AnnotationObjectInfo', () => {
     });
 
     it('should return true if valid group input and only objects with valid group types exist', () => {
+      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
       const result = AnnotationObjectInfo.supportMerge([
         {groupType: AnnotationsConstants.GROUP_TYPE.searchResults},
