@@ -46,5 +46,14 @@
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen"      
+  },
+  "repeatSearch": {
+    "cancelButton": "Abbrechen",
+    "searchButton": "Suchen",
+    "autoCountLabel": "Automatische Zählung",
+    "repeatSearchLabel": "Suche wiederholen",
+    "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
+    "previousSearchesLabel": "Frühere Suchanfragen",
+    "drawingsLabel": "Zeichnungen"
   }
 }

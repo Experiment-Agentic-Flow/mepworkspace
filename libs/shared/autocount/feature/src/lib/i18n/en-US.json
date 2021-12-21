@@ -46,5 +46,14 @@
     "uncountedResults": "uncounted search results",
     "reviewOnDrawingButton":"Review on Drawing",
     "selectAllResults": "Select All Results"   
+  },
+  "repeatSearch": {
+    "cancelButton": "Cancel",
+    "searchButton": "Search",
+    "autoCountLabel": "Auto Count",
+    "repeatSearchLabel": "Repeat Search",
+    "commentLabel": "Choose the search(s) you wish to repeat, then select the drawing(s) you wish to search on",
+    "previousSearchesLabel": "Previous Searches",
+    "drawingsLabel": "Drawings"
   }
 }
