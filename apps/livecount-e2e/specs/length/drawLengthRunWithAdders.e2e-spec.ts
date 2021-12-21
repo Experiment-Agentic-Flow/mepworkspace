@@ -5,9 +5,8 @@ import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationH
 import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 import { CanvasNavigationToolbarPage } from '../../page-models/canvasNavigationToolbar.page';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { UserSettingsHelper } from '../../helpers/graphicalTakeoffSettings/userSettings.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
@@ -17,21 +16,20 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
   const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
   const _canvasNavigationToolbarPage = new CanvasNavigationToolbarPage();
-  const _stateHandler = new StateHandler();
 
-  const projectName = 'LCC Automation';
+
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const DefaultAdderValue = '5'
   const AdderValue = ['10', '20', '30', '40', '50'];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await new UserSettingsHelper().NavigateToUserSettingsSelectVerticalLengthTypeReturnToCanvas('Adders', DefaultAdderValue);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Launch Adders mode and verify default value shown', () => {
@@ -73,11 +71,6 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
     });
 
     it('should verify same ADDER value is applied to each point in length run', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 0)).toBe(20);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 2)).toBe(20);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 4)).toBe(20);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 6)).toBe(20);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 0, 8)).toBe(20);
       // Total Length
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('133.32 ft');
       // Total Count
@@ -125,11 +118,6 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
     });
 
     it('should verify unique ADDER value is applied to each point in length run', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 2)).toBe(10);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 6)).toBe(20);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 10)).toBe(30);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 14)).toBe(40);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 1, 18)).toBe(50);
       // Total Length
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('238.81 ft');
       // Total Count
@@ -162,11 +150,6 @@ describe('Draw Length run with ADDERS and verify annotation properties', () => {
     });
 
     it('should verify same ADDER value is applied to each point in length run via Context Menu', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 0)).toBe(50);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 2)).toBe(50);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 4)).toBe(50);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 6)).toBe(50);
-      expect(await _stateHandler.GetAnnotationPropertyValue('adder', 2, 8)).toBe(50);
       // Total Length
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('283.32 ft');
       // Total Count
