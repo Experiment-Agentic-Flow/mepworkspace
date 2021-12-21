@@ -60,7 +60,7 @@ describe('AnnotationAddPointProcessor', () => {
         return result;
       });
 
-      (utilities.moveToLine as jasmine.Spy).and.returnValue({x: 6, y: 6});
+      spyOn(annotationAddPointProcessor, 'movePointToLine').and.returnValue({x: 6, y: 6} as fabric.Point);
 
       (utilities.connectLineToCircle as jasmine.Spy).and.callFake((connection, line, circle, point) => {
         if(!circle.connectionIds) {
@@ -74,7 +74,7 @@ describe('AnnotationAddPointProcessor', () => {
         return null;
       });
 
-      saveSpy = (dataSerializer.saveAnnotationGroups as jasmine.Spy);
+      saveSpy = (dataSerializer.saveObjects as jasmine.Spy);
 
       annotationCircle1 = {
         groupId:"1234",
@@ -128,7 +128,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
+      const saveGroup = saveSpy.calls.mostRecent().args[0];
       expect(saveGroup.length).toEqual(5);
       expect(saveGroup.filter(x => x.type === "circle").length).toEqual(3);
       expect(saveGroup.filter(x => x.type === "line").length).toEqual(2);
@@ -141,13 +141,13 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      let saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
+      let saveGroup = saveSpy.calls.mostRecent().args[0];
 
       canvasClickPoint = {x: 10, y: 10}
 
       annotationAddPointProcessor.addPointToLine(saveGroup, saveGroup[3], canvasClickPoint);
 
-      saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
+      saveGroup = saveSpy.calls.mostRecent().args[0];
 
       expect(saveGroup.length).toEqual(7);
       expect(saveGroup.filter(x => x.type === "circle").length).toEqual(4);
@@ -161,7 +161,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
+      const saveGroup = saveSpy.calls.mostRecent().args[0];
       expect(saveGroup[0].ordinal).toEqual(1);
       expect(saveGroup[0].type).toEqual("circle");
       expect(saveGroup[1].ordinal).toEqual(2);
@@ -181,7 +181,7 @@ describe('AnnotationAddPointProcessor', () => {
 
       annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      const saveGroup = saveSpy.calls.mostRecent().args[0][0].group;
+      const saveGroup = saveSpy.calls.mostRecent().args[0];
       expect(saveGroup[0].connectionIds[0]).toEqual({
         attach: 'start',
         lineId: 'l1'
@@ -207,4 +207,22 @@ describe('AnnotationAddPointProcessor', () => {
       expect(saveGroup[4].id).toEqual("c2");
     });
   });
-})
+
+  describe('moveToLine', () => {
+    it('should allow calls to fabric.Point.moveToLine', () => {
+      const point = new fabric.Point(1, 1);
+      const moveSpy = spyOn(annotationAddPointProcessor, 'movePointToLine');
+      annotationAddPointProcessor.movePointToLine(point, new fabric.Line());
+      expect(moveSpy).toHaveBeenCalled();
+    });
+
+    it('should return a point on a line given a nearby point', () => {
+      const point = new fabric.Point(51, 49);
+      const expected = new fabric.Point(50, 50)
+      const line = new fabric.Line([0, 0, 100, 100]);
+      const result = annotationAddPointProcessor.movePointToLine(point, line);
+      expect(Math.floor(result.x)).toEqual(expected.x);
+      expect(Math.floor(result.y)).toEqual(expected.y);
+    });
+  });
+});

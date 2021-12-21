@@ -234,7 +234,7 @@ describe('AnnotationSplitProcessor', () => {
   describe('addCircleToLine', () => {
     it('should set the top, left ordinal and adder properties on the new circle and add the circle to the canvas', () => {
       spyOn(annotationSplitProcessor, 'findLocationOnLineCloseToCircle').and.returnValue(<any>{ x: 20, y: 30 });
-      spyOn(annotationSplitProcessor, 'connectLineToCircle').and.returnValue();
+      spyOn(utilities, 'connectLineToCircle').and.returnValue();
       spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const line = {
@@ -266,7 +266,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.addCircleToLine(line, newCircle);
 
-      expect(annotationSplitProcessor.connectLineToCircle).toHaveBeenCalledWith(line, newCircle, 'end');
+      expect(utilities.connectLineToCircle).toHaveBeenCalledWith(connection, line, newCircle, 'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
       expect(newCircle).toEqual(
         jasmine.objectContaining(<any>{
@@ -280,19 +280,6 @@ describe('AnnotationSplitProcessor', () => {
         })
       );
       expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle, annotationObject);
-    });
-  });
-
-  describe('connectLineToCircle', () => {
-    it('should set the connection properties on the circle to be the line', () => {
-      spyOn(connection, 'connect').and.returnValue();
-
-      const line = { id: 'LINE_123' };
-      const newCircle = { id: 'NEW_CIRCLE' };
-
-      annotationSplitProcessor.connectLineToCircle(line, newCircle, 'end');
-
-      expect(connection.connect).toHaveBeenCalledWith(newCircle, [{ attach: 'end', line: line }]);
     });
   });
 

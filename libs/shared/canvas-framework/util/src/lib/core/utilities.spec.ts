@@ -14,6 +14,7 @@ import { CURSORS, MODES } from '../config/constants';
 import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
 import Decoration from './decoration';
+import { ObjectFactory } from './object-factory';
 import Selector from './selector';
 import Utilities from './utilities';
 
@@ -598,21 +599,24 @@ describe('Utilities', () => {
     });
   });
 
-  describe('moveToLine', () => {
-    it('should allow calls to fabric.Point.moveToLine', () => {
-      const point = new fabric.Point(1, 1);
-      const moveSpy = spyOn(utilities, 'moveToLine');
-      utilities.moveToLine(point, new fabric.Line());
-      expect(moveSpy).toHaveBeenCalled();
+  describe('cloneDistinct', () => {
+    it('should call clone on the object', () => {
+      const obj = {clone: function () {}};
+      const objSpy = spyOn(obj, 'clone');
+
+      utilities.cloneDistinct(obj);
+
+      expect(objSpy).toHaveBeenCalled();
     });
 
-    it('should return a point on a line given a nearby point', () => {
-      const point = new fabric.Point(51, 49);
-      const expected = new fabric.Point(50, 50)
-      const line = new fabric.Line([0, 0, 100, 100]);
-      const result = utilities.moveToLine(point, line);
-      expect(Math.floor(result.x)).toEqual(expected.x);
-      expect(Math.floor(result.y)).toEqual(expected.y);
+    it('should set the id of the result to \'test\'', () => {
+      const obj = ObjectFactory.buildCircle(null, 0, 0);
+      const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
+
+      const result = utilities.cloneDistinct(obj);
+
+      expect(utilSpy).toHaveBeenCalled();
+      expect(result.id).toEqual('test');
     });
   });
 
@@ -627,17 +631,6 @@ describe('Utilities', () => {
       utilities.connectLineToCircle(connection, line, newCircle,'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle,[{attach: 'end', line: line}]);
-    });
-  });
-
-  describe('cloneDistinct', () => {
-    it('should call clone on the object', () => {
-      const obj = {clone: function () {}};
-      const objSpy = spyOn(obj, 'clone');
-
-      utilities.cloneDistinct(obj);
-
-      expect(objSpy).toHaveBeenCalled();
     });
   });
 });
