@@ -28,6 +28,13 @@ export const setSelectedSearchId = createAction('[Autocount] Set Selected Search
   searchId,
 }));
 
+export const setTranslationLoaded = createAction(
+  '[Autocount] Set Translation Loaded',
+  (isTranslationLoaded: boolean) => ({
+    isTranslationLoaded,
+  })
+);
+
 export const deletePatternSearchMatches = createAction('[Autocount] Delete Matches', (searchId: string, matches: string[]) => ({
   searchId,
   matches,

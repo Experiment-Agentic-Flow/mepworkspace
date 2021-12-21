@@ -38,6 +38,7 @@ import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/s
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
+import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -112,6 +113,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  @Component({ selector: 'mep-quantity-popup', template: '' })
+  class MockQuantityPopupComponent {
+    @Input() showQuantityPopup;
+
+    @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
+    @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   beforeEach(async () => {
@@ -313,6 +322,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
+        MockQuantityPopupComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
@@ -325,6 +335,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
+        MockComponent(AutocountRepeatSearchComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -1883,9 +1894,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
           component.onDataChanged(fakeEvent);
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();;
+          setTimeout(() => {
+            expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+            expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+          });
         })
 
         it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
@@ -1953,6 +1965,42 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
+        });
+      });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeTruthy();
+        });
+      });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'circle', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeFalsy();
         });
       });
     });
@@ -2643,7 +2691,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('onAutCountToastCancelled', () => {
+    describe('onAutoCountToastCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
         const toolsService = TestBed.inject(ToolsService);
@@ -3274,10 +3322,11 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },
+      { input: 'autoCountRepeatSearchPopup', result: '0 16px' },
       { input: 'autoCountSearchPatternPopup', result: '0' },
     ];
     parameters.forEach((parameter) => {
-      it('should set padding for dx-popup', () => {
+      it(`should set padding for dx-popup with id="${parameter.input}"`, () => {
         fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -3448,4 +3497,60 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
   });
 
+  describe('onShowRepeatSearch()', () => {
+    it('shoul display auto count repeat search dialog and reset active tool', () => {
+      component.isAutoCountRepeatSearchVisible = false;
+
+      const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+
+      component.onShowRepeatSearch();
+
+      expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
+      expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
+    });
+  });
+
+  describe('onCloseAutoCountRepeatSearch()', () => {
+    it('shoul hide auto count repeat search dialog', () => {
+      component.isAutoCountRepeatSearchVisible = true;
+
+      component.onCloseAutoCountRepeatSearch();
+
+      expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+    });
+  });
+
+  describe('onQuantitySubmitted()', () => {
+    it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+      { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
+      const fakeEvent = {
+        action: 'save',
+        groupCount: <any>{ countedLength: 12, countedCount: 0 },
+        data: { objects: mockObject, options: { runEnded: false, isNew: false } },
+      };
+      const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
+      component.quantityEventData = fakeEvent.data;
+      component.onQuantitySubmitted(6);
+
+      expect(toggleQuantityPopupSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onQuantityCanceled()', () => {
+    it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
+      const fakeEvent = {
+        action: 'save',
+        objects: mockObject
+      };
+      component.quantityEventData = fakeEvent;
+      component.onQuantityCanceled();
+
+      expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
+    });
+  });
 });
