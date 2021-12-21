@@ -110,8 +110,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       this.isPriceSelectionInProgress = true;
       let acceptedPriceSelectionChange$: Observable<boolean>;
 
-      acceptedPriceSelectionChange$ = e.data.distributors.find((d) => d.distributorId === selectedDistributorId)
-        .isSelected
+      const distributorSelected = e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected;
+
+      if (distributorSelected) {
+        this.priceSelectedCount$.next(this.priceSelectedCount$.value - 1);
+      } else {
+        if (!e.data.distributors.find((d) => d.isSelected)) {
+          this.priceSelectedCount$.next(this.priceSelectedCount$.value + 1);
+        }
+      }
+
+      acceptedPriceSelectionChange$ = distributorSelected
         ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
         : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
 
@@ -119,21 +128,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid.instance.refresh();
         this.isPriceSelectionInProgress = false;
       });
-      if (e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected) {
-        this.distributorPricingService.clearAcceptedDistributorPrice(id).subscribe((x) => {
-          this.mepGrid.dxGrid.instance.refresh();
-          this.isPriceSelectionInProgress = false;
-          this.priceSelectedCount$.next(this.priceSelectedCount$.value - 1);
-        });
-      } else {
-        this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId).subscribe((x) => {
-          this.mepGrid.dxGrid.instance.refresh();
-          this.isPriceSelectionInProgress = false;
-          if (!e.data.distributors.find((d) => d.isSelected)) {
-            this.priceSelectedCount$.next(this.priceSelectedCount$.value + 1);
-          }
-        });
-      }
     }
   };
 
@@ -143,7 +137,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.isApplyPricingSelectionsSuccess$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(() => {
-        this.router.navigate([this.rootRoutes[0].path]);    
+        this.router.navigate([this.rootRoutes[0].path]);
       });
   }
 
