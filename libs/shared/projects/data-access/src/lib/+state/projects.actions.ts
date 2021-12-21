@@ -97,6 +97,29 @@ export const clearSelectedProjectUsers = createAction(
   '[Projects] Clear Selected Project Users'
 );
 
+export const ProjectsActions = {
+  loadProjects,
+  loadProjectsSuccess,
+  loadProjectsFailure,
+  setCustomersConnectLicenseId,
+  setCustomersConnectLicenseIdSuccess,
+  setCustomersConnectLicenseIdFailure,
+  createProject,
+  createProjectSuccess,
+  createProjectError,
+  editProject,
+  editProjectSuccess,
+  editProjectError,
+  deleteProject,
+  deleteProjectSuccess,
+  deleteProjectError,
+  selectProject,
+  loadUsersForProject,
+  loadUsersForProjectSuccess,
+  loadUsersForProjectFailure,
+  clearSelectedProjectUsers
+};
+
 const projectsActions = union({
   loadProjects,
   loadProjectsSuccess,
