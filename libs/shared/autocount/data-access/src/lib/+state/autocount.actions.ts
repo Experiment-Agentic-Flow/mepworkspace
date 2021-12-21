@@ -27,3 +27,10 @@ export const deletePatternSearchFailure = createAction(
 export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
   searchId,
 }));
+
+export const setTranslationLoaded = createAction(
+  '[Autocount] Set Translation Loaded',
+  (isTranslationLoaded: boolean) => ({
+    isTranslationLoaded,
+  })
+);

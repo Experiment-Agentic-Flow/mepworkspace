@@ -267,7 +267,8 @@
     },
     "pricing": {
       "getPrice": "Preise erhalten",
-      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
     }
   },
   "error": {
