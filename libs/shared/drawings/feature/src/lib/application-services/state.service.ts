@@ -5,7 +5,6 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract enableMultiSelection$: Observable<boolean>;
-    abstract enableNewScales$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
     abstract enableNewDrawingList$: Observable<boolean>;
     abstract userId$: Observable<string>;
@@ -20,6 +19,9 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
+    abstract isometricScale$: Observable<boolean>;
+    abstract isMetric$: Observable<boolean>;
+    abstract useTrimbleConversionService$: Observable<boolean>
 
     abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
     abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);

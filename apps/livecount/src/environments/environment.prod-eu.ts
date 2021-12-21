@@ -30,6 +30,7 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
+  drawingTrimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
@@ -37,13 +38,12 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
-  symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
+  symbolPointsURI: 'https://livecount.trimble.co.uk/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -62,9 +62,14 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false,
+    createJobs: false,
+    drawingCompare: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextprod',
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
 };

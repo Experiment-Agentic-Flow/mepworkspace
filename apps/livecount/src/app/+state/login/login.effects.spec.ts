@@ -7,6 +7,9 @@ import {
   LogoutSuccess,
   MepCredentialService,
   SetToken,
+  GetSession,
+  SessionAcquired,
+  MepAuthenticateActionTypes,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { routerStub, windowStub } from 'apps/livecount/stubs/angularStubs';
@@ -19,6 +22,7 @@ import {
   CustomerActionTypes,
   CustomerFacade,
   CustomerSelected,
+  FeatureFlagError,
   LicenseActionTypes,
   LicenseCheckedOut,
   NewCustomerSelection,
@@ -28,10 +32,9 @@ import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
-import { RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -41,9 +44,9 @@ describe('LoginEffects', () => {
     selectedDrawing$: of(),
     allDrawings$: of([]),
   };
-
+  
   const customerFacadeStub = <any>{
-    sku$: EMPTY
+    sku$: EMPTY,
   };
 
   beforeEach(() => {
@@ -74,7 +77,9 @@ describe('LoginEffects', () => {
     spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
 
     effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri');
+      expect(windowStub.location.href).toBe(
+        mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri'
+      );
     });
   });
 
@@ -101,8 +106,8 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on "${LicenseActionTypes.InitialFeatureFlagSuccess}"`, (done) => {
-    actions$ = of({ type: LicenseActionTypes.InitialFeatureFlagSuccess });
+  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
+    actions$ = of({ type: '[Orchestration] Navigate to home' });
 
     effects.navigateToJobs$.subscribe(() => {
       expectNavigatedTo(ROUTE_PATHS.JOBS);
@@ -110,16 +115,43 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}", "${new RequestSymbolPoints}", "${new RequestSelectedSymbolPointIDs}" and "${new RequestLoadUserSettings}" on "${LicenseActionTypes.LicenseCheckedOut} "`, () => {
-    actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
-    expect(effects.fetchFlags$).toBeObservable(hot('(abcde)', {
-      a: new RequestInitialFeatureFlags(),
-      b: new RequestSymbolPoints(),
-      c: new RequestSelectedSymbolPointIDs(),
-      d: new RequestLoadUserSettings(),
-      e: loadScales()
-    }));
+  it(`should navigateto "${ROUTE_PATHS.API_ERROR}" route on [Customer] No Customer Available`, (done) => {
+    actions$ = of({ type: '[Customer] No Customer Available' });
+
+    effects.noCustomers$.subscribe(() => {
+      expectNavigatedTo(ROUTE_PATHS.API_ERROR);
+      done();
+    });
   });
+
+  it(`should navigateto "${ROUTE_PATHS.REGION}" route on [Orchestration] Navigate to home`, (done) => {
+    actions$ = of({ type: '[Orchestration] Navigate to region' });
+    effects.navigateToRegion$.subscribe(() => {
+      expectNavigatedTo(ROUTE_PATHS.REGION);
+      done();
+    });
+  });
+
+
+  it('should dispatch GetSession on LicenseCheckedOut action', () => {
+    const subject: LoginEffects = TestBed.inject(LoginEffects);
+
+    actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
+
+    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
+  it(`should dispatch "${LicenseActionTypes.RequestInitialFeatureFlags}" and "${new RequestLoadUserSettings()}" on "${MepAuthenticateActionTypes.SessionAcquired
+    } "`, () => {
+      actions$ = hot('a', { a: new SessionAcquired() });
+      expect(effects.fetchFlags$).toBeObservable(
+        hot('(abc)', {
+          a: new RequestInitialFeatureFlags(),
+          b: new RequestLoadUserSettings(),
+          c: loadScales(),
+        })
+      );
+    });
 
   it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route on "${CustomerActionTypes.ClearCustomerState}"`, (done) => {
     actions$ = of({ type: CustomerActionTypes.ClearCustomerState });
@@ -130,13 +162,35 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimateActions.selectEstimate({id: ''}).type}"`, (done) => {
-    actions$ = of({ type: EstimateActions.selectEstimate({id: ''}).type });
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimateActions.selectEstimate({ id: '' }).type
+    }"`, (done) => {
+      actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
 
-    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-      done();
+      effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+        expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        done();
+      });
     });
+
+
+  it('should redirect to api error page on feature flag error', () => {
+    actions$ = hot('a', { a: new FeatureFlagError() });
+
+    const subject = TestBed.inject(LoginEffects);
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: new UpdateCompanySettingsLoading(false) })
+    );
+    expectNavigatedTo('apiError');    
+  });
+
+  it('should redirect to api error page on application settings error', () => {
+    actions$ = hot('a', { a: new ApplicationSettingsError('') });
+
+    const subject = TestBed.inject(LoginEffects);
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: new UpdateCompanySettingsLoading(false) })
+    );
+    expectNavigatedTo('apiError');    
   });
 
   describe('graphical-takeoff', () => {

@@ -8,8 +8,8 @@ import { map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators'
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { FormGroup, FormControl, AbstractControl } from '@angular/forms';
-import { combineLatest, BehaviorSubject, Subject, Observable } from 'rxjs';
+import { FormGroup, FormControl } from '@angular/forms';
+import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 
 @Component({
@@ -69,7 +69,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    const wbsTreeList$: Observable<WorkBreakdownTree[]> = this.wbsStateService.estimateWbsTreeList$.pipe(
+    const wbsTreeList$ = this.wbsStateService.estimateWbsTreeList$.pipe(
       switchMap((estimateWbsTreeList) => {
         const wbsTreeList = cloneDeep(estimateWbsTreeList);
         return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(

@@ -23,21 +23,24 @@ import {
   GetDrawingsWithAnnotations,
   DeleteDrawings,
   EditMultipleDrawingsScale,
+  SaveDocumentToConvert,
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest } from '../models/upload-request';
 import { StatusType } from '../models/status-type';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DrawingsFacade {
-
-  constructor(private store: Store<any>,
-    private stateService: StateService) {
-  }
+  constructor(
+    private trimbleConversionService: TrimbleConversionService,
+    private store: Store<any>,
+    private stateService: StateService
+  ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
@@ -84,6 +87,13 @@ export class DrawingsFacade {
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
+  /** Upload drawing files for conversion via Trimble.Conversion */
+  uploadDrawings(files: File[], estimateId: string) {
+    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
+      this.saveDocumentToConvert(fileName, estimateId, drawingId);
+    });
+  }
+
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
   }
@@ -92,6 +102,12 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawingScales());
   }
 
+  /** Begin conversion via Trimble.Conversion */
+  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string) {
+    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId));
+  }
+
+  /** Begin conversion via MEP.Conversion */
   convertDrawing(convertId: string, filename: string, estimateId, userId: string) {
     this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId, userId));
   }
@@ -148,11 +164,12 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
-  //Conversion Serverless
+  /** Conversion Serverless upload */
   uploadDrawingBatch(request: UploadRequest) {
     this.store.dispatch(new RequestUploadDrawingBatch(request));
   }
 
+  /** Conversion Serverless query */
   queryDrawings(conversionId: string, estimateId: string) {
     this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }

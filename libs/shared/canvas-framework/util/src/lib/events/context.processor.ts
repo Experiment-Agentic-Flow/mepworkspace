@@ -73,7 +73,7 @@ export class ContextProcessor {
     }
   }
 
-  canToggleAdders(contextInfo: ContextInfo) {
+  canToggleAddersAndElevations(contextInfo: ContextInfo) {
     if(!contextInfo.activeRun) {
       return false;
     }
@@ -132,10 +132,22 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canAddPointToLine(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject));
+  }
+
   canSplit(contextInfo: ContextInfo) {
     const { selectedObject, objects, group } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportSplit(selectedObject, group, objects));
+  }
+
+  canMerge(contextInfo: ContextInfo) {
+    const { selectedObject, group } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportMerge(group));
   }
 
   canDelete(contextInfo: ContextInfo) {

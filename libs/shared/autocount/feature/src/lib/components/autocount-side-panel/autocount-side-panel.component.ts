@@ -1,10 +1,13 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
+
+export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -17,6 +20,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
+  @Output() repeatSearchClicked = new EventEmitter();
 
   private url: string;
   private reloadTimeoutId = -1;
@@ -25,6 +29,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
 
   searchResults$: Observable<SearchResult[]>;
+  doneAndRepeatableSearches$: Observable<SearchResult[]>;
+  targetDrawings$: Observable<Drawing[]>;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -32,6 +38,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private cropImageService: CropImageService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
+    this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
+      map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
+    );
+
+    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
+    );
   }
 
   ngOnDestroy(): void {
@@ -88,14 +101,10 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.autocountFacade.loadSearchResults(url);
-    }, 4000);
+    }, AUTOCOUNT_POLL_INTERVAL_MS);
   }
 
   onPanelClosed() {
-    this.cancelForm();
-  }
-
-  private cancelForm() {
     this.autoCountPanelCancelled.emit();
   }
 
@@ -104,7 +113,29 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
+    searchResult.matches.forEach((match) => {
+      const patternSearchAreaArray = [
+        {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        },
+      ] as PatternSearchArea[];
+      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+        match.imgDataURL = item[0];
+      });
+    });
+
     this.showAutoCountSearchResult.emit(searchResult);
+  }
+
+  deleteSearchResult(searchId: string) {
+    this.autocountFacade.deletePatternSearch(searchId);
+  }
+
+  onRepeatSearchClicked() {
+    this.repeatSearchClicked.emit();
   }
 
   private generatePatternDataUrl(search: SearchResult): void {

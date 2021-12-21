@@ -1,4 +1,4 @@
-<div class="autoCountSidePanelContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountPanel'">
+<div class="autoCountSidePanelContainer" *transloco="let t; read: 'autoCount.panel'">
   <mep-slider-panel
     id="autoCountSlider"
     [canTrapFocus]="false"
@@ -42,7 +42,11 @@
               >
                 {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
               </div>
-              <i id="searchItemDelete" class="ticons ticons-trash_outline" (click)="$event.stopPropagation()"></i>
+              <i
+                id="searchItemDelete"
+                class="ticons ticons-trash_outline"
+                (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+              ></i>
             </div>
           </div>
         </div>
@@ -55,7 +59,13 @@
     </ng-template>
 
     <ng-template #panelFooter>
-      <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button" disabled>
+      <button
+        id="repeatSearchButton"
+        type="button"
+        class="theme-button-primary"
+        [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0 )"
+        (click)="onRepeatSearchClicked()"
+      >
         {{ t('repeatSearch') }}
       </button>
       <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">

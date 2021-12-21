@@ -14,7 +14,6 @@ describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = {
       currencySymbol$: EMPTY,
-      isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(),
     };
 
@@ -258,14 +257,6 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'workBreakdown',
-        expected: {
-          dataField: 'workBreakdown1',
-          visible: false,
-          allowFiltering: true,
-        },
-      },
-      {
         propertyName: 'drawing',
         expected: {
           dataField: 'drawingId',
@@ -331,10 +322,9 @@ describe('SummaryGridColumnDefinition', () => {
     })
   });
 
-  describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
+  describe('workBreakdown columns', () => {
     it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
       const wbsTreeList: WorkBreakdownTree[] = [
         <WorkBreakdownTree>{
           id: 'treeId 2',
@@ -370,49 +360,12 @@ describe('SummaryGridColumnDefinition', () => {
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
       stateService.estimateWbsTrees$ = of([]);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
-    });
-
-    it('workBreakdownExtendedColumns should be empty when isFeatureProWbsEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(false);
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'Work Breakdown',
-        },
-      ];
-      stateService.estimateWbsTrees$ = of(wbsTreeList);
-
-      const definitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
-      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
-    });
-
-    it('should set workBreakdown column allowGrouping:false and different dataField name when isFeatureProWbsEnabled$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
-
-      const definitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(definitions.workBreakdown.allowGrouping).toBeFalsy();      
-      expect(definitions.workBreakdown.dataField).toEqual('wbsProNotUsedColumn');
-    });
-
-    it('should set workBreakdown column allowGrouping:true when isFeatureProWbsEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(false);
-
-      const definitions = TestBed.inject(SummaryGridColumnDefinition);
-
-      expect(definitions.workBreakdown.allowGrouping).toBeTruthy();
     });
   });
 

@@ -1,0 +1,33 @@
+@import '../../../../../trimbleStyles/font.scss';
+@import '../../../../../trimbleStyles/colors.scss';
+
+#errorPageContainer {
+  display: flex;
+  padding: 32px;
+  justify-content: center;
+  font-family: $primary-font;
+}
+
+#errorPageCard {
+  border: none;
+  border-radius: 0px;
+  box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.11);
+  max-width: 360px;
+}
+
+#errorPageCardTitle {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 27px;
+  text-align: center;
+  color: $col_gray;
+}
+
+#errorPageCardText {
+  padding-bottom: 16px;
+}
+
+#errorPageCardButton {
+  width: 100%;
+}

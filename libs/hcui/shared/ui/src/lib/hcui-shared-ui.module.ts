@@ -20,7 +20,6 @@ import { ItemDetailsComponent } from './components/item-details/item-details.com
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 import { ColorSelectorComponent } from './components/color-selector/color-selector.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -60,7 +59,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationCardComponent,
-    WorkBreakdownSelectionComponent,
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
@@ -75,7 +73,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationCardComponent,
-    WorkBreakdownSelectionComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
     AutoFocusDirective,

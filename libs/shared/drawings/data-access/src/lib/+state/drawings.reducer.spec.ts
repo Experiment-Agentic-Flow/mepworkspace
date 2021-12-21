@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -42,6 +43,9 @@ import {
   UploadDrawing,
   UploadDrawingSuccess,
   ClearDrawings,
+  SaveDocumentToConvert,
+  SaveDocumentToConvertError,
+  BeginConversionError,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -58,7 +62,6 @@ describe('Drawings Reducer', () => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],
@@ -71,6 +74,51 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new EffectsInit());
 
       expect(result.convertingList).toEqual([]);
+    });
+
+    it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
+      const state = { convertingList: [] };
+      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
+
+      expect(result.convertingList).toEqual(
+        jasmine.arrayContaining(<Drawing[]>[
+          { id: 'drawing-id', name: 'file-name', estimateId: 'estimate-id', isConverting: true },
+        ])
+      );
+    });
+
+    it('SaveDocumentToConvertError - should remove the drawing from the conversion list', () => {
+      const state = {
+        convertingList: [
+          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ],
+      };
+
+      const result = drawingsReducer(
+        <any>state,
+        new SaveDocumentToConvertError('err', 'file-name', 'estimate-id', 'drawing-id')
+      );
+      expect(result.convertingList).toEqual([
+        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+      ]);
+    });
+
+    it('BeginConversionError - should remove the drawing from the conversion list', () => {
+      const state = {
+        convertingList: [
+          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ],
+      };
+
+      const result = drawingsReducer(
+        <any>state,
+        new BeginConversionError('err', 'drawing-id')
+      );
+      expect(result.convertingList).toEqual([
+        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
+      ]);
     });
 
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', () => {
@@ -87,7 +135,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('DrawingConvertSuccess - should remove the drawing from the conversion list', () => {
+    it('ConvertDrawingSuccess - should remove the drawing from the conversion list', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
@@ -332,7 +380,7 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', { id: 'b' }, 'a'));
+      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', <Scale>{ id: 'b' }, 'a'));
       expect(result.drawingsList[0].scaleId).toBe('b');
     });
 
@@ -368,7 +416,7 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <any>state,
-        new EditMultipleDrawingsScale(['drawing-1', 'drawing-3'], { id: 'a', name: 'a' })
+        new EditMultipleDrawingsScale(['drawing-1', 'drawing-3'], <Scale>{ id: 'a', name: 'a' })
       );
 
       expect(result).toEqual(expected);
@@ -410,7 +458,7 @@ describe('Drawings Reducer', () => {
     });
 
     it('DrawingScalesLoaded - should replace the scales and update scales loaded', () => {
-      const scales = [{ id: 'abc' }, { id: 'def' }];
+      const scales = <Scale[]>[{ id: 'abc' }, { id: 'def' }];
       const action = new DrawingScalesLoaded(scales);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
@@ -430,7 +478,7 @@ describe('Drawings Reducer', () => {
     it('SetCalibratedDrawingScale - should set the calibrated scale', () => {
       const expected = 'def';
       const state = { calibratedDrawingScale: { id: 'abc' } };
-      const action = new SetCalibratedDrawingScale({ id: expected });
+      const action = new SetCalibratedDrawingScale(<Scale>{ id: expected });
       const result: DrawingsState = drawingsReducer(<any>state, action);
 
       expect(result.calibratedDrawingScale.id).toEqual(expected);

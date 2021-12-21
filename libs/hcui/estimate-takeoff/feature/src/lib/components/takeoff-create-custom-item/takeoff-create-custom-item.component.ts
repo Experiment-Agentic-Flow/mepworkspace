@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Catalog,
   DiscriminatorIndustry,
   EstimateLineItem,
+  ItemMeasureType,
   Origin,
   WbsNode,
   WbsNodeExtended,
@@ -12,8 +13,8 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Guid } from 'guid-typescript';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -45,6 +46,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
+  @Input() showAutomaticFittings = false;
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
@@ -69,13 +71,17 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   itemForm: FormGroup;
   priceLaborQuantity: PriceLaborQuantity;
   isManageWbsVisible = false;
-  selectedWbsNode$: Observable<any>;
   wbsNodes$: Observable<WbsNode[]>;
   isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
-  isFeatureProWbsEnabled: boolean;
+  isAutomaticFittingsEnabled$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
+  measureType: ItemMeasureType;
+  measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
+  measureTypeValue$ = this.measureTypeSubject.asObservable();
+  isAutoFittingsToggleVisible$: Observable<boolean>;
+  generateAutomaticFittings = false;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -94,7 +100,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isEUContent$ = this.stateService.isEUContent$;
-    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
@@ -103,7 +108,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
       this.isManageWbsVisible = isManageWbsSliderOpen;
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
@@ -113,14 +117,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         this.selectedEstimateId = estimateId;
       });
 
-    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
-      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
-      if (isFeatureProWbsEnabled) {
-        this.itemForm.addControl('workBreakdowns', new FormGroup({}));
-      } else {
-        this.itemForm.addControl('workBreakdown', new FormControl(null));
-      }
-    });
+    this.itemForm.addControl('workBreakdowns', new FormGroup({}));
 
     this.componentReady.emit({
       estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: 'count' },
@@ -131,6 +128,26 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         setQuantity: this.setQuantity.bind(this),
       },
     });
+
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
+
+    this.isAutoFittingsToggleVisible$ = combineLatest([
+      this.stateService.isAutomaticFittingsEnabled$,
+      this.measureTypeValue$,
+    ]).pipe(
+      map(
+        ([isAutomaticFittingsEnabled, measureTypeValue]) =>
+          this.showAutomaticFittings === true &&
+          isAutomaticFittingsEnabled === true &&
+          measureTypeValue !== ItemMeasureType.Count
+      )
+    );
+
+    combineLatest([this.isAutoFittingsToggleVisible$, this.estimateTakeoffFacade.isAutoFittingsToggled$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
+        this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
+      });
   }
 
   ngAfterViewInit() {
@@ -146,8 +163,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onMeasureTypeChanged(measureType) {
-    this.itemForm.get('measureType').setValue(measureType);
-    this.measureTypeChanged.emit({ estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId }, measureType });
+    this.measureType = measureType;
+    this.itemForm.get('measureType').setValue(this.measureType);
+    this.measureTypeChanged.emit({
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId },
+      measureType: this.measureType,
+    });
+    this.measureTypeSubject.next(this.measureType);
   }
 
   onCancelButtonClicked() {
@@ -163,8 +185,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onQuantityCleared() {
+    this.measureType = this.itemForm.value.measureType;
     this.quantityCleared.emit({
-      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.itemForm.value.measureType },
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.measureType },
     });
   }
 
@@ -186,25 +209,23 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
 
     const customLineItem = this.generateLineItem();
 
-    if (this.isFeatureProWbsEnabled) {
-      let wbsNodes: WbsNodeExtended[] = [];
-      if (this.itemForm.value.workBreakdowns != null) {
-        wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
-      }
+    let wbsNodes: WbsNodeExtended[] = [];
+    if (this.itemForm.value.workBreakdowns != null) {
+      wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
+    }
 
-      this.estimateTakeoffFacade.buildLineItem(customLineItem, wbsNodes);
+    if (this.generateAutomaticFittings) {
+      this.estimateTakeoffFacade.buildLineItemWithAutomaticFittings(customLineItem, wbsNodes);
     } else {
-      const selectedNode = this.itemForm.value?.workBreakdown ?? {
-        id: null,
-        treeId: null,
-        nodeName: null,
-        forestId: null,
-      };
-      this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+      this.estimateTakeoffFacade.buildLineItem(customLineItem, wbsNodes);
     }
 
     this.startTakeoffCommitSuccessStream();
     this.startTakeoffCommitFailureStream();
+  }
+
+  setAutoFittingsToggleValue(event: boolean) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
   }
 
   private cancelTakeoff() {
@@ -223,6 +244,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   private createFormGroup(): FormGroup {
+    this.measureType = ItemMeasureType.Count;
     return this.formBuilder.group(
       {
         description: ['', [Validators.required, Validators.maxLength(100)]],
@@ -233,7 +255,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType: 'count',
+        measureType: this.measureType,
       },
       { validators: sizeValidator }
     );

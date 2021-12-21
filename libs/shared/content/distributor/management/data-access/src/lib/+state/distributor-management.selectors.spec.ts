@@ -1,5 +1,5 @@
 import { myDistributorsQuery } from './distributor-management.selectors';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
@@ -34,6 +34,36 @@ describe('DistributorManagement Selectors', () => {
     });
 
     expect(result).toEqual(distributors);
+  });
+
+  it('getApprovedDistributors() should return the approved distributors', () => {
+    const distributors = <Distributor[]>[
+      {
+        distributorId: '1',
+        name: 'Distributor one',
+        status: DistributorStatus.Available,
+      },
+      {
+        distributorId: '2',
+        distributorName: 'Distributor two',
+        status: DistributorStatus.Rejected,
+      },
+      {
+        distributorId: '3',
+        distributorName: 'Distributor three',
+        status: DistributorStatus.Approved,
+      },
+    ];
+
+    const result = myDistributorsQuery.getApprovedDistributors({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        myDistributors: [...distributors],
+      },
+    });
+
+    expect(result).toEqual([distributors[2]]);
   });
 
   it('getSearchedDistributors() should return the searched for distributors', () => {

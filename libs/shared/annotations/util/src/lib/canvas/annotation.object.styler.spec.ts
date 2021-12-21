@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { fabric } from 'fabric';
+import { Circle } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { StyleConstants } from '../config/style-constants';
@@ -120,6 +121,147 @@ describe('AnnotationObjectStyler', () => {
       annotationObjectStyler.setSpecialStyle(unlinkedTakeoff, { renderShadows: true });
 
       expect(unlinkedTakeoff.set).toHaveBeenCalledWith('shadow', 'unlinked-shadow');
+    });
+
+    it('if a circle is uncounted, stroke and fill should be almost transparent', () => {
+      const obj = {
+        counted: false,
+        type: 'circle',
+        groupType: 'pointGroup',
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: 'rgba(160,241,205,0.01)',
+          fill: 'rgba(255,255,51,0.1)',
+        })
+      );
+    });
+
+    it('should retain stroke and fill if takeoff, counted and linked properties are true', () => {
+      const obj = {
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        counted: true,
+        takeoffId: 'testTakeOffId',
+        groupType: 'pointGroup',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#A0F1CD',
+          fill: '#FFFF33',
+        })
+      );
+    });
+
+    it(`should set stroke to vertexStroke value when type = 'amorphousVertex'`, () => {
+      const obj = {
+        type: 'amorphousVertex',
+        groupType: 'circle',
+        stroke: '#FF5733',
+        baseVertexStroke: '#CEFF33',
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#CEFF33',
+        })
+      );
+    });
+
+    describe('set fill depending on type and groupType', () => {
+      [
+        {
+          type: 'circle',
+          groupType: 'circle',
+        },
+        {
+          type: 'rectangleWorkspace',
+          groupType: 'rectangleWorkspace',
+        },
+        {
+          type: 'polygonWorkspace',
+          groupType: 'polygonWorkspace',
+        },
+        {
+          type: 'rect',
+          groupType: 'rectangle',
+        },
+        {
+          type: 'polygon',
+          groupType: 'connectedPolygon',
+        },
+        {
+          type: 'rect',
+          groupType: 'searchBox',
+        },
+      ].forEach((testCase) =>
+        it(`should set fill when type = '${testCase.type}' and groupType='${testCase.groupType}'`, () => {
+          const obj = {
+            type: testCase.type,
+            groupType: testCase.groupType,
+            fill: '#FFFF33',
+            set: jasmine.createSpy('set'),
+          };
+
+          annotationObjectStyler.setSpecialStyle(obj);
+
+          expect(obj.set).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              fill: 'rgba(255,255,51,0.1)',
+            })
+          );
+        })
+      );
+
+      it(`should convert fill from hex to rgba when groupType = 'searchBox'`, () => {
+        const obj = {
+          groupType: 'searchBox',
+          fill: '#CEFF33',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            fill: 'rgba(206,255,51,0.1)',
+          })
+        );
+      });
+    });
+
+    describe('readObjectStyles', () => {
+      it('circle strokeDashArray should be null when groupType = connectedLine', () => {
+        const obj = {
+          type: 'circle',
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          strokeDashArray: 'anything',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            strokeDashArray: null,
+          })
+        );
+      });
     });
   });
 

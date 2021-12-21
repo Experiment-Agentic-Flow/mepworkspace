@@ -1,5 +1,5 @@
 import { Action, createAction, props } from '@ngrx/store';
-import { UserAppData } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData } from '@hcworkspace/shared/user-settings/model';
 
 export enum UserSettingsActionTypes {
   LoadUserSettings = '[Settings] Load User Settings',
@@ -43,7 +43,3 @@ export const SaveUserSettingsFailure = createAction(
   UserSettingsActionTypes.SaveUserSettingsFailure,
   props<any>()
 );
-
-
-
-

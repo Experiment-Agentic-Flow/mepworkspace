@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -14,6 +14,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -22,7 +23,8 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of()
+    selectedEstimateMeasurementSystem$: of(),
+    isMetric$: of()
   }
   const drawingFacadeStub = {
     loaded$: of(),
@@ -38,27 +40,28 @@ describe('SharedAnnotationStateService', () => {
     suggestedScale$: of(),
     allDrawings$: of(),
     allScales$: of(),
+    allLayers$: of(),
     convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
-    loadAll() {},
-    loadAllScales() {},
-    convertDrawing() {},
-    selectDrawing() {},
-    clearSelectedDrawing() {},
-    deleteDrawing() {},
-    editDrawingName() {},
-    editDrawingOrder() {},
-    editDrawingRotation() {},
-    editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
-    saveCalibratedDrawingScale() {},
-    uploadDrawingBatch() {},
-    queryDrawings() {},
-    setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
+    loadAll() { },
+    loadAllScales() { },
+    convertDrawing() { },
+    selectDrawing() { },
+    clearSelectedDrawing() { },
+    deleteDrawing() { },
+    editDrawingName() { },
+    editDrawingOrder() { },
+    editDrawingRotation() { },
+    editDrawingScale() { },
+    selectDrawingScale() { },
+    setCalibratedDrawingScale() { },
+    saveCalibratedDrawingScale() { },
+    uploadDrawingBatch() { },
+    queryDrawings() { },
+    setSelectedDrawingIds() { },
+    clearSelectedDrawingIds() { },
   }
 
   const scalesFacadeStub = {
@@ -84,6 +87,11 @@ describe('SharedAnnotationStateService', () => {
     setActiveLayer(){}
   }
 
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -91,7 +99,7 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: DrawingsFacade, useFactory:() => drawingFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -100,7 +108,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
-        { provide: LayersFacade, useFactory:() => layersFacadeStub }
+        { provide: LayersFacade, useFactory:() => layersFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
       ],
     });
   });
@@ -208,16 +217,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('enableNewScales$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
@@ -416,6 +415,28 @@ describe('SharedAnnotationStateService', () => {
     subject.activeLayerId$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual('1');
+  });
+
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+  }); 
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 
 });

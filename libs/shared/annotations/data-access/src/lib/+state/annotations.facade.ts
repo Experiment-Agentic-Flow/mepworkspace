@@ -1,12 +1,11 @@
 import { Injectable } from "@angular/core";
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
-import { Scale } from "@hcworkspace/shared/drawings/data-access";
 
 @Injectable()
 export class AnnotationsFacade {
@@ -30,6 +29,7 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
@@ -83,8 +83,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
-  splitAnnotations(annotationGroups: AnnotationGroup[]) {
-    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups))
   }
 
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
@@ -137,5 +137,17 @@ export class AnnotationsFacade {
 
   selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
+  }
+
+  selectedAnnotationLayerChanged(layerId: string){
+    this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  }
+  
+  setSelectedCountAnnotations(annotations: Annotation[]){
+    this.store.dispatch(AnnotationActions.setSelectedCountAnnotations(annotations));
+  }
+
+  clearSelectedCountAnnotations(){
+    this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
 }

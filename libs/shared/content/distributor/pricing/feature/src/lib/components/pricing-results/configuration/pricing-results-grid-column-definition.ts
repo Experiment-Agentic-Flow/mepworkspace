@@ -1,0 +1,53 @@
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { Injectable } from '@angular/core';
+
+@Injectable()
+export class PricingResultsGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+
+  get itemDescription(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'itemDescription',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.itemDescription'),
+      width: 300,
+    });
+  }
+  get size(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'size',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.size'),
+    });
+  }
+  get priceLaborUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'priceLaborUnit',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),
+      alignment: 'right',
+    });
+  }
+  get quantity(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quantity',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.quantity'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
+  get acceptedPrice(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'acceptedPrice',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
+  get budget(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'budget',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
+}

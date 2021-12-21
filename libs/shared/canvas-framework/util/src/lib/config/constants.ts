@@ -19,6 +19,12 @@ export enum CURSORS {
   activeTool = 'crosshair',
 }
 
+export enum REVIEW_COLOR {
+  yellow = 'rgba(255,255,0,0.4)',
+  green = 'rgba(0,255,0,0.4)',
+  red = 'rgba(255,0,0,0.4)',
+}
+
 /** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */
 export enum MOUSE_EVENT_BUTTONS {
   /** Main button pressed, usually the left button or the un-initialized state */
@@ -92,7 +98,8 @@ export default class Constants {
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
-    toggleAdderModeCallback: 'toggleAdderModeCallback'
+    addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
+    activateMergeModeCallback: 'activateMergeModeCallback',
   };
 
   static EVENTS = {
