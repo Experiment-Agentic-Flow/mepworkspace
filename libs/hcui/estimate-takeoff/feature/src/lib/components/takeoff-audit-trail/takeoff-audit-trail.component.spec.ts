@@ -28,9 +28,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get currencySymbol$() {
       return of('US');
     },
-    get isFeatureProWbsEnabled$() {
-      return of(false);
-    },
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
@@ -312,5 +309,20 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should refresh audit trail grid and clear the row selection when onReplacementSuccess() is called', () => {
+    const auditTrailGrid = fixture.debugElement
+      .query(By.directive(TakeoffAuditTrailGridComponent))
+      .injector.get(TakeoffAuditTrailGridComponent);
+    auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+    const clearRowSelectionSpy = spyOn(auditTrailGrid, 'clearRowSelection');
+    const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
+
+    fixture.detectChanges();
+    component.onReplacementSuccess();
+
+    expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
 });

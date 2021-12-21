@@ -257,21 +257,6 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('saveLineItem should dispatch saveLineItem action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const node: WbsNode = <any>{};
-    const estimateLineItem: EstimateLineItem = <any>{};
-
-    subject.saveLineItem(estimateLineItem, node);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem })
-    );
-  });
-
   it('buildLineItem should dispatch buildLineItem action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -310,9 +295,61 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     subject.resetIsAuditTrailLoaded();
-    
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsAuditTrailLoaded());
+  });
+
+  it('isAutoFittingsToggled$ should return true if automatic fittings is on', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsAutoFittingsToggled) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('setIsAutoFittingsToggled should dispatch setIsAutoFittingsToggled action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsAutoFittingsToggled(true);
+
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.resetIsAuditTrailLoaded(),
+      EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled: true })
     );
+  });
+
+  it('buildLineItemWithAutomaticFittings should dispatch buildLineItemWithAutomaticFittings action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const lineItem: EstimateLineItem = <any>{};
+    const wbsNodes: WbsNodeExtended[] = [<any>{}];
+
+    subject.buildLineItemWithAutomaticFittings(lineItem, wbsNodes);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem: lineItem, wbsNodes: wbsNodes })
+    );
+  });
+
+  it('createLineItems should dispatch createLineItems action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const lineItems: EstimateLineItem[] = [<any>{}];
+
+    subject.createLineItems(lineItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
   });
 });

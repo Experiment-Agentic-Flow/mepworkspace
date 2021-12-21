@@ -1,38 +1,60 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { switchMap, takeUntil } from 'rxjs/operators';
+import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TakeoffContentService } from '../../services/takeoff-content.service';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
   templateUrl: './takeoff-audit-trail-item-replace.component.html',
   styleUrls: ['./takeoff-audit-trail-item-replace.component.scss'],
 })
-export class TakeoffReplaceItemComponent implements OnInit {
+export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
-  @Input() replaceItem: EstimateLineItem;
+  @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
+
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
+  @Output() replacementSuccess = new EventEmitter();
 
+  FAVORITES_PROVIDER_KEY = 'favorites';
+  contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
-  selectedCustomItems: EstimateLineItem[] = [];
+  selectedLineItem$: Observable<EstimateLineItem>;
+  selectedReplacementItem: EstimateLineItem;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
-  contentSearchOptions = new ContentSearchOptions();
-  isSpinnerVisible = false;
-  private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
+  private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
+  isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
+  private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+  isTooltipVisible = false;
+
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private changeDetectorRef: ChangeDetectorRef,
+    private toastService: ToastService,
+    private contentService: TakeoffContentService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
+
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedEstimateId, accessToken]) => {
@@ -51,7 +73,22 @@ export class TakeoffReplaceItemComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void { }
+  ngOnInit() {
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
+      this.selectedReplacementItem = selectedLineItem;
+      if (selectedLineItem != null) {
+        this.showMepBusyForSelection.next(false);
+        // if the item has the size selected or no size available the replace item button should be enabled
+        if(selectedLineItem.sizeString || selectedLineItem.sizeString === '' || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
+          this.enableReplaceItemButton.next(true);
+        }
+        else {
+          this.enableReplaceItemButton.next(false);
+        }
+      }
+    });
+  }
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -70,25 +107,60 @@ export class TakeoffReplaceItemComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$
-      .subscribe((selectedItem: { data: any }) => {
-        const selecteItemData = selectedItem.data;
-        if (selecteItemData == null) {
+      .pipe(withLatestFrom(this.stateService.contentProviders$))
+      .subscribe(([selectedItemEvent, contentProviders]) => {
+        if (selectedItemEvent.data == null) {
+          this.estimateTakeoffFacade.setSelectedLineItem(null);
           this.enableReplaceItemButton.next(false);
           return;
         }
-        this.enableReplaceItemButton.next(true);
+
+        let itemId: string;
+        let itemProviderKey: string;
+        if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+          itemId = (selectedItemEvent.data as any).sourceId;
+          itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
+        } else {
+          itemId = selectedItemEvent.data.id;
+          itemProviderKey = selectedItemEvent.providerKey;
+        }
+
+        this.estimateTakeoffFacade.setSelectedLineItem(null);
+        this.showMepBusyForSelection.next(true);
+        this.contentService.prepareContentForTakeoff(itemId, itemProviderKey);
       });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
-    this.selectedCustomItems = selectedItems;
+    this.estimateTakeoffFacade.setSelectedLineItem(selectedItems[0]);
     this.enableReplaceItemButton.next(true);
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this.activeToolbarItemSubject.next(toolbarItem);
-    this.selectedCustomItems = [];
+    this.estimateTakeoffFacade.setSelectedLineItem(null);
     this.enableReplaceItemButton.next(false);
+  }
+
+  onReplaceItemClicked() {
+    this.estimateItemService
+      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedReplacementItem)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(
+        () => {
+          this.toastService.success('Replaced');
+          this.closePanel();
+          this.replacementSuccess.emit();
+        },
+        () => {
+          this.toastService.error('Error');
+          this.changeDetectorRef.markForCheck();
+        }
+      );
+  }
+
+  setTooltipVisibility() {
+    this.isTooltipVisible = !this.isTooltipVisible;
   }
 
   private closePanel() {
@@ -115,8 +187,32 @@ export class TakeoffReplaceItemComponent implements OnInit {
         })
       )
       .subscribe((providers) => {
-        this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
+        this.contentSearchOptions.providers = providers
+          .filter((provider) => provider.providerKey !== "assemblies")
+          .map((provider) => provider.contentSearchConfig);
       });
+  }
+
+  private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
+    switch (addedItem.data.source) {
+      case Catalog.Assemblies:
+        return 'assemblies';
+      case Catalog.BuildingData:
+        return 'building-data';
+      case Catalog.ItemLibrary:
+        return 'item-library';
+      case Catalog.Luckins:
+        return 'luckins-uk';
+      case Catalog.LuckinsIGH:
+        return 'luckins-igh';
+      case Catalog.TopazNaElectrical:
+        return contentProviders.find(
+          (provider) =>
+            provider.providerKey === 'topaz-electrical-us' ||
+            provider.providerKey === 'topaz-electrical-ca' ||
+            provider.providerKey === 'discovery-na-electrical'
+        ).providerKey;
+    }
   }
 
   ngOnDestroy(): void {

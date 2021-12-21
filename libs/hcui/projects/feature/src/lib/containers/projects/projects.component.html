@@ -1,35 +1,7 @@
-<div class="projects-view-container mep-grid mep-grid-list" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
-  <mep-grid
-    *ngIf="hasProjects; else showNoItems"
-    id="projectsListsGrid"
-    [gridOptions]="gridOptions"
-    (selectedRowEvent)="onProjectSelected($event)"
-  ></mep-grid>
-
-  <ng-template #showNoItems>
-    <mep-toolbar
-      id="projectsActionToolBar"
-      [toolbarItems]="toolbarItems"
-      [toolbarHeight]="50"
-    ></mep-toolbar>
-
-    <div *ngIf="!hasProjects" id="noItemsCardContainer">
-      <div id="noItemsCard">
-        <div id="noItemsMessage" *transloco="let t; read: 'projects'">
-          {{ t('noProjects') }}
-        </div>
-      </div>
-    </div>
-
-  </ng-template>
-</div>
-
-<div id="manageProjectContainer">
-  <mep-manage-project
-    (close)="onCloseManageProjectPopup()"
-    [isPopUpVisible]="isManageProjectPopUpVisible"
-    [isNewProject]="isNewProject"
-    [projectData]="selectedProject"
-    [currentUserId]="currentUserId"
-  ></mep-manage-project>
+<div class="projects-hcui-view-container" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+  <mep-projects
+    (rowDbClickEvent)="onChildGridRowDblClick($event)"
+    [additionalEmptyGridToolbarItems]="toolbarItems"
+    [additionalGridToolbarItems]="toolbarItems"
+  ></mep-projects>
 </div>

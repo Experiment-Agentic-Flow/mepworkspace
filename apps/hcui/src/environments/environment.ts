@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -68,8 +67,11 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -80,7 +82,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
-    // return "http://localhost:12485/annotations";
+    //return "http://localhost:12485/annotations";
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
@@ -121,6 +123,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
+  get contentPricingSignalrURI() {
+    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
@@ -133,6 +139,9 @@ export const environment: IEnvironment = {
   },
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingTrimbleConversionURI() {
+    return 'https://dev-portal.mepdevelopment.com/conversion';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
@@ -256,5 +265,5 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
-  },
+  }
 };

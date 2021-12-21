@@ -170,7 +170,23 @@ describe('DataManagerService', () => {
       [mockListPropertiesWithSpacesInProp, 1, emptySet],
       [mockListPropertiesWithEmptySysCode, 0, expectedDiscipline],
       [mockListPropertiesWithSpacesInSysCode, 0, expectedDiscipline],
-      [mockListProperties, 0, expectedDiscipline]
+      [mockListProperties, 0, expectedDiscipline],
+      [
+        [
+          ...mockListProperties,
+          {
+            localization: 'string',
+            discipline: 'Ventilation',
+            disciplineKey: 'V',
+            systemKey: '11',
+            systemType: 'Condensation pressure',
+            systemName: 'Condensation pressure 1',
+            systemCode: '64244675632499',
+          },
+        ],
+        0,
+        expectedDiscipline,
+      ]
     )
     .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {
       (service as any).systemProperties = systemProperties;

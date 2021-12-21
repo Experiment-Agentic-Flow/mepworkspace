@@ -52,9 +52,6 @@
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
-    "gainsight": {
-      "tags": ["scope:legacy"]
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },
@@ -155,7 +152,7 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "hcui-estimates-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-estimates-feature": {
       "tags": ["scope:hcui", "type:feature"]
@@ -286,13 +283,6 @@
     "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
-    "constructionxchange": {
-      "tags": []
-    },
-    "constructionxchange-e2e": {
-      "tags": [],
-      "implicitDependencies": ["constructionxchange"]
-    },
     "hcui-estimate-export-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -410,9 +400,6 @@
     },
     "shared-drawings-ui": {
       "tags": ["scope:shared", "type:ui"]
-    },
-    "hcui-projects-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
@@ -534,6 +521,66 @@
     },
     "shared-content-distributor-shared-ui": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-projects-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-canvas-framework-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "hcui-content-providers-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "shared-contacts-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-sites-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "hcui-estimate-takeoff-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "hcui-item-manager-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "hcui-graphical-takeoff-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "shared-scales-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-user-settings-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-styles-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-symbol-points-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "hcui-old-takeoff-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "hcui-wbs-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
+    "shared-drawings-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-mep-license-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-projects-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-gainsight-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-gainsight-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-projects-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

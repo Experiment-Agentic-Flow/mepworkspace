@@ -178,16 +178,16 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('splitAnnotations', () => {
+  describe('saveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <any>{ id: "test" };
 
-      subject.splitAnnotations(expected);
+      subject.saveAnnotationGroups(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroups(expected));
     });
   });
 
@@ -373,6 +373,27 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
     })
   });
+  
+  describe('setSelectedCountAnnotations', () => {
+    it('should dispatch a setSelectedCountAnnotations action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const annotation = <any>[{ id: 'test', pointText: 'text' }]
+      facade.setSelectedCountAnnotations(annotation);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedCountAnnotations(annotation));
+    })
+  });
+
+  describe('clearSelectedCountAnnotations', () => {
+    it('clearSelectedCountAnnotations should dispatch a clearSelectedCountAnnotations action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearSelectedCountAnnotations();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedCountAnnotations());
+    })
+  });
 
   describe('selectedAnnotationStyleChanged', () => {
     it('should dispatch a annotationStyleChanged action', () => {
@@ -468,5 +489,16 @@ describe('AnnotationsFacade', () => {
     const emits = [];
     subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedLayerId);
+  });
+
+  describe('selectedAnnotationLayerChanged', () => {
+    it('should dispatch a annotationLayerChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.selectedAnnotationLayerChanged('id-1');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
+    })
   });
 });

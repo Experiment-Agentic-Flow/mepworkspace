@@ -1,14 +1,62 @@
-<div id="autoCountSearchResult" *transloco="let t; read: 'graphicalTakeoff.autoCountSearchResult'">
-  <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
-  <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }} {{ (searchResult$ | async)?.name }}</h3>
-  <h5 id="autoCountSearchResultDate" *ngIf="isValidDate((searchResult$ | async)?.startDate)">
-    <strong>{{ (searchResult$ | async).startDate +'Z' | date: dateTimeFormat }}</strong>
-  </h5>
+<div id="autoCountSearchResult" *transloco="let t; read: 'autoCount.searchResult'">
+  <div>
+    <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
+    <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }} {{ (searchResult$ | async)?.name }}</h3>
+    <h5 id="autoCountSearchResultDate" *ngIf="isValidDate((searchResult$ | async)?.startDate)">
+      <strong>{{ (searchResult$ | async).startDate + 'Z' | date: dateTimeFormat }}</strong>
+    </h5>
+  </div>
+  <div id="autoCountSearchResults">
+    <mep-autocount-result-matches
+      [matches]="filteredMatches"
+      (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
+    ></mep-autocount-result-matches>
+  </div>
+  <div id="autoCountSearchResultUncountedResults">
+    <h4 class="uncounted-results">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+    <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
+      {{ t('reviewOnDrawingButton') }}
+    </button>
+  </div>
+
+  <label id="confidenceLabel" class="theme-input-label">
+    {{ t('confidenceLabel') }}
+  </label>
+
+  <div class="row">
+    <div id="searchConfidence" class="col-4">
+      <dx-slider
+        id="searchConfidenceSlider"
+        [(min)]="currentSearchConfidence"
+        [max]="100"
+        [(value)]="currentConfidence"
+        [rtlEnabled]="false"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
+      >
+        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+      </dx-slider>
+    </div>
+    <div class="theme-checkbox-input">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
+  </div>
+
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
-    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary">
+    <button
+      id="autoCountSearchDrawResultsButton"
+      type="submit"
+      class="theme-button-primary"
+      (click)="onDrawSearchResults()"
+    >
       {{ t('drawResultsButton') }}
     </button>
   </div>

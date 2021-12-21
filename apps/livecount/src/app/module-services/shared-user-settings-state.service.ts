@@ -15,7 +15,6 @@ export class SharedUserSettingsStateService extends StateService {
 
   allSymbolPoints$;
   selectedSymbolPointIds$
-  enableNewScalesFeature$: Observable<boolean>;
   enableAddersElevationFeature$: Observable<boolean>;
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
@@ -35,7 +34,6 @@ export class SharedUserSettingsStateService extends StateService {
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
-    this.enableNewScalesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing));
     this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));

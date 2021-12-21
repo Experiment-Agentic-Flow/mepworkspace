@@ -49,6 +49,7 @@ export class FabricExtensionsObject {
           'userName',
           'version',
           'workspaceId',
+          'pointText'
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };

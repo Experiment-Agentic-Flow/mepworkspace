@@ -1,18 +1,50 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { DistributorPricingService } from './distributor-pricing.service';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { LogsFacade } from '@hcworkspace/logger';
+import { MockService } from 'ng-mocks';
+import CustomStore from 'devextreme/data/custom_store';
+import * as $ from 'jquery';
 
 describe('DistributorPricingService', () => {
+  const getStore = (options: AspNetData.Options) => {
+    const store = new CustomStore(options);
+    const deferred = $.Deferred();
+    const _ = new Promise<any>((resolve, _) =>
+      resolve([{ id: 123, itemDescription: 'itemDescription' }])
+    ).then((value) => deferred.resolve(value));
+    store.load = (): any => {
+      return deferred.promise();
+    };
+
+    return store;
+  };
+  const options: AspNetData.Options = {
+    key: 'id',
+    onBeforeSend: (method: any, options: any) => {},
+    loadUrl: `priceResultsURI`,
+    errorHandler: (error) => {},
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorPricingService, { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) }],
+      providers: [
+        DistributorPricingService,
+        { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) },
+        {
+          provide: LogsFacade,
+          useFactory: () =>
+            MockService(LogsFacade, {
+              saveLog() {},
+            }),
+        },
+      ],
     });
   });
 
@@ -22,7 +54,7 @@ describe('DistributorPricingService', () => {
   });
 
   describe('publishItemsForDistributorPricing', () => {
-    it('should make a request to the Building Data API for items based on the provided search filter', () => {
+    it('should publish items for distributor pricing', () => {
       const config = TestBed.inject(DistributorPricingDataAccessConfig);
       config.distributorPricingURI = 'https://distributorPricing';
 
@@ -47,7 +79,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/publishitems',
+        url: 'https://distributorPricing/publishItems',
       });
       mockRequest.flush({ correlationId: '1' });
 
@@ -101,6 +133,157 @@ describe('DistributorPricingService', () => {
             id: '1',
           },
         ],
+      });
+      expect(result).toEqual(<any>{});
+    });
+  });
+
+  describe('notifyDistributorPricingStatus', () => {
+    it('should notify the status of distributor pricing', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      subject.notifyDistributorPricingStatus('1').subscribe();
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/notifyStatus/1',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.url).toEqual('https://distributorPricing/notifyStatus/1');
+    });
+  });
+
+  describe('getPricingResultsDataSource', () => {
+    it('should validate that an authorization token has been specified', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      expect(() =>
+        distributorPricingService.getPricingResultsDataSource({
+          correlationId: 'correlation-Id',
+          authorizationToken: '',
+        })
+      ).toThrow();
+    });
+
+    it('should validate that a correlation id has been specified', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      expect(() =>
+        distributorPricingService.getPricingResultsDataSource({ correlationId: '', authorizationToken: 'token' })
+      ).toThrow();
+    });
+
+    it('should setup datasource and load data for the distributor pricing results', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+
+      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      const dataSource = distributorPricingService.getPricingResultsDataSource({
+        correlationId: 'correlation-id',
+        authorizationToken: 'token',
+      });
+
+      expect(dataSource.key()).toEqual('id');
+      dataSource.load().done((result) => expect(result[0].id).toEqual(123));
+    });
+
+    it('should amend token on header before making request', () => {
+      const config: DistributorPricingDataAccessConfig = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'http://content-pricingManager-service';
+
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+
+      distributorPricingService.getPricingResultsDataSource({
+        correlationId: 'correlation-id',
+        authorizationToken: 'token',
+      });
+      const beforeSendOptions = { headers: <any>{} };
+      createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+
+      expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
+    });
+
+    it('should handle all request error', () => {
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const logsFacade = TestBed.inject(LogsFacade);
+
+      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      spyOn(logsFacade, 'saveLog');
+
+      distributorPricingService.getPricingResultsDataSource({
+        correlationId: 'correlation-id',
+        authorizationToken: 'token',
+      });
+      createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+
+      expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
+    });
+  });
+
+  describe('acceptDistributorPrice', () => {
+    it('should select distributor price', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject.acceptDistributorPrice('12345', '6789').subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/AcceptDistributorPrice',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
+        id: '12345',
+        distributorId: '6789',
+      });
+      expect(result).toEqual(<any>{});
+    });
+  });
+
+  describe('clearAcceptedDistributorPrice', () => {
+    it('should clear selected distributor price', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject.clearAcceptedDistributorPrice('12345').subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/ClearAcceptedDistributorPrice',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
+        id: '12345'
       });
       expect(result).toEqual(<any>{});
     });

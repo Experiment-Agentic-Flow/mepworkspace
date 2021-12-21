@@ -4,22 +4,21 @@ import {
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { locale } from 'devextreme/localization';
-import * as LogRocket from 'logrocket';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
+import { menuType } from './menu/menu-type';
 
 @Component({
   selector: 'mep-app',
@@ -28,23 +27,20 @@ import { AppState, Storage } from './+state/app.reducer';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  userName: string;
-  userEmail: string;
-
   constructor(
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
     private navigationFacade: NavigationFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private aptrinsicService: AptrinsicService,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private logRocketService: LogRocketService
+  ) { }
 
   ngOnInit(): void {
     combineLatest([
@@ -55,22 +51,19 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([menu, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe(([menuType, selectedEstimate, selectedProject]) => {
-        if (menuType === HcuiMenuType.Projects && selectedProject) {
+      .subscribe(([menu, selectedEstimate, selectedProject]) => {
+        if (menu === menuType.projects && selectedProject) {
           this.navigationFacade.setTitle(selectedProject.name);
-        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
+        } else if (menu === menuType.estimates && selectedEstimate) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);
         }
       });
 
-    combineLatest([
-      this.translocoService.events$,
-      this.mepAuthenticateFacade.isTrimbleAdmin$,
-    ])
+    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
       .pipe(
         filter(([event, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
         takeUntil(this.unsubscribe$)
@@ -116,28 +109,10 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(([x, lr]) => {
         if (lr) {
           this.aptrinsicService.initializeGainsight();
-          this.userName = x.name;
-          this.userEmail = x.email;
-
-          LogRocket.init('nrtgow/truest', {
-            network: {
-              requestSanitizer: (request) => {
-                const myreq = <any>request;
-
-                if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
-                  // ignore the request response pair
-                  return null;
-                }
-
-                // otherwise log the request normally
-                return request;
-              },
-            },
-          });
-
-          LogRocket.identify(this.userName, { name: this.userName, email: this.userEmail });
         }
       });
+
+    this.logRocketService.initLogRocket();
   }
 
   ngOnDestroy(): void {

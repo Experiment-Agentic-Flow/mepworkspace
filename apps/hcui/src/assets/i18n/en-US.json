@@ -38,123 +38,6 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
-  "estimates": {
-    "createEstimate": "Create Estimate",
-    "filterEstimates": "Filter estimates",
-    "duplicate": "Duplicate",
-    "duplicateEstimate": "Duplicate estimate",
-    "delete": "Delete",
-    "edit": "Edit",
-    "nameUsed": "This is in use. Enter a unique Estimate name.",
-    "estimateID": "Estimate ID",
-    "idNumberJob": "ID number for job",
-    "idUsed": "This is in use. Enter a unique Estimate ID.",
-    "whatToCopy": "What to copy",
-    "systems": "Systems",
-    "closeoutInfo": "Closeout information",
-    "laborUnits": "Labor Units",
-    "contentLanguage": "Content Language",
-    "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder": "Select content language",
-    "contentLanguageTypes": {
-      "DECH": "German (Switzerland)",
-      "FRCH": "French (Switzerland)"
-    },
-    "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)",
-    "deleteEstimate": "Delete estimate",
-    "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
-    "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
-    "here": "here",
-    "addMCAA": "to add MCAA token.",
-    "toUpdate": "to update.",
-    "warningDelete": "Are you sure you want to delete the estimate ",
-    "cannotBeUndone": " This cannot be undone.",
-    "editEstimate": "Edit Estimate",
-    "estimateName": "Estimate name",
-    "estimatorName": "Estimator name",
-    "dateAndTime": "Estimate due date & time",
-    "select": "Select",
-    "measurementUnits": "Measurement Units",
-    "measurementUnitTypes": {
-      "MetricScale": "Metric (centimeters, meters)",
-      "UsScale": "Imperial (feet, inches)"
-    },
-    "mcaaLaborTranslationKey": "MCAA Labor",
-    "trimbleLaborTranslationKey": "Trimble Labor",
-    "createEstimateButton": "Create estimate",
-    "nameRequired": "Name is required",
-    "saveEstimateButton": "Save estimate",
-    "estimateNameLength": "Estimate name cannot exceed 100 characters",
-    "estimateNameRequired": "Estimate name is required",
-    "estimatorNameRequired": "Estimator name is required",
-    "invalidFormatDateAndTime": "The date must have the following format: mm/dd/yyyy",
-    "invalidDateTooLittle": "Bid date must be the estimate create date or later.",
-    "invalidDateMessage": "Bid date must be within 1 year of today",
-    "unitsRequired": "Units is required",
-    "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
-    "mcaaExpiredWarningPart2": "here",
-    "mcaaExpiredWarningPart3": "to update token.",
-    "mcaaNotSetOrExpiredPart1": "MCAA token not set or expired. Click",
-    "mcaaNotSetOrExpiredPart2": "here",
-    "mcaaNotSetOrExpiredPart3": "to set token",
-    "loggingOut": "Logging Out...",
-    "statusLabel": "Status",
-    "editEstimateStatus": "The estimate has been successfully updated",
-    "estimateUpdated": "Estimate updated",
-    "estimateCreated": "Estimate created",
-    "laborUnitsUpdateError": "Failed to update the labor units",
-    "estimateStatus": "Status",
-    "submitDate": "Submit By Date",
-    "submitDatePlaceholder": "mm/dd/yyyy",
-    "submitDateDisplayFormat": "MM/dd/yyyy",
-    "estimateNameLabel": "Name",
-    "estimateNamePlaceholder": "Enter name",
-    "estimateIdPlaceholder": "Enter estimate ID",
-    "grid": {
-      "noDataText": "There are no Estimates! Click \"Create Estimate\" to create an Estimate.",
-      "name": "Name",
-      "estimateId": "Estimate ID",
-      "status": "Status",
-      "submitByDate": "Submit By Date",
-      "industry": "Industry",
-      "createdDate": "Created On",
-      "createdBy": "Created By",
-      "mechanical": "Mechanical",
-      "electrical": "Electrical",
-      "search": "Search"
-    },
-    "saveEstimateError": "Failed to save estimate",
-    "deleteEstimateError": "Failed to delete estimate"
-  },
-  "projects": {
-    "create": "Create",
-    "save": "Save",
-    "project": "Project",
-    "estimate": "Estimate",
-    "createProject": "Create Project",
-    "editProject": "Edit Project",
-    "projectNameLabel": "Name",
-    "projectNamePlaceholder": "Enter name",
-    "projectNameRequired": "Name is required",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Enter description",
-    "startDate": "Start Date",
-    "endDate": "End Date",
-    "dateDisplayFormat": "MM/dd/yyyy",
-    "datePlaceholder": "mm/dd/yyyy",
-    "saveProjectFailed": "Failed to save project",
-    "deleteProjectFailed": "Failed to delete project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
-    "inviteOthersToProject": "Invite Others To This Project",
-    "addPeopleByEmail": "Add people by email address",
-    "invalidEmailValidationError": "One or more email addresses are invalid",
-    "failedToInvitePeopleToProject": "Failed to invite people to project: ",
-    "estimatesWithoutProject": "Estimates Without A Project",
-    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
-    "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
-  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -389,33 +272,13 @@
     "errorPageButtonText": "Log Out"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "continueWithoutDrawings": "Continue without drawings",
-    "deleteDrawing": "Delete drawing",
-    "delete": "Delete",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -674,36 +537,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "contextMenu": {
-      "split": "Split",
-      "commit": "Commit",
-      "cancel": "Cancel",
-      "bringToFront": "Bring to Front",
-      "bringForward": "Bring Forward",
-      "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back",
-      "lock": "Lock",
-      "unlock": "Unlock",
-      "addToRun": "Add to Run",
-      "undoInRun": "Undo",
-      "deleteAnnotation": "Delete",
-      "copy": "Copy",
-      "paste": "Paste",
-      "adder": {
-        "enable": "Enable Adders",
-        "disable": "Disable Adders"
-      }
-    },
     "drawingScale": {
-      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
     },
     "loading": "Loading",
     "takeoff": {
@@ -714,63 +552,18 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
-    "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required",
-      "scaleLabel": "Scale",
-      "doNotAskAgainThisSession": "Don't ask me again this session"
-    },
-    "deleteTakeoff": {
-      "title": "Delete Takeoff",
-      "deleteButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
-    },
-    "autoCountPanel": {
-      "autoCount": "Auto Count",
-      "newSearch": "New Search",
-      "repeatSearch": "Repeat Search"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Cancel",
-      "searchButton": "Search",
-      "autoCountLabel": "Auto Count",
-      "primarySearchLabel": "New Primary Search",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "confidenceLabel": "Confidence",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Original Rotation",
-      "cardinalRotations": "90° Rotations",
-      "customRotations": "Custom Rotations",
-      "customRotationLabel": "Custom Rotation",
-      "customRotationResultsLabel": "Rotation Results",
-      "customRotationStartLabel": "Start",
-      "customRotationEndLabel": "End",
-      "customRotationIntervalLabel": "Interval",
-      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-      "editSelection":"Edit Selection",
-      "graphicalElement":"Graphical element used for this Auto Count:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Auto Count",
-      "primarySearchLabel": "Primary Search:",
-      "closeButton": "Close",
-      "drawResultsButton": "Draw Results"
-    },
-    "autoCountToast": {
-      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     }
-  },
-  "autoCount": {
-    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -793,11 +586,14 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+    "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
       "material": "Material",
+      "itemIs": "Item Is",
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "quantityIs": "Quantity Is",
@@ -902,7 +698,11 @@
     },
     "replaceItem": {
       "title": "Replace Item",
-      "findAMatchTitle": "Find A Match"
+      "findAMatchTitle": "Find A Match",
+      "itemToReplaceTitle": "Item To Replace",
+      "selectedReplacementItemTitle": "Selected Replacement",
+      "replaceItemTooltip": "To replace an item, select a size of an item first",
+      "selectSizePlaceholder": "Select size"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -920,7 +720,8 @@
   },
   "origin": {
     "Manual": "Manual",
-    "Model3D": "3D Model"
+    "Model3D": "3D Model",
+    "Automatic": "Automatic"
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -1054,12 +855,6 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
-  "status": {
-    "draft": "Draft",
-    "lost": "Lost",
-    "pending": "Submitted",
-    "won": "Won"
   },
   "region": {
     "UK": "United Kingdom",
@@ -1206,6 +1001,7 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"

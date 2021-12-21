@@ -20,6 +20,7 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableDimensionTool = false;
+  private enableDrawingCompare = false;
   private enableHighlighterTool = false;
   private enableRectangularWorkspaceTool = false;
   private enablePolygonWorkspaceTool = false;
@@ -61,6 +62,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
       this.enablePolarMode = enablePolarMode;
+    });
+    stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
+      this.enableDrawingCompare = enableDrawingCompare;
     });
   }
 
@@ -187,6 +191,7 @@ export class ToolsService implements OnDestroy {
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
+      style: data.style ? data.style : undefined
     };
   }
 
@@ -611,8 +616,10 @@ export class ToolsService implements OnDestroy {
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,
         radius: obj.radius,
+        pointText: obj.pointText,
         layerId: obj.layerId,
-        styleId: obj.styleId
+        styleId: obj.styleId,
+        opacity: obj.opacity,
       }
     }
 
@@ -623,6 +630,14 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
+    }
+    return tools;
+  }
+
+  getDrawingTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enableDrawingCompare) {
+      tools.push(this.toolsProvider.drawingCompare);
     }
     return tools;
   }

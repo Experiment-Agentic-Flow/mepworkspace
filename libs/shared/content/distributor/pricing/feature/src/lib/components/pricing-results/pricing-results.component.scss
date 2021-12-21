@@ -1,9 +1,32 @@
-
 .price-results-container {
   height: 100%;
   .title {
     padding: 14px 14px 0 14px;
     display: flex;
     align-items: flex-start;
+  }
+}
+
+.price-results-grid-container {
+  height: 100%;
+  margin: 0 14px 20px 14px;
+}
+:host ::ng-deep .price-results-container td.distributorColumn {
+  background-color: white !important;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+
+  .dx-template-wrapper.distributor-cell {
+    background-color: white !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .distributor-cell.clickable:hover {
+    cursor: pointer;
+  }
+
+  .distributor-cell.selected {
+    border: 1px solid #009ad9 !important;
   }
 }

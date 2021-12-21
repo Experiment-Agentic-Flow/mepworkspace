@@ -115,8 +115,10 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.lineInProgress = ObjectFactory.buildLine(this.options, points);
     }
 
-    const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
-    this.decoration.attach(this.lineInProgress, lengthText, false);
+    if (Config.showSegmentLength) {
+      const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
+    }
 
     //line is drawn first but counts second in the run so change the ordinal back one for the next circle.
     this.options.ordinal = this.options.ordinal - 1;
@@ -173,6 +175,9 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.connection.connect(circle, connections);
     }
 
+    // Note: in the current implementation, we set elevation value on the annotation by pressing commit, not by
+    // clicking on the canvas, so it seems this code to check for elevation change and set value will never run
+    // Entered as https://jira.trimble.tools/browse/HON-13471
     if (this.elevationChanged) {
       // always set elevation for first element,
       // otherwise only set if elevation is different from previous
@@ -195,13 +200,20 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.add(this.lineInProgress);
 
     // Call after adding circle so decorations get attached to the correct canvas
-    if (ActiveCanvas.adderMode) {
+    if (ActiveCanvas.isInAdderMode) {
       circle.adder = ActiveCanvas.adderValue;
-
       //This line will be needed when uncounted is implemented
       //circle.counted = false;
       const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
       this.decoration.attach(circle, adderText, true);
+      circle.updateDecorations(false);
+      circle.showDecorations(true);
+    }
+
+    if (ActiveTool.properties.pointText) {
+      circle.pointText = ActiveTool.properties.pointText;
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode ? "bottom-right" : "top-right" });
+      this.decoration.attach(circle, pointText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
     }
@@ -278,6 +290,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (this.lineInProgress) {
       this.lineInProgress.elevation = args.elevation;
     }
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.getCurrentRunCallBack,
+      type: 'notify',
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+    });
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
@@ -337,10 +357,8 @@ export default class ConnectedLineTool extends AnnotationTool {
           this.canvas.requestRenderAll();
         }
       }
-
-      if (ActiveCanvas.adderMode) {
-        ActiveCanvas.adderMode = false;
-      }
+      
+      ActiveCanvas.isInAdderMode = false;
 
       //count the final group of objects for saving
       const groupCount = Utilities.getObjectGroupCounts(this.objectsToSave);
@@ -431,6 +449,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
+          opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
         };
 
         CallbackHandler.invoke({
@@ -476,10 +495,8 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
 
     this.removeLineInProgress();
-
-    if (ActiveCanvas.adderMode) {
-      ActiveCanvas.adderMode = false;
-    }
+   
+    ActiveCanvas.isInAdderMode = false;
 
     this.canvas.requestRenderAll();
 
@@ -577,6 +594,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.options.jobId = lastCircle.jobId;
         this.options.jobName = lastCircle.jobName;
         this.options.elevation = lastCircle.elevation;
+        this.options.opacity = lastCircle.opacity;
         this.additionStarts = group.length;
         this.checkedDetailScale = true;
         this.options.counted = true;
@@ -648,45 +666,43 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private setElevationToElement(elevation, elevationPoint) {
-    if (elevation !== 0) {
-      const increseElevation = elevation >= elevationPoint.elevation;
+    const increaseElevation = elevation >= elevationPoint.elevation;
 
-      const bindInfo = {
-        left: elevationPoint.left,
-        top: elevationPoint.top,
-        radius: elevationPoint.radius,
-        solidStroke: true,
-        bindObj: {},
-      };
+    const bindInfo = {
+      left: elevationPoint.left,
+      top: elevationPoint.top,
+      radius: elevationPoint.radius,
+      solidStroke: true,
+      bindObj: {},
+    };
 
-      this.elevationChanged = false;
+    this.elevationChanged = false;
 
-      elevationPoint.elevation = elevation;
+    elevationPoint.elevation = elevation;
 
-      if (elevationPoint.ordinal > 1) {
-        const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-        const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        this.decoration.attach(elevationPoint, crossPoint.line1, true);
-        this.decoration.attach(elevationPoint, crossPoint.line2, true);
-      }
-
-      const elevationText = Decoration.drawElevationText(
-        elevationPoint.elevation,
-        Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        null
-      );
-      this.decoration.attach(elevationPoint, elevationText, true);
-
-      elevationPoint.showDecorations(false);
-
-      if (elevationPoint.decorations) {
-        elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
-        elevationPoint.updateDecorations(false);
-        elevationPoint.showDecorations(true, true);
-      }
-
-      this.canvas.requestRenderAll();
+    if (elevationPoint.ordinal > 1) {
+      const indicatorStyle = increaseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+      this.decoration.attach(elevationPoint, crossPoint.line1, true);
+      this.decoration.attach(elevationPoint, crossPoint.line2, true);
     }
+
+    const elevationText = Decoration.drawElevationText(
+      elevationPoint.elevation,
+      Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      null
+    );
+    this.decoration.attach(elevationPoint, elevationText, true);
+
+    elevationPoint.showDecorations(false);
+
+    if (elevationPoint.decorations) {
+      elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
+      elevationPoint.updateDecorations(false);
+      elevationPoint.showDecorations(true, true);
+    }
+
+    this.canvas.requestRenderAll();
   }
 
   private setContinuedRunValues(runInfo: any) {
@@ -705,6 +721,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
+      opacity: runInfo.opacity,
     };
     return continuedRunOptions;
   }

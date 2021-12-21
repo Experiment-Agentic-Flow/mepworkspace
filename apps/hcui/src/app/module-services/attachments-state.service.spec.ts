@@ -1,4 +1,4 @@
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AttachmentsStateService } from './attachments-state.service';
 import { TestBed } from '@angular/core/testing';

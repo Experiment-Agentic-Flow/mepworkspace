@@ -120,7 +120,14 @@ export class ContentService implements IContentService {
       }; //add implementation for filtering based on shape
       bodyFilters = [...bodyFilters, shapeFilter];
     }
-    return this.getAllComponents(bodyFilters);
+    return this.getAllComponents(bodyFilters).pipe(
+      map((data) => {
+        if (fitting.toLocaleUpperCase() === 'BEND') {
+          return data.filter((item) => !item.product.name.includes('Flexible'));
+        }
+        return data;
+      })
+    );
   }
 
   /**

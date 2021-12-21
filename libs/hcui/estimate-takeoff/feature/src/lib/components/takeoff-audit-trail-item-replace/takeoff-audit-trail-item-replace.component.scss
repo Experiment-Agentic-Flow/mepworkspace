@@ -44,16 +44,24 @@
         height: calc(100% - 42px);
       }
 
+      .item-to-replace-grid{
+        padding: 12px;
+      }
+
       .audittrail-item-replace-panel {
         height: 100%;
         padding: 12px;
 
         .replace-item-search-grid {
-          height: calc(100% - 48px);
+          height: calc(100% - 303px);
         }
       }
 
-      .matching-panel-title {
+      .selected-replacement-item-grid{
+        padding: 12px;
+      }
+
+      h2 {
         font-size: 16px;
         color: $col_gray_8;
         padding: 8px 8px 0 18px;

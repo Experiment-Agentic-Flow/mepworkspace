@@ -10,6 +10,8 @@ import * as AutocountSelectors from './autocount.selectors';
 })
 export class AutocountFacade {
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
+  selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
 
   constructor(private store: Store<AutocountPartialState>) {}
 
@@ -19,5 +21,13 @@ export class AutocountFacade {
 
   createPatternSearch(template: SearchTemplate) {
     this.store.dispatch(AutocountActions.createPatternSearch(template));
+  }
+
+  deletePatternSearch(searchId: string) {
+    this.store.dispatch(AutocountActions.deletePatternSearch(searchId));
+  }
+
+  setSelectedSearchId(searchId: string) {
+    this.store.dispatch(AutocountActions.setSelectedSearchId(searchId));
   }
 }

@@ -19,6 +19,7 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-aut
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -32,7 +33,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
@@ -67,7 +67,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
-    private distributorPricingFacade: DistributorPricingFacade
+    private distributorPricingFacade: DistributorPricingFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -80,7 +81,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
       })
     );
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
-    this.isFeatureProWbsEnabled$ = licenseFacade.featureProWBS$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
@@ -115,6 +115,10 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
+  }
+
+  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
+    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 
   luckinsCheckForPriceUpdate() {

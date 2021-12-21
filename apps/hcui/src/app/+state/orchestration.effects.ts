@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
+import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -31,7 +31,6 @@ import {
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
-import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -48,7 +47,7 @@ import {
   EstimateLineItem,
   LaborUnits,
   Tier,
-  WbsNode,
+  WbsNodeExtended,
   WbsTreeFilter,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -63,6 +62,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -250,15 +250,6 @@ export class OrchestrationEffects {
     })
   ));
 
-  cacheLineItemToCreate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.cacheLineItemToCreate),
-      map((action) => {
-        return WbsActions.setOrCreateWorkBreakdown({ node: action.node });
-      })
-    )
-  );
-
   updateEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),
@@ -295,28 +286,41 @@ export class OrchestrationEffects {
     })
   ));
 
-  // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
-  populateAndCreateLineItem$ = createEffect(() =>
+  createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
-      withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
-      filter(([action, estimateItem]) => estimateItem != null),
-      map(([action, estimateItem]) => {
-        if (action.node && estimateItem) {
-          this.buildWbsMetadataForItems(estimateItem, action.node);
-        }
-        return EstimateTakeoffActions.createLineItem({ item: estimateItem });
+      ofType(EstimateTakeoffActions.createLineItemSuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
       })
     )
   );
 
-  createLineItemSuccess$ = createEffect(() =>
+  buildLineItemAndAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemSuccess),
-      withLatestFrom(this.licenseFacade.featureProWBS$),
-      filter(([_, featureProWBS]) => featureProWBS === true),
-      map(([action]) => {
-        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
+      ofType(EstimateTakeoffActions.buildLineItemWithAutomaticFittings),
+      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _]) => {
+        const estimateLineItem = action.estimateLineItem;
+        //set any wbs tags on estimate line item
+        if (action.wbsNodes != null && action.wbsNodes.length > 0) {
+          this.buildWbsMetadataForLineItem(estimateLineItem, action.wbsNodes);
+          this.buildWbsMetadataForAssemblyItem(estimateLineItem, action.wbsNodes);
+        }
+
+        return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
+  createLineItemsWithAutomaticFittings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
+      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _]) => {
+        const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
+        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
     )
   );
@@ -364,22 +368,33 @@ export class OrchestrationEffects {
     ];
   }
 
-  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    this.buildWbsMetadata(estimateLineItem, node);
-    if (estimateLineItem.isAssembly) {
-      estimateLineItem.children?.forEach((item) => {
-        this.buildWbsMetadata(item, node);
-      });
-    }
+  //Set the wbs information and wbs metadata to the estimate line item
+  private buildWbsMetadataForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    estimateLineItem.wbsMetadata = {};
+    nodes.forEach((node) => {
+      this.buildWbsProMetadata(estimateLineItem, node);
+    });
   }
 
-  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    estimateLineItem.workBreakdown1 = node.nodeName;
-    estimateLineItem.wbsMetadata = {};
-    estimateLineItem.wbsMetadata['workBreakdown1'] = {
+  private buildWbsProMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
+    const wbsProperty =
+      node.treeName === 'Work Breakdown'
+        ? 'workBreakdown1'
+        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    estimateLineItem[wbsProperty] = node.nodeName;
+    estimateLineItem.wbsMetadata[wbsProperty] = {
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId,
     };
+  }
+
+  //Set the wbs information and wbs metadata to the assemblies items
+  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    if (estimateLineItem.isAssembly) {
+      estimateLineItem.children?.forEach((item) => {
+        this.buildWbsMetadataForLineItem(item, nodes);
+      });
+    }
   }
 }

@@ -3,7 +3,8 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './jobs.guard';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { using } from 'jasmine-test-cases';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 

@@ -17,7 +17,6 @@ export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean> = of(true);
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
-  enableNewScales$: Observable<boolean> = of(true);
   enableNewDrawingList$: Observable<boolean> = of(true);
   userId$: Observable<string>;
   accessToken$: Observable<string>;
@@ -31,6 +30,9 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
+  useTrimbleConversionService$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -38,7 +40,7 @@ export class SharedDrawingsStateService extends StateService {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private config: DrawingsDataAccessConfig,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -54,6 +56,9 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

@@ -15,7 +15,10 @@
     "adderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
     "saveUserAppSettingsSuccess": "Enregistré avec succès",
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
-    "stylesSettings": "Styles"
+    "stylesSettings": "Styles",
+    "segmentLength": "Longueur de segment",
+    "showWhenSelected": "Afficher lorsque sélectionné",
+    "showNever": "Ne jamais afficher"
   },
   "polarSettings": {
     "polarSettings": "Paramètres polaires",

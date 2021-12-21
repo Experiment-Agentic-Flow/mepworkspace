@@ -1,8 +1,10 @@
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as LogRocket from 'logrocket';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -13,36 +15,43 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'ConstructionXchange';
   private unsubscribe = new Subject();
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private logRocketService: LogRocketService,
+    private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService,
+    private navigationFacade: NavigationFacade
+  ) {}
 
   ngOnInit(): void {
-    //TODO: HON-11746: This should come from navigation mep-layout, configure it so that it gets the logrocket key from environment
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         filter((token) => token !== null),
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([sessionToken, isLogRocketEnabled]) => {
-        if (isLogRocketEnabled) {
-          LogRocket.init('nrtgow/construction-xchange', {
-            network: {
-              requestSanitizer: (incomingRequest) => {
-                const request = <any>incomingRequest;
-
-                if (request.url.toLowerCase().indexOf('aptrinsic') !== -1) {
-                  // ignore the request response pair sent to gainsight
-                  return null;
-                }
-
-                // otherwise log the request normally
-                return incomingRequest;
-              },
-            },
-          });
-
-          LogRocket.identify(sessionToken.name, { name: sessionToken.name, email: sessionToken.email });
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
         }
+      });
+
+    this.logRocketService.initLogRocket();
+
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess'),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((event) => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          },
+        ]);
       });
   }
 

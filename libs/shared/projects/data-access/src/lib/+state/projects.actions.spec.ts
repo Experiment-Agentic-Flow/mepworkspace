@@ -1,0 +1,131 @@
+import * as fromProjects from './projects.actions';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+
+describe('Projects Actions', () => {
+  it('should return loadProjects action', () => {
+    expect(fromProjects.loadProjects({ accountId: 'asdf' }).type).toBe(
+      '[Projects] Load Customer Projects'
+    );
+  });
+
+  it('should return loadProjectsSuccess action', () => {
+    expect(fromProjects.loadProjectsSuccess({ projects: [] }).type).toBe(
+      '[Projects] Load Customer Projects Success'
+    );
+  });
+
+  it('should return loadProjectsFailure action', () => {
+    expect(fromProjects.loadProjectsFailure({ errorMessage: "failed" }).type).toBe(
+      '[Projects] Load Customer Projects Failure'
+    );
+  });
+
+  it('should return setCustomersConnectLicenseId action', () => {
+    expect(fromProjects.setCustomersConnectLicenseId({ accountId: '', productSku: '' }).type).toBe(
+      '[Projects] Set Customers Connect License Id'
+    );
+  });
+
+  it('should return setCustomersConnectLicenseIdSuccess action', () => {
+    expect(fromProjects.setCustomersConnectLicenseIdSuccess({ licenseId: '' }).type).toBe(
+      '[Projects] Set Customers Connect License Id Success'
+    );
+  });
+
+  it('should return setCustomersConnectLicenseIdFailure action', () => {
+    expect(fromProjects.setCustomersConnectLicenseIdFailure({ errorMessage: {} }).type).toBe(
+      '[Projects] Set Customers Connect License Id Failure'
+    );
+  });
+
+  it('should return createProject action', () => {
+    const payload = <any>{};
+    expect(fromProjects.createProject(payload).type).toBe(
+      '[Projects] Create Project'
+    );
+  });
+
+  it('should return createProjectSuccess action', () => {
+    const payload: ProjectResponse = <any>{};
+    expect(fromProjects.createProjectSuccess(payload).type).toBe(
+      '[Projects] Create Project Success'
+    );
+  });
+
+  it('should return createProjectFailure action', () => {
+    expect(fromProjects.createProjectError().type).toBe(
+      '[Projects] Create Project Error'
+    );
+  });
+
+  it('should return editProject action', () => {
+    const payload = <any>{};
+    expect(fromProjects.editProject(payload).type).toBe(
+      '[Projects] Edit Project'
+    );
+  });
+
+  it('should return editProjectSuccess action', () => {
+    const payload: ProjectResponse = <any>{};
+    expect(fromProjects.editProjectSuccess(payload).type).toBe(
+      '[Projects] Edit Project Success'
+    );
+  });
+
+  it('should return editProjectFailure action', () => {
+    expect(fromProjects.editProjectError().type).toBe(
+      '[Projects] Edit Project Error'
+    );
+  });
+
+  it('should return deleteProject action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.deleteProject(payload).type).toBe(
+      '[Projects] Delete Project'
+    );
+  });
+
+  it('should return deleteProjectSuccess action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.deleteProjectSuccess(payload).type).toBe(
+      '[Projects] Delete Project Success'
+    );
+  });
+
+  it('should return deleteProjectFailure action', () => {
+    expect(fromProjects.deleteProjectError().type).toBe(
+      '[Projects] Delete Project Error'
+    );
+  });
+
+  it('should return selectProject action', () => {
+    const payload: string = <any>{};
+    expect(fromProjects.selectProject(payload).type).toBe(
+      '[Projects] Select Project'
+    );
+  });
+
+  it('should return loadUsersForProject action', () => {
+    expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe(
+      '[Projects] Load Users For Project'
+    );
+  });
+
+  it('should return loadUsersForProjectSuccess action', () => {
+    expect(fromProjects.loadUsersForProjectSuccess({ users: [] }).type).toBe(
+      '[Projects] Load Users For Project Success'
+    );
+  });
+
+  it('should return loadUsersForProjectFailure action', () => {
+    expect(fromProjects.loadUsersForProjectFailure({ errorMessage: "failed" }).type).toBe(
+      '[Projects] Load Users For Project Failure'
+    );
+  });
+
+  it('should return clearSelectedProjectUsers action', () => {
+    expect(fromProjects.clearSelectedProjectUsers().type).toBe(
+      '[Projects] Clear Selected Project Users'
+    );
+  });
+});

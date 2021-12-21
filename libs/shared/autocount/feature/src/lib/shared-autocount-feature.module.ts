@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import {
   DxAccordionModule,
+  DxListModule,
   DxPopupModule,
   DxRangeSliderModule,
+  DxScrollViewModule,
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
@@ -17,6 +20,8 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
+import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 
 @NgModule({
   imports: [
@@ -29,6 +34,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     DxRangeSliderModule,
     DxTooltipModule,
     DxAccordionModule,
+    DxScrollViewModule,
+    DxListModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     TranslocoModule,
@@ -39,12 +46,25 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
     AutoCountToastComponent,
+    AutocountResultMatchesComponent,
+    AutocountRepeatSearchComponent,
   ],
   exports: [
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
     AutoCountToastComponent,
+    AutocountRepeatSearchComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
   ],
 })
 export class SharedAutocountFeatureModule {}

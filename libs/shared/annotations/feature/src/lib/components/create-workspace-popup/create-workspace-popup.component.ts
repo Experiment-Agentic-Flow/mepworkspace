@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -17,6 +17,7 @@ import { ScalesService } from '../../services/scales.service';
 export class CreateWorkspacePopupComponent implements OnInit {
   workspace: any;
   scales$: Observable<Scale[]>;
+  scalesData$: Observable<Scale[]>;
   private saveCallback: () => void;
   private cancelCallback: () => void;
 
@@ -62,6 +63,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.workspace = data.workspace;
     this.label.setValue(this.workspace.label);
     this.setDetailScaleValue(this.workspace.detailScale);
+    this.disableDetailScale(this.workspace.detailScale)
 
     this.saveCallback = data.saveCallback;
     this.cancelCallback = data.cancelCallback;
@@ -129,5 +131,19 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.cancelCallback = null;
 
     this.isFormSubmitted = false;
+  }
+
+  disableDetailScale(detailScale: Scale){
+    if (detailScale?.scaleType === ScaleType.NoScale) {
+      this.form.controls['detailScale'].disable();
+      this.scalesData$ = this.scales$
+    }
+    else {
+      this.form.controls['detailScale'].enable();
+      this.scalesData$ = this.scales$.pipe(map((scales) => {
+        return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+      }
+      ));
+    }
   }
 }

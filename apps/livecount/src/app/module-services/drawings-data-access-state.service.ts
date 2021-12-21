@@ -1,29 +1,35 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { environment } from '../../environments/environment';
+import { StateService } from '@hcworkspace/shared/drawings/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
+  currentUserId$: Observable<string>;
   isometricScale$: Observable<boolean>;
-  enableNewScales$: Observable<boolean>;
   enableAutoCount$: Observable<boolean>;
 
-  constructor(private estimatesFacade: HcuiEstimatesFacade, private licenseFacade: LicenseFacade) {
+  constructor(
+    private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
+  ) {
     super();
     const environmentFeatures = environment.features;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+
+    this.currentUserId$ = this.mepAuthenticateFacade.userId$;
+
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales)
-    );
+
     this.enableAutoCount$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );

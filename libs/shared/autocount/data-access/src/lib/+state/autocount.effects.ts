@@ -3,9 +3,10 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
+import { AutocountFacade } from './autocount.facade';
 
 @Injectable()
 export class AutocountEffects {
@@ -13,7 +14,8 @@ export class AutocountEffects {
     private actions$: Actions,
     private autocountService: AutocountService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private autoCountFacade: AutocountFacade
   ) {}
 
   loadSearches$ = createEffect(() =>
@@ -43,15 +45,47 @@ export class AutocountEffects {
         const drawingUrl = action.template.url;
         return this.autocountService.createPatternSearch(action.template).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCount.createSearchSuccess');
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.toastService.success(message);
 
             return AutocountActions.loadSearches(drawingUrl);
           }),
           catchError((error) => {
-            return of(AutocountActions.createSearchesFailure({ error }));
+            return of(AutocountActions.createPatternSearchFailure({ error }));
           })
         );
+      })
+    )
+  );
+
+  deleteSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearch),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        return this.autocountService.deletePatternSearchResult(searchId).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
+            this.toastService.success(message);
+            return AutocountActions.deletePatternSearchSuccess(searchId);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchFailure({ searchId, error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSearchFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchFailure),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      map(([_, activeDrawingUrl]) => {
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
+        this.toastService.error(message);
+
+        return AutocountActions.loadSearches(activeDrawingUrl);
       })
     )
   );

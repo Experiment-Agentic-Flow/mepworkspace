@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GetSession, LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
@@ -16,14 +16,16 @@ import {
   LicenseActionTypes,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
+  RequestTrial,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { RequestSymbolPoints, RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
+import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 @Injectable()
 export class LoginEffects {
@@ -37,7 +39,7 @@ export class LoginEffects {
     private toastService: ToastService
   ) { }
 
-  
+
   loggedOut$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
     tap((action: LogoutSuccess) => {
@@ -47,56 +49,73 @@ export class LoginEffects {
     })
   ), { dispatch: false });
 
-  
+
   setToken$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SetToken),
     mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
   ));
 
-  
+
   customerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),
     map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
   ));
 
-  
+
+  applicationSettingsError$ = createEffect(() => this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
+    switchMap(() => [new UpdateCompanySettingsLoading(false)]),
+    tap(() => this.router.navigate(['apiError']))
+  ));
+
   clearCustomerState$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
     tap(() => this.router.navigate([ROUTE_PATHS.CUSTOMERS]))
   ), { dispatch: false });
 
-  
+
   sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
+    
+  //Note: this actually needed to be navigated to create trial page
+  //this should be taken care while we implementing LC SKU
+  noCustomers$ = createEffect(() => this.actions$.pipe(
+    ofType(CustomerActionTypes.NoCustomerAvailable),
+    tap(() => this.navigateToApiError())
+  ), { dispatch: false });
 
-  
   checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
     withLatestFrom(this.customerFacade.sku$),
     map(([_, sku]) => new CheckoutLicense(sku))
   ));
 
-  
-  fetchFlags$ = createEffect(() => this.actions$.pipe(
+  checkSessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
+    map(() => new GetSession())
+  ));
+
+  fetchFlags$ = createEffect(() => this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [
       new RequestInitialFeatureFlags(),
-      new RequestSymbolPoints(),
-      new RequestSelectedSymbolPointIDs(),
       new RequestLoadUserSettings(),
       loadScales()]
     )
   ));
 
-  
   navigateToJobs$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+    ofType(OrchestrationActions.navigateToHome),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
-  
+  navigateToRegion$ = createEffect(() => this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToRegion),
+    tap(() => this.navigateToRegion())
+  ), { dispatch: false });
+
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     tap(() => {
@@ -105,7 +124,7 @@ export class LoginEffects {
   ), { dispatch: false });
 
   // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-  
+
   selectDrawingGraphicalTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
@@ -132,5 +151,13 @@ export class LoginEffects {
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
     this.toastService.info('Welcome to LiveCount!');
+  }
+
+  private navigateToRegion() {
+    this.router.navigate([ROUTE_PATHS.REGION]);
+  }
+
+  private navigateToApiError() {
+    this.router.navigate([ROUTE_PATHS.API_ERROR]);
   }
 }

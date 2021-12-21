@@ -7,9 +7,9 @@ export enum DistributorPricingActionTypes {
   PublishPricingItems = '[DistributorPricing] Publish Pricing Items',
   PublishPricingItemsSuccess = '[DistributorPricing] Publish Pricing Items Success',
   PublishPricingItemsFailure = '[DistributorPricing] Publish Pricing Items Failure',
-  PublishDistributors = '[DistributorManagement] Publish Distributors',
-  PublishDistributorsSuccess = '[DistributorManagement] Publish Distributors Success',
-  PublishDistributorsFailure = '[DistributorManagement] Publish Distributors Failure',
+  PublishDistributors = '[DistributorPricing] Publish Distributors',
+  PublishDistributorsSuccess = '[DistributorPricing] Publish Distributors Success',
+  PublishDistributorsFailure = '[DistributorPricing] Publish Distributors Failure',
 }
 
 export const selectDistributors = createAction(

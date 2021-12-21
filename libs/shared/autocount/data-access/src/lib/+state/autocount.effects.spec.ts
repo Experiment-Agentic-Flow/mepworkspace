@@ -10,16 +10,20 @@ import { Observable, of } from 'rxjs';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountEffects } from './autocount.effects';
+import { AutocountFacade } from './autocount.facade';
 
 describe('AutocountEffects', () => {
   let actions$: Observable<any>;
   let autocountEffects: AutocountEffects;
   let autocountService: AutocountService;
+  let autocountFacade: AutocountFacade;
   let toastService: ToastService;
 
   beforeEach(() => {
     autocountService = MockService(AutocountService);
     spyOnAllFunctions(autocountService);
+
+    autocountFacade = MockService(AutocountFacade);
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -31,6 +35,7 @@ describe('AutocountEffects', () => {
         AutocountEffects,
         provideMockActions(() => actions$),
         { provide: AutocountService, useValue: autocountService },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: ToastService, useValue: toastService },
       ],
     });
@@ -87,7 +92,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadSearches('test-url'),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.createSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.createSearchSuccess');
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
@@ -98,9 +103,61 @@ describe('AutocountEffects', () => {
 
       expect(autocountEffects.createSearch$).toBeObservable(
         hot('-a', {
-          a: AutocountActions.createSearchesFailure({ error: 'sad thing' }),
+          a: AutocountActions.createPatternSearchFailure({ error: 'sad thing' }),
         })
       );
+    });
+  });
+
+  describe('deleteSearch$', () => {
+    it('should dispatch deletePatternSearchSuccess on success', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearch('searchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearch$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchSuccess('searchId') })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteSearchSuccess');
+    });
+
+    it('should dispatch deletePatternSearchFailure on error', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a', { a: AutocountActions.deletePatternSearch('searchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearch$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSearchFailure({
+            searchId: 'searchId',
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
+
+  describe('deleteSearchFailure$', () => {
+    it('should dispatch loadSearches', () => {
+      actions$ = hot('-a', {
+        a: AutocountActions.deletePatternSearchFailure({
+          searchId: 'searchId',
+          error: 'error',
+        }),
+      });
+
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: 'drawingUrl' });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearchFailure$).toBeObservable(
+        hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
     });
   });
 });

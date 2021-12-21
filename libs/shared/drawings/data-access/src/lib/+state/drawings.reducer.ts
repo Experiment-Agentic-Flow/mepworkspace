@@ -1,5 +1,5 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '../models/drawing-model';
 import { ConversionResult, Page } from '../models/conversion-result';
 import { UploadRequestResponse } from '../models/upload-request-response';
@@ -9,7 +9,7 @@ import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
-  convertingList: Drawing[];
+  convertingList: Partial<Drawing>[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   uoms: UnitOfMeasure[];
@@ -51,11 +51,41 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = { ...state, convertingList: [] }
       break;
     }
-    case DrawingsActionTypes.ConvertDrawing: {
-      const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, estimateId: action.estimateId, isConverting: true }]
+    case DrawingsActionTypes.SaveDocumentToConvert: {
       state = {
         ...state,
-        convertingList: updated
+        convertingList: [
+          ...state.convertingList,
+          {
+            id: action.drawingId,
+            name: action.fileName,
+            estimateId: action.estimateId,
+            isConverting: true,
+          },
+        ],
+      };
+      break;
+    }
+    case DrawingsActionTypes.SaveDocumentToConvertError:
+    case DrawingsActionTypes.BeginConversionError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter(drawing => drawing.id !== action.drawingId),
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawing: {
+      state = {
+        ...state,
+        convertingList: [
+          ...state.convertingList,
+          {
+            id: action.convertId,
+            name: action.filename,
+            estimateId: action.estimateId,
+            isConverting: true,
+          },
+        ],
       };
       break;
     }

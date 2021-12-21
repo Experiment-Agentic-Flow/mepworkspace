@@ -23,6 +23,7 @@ describe('ToolsService', () => {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
     enablePolygonWorkspaceTool$: of(true),
@@ -36,6 +37,8 @@ describe('ToolsService', () => {
     enableStyles$: of(),
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
+    enableInsertPoint$: of(),
+    showSegmentLength$: of()
   };
 
   let toolsProvider: ToolsProvider;
@@ -171,6 +174,7 @@ describe('ToolsService', () => {
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
+      style: {}
     };
 
     const expected = {
@@ -179,6 +183,7 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
+      style: {}
     };
 
     const result = toolsService.createTakeoffArgs(fakeData);
@@ -335,8 +340,10 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
+        pointText: 'point-text',
         layerId: 'default',
-        styleId: 'default'
+        styleId: 'default',
+        opacity: 0,
       });
 
       expect(tool).toEqual({
@@ -345,7 +352,7 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'},
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0},
 
         },
       });
@@ -363,8 +370,10 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
+        pointText: 'point-text',
         layerId: 'default',
-        styleId: 'default'
+        styleId: 'default',
+        opacity: 0,
       });
 
       expect(tool).toEqual({
@@ -373,7 +382,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'}
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0}
         },
       });
     });
@@ -393,4 +402,51 @@ describe('ToolsService', () => {
     });
   });
 
+  describe('getDrawingTools()', () => {
+    it('should include drawing compare tool', () => {
+      stateService.enableDrawingCompare$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.drawingCompare);
+    });
+
+    it('should not include drawing compare tool', () => {
+      stateService.enableDrawingCompare$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).not.toContain(toolsProvider.drawingCompare);
+    });
+  });
+
+  describe('getTextEditableObjectTypes()', () => {
+    it('should return text-related editable object types', () => {
+      const subject = TestBed.inject(ToolsService);
+      const expected = [CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, CANVAS_OBJECT_GROUP_TYPE.stickyNote];
+
+      const result = subject.getTextEditableObjectTypes();
+
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getStyleEditableObjectTypes()', () => {
+    it('should return style-related editable object types', () => {
+      const subject = TestBed.inject(ToolsService);
+      const expected = [
+        CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        CANVAS_OBJECT_GROUP_TYPE.circle,
+        CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        CANVAS_OBJECT_GROUP_TYPE.dimensionLine,
+        CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        CANVAS_OBJECT_GROUP_TYPE.polygon,
+        CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+      ];
+
+      const result = subject.getStyleEditableObjectTypes();
+
+      expect(result).toEqual(expected);
+    });
+  });
 });

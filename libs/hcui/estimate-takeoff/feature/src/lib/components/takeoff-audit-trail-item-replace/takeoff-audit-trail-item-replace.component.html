@@ -13,7 +13,7 @@
     [panelWidth]="'100%'"
     [showCloseBtn]="true"
     [isHeaderHidden]="false"
-    [showMepBusy]="isSpinnerVisible"
+    [showMepBusy]="false"
     [mepBusySize]="'medium'"
   >
     <ng-template #headerTitleTemplate>
@@ -22,16 +22,39 @@
 
     <ng-template #panelContent>
       <div class="replace-action-items">
-        <button
-          id="replaceItemButton"
-          class="theme-button-primary replace-item"
-          [disabled]="!(isReplaceItemButtonEnabled$ | async)"
-          (click)="replaceItemClicked()"
-        >
-          {{ t('title') }}
-        </button>
+        <div id="replaceItemDiv" #replaceItemDiv (mouseenter)="setTooltipVisibility()" (mouseleave)="setTooltipVisibility()">
+          <button
+            id="replaceItemButton"
+            class="theme-button-primary replace-item"
+            [disabled]="!(isReplaceItemButtonEnabled$ | async)"
+            (click)="onReplaceItemClicked()">
+            {{ t('title') }}
+          </button>
+        </div>
+        <dx-tooltip target="#replaceItemDiv" position="left"
+          [visible]="(isTooltipVisible && !(isReplaceItemButtonEnabled$ | async) && selectedReplacementItem!=null)"
+          [closeOnOutsideClick]="false">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('replaceItemTooltip') }}</p>
+          </div>
+        </dx-tooltip>
       </div>
-      <h2 class="matching-panel-title">{{ t('findAMatchTitle') }}</h2>
+      <h2>{{ t('itemToReplaceTitle') }}</h2>
+      <div class="item-to-replace-grid">
+          <mep-takeoff-item-to-replace-grid
+            [itemToReplace]="itemToReplace"
+          >
+          </mep-takeoff-item-to-replace-grid>
+      </div>
+      <h2>{{ t('selectedReplacementItemTitle') }}</h2>
+      <div class="selected-replacement-item-grid">
+        <mep-takeoff-selected-replacement-item-grid
+          [selectedReplacementItem]="selectedLineItem$ | async"
+          [showMepBusy]="isMepBusyShownForSelection$ | async"
+          >
+        </mep-takeoff-selected-replacement-item-grid>
+      </div>
+      <h2>{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">
           <mep-takeoff-toolbar
@@ -44,6 +67,7 @@
           >
           </mep-takeoff-toolbar>
         </div>
+
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
