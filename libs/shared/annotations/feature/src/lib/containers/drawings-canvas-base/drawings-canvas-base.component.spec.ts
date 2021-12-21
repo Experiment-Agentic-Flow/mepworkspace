@@ -362,7 +362,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
-    component.enableIsometricScale()
+    component.getScalesData();
     component.ngOnInit();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
