@@ -55,7 +55,7 @@ export class DistributorPricingEffects {
     )
   );
 
-  applyPricingSelections = createEffect(() =>
+  applyPricingSelections$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorPricingActions.applyPricingSelections),
       withLatestFrom(this.distributorPriceFacade.correlationId$),

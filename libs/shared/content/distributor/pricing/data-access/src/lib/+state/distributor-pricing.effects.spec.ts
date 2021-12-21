@@ -157,7 +157,7 @@ describe('DistributorPricingEffects', () => {
     });
   });
 
-  describe('applyPricingSelections', () => {
+  describe('applyPricingSelections$', () => {
     it('should emit a success action on apply pricing selections success', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
@@ -167,7 +167,7 @@ describe('DistributorPricingEffects', () => {
         .and.returnValue(of(true));
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
-      effects.applyPricingSelections.subscribe((result) => emits.push(result));
+      effects.applyPricingSelections$.subscribe((result) => emits.push(result));
 
       actions$.next(
         DistributorPricingActions.applyPricingSelections()
