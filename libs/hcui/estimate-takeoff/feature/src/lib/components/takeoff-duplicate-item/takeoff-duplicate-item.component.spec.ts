@@ -41,8 +41,8 @@ describe('TakeoffDuplicateItemComponent', () => {
         },
       });
       const toastServiceStub: ToastService = <any>{
-        error(message: string) {},
-        success(message: string) {},
+        error() {},
+        success() {},
       };
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -201,17 +201,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('Should update duplicating line item children with assembly contents if line item is an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        estimateId: 'estimateId',
-        id: 'id',
-      };
-      component.isOpen = true;
       const assemblyContents = [
         {
           itemDescription: 'description',
@@ -230,9 +219,19 @@ describe('TakeoffDuplicateItemComponent', () => {
           id: 'id1',
         },
       ] as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(
-        of(assemblyContents)
-      );
+
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        children: assemblyContents,
+        estimateId: 'estimateId',
+        id: 'id',
+      };
+      component.isOpen = true;
+
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
       });
@@ -818,7 +817,155 @@ describe('TakeoffDuplicateItemComponent', () => {
       );
     });
 
+    it('should update the children id, AnnotationGroup and origin of duplicating object before duplicating', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const workBreakdown2 = <any>{
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+        forestId: 'forest_test',
+      };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
+      const wbsMockData = <any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        },
+        {
+          id: '13',
+          nodeName: 'node13_test',
+          treeId: 'tr13',
+          treeName: 'WorkBreakdown3',
+        },
+        {
+          id: '14',
+          nodeName: 'level 2',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown4',
+        },
+      ];
+
+      const assemblyContents = [
+        {
+          itemDescription: 'description',
+          catalogNumber: 'catalog-number',
+          sizeString: 'size',
+          isAssembly: true,
+          estimateId: 'estimateId',
+          id: 'id1',
+        },
+        {
+          itemDescription: 'description',
+          catalogNumber: 'catalog-number',
+          sizeString: 'size',
+          isAssembly: true,
+          estimateId: 'estimateId',
+          id: 'id1',
+        },
+      ] as any;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.customerWbsNodes$ = of(wbsMockData);
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        origin: Origin.Model3D,
+        children: assemblyContents,
+        workBreakdown2: workBreakdown2.nodeName,
+        workBreakdown3: workBreakdown3.nodeName,
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: workBreakdown2.id,
+            forestId: workBreakdown2.forestId,
+            treeId: workBreakdown2.treeId,
+          },
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
+        },
+      };
+
+      estimateLineItemService.duplicateEstimateLineItem = jasmine
+        .createSpy('duplicateEstimateLineItem')
+        .and.returnValue(of({}));
+      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      component.onDuplicateButtonClicked();
+      fixture.detectChanges();
+
+      expect(component.duplicateItem.children).toEqual(assemblyContents);
+
+      expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          annotationGroupId: null,
+          id: 'new id',
+          origin: Origin.Manual,
+          children:
+          [
+              {
+              itemDescription: 'description',
+              catalogNumber: 'catalog-number',
+              sizeString: 'size',
+              isAssembly: true,
+              estimateId: 'estimateId',
+              id: 'new id',
+              annotationGroupId: null,
+              wbsMetadata: {},
+              workBreakdown4: null,
+              workBreakdown3: null,
+              workBreakdown2: null,
+              workBreakdown1: null
+            },
+            {
+              itemDescription: 'description',
+              catalogNumber: 'catalog-number',
+              sizeString: 'size',
+              isAssembly: true,
+              estimateId: 'estimateId',
+              id: 'new id',
+              annotationGroupId: null,
+              wbsMetadata: {},
+              workBreakdown4: null,
+              workBreakdown3: null,
+              workBreakdown2: null,
+              workBreakdown1: null
+            }
+          ],
+          workBreakdown2: null,
+          workBreakdown3: null,
+          wbsMetadata: {},
+          workBreakdown4: null,
+          workBreakdown1: null
+        },
+      ))
+    });
+
   });
+
   describe('Cancel button', () => {
     it('should be displayed with translated text', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -869,6 +1016,15 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should close the slider when the cancel button is clicked', () => {
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      component.onCancelButtonClicked();
+
+      expect(component.isOpen).toBeFalsy();
     });
   });
 
@@ -1195,6 +1351,16 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
       expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onManageWbsClicked', () => {
+    it('should open ManageWbsSlider and set isAlive to false', () => {
+      const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
+
+      component.onManageWbsClicked();
+
+      expect(manageWbsSpy).toHaveBeenCalledWith(true);
     });
   });
 
