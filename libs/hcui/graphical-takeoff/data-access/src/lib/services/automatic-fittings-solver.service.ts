@@ -32,47 +32,56 @@ export class AutomaticFittingsSolverService {
 
       const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
-      const lineItemSolution: EstimateLineItem = {
-        annotationGroupId: annotationGroup.id,
-        catalog: Catalog.Custom,
-        discountMultiplier: 1,
-        drawingId: estimateLineItem.drawingId,
-        drawingName: estimateLineItem.drawingName,
-        estimateId: estimateLineItem.estimateId,
-        id: null,
-        isAssembly: false,
-        itemDescription: `${this.translocoService.translate(
-          'graphicalTakeoff.automaticFittings.bend'
-        )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${
-          estimateLineItem.itemDescription
-        } ${estimateLineItem.sizeString}`,
-        itemId: null,
-        itemType: '',
-        labor: 0,
-        laborTotal: 0,
-        manufacturer: '',
-        material: '',
-        measureType: ItemMeasureType.Count,
-        netPrice: 0,
-        origin: Origin.Automatic,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 0,
-        quantity: 1,
-        sizeString: null,
-        sizes: [],
-        unitPrice: 0,
-        wbsMetadata: estimateLineItem.wbsMetadata,
-        workBreakdown1: estimateLineItem.workBreakdown1,
-        workBreakdown2: estimateLineItem.workBreakdown2,
-        workBreakdown3: estimateLineItem.workBreakdown3,
-        workBreakdown4: estimateLineItem.workBreakdown4,
-      };
-
-      lineItemsBends.push(lineItemSolution);
+      if (bendAngle > 0) {
+        const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, estimateLineItem);
+        lineItemsBends.push(lineItemBendSolution);
+      }
     });
 
     return of(lineItemsBends);
+  }
+
+  private getLineItemBendSolution(
+    bendAngle: number,
+    annotationGroupId: string,
+    estimateLineItem: EstimateLineItem
+  ): EstimateLineItem {
+    return {
+      annotationGroupId: annotationGroupId,
+      catalog: Catalog.Custom,
+      discountMultiplier: 1,
+      drawingId: estimateLineItem.drawingId,
+      drawingName: estimateLineItem.drawingName,
+      estimateId: estimateLineItem.estimateId,
+      id: null,
+      isAssembly: false,
+      itemDescription: `${this.translocoService.translate(
+        'graphicalTakeoff.automaticFittings.bend'
+      )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${
+        estimateLineItem.itemDescription
+      } ${estimateLineItem.sizeString}`,
+      itemId: null,
+      itemType: '',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: '',
+      material: '',
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      origin: Origin.Automatic,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: 0,
+      quantity: 1,
+      sizeString: null,
+      sizes: [],
+      unitPrice: 0,
+      wbsMetadata: estimateLineItem.wbsMetadata,
+      workBreakdown1: estimateLineItem.workBreakdown1,
+      workBreakdown2: estimateLineItem.workBreakdown2,
+      workBreakdown3: estimateLineItem.workBreakdown3,
+      workBreakdown4: estimateLineItem.workBreakdown4,
+    };
   }
 
   private getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
@@ -98,7 +107,19 @@ export class AutomaticFittingsSolverService {
       Y: +line2.y2 - +line2.y1,
     };
 
-    return this.getSmallestAngleBetweenVectors(vector1, vector2);
+    const smallestAngleBetweenVectors = this.getSmallestAngleBetweenVectors(vector1, vector2);
+
+    return this.getCompensatedAngle(smallestAngleBetweenVectors);
+  }
+
+  private getCompensatedAngle(angle: number): number {
+    if (angle < 22.5) {
+      return 0;
+    }
+    if (angle >= 22.5 && angle < 67.5) {
+      return 45;
+    }
+    return 90;
   }
 
   private getSmallestAngleBetweenVectors(firstVector: Vector, secondVector: Vector) {
@@ -125,11 +146,11 @@ export class AutomaticFittingsSolverService {
     }
   }
 
-  private getVectorLength(vector: Vector) {
+  private getVectorLength(vector: Vector): number {
     return Math.sqrt(vector.X * vector.X + vector.Y * vector.Y);
   }
 
-  private getDegreesFromRadians(angle: number) {
+  private getDegreesFromRadians(angle: number): number {
     return Math.round(57.295779513 * angle);
   }
 }
