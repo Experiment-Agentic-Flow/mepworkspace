@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -7,7 +7,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './compare-drawings-list.component.html',
   styleUrls: ['./compare-drawings-list.component.scss']
 })
-export class CompareDrawingsListComponent implements OnInit {
+export class CompareDrawingsListComponent {
 
   @ViewChild(DxDataGridComponent, { static: false }) grid: DxDataGridComponent;
 
@@ -17,9 +17,7 @@ export class CompareDrawingsListComponent implements OnInit {
 
   constructor() { }
 
-  ngOnInit(): void { }
-
-  onRowPrepared(e) {
+  onRowPrepared(e) {    
     this.grid.instance.deselectAll();
     if (e.rowType === 'data') {
       if (!e.data?.scale || e.data?.hasAnnotations) {
