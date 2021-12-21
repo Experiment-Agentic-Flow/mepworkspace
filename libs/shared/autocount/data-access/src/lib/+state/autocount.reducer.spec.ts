@@ -5,6 +5,7 @@ import {
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
+  setTranslationLoaded,
 } from './autocount.actions';
 import { autocountReducer, AutocountState, initialState } from './autocount.reducer';
 
@@ -185,6 +186,18 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, setSelectedSearchId('search-Id2'));
 
       expect(result.selectedSearchId).toEqual('search-Id2');
+    });
+  });
+
+  describe('on setTranslationLoaded', () => {
+    it('should setTranslationLoaded', () => {
+      const state = {
+        isTranslationLoaded: false,
+      } as AutocountState;
+
+      const result = autocountReducer(state, setTranslationLoaded(true));
+
+      expect(result.isTranslationLoaded).toEqual(true);
     });
   });
 });

@@ -4,8 +4,10 @@ import { NavigationHelper } from '../../../common/helpers/common/navigation.help
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
 import * as commonResources from '../../../common/resources/common.resources.json';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as itemManagerResources from '../../../common/resources/item-manager/item-manager.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
@@ -15,6 +17,7 @@ describe('Add Item List', () => {
   const _itemLibraryPage = new ItemLibraryPage();
   const _itemManagerHelper = new ItemManagerHelper();
   const _itemManagerPage = new ItemManagerPage();
+  const _leftHandMenuPage = new LeftHandMenuPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
   const _navigationHelper = new NavigationHelper();
@@ -23,7 +26,8 @@ describe('Add Item List', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await _leftHandMenuPage.ClickMyContentLink();
     }
   });
 
@@ -32,9 +36,11 @@ describe('Add Item List', () => {
   });
 
   afterEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
-    await _itemManagerHelper.Cleanup();
-    await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await _itemManagerHelper.DeleteAllFoldersDisplayed();
+    await browser.sleep(500);
+    await _itemManagerHelper.DeleteAllItemListsDisplayed();
+    await browser.sleep(500);
+    await _leftHandMenuPage.ClickMyContentLink();
   });
 
   afterAll(async () => {
@@ -44,6 +50,7 @@ describe('Add Item List', () => {
   describe('Modal Window - Element Requirements Scenarios', () => {
     it('Item List Name textbox character length', async () => {
       expect(await _modalPage.GetTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
+      await _modalPage.ClickCancelButton();
     });
 
     it('Cancel button is enabled', async () => {
@@ -54,6 +61,7 @@ describe('Add Item List', () => {
     it('Add Item List button is disabled', async () => {
       await _modalPage.ClickSubmitButton();
       expect(await _modalPage.IsNewItemListModalDisplayed()).toBe(true);
+      await _modalPage.ClickCancelButton();
     });
   });
 

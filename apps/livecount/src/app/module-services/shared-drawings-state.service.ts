@@ -32,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
+  useTrimbleConversionService$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -57,6 +58,7 @@ export class SharedDrawingsStateService extends StateService {
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
