@@ -82,7 +82,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
-    // return "http://localhost:12485/annotations";
+    //return "http://localhost:12485/annotations";
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
@@ -139,6 +139,9 @@ export const environment: IEnvironment = {
   },
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingTrimbleConversionURI() {
+    return 'https://dev-portal.mepdevelopment.com/conversion';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';

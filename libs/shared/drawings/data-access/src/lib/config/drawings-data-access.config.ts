@@ -9,4 +9,5 @@ export class DrawingsDataAccessConfig {
   drawingScalesURI: string; //temp till we find a home for scales
   azureSignalRConnectionInfoURI: string;
   annotationsURI: string;
+  drawingsTrimbleConversionURI: string;
 }

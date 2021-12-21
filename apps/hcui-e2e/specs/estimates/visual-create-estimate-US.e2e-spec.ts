@@ -8,11 +8,13 @@ import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
 import { browser } from 'protractor/built';
+import { ScreenshotHandler } from '../../common/handlers/screenshot-handler';
 
 describe('Visual Create Estimate United States', () => {
+  const _createEstimatePage = new CreateEstimatePage();
   const _customerHelper = new CustomerHelper();
   const _itemManagerHelper = new ItemManagerHelper();
-  const _navigationHelper = new NavigationHelper();
+  const _navigationHelper = new NavigationHelper();  
 
   beforeAll(async () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
@@ -32,7 +34,14 @@ describe('Visual Create Estimate United States', () => {
     await new ProjectsHelper().CreateProject("Test Project");
     await browser.sleep(8000);
     await new EstimatesPage().ClickCreateEstimateButton();
-    await browser.sleep(1000);    
-    expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
+    await browser.sleep(3000);    
+    
+    await browser.takeScreenshot().then((png) => {
+      new ScreenshotHandler().writeScreenShot(png);
+    });
+
+    expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
+    expect(await _createEstimatePage.IsImperialRadioButtonSelected()).toBe(true);
+    expect(await _createEstimatePage.IsMetricRadioButtonSelected()).toBe(false);
   });
 });
