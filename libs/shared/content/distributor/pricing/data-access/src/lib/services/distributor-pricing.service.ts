@@ -30,7 +30,7 @@ export class DistributorPricingService {
     pricingItems: PricingItem[]
   ): Observable<PublishItemsForDistributorPricingResponse> {
     return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
-      `${this.env.distributorPricingURI}/publishitems`,
+      `${this.env.distributorPricingURI}/publishItems`,
       { applicationId, aggregateId, pricingItems },
       this.headers
     );
@@ -41,7 +41,15 @@ export class DistributorPricingService {
       correlationId,
       distributors,
     };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/publishDistributors', body, this.headers);
+    return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body, this.headers);
+  }
+
+  notifyDistributorPricingStatus(correlationId: string): Observable<void> {
+    return this.httpClient.post<void>(
+      `${this.env.distributorPricingURI}/notifyStatus/${correlationId}`,
+      null,
+      this.headers
+    );
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
@@ -61,6 +69,16 @@ export class DistributorPricingService {
       reshapeOnPush: true,
     });
     return dataSource;
+  }
+
+  acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
+    const body = { id, distributorId };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', body, this.headers);
+  }
+
+  clearAcceptedDistributorPrice(id: string): Observable<boolean> {
+    const body = { id };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body, this.headers);
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {

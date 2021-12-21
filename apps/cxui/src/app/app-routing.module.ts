@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsComponent } from './components/projects/projects.component';
 import { RedirectGuard } from './services/redirect.guard';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -47,7 +48,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -56,7 +57,7 @@ const routes: Routes = [
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard],
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
   },
@@ -71,6 +72,15 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     path: 'eula',
@@ -94,4 +104,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

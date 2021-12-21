@@ -103,6 +103,15 @@
     "uploaded": "Uploaded",
     "noDrawings": "No Drawings",
     "noScaleSet": "No Scale Set"
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Längenmessung",
+    "enterTotalLength": "Bitte geben Sie die Gesamtlänge ein",
+    "quantity": "Menge",
+    "enterQuantity": "Menge eingeben",
+    "quantityRequired": "Die Menge ist erforderlich",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
   }
 
 }

@@ -65,6 +65,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.createLineItems.type:
     case EstimateTakeoffActions.createLineItem.type: {
       state = {
         ...state,
@@ -73,6 +74,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.createLineItemsSuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
       state = {
         ...state,

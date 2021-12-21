@@ -8,9 +8,10 @@ import { PricingResultsGridColumnDefinition } from './configuration/pricing-resu
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -24,12 +25,20 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  correlationId$ = this.distributorPricingFacade.correlationId$;
+
   gridOptions: MEPGridOptions;
-  private unsubscribe = new Subject();
-  requestOptions: PricingResultsRequestOptions = {
+  isPriceReceiving = true;
+  loaderStopMethodName = 'DistributorPricesReceived';
+  private isPriceSelectionInProgress = false;
+
+  private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
     authorizationToken: undefined,
   };
+  private unsubscribe = new Subject();
+
   constructor(
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
@@ -45,7 +54,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    combineLatest([this.distributorPricingFacade.correlationId$, this.stateService.sessionToken$])
+    combineLatest([this.correlationId$, this.stateService.sessionToken$])
       .pipe(
         takeUntil(this.unsubscribe),
         filter(([correlationId, accessToken]) => correlationId && accessToken != null)
@@ -67,7 +76,40 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.selection.mode = 'none';
+    this.gridOptions.onCellClick = this.onCellClicked;
   }
+
+  onCloseLoader(isSuccess: Boolean) {
+    this.isPriceReceiving = false;
+
+    if (isSuccess) {
+      this.mepGrid.dxGrid.instance.refresh();
+    }
+  }
+
+  onCellClicked = (e) => {
+    if (
+      e.rowType === 'data' &&
+      !this.isPriceSelectionInProgress &&
+      e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
+    ) {
+      const id = e.key;
+      const selectedDistributorId = e.column.dataField;
+      this.isPriceSelectionInProgress = true;
+      let acceptedPriceSelectionChange$: Observable<boolean>;
+
+      acceptedPriceSelectionChange$ = e.data.distributors.find((d) => d.distributorId === selectedDistributorId)
+        .isSelected
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
+        : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
+
+      acceptedPriceSelectionChange$.subscribe((_) => {
+        this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
+      });
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
