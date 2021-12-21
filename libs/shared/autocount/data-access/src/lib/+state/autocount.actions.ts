@@ -1,4 +1,4 @@
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
@@ -27,3 +27,20 @@ export const deletePatternSearchFailure = createAction(
 export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
   searchId,
 }));
+
+export const deletePatternSearchMatches = createAction('[Autocount] Delete Matches', (searchId: string, matches: string[]) => ({
+  searchId,
+  matches,
+}));
+
+export const deletePatternSearchMatchesSuccess = createAction(
+  '[Autocount] Delete Matches Success',
+  (searchId: string, matches: string[]) => ({
+    searchId,
+    matches,
+  })
+);
+export const deletePatternSearchMatchesFailure = createAction(
+  '[Autocount] Delete Matches Failure',
+  props<{ searchId: string; matches: string[]; error: any }>()
+);

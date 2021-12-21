@@ -8,6 +8,7 @@
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
+      [searchId]="searchId"
       [matches]="filteredMatches"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>

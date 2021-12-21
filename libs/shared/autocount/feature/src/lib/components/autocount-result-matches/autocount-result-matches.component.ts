@@ -1,5 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match } from '@hcworkspace/shared/autocount/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-autocount-result-matches',
@@ -7,11 +12,20 @@ import { Match } from '@hcworkspace/shared/autocount/model';
   styleUrls: ['./autocount-result-matches.component.scss'],
 })
 export class AutocountResultMatchesComponent {
+  @Input() searchId: string;
   @Input() matches: Match[];
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
 
   lastState: boolean = false;
   lastClicked: number = 0;
+
+  private confirmationMessageTranslations;
+
+  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+    if (!this.confirmationMessageTranslations) {
+      this.confirmationMessageTranslations = this.buildTranslationObject();
+    }
+  }
 
   toggleSelected($event, index) {
     $event.preventDefault();
@@ -39,5 +53,63 @@ export class AutocountResultMatchesComponent {
 
   onDefineSecondarySearchArea(match: Match) {
     this.defineSecondarySearchArea.emit(match);
+  }
+
+  onDeleteMatch(match: Match) {
+    const options = this.buildDxCustomMessageOptions();
+
+    let deleteConfirmationMessageDx = custom(options);
+
+    deleteConfirmationMessageDx.show().then((confirmation) => {
+      if (confirmation) {
+        let matchesToDelete = [match.className];
+
+        this.autocountFacade.deletePatternSearchMatches(this.searchId, matchesToDelete);
+
+        this.removeMatches(matchesToDelete);
+      }
+    });
+  }
+
+  private removeMatches(classNamesToDelete: string[]) {
+    classNamesToDelete.forEach((className) => {
+      const matchToDelete = this.matches.find((match) => match.className === className);
+      const indexToDelete = this.matches.indexOf(matchToDelete);
+      this.matches.splice(indexToDelete, 1);
+    });
+  }
+
+  private buildDxCustomMessageOptions() {
+    const confirmButton: dxButtonOptions = {
+      text: `${this.confirmationMessageTranslations.confirmButton}`,
+      type: 'default',
+      onClick: () => {
+        return true;
+      },
+    };
+
+    const cancelButton: dxButtonOptions = {
+      text: `${this.confirmationMessageTranslations.cancelButton}`,
+      type: 'danger',
+      onClick: () => {
+        return false;
+      },
+    };
+
+    return {
+      messageHtml: `<i>${this.confirmationMessageTranslations.content}</i>`,
+      title: `${this.confirmationMessageTranslations.title}`,
+      buttons: [cancelButton, confirmButton],
+      dragEnabled: false,
+    } as any;
+  }
+
+  private buildTranslationObject() {
+    return {
+      title: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.title`),
+      content: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.content`),
+      confirmButton: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.confirmButton`),
+      cancelButton: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.cancelButton`),
+    };
   }
 }
