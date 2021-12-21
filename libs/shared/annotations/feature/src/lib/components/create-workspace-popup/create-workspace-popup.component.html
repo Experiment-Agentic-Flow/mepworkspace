@@ -43,7 +43,7 @@
         formControlName="detailScale"
         appendTo="body"
       >
-        <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
+        <ng-option *ngFor="let scale of scalesData$ | async" [value]="scale">
           {{ scale.name }}
         </ng-option>
       </ng-select>

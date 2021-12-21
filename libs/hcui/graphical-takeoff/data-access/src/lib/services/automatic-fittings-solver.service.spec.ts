@@ -179,6 +179,378 @@ describe('AutomaticFittingsSolverService', () => {
     expect(bends.length).toEqual(0);
   });
 
+  describe('bend angle computation logic', () => {
+    it('should not return a bend if the angle between the line annotations is lower than 22.5 degrees', () => {
+      const annotationGroup = <any>{
+        id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+        annotations: [
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'start',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+            x1: Math.cos(157.6 * 0.0174533),
+            x2: 0,
+            y1: Math.sin(157.6 * 0.0174533),
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+            x1: 0,
+            x2: 1,
+            y1: 0,
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+        ],
+      };
+
+      const estimateLineItem = <any>{
+        itemDescription: 'not needed',
+        drawingId: 'drawingId',
+        drawingName: 'monalisa',
+        manufacturer: 'the best in town',
+        material: 'leather',
+        sizeString: 'xl',
+        wbsMetadata: {},
+        workBreakdown1: 'workbreakdown1',
+        workBreakdown2: 'workbreakdown2',
+        workBreakdown3: 'workbreakdown3',
+        workBreakdown4: 'workbreakdown4',
+      };
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(0);
+    });
+
+    it('should return a bend of 45 degrees if the angle between the line annotations is inside <22.5; 67.5> degrees inverval - assure beggining of the interval', () => {
+      const annotationGroup = <any>{
+        id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+        annotations: [
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'start',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+            x1: Math.cos(157.49 * 0.0174533),
+            x2: 0,
+            y1: Math.sin(157.49 * 0.0174533),
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+            x1: 0,
+            x2: 1,
+            y1: 0,
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+        ],
+      };
+
+      const estimateLineItem = <any>{
+        itemDescription: 'not needed',
+        drawingId: 'drawingId',
+        drawingName: 'monalisa',
+        manufacturer: 'the best in town',
+        material: 'leather',
+        sizeString: 'xl',
+        wbsMetadata: {},
+        workBreakdown1: 'workbreakdown1',
+        workBreakdown2: 'workbreakdown2',
+        workBreakdown3: 'workbreakdown3',
+        workBreakdown4: 'workbreakdown4',
+      };
+
+      const bendKey = 'graphicalTakeoff.automaticFittings.bend';
+      const degreeKey = 'graphicalTakeoff.automaticFittings.degree';
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(1);
+      expect(bends[0].itemDescription).toEqual(
+        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+      );
+    });
+
+    it('should return a bend of 45 degrees if the angle between the line annotations is inside <22.5; 67.5> degrees inverval - assure end of the interval', () => {
+      const annotationGroup = <any>{
+        id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+        annotations: [
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'start',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+            x1: Math.cos(112.6 * 0.0174533),
+            x2: 0,
+            y1: Math.sin(112.6 * 0.0174533),
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+            x1: 0,
+            x2: 1,
+            y1: 0,
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+        ],
+      };
+
+      const estimateLineItem = <any>{
+        itemDescription: 'not needed',
+        drawingId: 'drawingId',
+        drawingName: 'monalisa',
+        manufacturer: 'the best in town',
+        material: 'leather',
+        sizeString: 'xl',
+        wbsMetadata: {},
+        workBreakdown1: 'workbreakdown1',
+        workBreakdown2: 'workbreakdown2',
+        workBreakdown3: 'workbreakdown3',
+        workBreakdown4: 'workbreakdown4',
+      };
+
+      const bendKey = 'graphicalTakeoff.automaticFittings.bend';
+      const degreeKey = 'graphicalTakeoff.automaticFittings.degree';
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(1);
+      expect(bends[0].itemDescription).toEqual(
+        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+      );
+    });
+
+    it('should return a 90 degrees bend if the angle between the line annotations is higher than 67.5 degrees', () => {
+      const annotationGroup = <any>{
+        id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+        annotations: [
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'start',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+            x1: Math.cos(112.49 * 0.0174533),
+            x2: 0,
+            y1: Math.sin(112.49 * 0.0174533),
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+            x1: 0,
+            x2: 1,
+            y1: 0,
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+        ],
+      };
+
+      const estimateLineItem = <any>{
+        itemDescription: 'not needed',
+        drawingId: 'drawingId',
+        drawingName: 'monalisa',
+        manufacturer: 'the best in town',
+        material: 'leather',
+        sizeString: 'xl',
+        wbsMetadata: {},
+        workBreakdown1: 'workbreakdown1',
+        workBreakdown2: 'workbreakdown2',
+        workBreakdown3: 'workbreakdown3',
+        workBreakdown4: 'workbreakdown4',
+      };
+
+      const bendKey = 'graphicalTakeoff.automaticFittings.bend';
+      const degreeKey = 'graphicalTakeoff.automaticFittings.degree';
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(1);
+      expect(bends[0].itemDescription).toEqual(
+        `${bendKey} 90 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+      );
+    });
+  });
+
   describe('bend detection logic', () => {
     it('should return the correct number of bends when there are just counted circles into the annotation group', () => {
       const annotationGroup = <any>{
@@ -1266,7 +1638,7 @@ describe('AutomaticFittingsSolverService', () => {
         `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
       );
       expect(bends[1].itemDescription).toEqual(
-        `${bendKey} 135 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 90 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
       );
     });
   });

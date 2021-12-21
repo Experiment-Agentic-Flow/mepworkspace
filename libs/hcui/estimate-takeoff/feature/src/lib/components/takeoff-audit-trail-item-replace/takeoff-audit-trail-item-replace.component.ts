@@ -42,6 +42,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
 
+  isTooltipVisible = false;
+
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
@@ -77,7 +79,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       this.selectedReplacementItem = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
-        this.enableReplaceItemButton.next(true);
+        // if the item has the size selected or no size available the replace item button should be enabled
+        if(selectedLineItem.sizeString || selectedLineItem.sizeString === '' || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
+          this.enableReplaceItemButton.next(true);
+        }
+        else {
+          this.enableReplaceItemButton.next(false);
+        }
       }
     });
   }
@@ -149,6 +157,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
           this.changeDetectorRef.markForCheck();
         }
       );
+  }
+
+  setTooltipVisibility() {
+    this.isTooltipVisible = !this.isTooltipVisible;
   }
 
   private closePanel() {
