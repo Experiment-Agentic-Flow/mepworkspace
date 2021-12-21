@@ -21,7 +21,7 @@ import { filter, map, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/ope
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import { EstimateLineItem, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
@@ -63,13 +63,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     estimateId: undefined,
     authorizationToken: undefined,
   };
+  supplierPricingEnabled$: Observable<boolean>
+  workBreakdownTrees: WorkBreakdownTree[] = [];
+
   private isAlive = true;
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  workBreakdownTrees: WorkBreakdownTree[] = [];
+  
 
   constructor(
     private stateService: StateService,
@@ -93,6 +96,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
       );
     });
+
+    this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$
 
     this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
       tap((selectedGroupIds) => {
