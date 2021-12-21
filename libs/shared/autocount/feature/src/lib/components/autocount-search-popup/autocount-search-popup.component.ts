@@ -97,7 +97,7 @@ export class AutoCountSearchPopupComponent {
   }
 
   cancel() {
-    this.onClose();
+    this.onClose(this.area?.secondarySearchArea?.searchId);
   }
 
   editSelection() {
@@ -150,9 +150,9 @@ export class AutoCountSearchPopupComponent {
     this.customRotationResults = this.rotations.toString();
   }
 
-  private onClose() {
+  private onClose(parentSearchId?: string) {
     this.reset();
-    this.close.emit(this.area?.secondarySearchArea?.searchId);
+    this.close.emit(parentSearchId);
   }
 
   private reset() {

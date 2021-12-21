@@ -109,13 +109,15 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('search()', () => {
-    it('should emit close event', () => {
-      component.init('', {} as PatternSearchArea);
+    it('should emit close event without parent search id', () => {
+      component.init('', {
+        secondarySearchArea: { searchId: 'parent-search-id' },
+      } as PatternSearchArea);
       const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
 
-      expect(closedSpy).toHaveBeenCalled();
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
     });
 
     it('should create primary pattern search', () => {
@@ -267,12 +269,15 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('editSelection()', () => {
-    it('should emit close event', () => {
+    it('should emit close event without parent search id', () => {
+      component.init('', {
+        secondarySearchArea: { searchId: 'parent-search-id' },
+      } as PatternSearchArea);
       const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
 
-      expect(closedSpy).toHaveBeenCalled();
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
     });
 
     it('if primary, should emit editSearchArea event without secondary area', () => {
