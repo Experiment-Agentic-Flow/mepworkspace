@@ -363,7 +363,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
     component.getScalesData();
-    component.ngOnInit();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
