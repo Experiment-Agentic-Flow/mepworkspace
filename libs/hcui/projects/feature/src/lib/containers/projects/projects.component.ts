@@ -84,14 +84,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   setHcuiToolbarItems() {
     this.toolbarItems = [
       {
-        ...defaultLinkToolbarItem,
-        text: this.translocoService.translate('projects.estimatesWithoutProject'),
-        id: 'estimatesWithoutProjectsLink',
-        url: '/estimates/noproject',
-        location: 'after',
-        hideItem$: this.hideEstimatesWithoutAProjectLink$,
-      },
-      {
         ...defaultSecondaryButtonToolbarItem,
         id: 'createEstimate',
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
@@ -99,45 +91,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
           this.createEstimate();
         },
       },
-
-      ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
-      //This will be reimplemented when creating an estimate from the project page is reintroduced
-      // {
-      //   ...defaultDropDownButtonItem,
-      //   text: this.getCreateText(),
-      //   id: "createDropDownButton",
-      //   items: [
-      //     {
-      //       id: "projectMenuItem",
-      //       text: this.getProjectText(),
-      //       itemClicked: (e) => {
-      //         this.isNewProject = true;
-      //         this.isManageProjectPopUpVisible = true;
-      //       }
-      //     },
-      //     {
-      //       id: "estimateMenuItem",
-      //       text: this.getEstimateText(),
-      //       itemClicked: (e) => {
-      //        //e = {id: "estimate", text: "estimate"}
-      //        throw new Error('Method not implemented.');
-      //       }
-      //     }
-
-      //   ]
-      // }
+      {
+        ...defaultLinkToolbarItem,
+        text: this.translocoService.translate('projects.estimatesWithoutProject'),
+        id: 'estimatesWithoutProjectsLink',
+        url: '/estimates/noproject',
+        location: 'after',
+        hideItem$: this.hideEstimatesWithoutAProjectLink$,
+      },
     ];
   }
-
-  ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
-  //This will be reimplemented when creating an estimate from the project page is reintroduced
-  // getProjectText(): string {
-  //   return this.translocoService.translate('projects.project');
-  // }
-
-  // getEstimateText(): string {
-  //   return this.translocoService.translate('projects.estimate');
-  // }
 
   ngOnDestroy() {
     this.unsubscribe.next();
@@ -151,6 +114,4 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   onClosePopup() {
     this.isCreateEstimatePopUpVisible = false;
   }
-
-  
 }
