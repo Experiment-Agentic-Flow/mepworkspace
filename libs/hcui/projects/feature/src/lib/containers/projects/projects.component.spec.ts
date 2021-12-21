@@ -251,20 +251,20 @@ describe('ProjectsComponent', () => {
 
       const expectedToolbarItems = [
         {
-          ...defaultLinkToolbarItem,
-          text: 'No projects link',
-          id: 'estimatesWithoutProjectsLink',
-          url: '/estimates/noproject',
-          location: 'after',
-          hideItem$: new BehaviorSubject(false),
-        },
-        {
           ...defaultSecondaryButtonToolbarItem,
           id: 'createEstimate',
           text: 'Create Estimate',
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
           },
+        },
+        {
+          ...defaultLinkToolbarItem,
+          text: 'No projects link',
+          id: 'estimatesWithoutProjectsLink',
+          url: '/estimates/noproject',
+          location: 'after',
+          hideItem$: new BehaviorSubject(false),
         },
       ];
 
@@ -282,7 +282,7 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.toolbarItems[1].hideItem$.subscribe((disabled) => (expected = disabled));
       component.hideEstimatesWithoutAProjectLink$.next(true);
 
       expect(expected).toEqual(true);
@@ -294,7 +294,7 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+      component.toolbarItems[1].hideItem$.subscribe((disabled) => (expected = disabled));
       component.hideEstimatesWithoutAProjectLink$.next(false);
 
       expect(expected).toEqual(false);
@@ -305,7 +305,7 @@ describe('ProjectsComponent', () => {
       component.setHcuiToolbarItems();
       fixture.detectChanges();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[0].itemClicked();
 
       expect(createEstimateSpy).toHaveBeenCalled();
     });
