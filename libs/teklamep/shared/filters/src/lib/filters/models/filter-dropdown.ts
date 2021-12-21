@@ -5,13 +5,15 @@
 import { FilterType } from './filter-type';
 
 export class DropdownFilterItem {
-  constructor(id: string, name: string, group?: string) {
+  constructor(id: string, displayName: string, originalName: string, group?: string) {
     this.id = id;
-    this.name = name;
+    this.displayName = displayName;
+    this.originalName = originalName;
     this.group = group ? group : this.group;
   }
   id: string;
-  name: string;
+  displayName: string;
+  originalName: string;
   group?: string;
   disabled = false;
 }
