@@ -8,7 +8,6 @@ import { DropdownFilter, DropdownFilterItem } from '../../models/filter-dropdown
 import { DropdownComponent } from './dropdown.component';
 import { using } from 'jasmine-test-cases';
 import { FilterType } from '../../models/filter-type';
-import { Subject } from 'rxjs';
 import { keyCodes } from '../../util';
 
 describe('DropdownComponent', () => {
@@ -32,7 +31,7 @@ describe('DropdownComponent', () => {
   });
 
   using
-    .cases([[new DropdownFilterItem('', '')], false], [[], true], [undefined, true])
+    .cases([[new DropdownFilterItem('', '', '')], false], [[], true], [undefined, true])
     .it('set data input', (testValue, showLoadingScreenExpectedValue) => {
       component.showLoadingScreen = true;
       spyOn(component, 'assignDataSource').and.callFake(() => {});
@@ -93,7 +92,9 @@ describe('DropdownComponent', () => {
   });
 
   it('assignDataSource grouped', () => {
-    const testValues: DropdownFilterItem[] = [{ id: '1', name: 'testName', disabled: false }];
+    const testValues: DropdownFilterItem[] = [
+      { id: '1', displayName: 'testName', originalName: 'testName', disabled: false },
+    ];
     const group = 'testGroup';
     const filter = new DropdownFilter();
     filter.groupName = group;
