@@ -8,10 +8,12 @@ import {
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import { featureScopeName } from '../../transloco.scope';
+import { of } from 'rxjs';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
@@ -24,8 +26,19 @@ describe('AutocountSearchPopupComponent', () => {
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+    autocountFacade.isTranslationLoaded$ = of(false);
 
     cropImageService = MockService(CropImageService);
+    const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
+      translate(item) {
+        return item;
+      },
+      config: {
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
@@ -37,6 +50,7 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -57,6 +71,45 @@ describe('AutocountSearchPopupComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should setTranslationLoaded', () => {
+      expect(autocountFacade.setTranslationLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should call translation if translation is loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).toHaveBeenCalledTimes(3);
+    });
+
+    it('should not call translation if translation is not loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(false);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should select default rotation', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+      component = fixture.componentInstance;
+
+      expect(component.selectedRotation).not.toBeNull();
+      expect(component.selectedRotation.value).toEqual('original');
+    });
   });
 
   describe('init()', () => {
@@ -177,14 +230,14 @@ describe('AutocountSearchPopupComponent', () => {
       const value = 0;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual('en.graphicalTakeoff.autoCountSearch.customRotationStartLabel');
+      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
     });
 
     it('should return "End" if the value = 360', () => {
       const value = 360;
       const result = component.formatRangeSliderLabel(value);
 
-      expect(result).toEqual('en.graphicalTakeoff.autoCountSearch.customRotationEndLabel');
+      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
     });
 
     it('should return the value as string if value !== 0 or value !==360', () => {

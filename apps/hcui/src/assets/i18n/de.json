@@ -263,7 +263,8 @@
     },
     "pricing": {
       "getPrice": "Preise erhalten",
-      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
     }
   },
   "error": {
@@ -542,7 +543,7 @@
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    }, 
+    },
     "loading": "Laden",
     "takeoff": {
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
@@ -552,48 +553,6 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
-    "autoCountPanel": {
-      "autoCount": "Automatische Zählung",
-      "newSearch": "Neue Suche",
-      "repeatSearch": "Suche wiederholen"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Abbrechen",
-      "searchButton": "Suchen",
-      "autoCountLabel": "Automatische Zählung",
-      "primarySearchLabel": "Neue Primärsuche",
-      "nameLabel": "Name",
-      "namePlaceholder": "Name eingeben",
-      "confidenceLabel": "Konfidenz",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Ursprüngliche Rotation",
-      "cardinalRotations": "90° Rotationen",
-      "customRotations": "Benutzerdefinierte Rotationen",
-      "customRotationLabel": "Benutzerdefinierte Rotation",
-      "customRotationResultsLabel": "Rotationsergebnisse",
-      "customRotationStartLabel": "Start",
-      "customRotationEndLabel": "Ende",
-      "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten",
-      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Automatische Zählung",
-      "primarySearchLabel": "Primärsuche:",
-      "confidenceLabel": "Konfidenz",
-      "closeButton": "Schliessen",
-      "drawResultsButton": "Ergebnisse zeichnen",
-      "uncountedResults": "ungezählte Suchergebnisse",
-      "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
-      "selectAllResults": "Alle Ergebnisse auswählen"      
-    },
-    "autoCountToast": {
-      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
-      "cancelButton": "Abbrechen",
-      "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
-      "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
-    },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
@@ -601,12 +560,11 @@
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+    },
+    "automaticFittings": {
+      "bend": "Biegung",
+      "degree": "Grad"
     }
-  },
-  "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
-    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
-    "deleteSearchFailed": "Fehler beim Löschen"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -630,6 +588,7 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
     "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",
@@ -743,7 +702,9 @@
       "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]",
       "itemToReplaceTitle": "Zu ersetzender Artikel",
-      "selectedReplacementItemTitle": "[Selected Replacement]"
+      "selectedReplacementItemTitle": "[Selected Replacement]",
+      "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
+      "selectSizePlaceholder": "Abmessung auswählen"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
