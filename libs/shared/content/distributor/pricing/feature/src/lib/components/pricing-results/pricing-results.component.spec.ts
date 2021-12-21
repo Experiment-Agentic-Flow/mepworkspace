@@ -10,11 +10,12 @@ import {
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 class StubComponent {}
 
@@ -46,7 +47,7 @@ describe('PriceResultsComponent', () => {
     ];
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes)],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
       declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

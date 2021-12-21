@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { PricingStatusComponent } from './pricing-status.component';
 
 describe('PricingStatusComponent', () => {
@@ -128,137 +128,140 @@ describe('PricingStatusComponent', () => {
 
   describe('Statuses', () => {
     let connectionStub;
-        beforeEach(()=> {
-          connectionStub = {
-            start: () => Promise.resolve(),
-            stop: () => {},
-            off: () => {},
-            on: jasmine.createSpy('on'),
-          };
-  
-          const builder = TestBed.inject(DistributorPricingSignalrBuilderService);
-          builder.createHubConnection = jasmine.createSpy('createHubConnection').and.returnValue(connectionStub);
-        });
+    beforeEach(() => {
+      connectionStub = {
+        start: () => Promise.resolve(),
+        stop: () => {},
+        off: () => {},
+        on: jasmine.createSpy('on'),
+      };
 
-    [
-      { methodName: 'DistributorPricesReceived', isSuccess: true },
-      { methodName: 'ItemPriceUpdatesApplied', isSuccess: true },
-    ].forEach((finalStatus) => {
+      const builder = TestBed.inject(DistributorPricingSignalrBuilderService);
+      builder.createHubConnection = jasmine.createSpy('createHubConnection').and.returnValue(connectionStub);
+    });
+
+    [{ methodName: 'ItemPriceUpdatesApplied', isSuccess: true }].forEach((finalStatus) => {
       describe('Final Status', () => {
-        it(`should hide the status overlay when the final pricing status: ${finalStatus.methodName} is received`, fakeAsync(() => {
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-          tick();
-  
-          const finalStatusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(finalStatus.methodName))[0][1] as Function;
-          finalStatusCallback();
-          fixture.detectChanges();
-  
-          const overlay = fixture.debugElement.query(By.css('.status-container'));
-  
-          expect(overlay).toBeNull();
-        }));
-  
-        it(`should complete the active pricing request when the final pricing status: ${finalStatus.methodName} is received`, fakeAsync(() => {
+        it(`should complete the active pricing request when the pricing status: ${finalStatus.methodName} is received`, fakeAsync(() => {
           const pricingFacade = TestBed.inject(DistributorPricingFacade);
           pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
-  
+
           fixture = TestBed.createComponent(PricingStatusComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
           tick();
-  
+
           const finalStatusCallback = connectionStub.on.calls
             .allArgs()
             .filter((arg) => arg.includes(finalStatus.methodName))[0][1] as Function;
           finalStatusCallback();
           fixture.detectChanges();
-  
+
           expect(pricingFacade.pricingRequestCompleted).toHaveBeenCalled();
         }));
-  
-        it(`should emit hidden with the success of the final pricing status: ${finalStatus.methodName}`, fakeAsync(() => {
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          component.hidden.emit = jasmine.createSpy('emit');
-          fixture.detectChanges();
-          tick();
-  
-          const finalStatusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(finalStatus.methodName))[0][1] as Function;
-          finalStatusCallback();
-          fixture.detectChanges();
-  
-          expect(component.hidden.emit).toHaveBeenCalledWith(finalStatus.isSuccess);
-        }));
       });
     });
 
     [
-      { methodName: 'DistributorPricesRequested' },
-      { methodName: 'AcceptedItemPricesPublished'},
-    ].forEach((inProgressStatus) => {
-      describe('InProgress Status', () => {
-        it(`should NOT hide the status overlay when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
+      { methodName: 'ItemPriceUpdatesApplied', isSuccess: true },
+      { methodName: 'DistributorPricesReceived', isSuccess: true },
+    ].forEach((hideStatus) => {
+      describe('Hide Status', () => {
+        it(`should hide the status overlay when the pricing status: ${hideStatus.methodName} is received`, fakeAsync(() => {
           fixture = TestBed.createComponent(PricingStatusComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
           tick();
-  
-          const statusCallback = connectionStub.on.calls
+
+          const finalStatusCallback = connectionStub.on.calls
             .allArgs()
-            .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-            statusCallback();
+            .filter((arg) => arg.includes(hideStatus.methodName))[0][1] as Function;
+          finalStatusCallback();
           fixture.detectChanges();
-  
+
           const overlay = fixture.debugElement.query(By.css('.status-container'));
-  
-          expect(overlay).not.toBeNull();
+
+          expect(overlay).toBeNull();
         }));
-  
-        it(`should NOT complete the active pricing request when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
-          const pricingFacade = TestBed.inject(DistributorPricingFacade);
-          pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
-  
-          fixture = TestBed.createComponent(PricingStatusComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-          tick();
-  
-          const statusCallback = connectionStub.on.calls
-            .allArgs()
-            .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-          
-            // Act
-          statusCallback();
-          fixture.detectChanges();
-  
-          expect(pricingFacade.pricingRequestCompleted).not.toHaveBeenCalled();
-        }));
-  
-        it(`should NOT emit hidden`, fakeAsync(() => {
+
+        it(`should emit hidden with the success of the pricing status: ${hideStatus.methodName}`, fakeAsync(() => {
           fixture = TestBed.createComponent(PricingStatusComponent);
           component = fixture.componentInstance;
           component.hidden.emit = jasmine.createSpy('emit');
           fixture.detectChanges();
           tick();
-  
-          const statusCallback = connectionStub.on.calls
+
+          const finalStatusCallback = connectionStub.on.calls
             .allArgs()
-            .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
-          
-          // Act
-          statusCallback();
+            .filter((arg) => arg.includes(hideStatus.methodName))[0][1] as Function;
+          finalStatusCallback();
           fixture.detectChanges();
-  
-          expect(component.hidden.emit).not.toHaveBeenCalled();
+
+          expect(component.hidden.emit).toHaveBeenCalledWith(hideStatus.isSuccess);
         }));
       });
     });
+
+    [{ methodName: 'DistributorPricesRequested' }, { methodName: 'AcceptedItemPricesPublished' }].forEach(
+      (inProgressStatus) => {
+        describe('InProgress Status', () => {
+          it(`should NOT complete the active pricing request when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
+            const pricingFacade = TestBed.inject(DistributorPricingFacade);
+            pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
+
+            fixture = TestBed.createComponent(PricingStatusComponent);
+            component = fixture.componentInstance;
+            fixture.detectChanges();
+            tick();
+
+            const statusCallback = connectionStub.on.calls
+              .allArgs()
+              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
+
+            // Act
+            statusCallback();
+            fixture.detectChanges();
+
+            expect(pricingFacade.pricingRequestCompleted).not.toHaveBeenCalled();
+          }));
+
+          it(`should NOT hide the status overlay when the pricing status: ${inProgressStatus.methodName} is received`, fakeAsync(() => {
+            fixture = TestBed.createComponent(PricingStatusComponent);
+            component = fixture.componentInstance;
+            fixture.detectChanges();
+            tick();
+
+            const statusCallback = connectionStub.on.calls
+              .allArgs()
+              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
+            statusCallback();
+            fixture.detectChanges();
+
+            const overlay = fixture.debugElement.query(By.css('.status-container'));
+
+            expect(overlay).not.toBeNull();
+          }));
+
+          it(`should NOT emit hidden`, fakeAsync(() => {
+            fixture = TestBed.createComponent(PricingStatusComponent);
+            component = fixture.componentInstance;
+            component.hidden.emit = jasmine.createSpy('emit');
+            fixture.detectChanges();
+            tick();
+
+            const statusCallback = connectionStub.on.calls
+              .allArgs()
+              .filter((arg) => arg.includes(inProgressStatus.methodName))[0][1] as Function;
+
+            // Act
+            statusCallback();
+            fixture.detectChanges();
+
+            expect(component.hidden.emit).not.toHaveBeenCalled();
+          }));
+        });
+      }
+    );
   });
 
   describe('Signalr connection', () => {

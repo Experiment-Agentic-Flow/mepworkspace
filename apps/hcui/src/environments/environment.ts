@@ -124,15 +124,15 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/contacts/contact";
   },
   get contentPricingSignalrURI() {
-    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
+    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
   get distributorPricingURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
-    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
+    //return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
+    return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
@@ -156,8 +156,8 @@ export const environment: IEnvironment = {
     //return 'http://localhost:50013/estimatedata/estimate';
   },
   get estimateLineItemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "http://localhost:50648/estimatelineitem";
+    //return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
+    return "http://localhost:50648/estimatelineitem";
   },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
