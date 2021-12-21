@@ -105,13 +105,15 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
       this.wbsNodes$ = of(wbsNodes);
       if (!this.isSelectedWbsNodeSet) {
-        this.selectedItems = wbsNodes.filter(
-          (node) =>
-            node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
-            node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
-            node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
-            node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
-        );
+        if (this.duplicateItem.wbsMetadata !== null) {
+          this.selectedItems = wbsNodes.filter(
+            (node) =>
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
+          );
+        }
         this.duplicateAuditTrailForm.addControl('workBreakdowns', new FormGroup({}));
         this.isSelectedWbsNodeSet = true;
       }
