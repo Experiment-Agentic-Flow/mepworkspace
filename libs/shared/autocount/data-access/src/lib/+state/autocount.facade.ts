@@ -12,6 +12,7 @@ export class AutocountFacade {
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
+  isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
 
   constructor(private store: Store<AutocountPartialState>) {}
 
@@ -33,5 +34,9 @@ export class AutocountFacade {
 
   setSelectedSearchId(searchId: string) {
     this.store.dispatch(AutocountActions.setSelectedSearchId(searchId));
+  }
+
+  setTranslationLoaded(isTranslationLoaded: boolean) {
+    this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
 }

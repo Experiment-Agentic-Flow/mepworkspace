@@ -83,6 +83,16 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('setTranslationLoaded', () => {
+    it('should dispatch setTranslationLoaded action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.setTranslationLoaded(true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.setTranslationLoaded(true));
+    });
+  });
+
   describe('deletePatternSearchMatches', () => {
     it('should dispatch delete matches action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);

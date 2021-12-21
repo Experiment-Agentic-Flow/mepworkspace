@@ -16,4 +16,5 @@ export * from './lib/models/component-filter-property';
 export * from './lib/enums/eType';
 export * from './lib/set-extend/value.entity';
 export * from './lib/interceptors/authorization-interceptor.service';
+export * from './lib/interceptors/cache-interceptor';
 export * from './lib/util/property-constants';
