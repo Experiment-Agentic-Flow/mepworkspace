@@ -188,6 +188,17 @@ describe('AutoCountSearchResultComponent', () => {
       expect(emits[0]).toEqual(searchResult);
     });
 
+    it('should set selected search id', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      expect(component.searchId).toEqual(searchResult.searchId);
+    });
+
     it('should set filtered matches as empty if no searchResults are returned', () => {
       autocountFacade.activeDrawingSearches$ = of([]);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);

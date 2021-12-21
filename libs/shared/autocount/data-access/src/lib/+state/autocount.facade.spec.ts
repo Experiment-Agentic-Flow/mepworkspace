@@ -82,4 +82,14 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.setSelectedSearchId('searchId'));
     });
   });
+
+  describe('deletePatternSearchMatches', () => {
+    it('should dispatch delete matches action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSearchMatches('searchId', ['match23']);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearchMatches('searchId', ['match23']));
+    });
+  });
 });

@@ -2,7 +2,8 @@
   "action": {
     "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
     "deleteSearchSuccess": "Auto Count was successfully deleted",
-    "deleteSearchFailed": "Failed to delete"
+    "deleteSearchFailed": "Failed to delete",
+    "deleteMatchSuccess": "Match deleted"
   },
   "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
@@ -45,5 +46,11 @@
     "uncountedResults": "uncounted search results",
     "reviewOnDrawingButton":"Review on Drawing",
     "selectAllResults": "Select All Results"   
+  },
+  "deleteConfirmation": {
+    "title": "Confirm changes",
+    "content": "Permanently Delete Item?",
+    "confirmButton": "Yes, Delete",
+    "cancelButton": "Cancel"
   }
 }
