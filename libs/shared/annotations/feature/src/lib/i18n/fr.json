@@ -91,5 +91,16 @@
     "deleteButton": "Supprimer",
     "cancelButton": "Annuler",
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+  },
+  "drawingCompare" : {
+    "title": "Drawing Compare",
+    "compareButton": "Compare",
+    "cancelButton": "Cancel",
+    "drawingCompareSelectionHint": "Choose the drawing you wish to compare with, drawings must not contain annotations to qualify for compare.",
+    "name": "Name",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "noDrawings": "No Drawings",
+    "noScaleSet": "No Scale Set"
   }
 }
