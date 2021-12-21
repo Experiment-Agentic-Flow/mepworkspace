@@ -361,8 +361,8 @@ export class ContentService implements IContentService {
     const filtersString = [].concat(...viewBodyFilters.map((item) => item.values)).join(this.stringEmpty);
     for (let i = 0; i < filtersString.length; i++) {
       const char = filtersString.charCodeAt(i);
-      hash = (hash << 5) - hash + char;
-      hash = hash & hash;
+      hash = hash * 31 + char;
+      hash = Math.imul(hash, 1);
     }
     return Math.abs(hash).toString();
   }
