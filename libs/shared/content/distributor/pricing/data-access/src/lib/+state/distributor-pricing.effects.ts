@@ -54,4 +54,18 @@ export class DistributorPricingEffects {
       )
     )
   );
+
+  applyPricingSelections$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.applyPricingSelections),
+      withLatestFrom(this.distributorPriceFacade.correlationId$),
+      switchMap(([action, correlationId]) =>
+        this.distributorPricingService.applyPricingSelections(correlationId).pipe(
+          map(() => {
+            return DistributorPricingActions.applyPricingSelectionsSuccess();
+          })
+        )
+      )
+    )
+  );
 }
