@@ -172,7 +172,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
-    this.getScalesData();
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
@@ -247,6 +246,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       })
     );
+    this.getScalesData();
   }
 
   startSubscriptions() {
