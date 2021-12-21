@@ -2,8 +2,8 @@ import { Injectable } from "@angular/core";
 import Connection from "./connection";
 import DataSerializer from "./data-serializer";
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AttachPoint } from "./enums";
 import Utilities from "./utilities";
+import { AttachPoint } from "../models/attach-point";
 
 @Injectable({
   providedIn: 'root',
@@ -16,33 +16,45 @@ export class AnnotationAddPointProcessor {
       private connection: Connection
   ) { }
 
+  // From the previous implementation of this in LiveCount:
+  // FROM:
+  //  prevCircle              line              nextCircle
+  //       v                   v                    v
+  // ------O----------------------------------------O------
+  //
+  // TO:
+  //  prevCircle      line  newCircle  newLine  nextCircle
+  //       v           v       v          v         v
+  // ------O-------------------O--------------------O------
+
   addPointToLine(group, selectedObject, canvasClickPoint) {
+
     // set everything up
     const clickedPoint = new fabric.Point(canvasClickPoint.x, canvasClickPoint.y);
-    const line1 = selectedObject;
-    const line2 = this.utilities.cloneDistinct(line1);
-    const prevCircle = group[line1.ordinal - 2];
-    const nextCircle = group[line1.ordinal];
-    const canvas = line1.canvas;
+    const line = selectedObject;
+    const newLine = this.utilities.cloneDistinct(line);
+    const prevCircle = group[line.ordinal - 2];
+    const nextCircle = group[line.ordinal];
+    const canvas = line.canvas;
 
     // remove existing connections
-    Connection.disconnect(prevCircle, line1.id);
-    Connection.disconnect(nextCircle, line1.id);
+    Connection.disconnect(prevCircle, line.id);
+    Connection.disconnect(nextCircle, line.id);
 
     // create the new circle
     const circle = this.utilities.cloneDistinct(prevCircle);
 
     // shift everything over in the annotations to make room for the new point and line
-    group.forEach(x => x.ordinal = x.ordinal > line1.ordinal ? x.ordinal + 2 : x.ordinal);
+    group.forEach(x => x.ordinal = x.ordinal > line.ordinal ? x.ordinal + 2 : x.ordinal);
 
-    line2.set({
-      ordinal: line1.ordinal + 2
+    newLine.set({
+      ordinal: line.ordinal + 2
     });
 
     // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
-    const newCircleLocation = this.utilities.moveToLine(clickedPoint, line1);
+    const newCircleLocation = this.movePointToLine(clickedPoint, line);
     circle.set({
-      ordinal: line1.ordinal + 1,
+      ordinal: line.ordinal + 1,
       adder: 0,
       top: newCircleLocation.y,
       left: newCircleLocation.x,
@@ -54,22 +66,41 @@ export class AnnotationAddPointProcessor {
     });
 
     // add the new connections
-    this.utilities.connectLineToCircle(this.connection, line1, prevCircle, AttachPoint.start);
-    this.utilities.connectLineToCircle(this.connection, line1, circle, AttachPoint.end);
-    this.utilities.connectLineToCircle(this.connection, line2, circle, AttachPoint.start);
-    this.utilities.connectLineToCircle(this.connection, line2, nextCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(this.connection, line, prevCircle, AttachPoint.start);
+    this.utilities.connectLineToCircle(this.connection, line, circle, AttachPoint.end);
+    this.utilities.connectLineToCircle(this.connection, newLine, circle, AttachPoint.start);
+    this.utilities.connectLineToCircle(this.connection, newLine, nextCircle, AttachPoint.end);
 
     // put everything on the canvas
-    canvas.add(line2);
+    canvas.add(newLine);
     canvas.add(circle);
     // and put it into the annotation group
-    group.splice(line1.ordinal, 0, circle, line2);
+    group.splice(line.ordinal, 0, circle, newLine);
 
     // make the circle clickable and findable on the canvas
     circle.setCoords();
 
     // and save
-    const saveObjects = [{group: group, crudOperation: 'save'}];
-    this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
+    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
+  }
+
+  /**
+   * Given a point and a line, returns the point on the line which is
+   * closest to the supplied point (which may or may not already be on the line)
+   * @param {fabric.Point} point The point used to find the new point on the line
+   * @param {fabric.Line} line The line used to check the point against
+   * @return {fabric.Point} The point on the line closest to the supplied point
+   */
+   movePointToLine(point: fabric.Point, line: fabric.Line): fabric.Point {
+    const a = new fabric.Point(line.x1, line.y1);
+    const b = new fabric.Point(line.x2, line.y2);
+
+    const distanceAB = a.distanceFrom(b);
+    const distanceAThis = a.distanceFrom(point);
+    const distanceRatio = distanceAThis / distanceAB;
+
+    const lerp = a.lerp(b, distanceRatio);
+
+    return lerp;
   }
 }

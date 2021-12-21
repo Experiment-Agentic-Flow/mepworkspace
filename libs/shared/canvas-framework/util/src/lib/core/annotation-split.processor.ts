@@ -2,9 +2,9 @@ import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotatio
 import DataSerializer from "./data-serializer";
 import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
-import Connection, { ObjectConnection } from "./connection";
+import Connection from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
-import { AttachPoint } from "./enums";
+import { AttachPoint } from "../models/attach-point";
 
 @Injectable({
     providedIn: 'root',
@@ -116,15 +116,10 @@ export class AnnotationSplitProcessor {
       left: newCircleLocation.x,
     });
 
-    this.connectLineToCircle(line,newCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(this.connection, line, newCircle, AttachPoint.end);
     line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
-  }
-
-  connectLineToCircle(line, circle, attachPoint) {
-    const connection1: ObjectConnection = { attach: attachPoint, line: line };
-    this.connection.connect(circle, [connection1]);
   }
 
   findLocationOnLineCloseToCircle(line, circle) {
