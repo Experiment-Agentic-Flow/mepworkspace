@@ -738,7 +738,7 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
     });
 
-    it('should call enableIsometricScale ', () => {
+    it('should call getScalesData ', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component.scalesData = <any>[{ scaleType: ScaleType.NoScale, id: "test1234" }, { id: "test123", scaleType: 4 }];
       fixture.detectChanges();
@@ -751,7 +751,7 @@ describe('DrawingGridComponent', () => {
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      component.enableIsometricScale(editingEvent.row.data)
+      component.getScalesData(editingEvent.row.data);
 
       expect(component.scalesData.length).toEqual(2);
     });

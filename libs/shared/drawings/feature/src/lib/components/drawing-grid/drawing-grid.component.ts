@@ -231,7 +231,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
     }
     else if (parentType === "dataRow" && dataField === "scaleId") {
-      const scalesData = this.enableIsometricScale(row.data)
+      const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
       const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
       if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
@@ -256,11 +256,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       this.router.navigate(['/graphical-takeoff']);
     }
   }
-  enableIsometricScale(drawing) {
+  getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
     }
-    return this.scalesData
+    return this.scalesData;
   }
 
  //Emits when a context menu item next to the header checkbox is selected

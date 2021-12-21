@@ -172,13 +172,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
-    this.enableIsometricScale();
+    this.getScalesData();
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
   }
-  enableIsometricScale() {
+  getScalesData() {
     this.scales$ = combineLatest([
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
@@ -190,7 +190,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
             return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
           }
-          return scales
+          return scales;
         }
       )
     );
