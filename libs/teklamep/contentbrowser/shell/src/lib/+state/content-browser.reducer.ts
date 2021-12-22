@@ -46,8 +46,7 @@ export const initialEntityState: EntityState = {
     discipline: emptyString,
     componentGroup: emptyString,
     productType: emptyString,
-    productSeries: emptyString,
-    diameter: emptyString,
+    additionalFilters: [],
   },
 };
 
@@ -134,17 +133,10 @@ const entityReducer = createReducer(
     })
   ),
   on(
-    ContentBrowserActions.changeSelectedProductSeries,
-    (state, { selected }): EntityState => ({
+    ContentBrowserActions.changeFilterProperties,
+    (state, { filters }): EntityState => ({
       ...state,
-      filters: { ...state.filters, productSeries: selected },
-    })
-  ),
-  on(
-    ContentBrowserActions.changeSelectedDiameter,
-    (state, { selected }): EntityState => ({
-      ...state,
-      filters: { ...state.filters, diameter: selected },
+      filters: { ...filters },
     })
   ),
   on(
@@ -152,11 +144,11 @@ const entityReducer = createReducer(
     (state): EntityState => ({
       ...state,
       filters: {
-        ...initialEntityState.filters,
         manufacturers: state.filters.discipline ? [] : state.filters.manufacturers,
         discipline: state.filters.discipline,
         componentGroup: state.filters.componentGroup,
         productType: state.filters.productType,
+        additionalFilters: [],
       },
     })
   )

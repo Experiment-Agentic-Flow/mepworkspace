@@ -72,13 +72,6 @@ export const changeSelectedProductType = createAction(
   props<{ selected: string }>()
 );
 
-export const changeSelectedProductSeries = createAction(
-  '[Entity] CHANGE_SELECTED_PRODUCT_SERIES',
-  props<{ selected: string }>()
-);
-
-export const changeSelectedDiameter = createAction('[Entity] CHANGE_SELECTED_DIAMETER', props<{ selected: string }>());
-
 export const changeSelectedManufacturerOrDiscipline = createAction(
   '[Entity] CHANGE_SELECTED_MANUFACTURER_OR_DISCIPLINE'
 );

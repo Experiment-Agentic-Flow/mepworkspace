@@ -8,7 +8,7 @@ import * as ContentBrowserActions from '../+state/content-browser.actions';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
 @Injectable({ providedIn: 'root' })
@@ -45,16 +45,8 @@ export class ContentBrowserFacade {
     this.entityStore.dispatch(ContentBrowserActions.changeSelectedEntity({ selectedEntity }));
   }
 
-  updateManufacturers(changedValue: string[]): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedManufacturer({ selected: changedValue }));
-  }
-
-  updateProductSeries(changedValue: string): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedProductSeries({ selected: changedValue }));
-  }
-
-  updateDiameter(changedValue: string): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedDiameter({ selected: changedValue }));
+  updateFilters(filters: FilterProperties): void {
+    this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters: filters }));
   }
 
   displayError(error: any): void {
