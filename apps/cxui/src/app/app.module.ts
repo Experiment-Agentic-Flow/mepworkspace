@@ -1,4 +1,4 @@
-import { OrchestrationEffects } from './../../../livecount/src/app/+state/orchestration.effects';
+import { OrchestrationEffects } from './+state/orchestration.effects';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
