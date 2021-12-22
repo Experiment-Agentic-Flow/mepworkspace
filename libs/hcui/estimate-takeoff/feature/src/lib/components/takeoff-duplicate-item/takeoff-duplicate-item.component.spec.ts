@@ -201,6 +201,17 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('Should update duplicating line item children with assembly contents if line item is an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+      };
+      component.isOpen = true;
       const assemblyContents = [
         {
           itemDescription: 'description',
@@ -219,19 +230,9 @@ describe('TakeoffDuplicateItemComponent', () => {
           id: 'id1',
         },
       ] as any;
-
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        children: assemblyContents,
-        estimateId: 'estimateId',
-        id: 'id',
-      };
-      component.isOpen = true;
-
+      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(
+        of(assemblyContents)
+      );
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
       });
