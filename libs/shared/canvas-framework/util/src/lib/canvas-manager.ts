@@ -788,6 +788,11 @@ export class CanvasManager {
     ActiveTool.changeProperties(properties);
   }
 
+  updateAnnotationReviewStyle(annotation: any) {
+    this.utilities.setObjectSpecialStyle(annotation);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   updateAnnotationReview(object: any, properties: any) {
     if (object !== null && object !== undefined) {
       object.set({

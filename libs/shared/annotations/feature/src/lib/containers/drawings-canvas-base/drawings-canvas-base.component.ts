@@ -93,6 +93,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
+  private reviewAnnotations = [];
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -736,7 +737,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
+      case CANVAS_CALLBACK.updateAnnotationReviewCallback:
+        this.updateAnnotationReview(event.data.target)        
+        break; 
+      case CANVAS_CALLBACK.reviewAnnotationsDrawnCallback:
+        this.reviewAnnotations = event.data;
+        break;
     }
+  }
+
+  private updateAnnotationReview(annotation) {
+    this.canvasManager.updateAnnotationReviewStyle(annotation);
+
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {

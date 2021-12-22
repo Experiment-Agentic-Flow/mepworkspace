@@ -3,6 +3,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants, { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextProcessor } from './context.processor';
@@ -14,7 +15,7 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private contextProcessor: ContextProcessor) {}
+  constructor(private contextProcessor: ContextProcessor, private activeCanvasService: ActiveCanvasService) {}
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
@@ -33,24 +34,28 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === MOUSE_EVENT_BUTTONS.left) {
-      let color: string;
+    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {
       if (target?.fill === REVIEW_COLOR.yellow) {
         return;
       }
 
+      let color: string;
       if (target.selected === true) {
         color = REVIEW_COLOR.red;
-        target.selected = false;
       } else {
         color = REVIEW_COLOR.green;
-        target.selected = true;
       }
+
+      target.selected = !target.selected;
+      //target.color = color;
+      target.set({
+        baseFill: color,
+      });
 
       CallbackHandler.invoke({
         name: Constants.CALLBACK.updateAnnotationReviewCallback,
         type: 'notify',
-        data: { target, color },
+        data: { target, color }, //
       });
     }
   }
@@ -73,11 +78,11 @@ export class CursorEventsProcessor {
         };
       }
 
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.displayTooltipCallBack,
-        type: 'notify',
-        data: { tooltipInfo },
-      });
+      // CallbackHandler.invoke({
+      //   name: Constants.CALLBACK.displayTooltipCallBack,
+      //   type: 'notify',
+      //   data: { tooltipInfo },
+      // });
     }
   }
 
