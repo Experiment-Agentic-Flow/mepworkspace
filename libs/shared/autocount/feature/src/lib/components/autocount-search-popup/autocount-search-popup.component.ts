@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -31,8 +31,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   imgDataURL: string;
   private unsubscribe$ = new Subject();
 
-  @Output() editSearchArea = new EventEmitter();
-  @Output() close = new EventEmitter();
+  @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
+  /** May emit parent search id of cancelled secondary search. */
+  @Output() close = new EventEmitter<string>();
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -78,6 +79,10 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.onChangeRotation();
   }
 
+  isSecondary() {
+    return Boolean(this.area?.secondarySearchArea);
+  }
+
   init(url: string, area: PatternSearchArea) {
     this.url = url;
     this.area = area;
@@ -95,6 +100,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   private createPatternSearch() {
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
+      searchId: this.area.secondarySearchArea?.searchId,
       x: this.area.patternX,
       y: this.area.patternY,
       width: this.area.patternWidth,
@@ -107,11 +113,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   cancel() {
-    this.onClose();
+    this.onClose(this.area?.secondarySearchArea?.searchId);
   }
 
   editSelection() {
-    this.editSearchArea.emit();
+    this.editSearchArea.emit(this.area?.secondarySearchArea);
     this.onClose();
   }
 
@@ -160,9 +166,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.customRotationResults = this.rotations.toString();
   }
 
-  private onClose() {
+  private onClose(parentSearchId?: string) {
     this.reset();
-    this.close.emit();
+    this.close.emit(parentSearchId);
   }
 
   private reset() {
