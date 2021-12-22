@@ -1,12 +1,12 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ProjectsOrchestrationEffects } from './projects-orchestration.effects';
+import { OrchestrationEffects } from './orchestration.effects';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 
-describe('ProjectsOrchestrationEffects', () => {
+describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
@@ -16,7 +16,7 @@ describe('ProjectsOrchestrationEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ProjectsOrchestrationEffects,
+        OrchestrationEffects,
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
       ],
@@ -24,7 +24,7 @@ describe('ProjectsOrchestrationEffects', () => {
   });
 
   it('should be created', () => {
-    const effects = TestBed.inject(ProjectsOrchestrationEffects);
+    const effects = TestBed.inject(OrchestrationEffects);
     expect(effects).toBeTruthy();
   });
 
@@ -36,7 +36,7 @@ describe('ProjectsOrchestrationEffects', () => {
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
 
-      const subject = TestBed.inject(ProjectsOrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToProjectLandingPage$.subscribe();
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith(['./projects/test'], { state: { waitForResolver: false } });

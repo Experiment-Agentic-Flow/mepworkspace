@@ -1,4 +1,4 @@
-import { ProjectsOrchestrationEffects } from './+state/projects/projects-orchestration.effects';
+import { OrchestrationEffects } from './../../../livecount/src/app/+state/orchestration.effects';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -101,7 +101,7 @@ import { TranslocoRootModule } from './transloco-root.module';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, ProjectsOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
