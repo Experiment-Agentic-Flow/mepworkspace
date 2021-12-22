@@ -1,6 +1,6 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { Component, Input } from '@angular/core';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
@@ -42,20 +42,21 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   private handleNewRow(gridInstance: dxDataGrid, existingCategoryItem: any, key: string) {
     if (existingCategoryItem.isPlaceholderRow) {
       //update the placeholder row when the category has no tags
-      this.updateRow(gridInstance, existingCategoryItem, key);
+      this.updateRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
     } else {
       //insert a new row when the category has tags
-      this.insertRow(gridInstance, existingCategoryItem as WbsNode, key);
+      this.insertRow(gridInstance, existingCategoryItem as WbsNodeExtended, key);
     }
   }
 
-  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
+  private insertRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
     const id = Guid.create().toString();
     const newItem = {
       id: id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
       forestId: this.extensionMethods.customerForestId,
+      color: existingCategoryItem.color,
       isNewNode: true,
     };
 
@@ -77,13 +78,14 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     gridInstance.endUpdate();
   }
 
-  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: any, key: string) {
+  private updateRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNodeExtended, key: string) {
     const newItem = {
       id: existingCategoryItem.id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
       forestId: existingCategoryItem.forestId,
       nodeName: '',
+      color: existingCategoryItem.color,
       isNewNode: true,
       isPlaceholderRow: true,
     };
@@ -134,9 +136,10 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       const newItem = {
         id: selectedRowData[0].id,
         treeId: selectedRowData[0].treeId,
-        treeName: newRowKey,
+        treeName: selectedRowData[0]?.treeName,
         forestId: selectedRowData[0].forestId,
         nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+        color: selectedRowData[0].color,
         isPlaceholderRow: true,
       };
       dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);

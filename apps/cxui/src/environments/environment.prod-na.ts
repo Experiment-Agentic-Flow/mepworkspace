@@ -24,4 +24,6 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
   logRocketKey: 'nrtgow/construction-xchange',
+  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
 };

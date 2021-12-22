@@ -17,8 +17,8 @@ import {
   HttpErrorInterceptor,
   TeklamepSharedErrorModule,
 } from '@hcworkspace/teklamep/shared/error';
-import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklamep/shared/content-service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -52,6 +52,11 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpErrorInterceptor,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: CacheInterceptor,
       multi: true,
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },

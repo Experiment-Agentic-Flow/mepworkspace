@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { featureScopeName } from '../../transloco.scope';
 
@@ -11,7 +12,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
 })
-export class AutoCountSearchPopupComponent {
+export class AutoCountSearchPopupComponent implements OnDestroy {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
@@ -28,6 +29,7 @@ export class AutoCountSearchPopupComponent {
   private url: string;
   private area: PatternSearchArea;
   imgDataURL: string;
+  private unsubscribe$ = new Subject();
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
@@ -44,23 +46,37 @@ export class AutoCountSearchPopupComponent {
         take(1)
       )
       .subscribe(() => {
-        this.rotationsList = [
-          {
-            value: this.ORIGINAL_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.search.originalRotation`),
-          },
-          {
-            value: this.CARDINAL_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.search.cardinalRotations`),
-          },
-          {
-            value: this.CUSTOM_ROTATION,
-            label: this.translocoService.translate(`${featureScopeName}.search.customRotations`),
-          },
-        ];
-        this.selectedRotation = this.rotationsList[0];
-        this.onChangeRotation();
+        this.autocountFacade.setTranslationLoaded(true);
       });
+
+    this.autocountFacade.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isTranslationLoaded) => {
+      if (isTranslationLoaded) {
+        this.initializeRotations();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  private initializeRotations() {
+    this.rotationsList = [
+      {
+        value: this.ORIGINAL_ROTATION,
+        label: this.translocoService.translate(`${featureScopeName}.search.originalRotation`),
+      },
+      {
+        value: this.CARDINAL_ROTATION,
+        label: this.translocoService.translate(`${featureScopeName}.search.cardinalRotations`),
+      },
+      {
+        value: this.CUSTOM_ROTATION,
+        label: this.translocoService.translate(`${featureScopeName}.search.customRotations`),
+      },
+    ];
+    this.selectedRotation = this.rotationsList[0];
+    this.onChangeRotation();
   }
 
   isSecondary() {

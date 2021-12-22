@@ -17,6 +17,7 @@ import {
   displayInchesDiameters,
   displayMilimetersDiameters,
   inchesDataBaseExtension,
+  sortAlphabeticallyWithNumbersFunction,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
@@ -90,7 +91,9 @@ export class DetailsComponent implements OnInit {
       'Product Series',
       this.dataService.getAllProductSeries(this.filterProperties),
       ComponentPropertyPathConstants.productSeriesPath,
-      true
+      true,
+      false,
+      sortAlphabeticallyWithNumbersFunction
     );
 
     const diametersDropdownFilter = this.createDropdownFilter(
@@ -100,14 +103,14 @@ export class DetailsComponent implements OnInit {
       ComponentPropertyPathConstants.diameter1DescriptionPath,
       true,
       true,
+      diametersSortingFunction,
       (item) => (item.includes(dnUnit) ? dnUnit : item.includes(inchesDataBaseExtension) ? inchUnit : mmUnit),
       (item) =>
         item.includes(dnUnit)
           ? displayDnDiameters(item)
           : item.includes(inchesDataBaseExtension)
           ? displayInchesDiameters(item)
-          : displayMilimetersDiameters(item),
-      diametersSortingFunction
+          : displayMilimetersDiameters(item)
     );
 
     this.filterData.dataSource.push(productSeriesDropdownFilter);
@@ -228,8 +231,8 @@ export class DetailsComponent implements OnInit {
     const selection = !event.selection
       ? undefined
       : Array.isArray(event.selection)
-      ? event.selection.map((item) => item.name)
-      : event.selection.name;
+      ? event.selection.map((item) => item.originalName)
+      : event.selection.originalName;
     const filter = event.filter;
     switch (true) {
       case this.filterData.dataSource.find((item) => item.label === 'Manufacturers') === filter:
@@ -314,9 +317,9 @@ export class DetailsComponent implements OnInit {
     filterPropertyPath: string,
     isfilterPropertyStabi: boolean,
     itemsAreGrouped: boolean = false,
+    sortFunction: (array: any[]) => any[] = (array) => array.sort(),
     getGroupNameFunction: (item: string) => string = () => undefined,
-    getDisplayNameFunction: (item: string) => string = (item) => item,
-    sortFunction: (array: any[]) => any[] = (array) => array.sort()
+    getDisplayNameFunction: (item: string) => string = (item) => item
   ): DropdownFilter {
     const dropdownFilter = new DropdownFilter();
     dropdownFilter.filterType = filterType;
@@ -330,6 +333,7 @@ export class DetailsComponent implements OnInit {
           return new DropdownFilterItem(
             Guid.create().toString(),
             getDisplayNameFunction(item),
+            item,
             getGroupNameFunction(item)
           );
         })),
@@ -367,7 +371,8 @@ export class DetailsComponent implements OnInit {
     }
 
     filter.data.forEach(
-      (filterItem) => (filterItem.disabled = !availableProperties.includes(filterItem.name) || filterItem.disabled)
+      (filterItem) =>
+        (filterItem.disabled = !availableProperties.includes(filterItem.originalName) || filterItem.disabled)
     );
   }
 
