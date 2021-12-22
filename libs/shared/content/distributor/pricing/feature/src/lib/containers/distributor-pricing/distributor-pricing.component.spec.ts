@@ -164,7 +164,7 @@ describe('DistributorPricingComponent', () => {
       (<any>router).events = routerNavigateSubject.asObservable();
 
       pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.pricingRequestCompleted = jasmine.createSpy('pricingRequestCompleted');
+      pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
     });
 
     it('should cancel the current pricing request when the user navigates and has not applied any prices', () => {
