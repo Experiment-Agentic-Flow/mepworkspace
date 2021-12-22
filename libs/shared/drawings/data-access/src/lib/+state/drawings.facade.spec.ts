@@ -6,6 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
@@ -24,6 +25,7 @@ import {
   QueryUploadedDrawings,
   RequestUploadDrawingBatch,
   SaveCalibratedDrawingScale,
+  SaveDocumentToConvert,
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
@@ -33,14 +35,22 @@ import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
+  let trimbleConversionService: TrimbleConversionService;
+
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
 
+    trimbleConversionService = MockService(TrimbleConversionService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      providers: [provideMockStore(), { provide: StateService, useFactory: () => stateService }],
+      providers: [
+        provideMockStore(),
+        { provide: StateService, useFactory: () => stateService },
+        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+      ],
     });
   });
 
@@ -155,6 +165,46 @@ describe('DrawingsFacade', () => {
       subject.loadAll('estimate-id-1');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
+    });
+  });
+
+  describe('uploadDrawings', () => {
+    it('should upload files to trimble conversion service', () => {
+      const promise = Promise.resolve();
+      spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const files = [{name: 'file-name'}] as File[];
+      const result = subject.uploadDrawings(files, 'estimate-id');
+
+      expect(result).toBe(promise);
+      expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
+    });
+
+    it('should save document to convert by file uploaded callback', () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      spyOn(subject, 'saveDocumentToConvert');
+      spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
+        expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
+        callback('file-name', 'drawing-id');
+        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', 'estimate-id', 'drawing-id');
+        return Promise.resolve();
+      });
+      subject.uploadDrawings([], 'estimate-id');
+    });
+  });
+
+  describe('saveDocumentToConvert', () => {
+    it('should dispatch SaveDocumentToConvert', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id')
+      );
     });
   });
 

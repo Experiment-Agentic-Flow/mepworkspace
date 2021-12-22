@@ -1,3 +1,4 @@
+import { OrchestrationEffects } from './+state/orchestration.effects';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -11,7 +12,9 @@ import { StateService as ApplicationSettingsStateServiceInterface } from '@hcwor
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
-  MepFeatureApi, MepFeatureAuthApi, SharedFeatureFlagsDataAccessModule
+  MepFeatureApi,
+  MepFeatureAuthApi,
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
@@ -24,7 +27,7 @@ import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/dat
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface
+  StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -52,12 +55,10 @@ import { ApplicationSettingsStateService } from './module-services/application-s
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
-
-
 
 @NgModule({
   declarations: [AppComponent],
@@ -81,7 +82,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     },
     {
       provide: ProjectSharedFeatureStateServiceInterface,
-      useExisting: ProjectsSharedFeatureStateService,
+      useExisting: ProjectsStateService,
     },
   ],
   imports: [
@@ -100,7 +101,7 @@ import { TranslocoRootModule } from './transloco-root.module';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,

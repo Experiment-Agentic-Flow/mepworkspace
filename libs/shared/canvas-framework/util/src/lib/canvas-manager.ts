@@ -53,6 +53,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +72,8 @@ export class CanvasManager {
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationMergeProcessor: AnnotationMergeProcessor
   ) {
     fabricExtensionsService.initialize();
 
@@ -286,7 +288,6 @@ export class CanvasManager {
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
-    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -354,6 +355,10 @@ export class CanvasManager {
     return true;
   }
 
+  setShowSegmentLength(segmentLength: boolean) {
+    Config.showSegmentLength = segmentLength !== false;
+  }
+
   teardown() {
     this.cancelRun(false);
 
@@ -417,15 +422,18 @@ export class CanvasManager {
     });
   }
 
-  activateMergeMode() {
+  activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
       type: 'notify',
     });
 
-    // Call the merge processor (to be implemented)
-    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+    this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
+  }
+
+  cancelMerge(){
+    this.annotationMergeProcessor.cancelMerge();
   }
 
   extractBackground() {
@@ -613,6 +621,14 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
+  }
+
+  removeAnnotationGroupById(groupId: string) {
+    const group = Selector.getObjectGroup(groupId);
+    group.forEach((obj, i) => {
+      ObjectUtils.destroy(group[i]);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   /**
