@@ -6,7 +6,7 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree,
+  WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
@@ -60,7 +60,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
   projects: ProjectModel[];
-  selectedProject: ProjectModel;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -156,11 +155,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       laborUnits: [],
       measurementUnits: [null, Validators.required],
       contentLanguageSelector: [null],
+      selectedProject: [null],
     });
     if (this.isCHLicense) {
       const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
       contentLanguageControl.setValidators([Validators.required]);
       contentLanguageControl.updateValueAndValidity();
+    }
+    if (this.isProjectSelectionEnabled) {
+      const projectSelectionControl = this.estimateForm.get('selectedProject');
+      projectSelectionControl.setValidators([Validators.required]);
+      projectSelectionControl.updateValueAndValidity();
     }
   }
 
@@ -171,7 +176,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
     this.isPopUpVisible = false;
-    this.selectedProject = null;
   }
 
   getEnumKeyAsString(scale: MeasurementSystem) {
@@ -182,7 +186,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.defaultMeasurementUnits$
       .pipe(take(1))
       .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
-
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
@@ -235,12 +238,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   public get showWarningForInvalidProject() {
-    return this.selectedProject == null && this.isOnSubmit;
+    return this.isOnSubmit && this.getControlValue('selectedProject') == null;
   }
 
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
-
     return isWhitespace ? { whitespace: true } : null;
   }
 
@@ -332,7 +334,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
-    if (!this.selectedProject && this.isProjectSelectionEnabled) {
+    if (this.isProjectSelectionEnabled && !this.getControlValue('selectedProject')) {
       return true;
     }
     if (this.isNewEstimate) {

@@ -5,7 +5,7 @@ import {
   ApplicationType,
   ContentLanguage,
   DiscriminatorIndustry,
-  WorkBreakdownTree,
+  WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
@@ -63,16 +63,16 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     applicationId$: of(),
-    resetUsedWorkBreakdowns() {},
+    resetUsedWorkBreakdowns() { },
     get allUserProjects$() {
       return of(allUserProjects);
     },
-    setProjectId(id: string) {},
+    setProjectId(id: string) { },
   };
 
   const estimatesFacadeStub = {
-    createEstimate() {},
-    editEstimate() {},
+    createEstimate() { },
+    editEstimate() { },
     isActionResultSuccessfull$: of(true),
   };
 
@@ -201,6 +201,21 @@ describe('ManageEstimateComponent', () => {
       expect(element).not.toBeNull();
     });
   });
+
+  describe('selectedProject', () => {
+    it('should set validation on selectProject', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isProjectSelectionEnabled = true;
+      fixture.detectChanges();
+
+      const estimateprojectSelectControl = component.estimateForm.get('selectedProject');
+      estimateprojectSelectControl.setValue(null);
+      component.isOnSubmit = true;
+
+      expect(estimateprojectSelectControl.errors).toBeDefined();
+  })
+})
 
   describe('Methods', () => {
     describe('closePopUp', () => {
@@ -1246,6 +1261,7 @@ describe('ManageEstimateComponent', () => {
         measurementUnits: null,
         estimateName: '',
         contentLanguageSelector: '',
+        selectedProject: null,
       });
 
       fixture.detectChanges();
@@ -1269,6 +1285,7 @@ describe('ManageEstimateComponent', () => {
         measurementUnits: null,
         estimateName: 'name',
         contentLanguageSelector: '',
+        selectedProject: null,
       });
 
       fixture.detectChanges();
@@ -1507,7 +1524,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.selectedProject = null;
+      component.estimateForm.get('selectedProject').setValue(null);
       component.isProjectSelectionEnabled = true;
 
       const result = component.isEstimateDataFormInvalid();
@@ -1529,7 +1546,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.selectedProject = null;
+      component.estimateForm.get('selectedProject').setValue(null);
       component.isProjectSelectionEnabled = false;
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
@@ -1553,14 +1570,14 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.selectedProject = {
+      component.estimateForm.get('selectedProject').setValue({
         id: '1',
         name: 'test',
         description: '',
         startDate: '',
         endDate: '',
         licenseId: '152',
-      };
+      });
       component.isProjectSelectionEnabled = true;
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
@@ -2019,7 +2036,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.selectedProject = null;
+      component.estimateForm.get('selectedProject').setValue(null);
       component.isOnSubmit = true;
 
       const result = component.showWarningForInvalidProject;
@@ -2032,7 +2049,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.selectedProject = null;
+      component.estimateForm.get('selectedProject').setValue(null);
       component.isOnSubmit = false;
 
       const result = component.showWarningForInvalidProject;
@@ -2045,14 +2062,14 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.selectedProject = {
+      component.estimateForm.get('selectedProject').setValue({
         id: '1',
         name: 'test',
         description: '',
         startDate: '',
         endDate: '',
         licenseId: '152',
-      };
+      });
       component.isOnSubmit = true;
 
       const result = component.showWarningForInvalidProject;
