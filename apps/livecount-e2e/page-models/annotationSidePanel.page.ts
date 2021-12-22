@@ -14,14 +14,14 @@ export class AnnotationSidePanelPage {
   annotationPropertiesHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="annotation-title"]'));
   annotationPropertiesDetailsAnnotationType = element(by.id('annotation-content')).element(by.css('[class="annotation-type col"]'));
   annotationPropertiesDetailsAnnotationLengthCount = element(by.id('annotation-content')).element(by.css('[class="annotation-type col-4"]'));
-  annotationPropertiesDetailsUserName = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="annotation-details"]'));
+  annotationPropertiesDetailsUserName = element(by.id('annotation-content')).element(by.css('div:nth-of-type(2) > .annotation-detail-value'));
   annotationPropertiesDetailsWorkspaceName = element(by.id('updateWorkspaceNameInput'));
   annotationPropertiesDetailsWorkspaceScale = element(by.id('updateWorkspaceScaleInput'));
-  annotationPropertiesDetailsTotalLengthAndCount = element(by.id('annotation-content')).element(by.css('ddiv:nth-of-type(3) .annotation-detail-value'));
   closeAnnotationSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
   annotationSidePanelQuantityByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   annotationSidePanelStyleDropdown = element(by.id('style-section')).element(by.id('style-selector'));
   annotationSidePanelLayerDropdown = element(by.id('layer-section')).element(by.id('layer-selector'));
+  checkboxIncludeInCount = element(by.id('annotation-content')).element(by.css('div.row > div.annotation-details.col > input'));
   annotationPropertiesNoteText = element(by.id('updatNoteForm')).element(by.id('updateNoteTextInput'));
 
   public async GetTextAnnotationSidePanelHeader() {
@@ -84,6 +84,9 @@ export class AnnotationSidePanelPage {
     return await this.EventHandler.GetElementText(this.annotationSidePanelLayerDropdown);
   };
 
+  public async ClickCheckboxIncludeInCount() {
+    await this.EventHandler.Click(this.checkboxIncludeInCount);
+  }
   public async GetTextAnnotationPropertiesDetailsLengthCount() {
     return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsAnnotationLengthCount);
   };

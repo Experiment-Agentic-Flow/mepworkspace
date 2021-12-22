@@ -5,7 +5,6 @@ import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.p
 import { CanvasToolbarHelper } from '../../helpers/canvas/canvasToolBar.helper';
 import { ContextMenuHelper } from '../../helpers/contextMenu/contextMenu.helper';
 import { CopyPasteHelper } from '../../helpers/copyPaste/copyPaste.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
@@ -44,7 +43,7 @@ describe('Copy Paste Circle Annotation and verify annotation side panel properti
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Circle');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('17688.33 ft');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('531.99 ft');
     });
@@ -68,7 +67,7 @@ describe('Copy Paste Circle Annotation and verify annotation side panel properti
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Circle');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('17 ft');
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('5 ft');
     });

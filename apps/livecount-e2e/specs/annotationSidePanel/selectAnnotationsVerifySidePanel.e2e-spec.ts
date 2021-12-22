@@ -38,28 +38,13 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify side panel header', async () => {
+    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
-    });
-
-    it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
@@ -75,28 +60,13 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify side panel header', async () => {
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
   
@@ -113,28 +83,13 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify side panel header', async () => {
+    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
-    });
-
-    it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
@@ -150,28 +105,13 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify side panel header', async () => {
+    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
@@ -187,28 +127,13 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify side panel header', async () => {
+    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - vverify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
   
@@ -225,32 +150,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify side panel header', async () => {
+    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
-    });
-
-    it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Manual Count annotation - verify side panel and annotation properties', () => {
+  describe('Draw Manual Count annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord600, CoordinatesResources.XCoord700];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150];
@@ -261,32 +171,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Manual Count annotation - verify side panel header', async () => {
+    it('should draw Manual Count annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Manual Count annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Manual Count annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Manual Count annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Manual Count annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
-    });
-
-    it('should draw Manual Count annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Length annotation - verify side panel and annotation properties', () => {
+  describe('Draw Length annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
@@ -297,32 +192,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Length annotation - verify side panel header', async () => {
+    it('should draw Length annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Length annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Length annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Length annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Length annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Length');
-    });
-
-    it('should draw Length annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Polygon annotation - verify side panel and annotation properties', () => {
+  describe('Draw Polygon annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500, CoordinatesResources.XCoord500, CoordinatesResources.XCoord300];
       const yArray = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord250, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
@@ -333,32 +213,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Polygon annotation - verify side panel header', async () => {
+    it('should draw Polygon annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Polygon annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Polygon annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Polygon annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Polygon annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon');
-    });
-
-    it('should draw Polygon annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Rectangle annotation - verify side panel and annotation properties', () => {
+  describe('Draw Rectangle annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord600, CoordinatesResources.XCoord700];
       const yArray = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord300];
@@ -369,32 +234,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Rectangle annotation - verify side panel header', async () => {
+    it('should draw Rectangle annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Rectangle annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Rectangle annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Rectangle annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Rectangle annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangle');
-    });
-
-    it('should draw Rectangle annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');  
     });
   });
 
-  describe('Draw Circle annotation - verify side panel and annotation properties', () => {
+  describe('Draw Circle annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord950];
       const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
@@ -405,32 +255,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
     
-    it('should draw Circle annotation - verify side panel header', async () => {
+    it('should draw Circle annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Circle annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Circle annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Circle annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Circle annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Circle');
-    });
-
-    it('should draw Circle annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Note annotation - verify side panel and annotation properties', () => {
+  describe('Draw Note annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = CoordinatesResources.XCoord300;
       const yArray = CoordinatesResources.YCoord400;
@@ -442,32 +277,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray, yArray);
     });
     
-    it('should draw Note annotation - verify side panel header', async () => {
+    it('should draw Note annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Note annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Note annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Note annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Note annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Note');
-    });
-
-    it('should draw Note annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Line Highlighter annotation - verify side panel and annotation properties', () => {
+  describe('Draw Line Highlighter annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord500, CoordinatesResources.XCoord700];
       const yArray = [CoordinatesResources.YCoord400, CoordinatesResources.YCoord600];
@@ -478,32 +298,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
     });
     
-    it('should draw Line Highlighter annotation - verify side panel header', async () => {
+    it('should draw Line Highlighter annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Line Highlighter annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Line Highlighter annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Line Highlighter annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Line Highlighter annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Line Highlighter');
-    });
-
-    it('should draw Line Highlighter annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Freehand Highlighter annotation - verify side panel and annotation properties', () => {
+  describe('Draw Freehand Highlighter annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord800, CoordinatesResources.XCoord850];
       const yArray = [CoordinatesResources.YCoord400, CoordinatesResources.YCoord600];
@@ -514,32 +319,17 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
     });
     
-    it('should draw Freehand Highlighter annotation - verify side panel header', async () => {
+    it('should draw Freehand Highlighter annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Freehand Highlighter annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Freehand Highlighter annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Freehand Highlighter annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Freehand Highlighter annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
-    });
-
-    it('should draw Freehand Highlighter annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
 
-  describe('Draw Dimension annotation - verify side panel and annotation properties', () => {
+  describe('Draw Dimension annotation with Default Style and Layer - verify side panel and annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
@@ -550,28 +340,14 @@ describe('Draw annotations and verify side panel and annotation properties', () 
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
     });
     
-    it('should draw Dimension annotation - verify side panel header', async () => {
+    it('should draw Dimension annotation with Default Style and Layer - verify side panel and annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
-    });
-
-    it('should draw Dimension annotation - verify style header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationStyleHeader()).toBe('Style');
-    });
-
-    it('should draw Dimension annotation - verify layer header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationLayerHeader()).toBe('Layer');
-    });
-
-    it('should draw Dimension annotation - verify annotation properties header', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesHeader()).toBe('Annotation Properties');
-    });
-
-    it('should draw Dimension annotation - verify details annotation from annotation properties', async () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
-    });
-
-    it('should draw Dimension annotation - verify details user from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('User: LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
     });
   });
+  
 });
