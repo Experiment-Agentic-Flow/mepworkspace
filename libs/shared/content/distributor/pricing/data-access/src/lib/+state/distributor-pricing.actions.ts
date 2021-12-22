@@ -10,6 +10,8 @@ export enum DistributorPricingActionTypes {
   PublishDistributors = '[DistributorPricing] Publish Distributors',
   PublishDistributorsSuccess = '[DistributorPricing] Publish Distributors Success',
   PublishDistributorsFailure = '[DistributorPricing] Publish Distributors Failure',
+  ApplyPricingSelections = '[DistributorPricing] Apply Pricing Selections',
+  ApplyPricingSelectionsSuccess = '[DistributorPricing] Apply Pricing Selections Success',
 }
 
 export const selectDistributors = createAction(
@@ -37,3 +39,7 @@ export const publishDistributors = createAction(
 export const publishDistributorsSuccess = createAction(DistributorPricingActionTypes.PublishDistributorsSuccess);
 
 export const publishDistributorsFailure = createAction(DistributorPricingActionTypes.PublishDistributorsFailure);
+
+export const applyPricingSelections = createAction(DistributorPricingActionTypes.ApplyPricingSelections);
+
+export const applyPricingSelectionsSuccess = createAction(DistributorPricingActionTypes.ApplyPricingSelectionsSuccess);
