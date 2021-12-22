@@ -572,8 +572,8 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-allItemsAvailable', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: true, id: 'someID2', name: 'item2' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: true, id: 'someID2', displayName: 'item2', originalName: 'item2' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -597,8 +597,8 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-onlyFilterItemsAvailable', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: true, id: 'someID2', name: 'item2' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: true, id: 'someID2', displayName: 'item2', originalName: 'item2' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -620,7 +620,7 @@ describe('DetailsComponent', () => {
 
     expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
     filter.data.forEach((item) => {
-      if (item.name === 'item1') {
+      if (item.displayName === 'item1') {
         expect(item.disabled).toBeFalsy();
       } else {
         expect(item.disabled).toBeTruthy();
@@ -631,9 +631,9 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-filterAlreadyDisabledItems', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: false, id: 'someID2', name: 'item2' },
-      { disabled: false, id: 'someID3', name: 'item3' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: false, id: 'someID2', displayName: 'item2', originalName: 'item2' },
+      { disabled: false, id: 'someID3', displayName: 'item3', originalName: 'item3' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -650,7 +650,7 @@ describe('DetailsComponent', () => {
 
     expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
     filter.data.forEach((item) => {
-      if (item.name === 'item2') {
+      if (item.displayName === 'item2') {
         expect(item.disabled).toBeFalsy();
       } else {
         expect(item.disabled).toBeTruthy();

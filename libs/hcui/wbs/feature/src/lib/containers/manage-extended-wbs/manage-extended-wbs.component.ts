@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { map, takeUntil } from 'rxjs/operators';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
@@ -35,7 +35,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  customerWbsNodes: WbsNode[] = [];
+  customerWbsNodes: WbsNodeExtended[] = [];
   deletedWbsNodes: WbsNode[] = [];
   dataSource: DataSource;
   customerForestId: string;
@@ -86,38 +86,49 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    combineLatest([this.wbsFacade.customerWbsNodes$, this.wbsStateService.estimateWbsTreeList$])
-      .pipe(
-        takeUntil(this.unsubscribe),
-        map(([customerWbsNodes, wbsTreeList]) => {
-          this.customerWbsNodes = cloneDeep(customerWbsNodes);
+    const wbsTreeList$ = this.wbsStateService.estimateWbsTreeList$.pipe(
+      switchMap((estimateWbsTreeList) => {
+        const wbsTreeList = cloneDeep(estimateWbsTreeList);
+        return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+          map((data) => {
+            wbsTreeList.forEach((wbsTree) => {
+              wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
+            });
+            return wbsTreeList;
+          })
+        );
+      }),
+      take(1)
+    );
 
-          this.emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
-          //Add fake tree to empty category
-          this.emptyCategories.forEach((category) => {
-            const newNode = <any>{
-              id: Guid.create().toString(),
-              nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-              treeId: category.id,
-              forestId: this.customerForestId,
-              isPlaceholderRow: true,
-            };
-            this.customerWbsNodes.push(newNode);
-          });
+    combineLatest([this.wbsFacade.customerWbsNodes$, wbsTreeList$, this.wbsFacade.customerForestId$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
+        this.customerForestId = customerForestId;
+        this.customerWbsNodes = cloneDeep(customerWbsNodes);
+        this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, this.customerWbsNodes);
 
-          //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
-          //without updating the data source manually, the node will have the id set with the key of the new added row
-          if (this.emptyCategories.length > 0 || this.isNodeReactivated) {
-            this.updateDataSource();
-            this.isNodeReactivated = false;
-          }
-        })
-      )
-      .subscribe();
+        this.emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
+        //Add fake tree to empty category
+        this.emptyCategories.forEach((category) => {
+          const newNode = <any>{
+            id: Guid.create().toString(),
+            nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+            treeId: category.id,
+            forestId: this.customerForestId,
+            color: category.color,
+            isPlaceholderRow: true,
+          };
+          this.customerWbsNodes.push(newNode);
+        });
 
-    this.wbsFacade.customerForestId$.pipe(takeUntil(this.unsubscribe)).subscribe((customerForestId) => {
-      this.customerForestId = customerForestId;
-    });
+        //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
+        //without updating the data source manually, the node will have the id set with the key of the new added row
+        if (this.emptyCategories.length > 0 || this.isNodeReactivated) {
+          this.updateDataSource();
+          this.isNodeReactivated = false;
+        }
+      });
 
     this.configureGridOptions();
     this.updateDataSource();
@@ -171,6 +182,20 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     dxGridInstance.clearSelection();
     this.wbsFacade.toggleManageWbsSlider(false);
   }
+
+  onCellPrepared = (e: any) => {
+    // Add a left colored border for all rows of type 'data' and the columns containing tag name (column at index 1)
+    if (e && e.columnIndex === 1 && e.rowType === 'data' && e.data) {
+      e.cellElement.style.borderLeft = '2px solid';
+      e.cellElement.style.borderLeftColor = e.data.color;
+    }
+    // Add a left colored border for all rows of type 'group' that are displaying the category name (the displayValue type is string)
+    if (e && e.rowType === 'group' && typeof e.displayValue === 'string' && e.data) {
+      const color = e.data.collapsedItems ? e.data.collapsedItems[0].color : e.data.items[0].color;
+      e.cellElement.style.borderLeft = '2px solid';
+      e.cellElement.style.borderLeftColor = color;
+    }
+  };
 
   onEditCanceled() {
     const gridInstance = this.mepGrid.dxGrid.instance;
@@ -288,7 +313,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         newNode.deleted = false;
         this.isNodeReactivated = true;
 
-        this.wbsFacade.bulkUpdateNodes([nodeForReactivation], this.customerForestId, nodeForReactivation.treeId);
+        this.wbsFacade.bulkUpdateNodes([newNode], this.customerForestId, nodeForReactivation.treeId);
       } else {
         newNode = {
           id: this.newWbsTagNode.id,
@@ -363,6 +388,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.onEditorPrepared = this.onEditorPrepared;
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoving = () => this.onRowRemoving();
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
@@ -393,6 +419,23 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     this.gridOptions.extensionMethods = createExtensionMethods(<WBSGridExtensionMethods>{
       customerForestId: this.customerForestId,
+    });
+  }
+
+  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+    return nodes.map((node) => {
+      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
+      const nodeExtended: WbsNodeExtended = {
+        id: node.id,
+        nodeName: node.nodeName,
+        treeId: node.treeId,
+        forestId: node.forestId,
+        treeName: treeInfo?.name,
+        color: treeInfo?.color,
+        isSelected: false,
+      };
+
+      return nodeExtended;
     });
   }
 
