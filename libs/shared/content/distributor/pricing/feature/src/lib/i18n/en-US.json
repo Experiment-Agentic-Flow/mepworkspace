@@ -1,12 +1,4 @@
 {
-  "distributorsGrid": {
-    "listTitle": "Pick Distributors",
-    "noDataInfographicTitle": "No Distributor Connections",
-    "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started",
-    "distributorId": "Distributor ID",
-    "distributorName": "Distributor Name",
-    "distributorAddress": "Distributor Address"
-  },
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
@@ -16,13 +8,19 @@
     "getPricesDisableTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting distributor pricing may take a few minutes",
+    "applySelections": "Apply Selections",
+    "applySelectionsTooltip": "Apply Selections",
+    "applySelectionsDisabledTooltip": "To apply selections, select prices first"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",
     "size": "Size",
     "priceUnit": "Price Unit",
     "quantity": "Quantity",
-    "acceptedPrice": "Accepted Price"
+    "acceptedPrice": "Accepted Price",
+    "budget": "Budget"    
   }
 }

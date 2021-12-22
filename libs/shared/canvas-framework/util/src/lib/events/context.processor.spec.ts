@@ -158,9 +158,9 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('canToggleAdders', () => {
+  describe('canToggleAddersAndElevations', () => {
     it('should return false if run is not active', () => {
-      const result = contextProcessor.canToggleAdders({
+      const result = contextProcessor.canToggleAddersAndElevations({
         activeRun: false,
         runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
       } as ContextInfo);
@@ -169,7 +169,7 @@ describe('ContextProcessor', () => {
 
     describe('if run is active', () => {
       it(`should return true if run type is connectedLine`, () => {
-        const result = contextProcessor.canToggleAdders({
+        const result = contextProcessor.canToggleAddersAndElevations({
           activeRun: true,
           runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         } as ContextInfo);
@@ -194,7 +194,7 @@ describe('ContextProcessor', () => {
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
-          const result = contextProcessor.canToggleAdders({
+          const result = contextProcessor.canToggleAddersAndElevations({
             activeRun: true,
             runType: groupType,
           } as ContextInfo);
@@ -338,6 +338,29 @@ describe('ContextProcessor', () => {
     });
   });
 
+  describe('canAddPointToLine()', () => {
+    it('should return false if active run is in progress', () => {
+      const result = contextProcessor.canAddPointToLine({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object supports add point', () => {
+      const mock = { activeRun: false, selectedObject: {} };
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
+
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject);
+    });
+  });
+
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
       const mock = { activeRun: true, selectedObject: { id: 'a1' } };
@@ -355,7 +378,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' },{ id: 'b2' }]
       };
@@ -384,7 +407,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' },{ id: 'b2' }]
       };

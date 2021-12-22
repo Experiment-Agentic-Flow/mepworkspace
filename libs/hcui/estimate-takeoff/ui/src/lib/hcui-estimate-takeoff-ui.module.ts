@@ -10,16 +10,16 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
-import { WorkBreakdownCellTemplateComponent } from './components/templates/work-breakdown-cell-template.component';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { WorkBreakdownEditCellTemplateComponent } from './components/templates/work-breakdown-edit-cell-template.component';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
+import { MeasureTypeCellTemplateComponent } from './components/templates/measure-type-cell-template.component';
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -39,22 +39,21 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
-    WorkBreakdownCellTemplateComponent,
-    WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
+    MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
-    TakeoffItemBasicDetailComponent
+    TakeoffItemBasicDetailComponent,
+    ReplaceSizeHeaderCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
     PriceLaborUnitCellTemplateComponent,
-    WorkBreakdownCellTemplateComponent,
-    WorkBreakdownEditCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
+    MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent
   ],
 })

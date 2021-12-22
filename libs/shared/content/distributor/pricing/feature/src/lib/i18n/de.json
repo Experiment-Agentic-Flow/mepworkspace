@@ -1,11 +1,4 @@
 {
-  "distributorsGrid": {
-    "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
-    "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen",
-    "distributorId": "Lieferant-ID",
-    "distributorName": "Name des Lieferanten",
-    "distributorAddress": "Adresse des Lieferanten"
-  },
   "priceSettingsPage": {
     "priceSettings": "Einstellungen zur Preisgestaltung",
     "getPrices": "Preise erhalten",
@@ -15,13 +8,19 @@
     "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
   },
   "priceResultsPage": {
-    "priceResults": "Preisfindungsergebnisse"
+    "priceResults": "Preisfindungsergebnisse",
+    "priceReceivingHeader": "Preisermittlung ausführen",
+    "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern",
+    "applySelections": "Auswahlen anwenden",
+    "applySelectionsTooltip": "Auswahlen anwenden",
+    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus"    
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
     "size": "Abmessung",
     "priceUnit": "Preiseinheit",
     "quantity": "Menge",
-    "acceptedPrice": "Akzeptierter Preis"
+    "acceptedPrice": "Akzeptierter Preis",
+    "budget": "Budget"  
   }
 }

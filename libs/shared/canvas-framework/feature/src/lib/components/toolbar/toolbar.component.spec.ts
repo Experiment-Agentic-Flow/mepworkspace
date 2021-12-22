@@ -251,12 +251,41 @@ describe('ToolbarComponent', () => {
   });
 
   describe('onChanges', () => {
+    it('should set tools using filterTools() if there is a filter', () => {
+      component.filter = TOOL_CATEGORY.annotations;
+      
+      component.ngOnChanges();
+
+      expect(component.tools.length).toBe(2);
+      expect(component.tools[0].id).toBe('3');
+      expect(component.filterTools).toHaveBeenCalledWith(TOOL_CATEGORY.annotations);
+    });
+
     [true, false].forEach((value) => {
-      it('should set autoCount state based on isAutoCountResultsEnabled flag', () => {
+      it(`should set autoCount state to ${value} when isAutoCountResultsEnabled is ${value}`, () => {
         component.isAutoCountResultsEnabled = value;
         component.ngOnChanges();
         expect(autoCountTool.state).toEqual(value);
       });
+    });
+  });
+
+  describe('disableTool', () => {
+    it('should call disableTool and return true if tool.name is dimensionLine', () => {
+      const mockCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        category: TOOL_CATEGORY.commands,
+        state: false,
+        name: 'name',
+        cssIcon: 'css',
+        id: 'aaa',
+        tool: { name: 'dimensionLine' }
+      };
+      component.isIsometric = true;
+     const result = component.disableTool(mockCommand);
+
+      expect(result).toBeTruthy();
+      expect(component.isIsometric).toBeTruthy();
     });
   });
 });

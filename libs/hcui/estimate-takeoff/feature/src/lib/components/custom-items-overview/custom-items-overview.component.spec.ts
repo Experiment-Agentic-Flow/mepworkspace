@@ -11,7 +11,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';
 import { By } from '@angular/platform-browser';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -26,7 +26,6 @@ describe('CustomItemsOverviewComponent', () => {
         selectedEstimateId$: EMPTY,
         accessToken$: EMPTY,
         wbsLastCreatedNode$: EMPTY,
-        lastUsedNode$: EMPTY,
         currencySymbol$: EMPTY,
         isEUContent$: EMPTY,
         estimateIndustry$: EMPTY,
@@ -49,7 +48,6 @@ describe('CustomItemsOverviewComponent', () => {
           MockComponent(TakeoffCreateCustomItemComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(CustomItemGridComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [

@@ -67,6 +67,15 @@ describe('CursorEventsProcessor', () => {
       expect(result).toBe(contextInfo);
     });
 
+    it('should set the canvasClickPoint to be the ActiveCanas pointer', () => {
+      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
+
+      const result = subject.onContextMenu(mouseEvent);
+
+      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(result.canvasClickPoint).toEqual(ActiveCanvas.canvas.getPointer(mouseEvent));
+    });
+
     it('should cancel pan if returning context info', fakeAsync(() => {
       (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
 

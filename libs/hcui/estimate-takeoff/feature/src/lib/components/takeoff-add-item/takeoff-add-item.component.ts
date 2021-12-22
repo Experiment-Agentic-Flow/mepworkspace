@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-
-import { Catalog, EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -50,12 +49,14 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchVisible = false;
   isManageWbsVisible = false;
   wbsNodes$: Observable<WbsNode[]>;
-  selectedWbsNode$: Observable<WbsNode>;
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
   isAutomaticFittingsEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
+  isAutoFittingsToggleVisible$: Observable<boolean>;
+  isCountMeasureType$: Observable<boolean>;
+  generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -123,7 +124,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
       this.isManageWbsVisible = isManageWbsSliderOpen;
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
 
     if (this.isCustomizeAssemblyEnabled) {
@@ -159,6 +159,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
           this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
+          this.showAutomaticFittings = false;
         }
         this.updateLaborAndPriceModel();
       });
@@ -199,9 +200,33 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
-    
-    this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
+
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
+    this.isCountMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((lineItem) => lineItem != null),
+      map((lineItem) => {
+        if (lineItem.measureType === ItemMeasureType.Count) {
+          return true;
+        }
+        return false;
+      })
+    );
+
+    this.isAutoFittingsToggleVisible$ = combineLatest([
+      this.stateService.isAutomaticFittingsEnabled$,
+      this.isCountMeasureType$,
+    ]).pipe(
+      map(
+        ([isAutomaticFittingsEnabled, isCountMeasureType]) =>
+          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isCountMeasureType === false
+      )
+    );
+
+    combineLatest([this.isAutoFittingsToggleVisible$, this.estimateTakeoffFacade.isAutoFittingsToggled$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
+        this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
+      });
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -265,7 +290,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
     }
 
-    this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    if (this.generateAutomaticFittings) {
+      this.estimateTakeoffFacade.buildLineItemWithAutomaticFittings(this.estimateLineItem, wbsNodes);
+    } else {
+      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    }
 
     this.takeoffCommitted.emit();
     this.isFormSubmitted = false;

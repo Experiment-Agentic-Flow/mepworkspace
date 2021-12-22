@@ -4,22 +4,21 @@ import {
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { locale } from 'devextreme/localization';
-
 import { combineLatest, Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
+import { menuType } from './menu/menu-type';
 
 @Component({
   selector: 'mep-app',
@@ -34,7 +33,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsFacade: ProjectsFacade,
     private navigationFacade: NavigationFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private aptrinsicService: AptrinsicService,
     private readonly renderer: Renderer2,
@@ -42,7 +40,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     combineLatest([
@@ -53,12 +51,12 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([menu, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe(([menuType, selectedEstimate, selectedProject]) => {
-        if (menuType === HcuiMenuType.Projects && selectedProject) {
+      .subscribe(([menu, selectedEstimate, selectedProject]) => {
+        if (menu === menuType.projects && selectedProject) {
           this.navigationFacade.setTitle(selectedProject.name);
-        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
+        } else if (menu === menuType.estimates && selectedEstimate) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);

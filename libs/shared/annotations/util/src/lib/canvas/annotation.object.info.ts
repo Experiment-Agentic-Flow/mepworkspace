@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
@@ -24,6 +25,10 @@ export class AnnotationObjectInfo {
       default:
         return false;
     }
+  }
+
+  isLinked(obj: Annotation) {
+    return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
 
   static isWorkspace(obj: { groupType: string }) {
@@ -55,12 +60,27 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportAddPointToLine(obj) {
+    if (!obj || !obj.type || !obj.groupType) {
+      return false;
+    }
+
+    const isLine = obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+    return !obj.isIsometric && isLine;
+  }
+
   static supportSplit(obj, group, subGroup) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
 
-    if (this.haveMultipageLink(group)){
+    // Prevent user from splitting linked annotations until that functionality is implemented
+    if (AnnotationObjectInfo.prototype.isLinked(obj)) {
+      return false;
+    }
+
+    if (this.haveMultipageLink(group)) {
       return false;
     }
 
@@ -82,6 +102,11 @@ export class AnnotationObjectInfo {
 
   static supportMerge(group) {
     if (!Array.isArray(group) || group.length < 1) {
+      return false;
+    }
+
+    // Prevent user from merging linked annotations until that functionality is implemented
+    if (AnnotationObjectInfo.prototype.isLinked(group[0])) {
       return false;
     }
 

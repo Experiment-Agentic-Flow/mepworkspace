@@ -40,18 +40,6 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return cacheLineItemToCreate action', () => {
-    expect(
-      EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <EstimateLineItem>{}, node: <WbsNode>{} }).type
-    ).toBe('[EstimateTakeoff] Cache Line Item To Create');
-  });
-
-  it('should return saveLineItem action', () => {
-    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Save Line Item'
-    );
-  });
-
   it('should return addAssemblyItem action', () => {
     expect(EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff]  Add an Assembly Item'
@@ -63,5 +51,26 @@ describe('EstimateTakeoff Actions', () => {
       EstimateTakeoffActions.buildLineItem({ estimateLineItem: <EstimateLineItem>{}, wbsNodes: <WbsNodeExtended[]>{} })
         .type
     ).toBe('[EstimateTakeoff] Build Line Item');
+  });
+
+  it('should return buildLineItemWithAutomaticFittings action', () => {
+    expect(
+      EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
+        estimateLineItem: <EstimateLineItem>{},
+        wbsNodes: <WbsNodeExtended[]>{},
+      }).type
+    ).toBe('[EstimateTakeoff] Build Line Item With Automatic Fittings');
+  });
+
+  it('should return createLineItems action', () => {
+    expect(EstimateTakeoffActions.createLineItems({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
+      '[EstimateTakeoff] Create Line Items'
+    );
+  });
+
+  it('should return createLineItemsSuccess action', () => {
+    expect(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
+      '[EstimateTakeoff] Create Line Items Success'
+    );
   });
 });

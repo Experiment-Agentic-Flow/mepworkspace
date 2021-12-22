@@ -1,0 +1,28 @@
+{
+  "contextMenu": {
+    "addPoint": "Punkt hinzufügen",
+    "split": "Teilen",
+    "merge": "Zusammenführen",
+    "commit": "Übernehmen",
+    "cancel": "Abbrechen",
+    "bringToFront": "Nach vorne bringen",
+    "bringForward": "Vorwärts bringen",
+    "sendBackward": "Rückwärts senden",
+    "sendToBack": "Nach hinten senden",
+    "lock": "Sperren",
+    "unlock": "Entriegeln",
+    "addToRun": "Zum Ausführen hinzufügen",
+    "undoInRun": "Rückgängig machen",
+    "deleteAnnotation": "Löschen",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "adder": {
+      "enable": "Addierer aktivieren",
+      "disable": "Addierer deaktivieren"
+    },
+    "elevation": {
+      "enable": "Höhe aktivieren",
+      "disable": "Höhe deaktivieren"
+    }
+  }
+}

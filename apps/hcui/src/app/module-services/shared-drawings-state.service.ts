@@ -15,6 +15,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
+  useTrimbleConversionService$: Observable<boolean>;
   lcFeatures$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
@@ -31,6 +32,8 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   drawingsConvertURI = this.config.drawingsConvertURI;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   constructor(
     private takeoffService: TakeoffService,
@@ -56,6 +59,9 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

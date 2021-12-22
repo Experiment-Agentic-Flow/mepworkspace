@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AnnotationObjectInfo, AnnotationObjectStyler, AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+  StyleConstants,
+} from '@hcworkspace/shared/annotations/util';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -13,6 +19,7 @@ import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import Calculate from './calculate';
+import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -161,6 +168,13 @@ export default class Utilities {
   }
 
   static resetActiveTool() {
+    const secondarySearchArea = ActiveTool.tool.secondarySearchArea as SecondarySearchArea;
+
+    if (secondarySearchArea) {
+      const rectangles = Selector.getObjectGroup(secondarySearchArea.searchId) as fabric.Object[];
+      ActiveCanvas.canvas.remove(...rectangles);
+    }
+
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     ActiveRun.inProgress = false;
@@ -284,69 +298,71 @@ export default class Utilities {
 
     if (line2) {
       ActiveCanvas.canvas.remove(line2.lengthText);
-      
-      const lengths = this.getLineLengths(line2,line2.x2, line2.y2,p.isIsometric,abs);
+
+      const lengths = this.getLineLengths(line2, line2.x2, line2.y2, p.isIsometric, abs);
 
       line2.set({
-        'x1': abs.left,
-        'y1': abs.top,
-        'rawLength': lengths.rawLength,
-        'length': lengths.length
+        x1: abs.left,
+        y1: abs.top,
+        rawLength: lengths.rawLength,
+        length: lengths.length,
       });
-      
+
       line2.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
+      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+        //things we don't need the line length displayed
         if (line2.decorations) {
-            line2.updateDecorations(true);
-            line2.showDecorations(true);
+          line2.updateDecorations(true);
+          line2.showDecorations(true);
         }
       }
-    } 
-    
+    }
+
     if (line1) {
-      const lengths = this.getLineLengths(line1,line1.x1,line1.y1,p.isIsometric,abs);
+      const lengths = this.getLineLengths(line1, line1.x1, line1.y1, p.isIsometric, abs);
 
       line1.set({
-        'x2': abs.left,
-        'y2': abs.top,
-        'rawLength': lengths.rawLength,
-        'length': lengths.length
+        x2: abs.left,
+        y2: abs.top,
+        rawLength: lengths.rawLength,
+        length: lengths.length,
       });
-        
+
       line1.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
+      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+        //things we don't need the line length displayed
         if (line1.decorations) {
-            line1.updateDecorations(true);
-            line1.showDecorations(true);
+          line1.updateDecorations(true);
+          line1.showDecorations(true);
         }
       }
-    } 
+    }
   }
 
-  private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
+  private static getLineLengths(line, x, y, isIsometric, absoluteCoords) {
     let lineRawLength = Calculate.getLineLength(x, y, absoluteCoords.left, absoluteCoords.top);
     let lineLength = 0;
 
-    if (!line.counted){
-      return {rawLength: 0, length: 0};
+    if (!line.counted) {
+      return { rawLength: 0, length: 0 };
     }
 
     if (!isIsometric) {
       if (line.detailScaleMultiplier) {
-          lineLength = (lineRawLength * line.detailScaleMultiplier);
+        lineLength = lineRawLength * line.detailScaleMultiplier;
       } else {
-          lineLength = (lineRawLength * Config.SCALEMULTIPLIER);
+        lineLength = lineRawLength * Config.SCALEMULTIPLIER;
       }
 
       lineLength = Math.round(lineLength * 1e2) / 1e2;
     } else {
-        lineRawLength = line.rawLength;
-        lineLength = line.length;
+      lineRawLength = line.rawLength;
+      lineLength = line.length;
     }
 
-    return {rawLength: lineRawLength, length: lineLength};
+    return { rawLength: lineRawLength, length: lineLength };
   }
 
   static getObjectGroupCounts(group: any) {
@@ -502,7 +518,7 @@ export default class Utilities {
       }
     }
   }
-  
+
   /**
    * @return {Promise<string[]>}
    * quick fixes may have butchered this function
@@ -576,7 +592,7 @@ export default class Utilities {
    * Selects a group of objects by id, setting them active, displaying shadows and decorations
    * @param {groupId} id.
    */
-   selectObjectsByGroup(groupId: string) {
+  selectObjectsByGroup(groupId: string) {
     if (!groupId) {
       return;
     }
@@ -686,4 +702,17 @@ export default class Utilities {
     this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
   }
 
+  cloneDistinct(obj) {
+    let result;
+    obj.clone(cloned => {
+      result = cloned;
+      result.id = ObjectUtils.generateGuid();
+    });
+    return result;
+  }
+
+  connectLineToCircle(line, circle, attachPoint) {
+    const connection1: ObjectConnection = { attach: attachPoint, line: line };
+    this.connection.connect(circle, [connection1]);
+  }
 }

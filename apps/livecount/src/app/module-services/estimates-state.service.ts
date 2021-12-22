@@ -18,7 +18,6 @@ export class EstimatesStateService extends StateService {
   applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -47,7 +46,6 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.featureProjects$ = licenseFacade.featureProjects$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.companySettings$;
@@ -58,8 +56,6 @@ export class EstimatesStateService extends StateService {
     this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(map((data) => data.LC_CreateJobs || environmentFeatures.createJobs));
     this.applicationId$ = of(environment.applicationId);
   }
-
-  resetLastUserWbsNode() {}
 
   setProjectId(projectId: string) {}
 

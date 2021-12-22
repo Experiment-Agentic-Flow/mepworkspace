@@ -108,16 +108,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  saveLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveLineItem),
-      map((action) => {
-        //a line item with wbs will be created
-        return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
-      })
-    )
-  );
-
   buildLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.buildLineItem),
@@ -131,6 +121,23 @@ export class EstimateTakeoffEffects {
 
         return EstimateTakeoffActions.createLineItem({ item: action.estimateLineItem });
       })
+    )
+  );
+
+  createEstimateLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItems),
+      concatMap((action) =>
+        this.estimateItemService.createMultipleEstimateLineItems(action.lineItems).pipe(
+          map((items) => {
+            return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
     )
   );
 
