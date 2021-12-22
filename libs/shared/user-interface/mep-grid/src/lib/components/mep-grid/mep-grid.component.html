@@ -7,7 +7,7 @@
   (onToolbarPreparing)="onToolbarPreparing($event)"
   (onContentReady)="onGridContentReady($event)"
 >
-  <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
+  <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text="" [enabled]="isLoadPanelEnabled"></dxo-load-panel>
 
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"
