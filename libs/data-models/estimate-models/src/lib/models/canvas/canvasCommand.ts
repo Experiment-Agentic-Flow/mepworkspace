@@ -162,7 +162,9 @@ export enum CANVAS_CALLBACK {
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
-  activateMergeModeCallback = 'activateMergeModeCallback'
+  activateMergeModeCallback = 'activateMergeModeCallback',
+  updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
+  reviewAnnotationsDrawnCallback = 'reviewAnnotationsDrawnCallback'  
 }
 
 export enum CANVAS_CALLBACK_TYPE {
