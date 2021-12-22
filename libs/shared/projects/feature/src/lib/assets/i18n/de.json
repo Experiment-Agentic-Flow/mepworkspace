@@ -24,5 +24,10 @@
   "estimatesWithoutProject": "Offerten ohne Projekt",
   "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
   "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
-  "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten"
+  "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
+  "name": "Name",
+  "cancel": "Abbrechen",
+  "lastVisited": "Zuletzt besucht",
+  "modifiedOn": "Geändert am",
+  "modifiedBy": "Geändert von"
 }
