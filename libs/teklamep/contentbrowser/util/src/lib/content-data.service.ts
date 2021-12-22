@@ -46,6 +46,14 @@ export class ContentDataService {
   }
 
   /**
+   * Get file data based on the ids
+   * @param fileIds
+   */
+  createView(filters: FilterProperties): Observable<any> {
+    return this.contentService.getView(this.createViewFilters(filters));
+  }
+
+  /**
    * Get the manufacturers and disciplines data
    */
   async getInitialData() {
@@ -154,8 +162,7 @@ export class ContentDataService {
    */
   async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
     const filters = { ...filterProperties };
-    const results =
-      this.checkPaginatedDataInCache(filters, pageIndex, numberOfItemsOnPage) ??
+    const results = this.checkPaginatedDataInCache(filters, pageIndex, numberOfItemsOnPage) ??
       (await this.contentService
         .getPaginatedDataByFilters(
           this.createViewFilters(filters),
@@ -163,7 +170,7 @@ export class ContentDataService {
           pageIndex,
           numberOfItemsOnPage
         )
-        .toPromise());
+        .toPromise()) ?? { items: [] };
     results.items
       .filter((item) => !item.image || !item.trimbimUrl)
       .forEach((element) => {

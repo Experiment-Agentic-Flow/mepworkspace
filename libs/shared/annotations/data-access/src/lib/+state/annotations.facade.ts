@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
 
 @Injectable()
@@ -83,8 +83,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
-  splitAnnotations(annotationGroups: AnnotationGroup[]) {
-    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups))
   }
 
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {

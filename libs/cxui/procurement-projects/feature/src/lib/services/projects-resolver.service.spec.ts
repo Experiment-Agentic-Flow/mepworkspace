@@ -1,12 +1,13 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { loadProjectsFailure, loadProjectsSuccess, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Store } from '@ngrx/store';
-import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
-import { StateService } from '../application-services/state.service';
+import { TestBed, inject } from '@angular/core/testing';
 import { ProjectsResolverService } from './projects-resolver.service';
+import { of, Subject } from 'rxjs';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { StateService } from '@hcworkspace/shared/projects/feature';
+import { Store } from '@ngrx/store';
+import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -23,7 +24,7 @@ describe('ProjectsResolverService', () => {
   };
 
   const stateServiceStub = {
-    license$: of({ accountId: 'ACC_123456', productSku: 'TEST-SKU' }),
+    license$: of({ accountId: 'ACC_123456', sku: 'TEST-SKU' }),
   };
 
   beforeEach(() => {
@@ -32,7 +33,10 @@ describe('ProjectsResolverService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ProjectsResolverService,
-        { provide: StateService, useFactory: () => MockService(StateService, stateServiceStub) },
+        {
+          provide: ProjectSharedFeatureStateServiceInterface,
+          useFactory: () => MockService(ProjectSharedFeatureStateServiceInterface, stateServiceStub),
+        },
         { provide: Store, useFactory: () => storeStub },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
@@ -58,36 +62,6 @@ describe('ProjectsResolverService', () => {
     expect(loadCustomerSpy).toHaveBeenCalledWith('ACC_123456');
   });
 
-  it('should provide true on action loadUserProjectsSuccess', () => {
-    // Arrange
-    const service = TestBed.inject(ProjectsResolverService);
-
-    const emits = [];
-    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
-
-    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
-    // Act
-    actions$.next(loadProjectsSuccess({ projects: [] }));
-
-    // Assert
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should provide false on action loadProjectsFailure', () => {
-    // Arrange
-    const service = TestBed.inject(ProjectsResolverService);
-
-    const emits = [];
-    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
-
-    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
-    // Act
-    actions$.next(loadProjectsFailure({ errorMessage: '' }));
-
-    // Assert
-    expect(emits[0]).toEqual(false);
-  });
-
   it('null license', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
@@ -102,5 +76,35 @@ describe('ProjectsResolverService', () => {
 
     expect(setCustomersSpy).toHaveBeenCalled();
     expect(loadCustomerSpy).toHaveBeenCalled();
+  });
+
+  it('should provide true on action loadUserProjectsSuccess', () => {
+    // Arrange
+    const service = TestBed.inject(ProjectsResolverService);
+
+    const emits = [];
+    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+
+    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+    // Act
+    actions$.next(ProjectsActions.loadProjectsSuccess({ projects: [] }));
+
+    // Assert
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should provide false on action loadProjectsFailure', () => {
+    // Arrange
+    const service = TestBed.inject(ProjectsResolverService);
+
+    const emits = [];
+    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+
+    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+    // Act
+    actions$.next(ProjectsActions.loadProjectsFailure({ errorMessage: '' }));
+
+    // Assert
+    expect(emits[0]).toEqual(false);
   });
 });

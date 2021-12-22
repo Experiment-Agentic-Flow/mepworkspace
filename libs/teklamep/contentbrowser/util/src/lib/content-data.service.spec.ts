@@ -65,6 +65,26 @@ describe('ContentDataService', () => {
     expect((service as any).contentService.getFiles).toHaveBeenCalledWith(fileIds);
   });
 
+  it('createView', async () => {
+    const testFilterProperties: FilterProperties = {
+      manufacturers: [],
+      componentGroup: 'componentGroup',
+      diameter: 'diameter',
+      discipline: 'discipline',
+      productSeries: 'productSeries',
+      productType: 'productType',
+    };
+    spyOn((service as any).contentService, 'getView').and.callFake(() => {});
+    spyOn(service as any, 'createViewFilters').and.returnValue([]);
+
+    service.createView(testFilterProperties);
+
+    expect((service as any).contentService.getView).toHaveBeenCalledTimes(1);
+    expect((service as any).contentService.getView).toHaveBeenCalledWith([]);
+    expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).createViewFilters).toHaveBeenCalledWith(testFilterProperties);
+  });
+
   it('getAllDisciplines', async () => {
     const testData = [
       {
@@ -300,7 +320,7 @@ describe('ContentDataService', () => {
     expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(2);
   });
 
-  it('getPaginatedDataByFiltersNoFiles', async () => {
+  it('getPaginatedDataByFilters - NoFiles', async () => {
     const testData = {
       items: [
         {
@@ -340,7 +360,7 @@ describe('ContentDataService', () => {
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
   });
 
-  it('getPaginatedDataByFiltersWithCache', async () => {
+  it('getPaginatedDataByFilters - WithCache', async () => {
     const testData = {
       items: [
         {
@@ -394,6 +414,21 @@ describe('ContentDataService', () => {
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('getPaginatedDataByFilters - NoResults', async () => {
+    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(null);
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(null));
+    spyOn(service as any, 'getComponentFiles').and.callFake(() => {});
+
+    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
+
+    expect(result.data.length).toEqual(0);
+    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
   });
 
   it('setImageAndTrimbim', () => {

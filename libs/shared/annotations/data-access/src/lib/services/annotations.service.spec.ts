@@ -170,6 +170,7 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(uri + '/annotations/annotationgroups');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
+      expect(req.request.headers.get('No-Toast-On-Error')).toBe('true');
     });
   });
 

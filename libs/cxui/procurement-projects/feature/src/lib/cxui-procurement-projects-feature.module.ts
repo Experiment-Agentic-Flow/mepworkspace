@@ -1,35 +1,29 @@
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
-import { NgModule } from '@angular/core';
-import { ProjectsComponent } from './containers/projects/list/projects.component';
-import { ProjectsDetailsComponent } from './components/projects-details/projects-details.component';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { Route, RouterModule } from '@angular/router';
-import { CxuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { Route, RouterModule } from '@angular/router';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ProjectsDetailsComponent } from './components/projects-details/projects-details.component';
+import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
+import { ProjectsComponent } from './containers/projects/list/projects.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
-const projectRoutes: Route[] = [
+
+export const projectRoutes: Route[]= [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
-    data: {
-      menuType: CxuiMenuType.Home,
-      menuItemIds: ['menuProjects'],
-    },
+    resolve: { ProjectsResolverService },
   },
   {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    data: {
-      menuType: CxuiMenuType.Home,
-      menuItemIds: ['menuProjects'],
-    },
+    resolve: { ProjectsResolverService },
   },
 ];
 @NgModule({

@@ -55,6 +55,7 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
+      canvasClickPoint: null
     };
   }
 
@@ -145,7 +146,7 @@ export class ContextProcessor {
   }
 
   canMerge(contextInfo: ContextInfo) {
-    const { selectedObject, objects, group } = contextInfo;
+    const { selectedObject, group } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportMerge(group));
   }

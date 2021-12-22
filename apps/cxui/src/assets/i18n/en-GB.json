@@ -18,10 +18,14 @@
       "home": "Home",
       "help": "Help",
       "profile": "Profile"
-    }
+    },
+    "companySettings": "Company Settings"
   },
   "leftNavigation": {
     "projects": "Projects",
     "myDistributors": "My Distributors"
-  }
+  },
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "cancelButton": "Cancel"
 }
