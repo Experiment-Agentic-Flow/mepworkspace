@@ -68,18 +68,32 @@ export class AnnotationAdderElevationComponent implements OnInit {
       });
   }
 
-  onChangeAdderElevation(event) {
+  onChangeAdderElevation(event: number) {
     if (
-      event &&
+      event !== undefined &&
       this.previouseAdderElevationValue !== event &&
       this.updateAdderElevationForm.controls['adderOrElevationValue'].valid
     ) {
-      this.updateAdderElevationValue.next(Number(event));
+      if (event < 0 && this.adderElevationMode === 'Adder' && this.selectedAnnotationIsAdder) {
+        return;
+      }
+      this.updateAdderElevationValue.next(event);
     }
   }
 
   createAdderElevationForm(): void {
-    const validators = [Validators.required];
+    const validators = [
+      Validators.required,
+      Validators.minLength(1),
+      Validators.max(9999)
+    ];
+    if (this.adderElevationMode === 'Adder') {
+      validators.push(Validators.min(0.01)); // ensure non-zero positive values
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      validators.push(Validators.min(-9999));
+    }
+
     this.updateAdderElevationForm = new FormGroup({
       adderOrElevationValue: new FormControl(this.adderOrElevationValue, validators),
     });
@@ -88,9 +102,7 @@ export class AnnotationAdderElevationComponent implements OnInit {
   get isAdderElevationFormDisabled(): boolean {
     return !(
       (this.adderElevationMode === 'Adder' && this.selectedAnnotationIsAdder) ||
-      (this.adderElevationMode === 'Elevation' &&
-        !this.selectedAnnotationIsAdder &&
-        this.previouseAdderElevationValue > 0)
+      (this.adderElevationMode === 'Elevation' && !this.selectedAnnotationIsAdder)
     );
   }
 }
