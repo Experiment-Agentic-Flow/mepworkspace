@@ -47,6 +47,10 @@ export class DistributorPricingFacade {
     this.store.dispatch(DistributorPricingActions.pricingRequestCompleted());
   }
 
+  pricingRequestCancelled() {
+    this.store.dispatch(DistributorPricingActions.pricingRequestCancelled());
+  }
+
   applyPricingSelections() {
     this.store.dispatch(DistributorPricingActions.applyPricingSelections());
   }

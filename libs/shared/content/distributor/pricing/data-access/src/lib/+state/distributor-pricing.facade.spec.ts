@@ -121,6 +121,18 @@ describe('DistributorPricingFacade', () => {
     });
   });
 
+  describe('pricingRequestCancelled', () => {
+    it('should dispatch a pricing reqest cancelled action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.pricingRequestCancelled();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.pricingRequestCancelled());
+    });
+  });
+
   describe('isApplyingPrices$', () => {
     it('should return the current state value', () => {
       const storeMock = TestBed.inject(MockStore);
