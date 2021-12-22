@@ -45,7 +45,20 @@ describe('AnnotationAdderElevationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should create adder elevation form with validations', () => {
+  it('should create adder elevation form with adder mode specific validations', () => {
+    component.adderElevationMode = 'Adder';
+    component.createAdderElevationForm();
+    expect(component.updateAdderElevationForm).toBeDefined();
+  });
+
+  it('should create adder elevation form with elevation mode specific validations', () => {
+    component.adderElevationMode = 'Elevation';
+    component.createAdderElevationForm();
+    expect(component.updateAdderElevationForm).toBeDefined();
+  });
+
+  it('should create adder elevation form with basic validations', () => {
+    component.adderElevationMode = undefined;
     component.createAdderElevationForm();
     expect(component.updateAdderElevationForm).toBeDefined();
   });
@@ -70,6 +83,22 @@ describe('AnnotationAdderElevationComponent', () => {
     component.createAdderElevationForm();
     component.updateAdderElevationValue$ = of(12);
     component.onChangeAdderElevation(12);
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('onChangeAdderElevation should not save the negative value to the subject updateAdderElevationValue if it is adder', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
+    const component = fixture.componentInstance;
+    const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationAdderElevationChanged');
+
+    component.createAdderElevationForm();
+    component.adderElevationMode = 'Adder';
+    component.selectedAnnotationIsAdder = true;
+    component.updateAdderElevationValue$ = of(-12);
+    component.onChangeAdderElevation(-12);
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
@@ -120,6 +149,7 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationIsAdder$ = of(true);
+    component.selectedAnnotationIsAdder = false;
     component.adderElevationMode = 'Adder';
 
     expect(component.isAdderElevationFormDisabled).toBeTruthy();
@@ -132,7 +162,7 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationIsAdder$ = of(false);
-    component.previouseAdderElevationValue = 21;
+    component.selectedAnnotationIsAdder = false;
     component.adderElevationMode = 'Elevation';
 
     expect(component.isAdderElevationFormDisabled).toBeFalsy();
