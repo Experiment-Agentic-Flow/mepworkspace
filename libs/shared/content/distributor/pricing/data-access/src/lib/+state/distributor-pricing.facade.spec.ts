@@ -106,4 +106,18 @@ describe('DistributorPricingFacade', () => {
       expect(emits[0]).toEqual([{ distributorId: '1' }]);
     });
   });
+
+  describe('applyPricingItems', () => {
+    it('should dispatch an action to apply pricing selections', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.applyPricingSelections();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.applyPricingSelections()
+      );
+    });
+  });
 });
