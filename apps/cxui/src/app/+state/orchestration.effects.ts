@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 import { tap } from 'rxjs/operators';
 
 @Injectable()
-export class ProjectsOrchestrationEffects {
+export class OrchestrationEffects {
   constructor(private actions$: Actions, private router: Router) {}
 
   navigateToProjectLandingPage$ = createEffect(
