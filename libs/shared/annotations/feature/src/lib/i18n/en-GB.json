@@ -93,5 +93,14 @@
     "deleteButton": "Delete",
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Length Measurement",
+    "enterTotalLength": "Please enter the total length",
+    "quantity": "Quantity",
+    "enterQuantity": "Enter Quantity",
+    "quantityRequired": "Quantity is required",
+    "save": "Save",
+    "cancel": "Cancel"
   }
 }

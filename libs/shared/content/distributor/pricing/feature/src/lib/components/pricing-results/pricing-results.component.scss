@@ -1,9 +1,23 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .price-results-container {
   height: 100%;
   .title {
     padding: 14px 14px 0 14px;
     display: flex;
     align-items: flex-start;
+    .items {
+      flex-basis: 100%;
+    }
+    .action-items {
+      display: flex;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .action-item {
+      min-width: 100px;
+      margin-left: 6px;
+    }
   }
 }
 
