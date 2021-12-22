@@ -57,8 +57,8 @@ describe('Draw Polygon Workspace with Custom Style and verify style properties o
 
   describe('Draw Polygon Workspaceusing Custom Style then verify style and annotation properties', () => {
     beforeAll(async () => {
-        const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200, CoordinatesResources.XCoord100];
-        const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150, CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
+      const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200, CoordinatesResources.XCoord100];
+      const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150, CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
   
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
       await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
@@ -71,7 +71,6 @@ describe('Draw Polygon Workspace with Custom Style and verify style properties o
     });
 
     it('should verify Annotation Properties side panel Layer and Style', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(LayerName);
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
