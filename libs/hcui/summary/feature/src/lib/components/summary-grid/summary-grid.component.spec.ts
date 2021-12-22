@@ -1479,7 +1479,7 @@ describe('SummaryGridComponent', () => {
     expect(component.workBreakdownTrees).toEqual(expectedResult);
   });
 
-  fdescribe('Supplier Pricing', () => {
+  describe('Supplier Pricing', () => {
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = of(true);
