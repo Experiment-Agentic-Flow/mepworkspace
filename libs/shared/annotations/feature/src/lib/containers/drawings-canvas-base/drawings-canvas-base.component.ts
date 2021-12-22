@@ -1270,7 +1270,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   compareDrawings() {
     // ToDo: Compare drawings
-    console.log('Drawing Compare')
   }
 
   onShowRepeatSearch(): void {

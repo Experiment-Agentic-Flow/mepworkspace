@@ -51,7 +51,7 @@
   }
 }
 
-::ng-deep .drawing-compare-dialog {
+:host ::ng-deep .drawing-compare-dialog {
   & .dx-popup-content {
     max-width: none;
   }
