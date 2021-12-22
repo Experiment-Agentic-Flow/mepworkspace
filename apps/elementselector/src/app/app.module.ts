@@ -26,7 +26,7 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-acce
   imports: [
     BrowserModule,
     EffectsModule.forRoot([]),
-    RouterModule.forRoot([]),
+    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     StoreModule.forRoot(
       {},
       {

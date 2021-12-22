@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
@@ -38,7 +38,7 @@ describe('ProjectsComponent', () => {
     langChanges$: of(),
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       deleteAllEstimatesForProject(projectId) {},
