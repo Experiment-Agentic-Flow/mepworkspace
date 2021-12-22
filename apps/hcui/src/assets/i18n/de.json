@@ -113,6 +113,7 @@
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
       "pricePer2": "Arbeitseinheit",
+      "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "totalPrice": "Gesamtpreis",

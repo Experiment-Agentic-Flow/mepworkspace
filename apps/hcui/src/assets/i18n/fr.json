@@ -113,6 +113,7 @@
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
+      "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
