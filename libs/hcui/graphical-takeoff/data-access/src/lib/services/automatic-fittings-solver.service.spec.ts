@@ -179,6 +179,33 @@ describe('AutomaticFittingsSolverService', () => {
     expect(bends.length).toEqual(0);
   });
 
+  it('should return empty bends list when the annotations list is empty', () => {
+    const estimateLineItem = <any>{
+      itemDescription: 'not needed',
+      drawingId: 'drawingId',
+      drawingName: 'monalisa',
+      manufacturer: 'the best in town',
+      material: 'leather',
+      sizeString: 'xl',
+      wbsMetadata: {},
+      workBreakdown1: 'workbreakdown1',
+      workBreakdown2: 'workbreakdown2',
+      workBreakdown3: 'workbreakdown3',
+      workBreakdown4: 'workbreakdown4',
+    };
+
+    const annotationGroup = <any>{
+      annotations: [],
+    };
+
+    let bends = null;
+    automaticFittingsSolverService
+      .generateAutomaticFittings(annotationGroup, estimateLineItem)
+      .subscribe((af) => (bends = af));
+
+    expect(bends.length).toEqual(0);
+  });
+
   describe('bend angle computation logic', () => {
     it('should not return a bend if the angle between the line annotations is lower than 22.5 degrees', () => {
       const annotationGroup = <any>{
@@ -358,7 +385,7 @@ describe('AutomaticFittingsSolverService', () => {
 
       expect(bends.length).toEqual(1);
       expect(bends[0].itemDescription).toEqual(
-        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 45 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
     });
 
@@ -452,7 +479,7 @@ describe('AutomaticFittingsSolverService', () => {
 
       expect(bends.length).toEqual(1);
       expect(bends[0].itemDescription).toEqual(
-        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 45 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
     });
 
@@ -546,7 +573,7 @@ describe('AutomaticFittingsSolverService', () => {
 
       expect(bends.length).toEqual(1);
       expect(bends[0].itemDescription).toEqual(
-        `${bendKey} 90 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 90 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
     });
   });
@@ -1522,7 +1549,7 @@ describe('AutomaticFittingsSolverService', () => {
       expect(bends[0].unitPrice).toEqual(0);
     });
 
-    it('should compute the correct bend item description (which includes bends angle) for each solution provided', () => {
+    it('should compute the correct bend item description (which includes bends angle) for each solution provided when size string of the base estimate line item is available', () => {
       const annotationGroup = <any>{
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
@@ -1635,11 +1662,129 @@ describe('AutomaticFittingsSolverService', () => {
         .subscribe((af) => (bends = af));
 
       expect(bends[0].itemDescription).toEqual(
-        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 45 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
       expect(bends[1].itemDescription).toEqual(
-        `${bendKey} 90 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 90 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
+    });
+
+    [null, undefined].forEach((sizeString) => {
+      it('should compute the correct bend item description (which includes bends angle) for each solution provided when size string of the base estimate line item is not available', () => {
+        const annotationGroup = <any>{
+          id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+          annotations: [
+            {
+              type: 'circle',
+              connectionIds: [
+                {
+                  attach: 'start',
+                  lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                  mirrorObjId: null,
+                },
+              ],
+              counted: true,
+            },
+            {
+              type: 'line',
+              id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+              x1: -74.54971704749374,
+              x2: 74.54971704749374,
+              y1: 0,
+              y2: 0,
+            },
+            {
+              type: 'circle',
+              connectionIds: [
+                {
+                  attach: 'end',
+                  lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                  mirrorObjId: null,
+                },
+                {
+                  attach: 'start',
+                  lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                  mirrorObjId: null,
+                },
+              ],
+              counted: true,
+            },
+            {
+              type: 'line',
+              id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+              x1: -49.79586346126092,
+              x2: 49.79586346126092,
+              y1: 49.79586346126092,
+              y2: -49.79586346126092,
+            },
+            {
+              type: 'circle',
+              connectionIds: [
+                {
+                  attach: 'end',
+                  lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                  mirrorObjId: null,
+                },
+                {
+                  attach: 'start',
+                  lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                  mirrorObjId: null,
+                },
+              ],
+              counted: true,
+            },
+            {
+              type: 'line',
+              id: '719faf3a-362d-d821-698a-91850d43724a',
+              x1: 0,
+              x2: 0,
+              y1: -54.470589529609406,
+              y2: 54.470589529609406,
+            },
+            {
+              type: 'circle',
+              connectionIds: [
+                {
+                  attach: 'end',
+                  lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                  mirrorObjId: null,
+                },
+                {
+                  attach: 'start',
+                  lineId: '0b176f33-241a-6c71-85f7-32ab2728e151',
+                  mirrorObjId: null,
+                },
+              ],
+              counted: true,
+            },
+          ],
+        };
+
+        const estimateLineItem = <any>{
+          itemDescription: 'not needed',
+          drawingId: 'drawingId',
+          drawingName: 'monalisa',
+          manufacturer: 'the best in town',
+          material: 'leather',
+          sizeString: sizeString,
+          wbsMetadata: {},
+          workBreakdown1: 'workbreakdown1',
+          workBreakdown2: 'workbreakdown2',
+          workBreakdown3: 'workbreakdown3',
+          workBreakdown4: 'workbreakdown4',
+        };
+
+        const bendKey = 'graphicalTakeoff.automaticFittings.bend';
+        const degreeKey = 'graphicalTakeoff.automaticFittings.degree';
+
+        let bends = null;
+        automaticFittingsSolverService
+          .generateAutomaticFittings(annotationGroup, estimateLineItem)
+          .subscribe((af) => (bends = af));
+
+        expect(bends[0].itemDescription).toEqual(`${bendKey} 45 ${degreeKey} | ${estimateLineItem.itemDescription}`);
+        expect(bends[1].itemDescription).toEqual(`${bendKey} 90 ${degreeKey} | ${estimateLineItem.itemDescription}`);
+      });
     });
   });
 });
