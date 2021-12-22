@@ -6,6 +6,7 @@ import {
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
+  setTranslationLoaded,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -15,6 +16,7 @@ export interface AutocountState {
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
   selectedSearchId: string;
+  isTranslationLoaded: boolean;
 }
 
 export interface AutocountPartialState {
@@ -26,6 +28,7 @@ export const initialState: AutocountState = {
   activeDrawingSearches: null,
   deletedSearchIds: [],
   selectedSearchId: null,
+  isTranslationLoaded: false,
 };
 
 const reducer = createReducer(
@@ -81,6 +84,10 @@ const reducer = createReducer(
   }),
   on(setSelectedSearchId, (state, action) => {
     state = { ...state, selectedSearchId: action.searchId };
+    return state;
+  }),
+  on(setTranslationLoaded, (state, action) => {
+    state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
     return state;
   })
 );
