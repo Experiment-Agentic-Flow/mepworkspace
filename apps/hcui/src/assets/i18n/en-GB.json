@@ -113,6 +113,7 @@
       "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
       "pricePer2": "Labour Unit",
+      "priceUpdateSuccessMessage": "Prices have been updated",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "totalPrice": "Total Price",
