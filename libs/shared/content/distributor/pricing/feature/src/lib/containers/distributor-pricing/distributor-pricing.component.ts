@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, mapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mapTo, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -81,7 +81,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
       filter(([isNavigatingToStart, isApplyingSelections]) => isNavigatingToStart && !isApplyingSelections),
       takeUntil(this.unsubscribe),
     ).subscribe(_ => {
-      this.distributorPricingFacade.pricingRequestCompleted();
+      this.distributorPricingFacade.pricingRequestCancelled();
     })
   }
 

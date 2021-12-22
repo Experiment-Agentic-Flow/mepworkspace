@@ -84,6 +84,17 @@ describe('Distributor Pricing Reducer', () => {
     });
   });
 
+  describe('pricingRequestCancelled', () => {
+    it('should reset the feature state', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, isApplyingPrices: true },
+        DistributorPricingActions.pricingRequestCompleted()
+      );
+
+      expect(newState).toEqual(initialState);
+    });
+  });
+
   describe('applyPricingSelections', () => {
     it('should update the flag in state to indicate prices are being applied', () => {
       const newState = distributorPricingReducer(
