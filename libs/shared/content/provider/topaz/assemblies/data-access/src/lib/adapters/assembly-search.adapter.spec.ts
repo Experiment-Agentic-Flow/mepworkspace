@@ -92,7 +92,7 @@ describe('DiscoveryAssemblySearchAdapter', () => {
       const error = {
         status: 400,
         error: {
-          errors: { '': ["'SearchText' should not be empty."] },
+          errors: { '': ["'SearchText' should not be empty"] },
         },
       };
 
