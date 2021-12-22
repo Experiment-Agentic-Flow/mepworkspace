@@ -55,6 +55,7 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
+      canvasClickPoint: null
     };
   }
 
