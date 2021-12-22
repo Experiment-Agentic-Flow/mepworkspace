@@ -40,7 +40,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
-
+  @Input() isLoadPanelEnabled = true;
   @Input() gridOptions: MEPGridOptions;
   @Input() set groupByColumns(groupByColumns: string[]) {
     this._groupByColumns = groupByColumns;
