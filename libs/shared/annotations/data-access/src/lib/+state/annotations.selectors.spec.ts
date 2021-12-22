@@ -90,17 +90,51 @@ describe('Annotations Selectors', () => {
           expect(result).toEqual(1001);
         });
 
-        it('should return undefined if currentAnnotation.annotations is not defined', () => {
+        it('should return the isoLength for the current length based item if isIsometric is true', () => {
           storeState = {
             annotations: {
               ...storeState.annotations,
               currentAnnotation: {
                 estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [{ id: 'test', type: 'line' }, { id: 'test', type: 'line', isoLength: 1, isIsometric: true }]
+              }
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+
+          expect(result).toBe(1);
+        });
+
+        it('should not return the isoLength for the current length based item do not have isIsometric', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: {
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [{ id: 'test', type: 'line' }]
+              }
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+
+          expect(result).toBe(0);
+        });
+
+        it('should return the quantity for the current count based item', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'count',
+                annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
               },
             },
           };
           const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-          expect(result).toBeUndefined();
+          expect(result).toEqual(2);
         });
       });
 
