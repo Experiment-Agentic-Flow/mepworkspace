@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access'
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -123,9 +123,7 @@ export class OrchestrationEffects {
 
 
   navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
-    filter(
-      (action) => action.type === createProjectSuccess.type
-    ),
+    ofType(ProjectsActions.createProjectSuccess),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })

@@ -749,7 +749,9 @@
       "itemToReplaceTitle": "Item To Replace",
       "selectedReplacementItemTitle": "Selected Replacement",
       "replaceItemTooltip": "To replace an item, select a size of an item first",
-      "selectSizePlaceholder": "Select size"
+      "selectSizePlaceholder": "Select size",
+      "successReplace": "Successfully replaced item(s)",
+      "failedReplace": "Failed to replace item(s)"
     },
     "footer": {
       "nextSummary": "Next: Summary"
