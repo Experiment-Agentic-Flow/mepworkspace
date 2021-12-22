@@ -55,6 +55,7 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
+      canvasClickPoint: null
     };
   }
 
@@ -73,7 +74,7 @@ export class ContextProcessor {
     }
   }
 
-  canToggleAdders(contextInfo: ContextInfo) {
+  canToggleAddersAndElevations(contextInfo: ContextInfo) {
     if(!contextInfo.activeRun) {
       return false;
     }
@@ -132,6 +133,12 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canAddPointToLine(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject));
+  }
+
   canSplit(contextInfo: ContextInfo) {
     const { selectedObject, objects, group } = contextInfo;
 
@@ -139,7 +146,7 @@ export class ContextProcessor {
   }
 
   canMerge(contextInfo: ContextInfo) {
-    const { selectedObject, objects, group } = contextInfo;
+    const { selectedObject, group } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportMerge(group));
   }

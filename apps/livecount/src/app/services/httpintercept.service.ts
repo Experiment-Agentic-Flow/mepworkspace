@@ -1,8 +1,7 @@
-import { catchError } from 'rxjs/operators';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +17,11 @@ export class HttpInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
+    const skipIntercept = request.headers?.has('skipIntercept');
 
-    if (!request.headers.has('Authorization') && this.token) {
+    if (skipIntercept) {
+      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
+    } else if (!request.headers.has('Authorization') && this.token) {
       finalRequest = request.clone({
         setHeaders: {
           Authorization: `Bearer ${this.token}`

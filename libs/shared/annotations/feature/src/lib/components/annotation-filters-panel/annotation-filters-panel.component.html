@@ -25,4 +25,19 @@
       </label>
     </div>
   </div>
+  <div class="filter" *ngIf="isLayersEnabled">
+    <div class="filter-header">
+      {{ t('layers') }}
+    </div>
+    <div *ngFor="let data of layers; let i = index" class="filter-item">
+      <label>
+        <input
+          type="checkbox"
+          [(ngModel)]="filterState.layers[data.id]"
+          (change)="onCheckboxChange($event, 'Layer')"
+        />
+        <span>{{ data.nodeName && data.id !== 'default' ? data.nodeName : t('layerDefault')}}</span>
+      </label>
+    </div>
+  </div>
 </div>

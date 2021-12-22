@@ -16,13 +16,13 @@ export class AutoCountPage {
   ItemToSelectInRotationOptionDropdown = element.all(by.css('[class="ng-option-label"]'));
   CreateSearchNameAutoCount = element(by.id('createSearchNameInput'));
   ConfidenceSlide = element(by.id('createSearchConfidence'));
-  ConfidencePercentValue = element(by.xpath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-popup-content']"));
-  CustomRotationStartSlide = element(by.css(".dx-rangeslider"))
-  CustomRotationStartDegreesValue = element(by.css('.dx-rangeslider-start-handle .dx-popup-content'));
+  ConfidencePercentValue = element(by.id('createSearchConfidence')).element(by.css('input'));
+  CustomRotationStartSlide = element(by.css(".dx-rangeslider"));
+  CustomRotationStartDegreesValue = element(by.id('createSearchLeftSide')).element(by.css('div:nth-child(6) > div.dx-field > dx-range-slider > input:nth-child(1)'));
   CustomRotationEndSlide = element(by.css('div[aria-label="Till"]'));
-  CustomRotationEndDegreesValue = element(by.css('.dx-rangeslider-end-handle .dx-popup-content'));
-  IntervalSlider = element(by.xpath("//dx-slider[@id='createSearchCustomRotationInterval']//div[@class='dx-trackbar-range dx-slider-range dx-slider-range-visible']"))
-  IntervalDegreesValue = element(by.xpath("//div[@class='dx-widget dx-slider-handle dx-state-focused']"))
+  CustomRotationEndDegreesValue = element(by.id('createSearchLeftSide')).element(by.css('div:nth-child(6) > div.dx-field > dx-range-slider > input:nth-child(2)'));
+  IntervalSlider = element(by.id('createSearchCustomRotationInterval'));
+  IntervalDegreesValue = element(by.id('createSearchCustomRotationInterval')).element(by.css('input'));
   WarningCustomRotation = element(by.id('customRotationWarning'));
   CancelButtonModalAutoCount = element(by.id('createSearchCancelButton'));
   CreateSearchButtonModalAutoCount = element(by.id('createSearchButton'));
@@ -33,11 +33,13 @@ export class AutoCountPage {
   SlideConfidenceNameHeader = element(by.css('[for="createSearchConfidence"]'));
   SelectRotationNameHeader = element(by.css('[for="createSearchRotationSelect"]'));
   SlideCustomRotationNameHeader = element(by.xpath("//strong[contains(.,'Custom Rotation:')]"));
+  CustomRotationResults = element(by.id('customRotationResultsLabel')).element(by.css('span'));
   SlideIntervalNameHeader = element(by.css('[for="createSearchCustomRotationInterval"]'));
   CloseAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
   AutoCountSidePanelPrimarySearchName = element.all(by.id('searchItemNameContainer'));
   AutoCountSidePanelPrimarySearchCount = element.all(by.id('searchItemMatches'));
-
+  
+  
   public async ClickNewSearchSidePanelButton() {
     await this.EventHandler.Click(this.NewSearchButtonSidePanel);
   }
@@ -142,6 +144,10 @@ export class AutoCountPage {
     return await this.EventHandler.GetElementText(this.SlideCustomRotationNameHeader);
   }
 
+  public async GetTextCustomRotationResultsValue() {
+    return await this.EventHandler.GetElementText(this.CustomRotationResults);
+  }
+
   public async GetTextSlideIntervalHeaderAutoCount() {
     return await this.EventHandler.GetElementText(this.SlideIntervalNameHeader);
   }
@@ -155,15 +161,15 @@ export class AutoCountPage {
   }
 
   public async GetTextCustomRotationStartDegreesValueSlide() {
-    await this.EventHandler.GetElementText(this.CustomRotationStartDegreesValue);
+    return await this.EventHandler.GetElementValue(this.CustomRotationStartDegreesValue);
   }
 
   public async GetTextCustomRotationEndDegreesValueSlide() {
-    return await this.EventHandler.GetElementText(this.CustomRotationEndDegreesValue);
+    return await this.EventHandler.GetElementValue(this.CustomRotationEndDegreesValue);
   }
 
   public async GetTextIntervalDegreesValueSlide() {
-    return await this.EventHandler.GetElementText(this.IntervalDegreesValue);
+    return await this.EventHandler.GetElementValue(this.IntervalDegreesValue);
   }
 
   public async ClickCloseAutoCountSidePanel() {

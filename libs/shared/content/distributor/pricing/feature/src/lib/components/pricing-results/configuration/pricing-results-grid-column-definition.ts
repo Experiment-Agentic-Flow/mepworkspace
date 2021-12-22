@@ -38,6 +38,16 @@ export class PricingResultsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'acceptedPrice',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
+  get budget(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'budget',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
     });
   }
 }

@@ -231,7 +231,7 @@ describe('DrawingListComponent', () => {
             flush();
 
             expect(alertSpy).toHaveBeenCalledWith(
-                translocoService.translate('drawings.cannotDeleteMessage'),
+                translocoService.translate('drawingsFeature.drawings.cannotDeleteMessage'),
                 translocoService.translate('drawings.removeDrawing'));
 
             expect(translocoSpy).toHaveBeenCalledTimes(4);

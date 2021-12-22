@@ -22,7 +22,6 @@ describe('Circle Tool', () => {
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
-    FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 

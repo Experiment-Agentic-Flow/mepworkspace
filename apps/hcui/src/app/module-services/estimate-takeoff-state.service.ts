@@ -2,7 +2,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
+import { map, takeWhile, filter, switchMap } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -17,6 +17,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -34,13 +35,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isSwissRegion$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  deletedWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
   estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
-  lastUsedNode$: Observable<WbsNode>;
   isManageWbsSliderOpened$: Observable<boolean>;
   isAttachmentsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
@@ -52,6 +51,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureReplaceLineItem$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
+  selectedEstimate$: Observable<Estimate>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -84,7 +84,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.deletedWbsNodes$ = this.wbsFacade.deletedWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([
@@ -103,7 +102,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
@@ -114,9 +112,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
-
-    this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
+    this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;    
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+  }
+  
+  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
+    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
@@ -135,3 +137,4 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.alive = false;
   }
 }
+

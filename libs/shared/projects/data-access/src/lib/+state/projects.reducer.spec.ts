@@ -1,6 +1,6 @@
 import { initialState, projectsReducer, ProjectsState } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 
 describe('Projects Reducer', () => {
   describe('loadProjectsSuccess', () => {
@@ -34,7 +34,7 @@ describe('Projects Reducer', () => {
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
-      const action = ProjectsActions.createProject(<any>{name: "test project"})
+      const action = ProjectsActions.createProject(<any>{ name: "test project" })
       const newState = projectsReducer(initialState, action);
 
       // Assert
@@ -47,26 +47,26 @@ describe('Projects Reducer', () => {
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess(<any>{name: "project2", id: "project2"});
+      const action = ProjectsActions.createProjectSuccess(<any>{ name: "project2", id: "project2" });
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{name: "project2", id: "project2"}]);
+      expect(newState.projects).toEqual([{ name: "project2", id: "project2" }]);
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual("project2");
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
-      initialState.projects = <any>[{name: "project1", id: "project1"}];
+      initialState.projects = <any>[{ name: "project1", id: "project1" }];
       initialState.projectStatus = ProjectStatus.Undefined;
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess(<any>{name: "project2", id: "project2"});
+      const action = ProjectsActions.createProjectSuccess(<any>{ name: "project2", id: "project2" });
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{name: "project1", id: "project1"}, {name: "project2", id: "project2"}]);
+      expect(newState.projects).toEqual([{ name: "project1", id: "project1" }, { name: "project2", id: "project2" }]);
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual("project2");
     });
@@ -88,7 +88,7 @@ describe('Projects Reducer', () => {
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
-      const action = ProjectsActions.editProject(<any>{name: "test project"})
+      const action = ProjectsActions.editProject(<any>{ name: "test project" })
       const newState = projectsReducer(initialState, action);
 
       // Assert
@@ -96,15 +96,15 @@ describe('Projects Reducer', () => {
     });
 
     it('EditProjectSuccess - Should update the existing list of projects and set ProjectStatus to EditProjectSuccess', () => {
-      initialState.projects = <any>[{name: "project1"}]
+      initialState.projects = <any>[{ name: "project1" }]
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
-      const action = ProjectsActions.editProjectSuccess(<any>{name: "project2"})
+      const action = ProjectsActions.editProjectSuccess(<any>{ name: "project2" })
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{name: "project2"}]);
+      expect(newState.projects).toEqual([{ name: "project2" }]);
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
     });
 
@@ -133,7 +133,7 @@ describe('Projects Reducer', () => {
     });
 
     it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects and set ProjectStatus to DeleteProjectSuccess', () => {
-      initialState.projects = <any>[{id: "123456",name: "project1"},{id: "789415",name: "project2"}]
+      initialState.projects = <any>[{ id: "123456", name: "project1" }, { id: "789415", name: "project2" }]
       initialState.projectStatus = ProjectStatus.Undefined
 
       // Act
@@ -141,7 +141,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{id: "789415",name: "project2"}]);
+      expect(newState.projects).toEqual([{ id: "789415", name: "project2" }]);
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
     });
 
@@ -162,7 +162,7 @@ describe('Projects Reducer', () => {
       initialState.connectLicenseId = undefined;
 
       // Act
-      const action = ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId: "123456"});
+      const action = ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: "123456" });
       const newState = projectsReducer(initialState, action);
 
       // Assert
@@ -181,6 +181,17 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual("123456");
     });
+
+    it('should set the projectStatus to ProjectStatus.Undefined', () => {
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.selectProject("123456");
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.Undefined);
+    });
   });
 
   describe('loadUsersForProjectSuccess', () => {
@@ -188,7 +199,7 @@ describe('Projects Reducer', () => {
       initialState.selectedProjectUsers = undefined;
 
       // Act
-      const action = ProjectsActions.loadUsersForProjectSuccess({users: <any>['asdf']});
+      const action = ProjectsActions.loadUsersForProjectSuccess({ users: <any>['asdf'] });
       const newState = projectsReducer(initialState, action);
 
       // Assert

@@ -30,13 +30,14 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
+  drawingTrimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -63,9 +64,12 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    createJobs: false
+    createJobs: false,
+    drawingCompare: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextstg',
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2'
 };

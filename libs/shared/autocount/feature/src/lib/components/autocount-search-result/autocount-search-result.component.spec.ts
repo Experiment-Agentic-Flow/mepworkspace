@@ -1,7 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -19,7 +20,12 @@ describe('AutoCountSearchResultComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule],
-      declarations: [AutoCountSearchResultComponent, MockComponent(AutocountResultMatchesComponent)],
+      declarations: [
+        AutoCountSearchResultComponent,
+        MockComponent(AutocountResultMatchesComponent),
+        DxSliderTestDoubleComponent,
+        DxoTooltipTestDoubleComponent,
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -52,7 +58,100 @@ describe('AutoCountSearchResultComponent', () => {
 
   describe('init', () => {
     let searchResult: SearchResult;
+    let matches: Match[];
+
     beforeEach(() => {
+      matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.84,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
       searchResult = {
         searchId: '_searchId_',
         userId: '_userId_',
@@ -67,96 +166,7 @@ describe('AutoCountSearchResultComponent', () => {
         delta: 1,
         height: 1,
         width: 1,
-        matches: [
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.8,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.95,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 1.0,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.84,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-        ],
+        matches: matches,
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
@@ -233,75 +243,514 @@ describe('AutoCountSearchResultComponent', () => {
       });
       expect(emits[0]).toEqual(searchResult);
     });
-  });
 
-  describe('selectAll', () => {
-    it('should select all filtered matches if given state is true', () => {
-      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
-      component.selectAll(true);
-      expect(component.filteredMatches.every((m) => m.selected)).toBe(true);
-    });
+    it('should not select primary search matches if primary search has confidence = 0.01', () => {
+      searchResult.confidence = 0.01;
 
-    it('should deselect all filtered matches if given state is false', () => {
-      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
-      component.selectAll(false);
-      expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
-    });
-  });
-
-  describe('autoCountSelectAllResultsInput', () => {
-    const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
-
-    beforeEach(() => {
-      spyOn(component, 'selectAll');
-    });
-
-    it('should be checked by default', fakeAsync(() => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'test-search-id',
-          matches: [{}, {}],
-        },
-      ] as SearchResult[]);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.init('test-search-id');
-      fixture.detectChanges();
-      tick();
+      component.init(searchResult.searchId);
 
-      expect(getInput().checked).toBe(true);
-    }));
-
-    it('unchecking should deselect all', () => {
-      const input = getInput();
-      input.checked = true;
-
-      input.click(); // uncheck
-
-      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+      expect(component.filteredMatches).toEqual(searchResult.matches);
     });
 
-    it('checking should select all', () => {
-      const input = getInput();
-      input.checked = false;
+    describe('selectAll', () => {
+      it('should select all filtered matches if given state is true', () => {
+        component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+        component.selectAll(true);
+        expect(component.filteredMatches.every((m) => m.selected)).toBe(true);
+      });
 
-      input.click(); // check
+      it('should deselect all filtered matches if given state is false', () => {
+        component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+        component.selectAll(false);
+        expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
+      });
+    });
 
-      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+    describe('autoCountSelectAllResultsInput', () => {
+      const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
+
+      beforeEach(() => {
+        spyOn(component, 'selectAll');
+      });
+
+      it('should be checked by default', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            searchId: 'test-search-id',
+            matches: [{}, {}],
+          },
+        ] as SearchResult[]);
+        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.init('test-search-id');
+        fixture.detectChanges();
+        tick();
+
+        expect(getInput().checked).toBe(true);
+      }));
+
+      it('unchecking should deselect all', () => {
+        const input = getInput();
+        input.checked = true;
+
+        input.click(); // uncheck
+
+        expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+      });
+
+      it('checking should select all', () => {
+        const input = getInput();
+        input.checked = false;
+
+        input.click(); // check
+
+        expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+      });
+    });
+
+    describe('isValidDate', () => {
+      it('should be a valid date', () => {
+        expect(component.isValidDate('11/02/2021 07:20')).toEqual(true);
+      });
+
+      [null, undefined, '', '_test_'].forEach((value) =>
+        it('should be an invalid date', () => {
+          expect(component.isValidDate(value)).toBeFalsy();
+        })
+      );
+    });
+
+    describe('formatConfidence()', () => {
+      it('result should contain %', () => {
+        expect(component.formatConfidence(80)).toEqual('80%');
+      });
+    });
+
+    describe('onChangedSearchConfidence()', () => {
+      let searchResult: SearchResult;
+      let matches: Match[];
+
+      beforeEach(() => {
+        matches = [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 1.0,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.84,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+        ];
+        searchResult = {
+          searchId: '_searchId_',
+          userId: '_userId_',
+          url: '_url_',
+          name: '_name_',
+          workspaceName: '_workspaceName_',
+          isAbandoned: false,
+          isDone: true,
+          isRepeatable: true,
+          startDate: '11/02/2021 07:20',
+          confidence: 0.8,
+          delta: 1,
+          height: 1,
+          width: 1,
+          matches: matches,
+          rotations: [],
+          styleId: '_styleId_',
+          subSearches: [],
+        };
+      });
+
+      it('should select primary search matches by confidence', () => {
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const selectedMatches = matches.map((match) => ({ ...match })).sort((a, b) => b.confidence - a.confidence);
+        selectedMatches.forEach((match) => (match.selected = match.confidence * 100 >= 90));
+
+        component.init(searchResult.searchId);
+
+        component.onChangedSearchConfidence(90);
+
+        expect(component.filteredMatches).toEqual(selectedMatches);
+      });
     });
   });
 
-  describe('isValidDate', () => {
-    it('should be a valid date', () => {
-      expect(component.isValidDate('11/02/2021 07:20')).toEqual(true);
+  describe('onReviewOnDrawing', () => {
+    it('should emit onReviewOnDrawing', () => {
+      const searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const reviewResult: ResultsToDraw = {
+        searchId: searchResult.searchId,
+        matches: searchResult.matches,
+      };
+
+      const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
+
+      component.onReviewOnDrawing();
+
+      expect(reviewOnDrawingSpy).toHaveBeenCalledWith(reviewResult);
+    });
+  });
+
+  describe('onDrawSearchResults', () => {
+    let searchResult: SearchResult;
+    beforeEach(() => {
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
     });
 
-    [null, undefined, '', '_test_'].forEach((value) =>
-      it('should be an invalid date', () => {
-        expect(component.isValidDate(value)).toBeFalsy();
-      })
-    );
+    it('should emit onDrawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+      const filteredMatches = searchResult.matches.filter((match) => !match.counted);
+
+      const resultsToDraw: ResultsToDraw = {
+        searchId: searchResult.searchId,
+        matches: filteredMatches,
+      };
+
+      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+
+      component.onDrawSearchResults();
+
+      expect(drawAutoCountResultsSpy).toHaveBeenCalledWith(resultsToDraw);
+    });
+
+    it('should emit close search results modal on drawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.onDrawSearchResults();
+
+      expect(closedSpy).toHaveBeenCalled();
+    });
+
+    it('should not emit onDrawSearchResults if no matches are selected', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+      component.filteredMatches.forEach((match) => {
+        match.selected = false;
+      });
+
+      component.onDrawSearchResults();
+
+      expect(drawAutoCountResultsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onDefineSecondarySearchArea()', () => {
+    let searchResult: SearchResult;
+    let matches: Match[];
+
+    beforeEach(() => {
+      matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: matches,
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+    });
+
+    it('should emit defineSecondarySearchArea and close modal window', () => {
+      const match = matches[0];
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const closedSpy = spyOn(component.close, 'emit');
+      const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
+
+      component.init(searchResult.searchId);
+      component.onDefineSecondarySearchArea(match);
+
+      expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith({
+        centerX: match.centerX,
+        centerY: match.centerY,
+        height: match.height,
+        searchId: searchResult.searchId,
+        width: match.width,
+      });
+      expect(closedSpy).toHaveBeenCalled();
+    });
   });
 });

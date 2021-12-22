@@ -7,6 +7,8 @@ import { DistributorPricingDataAccessConfig } from './config/distributor-pricing
 import { DistributorPricingFacade } from './+state/distributor-pricing.facade';
 import { EffectsModule } from '@ngrx/effects';
 import { DistributorPricingEffects } from './+state/distributor-pricing.effects';
+import { DistributorPricingSignalrBuilderService } from './services/distributor-pricing-signalr-builder.service';
+import { HubConnectionBuilder } from '@aspnet/signalr';
 
 @NgModule({
   imports: [
@@ -17,7 +19,7 @@ import { DistributorPricingEffects } from './+state/distributor-pricing.effects'
     ),
     EffectsModule.forFeature([DistributorPricingEffects]),
   ],
-  providers: [DistributorPricingFacade],
+  providers: [DistributorPricingFacade, DistributorPricingSignalrBuilderService, HubConnectionBuilder],
 })
 export class SharedContentDistributorPricingDataAccessModule {
   static forRoot(

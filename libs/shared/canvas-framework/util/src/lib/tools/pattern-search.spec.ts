@@ -3,6 +3,7 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
@@ -15,6 +16,7 @@ describe('PatternSearchTool', () => {
 
   let canvas: AnnotationCanvas;
   beforeEach(() => {
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
 
@@ -31,8 +33,8 @@ describe('PatternSearchTool', () => {
   });
 
   describe('onMouseUp', () => {
-    it('should calculate pattern area', () => {
-      // ARRANGE
+    let object;
+    beforeEach(() => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -41,10 +43,10 @@ describe('PatternSearchTool', () => {
         originX: 'center',
         originY: 'center',
       } as fabric.Image;
-      ActiveCanvas.canvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       //create containsPoint with real values to ensure that it works even
       //with those high precisions
-      const object: any = {
+      object = {
         containsPoint: () => true,
         width: 28.249553259265213,
         height: 52.58332685882988,
@@ -55,8 +57,9 @@ describe('PatternSearchTool', () => {
         callback(object, 0, []);
         return canvas;
       });
+    });
 
-      // ACT
+    it('should calculate pattern area', () => {
       patternSearchTool.onMouseUp({
         button: 1,
         e: {
@@ -66,7 +69,6 @@ describe('PatternSearchTool', () => {
       });
 
       //use real values to ensure that it works even with those high precisions
-      // ASSERT
       const expectedArea: PatternSearchArea = {
         patternWidth: 44.139926967601895,
         patternHeight: 82.16144821692168,
@@ -82,33 +84,40 @@ describe('PatternSearchTool', () => {
       expect(actualArea.patternY).toBeCloseTo(expectedArea.patternY);
     });
 
+    it('should include secondary area in callback pattern area', () => {
+      const secondarySearchArea = {
+        centerX: 1,
+        centerY: 2,
+        height: 3,
+        searchId: 'sid',
+        width: 4,
+      };
+      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+
+      patternSearchTool.onMouseUp({
+        button: 1,
+        e: {
+          offsetX: 0,
+          offsetY: 0,
+        },
+      });
+
+      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
+    });
+
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
-        // ARRANGE
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'center',
-          originY: 'center',
-        } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
-        //create containsPoint with real values to ensure that it works even
-        //with those high precisions
-        const object: any = {
+        object = {
           containsPoint: () => true,
           width: value,
           height: value,
           left: value,
           top: value,
         };
-        spyOn(canvas, 'forEachObject').and.callFake((callback) => {
-          callback(object, 0, []);
-          return canvas;
-        });
 
-        // ACT
         patternSearchTool.onMouseUp({
           button: 1,
           e: {
@@ -123,31 +132,14 @@ describe('PatternSearchTool', () => {
 
     [NaN, 0].forEach((value) =>
       it('should clear canvas for invalid coordinates', () => {
-        // ARRANGE
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'center',
-          originY: 'center',
-        } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
-        //create containsPoint with real values to ensure that it works even
-        //with those high precisions
-        const object: any = {
+        object = {
           containsPoint: () => true,
           width: value,
           height: value,
           left: value,
           top: value,
         };
-        spyOn(canvas, 'forEachObject').and.callFake((callback) => {
-          callback(object, 0, []);
-          return canvas;
-        });
 
-        // ACT
         patternSearchTool.onMouseUp({
           button: 1,
           e: {
@@ -162,32 +154,15 @@ describe('PatternSearchTool', () => {
 
     [NaN, 0].forEach((value) =>
       it('should not reset tool canvas for invalid coordinates', () => {
-        // ARRANGE
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'center',
-          originY: 'center',
-        } as fabric.Image;
-        ActiveCanvas.canvas.backgroundImage = backgroundImage;
-        //create containsPoint with real values to ensure that it works even
-        //with those high precisions
-        const object: any = {
+        object = {
           containsPoint: () => true,
           width: value,
           height: value,
           left: value,
           top: value,
         };
-        spyOn(canvas, 'forEachObject').and.callFake((callback) => {
-          callback(object, 0, []);
-          return canvas;
-        });
         const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
 
-        // ACT
         patternSearchTool.onMouseUp({
           button: 1,
           e: {

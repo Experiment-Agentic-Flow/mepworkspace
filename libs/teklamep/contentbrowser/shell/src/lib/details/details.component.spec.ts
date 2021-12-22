@@ -97,6 +97,26 @@ describe('DetailsComponent', () => {
     expect(spy).toHaveBeenCalledTimes(expectedFiltersLength);
   });
 
+  it('initializeFilters with data', () => {
+    const expectedFiltersLength = 3;
+    const manufacturers = ['manufacturer1', 'manufacturer2'];
+    const productSeries = ['productSeries1', 'productSeries2'];
+    const diameters = ['diameter1', '2DN', "1''"];
+    component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
+    spyOn((component as any).dataService, 'getAllManufacturersForFilters').and.returnValue(of(manufacturers));
+    spyOn((component as any).dataService, 'getAllProductSeries').and.returnValue(of(productSeries));
+    spyOn((component as any).dataService, 'getAllDiameters').and.returnValue(of(diameters));
+    spyOn(component as any, 'createDropdownFilter').and.callThrough();
+
+    component.initializeFilters();
+
+    expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
+    expect((component as any).createDropdownFilter).toHaveBeenCalledTimes(expectedFiltersLength);
+    expect((component as any).dataService.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).dataService.getAllProductSeries).toHaveBeenCalledTimes(1);
+    expect((component as any).dataService.getAllDiameters).toHaveBeenCalledTimes(1);
+  });
+
   it('initializeFilters with manufacturers', () => {
     const expectedFiltersLength = 2;
     component.filterProperties = mockedFilterProperties;
@@ -552,8 +572,8 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-allItemsAvailable', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: true, id: 'someID2', name: 'item2' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: true, id: 'someID2', displayName: 'item2', originalName: 'item2' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -577,8 +597,8 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-onlyFilterItemsAvailable', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: true, id: 'someID2', name: 'item2' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: true, id: 'someID2', displayName: 'item2', originalName: 'item2' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -600,7 +620,7 @@ describe('DetailsComponent', () => {
 
     expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
     filter.data.forEach((item) => {
-      if (item.name === 'item1') {
+      if (item.displayName === 'item1') {
         expect(item.disabled).toBeFalsy();
       } else {
         expect(item.disabled).toBeTruthy();
@@ -611,9 +631,9 @@ describe('DetailsComponent', () => {
   it('filterDisabledFields-filterAlreadyDisabledItems', () => {
     const filter = new DropdownFilter();
     filter.data = [
-      { disabled: true, id: 'someID', name: 'item1' },
-      { disabled: false, id: 'someID2', name: 'item2' },
-      { disabled: false, id: 'someID3', name: 'item3' },
+      { disabled: true, id: 'someID', displayName: 'item1', originalName: 'item1' },
+      { disabled: false, id: 'someID2', displayName: 'item2', originalName: 'item2' },
+      { disabled: false, id: 'someID3', displayName: 'item3', originalName: 'item3' },
     ];
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
@@ -630,7 +650,7 @@ describe('DetailsComponent', () => {
 
     expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
     filter.data.forEach((item) => {
-      if (item.name === 'item2') {
+      if (item.displayName === 'item2') {
         expect(item.disabled).toBeFalsy();
       } else {
         expect(item.disabled).toBeTruthy();

@@ -38,34 +38,6 @@
   "modifiedOn": "Geändert am",
   "modifiedBy": "Geändert von",
   "allText": "Alle",
-  "projects": {
-    "create": "Erstellen",
-    "save": "Speichern",
-    "project": "Projekt",
-    "estimate": "Offerte",
-    "createProject": "Projekt erstellen",
-    "editProject": "Projekt bearbeiten",
-    "projectNameLabel": "Name",
-    "projectNamePlaceholder": "Name eingeben",
-    "projectNameRequired": "Name ist erforderlich",
-    "projectDescription": "Bezeichnung",
-    "projectDescriptionPlaceholder": "Beschreibung eingeben",
-    "startDate": "Startdatum",
-    "endDate": "Enddatum",
-    "dateDisplayFormat": "dd.MM.yyyy",
-    "datePlaceholder": "TT.MM.JJJJ",
-    "saveProjectFailed": "Projekt konnte nicht gespeichert werden",
-    "deleteProjectFailed": "Fehler beim Löschen des Projekts",
-    "noProjects": "Es sind noch keine Projekte vorhanden! Klicken Sie auf „Projekt erstellen“, um Ihr erstes Projekt zu erstellen",
-    "inviteOthersToProject": "Andere zu diesem Projekt einladen",
-    "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
-    "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
-    "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
-    "estimatesWithoutProject": "Offerten ohne Projekt",
-    "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
-    "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
-    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten"
-  },
   "menu": {
     "drawings": "Zeichnungen",
     "systems": "Systeme",
@@ -291,7 +263,8 @@
     },
     "pricing": {
       "getPrice": "Preise erhalten",
-      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
     }
   },
   "error": {
@@ -300,33 +273,13 @@
     "errorPageButtonText": "Ausloggen"
   },
   "drawings": {
-    "title": "Laden Sie Ihre Zeichnungen hoch",
-    "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
-    "browseFiles": "Dateien suchen",
-    "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
-    "uploaded": "Hochgeladen",
-    "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
-    "deleteDrawing": "Zeichnung löschen",
-    "delete": "Löschen",
-    "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
-    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
     "deleteDrawingError": "Fehler beim Löschen der Zeichnung:",
     "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
-    "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "calibrate": {
-      "title": "Zeichnung kalibrieren",
-      "titleWorkspace": "Arbeitsbereich kalibrieren",
-      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
-      "labelUS": "Entfernung in Fuss",
-      "labelMetric": "Entfernung in Metern",
-      "placeholder": "Entfernung eingeben",
-      "setScale": "Masstab setzen"
-    }
+    "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf "
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -585,37 +538,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "contextMenu": {
-      "split": "Teilen",
-      "merge": "Zusammenführen",
-      "commit": "Übernehmen",
-      "cancel": "Abbrechen",
-      "bringToFront": "Nach vorne bringen",
-      "bringForward": "Vorwärts bringen",
-      "sendBackward": "Rückwärts senden",
-      "sendToBack": "Nach hinten senden",
-      "lock": "Sperren",
-      "unlock": "Entriegeln",
-      "addToRun": "Zum Ausführen hinzufügen",
-      "undoInRun": "Rückgängig machen",
-      "deleteAnnotation": "Löschen",
-      "copy": "Kopieren",
-      "paste": "Einfügen",
-      "adder": {
-        "enable": "Addierer aktivieren",
-        "disable": "Addierer deaktivieren"
-      }
-    },
     "drawingScale": {
-      "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    },
-    "filterList": "Liste filtern",
-    "footer": {
-      "scale": "Massstab"
     },
     "loading": "Laden",
     "takeoff": {
@@ -626,67 +553,18 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
-    "upload": "Hochladen",
-    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
-    "workspaceProperties": {
-      "createWorkspace": "Arbeitsbereich erstellen",
-      "cancelButton": "Abbrechen",
-      "saveButton": "Speichern",
-      "nameLabel": "Name",
-      "namePlaceholder": "Name eingeben",
-      "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab",
-      "doNotAskAgainThisSession": "In dieser Sitzung nicht mehr fragen"
-    },
-    "deleteTakeoff": {
-      "title": "Artikel löschen",
-      "deleteButton": "Löschen",
-      "cancelButton": "Abbrechen",
-      "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
-    },
-    "autoCountPanel": {
-      "autoCount": "Automatische Zählung",
-      "newSearch": "Neue Suche",
-      "repeatSearch": "Suche wiederholen"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Abbrechen",
-      "searchButton": "Suchen",
-      "autoCountLabel": "Automatische Zählung",
-      "primarySearchLabel": "Neue Primärsuche",
-      "nameLabel": "Name",
-      "namePlaceholder": "Name eingeben",
-      "confidenceLabel": "Konfidenz",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Ursprüngliche Rotation",
-      "cardinalRotations": "90° Rotationen",
-      "customRotations": "Benutzerdefinierte Rotationen",
-      "customRotationLabel": "Benutzerdefinierte Rotation",
-      "customRotationResultsLabel": "Rotationsergebnisse",
-      "customRotationStartLabel": "Start",
-      "customRotationEndLabel": "Ende",
-      "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten",
-      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Automatische Zählung",
-      "primarySearchLabel": "Primärsuche:",
-      "closeButton": "Schliessen",
-      "drawResultsButton": "Ergebnisse zeichnen",
-      "selectAllResults": "Alle Ergebnisse auswählen",
-      "uncountedResults": "ungezählte Suchergebnisse"
-    },
-    "autoCountToast": {
-      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+    "annotationMergeToast": {
+      "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
+    },
+    "split": {
+      "success": "Anmerkung wurde erfolgreich aufgeteilt",
+      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+    },
+    "automaticFittings": {
+      "bend": "Biegung",
+      "degree": "Grad"
     }
-  },
-  "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
-    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
-    "deleteSearchFailed": "Fehler beim Löschen"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -710,11 +588,14 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
+    "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "material": "Material",
+      "itemIs": "Artikel ist",
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "quantityIs": "Menge ist",
@@ -777,8 +658,7 @@
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-      "automaticFittingsHeader": "Automatisch generierte Formteile"
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "auditTrailAttachments": {
       "title": "Anhänge"
@@ -820,7 +700,13 @@
     },
     "replaceItem": {
       "title": "Artikel ersetzen",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Zu ersetzender Artikel",
+      "selectedReplacementItemTitle": "[Selected Replacement]",
+      "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
+      "selectSizePlaceholder": "Abmessung auswählen",
+      "successReplace": "Erfolgreich ersetzte(r) Artikel",
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -837,7 +723,8 @@
   },
   "origin": {
     "Manual": "Handbuch",
-    "Model3D": "3D-Modell"
+    "Model3D": "3D-Modell",
+    "Automatic": "Automatisch"
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",
@@ -1117,6 +1004,7 @@
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
+    "drawingCompare": "Zeichnung vergleichen",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"

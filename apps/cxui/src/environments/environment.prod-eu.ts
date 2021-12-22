@@ -19,9 +19,11 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  applicationHome: 'welcome',
-  aptrinsicKey: '',
+  applicationHome: 'projects',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   logRocketKey: 'nrtgow/construction-xchange',
+  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
 };

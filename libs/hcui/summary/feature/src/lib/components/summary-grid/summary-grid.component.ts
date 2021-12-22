@@ -17,12 +17,13 @@ import {
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
-import { EstimateLineItem, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { cloneDeep } from 'lodash';
+import { EstimateLineItem, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -68,6 +69,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+  workBreakdownTrees: WorkBreakdownTree[] = [];
 
   constructor(
     private stateService: StateService,
@@ -158,9 +160,32 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.estimatePhysicalDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((physicalDrawings) => {
       this.estimatePhysicalDrawings = physicalDrawings;
     });
+
+    this.stateService.estimateWbsTrees$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        switchMap((estimateWbsTreeList) => {
+          const wbsTreeList = cloneDeep(estimateWbsTreeList);
+          return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+            map((data) => {
+              wbsTreeList.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
+              });
+              return wbsTreeList;
+            })
+          );
+        })
+      )
+      .subscribe((wbsTreeList) => {
+        this.workBreakdownTrees = wbsTreeList;
+      });
   }
 
   loadCellLookupData = (cell) => {
+    const wbsColumn = this.summaryGridColumnDefinition.workBreakdownExtendedColumns.find(
+      (wbsColumn) => wbsColumn.dataField === cell.column.dataField
+    );
+
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.drawing.dataField:
         const drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
@@ -171,6 +196,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return {
           estimateId: this.requestOptions.estimateId,
           drawingName: drawingName,
+        };
+      case wbsColumn.dataField:
+        const tree = this.getTreeBywbsDataField(wbsColumn.dataField);
+
+        return {
+          color: tree?.color,
         };
     }
   };
@@ -185,6 +216,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   reloadGridData() {
     this.mepGrid.dxGrid.instance.refresh();
+  }
+
+  private getTreeBywbsDataField(wbsDataField) {
+    if (wbsDataField === 'workBreakdown1') {
+      return this.workBreakdownTrees.find((wbsTree) => wbsTree.name === 'Work Breakdown');
+    } else {
+      return this.workBreakdownTrees.find(
+        (wbsTree) => wbsTree.name.charAt(0).toLowerCase() + wbsTree.name.slice(1) === wbsDataField
+      );
+    }
   }
 
   private onRowUpdating = (event) => {

@@ -1,14 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ToolsProvider } from './tools.provider';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [ToolsProvider],
+      providers: [
+        ToolsProvider,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
 
     toolsProvider = TestBed.inject(ToolsProvider);
@@ -30,7 +33,7 @@ describe('ToolsProvider', () => {
 
   describe('polar', () => {
     it('should define COMMAND.togglePolar', () => {
-      const canvasCommand = toolsProvider.polar;      
+      const canvasCommand = toolsProvider.polar;
       expect(canvasCommand.command).toEqual(COMMAND.togglePolar)
     });
   });

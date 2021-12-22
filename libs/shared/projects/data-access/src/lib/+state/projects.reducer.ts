@@ -1,4 +1,4 @@
-import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
@@ -76,7 +76,8 @@ export const reducer = createReducer(
   })),
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
-    selectedProjectId: action.projectId
+    selectedProjectId: action.projectId,
+    projectStatus: ProjectStatus.Undefined,
   })),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,

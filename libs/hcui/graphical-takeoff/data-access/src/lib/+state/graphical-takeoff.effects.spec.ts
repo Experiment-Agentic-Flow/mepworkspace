@@ -1,27 +1,27 @@
-import { TestBed, waitForAsync, flush, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import { BehaviorSubject, EMPTY, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
+import { NxModule } from '@nrwl/angular';
+import { hot } from 'jasmine-marbles';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { EstimateLineItemService, EstimateTakeoffFacade, estimateTakeoffQuery } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
-  AnnotationsFacade,
-  AnnotationsService,
-} from '@hcworkspace/shared/annotations/data-access';
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -30,7 +30,7 @@ describe('GraphicalTakeoffEffects', () => {
   beforeEach(() => {
     const stateServiceStub = {
       userId$: of(''),
-      userName$: of('')
+      userName$: of(''),
     };
 
     const estimateTakeoffFacadeStub = {
@@ -72,6 +72,7 @@ describe('GraphicalTakeoffEffects', () => {
     };
 
     const toolsServiceStub = MockService(ToolsService);
+    const afSolverServiceStub = MockService(AutomaticFittingsSolverService);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), TranslocoTestingModule],
@@ -85,6 +86,7 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AutomaticFittingsSolverService, useFactory: () => afSolverServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -115,8 +117,8 @@ describe('GraphicalTakeoffEffects', () => {
 
       const expected = <any>{
         annotations: [{ id: 'annotation-id-1' }],
-        user: { id: '', name: '' }
-      }
+        user: { id: '', name: '' },
+      };
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.saveAnnotations(),
@@ -146,8 +148,8 @@ describe('GraphicalTakeoffEffects', () => {
 
       const expected = <any>{
         annotations: [{ id: 'annotation-id-1' }],
-        user: { id: 'abc42', name: 'weasley' }
-      }
+        user: { id: 'abc42', name: 'weasley' },
+      };
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -186,14 +188,14 @@ describe('GraphicalTakeoffEffects', () => {
         annotations: [{ id: 'annotation-id-1' }],
         user: {
           id: 'def43',
-          name: 'potter'
-        }
+          name: 'potter',
+        },
       });
 
       const expected = <any>{
         annotations: [{ id: 'annotation-id-1' }],
-        user: { id: 'def43', name: 'potter' }
-      }
+        user: { id: 'def43', name: 'potter' },
+      };
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -276,7 +278,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
-
     });
 
     it('should return a failure if annotationsFacade throws an error', () => {
@@ -455,7 +456,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should update annotations and audit trail', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
- 
+
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateScaleSuccess({ drawingId: 'drawing-id' }),
       });
@@ -920,6 +921,39 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(toolsService.buildHideTakeoffsOnCanvasCommand).toHaveBeenCalledWith(['123']);
       expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
+    });
+  });
+
+  describe('generateAutomaticFittings$', () => {
+    it('should build a command and add it using the annotations facade', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+
+      const automaticFittings = [<EstimateLineItem>{ id: null, itemDescription: 'Bend 90' }];
+      const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+      afSolverService.generateAutomaticFittings = jasmine
+        .createSpy('generateAutomaticFittings')
+        .and.returnValue(of(automaticFittings));
+
+      const estimateLineItem = <EstimateLineItem>{ id: '112' };
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.generateAutomaticFittings({
+          estimateLineItem: estimateLineItem,
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.generateAutomaticFittings$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
+            estimateLineItem: estimateLineItem,
+            automaticFittings: automaticFittings,
+          }),
+        })
+      );
+      expect(afSolverService.generateAutomaticFittings).toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
     });
   });
 });

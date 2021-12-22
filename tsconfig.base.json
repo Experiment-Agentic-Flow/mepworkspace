@@ -26,7 +26,6 @@
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
-      "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
@@ -208,6 +207,7 @@
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
       "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
+      "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],
@@ -222,7 +222,11 @@
       "@hcworkspace/hcui/old-takeoff/model": ["libs/hcui/old-takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
-      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"]
+      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
+      "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
+      "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
+      "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

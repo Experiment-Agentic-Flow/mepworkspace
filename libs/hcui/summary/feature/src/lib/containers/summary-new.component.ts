@@ -179,6 +179,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         size: item.sizeString,
         priceLaborUnit: item.priceLaborUnitDisplayValue,
         source: this.mapDistributorPricingItemSource(item.catalog),
+        budget: item.priceTotal,
       }))
     );
 
@@ -192,6 +193,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     this.stateService.isPublishItemsForDistributorPricingFailure$
       .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
+        this.toastService.error(this.translocoService.translate('newSummary.pricing.getPriceRequestFailedMessage'));
         this.isBusy = false;
       });
   }

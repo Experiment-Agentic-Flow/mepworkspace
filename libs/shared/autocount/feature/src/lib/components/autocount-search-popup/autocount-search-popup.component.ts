@@ -1,15 +1,18 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
 })
-export class AutoCountSearchPopupComponent {
+export class AutoCountSearchPopupComponent implements OnDestroy {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
@@ -26,31 +29,58 @@ export class AutoCountSearchPopupComponent {
   private url: string;
   private area: PatternSearchArea;
   imgDataURL: string;
+  private unsubscribe$ = new Subject();
 
-  @Output() editSearchArea = new EventEmitter();
-  @Output() close = new EventEmitter();
+  @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
+  /** May emit parent search id of cancelled secondary search. */
+  @Output() close = new EventEmitter<string>();
 
   constructor(
     private autocountFacade: AutocountFacade,
     private translocoService: TranslocoService,
     private cropImageService: CropImageService
   ) {
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
+        take(1)
+      )
+      .subscribe(() => {
+        this.autocountFacade.setTranslationLoaded(true);
+      });
+
+    this.autocountFacade.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isTranslationLoaded) => {
+      if (isTranslationLoaded) {
+        this.initializeRotations();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  private initializeRotations() {
     this.rotationsList = [
       {
         value: this.ORIGINAL_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.originalRotation'),
+        label: this.translocoService.translate(`${featureScopeName}.search.originalRotation`),
       },
       {
         value: this.CARDINAL_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.cardinalRotations'),
+        label: this.translocoService.translate(`${featureScopeName}.search.cardinalRotations`),
       },
       {
         value: this.CUSTOM_ROTATION,
-        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotations'),
+        label: this.translocoService.translate(`${featureScopeName}.search.customRotations`),
       },
     ];
     this.selectedRotation = this.rotationsList[0];
     this.onChangeRotation();
+  }
+
+  isSecondary() {
+    return Boolean(this.area?.secondarySearchArea);
   }
 
   init(url: string, area: PatternSearchArea) {
@@ -70,6 +100,7 @@ export class AutoCountSearchPopupComponent {
   private createPatternSearch() {
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
+      searchId: this.area.secondarySearchArea?.searchId,
       x: this.area.patternX,
       y: this.area.patternY,
       width: this.area.patternWidth,
@@ -82,11 +113,11 @@ export class AutoCountSearchPopupComponent {
   }
 
   cancel() {
-    this.onClose();
+    this.onClose(this.area?.secondarySearchArea?.searchId);
   }
 
   editSelection() {
-    this.editSearchArea.emit();
+    this.editSearchArea.emit(this.area?.secondarySearchArea);
     this.onClose();
   }
 
@@ -100,11 +131,11 @@ export class AutoCountSearchPopupComponent {
 
   formatRangeSliderLabel = (value: number) => {
     if (value === 0) {
-      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationStartLabel');
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationStartLabel`);
     }
 
     if (value === 360) {
-      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationEndLabel');
+      return this.translocoService.translate(`${featureScopeName}.search.customRotationEndLabel`);
     }
 
     return value + '';
@@ -135,9 +166,9 @@ export class AutoCountSearchPopupComponent {
     this.customRotationResults = this.rotations.toString();
   }
 
-  private onClose() {
+  private onClose(parentSearchId?: string) {
     this.reset();
-    this.close.emit();
+    this.close.emit(parentSearchId);
   }
 
   private reset() {

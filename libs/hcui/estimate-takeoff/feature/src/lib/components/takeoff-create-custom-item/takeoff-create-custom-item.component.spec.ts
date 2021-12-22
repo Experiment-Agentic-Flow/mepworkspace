@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -9,13 +9,8 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
   ItemDetailsComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
-import {
-  ManageExtendedWbsComponent,
-  ManageWorkBreakdownsComponent,
-  WbsExtendedSelectionComponent,
-} from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -26,6 +21,7 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -42,11 +38,17 @@ describe('TakeoffCreateCustomItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        get isAutomaticFittingsEnabled$() {
+          return of(false);
+        },
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
         isLineItemCreated$: of(false),
         isLineItemError$: of(false),
+        get isAutoFittingsToggled$() {
+          return of(false);
+        },
       });
 
       TestBed.configureTestingModule({
@@ -59,10 +61,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
           MockComponent(ItemDetailsComponent),
           MockComponent(PriceAndLaborComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
+          MockComponent(ToggleButtonComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -214,6 +215,19 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       expect(component.quantityCleared.emit).toHaveBeenCalled();
     });
+
+    it('should set the measureType with the value from Form when the quantity is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component.quantityCleared, 'emit');
+      component.onQuantityCleared();
+      fixture.detectChanges();
+
+      expect(component.measureType).toEqual(component.itemForm.value.measureType);
+      expect(component.quantityCleared.emit).toHaveBeenCalled();
+    });
   });
 
   describe('Measure type', () => {
@@ -252,7 +266,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       quantityComponent.measureTypeChanged.emit('length');
 
-      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith('length');
+      expect(component.measureType).toEqual(ItemMeasureType.Length);
+      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith(component.measureType);
     });
 
     it('should set the measure type title', () => {
@@ -272,6 +287,25 @@ describe('TakeoffCreateCustomItemComponent', () => {
         .injector.get(ItemQuantityComponent);
 
       expect(quantityComponent.measureTypeTitle).toEqual('translated-meature-type-title');
+    });
+
+    it('should set measureTypeSubject when the type is changed', () => {
+      component.measureTypeSubject.next = jasmine.createSpy('next');
+      component.itemForm = <any>{
+        get: jasmine
+          .createSpy('get')
+          .withArgs('measureType')
+          .and.returnValue({ setValue: () => {} }),
+      };
+
+      const quantityComponent = fixture.debugElement
+        .query(By.directive(ItemQuantityComponent))
+        .injector.get(ItemQuantityComponent);
+
+      const expectedMeasureType = ItemMeasureType.Length;
+      quantityComponent.measureTypeChanged.emit(expectedMeasureType);
+
+      expect(component.measureTypeSubject.next).toHaveBeenCalledWith(expectedMeasureType);
     });
   });
 
@@ -572,8 +606,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with the selected wbs nodes', () => {
+      it('should commit takeoff with the selected wbs nodes when generateAutomaticFittings is false', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(facade, 'isAutoFittingsToggled$').and.returnValue(of(false));
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
         setupFixture();
@@ -614,8 +649,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with empty wbs node list when wbs nodes are not selected', () => {
+      it('should commit takeoff with empty wbs node list when wbs nodes are not selected and generateAutomaticFittings is false', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(facade, 'isAutoFittingsToggled$').and.returnValue(of(false));
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
         setupFixture();
@@ -631,6 +667,62 @@ describe('TakeoffCreateCustomItemComponent', () => {
         commitButton.nativeElement.click(new Event('click'));
 
         expect(facade.buildLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
+      });
+
+      it('should call buildLineItemWithAutomaticFittings with the wbs node list when generateAutomaticFittings is true', () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.buildLineItemWithAutomaticFittings = jasmine.createSpy(
+          'buildLineItemWithAutomaticFittings'
+        );
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
+
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+        const component = fixture.componentInstance;
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+        component.measureTypeValue$ = of(ItemMeasureType.Length);
+        component.showAutomaticFittings = true;
+        fixture.detectChanges();
+
+        spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+        component.measureType = ItemMeasureType.Length;
+        fixture.detectChanges();
+
+        const firstNode = {
+          id: 'node-id2',
+          treeId: 'tree-id2',
+          nodeName: 'node-name2',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown2',
+        };
+        const secondNode = {
+          id: 'node-id3',
+          treeId: 'tree-id3',
+          nodeName: 'node-name3',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown3',
+        };
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: {
+              WorkBreakdown2: firstNode,
+              WorkBreakdown3: secondNode,
+            },
+          },
+        };
+
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        const expectedWbsNodes = [firstNode, secondNode];
+
+        expect(estimateTakeoffFacade.buildLineItemWithAutomaticFittings).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.objectContaining(expectedWbsNodes)
+        );
       });
 
       describe('Success', () => {
@@ -722,6 +814,187 @@ describe('TakeoffCreateCustomItemComponent', () => {
           expect(component.itemForm.reset).not.toHaveBeenCalled();
         });
       });
+    });
+  });
+
+  it('setAutoFittingsToggleValue() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.setAutoFittingsToggleValue(true);
+
+    expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
+  });
+
+  describe('automatic fittings toggle flags', () => {
+    it('should set isAutoFittingsToggleVisible$ when isAutomaticFittingsEnabled$ and measureTypeValue$ observables emit', () => {
+      const expectedToggleVisibility = true;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = expectedToggleVisibility;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+      fixture.detectChanges();
+
+      const emits = [];
+      component.isAutoFittingsToggleVisible$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(expectedToggleVisibility);
+    });
+
+    it('should set isAutoFittingsToggled$ with isAutoFittingsToggled$ from EstimateTakeoffFacade', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should set generateAutomaticFittings to true when isAutoFittingsToggleVisible$ and isAutoFittingsToggled$ emit true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+
+      fixture.detectChanges();
+
+      expect(component.generateAutomaticFittings).toEqual(true);
+    });
+    [
+      { isAutoFittingsToggleVisible: true, isAutoFittingsToggled: false },
+      { isAutoFittingsToggleVisible: false, isAutoFittingsToggled: true },
+    ].forEach((testData) => {
+      it('should set generateAutomaticFittings to false when isAutoFittingsToggleVisible$ or isAutoFittingsToggled$ emit false', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
+          of(testData.isAutoFittingsToggleVisible)
+        );
+
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(
+          of(testData.isAutoFittingsToggled)
+        );
+
+        const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+        const component = fixture.componentInstance;
+        component.showAutomaticFittings = testData.isAutoFittingsToggleVisible;
+        component.measureTypeValue$ = of(ItemMeasureType.Length);
+
+        fixture.detectChanges();
+
+        expect(component.generateAutomaticFittings).toEqual(false);
+      });
+    });
+  });
+
+  describe('automatic fittings toggle element', () => {
+    [
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled: true, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled: false, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled: false, measureType: ItemMeasureType.Count },
+    ].forEach((testData) => {
+      it(`should be invisible if showAutomaticFittings is ${testData.showAutomaticFittings}, isAutomaticFittingsEnabled$ is ${testData.isAutomaticFittingsEnabled} and measureTypeValue$ is ${testData.measureType}`, () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
+
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
+          of(testData.isAutomaticFittingsEnabled)
+        );
+
+        const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+        const component = fixture.componentInstance;
+        component.showAutomaticFittings = testData.showAutomaticFittings;
+        component.measureTypeValue$ = of(testData.measureType);
+        fixture.detectChanges();
+
+        const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
+
+        expect(automaticFittingsToggle).toEqual(null);
+      });
+    });
+
+    it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and measureTypeValue$ is length`, () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent))
+        .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle).not.toEqual(null);
+    });
+
+    it('should be enabled if measureType is length', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+      fixture.detectChanges();
+
+      component.measureType = ItemMeasureType.Length;
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent))
+        .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle.isDisabled).toEqual(false);
+    });
+
+    it('should have the value set with isAutoFittingsToggled$', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const toggleValue = true;
+      spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(toggleValue));
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      component.measureTypeValue$ = of(ItemMeasureType.Length);
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent))
+        .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle.value).toEqual(toggleValue);
     });
   });
 });

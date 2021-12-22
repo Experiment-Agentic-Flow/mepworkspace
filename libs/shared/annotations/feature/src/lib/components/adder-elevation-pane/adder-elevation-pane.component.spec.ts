@@ -53,8 +53,9 @@ describe('AdderElevationPaneComponent', () => {
       expect(buttonElement.nativeElement.disabled).toEqual(true);
     });
 
+
     ['foo', false, {}, null, undefined, []].forEach(inputValue => {
-      it(`should do nothing if the incoming value is non-numeric such as: ${inputValue}`, () => {
+      it(`should do nothing if the incoming value is non-numeric such as: ${JSON.stringify(inputValue)} in Adder mode`, () => {
         spyOn(component.adderElevationForm,'setErrors');
         spyOn(component,'disableCommitButton');
         component.adderElevationControl.setValue(-1.11);
@@ -69,6 +70,22 @@ describe('AdderElevationPaneComponent', () => {
         expect(component.adderElevationForm.setErrors).not.toHaveBeenCalled();
         expect(component.disableCommitButton).not.toHaveBeenCalled();
       });
+    });
+
+    it('should update the form value and disable the commit button with null IF in Elevation mode', () => {
+      spyOn(component.adderElevationForm,"setErrors").and.callThrough();
+      component.adderElevationMode = 'Elevation';
+      const changesObj = {
+        adderOrElevationValue: new SimpleChange(42.89, null, false),
+      }  
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+
+      component.ngOnChanges(changesObj);
+      fixture.detectChanges();
+
+      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: null });
+      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
+      expect(buttonElement.nativeElement.disabled).toEqual(true);
     });
   });
   

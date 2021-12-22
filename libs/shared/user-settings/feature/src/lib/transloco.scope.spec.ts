@@ -21,7 +21,10 @@ describe('Shared settings feature transloco scope', () => {
       'adderValueValidation',
       'saveUserAppSettingsSuccess',
       'saveUserAppSettingsError',
-      'stylesSettings'
+      'stylesSettings',
+      'segmentLength',
+      'showWhenSelected',
+      'showNever'
     ];
     const polarSettingsKeys = [
       'polarSettings',
