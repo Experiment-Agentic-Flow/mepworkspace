@@ -1,6 +1,6 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, CrudOperation, ActionType } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 
@@ -400,8 +400,35 @@ describe('Annotations Reducer', () => {
 
   });
 
-  describe('splitAnnotationsSuccess', () => {
+  describe('saveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: '111',
+            annotations:[],
+            drawingId:'222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: null
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split
+        },
+        {
+          annotationGroup: {
+            id: '112',
+            annotations:[],
+            drawingId:'222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: null
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split
+        }
+      ]
+
       const mockNewAnnotationGroups = [
         {
           id: '111',
@@ -420,10 +447,8 @@ describe('Annotations Reducer', () => {
           measureType: null
         }
       ]
-      
-     
 
-      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
       const result: AnnotationsState = annotationsReducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -433,7 +458,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const mockNewAnnotationGroups = [
+      const annotationGroups = [
         {
           id: 'g1',
           annotations: <any>[
@@ -460,19 +485,26 @@ describe('Annotations Reducer', () => {
       }
     ]
 
+    const annotationGroupSaveObjects = [
+      { annotationGroup: { ...annotationGroups[0]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
+      { annotationGroup: { ...annotationGroups[1]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
+    ]
+
+
+
       const state = <any>{...initialState, annotationGroups: [
         {
-          ...mockNewAnnotationGroups[0],
+          ...annotationGroups[0],
           annotations: [ { id: "aold", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
         },
         {
-          ...mockNewAnnotationGroups[1],
+          ...annotationGroups[1],
           annotations: [ { id: "a1old", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
         },
-        { ...mockNewAnnotationGroups[0], id: 'g3' },
+        { ...annotationGroups[0], id: 'g3' },
       ]};
 
-      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
@@ -485,6 +517,59 @@ describe('Annotations Reducer', () => {
       const found1 = result.annotationGroups.find(a => a.id === "g2");
       expect(found1.annotations.length).toEqual(3);
       expect(found1.annotations[0].id).toEqual("a12");
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+
+    it('should remove groups that are marked as delete from annotationGroups', () => {
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: {
+            id: '111',
+            annotations: [<any>{id:'5678'} ],
+            drawingId:'222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: null
+          },
+          crudOperation: CrudOperation.delete,
+          actionType: ActionType.merge
+        },
+        {
+          annotationGroup: {
+            id: '112',
+            annotations: [<any>{id:'1234'} ],
+            drawingId:'222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: null
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge
+        }
+      ]
+
+      const state = <any>{...initialState, annotationGroups: [
+        {...annotationGroupSaveObjects[0].annotationGroup},
+        {...annotationGroupSaveObjects[1].annotationGroup},
+      ]};
+
+      const mockNewAnnotationGroups = [
+        {
+          id: '112',
+          annotations:[<any>{id:'1234'} ],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: null,
+          measureType: null
+        }
+      ]
+
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(1);
+      expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 

@@ -355,7 +355,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
 
       const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
-      
+
       expect(result).toBe(true);
       expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject);
     });
@@ -378,7 +378,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' },{ id: 'b2' }]
       };
@@ -407,7 +407,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' },{ id: 'b2' }]
       };

@@ -109,7 +109,8 @@ export enum COMMAND {
   updateObjectCountById = "updateObjectCountById",
   updateObjectLayer = "updateObjectLayer",
   drawReviewResults = "drawReviewResults",  
-  drawSearchResults = "drawSearchResults"
+  drawSearchResults = "drawSearchResults",
+  updateIsoLength = 'updateIsoLength'
 }
 
 export enum KEY_BINDING_ACTION {

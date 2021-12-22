@@ -1,6 +1,8 @@
+import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
+import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -16,6 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/utils-common';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -79,6 +82,10 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
+        MockComponent(DxTooltipComponent),
+        MockComponent(TakeoffItemToReplaceGridComponent),
+        MockComponent(TakeoffSelectedReplacementItemGridComponent),
+        MockDirective(DxTemplateDirective)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -458,9 +465,23 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
-    it('should enable replace item button when selectedLineItem$ is defined', () => {
+    [{ sizeString: '' }, { sizeString: null }, { sizeString: undefined }].forEach((sizeString) => {
+    it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1 });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(false);
+    });
+  });
+
+    it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '2' });
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.detectChanges();
@@ -484,16 +505,22 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(showMepBusyForSelectionEmits[0]).toEqual(false);
     });
 
-    it('should not enable replace item button when selectedLineItem$ is undefined', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(undefined);
+    [
+      { selectedLineItem: { id: 1, sizeString: null, sizes: ['3', '2', '1'] } },
+      { selectedLineItem: null },
+      { selectedLineItem: undefined },
+    ].forEach((selectedLineItem) => {
+      it('should not enable replace item button when selectedLineItem$ is undefined', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>selectedLineItem);
 
-      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.detectChanges();
 
-      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+        const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
-      expect(replaceItem.disabled).toEqual(true);
+        expect(replaceItem.disabled).toEqual(true);
+      });
     });
 
     it('should not set to false the showMepBusyForSelection subject when selectedLineItem$ is undefined', () => {
@@ -561,7 +588,9 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
-      spyOn(translocoService, 'translate').and.returnValue('Error');
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.successReplace')
+        .and.returnValue('Successfully replaced item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'success');
       fixture.detectChanges();
@@ -569,7 +598,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.componentInstance.onReplaceItemClicked();
 
       expect(replaceLineItemSpy).toHaveBeenCalled();
-      expect(toastServiceSpy).toHaveBeenCalledWith('Replaced');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
@@ -607,7 +636,7 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(sliderOpenSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should show a translated error message and hide the spinner when item replcement fails', () => {
+    it('should show a translated error message and hide the spinner when item replacement fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -635,14 +664,44 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
-      spyOn(translocoService, 'translate').and.returnValue('Error');
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.failedReplace')
+        .and.returnValue('Failed to replace item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'error');
 
       component.onReplaceItemClicked();
       fixture.detectChanges();
 
-      expect(toastServiceSpy).toHaveBeenCalledWith('Error');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Failed to replace item(s)');
     });
+  });
+
+  it('should set the isTooltipVisible value when setTooltipVisibility() is called', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.isTooltipVisible = true;
+
+    component.setTooltipVisibility();
+    fixture.detectChanges();
+
+    expect(component.isTooltipVisible).toEqual(false);
+  });
+
+  it('should display the tooltip when selectedLineItem$ is defined, has multiple sizes and size is not selected', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes:['3', '2', '1'] });
+
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    component.isTooltipVisible = true;
+
+    fixture.detectChanges();
+
+    const tooltip = fixture.debugElement.query(By.directive(DxTooltipComponent)).componentInstance as DxTooltipComponent;
+
+    expect(tooltip.visible).toEqual(true);
   });
 });

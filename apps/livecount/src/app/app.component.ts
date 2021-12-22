@@ -7,7 +7,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -16,6 +15,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import jwt_decode from 'jwt-decode';
+import { menuType } from './menu/menu-type';
 
 @Component({
   selector: 'mep-root',
@@ -61,10 +61,10 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([menu, selectedEstimate, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe(([menuType, selectedEstimate]) => {
-        if (selectedEstimate && menuType === LiveCountMenuType.Jobs) {
+      .subscribe(([menu, selectedEstimate]) => {
+        if (selectedEstimate && menu === menuType.jobs) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);
