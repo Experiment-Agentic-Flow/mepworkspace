@@ -8,6 +8,7 @@ import {
   KeyboardEventsHandler,
   AnnotationDeleteProcessor,
   AnnotationSplitProcessor,
+  AnnotationAddPointProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -35,6 +36,7 @@ describe('ContextMenuComponent', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
   let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationAddPointProcessor: AnnotationAddPointProcessor;
 
   beforeEach(() => {
     const stateServiceStub: StateService = <any>{
@@ -44,7 +46,6 @@ describe('ContextMenuComponent', () => {
       enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder'}),
     };
-
 
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
@@ -62,6 +63,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(toolsService);
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+    annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
+    spyOnAllFunctions(annotationAddPointProcessor);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -81,7 +84,8 @@ describe('ContextMenuComponent', () => {
         { provide: ToolsService, useValue: toolsService },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor}
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor},
+        { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor}
       ],
     }).compileComponents();
 
@@ -159,55 +163,55 @@ describe('ContextMenuComponent', () => {
           describe('Adders (vertical length is type Adder)', () => {
             it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
-    
+
               component.adderElevationPaneOpen = false;
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.adder.enable');
-    
+
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-    
+
             it('should not show adders item if canToggleAddersAndElevations is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
-    
+
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
-    
+
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
-    
+
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
               component['isAddersAndElevationsEnabled'] = false;
-    
+
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
-    
+
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
-    
+
             it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
-    
+
               component.adderElevationPaneOpen = true;
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.adder.disable');
-    
+
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-  
+
           });
 
           describe('Elevations (vertical length is type Elevation)', () => {
@@ -218,61 +222,61 @@ describe('ContextMenuComponent', () => {
               component = fixture.componentInstance;
               fixture.detectChanges();
             });
-          
+
             it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
-    
+
               component.adderElevationPaneOpen = false;
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.elevation.enable');
-    
+
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-    
+
             it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
-    
+
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
-    
+
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
-    
+
             it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
               component['isAddersAndElevationsEnabled'] = false;
-    
+
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
-    
+
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
-    
+
             it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
-    
+
               component.adderElevationPaneOpen = true;
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.elevation.disable');
-    
+
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-    
+
           });
         });
-      
+
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
@@ -461,32 +465,47 @@ describe('ContextMenuComponent', () => {
               selectedObject.groupType = 'groupType';
               selectedObject.groupId = 'test-group-Id';
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.addPoint');
             });
-    
+
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
               (contextProcessor.canAddPointToLine as any).and.returnValue(false);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
             });
-  
+
             it('should NOT show the "Add Point" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableInsertPoint$ = of(false);
               const fixture = TestBed.createComponent(ContextMenuComponent);
               const component = fixture.componentInstance;
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
+            });
+
+            it('should call addPointToLine passing in the contextInfo on addPointMenuItem when addPoint is chosen', () => {
+              const point = {x:1, y:1};
+              const group = [{id:'test'}];
+              contextInfo.canvasClickPoint = point;
+              contextInfo.group = group;
+              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'addPointMenuItem');
+              item.callback();
+
+              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, selectedObject, point );
             });
           });
 
@@ -495,44 +514,44 @@ describe('ContextMenuComponent', () => {
               selectedObject.groupType = 'groupType';
               selectedObject.groupId = 'test-group-Id';
               (contextProcessor.canSplit as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.split');
             });
-    
+
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
               (contextProcessor.canSplit as any).and.returnValue(false);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
-  
+
             it('should NOT show the "Split" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
               const fixture = TestBed.createComponent(ContextMenuComponent);
               const component = fixture.componentInstance;
               (contextProcessor.canSplit as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
             it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
               (contextProcessor.canSplit as any).and.returnValue(true);
-    
+
               component.onShowing(e);
-    
+
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.split');
-    
+
               item.callback();
-    
+
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
             });
           });
@@ -540,37 +559,37 @@ describe('ContextMenuComponent', () => {
           describe('Merge Annotations', () => {
             it('should show the "Merge" item if the selected object supports merge', () => {
               (contextProcessor.canMerge as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               expect(item).toBeDefined();
               expect(item.text).toBe('en.canvas.contextMenu.merge');
             });
-    
+
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
               (contextProcessor.canMerge as any).and.returnValue(false);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
-  
+
             it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
               const fixture = TestBed.createComponent(ContextMenuComponent);
               const component = fixture.componentInstance;
               (contextProcessor.canMerge as any).and.returnValue(true);
-  
+
               component.onShowing(e);
-  
+
               expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
 
             it('should call activateMergeMode when merge is chosen', () => {
               (contextProcessor.canMerge as any).and.returnValue(true);
-    
+
               component.onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
