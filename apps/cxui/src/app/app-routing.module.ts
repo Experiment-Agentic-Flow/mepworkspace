@@ -1,13 +1,35 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { Route, RouterModule, Routes } from '@angular/router';
+import { LandingPageComponent, ProjectsComponent, ProjectsResolverService } from '@hcworkspace/cxui/procurement-projects/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ProjectsComponent } from './components/projects/projects.component';
-import { RedirectGuard } from './services/redirect.guard';
 import { menuType } from './menu/menu-type';
+import { RedirectGuard } from './services/redirect.guard';
+
+const projectRoutes: Route[] = [
+  {
+    path: '',
+    canActivate: [MepAuthenticateGuard],
+    component: ProjectsComponent,
+    resolve: { ProjectsResolverService },
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: LandingPageComponent,
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
+  },
+];
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -28,6 +50,7 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+
   {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
@@ -45,8 +68,8 @@ const routes: Routes = [
   },
   {
     path: 'projects',
+    children: [...projectRoutes],
     canActivate: [MepAuthenticateGuard],
-    component: ProjectsComponent,
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -104,4 +127,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
