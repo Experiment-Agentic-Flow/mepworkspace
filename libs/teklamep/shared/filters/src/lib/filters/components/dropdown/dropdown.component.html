@@ -6,7 +6,7 @@
       #checkBoxDropdown
       id="checkBoxDropdown"
       [dataSource]="dataSource"
-      displayExpr="name"
+      displayExpr="displayName"
       placeholder="{{ t('search/select') }}"
       (onInput)="isGrouped ? inputValueChange($event, filterData.data) : inputValueChange($event, dataSource)"
       noDataText="{{ t('noResults') }}"
@@ -40,7 +40,7 @@
       id="searchDropDown"
       class="input"
       [dataSource]="dataSource"
-      displayExpr="name"
+      displayExpr="displayName"
       placeholder="{{ t('search/select') }}"
       (onInput)="isGrouped ? inputValueChange($event, filterData.data) : inputValueChange($event, dataSource)"
       noDataText="{{ t('noResults') }}"

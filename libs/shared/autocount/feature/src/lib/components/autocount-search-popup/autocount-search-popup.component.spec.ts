@@ -26,6 +26,7 @@ describe('AutocountSearchPopupComponent', () => {
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+    autocountFacade.isTranslationLoaded$ = of(false);
 
     cropImageService = MockService(CropImageService);
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(dataUrls));
@@ -72,6 +73,45 @@ describe('AutocountSearchPopupComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should setTranslationLoaded', () => {
+      expect(autocountFacade.setTranslationLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should call translation if translation is loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).toHaveBeenCalledTimes(3);
+    });
+
+    it('should not call translation if translation is not loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(false);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should select default rotation', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+      component = fixture.componentInstance;
+
+      expect(component.selectedRotation).not.toBeNull();
+      expect(component.selectedRotation.value).toEqual('original');
+    });
   });
 
   describe('init()', () => {

@@ -156,4 +156,24 @@ describe('DistributorPricingEffects', () => {
       expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
     });
   });
+
+  describe('applyPricingSelections$', () => {
+    it('should emit a success action on apply pricing selections success', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'applyPricingSelections')
+        .withArgs('1')
+        .and.returnValue(of(true));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.applyPricingSelections$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.applyPricingSelections()
+      );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.applyPricingSelectionsSuccess());
+    });
+  });
 });

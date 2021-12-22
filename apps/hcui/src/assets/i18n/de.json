@@ -263,7 +263,8 @@
     },
     "pricing": {
       "getPrice": "Preise erhalten",
-      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
     }
   },
   "error": {
@@ -703,7 +704,9 @@
       "itemToReplaceTitle": "Zu ersetzender Artikel",
       "selectedReplacementItemTitle": "[Selected Replacement]",
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
-      "selectSizePlaceholder": "Abmessung auswählen"
+      "selectSizePlaceholder": "Abmessung auswählen",
+      "successReplace": "Erfolgreich ersetzte(r) Artikel",
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

@@ -5,10 +5,11 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map, pluck } from 'rxjs/operators';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -34,9 +35,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
-  showSegmentLength$: Observable<string>;
+  showSegmentLength$: Observable<boolean>;
 
-  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade) {
+  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -84,9 +85,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
-    this.showSegmentLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('showSegmentLength')
-    );
+    this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
+        pluck('scale', 'scaleType')
+      )])
+      .pipe(map(([selectedSegmentLength, scaleType]) => {
+        return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
+      }));
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
