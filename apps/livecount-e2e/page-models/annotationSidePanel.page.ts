@@ -56,10 +56,6 @@ export class AnnotationSidePanelPage {
     return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsWorkspaceScale);
   };
 
-  public async GetTextAnnotationPropertiesDetailsAnnotationLengthCount() {
-    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsAnnotationLengthCount);
-  };
-
   public async GetValueAnnotationPropertiesDetailsName() {
     return await this.EventHandler.GetElementValue(this.annotationPropertiesDetailsWorkspaceName);
   };
