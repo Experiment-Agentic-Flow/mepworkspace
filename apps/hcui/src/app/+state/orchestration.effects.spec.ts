@@ -38,7 +38,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
-import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
@@ -141,7 +141,7 @@ describe('Orchestration effects', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
-      const projectCreated: any = createProjectSuccess;
+      const projectCreated: any = ProjectsActions.createProjectSuccess;
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
 
