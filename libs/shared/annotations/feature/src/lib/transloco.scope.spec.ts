@@ -20,6 +20,7 @@ describe('Shared annotations feature transloco scope', () => {
       "polygonWorkspace",
       "dimensionLine",
       "pointGroup",
+      "searchResults",
       "connectedLine",
       "connectedPolygon",
       "rectangle",
