@@ -45,10 +45,13 @@ export class CreateEstimatePage {
   EstimateIdTextbox = element(by.css('[name="estimateId"]'));
   EstimateNameTextbox = element(by.css('[name="estimateName"]'));
   GermanContentLanguage = element.all(by.css("div[class^='ng-option']")).get(0);
+  ImperialRadioButton = element(by.id('UsScale'));
   FrenchContentLanguage = element.all(by.css("div[class^='ng-option']")).get(1);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css("div[class^='ng-option']"));
-  MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));  
+  MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));
+  MetricRadioButton = element(by.id('MetricScale'));
+  
   Title = element(by.css('.dx-popup-title'));
   laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
   getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='ng-option']")) };
@@ -138,17 +141,23 @@ export class CreateEstimatePage {
 
   public async GetMeasurementUnitsLabel() {
     return await this.EventHandler.GetElementText(this.Labels.get(4));
-  }
-
-  
+  }  
 
   public async GetMeasurementUnitsValue() {
     const checkedRadioText = await browser.executeScript('return document.querySelector("input[type=radio]:checked").nextSibling.textContent');    
     return checkedRadioText;
-  }
+  }  
 
   public async GetTitleText() {
     return await this.EventHandler.GetElementText(this.Title);
+  }
+
+  public async IsImperialRadioButtonSelected() {    
+    return this.ImperialRadioButton.isSelected();
+  }
+
+  public async IsMetricRadioButtonSelected() {    
+    return this.MetricRadioButton.isSelected();
   }
 
   public async SelectMeasurementUnitsRadioButton(measurementUnits: string) {

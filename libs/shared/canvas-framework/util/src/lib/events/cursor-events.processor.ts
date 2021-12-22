@@ -19,9 +19,10 @@ export class CursorEventsProcessor {
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
-
     const contextInfo = this.contextProcessor.buildContextInfo(pointer);
+
     if (contextInfo) {
+      contextInfo.canvasClickPoint = ActiveCanvas.canvas.getPointer(e);
       setTimeout(() => {
         // launching context menu via right click, so cancel pan toggle that may be also be initiated via right click
         ActiveCanvas.canvas.fire('pan:cancelled');
