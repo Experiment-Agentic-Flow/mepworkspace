@@ -8,7 +8,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ContentBrowserFacade } from './content-browser.facade';
 import { TreeViewState } from './content-browser.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import * as ContentBrowserActions from '../+state/content-browser.actions';
 
 describe('ContentBrowserFacade', () => {
@@ -75,33 +75,19 @@ describe('ContentBrowserFacade', () => {
     );
   });
 
-  it('updateManufacturers', () => {
-    const changedValue: string[] = [];
+  it('updateFilters', () => {
+    const changedValue: FilterProperties = {
+      manufacturers: [],
+      productType: 'productType',
+      discipline: 'discipline',
+      componentGroup: 'componentGroup',
+      additionalFilters: [],
+    };
 
     spyOn(store as any, 'dispatch').and.callFake(() => {});
-    facade.updateManufacturers(changedValue);
+    facade.updateFilters(changedValue);
     expect((store as any).dispatch).toHaveBeenCalledWith(
-      ContentBrowserActions.changeSelectedManufacturer({ selected: changedValue })
-    );
-  });
-
-  it('updateProductSeries', () => {
-    const changedValue: string = null;
-
-    spyOn(store as any, 'dispatch').and.callFake(() => {});
-    facade.updateProductSeries(changedValue);
-    expect((store as any).dispatch).toHaveBeenCalledWith(
-      ContentBrowserActions.changeSelectedProductSeries({ selected: changedValue })
-    );
-  });
-
-  it('updateDiameter', () => {
-    const changedValue: string = null;
-
-    spyOn(store as any, 'dispatch').and.callFake(() => {});
-    facade.updateDiameter(changedValue);
-    expect((store as any).dispatch).toHaveBeenCalledWith(
-      ContentBrowserActions.changeSelectedDiameter({ selected: changedValue })
+      ContentBrowserActions.changeFilterProperties({ filters: changedValue })
     );
   });
 

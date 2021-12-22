@@ -11,6 +11,7 @@ import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Observable, Subject } from 'rxjs';
 import {
+  AdditionalFilter,
   ContentbrowserPropertiesPipe,
   ContentDataService,
   displayDnDiameters,
@@ -24,7 +25,7 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
-import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { diametersSortingFunction, mmUnit, dnUnit, inchUnit } from '@hcworkspace/teklamep/contentbrowser/util';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
 @Component({
@@ -95,6 +96,9 @@ export class DetailsComponent implements OnInit {
       false,
       sortAlphabeticallyWithNumbersFunction
     );
+    this.filterProperties.additionalFilters.push(
+      new AdditionalFilter(PropertyConstants.productSeries, ComponentPropertyPathConstants.productSeriesPath, true)
+    );
 
     const diametersDropdownFilter = this.createDropdownFilter(
       FilterType.SearchDropdown,
@@ -111,6 +115,13 @@ export class DetailsComponent implements OnInit {
           : item.includes(inchesDataBaseExtension)
           ? displayInchesDiameters(item)
           : displayMilimetersDiameters(item)
+    );
+    this.filterProperties.additionalFilters.push(
+      new AdditionalFilter(
+        PropertyConstants.diameter1Description,
+        ComponentPropertyPathConstants.diameter1DescriptionPath,
+        true
+      )
     );
 
     this.filterData.dataSource.push(productSeriesDropdownFilter);
@@ -237,7 +248,7 @@ export class DetailsComponent implements OnInit {
     switch (true) {
       case this.filterData.dataSource.find((item) => item.label === 'Manufacturers') === filter:
         {
-          this.contentBrowserFacade.updateManufacturers(selection);
+          this.filterProperties.manufacturers = selection;
           if (ContentDataService.components.haveloaded) {
             this.updateAvailableFilterData(
               ComponentPropertyPathConstants.ManufacturerNamePath,
@@ -250,7 +261,9 @@ export class DetailsComponent implements OnInit {
         break;
       case this.filterData.dataSource.find((item) => item.label === 'Product Series') === filter:
         {
-          this.contentBrowserFacade.updateProductSeries(selection);
+          this.filterProperties.additionalFilters.find(
+            (filter) => filter.name === PropertyConstants.productSeries
+          ).value = selection;
           if (ContentDataService.components.haveloaded) {
             this.updateAvailableFilterData(ComponentPropertyPathConstants.productSeriesPath, true, selection, filter);
           }
@@ -258,7 +271,9 @@ export class DetailsComponent implements OnInit {
         break;
       case this.filterData.dataSource.find((item) => item.label === 'Diameters') === filter:
         {
-          this.contentBrowserFacade.updateDiameter(selection);
+          this.filterProperties.additionalFilters.find(
+            (filter) => filter.name === PropertyConstants.diameter1Description
+          ).value = selection;
           if (ContentDataService.components.haveloaded) {
             this.updateAvailableFilterData(
               ComponentPropertyPathConstants.diameter1DescriptionPath,
@@ -270,6 +285,7 @@ export class DetailsComponent implements OnInit {
         }
         break;
     }
+    this.contentBrowserFacade.updateFilters(this.filterProperties);
   }
 
   private updateAvailableFilterData(propertyPath: string, isStabiProperty: boolean, selection: any, filter: any) {

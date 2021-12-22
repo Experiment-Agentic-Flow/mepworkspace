@@ -13,12 +13,16 @@ import { using } from 'jasmine-test-cases';
 import { EntityListMocks } from '@hcworkspace/teklamep/shared/entity-list';
 import { EntityState } from '../+state/content-browser.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EMPTY, of } from 'rxjs';
 import { DropdownFilter, FilterType } from '@hcworkspace/teklamep/shared/filters';
-import { ComponentPropertyPathConstants, FileResponse } from '@hcworkspace/teklamep/shared/content-service';
+import {
+  ComponentPropertyPathConstants,
+  FileResponse,
+  PropertyConstants,
+} from '@hcworkspace/teklamep/shared/content-service';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -36,13 +40,15 @@ describe('DetailsComponent', () => {
       filters: undefined,
     },
   };
-  const mockedFilterProperties = {
+  const mockedFilterProperties: FilterProperties = {
     manufacturers: ['mockedManufacturer'],
     discipline: 'mockedDiscipline',
     componentGroup: 'mockedGroup',
     productType: 'mockedProductType',
-    productSeries: 'mockedProductSeries',
-    diameter: 'mockedDiameter',
+    additionalFilters: [
+      new AdditionalFilter('additionalFilter', 'somePath', false, 'someValue'),
+      new AdditionalFilter('additionalFilter2', 'somePath2', false, ['someValue1', 'someValue2']),
+    ],
   };
   const dataSourceMock = [
     {
@@ -329,11 +335,7 @@ describe('DetailsComponent', () => {
           },
           filter: dataSourceMock[0],
         },
-        {
-          manufacturersCalls: 1,
-          productSeriesCalls: 0,
-          diametersCalls: 0,
-        },
+        1,
       ],
       [
         {
@@ -342,116 +344,44 @@ describe('DetailsComponent', () => {
           },
           filter: dataSourceMock[1],
         },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 1,
-          diametersCalls: 0,
-        },
+        1,
       ],
       [
         {
           selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
           filter: dataSourceMock[2],
         },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 0,
-          diametersCalls: 1,
-        },
+        1,
       ],
       [
         {
           selection: undefined,
           filter: undefined,
         },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 0,
-          diametersCalls: 0,
-        },
+        0,
       ]
     )
-    .it('updateFilters', (event, facadeCalls) => {
-      component.filterData.dataSource = dataSourceMock;
-      spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(() => {});
-      spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(() => {});
-      spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(() => {});
-
-      component.updateFilters(event);
-
-      expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(facadeCalls.manufacturersCalls);
-      expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(facadeCalls.productSeriesCalls);
-      expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(facadeCalls.diametersCalls);
-    });
-  using
-    .cases(
-      [
-        {
-          selection: {
-            name: 'manufacturer',
-          },
-          filter: dataSourceMock[0],
-        },
-        {
-          manufacturersCalls: 1,
-          productSeriesCalls: 0,
-          diametersCalls: 0,
-          updateAvailableFilterDataCalls: 1,
-        },
-      ],
-      [
-        {
-          selection: {
-            name: 'product series',
-          },
-          filter: dataSourceMock[1],
-        },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 1,
-          diametersCalls: 0,
-          updateAvailableFilterDataCalls: 1,
-        },
-      ],
-      [
-        {
-          selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
-          filter: dataSourceMock[2],
-        },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 0,
-          diametersCalls: 1,
-          updateAvailableFilterDataCalls: 1,
-        },
-      ],
-      [
-        {
-          selection: undefined,
-          filter: undefined,
-        },
-        {
-          manufacturersCalls: 0,
-          productSeriesCalls: 0,
-          diametersCalls: 0,
-          updateAvailableFilterDataCalls: 0,
-        },
-      ]
-    )
-    .it('updateFilters', (event, calls) => {
+    .it('updateFilters', (event, updateAvailableFilterDataCalls) => {
+      component.filterProperties = {
+        ...mockedFilterProperties,
+        additionalFilters: [
+          new AdditionalFilter(
+            PropertyConstants.diameter1Description,
+            ComponentPropertyPathConstants.diameter1DescriptionPath,
+            true
+          ),
+          new AdditionalFilter(PropertyConstants.productSeries, ComponentPropertyPathConstants.productSeriesPath, true),
+        ],
+      };
       ContentDataService.components.haveloaded = true;
       component.filterData.dataSource = dataSourceMock;
-      spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(() => {});
-      spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(() => {});
-      spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(() => {});
+      spyOn(contentBrowserFacade, 'updateFilters').and.callFake(() => {});
       spyOn(component as any, 'updateAvailableFilterData').and.callFake(() => {});
 
       component.updateFilters(event);
 
-      expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(calls.manufacturersCalls);
-      expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(calls.productSeriesCalls);
-      expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(calls.diametersCalls);
-      expect((component as any).updateAvailableFilterData).toHaveBeenCalledTimes(calls.updateAvailableFilterDataCalls);
+      expect(contentBrowserFacade.updateFilters).toHaveBeenCalledTimes(1);
+      expect((component as any).updateAvailableFilterData).toHaveBeenCalledTimes(updateAvailableFilterDataCalls);
     });
 
   using
