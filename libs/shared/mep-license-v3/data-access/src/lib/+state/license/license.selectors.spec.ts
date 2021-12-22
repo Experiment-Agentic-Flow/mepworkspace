@@ -2,8 +2,6 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { using } from 'jasmine-test-cases';
 import { licenseQuery } from './license.selectors';
 
-
-
 describe('License Selectors', () => {
   let storeState;
 
@@ -29,13 +27,6 @@ describe('License Selectors', () => {
       const result = licenseQuery.getLicenseLoaded(storeState);
 
       expect(result).toEqual(expectedLoaded);
-    });
-  });
-
-  describe('getLoaded()', () => {
-    it("should return the current 'loaded' status", () => {
-      const result = licenseQuery.getLoaded(storeState);
-      expect(result).toBe(true);
     });
   });
 

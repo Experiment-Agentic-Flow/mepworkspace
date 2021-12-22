@@ -1,10 +1,7 @@
 import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const loadProjects = createAction(
-  '[Projects] Load Customer Projects',
-  props<{ accountId: string }>()
-);
+export const loadProjects = createAction('[Projects] Load Customer Projects', props<{ accountId: string }>());
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
@@ -18,7 +15,7 @@ export const loadProjectsFailure = createAction(
 
 export const setCustomersConnectLicenseId = createAction(
   '[Projects] Set Customers Connect License Id',
-  props<{ accountId: string, productSku: string }>()
+  props<{ accountId: string; productSku: string }>()
 );
 
 export const setCustomersConnectLicenseIdSuccess = createAction(
@@ -31,57 +28,33 @@ export const setCustomersConnectLicenseIdFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const createProject = createAction(
-  '[Projects] Create Project',
-  (payload: SaveProjectConfig) => ({ payload })
-);
+export const createProject = createAction('[Projects] Create Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const createProjectSuccess = createAction(
-  '[Projects] Create Project Success',
-  (payload: ProjectResponse) => ({ payload })
-);
+export const createProjectSuccess = createAction('[Projects] Create Project Success', (payload: ProjectResponse) => ({
+  payload,
+}));
 
-export const createProjectError = createAction(
-  '[Projects] Create Project Error'
-);
+export const createProjectError = createAction('[Projects] Create Project Error');
 
-export const editProject = createAction(
-  '[Projects] Edit Project',
-  (payload: SaveProjectConfig) => ({ payload })
-);
+export const editProject = createAction('[Projects] Edit Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const editProjectSuccess = createAction(
-  '[Projects] Edit Project Success',
-  (payload: ProjectResponse) => ({ payload })
-);
+export const editProjectSuccess = createAction('[Projects] Edit Project Success', (payload: ProjectResponse) => ({
+  payload,
+}));
 
-export const editProjectError = createAction(
-  '[Projects] Edit Project Error'
-);
+export const editProjectError = createAction('[Projects] Edit Project Error');
 
-export const deleteProject = createAction(
-  '[Projects] Delete Project',
-  (payload: string) => ({ payload })
-);
+export const deleteProject = createAction('[Projects] Delete Project', (payload: string) => ({ payload }));
 
-export const deleteProjectSuccess = createAction(
-  '[Projects] Delete Project Success',
-  (payload: string) => ({ payload })
-);
+export const deleteProjectSuccess = createAction('[Projects] Delete Project Success', (payload: string) => ({
+  payload,
+}));
 
-export const deleteProjectError = createAction(
-  '[Projects] Delete Project Error'
-);
+export const deleteProjectError = createAction('[Projects] Delete Project Error');
 
-export const selectProject = createAction(
-  '[Projects] Select Project',
-  (projectId: string) => ({ projectId })
-);
+export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
-export const loadUsersForProject = createAction(
-  '[Projects] Load Users For Project',
-  props<{ projectId: string }>()
-);
+export const loadUsersForProject = createAction('[Projects] Load Users For Project', props<{ projectId: string }>());
 
 export const loadUsersForProjectSuccess = createAction(
   '[Projects] Load Users For Project Success',
@@ -93,32 +66,7 @@ export const loadUsersForProjectFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const clearSelectedProjectUsers = createAction(
-  '[Projects] Clear Selected Project Users'
-);
-
-export const ProjectsActions = {
-  loadProjects,
-  loadProjectsSuccess,
-  loadProjectsFailure,
-  setCustomersConnectLicenseId,
-  setCustomersConnectLicenseIdSuccess,
-  setCustomersConnectLicenseIdFailure,
-  createProject,
-  createProjectSuccess,
-  createProjectError,
-  editProject,
-  editProjectSuccess,
-  editProjectError,
-  deleteProject,
-  deleteProjectSuccess,
-  deleteProjectError,
-  selectProject,
-  loadUsersForProject,
-  loadUsersForProjectSuccess,
-  loadUsersForProjectFailure,
-  clearSelectedProjectUsers
-};
+export const clearSelectedProjectUsers = createAction('[Projects] Clear Selected Project Users');
 
 const projectsActions = union({
   loadProjects,
@@ -132,7 +80,7 @@ const projectsActions = union({
   loadUsersForProject,
   loadUsersForProjectSuccess,
   loadUsersForProjectFailure,
-  clearSelectedProjectUsers
+  clearSelectedProjectUsers,
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;
