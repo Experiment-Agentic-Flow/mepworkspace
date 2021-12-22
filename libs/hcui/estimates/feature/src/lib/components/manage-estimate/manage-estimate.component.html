@@ -181,7 +181,7 @@
             id="estimateProjects"
             class="estimate-project-select"
             [items]="projects"
-            [(ngModel)]="selectedProject"
+            formControlName="selectedProject"
             [ngModelOptions]="{ standalone: true }"
             placeholder="{{ t('mepEstimates.projectPlaceholder') }}"
             bindLabel="name"
@@ -190,6 +190,7 @@
             [searchable]="true"
             appendTo="body"
             (change)="onSelectionChanged($event)"
+            [class.ng-invalid]="showWarningForInvalidProject"
           >
           </ng-select>
           <label class="theme-input-error-message" *ngIf="showWarningForInvalidProject">
