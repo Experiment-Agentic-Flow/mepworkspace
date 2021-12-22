@@ -21,10 +21,7 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/mep-networks-npm/@mep/web-browser-bridge/-/@mep/web-browser-bridge-1.0.0-beta.38.tgz",
-  "_shasum": "3695b4cf8579f74007757b248c17d9a914b9b8bf",
   "_spec": "@mep/web-browser-bridge",
-  "_where": "D:\\code\\mepworkspace",
   "bundleDependencies": false,
   "dependencies": {
     "tslib": "^2.0.0"
