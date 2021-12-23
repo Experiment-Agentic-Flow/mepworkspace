@@ -48,7 +48,6 @@ export class CursorEventsProcessor {
       }
 
       target.selected = !target.selected;
-      //target.color = color;
       target.set({
         baseFill: color,
       });
@@ -56,7 +55,7 @@ export class CursorEventsProcessor {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.updateAnnotationReviewCallback,
         type: 'notify',
-        data: { target, color }, //
+        data: { target }
       });
     }
   }
@@ -79,11 +78,11 @@ export class CursorEventsProcessor {
         };
       }
 
-      // CallbackHandler.invoke({
-      //   name: Constants.CALLBACK.displayTooltipCallBack,
-      //   type: 'notify',
-      //   data: { tooltipInfo },
-      // });
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.displayTooltipCallBack,
+        type: 'notify',
+        data: { tooltipInfo },
+      });
     }
   }
 

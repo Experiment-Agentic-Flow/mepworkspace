@@ -165,7 +165,6 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  reviewAnnotationsDrawnCallback = 'reviewAnnotationsDrawnCallback'  
 }
 
 export enum CANVAS_CALLBACK_TYPE {
