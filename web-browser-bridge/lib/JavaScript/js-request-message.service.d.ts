@@ -8,7 +8,7 @@ import * as ɵngcc0 from '@angular/core';
 export declare class JSRequestMessageService extends RequestMessageService {
     protected messageHandler: MessageHandler;
     constructor(windowManager: WindowManagerService);
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<JSRequestMessageService, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<JSRequestMessageService, never>;
 }
 
 //# sourceMappingURL=js-request-message.service.d.ts.map
