@@ -60,6 +60,40 @@
   text-decoration: underline;
 }
 
-::ng-deep .estimate-project-select.ng-dropdown-panel {
+::ng-deep .estimate-project-select.ng-dropdown-panel:not(.ignore-overrides) {
+
+  //due to a bug with the 'appendTo' functionality of the ng-select that ignores existing overrides
+  //the styles had to be added to the specific class
+
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
   z-index: 10100; /* in front of .dx-overlay-wrapper */
+
+  .ng-dropdown-panel-items .ng-option {
+    font-size: 13px;
+  }
+
+  & .ng-option {
+        white-space: normal;
+
+        &.ng-option-selected {
+            background-color: $col_white;
+            color: $col_blue_light;
+            font-weight: bold;
+
+            &::before {
+                font-family: trimble-icons !important;
+                content: "\f177"; /* ticons-check */
+                position: absolute;
+                right: 8px;
+                font-weight: bold;
+            }
+        }
+
+        &.ng-option-marked:not(.ng-option-selected) {
+            background-color: $col_blue_pale_2;
+            font-weight: 600;
+        }
+    }
 }
