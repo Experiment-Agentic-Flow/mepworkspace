@@ -10,7 +10,10 @@
     "priceReceivingMessage": "Getting distributor pricing may take a few minutes"
   },
   "priceResultsPage": {
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "applySelections": "Apply Selections",
+    "applySelectionsTooltip": "Apply Selections",
+    "applySelectionsDisabledTooltip": "To apply selections, select prices first"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",

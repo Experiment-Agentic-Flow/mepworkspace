@@ -90,17 +90,51 @@ describe('Annotations Selectors', () => {
           expect(result).toEqual(1001);
         });
 
-        it('should return undefined if currentAnnotation.annotations is not defined', () => {
+        it('should return the isoLength for the current length based item if isIsometric is true', () => {
           storeState = {
             annotations: {
               ...storeState.annotations,
               currentAnnotation: {
                 estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [{ id: 'test', type: 'line' }, { id: 'test', type: 'line', isoLength: 1, isIsometric: true }]
+              }
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+
+          expect(result).toBe(1);
+        });
+
+        it('should not return the isoLength for the current length based item do not have isIsometric', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: {
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [{ id: 'test', type: 'line' }]
+              }
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+
+          expect(result).toBe(0);
+        });
+
+        it('should return the quantity for the current count based item', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'count',
+                annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
               },
             },
           };
           const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-          expect(result).toBeUndefined();
+          expect(result).toEqual(2);
         });
       });
 
@@ -514,14 +548,15 @@ describe('Annotations Selectors', () => {
             id: 'id-2',
             annotations: [
               <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults }
             ]
           }]
         }
       }
 
       const result = annotationsQuery.getAnnotationCount(storeState);
-      expect(result).toEqual({ counted: 2, totalCount: 2 });
+      expect(result).toEqual({ counted: 3, totalCount: 3 });
 
     });
 
@@ -788,42 +823,98 @@ describe('Annotations Selectors', () => {
   });
   describe('getSelectedCountAnnotations', () => {
     it('should return selectedAnnotation if it is having selected annotationid when grouptype is connectedLine', () => {
+      const connectedLineAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
       storeState = {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
           selectedAnnotationId: 'test-1',
-          annotationGroups: <AnnotationGroup[]>[{
-            id: 'id-1',
-            annotations: [
-              <Annotation>{ id: 'test-1', type: AnnotationsConstants.TYPE.circle, pointText: "text", groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
-            ]
-          }]
-        }
-      }
-      const annotations = <any>[{ id: 'test-1', type: AnnotationsConstants.TYPE.circle, pointText: "text", groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }]
-      const result = annotationsQuery.getSelectedCountAnnotations(storeState);
-      expect(result).toEqual(annotations);
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [connectedLineAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
 
+      const result = annotationsQuery.getSelectedCountAnnotations(storeState);
+      expect(result).toEqual([connectedLineAnnotation]);
     });
     it('should return selectedAnnotation if it is having selected annotationid when grouptype is pointGroup', () => {
+      const pointGroupAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
       storeState = {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
           selectedAnnotationId: 'test-1',
-          annotationGroups: <AnnotationGroup[]>[{
-            id: 'id-1',
-            annotations: [
-              <Annotation>{ id: 'test-1', type: AnnotationsConstants.TYPE.circle, pointText: "text", groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }
-            ]
-          }]
-        }
-      }
-      const annotations = <any>[{ id: 'test-1', type: AnnotationsConstants.TYPE.circle, pointText: "text", groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }]
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [pointGroupAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
       const result = annotationsQuery.getSelectedCountAnnotations(storeState);
-      expect(result).toEqual(annotations);
+      expect(result).toEqual([pointGroupAnnotation]);
     });
+
+    it('should return selectedAnnotation if it is having selected annotationid when grouptype is searchResults', () => {
+      const searchResultsAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [searchResultsAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
+      const result = annotationsQuery.getSelectedCountAnnotations(storeState);
+      expect(result).toEqual([searchResultsAnnotation]);
+    });
+
     it('should return SelectedCountAnnotations', () => {
       storeState = {
         annotations: {

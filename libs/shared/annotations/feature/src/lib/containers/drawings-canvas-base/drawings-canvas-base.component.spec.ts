@@ -115,6 +115,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
+  @Component({ selector: 'mep-quantity-popup', template: '' })
+  class MockQuantityPopupComponent {
+    @Input() showQuantityPopup;
+
+    @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
+    @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
+  }
+
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
@@ -262,7 +270,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         adderValue: 15
       }),
       selectedSearchId$: of(),
-      setSelectedSearchId() {},
+      setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
     };
 
     scalesService = <any>{
@@ -314,6 +322,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
+        MockQuantityPopupComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
@@ -1885,9 +1894,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
           component.onDataChanged(fakeEvent);
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();;
+          setTimeout(() => {
+            expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+            expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+          });
         })
 
         it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
@@ -1955,6 +1965,42 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
+        });
+      });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeTruthy();
+        });
+      });
+
+      describe('if annotation type is connectedLine and isIsometric', () => {
+        const takeoffId = null;
+
+        it(`should call quantity popup if annotation type is connectedLine and isIsometric`, () => {
+          const mockObject = <any>{ groupType: 'circle', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+          };
+          spyOn(component, 'toggleQuantityPopup').and.callThrough();
+          component.isIsometric = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.showQuantityPopup).toBeFalsy();
         });
       });
     });
@@ -3262,17 +3308,39 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onCloseAutoCountSearchPattern', () => {
-    it('should close search pattern dialog', () => {
+    it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
       component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
 
-      component.onCloseAutoCountSearchPattern();
+      component.onCloseAutoCountSearchPattern(undefined);
 
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
+          expect(resultsValue).toEqual(false);
+          done();
+        });
+      });
+    });
+
+    it('if given a parent search id, should close create popup and open results popup', (done) => {
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
+
+      component.onCloseAutoCountSearchPattern('parent-search-id');
+
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
+          expect(resultsValue).toEqual(true);
+          done();
+        });
       });
     });
   });
-  
+
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },
@@ -3474,6 +3542,37 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onCloseAutoCountRepeatSearch();
 
       expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+    });
+  });
+
+  describe('onQuantitySubmitted()', () => {
+    it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
+      { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
+      const fakeEvent = {
+        action: 'save',
+        groupCount: <any>{ countedLength: 12, countedCount: 0 },
+        data: { objects: mockObject, options: { runEnded: false, isNew: false } },
+      };
+      const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
+      component.quantityEventData = fakeEvent.data;
+      component.onQuantitySubmitted(6);
+
+      expect(toggleQuantityPopupSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onQuantityCanceled()', () => {
+    it('should call onQuantityCanceled when click on cancel button of quantity popup', () => {
+      const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }, { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null }];
+      const fakeEvent = {
+        action: 'save',
+        objects: mockObject
+      };
+      component.quantityEventData = fakeEvent;
+      component.onQuantityCanceled();
+
+      expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
     });
   });
 });
