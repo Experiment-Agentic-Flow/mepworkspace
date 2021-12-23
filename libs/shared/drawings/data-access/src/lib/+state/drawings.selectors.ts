@@ -110,6 +110,10 @@ const getConversionResults = createSelector(getDrawingsState, (state: DrawingsSt
 
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
+const getDrawingsWithAnnotations  = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsWithAnnotations;
+});
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -135,5 +139,6 @@ export const drawingsQuery = {
 
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
-  getBusy
+  getBusy,
+  getDrawingsWithAnnotations
 };
