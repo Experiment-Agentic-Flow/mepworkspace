@@ -62,8 +62,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  changeSearchMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.autocountFacade.changeSearchMatchSelection(searchId, className, isSelected);
+  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
+    this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
   }
 
 
