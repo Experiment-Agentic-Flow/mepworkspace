@@ -374,5 +374,20 @@ describe('AutocountResultMatchesComponent', () => {
       expect(customDialogCallOptions.buttons[0].onClick()).toBeFalsy();
       expect(customDialogCallOptions.buttons[1].onClick()).toBeTruthy();
     }));
+
+    it('should emit updateMatchesList onDeleteMatch', fakeAsync(() => {
+      const matchToDelete = component.matches[2];
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+      const updateMatchesListSpy = spyOn(component.updateMatchesList, 'emit');
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick(1);
+
+      expect(updateMatchesListSpy).toHaveBeenCalledWith(component.matches.length);
+    }));
   });
 });

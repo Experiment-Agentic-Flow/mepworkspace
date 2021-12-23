@@ -122,4 +122,8 @@ export class AutoCountSearchResultComponent {
 
     this.onClose();
   }
+
+  onUpdateMatchesList(updatedMatches: number) {
+    this.remainingSelectionCount = updatedMatches;
+  }
 }
