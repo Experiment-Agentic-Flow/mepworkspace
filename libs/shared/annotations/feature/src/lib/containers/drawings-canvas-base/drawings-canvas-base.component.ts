@@ -757,7 +757,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    this.stateService.changeSearchMatchSelection(annotation.searchId, annotation.className, annotation.selected);
+    this.stateService.changeMatchSelection(annotation.searchId, annotation.className, annotation.selected);
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {

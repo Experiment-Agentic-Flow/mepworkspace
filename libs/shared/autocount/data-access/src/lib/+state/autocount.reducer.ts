@@ -1,7 +1,7 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import {
-  changeSearchMatchSelection,
+  changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
   loadSearches,
@@ -92,7 +92,7 @@ const reducer = createReducer(
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
     return state;
   }),
-  on(changeSearchMatchSelection, (state, action) => {
+  on(changeMatchSelection, (state, action) => {
     const activeSearches = _.cloneDeep(state.activeDrawingSearches);
     const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
     if (activeSearch) {
