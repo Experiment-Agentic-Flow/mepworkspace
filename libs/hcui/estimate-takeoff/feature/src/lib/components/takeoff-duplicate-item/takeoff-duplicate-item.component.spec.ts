@@ -818,7 +818,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       );
     });
 
-    it('should update the children id, AnnotationGroup and origin of duplicating object before duplicating', () => {
+    it('should initialize Wbs fields, set the children id with a GUID and annotationGroupId with null before duplicating', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const workBreakdown2 = <any>{
@@ -925,9 +925,8 @@ describe('TakeoffDuplicateItemComponent', () => {
           annotationGroupId: null,
           id: 'new id',
           origin: Origin.Manual,
-          children:
-          [
-              {
+          children: [
+            {
               itemDescription: 'description',
               catalogNumber: 'catalog-number',
               sizeString: 'size',
@@ -939,7 +938,7 @@ describe('TakeoffDuplicateItemComponent', () => {
               workBreakdown4: null,
               workBreakdown3: null,
               workBreakdown2: null,
-              workBreakdown1: null
+              workBreakdown1: null,
             },
             {
               itemDescription: 'description',
@@ -953,16 +952,16 @@ describe('TakeoffDuplicateItemComponent', () => {
               workBreakdown4: null,
               workBreakdown3: null,
               workBreakdown2: null,
-              workBreakdown1: null
-            }
+              workBreakdown1: null,
+            },
           ],
           workBreakdown2: null,
           workBreakdown3: null,
           wbsMetadata: {},
           workBreakdown4: null,
-          workBreakdown1: null
-        },
-      ))
+          workBreakdown1: null,
+        })
+      );
     });
 
   });
@@ -1356,7 +1355,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('onManageWbsClicked', () => {
-    it('should open ManageWbsSlider and set isAlive to false', () => {
+    it('should call toggleManageWbsSlider with true', () => {
       const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
 
       component.onManageWbsClicked();
@@ -1495,6 +1494,98 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       expect(wbsSelectionComponent.selectedItems).toEqual([]);
+    });
+
+    it('should not reset selectedItem when isSelectedWbsNodeSet is true', () => {
+      const workBreakdown2 = <any>{
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+        forestId: 'forest_test',
+      };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
+      const wbsMockData = <any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        },
+        {
+          id: '13',
+          nodeName: 'node13_test',
+          treeId: 'tr13',
+          treeName: 'WorkBreakdown3',
+        },
+        {
+          id: '14',
+          nodeName: 'level 2',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown4',
+        },
+      ];
+
+      const expectedSelectedItems = <any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '13',
+          nodeName: 'node13_test',
+          treeId: 'tr13',
+          treeName: 'WorkBreakdown3',
+        },
+      ];
+
+      const stateService = TestBed.inject(StateService);
+      stateService.customerWbsNodes$ = of(wbsMockData);
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        workBreakdown2: workBreakdown2.nodeName,
+        workBreakdown3: workBreakdown3.nodeName,
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: workBreakdown2.id,
+            forestId: workBreakdown2.forestId,
+            treeId: workBreakdown2.treeId,
+          },
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
+        },
+      };
+
+      fixture.componentInstance.isOpen = true;
+      fixture.componentInstance.isSelectedWbsNodeSet = true;
+      fixture.detectChanges();
+
+      expect(component.selectedItems).toEqual([]);
     });
 
     it('should set the workbreakdowns when duplicateButton is pressed', () => {
