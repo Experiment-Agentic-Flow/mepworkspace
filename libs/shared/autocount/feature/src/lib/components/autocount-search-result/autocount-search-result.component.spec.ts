@@ -764,4 +764,16 @@ describe('AutoCountSearchResultComponent', () => {
       expect(closedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onUpdateMatchesList()', () => {
+    it('should update remainingSelectionCount on matches list update', () => {
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onUpdateMatchesList(4);
+
+      expect(component.remainingSelectionCount).toEqual(4);
+    });
+  });
 });

@@ -15,6 +15,7 @@ export class AutocountResultMatchesComponent {
   @Input() searchId: string;
   @Input() matches: Match[];
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
+  @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
 
   lastState: boolean = false;
   lastClicked: number = 0;
@@ -58,15 +59,17 @@ export class AutocountResultMatchesComponent {
   onDeleteMatch(match: Match) {
     const options = this.buildDxCustomMessageOptions();
 
-    let deleteConfirmationMessageDx = custom(options);
+    const deleteConfirmationMessageDx = custom(options);
 
     deleteConfirmationMessageDx.show().then((confirmation) => {
       if (confirmation) {
-        let matchesToDelete = [match.className];
+        const matchesToDelete = [match.className];
 
         this.autocountFacade.deletePatternSearchMatches(this.searchId, matchesToDelete);
 
         this.removeMatches(matchesToDelete);
+
+        this.updateMatchesList.emit(this.matches.length);
       }
     });
   }
