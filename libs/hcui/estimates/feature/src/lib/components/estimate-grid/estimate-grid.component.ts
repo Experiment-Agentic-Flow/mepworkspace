@@ -56,6 +56,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog
   ) {
+    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
+      this.applicationId = applicationId;
+    });
+
     this.configureGridOptions();
     this.setToolbarItems();
 
@@ -65,9 +69,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
-      this.applicationId = applicationId;
-    });
     this.estimatesFacade.allEstimates$
       .pipe(
         withLatestFrom(
@@ -139,6 +140,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
         },
+        visible: this.applicationId !== ApplicationType.LiveCount
       },
       {
         ...defaultCreateToolbarItem,
