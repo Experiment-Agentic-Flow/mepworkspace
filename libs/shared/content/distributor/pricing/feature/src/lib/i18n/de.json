@@ -13,7 +13,8 @@
     "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern",
     "applySelections": "Auswahlen anwenden",
     "applySelectionsTooltip": "Auswahlen anwenden",
-    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus"    
+    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus",
+    "selectLowestPrice": "Niedrigsten Preis auswählen"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",

@@ -2,24 +2,39 @@
   <div class="title">
     <h2 class="items" id="priceResultsTitle">{{ t('priceResults') }}</h2>
     <div class="items action-items">
-      <div class="action-item" #applySelectionsButton> 
-        <button id="btnApplySelections" 
-                class="theme-button-primary action-item"
-                [disabled]="(disableGetPricesButton$ | async)"
-                (click)="onApplySelections()">
+      <div class="action-item" #applySelectionsButton>
+        <button
+          id="btnApplySelections"
+          class="theme-button-primary action-item"
+          [disabled]="disableGetPricesButton$ | async"
+          (click)="onApplySelections()"
+        >
           {{ t('applySelections') }}
         </button>
         <dx-tooltip [target]="applySelectionsButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
-            <p>{{ t((disableGetPricesButton$ | async) ? 'applySelectionsDisabledTooltip' : 'applySelectionsTooltip') }}</p>
+            <p>
+              {{ t((disableGetPricesButton$ | async) ? 'applySelectionsDisabledTooltip' : 'applySelectionsTooltip') }}
+            </p>
           </div>
         </dx-tooltip>
       </div>
     </div>
   </div>
 
-
   <div class="price-results-grid-container mep-grid mep-grid-compact">
+    <div class="price-results-grid-action-items">
+      <div class="action-item">
+        <button
+          id="select-lowest-price-button"
+          class="theme-button-outline"
+          data-test="button-select-lowest-price"
+          (click)="onSelectLowestPrice()"
+        >
+          {{ t('selectLowestPrice') }}
+        </button>
+      </div>
+    </div>
     <mep-grid [gridOptions]="gridOptions"></mep-grid>
   </div>
 
