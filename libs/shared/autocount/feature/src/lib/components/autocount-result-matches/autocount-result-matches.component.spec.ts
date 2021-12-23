@@ -1,18 +1,31 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { MockService } from 'ng-mocks';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
+import * as DevExtremeCustomDialog from 'devextreme/ui/dialog';
 
 describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
   let fixture: ComponentFixture<AutocountResultMatchesComponent>;
+  let autocountFacade: AutocountFacade;
 
   beforeEach(async () => {
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [DxScrollViewTestDoubleComponent, AutocountResultMatchesComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
+      ],
     }).compileComponents();
   });
 
@@ -201,5 +214,180 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith(match);
     });
+  });
+
+  describe('onDeleteMatch', () => {
+    let searchMatches: Match[];
+
+    beforeEach(() => {
+      searchMatches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match1',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match2',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match3',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
+      component.matches = searchMatches;
+      component.searchId = 'search-1';
+    });
+
+    it('should call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
+      const matchToDelete = component.matches[2];
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick(1);
+
+      expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('search-1', ['match3']);
+      expect(component.matches).toEqual(searchMatches.filter((m) => m.className !== matchToDelete.className));
+    }));
+
+    it('should NOT call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
+      const matchToDelete = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: 'match_other',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: true,
+        imgDataURL: '',
+      };
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick(1);
+
+      expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('search-1', ['match_other']);
+      expect(component.matches).toEqual(searchMatches);
+    }));
+
+    it('should not call delete on the server and not remove the match from the match array if confirmation modal is closed', fakeAsync(() => {
+      const matchToDelete = component.matches[2];
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(false)),
+      });
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick(1);
+
+      expect(autocountFacade.deletePatternSearchMatches).not.toHaveBeenCalled();
+    }));
+
+    it('should add onClick functions to the custom modal buttons', fakeAsync(() => {
+      const matchToDelete = component.matches[2];
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+
+      component.onDeleteMatch(matchToDelete);
+
+      const customDialogCallOptions = (DevExtremeCustomDialog.custom as jasmine.Spy).calls.mostRecent().args[0];
+
+      tick(1);
+
+      expect(customDialogCallOptions.buttons[0].onClick()).toBeFalsy();
+      expect(customDialogCallOptions.buttons[1].onClick()).toBeTruthy();
+    }));
+
+    it('should emit updateMatchesList onDeleteMatch', fakeAsync(() => {
+      const matchToDelete = component.matches[2];
+
+      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+      const updateMatchesListSpy = spyOn(component.updateMatchesList, 'emit');
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick(1);
+
+      expect(updateMatchesListSpy).toHaveBeenCalledWith(component.matches.length);
+    }));
   });
 });

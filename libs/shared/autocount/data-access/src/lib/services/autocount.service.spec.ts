@@ -114,4 +114,24 @@ describe('AutocountService', () => {
       req.flush({ data: true });
     });
   });
+
+  describe('deletePatternSearchResultMatches', () => {
+    it('should delete the pattern match on the server side', (done) => {
+      const searchId = 'search-Id';
+      const matches = ['match23'];
+
+      autocountService.deletePatternMatchResult(searchId, matches).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/pattern/matches/' + searchId);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual('autocount-uri/pattern/matches/' + searchId);
+      expect(req.request.body).toEqual(matches);
+      req.flush({ data: true });
+    });
+  });
 });
