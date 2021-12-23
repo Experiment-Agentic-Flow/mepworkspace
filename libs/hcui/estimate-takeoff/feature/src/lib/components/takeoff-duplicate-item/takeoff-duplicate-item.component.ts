@@ -105,7 +105,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
       this.wbsNodes$ = of(wbsNodes);
       if (!this.isSelectedWbsNodeSet) {
-        if (this.duplicateItem.wbsMetadata !== null) {
+        if (this.duplicateItem.wbsMetadata != null) {
           this.selectedItems = wbsNodes.filter(
             (node) =>
               node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
