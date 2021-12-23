@@ -378,7 +378,7 @@ const mockStyle = {
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-     
+
       const annotationGroupSaveObjects = [
         {
           annotationGroup:{
@@ -1086,15 +1086,16 @@ const mockStyle = {
           adderElevationValue: 12,
           isAdder: true,
         },
-        executeImmediately: true
-      }
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
-      annotationFacade.selectedAnnotationId$ = of('sa1')
-      annotationFacade.selectedAnnotationIsAdder$ = of(true)
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      annotationFacade.selectedAnnotationId$ = of('sa1');
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12) });
+      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
 
     it('should dispatch setActiveCanvasCommand action with selectedAnnotationGroup$ as undefined', () => {
@@ -1107,15 +1108,16 @@ const mockStyle = {
           adderElevationValue: 12,
           isAdder: true,
         },
-        executeImmediately: true
-      }
+        executeImmediately: true,
+      };
       annotationFacade.selectedAnnotationGroup$ = of(undefined);
-      annotationFacade.selectedAnnotationId$ = of('sa1')
-      annotationFacade.selectedAnnotationIsAdder$ = of(true)
+      annotationFacade.selectedAnnotationId$ = of('sa1');
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12) });
+      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 });

@@ -214,7 +214,7 @@ export const annotationLayerChanged = createAction(
 
 export const annotationAdderElevationValueChanged = createAction(
   '[Annotations] Adder/Elevation value Changed',
-  (value: number) => ({ value })
+  (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
 );
 
 const allAnnotationActions = union({

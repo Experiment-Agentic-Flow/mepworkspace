@@ -432,7 +432,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
   }
 
-  cancelMerge(){
+  cancelMerge() {
     this.annotationMergeProcessor.cancelMerge();
   }
 
@@ -1021,13 +1021,10 @@ export class CanvasManager {
 
     objectGroup.forEach((obj: any) => {
       if (obj?.id === properties.selectedAnnotationId) {
-        obj.set({
-          adder: properties.isAdder ? properties.adderElevationValue : null,
-          elevation: !properties.isAdder ? properties.adderElevationValue : 0,
-        });
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
         this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
-     }
+      }
     });
     objectsToSave = objectGroup;
 
