@@ -18,7 +18,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add base columns by default', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', 'acceptedPrice','budget'];
+    const dataFields = ['itemDescription', 'size', 'uom', 'quantity', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -28,7 +28,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add distributor columns into columns of configuration option between quantity and accepted price', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '1', '2', 'acceptedPrice','budget'];
+    const dataFields = ['itemDescription', 'size', 'uom', 'quantity', '1', '2', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     config.getGridOptions([
@@ -52,7 +52,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add distributor column in alphabatical order', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '4', '1', '3', '2', 'acceptedPrice','budget'];
+    const dataFields = ['itemDescription', 'size', 'uom', 'quantity', '4', '1', '3', '2', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     config.getGridOptions([
