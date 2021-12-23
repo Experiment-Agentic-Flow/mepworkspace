@@ -633,6 +633,42 @@
         "type:feature"
       ]
     },
+    "cxui-procurement-projects-model": {
+      "projectType": "library",
+      "root": "libs/cxui/procurement-projects/model",
+      "sourceRoot": "libs/cxui/procurement-projects/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/cxui/procurement-projects/model/tsconfig.lib.json",
+              "libs/cxui/procurement-projects/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/cxui/procurement-projects/model/src/test.ts",
+            "tsConfig": "libs/cxui/procurement-projects/model/tsconfig.spec.json",
+            "karmaConfig": "libs/cxui/procurement-projects/model/karma.conf.js"
+          },
+          "outputs": ["testreports/cxui-procurement-projects-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "tags": [
+        "scope:cxui",
+        "type:model"
+      ]
+    },
     "devextreme-test-doubles": {
       "root": "libs/devextreme-test-doubles",
       "sourceRoot": "libs/devextreme-test-doubles/src",
