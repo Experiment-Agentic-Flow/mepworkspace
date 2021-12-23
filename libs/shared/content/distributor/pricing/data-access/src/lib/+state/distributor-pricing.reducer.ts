@@ -43,8 +43,7 @@ const reducer = createReducer(
     isApplyingPrices: true,
   })),
   on(DistributorPricingActions.applyPricingSelectionsSuccess, (state, _) => ({
-    ...state,
-    isApplyingPrices: false,
+    ...state
   })),
 );
 
