@@ -45,4 +45,5 @@ export abstract class StateService {
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);    
+    abstract changeSearchMatchSelection(searchId: string, className: string, isSelected: boolean);
 }

@@ -1,6 +1,7 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import {
+  changeSearchMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
   loadSearches,
@@ -8,6 +9,7 @@ import {
   setSelectedSearchId,
   setTranslationLoaded,
 } from './autocount.actions';
+import * as _ from 'lodash';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
@@ -88,6 +90,21 @@ const reducer = createReducer(
   }),
   on(setTranslationLoaded, (state, action) => {
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
+    return state;
+  }),
+  on(changeSearchMatchSelection, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
+    if (activeSearch) {
+      const match = activeSearch.matches.find((match) => match.className === action.className);
+      if (match) {
+        match.selected = action.isSelected;
+      }
+    }
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
     return state;
   })
 );
