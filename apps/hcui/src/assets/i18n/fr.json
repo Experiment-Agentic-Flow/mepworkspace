@@ -786,7 +786,8 @@
       "rotateRight": "Rotation à droite",
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Activer le mode polaire",
-      "deactivatePolarMode": "Désactiver le mode polaire"
+      "deactivatePolarMode": "Désactiver le mode polaire",
+      "searchResults": "Résultats de recherche"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
