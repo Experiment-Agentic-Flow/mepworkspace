@@ -6,13 +6,12 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ProjectsDetailsComponent } from './components/projects-details/projects-details.component';
+import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
-
-export const projectRoutes: Route[]= [
+export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
@@ -23,7 +22,6 @@ export const projectRoutes: Route[]= [
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { ProjectsResolverService },
   },
 ];
 @NgModule({
@@ -35,7 +33,7 @@ export const projectRoutes: Route[]= [
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
   ],
-  declarations: [ProjectsComponent, ProjectsDetailsComponent, LandingPageComponent],
+  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent],
   exports: [],
   providers: [
     {
