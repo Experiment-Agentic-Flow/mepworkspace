@@ -18,6 +18,7 @@
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
       "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"],
+      "@hcworkspace/cxui/procurement-projects/model": ["libs/cxui/procurement-projects/model/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
