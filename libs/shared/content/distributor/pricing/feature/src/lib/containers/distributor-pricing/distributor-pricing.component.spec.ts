@@ -156,10 +156,11 @@ describe('DistributorPricingComponent', () => {
   describe('Navigation during pricing request', () => {
     let pricingFacade: DistributorPricingFacade;
     let routerNavigateSubject: Subject<NavigationStart>;
-    
+    const startPath = '/start-path'
+
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.startingBreadcrumb$ = of([{ name: 'name', path: '/start-path' }]);
+      stateService.startingBreadcrumb$ = of([{ name: 'name', path: startPath }]);
       routerNavigateSubject = new Subject<NavigationStart>();
       (<any>router).events = routerNavigateSubject.asObservable();
 
@@ -167,37 +168,37 @@ describe('DistributorPricingComponent', () => {
       pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
     });
 
-    it('should cancel the current pricing request when the user navigates and has not applied any prices', () => {
+    it('should cancel the current pricing request when the user navigates to a starting path and has not yet requested to apply any prices', () => {
       pricingFacade.isApplyingPrices$ = of(false);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
       // act
-      routerNavigateSubject.next(new NavigationStart(1, '/start-path'));
+      routerNavigateSubject.next(new NavigationStart(1, startPath));
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).toHaveBeenCalled();
     });
 
-    it('should NOT cancel the current pricing request when the user navigates and is in the proccess of applying prices', () => {
+    it('should NOT cancel the current pricing request when the user navigates and we are in the proccess of applying prices', () => {
       pricingFacade.isApplyingPrices$ = of(true);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
       // act
-      routerNavigateSubject.next(new NavigationStart(1, '/start-path'));
+      routerNavigateSubject.next(new NavigationStart(1, startPath));
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
     });
 
-    it('should NOT cancel the current pricing request when the user navigates within pricing and is in the proccess of applying prices', () => {
+    it('should NOT cancel the current pricing request when the user navigates to an internal feature path and we are in the proccess of applying prices', () => {
       pricingFacade.isApplyingPrices$ = of(true);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
       // act
-      routerNavigateSubject.next(new NavigationStart(1, '/pricing-path'));
+      routerNavigateSubject.next(new NavigationStart(1, '/pricing-feature-path'));
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
