@@ -8018,7 +8018,7 @@
       "projectType": "library",
       "root": "libs/cxui/procurement-projects/model",
       "sourceRoot": "libs/cxui/procurement-projects/model/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -8036,7 +8036,8 @@
             "main": "libs/cxui/procurement-projects/model/src/test.ts",
             "tsConfig": "libs/cxui/procurement-projects/model/tsconfig.spec.json",
             "karmaConfig": "libs/cxui/procurement-projects/model/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/cxui-procurement-projects-model"]
         }
       },
       "schematics": {}
