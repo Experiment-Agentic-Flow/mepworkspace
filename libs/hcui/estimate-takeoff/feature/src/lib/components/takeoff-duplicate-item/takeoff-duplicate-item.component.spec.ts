@@ -1585,7 +1585,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.componentInstance.isSelectedWbsNodeSet = true;
       fixture.detectChanges();
 
-      expect(component.selectedItems).toEqual([]);
+      expect(component.selectedItems).toEqual(undefined);
     });
 
     it('should set the workbreakdowns when duplicateButton is pressed', () => {
