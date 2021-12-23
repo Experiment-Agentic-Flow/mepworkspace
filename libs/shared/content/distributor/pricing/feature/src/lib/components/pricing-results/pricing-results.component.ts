@@ -141,6 +141,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       });
   }
 
+  onSelectLowestPrice() {
+    
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
