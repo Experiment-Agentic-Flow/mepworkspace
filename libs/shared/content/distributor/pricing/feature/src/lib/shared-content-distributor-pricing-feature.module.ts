@@ -12,9 +12,9 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
-import { PricingStatusComponent } from './components/pricing-status/pricing-status.component';
 import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedContentDistributorPricingStatusModule } from './shared-content-distributor-pricing-status.module';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -48,12 +48,12 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorSharedUiModule,
     SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     DistributorPricingComponent,
     PriceSettingsComponent,
     PricingResultsComponent,
-    PricingStatusComponent,
     DistributorPriceCellTemplateComponent,
   ],
   providers: [
