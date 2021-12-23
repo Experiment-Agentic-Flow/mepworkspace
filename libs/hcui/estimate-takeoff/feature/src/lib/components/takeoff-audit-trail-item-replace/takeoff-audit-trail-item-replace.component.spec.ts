@@ -588,7 +588,9 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
-      spyOn(translocoService, 'translate').and.returnValue('Error');
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.successReplace')
+        .and.returnValue('Successfully replaced item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'success');
       fixture.detectChanges();
@@ -596,7 +598,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.componentInstance.onReplaceItemClicked();
 
       expect(replaceLineItemSpy).toHaveBeenCalled();
-      expect(toastServiceSpy).toHaveBeenCalledWith('Replaced');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
@@ -634,7 +636,7 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(sliderOpenSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should show a translated error message and hide the spinner when item replcement fails', () => {
+    it('should show a translated error message and hide the spinner when item replacement fails', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -662,14 +664,16 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
-      spyOn(translocoService, 'translate').and.returnValue('Error');
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.replaceItem.failedReplace')
+        .and.returnValue('Failed to replace item(s)');
 
       const toastServiceSpy = spyOn(toastService, 'error');
 
       component.onReplaceItemClicked();
       fixture.detectChanges();
 
-      expect(toastServiceSpy).toHaveBeenCalledWith('Error');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Failed to replace item(s)');
     });
   });
 

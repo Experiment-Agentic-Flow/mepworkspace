@@ -703,7 +703,9 @@
       "itemToReplaceTitle": "Article à remplacer",
       "selectedReplacementItemTitle": "[Selected Replacement]",
       "replaceItemTooltip": "Pour remplacer un article, sélectionnez d'abord une taille d'article",
-      "selectSizePlaceholder": "Sélectionner la taille"
+      "selectSizePlaceholder": "Sélectionner la taille",
+      "successReplace": "Remplacement réussi du ou des article(s)",
+      "failedReplace": "Erreur lors du remplacement du ou des article(s)"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
