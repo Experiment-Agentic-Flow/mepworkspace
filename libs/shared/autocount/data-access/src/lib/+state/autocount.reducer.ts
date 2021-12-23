@@ -1,15 +1,16 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
+import * as _ from 'lodash';
 import {
   changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
+  deletePatternSearchMatches,
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
 } from './autocount.actions';
-import * as _ from 'lodash';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
@@ -105,6 +106,22 @@ const reducer = createReducer(
       ...state,
       activeDrawingSearches: activeSearches,
     };
+    return state;
+  }),
+  on(deletePatternSearchMatches, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+
+    const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
+
+    if (activeSearch) {
+      activeSearch.matches = activeSearch.matches.filter((m) => !action.matches.includes(m.className));
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+
     return state;
   })
 );

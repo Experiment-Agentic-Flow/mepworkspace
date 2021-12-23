@@ -17,6 +17,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
+  searchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   allResultsSelected = false;
@@ -48,6 +49,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       if (searchResult) {
         this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
+        this.searchId = searchResult.searchId;
       }
     });
 
@@ -55,13 +57,14 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       if (searchResult) {
         this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
+        this.searchId = searchResult.searchId;
         this.searchResult.matches.forEach((match) => (match.selected = true));
         this.allResultsSelected = true;
 
         this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
         if (this.currentSearchConfidence !== this.currentConfidence) {
           this.onChangedSearchConfidence(this.currentConfidence);
-        }
+        }        
       }
     });
   }
@@ -130,5 +133,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     });
 
     this.onClose();
+  }
+
+  onUpdateMatchesList(updatedMatches: number) {
+    this.remainingSelectionCount = updatedMatches;
   }
 }

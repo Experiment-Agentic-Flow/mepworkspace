@@ -2,7 +2,8 @@
   "action": {
     "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
     "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
-    "deleteSearchFailed": "Fehler beim Löschen"
+    "deleteSearchFailed": "Fehler beim Löschen",
+    "deleteMatchSuccess": "[Match deleted]"
   },
   "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -55,5 +56,11 @@
     "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
     "previousSearchesLabel": "Frühere Suchanfragen",
     "drawingsLabel": "Zeichnungen"
+  },
+  "deleteConfirmation": {
+    "title": "Änderungen bestätigen",
+    "content": "Artikel endgültig löschen?",
+    "confirmButton": "Ja, löschen",
+    "cancelButton": "Abbrechen"
   }
 }
