@@ -105,15 +105,4 @@ describe('Distributor Pricing Reducer', () => {
       expect(newState.isApplyingPrices).toBeTruthy();
     });
   });
-
-  describe('applyPricingSelectionsSuccess', () => {
-    it('should update the flag in state to indicate prices are no longer being applied', () => {
-      const newState = distributorPricingReducer(
-        { ...initialState, isApplyingPrices: true },
-        DistributorPricingActions.applyPricingSelectionsSuccess()
-      );
-
-      expect(newState.isApplyingPrices).toBeFalsy();
-    });
-  });
 });
