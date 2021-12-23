@@ -190,7 +190,7 @@ describe('CanvasManager', () => {
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
 
-    
+
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -1906,41 +1906,39 @@ describe('CanvasManager', () => {
 
    it('should set showSegmentLength to config', () => {
     canvasManager.setShowSegmentLength(true);
- 
+
     expect(Config.showSegmentLength).toBeTruthy();
    });
-   
+
     describe('updateObjectAdderElevationValue', () => {
-    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; set: any; dirty: boolean };
+    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
 
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
       spyOn(canvasManager, 'bindObjectDecorations');
 
-      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, set: jasmine.createSpy('set'), dirty: false };
+      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, dirty: false };
       spyResults.Selector.getObjectGroup = [groupObj1];
     });
 
     it('should save objects with updated adder value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 12, isAdder: true  };
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 12, adderOrElevation: 'adder'  };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
 
-      expect(groupObj1.set).toHaveBeenCalledWith({ adder: 12, elevation: 0 });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
     it('should save objects with updated elevation value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 13, isAdder: false  };
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 13, adderOrElevation: 'elevation'  };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
 
-      expect(groupObj1.set).toHaveBeenCalledWith({ adder: null, elevation: 13 });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -1950,7 +1948,6 @@ describe('CanvasManager', () => {
       const properties = { groupId: undefined, selectedAnnotationId: undefined };
       canvasManager.updateObjectAdderElevationValue(properties);
 
-      expect(groupObj1.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(canvasManager.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();

@@ -31,9 +31,9 @@ export class AnnotationsFacade {
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
   selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
-  selectedConnectedLineCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotations);
-  selectedAnnotationIsAdder$ = this.store.select(annotationsQuery.getSelectedAnnotationIsAdder);
-  selectedAnnotationAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevation);
+  selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
+  selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
+  selectedAnnotationAdderElevationValue$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevationValue);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -153,7 +153,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
 
-  selectedAnnotationAdderElevationChanged(value: number) {
-    this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value));
+  selectedAnnotationAdderElevationChanged(value: number, adderOrElevation: string) {
+    this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 }

@@ -147,7 +147,7 @@ const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup,
   }
 });
 
-const getSelectedConnectedLineCircleAnnotations = createSelector(
+const getSelectedConnectedLineCircleAnnotation = createSelector(
   getSelectedAnnotationGroup,
   getSelectedAnnotationId,
   (selectedAnnotation, selectedAnnotationId) => {
@@ -155,28 +155,34 @@ const getSelectedConnectedLineCircleAnnotations = createSelector(
       selectedAnnotationId &&
       selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
     ) {
-      return selectedAnnotation.annotations.filter(
+      return selectedAnnotation.annotations.find(
         (annotation) => annotation.id === selectedAnnotationId && annotation.type === AnnotationsConstants.TYPE.circle
       );
     }
   }
 );
 
-const getSelectedAnnotationIsAdder = createSelector(getSelectedConnectedLineCircleAnnotations, (annotations) => {
-  if (annotations) {
-    return annotations[0]?.hasOwnProperty('adder') && annotations[0].adder !== null;
-  }
-});
+const getSelectedAnnotationHasAdderOrElevation = createSelector(
+  getSelectedConnectedLineCircleAnnotation,
+  (annotation) => {
+    if (annotation) {
+      if (annotation.hasOwnProperty('adder') && annotation.adder !== null) {
+        return 'adder';
+      }
 
-const getSelectedAnnotationAdderElevation = createSelector(
-  getSelectedConnectedLineCircleAnnotations,
-  getSelectedAnnotationIsAdder,
-  (annotations, isAdder) => {
-    if (annotations) {
-      return isAdder ? annotations[0].adder : annotations[0]?.elevation;
+      if (annotation.hasOwnProperty('elevation') && annotation.elevation !== 0) {
+        return 'elevation';
+      }
     }
+    return null;
   }
 );
+
+const getSelectedAnnotationAdderElevationValue = createSelector(getSelectedConnectedLineCircleAnnotation, (annotation) => {
+  if (annotation) {
+    return annotation.hasOwnProperty('adder') && annotation.adder !== null ? annotation.adder : annotation.elevation;
+  }
+});
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -200,7 +206,7 @@ export const annotationsQuery = {
   getSelectedAnnotationId,
   getCountedValueByAnnotationId,
   getSelectedCountAnnotations,
-  getSelectedConnectedLineCircleAnnotations,
-  getSelectedAnnotationIsAdder,
-  getSelectedAnnotationAdderElevation,
+  getSelectedConnectedLineCircleAnnotation,
+  getSelectedAnnotationAdderElevationValue,
+  getSelectedAnnotationHasAdderOrElevation
 };

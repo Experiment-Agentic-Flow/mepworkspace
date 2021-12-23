@@ -16,10 +16,9 @@ describe('AnnotationAdderElevationComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    selectedAnnotationId$: of(),
-    selectedAnnotationAdderElevation$: of(),
-    selectedConnectedLineCircleAnnotations$: of(),
-    selectedAnnotationIsAdder$: of(),
+    selectedAnnotationAdderElevationValue$: of(),
+    selectedConnectedLineCircleAnnotation$: of(),
+    selectedAnnotationHasAdderOrElevation$: of(),
     selectedAnnotationAdderElevationChanged() {},
   };
 
@@ -43,12 +42,6 @@ describe('AnnotationAdderElevationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should create adder elevation form with adder mode specific validations', () => {
-    component.adderElevationMode = 'Adder';
-    component.createAdderElevationForm();
-    expect(component.updateAdderElevationForm).toBeDefined();
   });
 
   it('should create adder elevation form with elevation mode specific validations', () => {
@@ -81,6 +74,7 @@ describe('AnnotationAdderElevationComponent', () => {
     const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationAdderElevationChanged');
 
     component.createAdderElevationForm();
+    component.selectedAnnotationHasAdderOrElevation = 'adder';
     component.updateAdderElevationValue$ = of(12);
     component.onChangeAdderElevation(12);
     fixture.detectChanges();
@@ -96,7 +90,7 @@ describe('AnnotationAdderElevationComponent', () => {
 
     component.createAdderElevationForm();
     component.adderElevationMode = 'Adder';
-    component.selectedAnnotationIsAdder = true;
+    component.selectedAnnotationHasAdderOrElevation = null;
     component.updateAdderElevationValue$ = of(-12);
     component.onChangeAdderElevation(-12);
     fixture.detectChanges();
@@ -116,75 +110,44 @@ describe('AnnotationAdderElevationComponent', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     const component = fixture.componentInstance;
-    annotationsFacade.selectedAnnotationId$ = of(<any>{
-      selectedAnnotationId: '123',
-    });
-    annotationsFacade.selectedAnnotationAdderElevation$ = of(12);
+    annotationsFacade.selectedAnnotationAdderElevationValue$ = of(12);
 
     component.ngOnInit();
     fixture.detectChanges();
-    annotationsFacade.selectedAnnotationId$.subscribe(() => {
-      annotationsFacade.selectedAnnotationAdderElevation$.subscribe((adderElevation) => {
-        expect(component.previouseAdderElevationValue).toBe(adderElevation);
-        expect(component.adderElevationControl.value).toBe(adderElevation);
-      });
+    annotationsFacade.selectedAnnotationAdderElevationValue$.subscribe((adderElevation) => {
+      expect(component.previousAdderElevationValue).toBe(adderElevation);
+      expect(component.adderElevationControl.value).toBe(adderElevation);
     });
   });
 
-  it('should not set adder or elevation value if selected annotation Id is undefined', () => {
+  it('should set adder or elevation for selected annotation', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     const component = fixture.componentInstance;
-    annotationsFacade.selectedAnnotationId$ = of(undefined);
+    annotationsFacade.selectedAnnotationHasAdderOrElevation$ = of('adder');
 
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.adderElevationControl.value).toBe(0);
-  });
-
-  it('should disable adder or elevation form based on the user settings and annotation value', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    annotationsFacade.selectedAnnotationIsAdder$ = of(true);
-    component.selectedAnnotationIsAdder = false;
-    component.adderElevationMode = 'Adder';
-
-    expect(component.isAdderElevationFormDisabled).toBeTruthy();
-  });
-
-  it('should enable adder or elevation form based on the user settings and annotation value', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    annotationsFacade.selectedAnnotationIsAdder$ = of(false);
-    component.selectedAnnotationIsAdder = false;
-    component.adderElevationMode = 'Elevation';
-
-    expect(component.isAdderElevationFormDisabled).toBeFalsy();
+    annotationsFacade.selectedAnnotationHasAdderOrElevation$.subscribe((adderOrElevation) => {
+      expect(component.selectedAnnotationHasAdderOrElevation).toBe(adderOrElevation);
+    });
   });
 
   it('should show adder elevation form only for selected annotation with group type connnected line and type circle', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     const component = fixture.componentInstance;
-    annotationsFacade.selectedConnectedLineCircleAnnotations$ = of([
-      <any>{
-        id: 'test-1',
-        type: AnnotationsConstants.TYPE.circle,
-        adder: null,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-      },
-    ]);
+    annotationsFacade.selectedConnectedLineCircleAnnotation$ = of(<any>{
+      id: 'test-1',
+      type: AnnotationsConstants.TYPE.circle,
+      adder: null,
+      groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+    });
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    annotationsFacade.selectedConnectedLineCircleAnnotations$.subscribe((s) => {
+    annotationsFacade.selectedConnectedLineCircleAnnotation$.subscribe((s) => {
       expect(component.showAdderElevationForm).toBeTruthy();
     });
   });
@@ -193,13 +156,32 @@ describe('AnnotationAdderElevationComponent', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     const component = fixture.componentInstance;
-    annotationsFacade.selectedConnectedLineCircleAnnotations$ = of(undefined);
+    annotationsFacade.selectedConnectedLineCircleAnnotation$ = of(undefined);
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    annotationsFacade.selectedConnectedLineCircleAnnotations$.subscribe((s) => {
+    annotationsFacade.selectedConnectedLineCircleAnnotation$.subscribe((s) => {
       expect(component.showAdderElevationForm).toBeFalsy();
     });
+  });
+
+  it('isAdderLabel should return true if selected annotation has adder', () => {
+    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.selectedAnnotationHasAdderOrElevation = 'adder';
+    expect(component.isAdderLabel).toBeTruthy();
+  });
+
+  it('isAdderLabel should return true if selected annotation has null then it should take preference from user setting', () => {
+    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.selectedAnnotationHasAdderOrElevation = null;
+    component.adderElevationMode = 'Adder';
+    expect(component.isAdderLabel).toBeTruthy();
   });
 });

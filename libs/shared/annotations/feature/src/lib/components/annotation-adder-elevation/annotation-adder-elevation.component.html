@@ -6,7 +6,7 @@
 >
   <div class="form-group" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
     <label for="updateAdderElevationTextInput" class="theme-input-label">
-      {{ adderElevationMode === 'Adder' ? t('adderLabel') : t('elevationLabel') }}
+      {{ isAdderLabel ? t('adderLabel') : t('elevationLabel') }}
     </label>
     <dx-number-box
       id="updateAdderElevationTextInput"

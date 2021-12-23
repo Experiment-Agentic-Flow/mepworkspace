@@ -509,23 +509,22 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       const value = 12;
 
-      facade.selectedAnnotationAdderElevationChanged(value);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationAdderElevationValueChanged(value));
+      facade.selectedAnnotationAdderElevationChanged(value, 'adder');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
+      );
     });
   });
 
-  describe('selectedConnectedLineCircleAnnotations$', () => {
+  describe('selectedConnectedLineCircleAnnotation$', () => {
     it('should return selected connected line and circle annotations', () => {
       const groupDetail = <AnnotationGroup>{
         id: 'id-1',
-        annotations: [
-          <Annotation>{ type: 'circle' },
-          <Annotation>{ type: 'circle' }
-        ]
+        annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedConnectedLineCircleAnnotations) {
+        if (selector === annotationsQuery.getSelectedConnectedLineCircleAnnotation) {
           return of(groupDetail);
         }
         return EMPTY;
@@ -534,48 +533,20 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.selectedConnectedLineCircleAnnotations$.subscribe((result) => emits.push(result));
+      subject.selectedConnectedLineCircleAnnotation$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
   });
 
-  describe('selectedAnnotationIsAdder$', () => {
-    it('should return selected annotations is having adder value', () => {
-      const groupDetail = <AnnotationGroup>{
-        id: 'id-1',
-        annotations: [
-          <Annotation>{ type: 'circle', adder: 12 },
-          <Annotation>{ type: 'circle', adder: null }
-        ]
-      };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationIsAdder) {
-          return of(groupDetail);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.selectedAnnotationIsAdder$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(groupDetail);
-    });
-  });
-
-  describe('selectedAnnotationAdderElevation$', () => {
+  describe('selectedAnnotationAdderElevationValue$', () => {
     it('should return selected annotations adder or elevation value', () => {
       const groupDetail = <AnnotationGroup>{
         id: 'id-1',
-        annotations: [
-          <Annotation>{ type: 'circle', adder: 12 },
-          <Annotation>{ type: 'circle', elevation: 11 }
-        ]
+        annotations: [<Annotation>{ type: 'circle', adder: 12 }, <Annotation>{ type: 'circle', elevation: 11 }],
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationAdderElevation) {
+        if (selector === annotationsQuery.getSelectedAnnotationAdderElevationValue) {
           return of(groupDetail);
         }
         return EMPTY;
@@ -584,7 +555,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.selectedAnnotationAdderElevation$.subscribe((result) => emits.push(result));
+      subject.selectedAnnotationAdderElevationValue$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
   });
