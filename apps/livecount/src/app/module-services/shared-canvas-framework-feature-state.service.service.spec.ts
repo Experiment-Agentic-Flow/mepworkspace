@@ -6,6 +6,7 @@ import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framew
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -21,13 +22,18 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     const layersFacadeStub = {
       activeLayerId$: of()
     };
+    const drawingsFacadeStub = {
+      selectedDrawing$: of()
+    }
+
     TestBed.configureTestingModule({
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub}
+        { provide: LayersFacade, useFactory: () => layersFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
       ],
     });
   });

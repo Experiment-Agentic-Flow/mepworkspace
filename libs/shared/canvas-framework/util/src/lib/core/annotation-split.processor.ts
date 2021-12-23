@@ -2,13 +2,10 @@ import { AnnotationObjectInfo, ObjectUtils } from "@hcworkspace/shared/annotatio
 import DataSerializer from "./data-serializer";
 import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
-import Connection, { ObjectConnection } from "./connection";
+import Connection from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
+import { AttachPoint } from "../models/attach-point";
 
-enum AttachPoint{
-  start = 'start',
-  end = 'end'
-}
 @Injectable({
     providedIn: 'root',
 })
@@ -39,11 +36,11 @@ export class AnnotationSplitProcessor {
     if (selectedObject.groupType === 'connectedLine') {
       if (selectedObject.type === 'line') {
         //to be implemented when splitting from middle of a line
-      } 
+      }
       else {
         this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
       }
-    } 
+    }
     else {
       const objectsToSplit = event.objects;
       if (!objectsToSplit || objectsToSplit.length < 1){
@@ -87,10 +84,10 @@ export class AnnotationSplitProcessor {
     const line = newGroup[newGroup.length - 1];
 
     //Create new circle
-    const newCircle = this.cloneDistinct(circleToSplitFrom);
+    const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
     this.setNewGroupProperties(newCircle, newGroupId);
     newGroup.push(newCircle);
-       
+
     //add a circle to the end of the line before the point to split.
     this.addCircleToLine(line, newCircle);
 
@@ -112,22 +109,17 @@ export class AnnotationSplitProcessor {
 
   addCircleToLine(line, newCircle){
     const newCircleLocation = this.findLocationOnLineCloseToCircle(line, newCircle);
-       
+
     newCircle.set({
       ordinal: line.ordinal + 1,
       top: newCircleLocation.y,
       left: newCircleLocation.x,
     });
 
-    this.connectLineToCircle(line,newCircle, AttachPoint.end);
+    this.utilities.connectLineToCircle(line, newCircle, AttachPoint.end);
     line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
-  }
-
-  connectLineToCircle(line, circle, attachPoint) {
-    const connection1: ObjectConnection = { attach: attachPoint, line: line };
-    this.connection.connect(circle, [connection1]);    
   }
 
   findLocationOnLineCloseToCircle(line, circle) {
@@ -143,19 +135,9 @@ export class AnnotationSplitProcessor {
     return start.lerp(end, lerpRatio);
   }
 
-  private cloneDistinct(obj) {
-    let result;
-    obj.clone(cloned => {
-        result = cloned;
-        result.id = ObjectUtils.generateGuid();
-    });
-    return result;
-  }
-
   private setNewGroupProperties(obj, newGroupId) {
     obj.groupId = newGroupId;
     delete obj.takeoffId;
     this.utilities.setObjectSpecialStyle(obj);
   }
 }
-
