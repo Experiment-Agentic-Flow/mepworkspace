@@ -59,7 +59,7 @@ export class DistributorPricingEffects {
     this.actions$.pipe(
       ofType(DistributorPricingActions.applyPricingSelections),
       withLatestFrom(this.distributorPriceFacade.correlationId$),
-      switchMap(([action, correlationId]) =>
+      switchMap(([_, correlationId]) =>
         this.distributorPricingService.applyPricingSelections(correlationId).pipe(
           map(() => {
             return DistributorPricingActions.applyPricingSelectionsSuccess();
