@@ -24,5 +24,10 @@
   "estimatesWithoutProject": "Estimates Without A Project",
   "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
   "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-  "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
+  "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",
+  "name": "Name",
+  "cancel": "Cancel",
+  "lastVisited": "Last Visited",
+  "modifiedOn": "Modified On",
+  "modifiedBy": "Modified By"
 }

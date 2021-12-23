@@ -1195,17 +1195,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAutoCountSearchResult(e: SearchResult): void {
-    if (e.isDone) {
-      if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-        this.removeReviewAnnotations(this.selectedSearchId);
-      } else {
-        this.resetActiveTool();
-      }
-      this.stateService.setSelectedSearchId(e.searchId);
-      this.autoCountSearchResultComponent.init(e.searchId);
-      this.isAutoCountSearchResultVisibleSubject.next(true);
+  onShowAutoCountSearchResult(searchResult: SearchResult): void {
+    if (searchResult.isDone) {
+      this.showAutoCountSearchResultPopup(searchResult.searchId);
     }
+  }
+
+  private showAutoCountSearchResultPopup(searchId: string) {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      this.removeReviewAnnotations(this.selectedSearchId);
+    } else {
+      this.resetActiveTool();
+    }
+    this.stateService.setSelectedSearchId(searchId);
+    this.autoCountSearchResultComponent.init(searchId);
+    this.isAutoCountSearchResultVisibleSubject.next(true);
   }
 
   private removeReviewAnnotations(searchId: string) {
@@ -1216,8 +1220,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountSearchResultVisibleSubject.next(false);
   }
 
-  onCloseAutoCountSearchPattern(): void {
+  onCloseAutoCountSearchPattern(parentSearchId: string): void {
     this.isAutoCountSearchPatternVisibleSubject.next(false);
+    if (parentSearchId) {
+      this.showAutoCountSearchResultPopup(parentSearchId);
+    }
   }
 
   private setDefaultAddersValue(): void {
