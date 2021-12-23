@@ -160,4 +160,37 @@ describe('AutocountEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
     });
   });
+
+  describe('deleteMatches$', () => {
+    it('should dispatch deletePatternSearchMatchesSuccess on success', () => {
+      (autocountService.deletePatternMatchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatchesSuccess('searchId', ['match23']) })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteMatchSuccess');
+    });
+
+    it('should dispatch deletePatternSearchMatchesFailure on error', () => {
+      (autocountService.deletePatternMatchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteMatches$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSearchMatchesFailure({
+            searchId: 'searchId',
+            matches: ['match23'],
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
 });

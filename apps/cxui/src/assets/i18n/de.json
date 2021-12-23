@@ -27,5 +27,8 @@
   },
   "yesDelete": "Ja, löschen",
   "permanentlyDeleteItem": "Artikel endgültig löschen?",
-  "cancelButton": "Abbrechen"
+  "cancelButton": "Abbrechen",
+  "calendar": {
+    "today": "Heute"
+  }
 }
