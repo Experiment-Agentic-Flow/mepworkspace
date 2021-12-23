@@ -1,4 +1,4 @@
-<div class="status-container">
+<div class="status-container" *ngIf="isVisible$ | async">
   <div class="status-background"></div>
   <div class="status-information">
     <span class="status-information-heading">{{ statusHeading }}</span>

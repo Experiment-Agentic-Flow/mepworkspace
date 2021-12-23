@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -26,6 +26,10 @@ export class AutocountFacade {
 
   deletePatternSearch(searchId: string) {
     this.store.dispatch(AutocountActions.deletePatternSearch(searchId));
+  }
+
+  deletePatternSearchMatches(searchId: string, matches: string[]) {
+    this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matches));
   }
 
   setSelectedSearchId(searchId: string) {
