@@ -11,7 +11,7 @@ export class ProjectsGridColumnDefinition {
 
   name = createColumnOptions({
     dataField: 'name',
-    caption: this.translocoService.translate('name'),
+    caption: this.translocoService.translate('projects.name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -20,8 +20,8 @@ export class ProjectsGridColumnDefinition {
   startDate = createColumnOptions({
     dataField: 'startDate',
     dataType: 'date',
-    format: this.translocoService.translate('dateFormat'),
-    caption: this.translocoService.translate('startDate'),
+    format: this.translocoService.translate('projects.dateDisplayFormat'),
+    caption: this.translocoService.translate('projects.startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -30,8 +30,8 @@ export class ProjectsGridColumnDefinition {
   endDate = createColumnOptions({
     dataField: 'endDate',
     dataType: 'date',
-    format: this.translocoService.translate('dateFormat'),
-    caption: this.translocoService.translate('endDate'),
+    format: this.translocoService.translate('projects.dateDisplayFormat'),
+    caption: this.translocoService.translate('projects.endDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -40,8 +40,8 @@ export class ProjectsGridColumnDefinition {
   lastVisited = createColumnOptions({
     dataField: 'lastVisited',
     dataType: 'date',
-    format: this.translocoService.translate('dateFormat'),
-    caption: this.translocoService.translate('lastVisited'),
+    format: this.translocoService.translate('projects.dateDisplayFormat'),
+    caption: this.translocoService.translate('projects.lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -59,8 +59,8 @@ export class ProjectsGridColumnDefinition {
   modifiedOn = createColumnOptions({
     dataField: 'modifiedOn',
     dataType: 'date',
-    format: this.translocoService.translate('dateFormat'),
-    caption: this.translocoService.translate('modifiedOn'),
+    format: this.translocoService.translate('projects.dateDisplayFormat'),
+    caption: this.translocoService.translate('projects.modifiedOn'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -68,7 +68,7 @@ export class ProjectsGridColumnDefinition {
 
   modifiedBy = createColumnOptions({
     dataField: 'modifiedBy',
-    caption: this.translocoService.translate('modifiedBy'),
+    caption: this.translocoService.translate('projects.modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
