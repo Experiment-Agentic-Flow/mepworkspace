@@ -1,8 +1,10 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
+import * as _ from 'lodash';
 import {
   deletePatternSearch,
   deletePatternSearchFailure,
+  deletePatternSearchMatches,
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
@@ -88,6 +90,22 @@ const reducer = createReducer(
   }),
   on(setTranslationLoaded, (state, action) => {
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
+    return state;
+  }),
+  on(deletePatternSearchMatches, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+
+    const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
+
+    if (activeSearch) {
+      activeSearch.matches = activeSearch.matches.filter((m) => !action.matches.includes(m.className));
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+
     return state;
   })
 );
