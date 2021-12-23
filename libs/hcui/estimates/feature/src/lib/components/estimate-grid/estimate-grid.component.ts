@@ -136,11 +136,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       {
         ...defaultEditToolbarItem,
         id: 'editEstimate',
+        hideItem$: of(this.applicationId !== ApplicationType.Mep),
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
-        },
-        visible: this.applicationId !== ApplicationType.LiveCount
+        }
       },
       {
         ...defaultCreateToolbarItem,
