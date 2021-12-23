@@ -41,10 +41,7 @@ const reducer = createReducer(
   on(DistributorPricingActions.applyPricingSelections, (state, _) => ({
     ...state,
     isApplyingPrices: true,
-  })),
-  on(DistributorPricingActions.applyPricingSelectionsSuccess, (state, _) => ({
-    ...state
-  })),
+  }))
 );
 
 export function distributorPricingReducer(state: DistributorPricingState | undefined, action: Action) {
