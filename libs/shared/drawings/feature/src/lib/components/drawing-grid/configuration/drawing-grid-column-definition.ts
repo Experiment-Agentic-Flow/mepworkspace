@@ -17,6 +17,7 @@ export class DrawingGridColumnDefinition {
     { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
   ];
   scalesData: Array<Scale> = [];
+
   constructor(
     private translocoService: TranslocoService,
     private scalesService: ScalesService

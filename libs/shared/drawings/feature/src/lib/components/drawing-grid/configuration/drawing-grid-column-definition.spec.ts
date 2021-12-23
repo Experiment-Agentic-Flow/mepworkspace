@@ -58,6 +58,7 @@ describe('DrawingGridColumnDefinition', () =>
 
       expect(definitions.name.calculateCellValue({ name: 'Test' })).toEqual('Test');
     });
+    
     it(`should check rowData have name property`, () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
