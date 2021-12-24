@@ -1,9 +1,15 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  cheapestPriceNotificationOption,
+  createExtensionMethods,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -71,14 +77,29 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([correlationId, sessionToken]) => {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        const pricingResultsDatasource = this.distributorPricingService.getPricingResultsDataSource(
-          this.requestOptions
-        );
-        this.gridOptions.dataSource = pricingResultsDatasource;
+        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
+
+        //!MW!
+        // setTimeout(() => {
+        //   this.GenerateRandomPrices();
+        //   this.mepGrid.dxGrid.instance.refresh();
+        // }, 1000);
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
   }
+
+  //!MW!
+  // private GenerateRandomPrices() {
+  //   const items = (this.gridOptions.dataSource as any)._items;
+  //   items.forEach((item) => {
+  //     item.distributors.forEach((distributor) => {
+  //       distributor.distributorPrice = 123;
+  //       distributor.uom = 1;
+  //       distributor.isPriceExists = true;
+  //     });
+  //   });
+  // }
 
   private setupGridOptions() {
     this.gridOptions.editing.allowUpdating = false;
@@ -89,7 +110,45 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: this.showCellNotification,
+      //loadCellLookupData: this.loadCellLookupData, //!MW!
+    });
   }
+
+  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+    const notification = cheapestPriceNotificationOption;
+    const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+
+    //!MW! : Generate random prices
+    // if (!thisDistributor.distributorPrice) {
+    //   thisDistributor.distributorPrice = 123;
+    // }
+
+    let isCheapest = thisDistributor.isPriceExists && thisDistributor.distributorPrice;
+    if (isCheapest) {
+      const thisDistributorPrice = thisDistributor.distributorPrice / (thisDistributor.uom ? thisDistributor.uom : 1);
+      cell.data.distributors.every((distributor) => {
+        const price = distributor.distributorPrice / (distributor.uom ? distributor.uom : 1);
+        if (distributor.distributorId !== thisDistributor.distributorId && price < thisDistributorPrice) {
+          isCheapest = false;
+          return false; // Break loop
+        }
+        return true; // Continue loop
+      });
+    }
+    notification.visible = isCheapest;
+    return notification;
+  };
+
+  //!MW!
+  // loadCellLookupData = (cell: { data?: any; column?: dxDataGridColumn }) => {
+  //   console.log('loadCellLookupData...'); //!MW!
+  //   console.dir(cell); //!MW!
+  //   cell.data.distributors.forEach((distributor) => {
+  //     distributor.distributorPrice = 123;
+  //   });
+  // };
 
   onCloseLoader(isSuccess: Boolean) {
     this.isPriceReceiving = false;
