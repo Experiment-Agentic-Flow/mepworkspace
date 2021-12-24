@@ -140,9 +140,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
-  isDrawingCompareListDialogVisible: boolean = false;
+  isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
-  isDrawingSelectedToCompare: boolean = false;
+  isDrawingSelectedToCompare = false;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
