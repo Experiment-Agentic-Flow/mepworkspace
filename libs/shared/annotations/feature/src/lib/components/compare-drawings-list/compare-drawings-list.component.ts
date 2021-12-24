@@ -83,8 +83,8 @@ export class CompareDrawingsListComponent implements OnInit {
     ]
   }
 
-  onRowPrepared(e) {    
-    this.mepGrid.dxGrid?.instance.deselectAll();
+  onRowPrepared(e) {
+    this.clearRowSelection();   
     if (e.rowType === 'data') {
       if (!e.data?.scale || e.data?.hasAnnotations) {
         e.rowElement.classList.add('disable-data-row');
@@ -96,5 +96,9 @@ export class CompareDrawingsListComponent implements OnInit {
     if (e.selectedRowKeys.length > 0) {
       this.drawingSelectedForComparison.emit(true);
     }
+  }
+
+  clearRowSelection() {
+    this.mepGrid.dxGrid?.instance.deselectAll();
   }
 }

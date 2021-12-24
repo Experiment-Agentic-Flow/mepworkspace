@@ -1089,6 +1089,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.isDrawingSelectedToCompare).toBeFalsy();
     });
+
+    it('should start comparison of drawings', fakeAsync(() => {
+      spyOn(component, 'compareDrawings');
+      component.isDrawingSelectedToCompare = true;
+      component.isDrawingCompareListDialogVisible = true;
+      fixture.detectChanges();
+      let button = fixture.debugElement.query(By.css('#compareDrawingButton'));
+      button.triggerEventHandler('click', null);
+      tick();
+      expect(component.compareDrawings).toHaveBeenCalled();
+    }));
   });
 
   describe('Calibration', () => {

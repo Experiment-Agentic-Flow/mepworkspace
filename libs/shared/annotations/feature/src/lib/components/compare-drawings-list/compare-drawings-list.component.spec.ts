@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -11,22 +10,45 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { ScalesService } from 'libs/shared/drawings/feature/src/lib/services/scales.service';
 import { of } from 'rxjs';
+import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('CompareDrawingsListComponent', () => {
   const mockList = <any>[{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy","originalFileName":"dummy","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":{"id":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","identifier":null,"name":"3/32\" = 1'","screenLength":0.09375,"screenUnitType":"Imperial_Inches","screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":1,"drawingUnitType":"Imperial_Feet","drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1,"order":2},"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"hasAnnotations":true,"createdDate":null},{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy 2","originalFileName":"dummy 2","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":{"id":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","identifier":null,"name":"3/32\" = 1'","screenLength":0.09375,"screenUnitType":"Imperial_Inches","screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":1,"drawingUnitType":"Imperial_Feet","drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1,"order":2},"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"createdDate":null},{"id":"7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8","userId":"040403df-2b33-4390-8bcf-fa689ddf5aac","name":"dummy 3","originalFileName":"dummy 3","imagePath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.svg","thumbnailPath":"https://dev-drawings.mepdevelopment.com/mep-300000003796231-d0824a01a6304d7883beb6b9a78256bf.png","estimateId":"4d6bdd0c-113f-40f0-b84d-7e1532275388","scaleId":"f75af480-7be4-4f8f-a184-9a8dbaf043f0","scale":null,"rotation":0,"pageNumber":0,"order":0,"status":1,"isDigitalDrawing":true,"hasAnnotations":true,"createdDate":null}];
   const gridMockData = {
     rowType: 'data',
     data: mockList,
-    selectedRowKeys: ['dummy-id']
+    selectedRowKeys: ['dummy-id'],
+    rowElement: {
+      classList: {
+        add: () => {}
+      }
+    }
   }
   const scalesServiceStub = {
     scales$: of([]),
   };
-  /* const mockGridOptions = (): Partial<MEPGridOptions> => {
+  const getMockGridOptions = () => {
     return {
-      columns: [{ caption: 'col1', dataField: 'field1' }, { caption: 'col2', dataField: 'field2' }]
+      editing: {
+        mode: undefined,
+        allowUpdating: false,
+      },
+      columns: [
+        {
+          dataField: 'catalogNumber',
+        },
+        {
+          dataField: 'itemDescription',
+        },
+      ],
+      dataSource: [
+        {id: '1', name: 'dummy1'},
+        {id: '2', name: 'dummy2'},
+      ]
     };
-  }; */
+  };
   let component: CompareDrawingsListComponent;
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
@@ -37,7 +59,11 @@ describe('CompareDrawingsListComponent', () => {
         TranslocoTestingModule,
         DxDataGridModule
       ],
-      declarations: [ CompareDrawingsListComponent ],
+      declarations: [ 
+        CompareDrawingsListComponent,
+        MockComponent(MEPGridComponent),
+        MockDirective(MEPTemplateDirective)
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         DrawingGridColumnDefinition,
@@ -85,5 +111,25 @@ describe('CompareDrawingsListComponent', () => {
     fixture.detectChanges();
     component.onSelectionChanged(gridMockData);
     expect(component.drawingSelectedForComparison.emit).toHaveBeenCalledWith(true);
+  });
+
+  it('should clear the row selection once the modal is shown', () => {
+    spyOn(component, 'clearRowSelection');
+    fixture.detectChanges();
+    component.onRowPrepared(gridMockData);
+    expect(component.clearRowSelection).toHaveBeenCalled();
+  });
+  
+  it('should set specific configuration to the mep-grid', () => {
+    component.drawingsList = mockList;
+    component.gridOptions = getMockGridOptions();
+    
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    expect(mepGrid).toBeTruthy();
+    expect(mepGrid.gridOptions).toBeDefined();
+    expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
+    expect(mepGrid.gridOptions.editing.mode).toBeUndefined();
   });
 });
