@@ -269,7 +269,7 @@
       [closeOnOutsideClick]="true"
       [showCloseButton]="false"
       [(visible)]="isDrawingCompareListDialogVisible"
-      (onHidden)="hideDrawingCompareDialog()"
+      (onHidden)="cancelDrawingsComparison()"
     >
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list 
