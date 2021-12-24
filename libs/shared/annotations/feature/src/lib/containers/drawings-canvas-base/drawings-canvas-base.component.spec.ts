@@ -20,7 +20,8 @@ import {
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  Scale
+  Scale,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -366,9 +367,17 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
   });
 
-  it('scales$ should be stateService.allScales$', () => {
-    // must be defined for use in template
-    expect(component.scales$).toBe(scalesService.scales$);
+  it('scales$ should be scaleService.scales$', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+    annotationsFacade.annotationGroups$ = of(groups);
+    const scalesService = TestBed.inject(ScalesService);
+    scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.getScalesData();
+    fixture.detectChanges();
+    component.scales$.subscribe((scales) => {
+      expect(scales.length).toEqual(1);
+    });
   });
 
   describe('canvasSettings$', () => {
@@ -2618,8 +2627,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         [true, false].forEach((value) =>
           it(`should provide value (${value}) based on feature flag`, () => {
             const stateService = TestBed.inject(StateService);
-            stateService.featureAnnotationProperties$ = hot('a', { a: value });
-
+            stateService.featureAnnotationProperties$ = hot('a', { a: value }); 
+           
             component.ngOnInit();
             fixture.detectChanges();
 
