@@ -76,6 +76,14 @@
               padding: $tb_compact_row_padding_top_bottom $tb_compact_row_padding_left_right;
               background-color: $tb_compact_cell_green_notification_backgroud_color;
             }
+
+            .cheapest-price-notification {
+              margin: -$tb_compact_row_padding_top_bottom;
+              margin-bottom: -$tb_compact_row_padding_top_bottom;
+              margin-left: -$tb_compact_row_padding_left_right;
+              margin-right: -$tb_compact_row_padding_left_right;
+              padding: $tb_compact_row_padding_top_bottom $tb_compact_row_padding_left_right;
+            }
           }
 
           &.read-only-cell {

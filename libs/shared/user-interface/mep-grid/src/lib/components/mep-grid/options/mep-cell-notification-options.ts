@@ -1,4 +1,5 @@
 import * as _ from 'lodash';
+
 export interface MEPCellNotificationOptions {
   iconMode: 'image' | 'cssClass';
   iconImageUrl?: string;
@@ -31,4 +32,10 @@ export const greenCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
   iconImageUrl: './assets/images/priority-green.svg',
   notificationCssClass: 'green-notification',
+});
+
+export const cheapestPriceNotificationOption = createMEPCellNotification({
+  iconMode: 'image',
+  iconImageUrl: './assets/images/cheapest-price.svg',
+  notificationCssClass: 'cheapest-price-notification',
 });
