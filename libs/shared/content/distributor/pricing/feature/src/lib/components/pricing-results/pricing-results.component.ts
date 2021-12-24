@@ -94,7 +94,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
     const notification = cheapestPriceNotificationOption;
     const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-    let isCheapest = thisDistributor.isPriceExists && thisDistributor.distributorPrice;
+    let isCheapest = !!thisDistributor.isPriceExists && !!thisDistributor.distributorPrice;
     if (isCheapest) {
       const thisDistributorPrice = thisDistributor.distributorPrice / (thisDistributor.uom ? thisDistributor.uom : 1);
       cell.data.distributors.every((distributor) => {
