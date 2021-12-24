@@ -1095,7 +1095,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isDrawingSelectedToCompare = true;
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
-      let button = fixture.debugElement.query(By.css('#compareDrawingButton'));
+      const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
       button.triggerEventHandler('click', null);
       tick();
       expect(component.compareDrawings).toHaveBeenCalled();

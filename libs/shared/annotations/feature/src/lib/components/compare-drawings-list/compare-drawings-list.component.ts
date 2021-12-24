@@ -2,8 +2,8 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { createGridOptions, MEPColumnOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { DrawingGridColumnDefinition } from 'libs/shared/drawings/feature/src/lib/components/drawing-grid/configuration/drawing-grid-column-definition';
-import { ScalesWithoutDropdownCellTemplateComponent } from 'libs/shared/drawings/ui/src/lib/components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
+import { DrawingGridColumnDefinition } from '@hcworkspace/shared/drawings/feature';
+import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 
 @Component({
   selector: 'mep-compare-drawings-list',
