@@ -10,8 +10,11 @@ export enum DistributorPricingActionTypes {
   PublishDistributors = '[DistributorPricing] Publish Distributors',
   PublishDistributorsSuccess = '[DistributorPricing] Publish Distributors Success',
   PublishDistributorsFailure = '[DistributorPricing] Publish Distributors Failure',
+  PricingRequestCancelled = '[DistributorPricing] Pricing Request Cancelled',
+  PricingRequestCompleted = '[DistributorPricing] Pricing Request Completed',
   ApplyPricingSelections = '[DistributorPricing] Apply Pricing Selections',
   ApplyPricingSelectionsSuccess = '[DistributorPricing] Apply Pricing Selections Success',
+  
 }
 
 export const selectDistributors = createAction(
@@ -36,9 +39,14 @@ export const publishDistributors = createAction(
   props<{ payload: Distributor[] }>()
 );
 
+
 export const publishDistributorsSuccess = createAction(DistributorPricingActionTypes.PublishDistributorsSuccess);
 
 export const publishDistributorsFailure = createAction(DistributorPricingActionTypes.PublishDistributorsFailure);
+
+export const pricingRequestCompleted = createAction(DistributorPricingActionTypes.PricingRequestCompleted);
+
+export const pricingRequestCancelled = createAction(DistributorPricingActionTypes.PricingRequestCancelled);
 
 export const applyPricingSelections = createAction(DistributorPricingActionTypes.ApplyPricingSelections);
 
