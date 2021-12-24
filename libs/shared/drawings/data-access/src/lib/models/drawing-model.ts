@@ -12,14 +12,14 @@ export interface Drawing {
   estimateId: string;
   scaleId: string;
   rotation: number;
-  drawingStatus?: string;
+  drawingStatus: string;
   pageNumber: number;
   order: number;
-  isConverting?: boolean;
+  isConverting: boolean;
   createdDate: string;
   scale: Scale;
   isDigitalDrawing: boolean;
-  isNoDrawing?: boolean;
+  isNoDrawing: boolean;
   status: StatusType;
-  hasAnnotations?: boolean;
+  hasAnnotations: boolean;
 }
