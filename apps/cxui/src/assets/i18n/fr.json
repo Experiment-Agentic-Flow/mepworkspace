@@ -27,5 +27,8 @@
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
-  "cancelButton": "Annuler"
+  "cancelButton": "Annuler",
+  "calendar": {
+    "today": "Aujourd'hui"
+  }
 }

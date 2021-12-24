@@ -89,4 +89,24 @@ export class AutocountEffects {
       })
     )
   );
+
+  deleteMatches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchMatches),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const matches = action.matches;
+        return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteMatchSuccess');
+            this.toastService.success(message);
+            return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchMatchesFailure({ searchId, matches, error }));
+          })
+        );
+      })
+    )
+  );
 }

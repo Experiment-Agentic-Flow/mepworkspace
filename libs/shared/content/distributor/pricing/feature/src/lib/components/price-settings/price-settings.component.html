@@ -1,9 +1,9 @@
 <div
   class="price-setting-container"
   *transloco="let t; read: 'distributorPricing.priceSettingsPage'"
-  [mepBusy]="isBusy"
-  mepBusySize="large"
-  mepBusyPosition="centre"
+  [mepSpinner]="isBusy"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
 >
   <div class="title">
     <h2 class="items" id="priceSettingsTitle">{{ t('pickDistributors') }}</h2>
