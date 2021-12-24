@@ -5,29 +5,6 @@
 
   #mepGrid {
     margin-right: 2px;
-    ::ng-deep.dx-datagrid-header-panel {
-      border: none;
-      div > div {
-        height: 32px;
-        margin-bottom: 16px;
-      }
-    }
-
-    ::ng-deep.dx-datagrid-headers {
-      border-left: none;
-      border-right: none;
-    }
-
-    ::ng-deep.dx-datagrid-rowsview {
-      border-left: none;
-      border-right: none;
-    }
-    ::ng-deep.dx-toolbar-before {
-      padding: 0;
-    }
-    ::ng-deep.dx-toolbar-after {
-      padding: 0;
-    }
   }
 }
 
