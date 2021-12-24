@@ -131,8 +131,8 @@ export const environment: IEnvironment = {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
   get distributorPricingURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
-    return 'http://localhost:60015/contentpricingmanager/distributorpricing';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
+    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';

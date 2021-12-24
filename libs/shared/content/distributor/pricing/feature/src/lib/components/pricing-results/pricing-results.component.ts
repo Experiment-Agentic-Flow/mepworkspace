@@ -74,28 +74,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-
-        //!MW!
-        // setTimeout(() => {
-        //   this.GenerateRandomPrices();
-        //   this.mepGrid.dxGrid.instance.refresh();
-        // }, 1000);
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
   }
-
-  //!MW!
-  // private GenerateRandomPrices() {
-  //   const items = (this.gridOptions.dataSource as any)._items;
-  //   items.forEach((item) => {
-  //     item.distributors.forEach((distributor) => {
-  //       distributor.distributorPrice = 123;
-  //       distributor.uom = 1;
-  //       distributor.isPriceExists = true;
-  //     });
-  //   });
-  // }
 
   private setupGridOptions() {
     this.gridOptions.editing.allowUpdating = false;
@@ -106,21 +88,12 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      showCellNotification: this.showCellNotification,
-      //loadCellLookupData: this.loadCellLookupData, //!MW!
-    });
+    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
   }
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
     const notification = cheapestPriceNotificationOption;
     const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-
-    //!MW! : Generate random prices
-    // if (!thisDistributor.distributorPrice) {
-    //   thisDistributor.distributorPrice = 123;
-    // }
-
     let isCheapest = thisDistributor.isPriceExists && thisDistributor.distributorPrice;
     if (isCheapest) {
       const thisDistributorPrice = thisDistributor.distributorPrice / (thisDistributor.uom ? thisDistributor.uom : 1);
@@ -136,15 +109,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     notification.visible = isCheapest;
     return notification;
   };
-
-  //!MW!
-  // loadCellLookupData = (cell: { data?: any; column?: dxDataGridColumn }) => {
-  //   console.log('loadCellLookupData...'); //!MW!
-  //   console.dir(cell); //!MW!
-  //   cell.data.distributors.forEach((distributor) => {
-  //     distributor.distributorPrice = 123;
-  //   });
-  // };
 
   onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
