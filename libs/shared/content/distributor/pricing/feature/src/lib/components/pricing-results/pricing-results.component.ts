@@ -33,12 +33,8 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   correlationId$ = this.distributorPricingFacade.correlationId$;
-
   gridOptions: MEPGridOptions;
-  isPriceReceiving = true;
-  loaderStopMethodName = 'DistributorPricesReceived';
   private isPriceSelectionInProgress = false;
   selectedDistributors: Distributor[];
   priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
@@ -150,9 +146,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   //   });
   // };
 
-  onCloseLoader(isSuccess: Boolean) {
-    this.isPriceReceiving = false;
-
+  onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }
