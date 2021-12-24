@@ -232,19 +232,7 @@ describe('Drawings Selectors', () => {
         expect(result.length).toBe(0);
       });
     });
-    it('getDrawingsWithAnnotations() should return drawingIds list which has annotations', () => {
-      const mockmockdrawingsWithAnnotations: string[] = ['1', '2'];
-  
-      storeState = {
-        drawings: {
-          ...storeState.annotations,
-          drawingsWithAnnotations: mockmockdrawingsWithAnnotations
-        }
-      };
-  
-      const result = drawingsQuery.getDrawingsWithAnnotations(storeState);
-      expect(result).toEqual(mockmockdrawingsWithAnnotations)
-    });
+
     describe('getSelectedDrawingScale()', () => {
       it('should return the selected drawing scale', () => {
         const result = drawingsQuery.getSelectedDrawingScale(storeState);
