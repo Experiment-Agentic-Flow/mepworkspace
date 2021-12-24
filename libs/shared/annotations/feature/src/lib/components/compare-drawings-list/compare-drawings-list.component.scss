@@ -2,6 +2,10 @@
 @import "libs/ui-common/src/lib/styles/colors.scss";
 @import "trimbleThemes/hcui/theme.scss";
 
+#gridSection {
+    height: 240px;
+}
+
 :host ::ng-deep #drawingCompareList {
     font-size: $font-size-regular;
     line-height: 19px;

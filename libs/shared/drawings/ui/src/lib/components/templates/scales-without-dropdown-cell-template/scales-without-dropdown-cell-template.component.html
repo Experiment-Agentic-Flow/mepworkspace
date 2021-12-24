@@ -1,0 +1,6 @@
+<div *dxTemplate="let data of 'scalesWithoutDropdownCellTemplate'">
+    <div *transloco="let t; read: 'drawingsFeature.drawings'">
+        {{data.value?.name ? data.value.name +' '+ data.value.drawingUoM.name : t('noScaleSet') }} <i
+        class="fas fa-caret-down"></i>
+    </div>
+</div>

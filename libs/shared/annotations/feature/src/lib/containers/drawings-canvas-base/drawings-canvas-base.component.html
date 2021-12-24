@@ -273,7 +273,7 @@
     >
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list 
-          [list]="drawingCompareList$ | async"
+          [drawingsList]="drawingCompareList$ | async"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
