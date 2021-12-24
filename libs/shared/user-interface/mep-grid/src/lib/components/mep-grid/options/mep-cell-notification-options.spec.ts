@@ -1,4 +1,9 @@
-import { amberCellNotificationOption, createMEPCellNotification, greenCellNotificationOption } from './mep-cell-notification-options';
+import {
+  amberCellNotificationOption,
+  cheapestPriceNotificationOption,
+  createMEPCellNotification,
+  greenCellNotificationOption,
+} from './mep-cell-notification-options';
 
 describe('createGroupingOptions', () => {
   it('should provide default grid editing options', () => {
@@ -34,5 +39,11 @@ describe('createGroupingOptions', () => {
     expect(greenCellNotificationOption.iconMode).toEqual('image');
     expect(greenCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-green.svg');
     expect(greenCellNotificationOption.notificationCssClass).toEqual('green-notification');
+  });
+
+  it('should show cheapest price notification in grid cell', () => {
+    expect(cheapestPriceNotificationOption.iconMode).toEqual('image');
+    expect(cheapestPriceNotificationOption.iconImageUrl).toEqual('./assets/images/cheapest-price.svg');
+    expect(cheapestPriceNotificationOption.notificationCssClass).toEqual('cheapest-price-notification');
   });
 });
