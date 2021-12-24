@@ -58,25 +58,3 @@
   height: 96px;
 }
 
-:host ::ng-deep .projects-view-container {
-  #mepGrid > div {
-    div.dx-datagrid-header-panel {
-      border: none;
-      div > div {
-        height: 32px;
-        margin-bottom: 16px;
-        div.dx-toolbar-after {
-          padding: 0;
-        }
-      }
-    }
-    div.dx-datagrid-headers {
-      border-left: none;
-      border-right: none;
-    }
-    div.dx-datagrid-rowsview {
-      border-left: none;
-      border-right: none;
-    }
-  }
-}
