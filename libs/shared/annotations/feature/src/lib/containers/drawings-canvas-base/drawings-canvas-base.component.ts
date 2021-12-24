@@ -1251,7 +1251,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   launchDrawingsListPopUp() {
     this.isDrawingCompareListDialogVisible = true;
-    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing)));
+    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
   }
 
   onDrawingSelectedToCompare(e: boolean) {

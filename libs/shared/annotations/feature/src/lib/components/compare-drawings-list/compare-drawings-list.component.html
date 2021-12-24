@@ -2,39 +2,7 @@
 
   <p>{{ t('drawingCompareSelectionHint') }}</p>
 
-  <div *ngIf="list?.length > 0">
-
-    <dx-data-grid 
-      id="drawingCompareList" 
-      [dataSource]="list" 
-      keyExpr="id" 
-      [showBorders]="true"
-      [showColumnLines]="false" 
-      [showRowLines]="true" 
-      noDataText="{{ t('noDrawings') }}" 
-      [hoverStateEnabled]="true"
-      (onRowPrepared)="onRowPrepared($event)" 
-      (onSelectionChanged)="onSelectionChanged($event)">
-
-      <dxo-selection mode="single"></dxo-selection>
-      <dxi-column dataField="name" caption="{{ t('name') }}" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="scale" caption="{{ t('scale') }}" [allowSorting]="false" cellTemplate="scaleDescription"></dxi-column>
-      <dxi-column dataField="hasAnnotations" caption="" [allowSorting]="false" cellTemplate="hasAnnotationsIcon"></dxi-column>
-      <dxi-column dataField="createdDate" caption="{{ t('uploaded') }}" [allowSorting]="false" cellTemplate="uploadedDateAndTime"></dxi-column>
-
-      <div *dxTemplate="let data of 'scaleDescription'">
-        {{data.value?.name ? data.value.name +' '+ data.value.drawingUoM.name : t('noScaleSet') }} <i
-          class="fas fa-caret-down"></i>
-      </div>
-
-      <div *dxTemplate="let data of 'hasAnnotationsIcon'">
-        <img *ngIf="data.value" src="assets/images/has_annotations.svg" alt="has_annotations.svg" />
-      </div>
-
-      <div *dxTemplate="let data of 'uploadedDateAndTime'">
-        {{ data.value | date: 'medium' }}
-      </div>
-
-    </dx-data-grid>
+  <div id="gridSection" *ngIf="drawingsList?.length > 0">
+    <mep-grid id="drawingCompareList" [gridOptions]="gridOptions"></mep-grid>
   </div>
 </div>
