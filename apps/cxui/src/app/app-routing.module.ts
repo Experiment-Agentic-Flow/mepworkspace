@@ -5,9 +5,8 @@ import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distribut
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ProjectsComponent } from './components/projects/projects.component';
-import { RedirectGuard } from './services/redirect.guard';
 import { menuType } from './menu/menu-type';
+import { RedirectGuard } from './services/redirect.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -28,6 +27,7 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+
   {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
@@ -45,8 +45,9 @@ const routes: Routes = [
   },
   {
     path: 'projects',
+    loadChildren: () =>
+    import('@hcworkspace/cxui/procurement-projects/feature').then((m) => m.CxuiProcurementProjectsFeatureModule),
     canActivate: [MepAuthenticateGuard],
-    component: ProjectsComponent,
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -104,4 +105,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

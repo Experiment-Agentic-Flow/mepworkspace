@@ -90,13 +90,15 @@
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
     "save": "Enregistrer",
-    "create": "Créer",
-    "status": {
-      "draft": "En traitement",
-      "lost": "Perdu",
-      "pending": "En attente",
-      "won": "Gagné"
-    }
-  }
-
+    "create": "Créer"
+  },
+  "status": {
+    "draft": "En traitement",
+    "lost": "Perdu",
+    "pending": "En attente",
+    "won": "Gagné"
+  },
+  "selectProject": "Sélectionner un projet",
+  "requiredProject": "Le projet est requis",
+  "projectPlaceholder": "Créer un projet"
 }

@@ -31,6 +31,7 @@
     "polygonWorkspace": "Polygon Workspace",
     "dimensionLine": "Dimension",
     "pointGroup": "Count",
+    "searchResults": "Count",
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
     "rectangle": "Rectangle",
