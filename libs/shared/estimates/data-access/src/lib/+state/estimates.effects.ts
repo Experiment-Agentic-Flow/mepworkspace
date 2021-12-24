@@ -59,7 +59,7 @@ export class EstimatesEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
 
             return of(EstimateActions.createEstimateFailure({ error }));
           })
@@ -92,7 +92,7 @@ export class EstimatesEffects {
             return emits;
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
             console.error('Error', error);
 
             return of(EstimateActions.editEstimateFailure({ error }));
@@ -128,7 +128,7 @@ export class EstimatesEffects {
           mapTo(EstimateActions.deleteEstimateSuccess({ id: action.id })),
           catchError((error) => {
             console.error('Error', error);
-            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.deleteEstimateError'));
 
             return of(EstimateActions.deleteEstimateFailure({ error }));
           })

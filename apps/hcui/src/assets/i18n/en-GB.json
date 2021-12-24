@@ -113,6 +113,7 @@
       "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
       "pricePer2": "Labour Unit",
+      "priceUpdateSuccessMessage": "Prices have been updated",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "totalPrice": "Total Price",
@@ -137,6 +138,10 @@
       "updateAvailable": "Update Available:",
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
+    },
+    "distributorPricing": {
+      "updatingPricingHeader": "Updating Pricing",
+      "updatingPricingMessage": "Updating item distributor and item price from your selection"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -552,6 +557,48 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch": "New Search",
+      "repeatSearch": "Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Results",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
+      "editSelection": "Edit Selection",
+      "graphicalElement": "Graphical element used for this Auto Count:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
+      "closeButton": "Close",
+      "drawResultsButton": "Draw Results",
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing": "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing": "End Review"
+    },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
@@ -702,7 +749,9 @@
       "itemToReplaceTitle": "Item To Replace",
       "selectedReplacementItemTitle": "Selected Replacement",
       "replaceItemTooltip": "To replace an item, select a size of an item first",
-      "selectSizePlaceholder": "Select size"
+      "selectSizePlaceholder": "Select size",
+      "successReplace": "Successfully replaced item(s)",
+      "failedReplace": "Failed to replace item(s)"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -782,7 +831,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode"
     },
