@@ -142,7 +142,16 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   onSelectLowestPrice() {
-    
+    if (this.priceSelectedCount$.value == 0) {
+      return;
+    }
+
+    this.distributorPricingFacade.selectLowestPrice();
+    this.distributorPricingFacade.isSelectLowestPriceSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.mepGrid.dxGrid.instance.refresh();
+      });
   }
 
   ngOnDestroy(): void {
