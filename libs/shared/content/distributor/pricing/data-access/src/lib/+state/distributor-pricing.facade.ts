@@ -14,6 +14,7 @@ export class DistributorPricingFacade {
   isPublishPricingItemsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsFailure));
   isPublishDistributorsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsSuccess));
   isPublishDistributorsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsFailure));
+  isSelectLowestPriceSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.selectLowestPriceSuccess));
   isApplyPricingSelectionsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.applyPricingSelectionsSuccess));
   correlationId$ = this.store.select(distributorPricingQuery.getCorrelationId);
   selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors);
@@ -41,8 +42,10 @@ export class DistributorPricingFacade {
   }
 
   applyPricingSelections() {
-    this.store.dispatch(
-      DistributorPricingActions.applyPricingSelections()
-    )
+    this.store.dispatch(DistributorPricingActions.applyPricingSelections());
+  }
+
+  selectLowestPrice() {
+    this.store.dispatch(DistributorPricingActions.selectLowestPrice());
   }
 }

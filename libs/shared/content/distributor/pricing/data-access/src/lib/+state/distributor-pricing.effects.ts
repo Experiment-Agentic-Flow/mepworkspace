@@ -68,4 +68,18 @@ export class DistributorPricingEffects {
       )
     )
   );
+
+  selectLowestPrice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.selectLowestPrice),
+      withLatestFrom(this.distributorPriceFacade.correlationId$),
+      switchMap(([_, correlationId]) =>
+        this.distributorPricingService.selectLowestPrice(correlationId).pipe(
+          map(() => {
+            return DistributorPricingActions.selectLowestPriceSuccess();
+          })
+        )
+      )
+    )
+  );
 }
