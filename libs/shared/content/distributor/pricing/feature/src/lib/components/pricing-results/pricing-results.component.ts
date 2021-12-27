@@ -142,15 +142,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   onSelectLowestPrice() {
-    if (this.priceSelectedCount$.value == 0) {
+    if (this.priceSelectedCount$.value == 0 || this.isPriceSelectionInProgress) {
       return;
     }
 
+    this.isPriceSelectionInProgress = true;
     this.distributorPricingFacade.selectLowestPrice();
     this.distributorPricingFacade.isSelectLowestPriceSuccess$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
       });
   }
 
