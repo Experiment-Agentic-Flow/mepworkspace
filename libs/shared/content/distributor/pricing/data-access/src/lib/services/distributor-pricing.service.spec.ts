@@ -315,4 +315,31 @@ describe('DistributorPricingService', () => {
       expect(result).toEqual(<any>{});
     });
   });
+
+  describe('selectLowestPrice', () => {
+    it('should select lowest distributor price for each pricing item', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject.selectLowestPrice('12345').subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/SelectLowestPrice',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
+        correlationId: '12345',
+      });
+      expect(result).toEqual(<any>{});
+    });
+  });
 });
