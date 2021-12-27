@@ -17,6 +17,7 @@ export class AutoCountSearchResultComponent {
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
+  searchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   allResultsSelected = false;
@@ -41,6 +42,8 @@ export class AutoCountSearchResultComponent {
       if (!searchResult) {
         return;
       }
+
+      this.searchId = searchResult.searchId;
 
       this.searchResult = searchResult;
 
@@ -118,5 +121,9 @@ export class AutoCountSearchResultComponent {
     });
 
     this.onClose();
+  }
+
+  onUpdateMatchesList(updatedMatches: number) {
+    this.remainingSelectionCount = updatedMatches;
   }
 }

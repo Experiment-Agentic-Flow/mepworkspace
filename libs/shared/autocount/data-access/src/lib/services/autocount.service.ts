@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
 
@@ -40,6 +40,12 @@ export class AutocountService {
   }
 
   deletePatternSearchResult(id: string) {
-    return this.httpClient.delete(`${this.config.autocountURI}/pattern/` + id, { headers: { 'No-Toast-On-Error': 'true' } });
+    return this.httpClient.delete(`${this.config.autocountURI}/pattern/` + id, {
+      headers: { 'No-Toast-On-Error': 'true' },
+    });
+  }
+
+  deletePatternMatchResult(id: string, matchClassnames: string[]) {
+    return this.httpClient.post(`${this.config.autocountURI}/pattern/matches/` + id, matchClassnames);
   }
 }

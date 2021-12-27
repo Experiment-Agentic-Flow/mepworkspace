@@ -39,10 +39,8 @@
   </div>
 
   <mep-pricing-status
-    *ngIf="isPriceReceiving"
     [statusHeading]="t('priceReceivingHeader')"
     [statusMessage]="t('priceReceivingMessage')"
-    [methodName]="loaderStopMethodName"
-    (close)="onCloseLoader($event)"
+    (hidden)="onPricingStatusHidden($event)"
   ></mep-pricing-status>
 </div>
