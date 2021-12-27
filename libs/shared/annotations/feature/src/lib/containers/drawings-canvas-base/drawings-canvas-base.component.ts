@@ -549,11 +549,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.setActiveCommand(command);
 
-    // Todo: This functionality to be take care with ticket HON-13249
-    /* 
     if(command.id === "canvasDrawingCompare") {
       this.launchDrawingsListPopUp()
-    } */
+    }
   }
 
   onFilterSelected(event) {
