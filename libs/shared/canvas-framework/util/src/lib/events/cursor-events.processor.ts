@@ -36,26 +36,19 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {
-      if (target?.fill === REVIEW_COLOR.yellow) {
+      if (target.counted) {
         return;
       }
 
-      let color: string;
-      if (target.selected === true) {
-        color = REVIEW_COLOR.red;
-      } else {
-        color = REVIEW_COLOR.green;
-      }
-
-      target.selected = !target.selected;
       target.set({
-        baseFill: color,
+        baseFill: target.selected === true ? REVIEW_COLOR.red : REVIEW_COLOR.green,
       });
+      target.selected = !target.selected;
 
       CallbackHandler.invoke({
         name: Constants.CALLBACK.updateAnnotationReviewCallback,
         type: 'notify',
-        data: { target }
+        data: { target },
       });
     }
   }

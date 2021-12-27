@@ -271,6 +271,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       }),
       selectedSearchId$: of(),
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
+      changeMatchSelection: jasmine.createSpy('changeMatchSelection'),
     };
 
     scalesService = <any>{
@@ -3574,5 +3575,37 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
     });
+  });
+
+  describe('updateAnnotationReviewCallback', () => {
+    it('should updateAnnotationReviewStyle', () => {      
+      const target: any = {
+        searchId: '_searchId_',
+        className: '_className_',
+        selectId: '_selectId_',
+      };
+
+      component.onNotifyUser({
+        name: CANVAS_CALLBACK.updateAnnotationReviewCallback,
+        data: { target },
+      });
+
+      expect(canvasManager.updateAnnotationReviewStyle as jasmine.Spy).toHaveBeenCalledWith(target);
+    });
+
+    it('should changeMatchSelection', () => {
+      const target: any = {
+        searchId: '_searchId_',
+        className: '_className_',
+        selectId: '_selectId_',
+      };
+      component.onNotifyUser({
+        name: CANVAS_CALLBACK.updateAnnotationReviewCallback,
+        data: { target },
+      });
+
+      expect(stateService.changeMatchSelection as jasmine.Spy ).toHaveBeenCalledWith(target.searchId, target.className, target.selected);
+    });
+
   });
 });
