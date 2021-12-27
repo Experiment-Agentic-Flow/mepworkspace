@@ -970,12 +970,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      // Todo: This functionality to be take care with ticket HON-13249
-      /* it('should open the drawings list on a modal', () => {
+      it('should open the drawings list on a modal', () => {
         spyOn(component, 'launchDrawingsListPopUp').and.callThrough()
         component.onToolSelected(toolsProvider['drawingCompare']);
         expect(component.launchDrawingsListPopUp).toHaveBeenCalled();
-      }); */
+      });
     });
 
     it('setActiveCommand should set the activeCommand', () => {
