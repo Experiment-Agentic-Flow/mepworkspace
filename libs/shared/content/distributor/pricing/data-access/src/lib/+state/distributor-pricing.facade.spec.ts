@@ -115,9 +115,19 @@ describe('DistributorPricingFacade', () => {
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.applyPricingSelections();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorPricingActions.applyPricingSelections()
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.applyPricingSelections());
+    });
+  });
+
+  describe('selectLowestPrice', () => {
+    it('should dispatch an action to select lowest distributor price for each pricing item', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.selectLowestPrice();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.selectLowestPrice());
     });
   });
 });

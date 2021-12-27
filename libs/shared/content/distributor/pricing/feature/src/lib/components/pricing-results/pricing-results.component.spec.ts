@@ -10,6 +10,7 @@ import {
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -25,7 +26,7 @@ describe('PriceResultsComponent', () => {
   beforeEach(async () => {
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       selectedDistributors$: of([]),
-      correlationId$: of(undefined),
+      correlationId$: of(undefined)
     });
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
@@ -46,7 +47,13 @@ describe('PriceResultsComponent', () => {
     ];
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes)],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        RouterTestingModule.withRoutes(routes),
+        DxTemplateModule,
+        DxTooltipModule,
+      ],
       declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -226,20 +233,25 @@ describe('PriceResultsComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
-    it('Should not increase the selected price count if there is already a distributor selected for that row', () => {    
+    it('Should not increase the selected price count if there is already a distributor selected for that row', () => {
       let result;
-      component.priceSelectedCount$.subscribe(c => {
+      component.priceSelectedCount$.subscribe((c) => {
         result = c;
-      })
+      });
 
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
         column: { dataField: '6789' } as any,
-        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }, { distributorId: '213', isSelected: true, isPriceExists: true }] },
+        data: {
+          distributors: [
+            { distributorId: '6789', isSelected: false, isPriceExists: true },
+            { distributorId: '213', isSelected: true, isPriceExists: true },
+          ],
+        },
       } as any);
 
-      expect(result).toEqual(0);      
+      expect(result).toEqual(0);
     });
   });
 
@@ -309,6 +321,68 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       expect(router.navigate).toHaveBeenCalledWith(['/summary']);
+    });
+  });
+
+  describe('selectLowestPriceButton', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('distributorPricing.priceResultsPage.selectLowestPrice', undefined, 'en')
+        .and.returnValue('translated-label');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnSelectLowestPrice = fixture.debugElement.query(By.css('#select-lowest-price-button'))
+        .nativeElement as HTMLButtonElement;
+
+      expect(btnSelectLowestPrice.textContent).toContain('translated-label');
+    });
+
+    it('should not select lowest price when no result is selected', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      component.priceSelectedCount$ = new BehaviorSubject(0);
+      fixture.detectChanges();
+
+      component.onSelectLowestPrice();
+
+      expect(selectLowestPriceSpy).not.toHaveBeenCalled();
+    });
+
+    it('should refresh the grid when select lowest price is successfully processed', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      component.priceSelectedCount$ = new BehaviorSubject<number>(1);
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+      const selectLowestPriceSuccessSubject = new Subject<any>();
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
+      fixture.detectChanges();
+
+      const btnSelectLowestPrice = fixture.debugElement.query(By.css('#select-lowest-price-button'))
+        .nativeElement as HTMLButtonElement;
+      btnSelectLowestPrice.click();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
+          },
+        },
+      };
+      const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      fixture.detectChanges();
+      selectLowestPriceSuccessSubject.next({});
+      fixture.detectChanges();
+
+      expect(selectLowestPriceSpy).toHaveBeenCalled();
+      expect(gridRefreshSpy).toHaveBeenCalled();
     });
   });
 });
