@@ -3,19 +3,18 @@ import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  applyPricingSelectionsSuccess,
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 class StubComponent {}
 
@@ -47,13 +46,7 @@ describe('PriceResultsComponent', () => {
     ];
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        RouterTestingModule.withRoutes(routes),
-        DxTemplateModule,
-        DxTooltipModule,
-      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
       declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -120,7 +113,7 @@ describe('PriceResultsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh() {},
+            refresh: jasmine.createSpy('refresh'),
           },
         },
       };
@@ -129,22 +122,15 @@ describe('PriceResultsComponent', () => {
         .injector.get(PricingStatusComponent);
     });
 
-    it('should should set method name to stop loader', () => {
-      expect(pricingStatusComponent.methodName).toEqual('DistributorPricesReceived');
-    });
-
-    it('should not show loader if close loader emitted', () => {
-      pricingStatusComponent.close.emit(false);
+    it('should NOT refresh the grid when the pricing status closes with failure', () => {
+      pricingStatusComponent.hidden.emit(false);
       fixture.detectChanges();
-
-      const statusComponent = fixture.debugElement.query(By.directive(PricingStatusComponent));
-      expect(statusComponent).toBeNull();
+      
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
 
-    it('should refresh grid when loader is stopped', () => {
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-
-      pricingStatusComponent.close.emit(true);
+    it('should refresh grid when the pricing status closes with success', () => {
+      pricingStatusComponent.hidden.emit(true);
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();

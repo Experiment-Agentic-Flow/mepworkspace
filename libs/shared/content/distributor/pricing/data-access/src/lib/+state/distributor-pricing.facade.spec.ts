@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { DistributorPricingFacade } from './distributor-pricing.facade';
 import * as DistributorPricingActions from './distributor-pricing.actions';
 import { initialState, DistributorPricingPartialState } from './distributor-pricing.reducer';
@@ -71,32 +71,22 @@ describe('DistributorPricingFacade', () => {
 
   describe('correlationId$', () => {
     it('should return a correlation id', () => {
-      const storeMock = TestBed.inject(Store);
-      spyOn(storeMock, 'select').and.callFake((selector) => {
-        if (selector === distributorPricingQuery.getCorrelationId) {
-          return of('test');
-        }
-        return EMPTY;
-      });
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(distributorPricingQuery.getCorrelationId, 'correlation-id');
 
       const subject = TestBed.inject(DistributorPricingFacade);
 
       const emits = [];
       subject.correlationId$.subscribe((result) => emits.push(result));
 
-      expect(emits[0]).toEqual('test');
+      expect(emits[0]).toEqual('correlation-id');
     });
   });
 
   describe('selectedDistributors$', () => {
     it('should return a selected distributors', () => {
-      const storeMock = TestBed.inject(Store);
-      spyOn(storeMock, 'select').and.callFake((selector) => {
-        if (selector === distributorPricingQuery.getSelectedDistributors) {
-          return of([{ distributorId: '1' }]);
-        }
-        return EMPTY;
-      });
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(distributorPricingQuery.getSelectedDistributors, <any>[{ distributorId: '1' }]);
 
       const subject = TestBed.inject(DistributorPricingFacade);
 
@@ -128,6 +118,44 @@ describe('DistributorPricingFacade', () => {
       subject.selectLowestPrice();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.selectLowestPrice());
+    });
+  });
+
+  describe('pricingRequestCompleted', () => {
+    it('should dispatch a pricing reqest completed action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.pricingRequestCompleted();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.pricingRequestCompleted());
+    });
+  });
+
+  describe('pricingRequestCancelled', () => {
+    it('should dispatch a pricing reqest cancelled action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.pricingRequestCancelled();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.pricingRequestCancelled());
+    });
+  });
+
+  describe('isApplyingPrices$', () => {
+    it('should return the current state value', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(distributorPricingQuery.getIsApplyingPrices, true);
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+
+      const emits = [];
+      subject.isApplyingPrices$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(true);
     });
   });
 });
