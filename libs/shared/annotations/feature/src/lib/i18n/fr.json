@@ -94,15 +94,15 @@
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
   },
   "drawingCompare" : {
-    "title": "Drawing Compare",
-    "compareButton": "Compare",
-    "cancelButton": "Cancel",
-    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
-    "name": "Name",
-    "scale": "Scale",
-    "uploaded": "Uploaded",
-    "noDrawings": "No Drawings",
-    "noScaleSet": "No Scale Set"
+    "title": "Comparaison de dessins",
+    "compareButton": "Comparer",
+    "cancelButton": "Annuler",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
+    "name": "Nom",
+    "scale": "Échelle",
+    "uploaded": "Téléchargé",
+    "noDrawings": "Aucun dessin",
+    "noScaleSet": "Aucune échelle définie"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
