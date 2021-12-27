@@ -41,6 +41,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
 import { map } from 'rxjs/operators';
+import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -342,6 +343,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(CompareDrawingsListComponent)
       ],
       imports: [
         TranslocoTestingModule],

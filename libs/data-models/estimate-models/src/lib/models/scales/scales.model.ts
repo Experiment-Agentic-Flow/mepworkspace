@@ -16,7 +16,6 @@ export interface Scale {
   createdBy?: string;
   scaleType?: ScaleType | 'NoScale';
   drawingId?: string;
-  order?: number;
 }
 export interface Platformidentifier {
   customerId: string;

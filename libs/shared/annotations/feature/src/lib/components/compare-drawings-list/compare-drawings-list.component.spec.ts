@@ -7,7 +7,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/drawings/feature';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { ScalesService } from '@hcworkspace/shared/drawings/feature';
 import { of } from 'rxjs';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -68,8 +67,7 @@ describe('CompareDrawingsListComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         DrawingGridColumnDefinition,
         TranslocoService,
-        ScalesFacade, 
-        StateService,
+        ScalesFacade,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         provideMockStore()
       ]
