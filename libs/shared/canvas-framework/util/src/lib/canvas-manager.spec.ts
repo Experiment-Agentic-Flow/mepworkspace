@@ -1910,4 +1910,18 @@ describe('CanvasManager', () => {
     expect(Config.showSegmentLength).toBeTruthy();
    });
 
+   describe('updateAnnotationReviewStyle', () => {
+     it('should setObjectSpecialStyle', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
+     });
+
+     it('should requestRenderAll', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+     });
+   });
+
 });

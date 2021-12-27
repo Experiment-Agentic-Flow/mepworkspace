@@ -42,16 +42,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   init(searchId: string) {
     this.unsubscribe$.next();
-    
-    this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
-    this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
-      if (searchResult) {
-        this.sortAndFilterMatches(searchResult);
-        this.searchResult = searchResult;
-        this.searchId = searchResult.searchId;
-      }
-    });
+    this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
     this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
       if (searchResult) {
@@ -64,7 +56,15 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
         if (this.currentSearchConfidence !== this.currentConfidence) {
           this.onChangedSearchConfidence(this.currentConfidence);
-        }        
+        }
+      }
+    });
+
+    this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
+      if (searchResult) {
+        this.sortAndFilterMatches(searchResult);
+        this.searchResult = searchResult;
+        this.searchId = searchResult.searchId;
       }
     });
   }

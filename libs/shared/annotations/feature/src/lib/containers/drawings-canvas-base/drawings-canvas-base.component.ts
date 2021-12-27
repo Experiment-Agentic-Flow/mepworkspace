@@ -99,7 +99,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
-  private reviewAnnotations = [];
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
