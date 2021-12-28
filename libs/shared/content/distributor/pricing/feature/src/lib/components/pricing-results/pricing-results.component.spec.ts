@@ -329,17 +329,20 @@ describe('PriceResultsComponent', () => {
       expect(btnSelectLowestPrice.textContent).toContain('translated-label');
     });
 
-    it('should not select lowest price when no result is selected', () => {
+    it('should not select lowest price when operation is in progress', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
-      component.priceSelectedCount$ = new BehaviorSubject(0);
       fixture.detectChanges();
 
       component.onSelectLowestPrice();
+      fixture.detectChanges();
+      component.onSelectLowestPrice();
+      fixture.detectChanges();
 
-      expect(selectLowestPriceSpy).not.toHaveBeenCalled();
+      expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should refresh the grid when select lowest price is successfully processed', () => {
