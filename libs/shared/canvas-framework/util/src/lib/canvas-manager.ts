@@ -1785,6 +1785,7 @@ export class CanvasManager {
       options.height = match.height;
       options.radius = options.height > options.width ? options.height : options.width;
       options.ordinal += 1;
+      options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
@@ -1792,6 +1793,7 @@ export class CanvasManager {
       Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
+      newShape.set('shadow', null); //TODO: check way utilities.setObjectSpecialStyle(newShape) add shadow for counted
       reviewAnnotations.push(newShape);
     });
 

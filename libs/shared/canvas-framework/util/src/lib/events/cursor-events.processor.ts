@@ -35,8 +35,9 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {
-      if (target.counted) {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {      
+      //TODO: check if here is the proper place to handle colors 
+      if (!target || target.counted) {
         return;
       }
 
