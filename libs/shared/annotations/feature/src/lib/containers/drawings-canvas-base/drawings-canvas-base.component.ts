@@ -19,7 +19,7 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -128,8 +128,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
 
-  isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAutoCountSearchResultVisibleSubject: Subject<boolean> = new Subject();
+  isAutoCountSearchPatternVisibleSubject: Subject<boolean> = new Subject();
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
 
@@ -368,14 +368,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const isAutoCountTool = activeTool === TOOLS.autoCount;
       this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
       if (isAutoCountTool) {
-        this.isAutoCountSearchResultVisibleSubject.next(false);
-        this.isAutoCountSearchPatternVisibleSubject.next(false);
+        this.isAutoCountPanelOpen = false;
       }
     });
 
     this.activeCanvasService.reviewOnDrawingInProgress$
       .pipe(takeWhile(() => this.alive))
       .subscribe((isReviewOnDrawingInProgress) => {
+        if (isReviewOnDrawingInProgress) {
+          this.isAutoCountPanelOpen = false;
+        }
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
         this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
       });
@@ -383,17 +385,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountSearchPatternVisible$
       .pipe(takeWhile(() => this.alive))
       .subscribe((isAutoCountSearchPatternVisible) => {
-        if (isAutoCountSearchPatternVisible) {
-          this.isAutoCountSearchResultVisibleSubject.next(false);
-        }
+        this.isAutoCountPanelOpen = !isAutoCountSearchPatternVisible;      
       });
 
     this.isAutoCountSearchResultVisible$
       .pipe(takeWhile(() => this.alive))
       .subscribe((isAutoCountSearchResultVisible) => {
-        if (isAutoCountSearchResultVisible) {
-          this.isAutoCountSearchPatternVisibleSubject.next(false);
-        }
+        this.isAutoCountPanelOpen = !isAutoCountSearchResultVisible;      
       });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
@@ -1030,7 +1028,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       autoCountTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.setActiveCommand(autoCountTool);
-    this.isAutoCountPanelOpen = false;
   }
 
   onAutoCountToastCancelled(): void {
@@ -1215,7 +1212,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onShowAutoCountSearchResult(searchResult: SearchResult): void {
     if (searchResult.isDone) {
       this.showAutoCountSearchResultPopup(searchResult.searchId);
-      this.isAutoCountPanelOpen = false;
     }
   }
 
@@ -1236,7 +1232,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCloseAutoCountSearchResult(): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
-    this.isAutoCountPanelOpen = true;
   }
 
   onCloseAutoCountSearchPattern(parentSearchId: string): void {
@@ -1244,7 +1239,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (parentSearchId) {
       this.showAutoCountSearchResultPopup(parentSearchId);
     }
-    this.isAutoCountPanelOpen = true;
   }
 
   private setDefaultAddersValue(): void {
@@ -1269,13 +1263,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onShowRepeatSearch(): void {
     this.resetActiveTool();
-
-    this.isAutoCountRepeatSearchVisible = true;
-    this.isAutoCountPanelOpen = false;
+    this.setVisibilityForRepeatSearch(true);
   }
 
   onCloseAutoCountRepeatSearch(): void {
-    this.isAutoCountRepeatSearchVisible = false;
-    this.isAutoCountPanelOpen = true;
+    this.setVisibilityForRepeatSearch(false);
+  }
+
+  private setVisibilityForRepeatSearch(isAutoCountRepeatSearchVisible: boolean)  {
+    this.isAutoCountRepeatSearchVisible = isAutoCountRepeatSearchVisible;
+    this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
   }
 }
