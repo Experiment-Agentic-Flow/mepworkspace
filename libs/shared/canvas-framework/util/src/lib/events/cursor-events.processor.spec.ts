@@ -107,12 +107,12 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseDown(mouseEvent, target);
     });
 
-    it('should not invoke updateAnnotationReviewCallback if is not ReviewOnDrawingInProgress', () => {
+    it('should not invoke CallbackHandler if is not ReviewOnDrawingInProgress', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTONS.left,
       } as MouseEvent;
 
-      const target: any = {        
+      const target: any = {
         selected: true,
         set() {},
       };
@@ -122,7 +122,7 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseDown(mouseEvent, target);
 
       expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
-    })
+    });
 
     using
       .cases(
@@ -131,43 +131,52 @@ describe('CursorEventsProcessor', () => {
         [MOUSE_EVENT_BUTTONS.fourth],
         [MOUSE_EVENT_BUTTONS.fifth]
       )
-      .it(
-        'should not invoke updateAnnotationReviewCallback for other mouse events than mouse button left',
-        (mouseButton) => {
-          mouseEvent = {
-            button: mouseButton,
-          } as MouseEvent;
-
-          const target: any = {            
-            selected: true,
-            counted: false,
-            set() {},
-          };
-
-          const canvasService = TestBed.inject(ActiveCanvasService);
-          spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-          subject.onMouseDown(mouseEvent, target);
-
-          expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
-        }
-      );
-
-      it('should not invoke updateAnnotationReviewCallback if annotation is counted', () => {
+      .it('should not invoke CallbackHandler for other mouse events than mouse button left', (mouseButton) => {
         mouseEvent = {
-          button: MOUSE_EVENT_BUTTONS.left,
+          button: mouseButton,
         } as MouseEvent;
 
         const target: any = {
-          counted: true,
+          selected: true,
+          counted: false,
+          set() {},
         };
 
         const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
         subject.onMouseDown(mouseEvent, target);
 
         expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
       });
-  
+
+    it('should not invoke CallbackHandler if annotation is counted', () => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const target: any = {
+        counted: true,
+      };
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    using.cases([null], [undefined]).it('should not invoke CallbackHandler without annotation', (target) => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
     using
       .cases([false], [true])
       .it('should invoke updateAnnotationReviewCallback with select status changed', (selected) => {
@@ -175,9 +184,9 @@ describe('CursorEventsProcessor', () => {
           button: MOUSE_EVENT_BUTTONS.left,
         } as MouseEvent;
 
-        const target: any = {       
+        const target: any = {
           selected: selected,
-          set() {},          
+          set() {},
         };
 
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -193,27 +202,24 @@ describe('CursorEventsProcessor', () => {
         expect(CallbackHandler.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
       });
 
-      using
-        .cases([false], [true])
-        .it('should set base fill color consistent with selected status', (selected) => {
-          mouseEvent = {
-            button: MOUSE_EVENT_BUTTONS.left,
-          } as MouseEvent;
+    using.cases([false], [true]).it('should set base fill color consistent with selected status', (selected) => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
 
-          const target: any = {
-            selected: selected,
-            set: jasmine.createSpy('set'),
-          };
+      const target: any = {
+        selected: selected,
+        set: jasmine.createSpy('set'),
+      };
 
-          const canvasService = TestBed.inject(ActiveCanvasService);
-          spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-          subject.onMouseDown(mouseEvent, target);
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+      subject.onMouseDown(mouseEvent, target);
 
-          expect(target.set).toHaveBeenCalledWith(
-            selected === true ? { baseFill: REVIEW_COLOR.red } : { baseFill: REVIEW_COLOR.green }
-          );
-        });
-
+      expect(target.set).toHaveBeenCalledWith(
+        selected === true ? { baseFill: REVIEW_COLOR.red } : { baseFill: REVIEW_COLOR.green }
+      );
+    });
   });
 
   describe('onMouseUp', () => {

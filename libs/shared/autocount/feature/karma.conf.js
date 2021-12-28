@@ -18,7 +18,7 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../testreports/shared-autocount-feature/coverage'),
       thresholds: {
         global: {
-          statements: 96,
+          statements: 95,
           branches: 97,
           functions: 94,
           lines: 96,

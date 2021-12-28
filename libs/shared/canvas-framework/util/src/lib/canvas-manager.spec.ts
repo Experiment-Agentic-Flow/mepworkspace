@@ -1735,6 +1735,7 @@ describe('CanvasManager', () => {
               radius: result.width,
               selected: testcase.expectedSelected,
               baseFill: testcase.color,
+              counted: result.counted
             };
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1773,6 +1774,7 @@ describe('CanvasManager', () => {
             radius: result.height,
             selected: false,
             baseFill: REVIEW_COLOR.yellow,
+            counted: result.counted
           };
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
