@@ -136,7 +136,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   onSelectLowestPrice() {
-    if (this.priceSelectedCount$.value == 0 || this.isPriceSelectionInProgress) {
+    if (this.isPriceSelectionInProgress) {
       return;
     }
 
