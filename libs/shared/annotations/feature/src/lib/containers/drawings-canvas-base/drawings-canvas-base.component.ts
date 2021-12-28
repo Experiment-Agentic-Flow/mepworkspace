@@ -1030,6 +1030,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       autoCountTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.setActiveCommand(autoCountTool);
+    this.isAutoCountPanelOpen = false;
   }
 
   onAutoCountToastCancelled(): void {
@@ -1038,6 +1039,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.removeReviewAnnotations(this.selectedSearchId);
     } else {
       this.resetActiveTool();
+      this.isAutoCountPanelOpen = true;
     }
   }
 
@@ -1213,6 +1215,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onShowAutoCountSearchResult(searchResult: SearchResult): void {
     if (searchResult.isDone) {
       this.showAutoCountSearchResultPopup(searchResult.searchId);
+      this.isAutoCountPanelOpen = false;
     }
   }
 
@@ -1233,6 +1236,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCloseAutoCountSearchResult(): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountPanelOpen = true;
   }
 
   onCloseAutoCountSearchPattern(parentSearchId: string): void {
@@ -1240,6 +1244,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (parentSearchId) {
       this.showAutoCountSearchResultPopup(parentSearchId);
     }
+    this.isAutoCountPanelOpen = true;
   }
 
   private setDefaultAddersValue(): void {
@@ -1266,9 +1271,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.resetActiveTool();
 
     this.isAutoCountRepeatSearchVisible = true;
+    this.isAutoCountPanelOpen = false;
   }
 
   onCloseAutoCountRepeatSearch(): void {
     this.isAutoCountRepeatSearchVisible = false;
+    this.isAutoCountPanelOpen = true;
   }
 }
