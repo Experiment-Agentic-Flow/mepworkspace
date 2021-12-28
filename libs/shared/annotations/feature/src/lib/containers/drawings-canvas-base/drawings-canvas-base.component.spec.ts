@@ -40,7 +40,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
-
+import { using } from 'jasmine-test-cases';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -601,17 +601,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should hide the AutoCountSearchPattern dialog if AutoCount tool is activated again', (done) => {
-        component.isAutoCountSearchPatternVisibleSubject.next(true);
+      it('should hide the AutoCountPanel dialog if AutoCount tool is activated again', () => {
+        component.isAutoCountPanelOpen = true;
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next(TOOLS.autoCount);
 
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
+        expect(component.isAutoCountPanelOpen).toEqual(false);
       });
-
       
     });
 
@@ -2713,6 +2709,16 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
       });
 
+      it('should show AutocountPanel when no review on drawing in progress', () => {
+        component.isAutoCountPanelOpen = false; 
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+
+        component.onAutoCountToastCancelled();
+        
+        expect(component.isAutoCountPanelOpen).toEqual(true);
+      });
+
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId ='_searchId_'
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -3472,29 +3478,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       
       expect(component.isAutoCountToasterShown).toEqual(true);
     });
+
+    it('should hide AutocountPanel when review on drawing is in progress', () => {      
+      component.isAutoCountPanelOpen = true;
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      canvasService.reviewOnDrawingInProgress$ = of(true);
+      
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
   });
 
   describe('isAutoCountSearchPatternVisible$', () => {
-    it('should hide AutoCountSearchResult dialog when AutoCountSearchPattern gets visible', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
+    using
+    .cases([true], [false])
+    .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
+      component.isAutoCountPanelOpen = value;
+      component.isAutoCountSearchPatternVisibleSubject.next(value);
 
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
+      expect(component.isAutoCountPanelOpen).toEqual(!value);
     });
   });
 
   describe('isAutoCountSearchResultVisible$', () => {
-    it('should hide AutoCountSearchPattern dialog when AutoCountSearchResult gets visible', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(true);
+    using
+    .cases([true], [false])
+    .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {      
+      component.isAutoCountPanelOpen = value;
+      component.isAutoCountSearchResultVisibleSubject.next(value);
 
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
+      expect(component.isAutoCountPanelOpen).toEqual(!value);
     });
   });  
 
@@ -3529,7 +3545,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onShowRepeatSearch()', () => {
-    it('shoul display auto count repeat search dialog and reset active tool', () => {
+    it('should display auto count repeat search dialog and reset active tool', () => {
       component.isAutoCountRepeatSearchVisible = false;
 
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
@@ -3542,15 +3558,32 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
       expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
     });
+
+    it('should hide AutoCountPanel', () => {
+      component.isAutoCountPanelOpen = true;
+
+      component.onShowRepeatSearch();
+
+      expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
   });
 
   describe('onCloseAutoCountRepeatSearch()', () => {
-    it('shoul hide auto count repeat search dialog', () => {
+    it('should hide auto count repeat search dialog', () => {
       component.isAutoCountRepeatSearchVisible = true;
 
       component.onCloseAutoCountRepeatSearch();
 
       expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+    });
+
+    it('should show AutoCountPanel', () => {
+      component.isAutoCountPanelOpen = false;
+
+      component.onCloseAutoCountRepeatSearch();
+
+      expect(component.isAutoCountPanelOpen).toEqual(true);
     });
   });
 

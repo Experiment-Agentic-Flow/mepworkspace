@@ -20,7 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, skip, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -128,8 +128,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
 
-  isAutoCountSearchResultVisibleSubject: Subject<boolean> = new Subject();
-  isAutoCountSearchPatternVisibleSubject: Subject<boolean> = new Subject();
+  isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
 
@@ -382,17 +382,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
       });
 
-    this.isAutoCountSearchPatternVisible$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isAutoCountSearchPatternVisible) => {
-        this.isAutoCountPanelOpen = !isAutoCountSearchPatternVisible;      
-      });
+      combineLatest([
+        this.isAutoCountSearchPatternVisible$,
+        this.isAutoCountSearchResultVisible$,
+      ])
+        .pipe(takeWhile(() => this.alive), skip(1))
+        .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
+          this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible )
+        });
 
-    this.isAutoCountSearchResultVisible$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isAutoCountSearchResultVisible) => {
-        this.isAutoCountPanelOpen = !isAutoCountSearchResultVisible;      
-      });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
       this.activeStyle = style;
