@@ -66,6 +66,7 @@
     "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
     "noScaleSelected": "Kein Massstab ausgewählt",
+    "uniqueNameValidation": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",

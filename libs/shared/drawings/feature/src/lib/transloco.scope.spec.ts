@@ -13,7 +13,7 @@ describe('Shared drawing feature transloco scope', () => {
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing", "uniqueDrawingName", "removeDrawing", "removeInUseDrawing", "removeSavedDrawingFirstPart", "removeSavedDrawingSecondPart"];
     const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement", "isometricScaleName", "meters", "feet"];
-    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
+    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "uniqueNameValidation", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
     const graphicalTakeoffKeys = ["filterList", "footer", "drawingScale", "upload", "uploadYourDrawingsModalTitle"];
     const drawingScalesKeys = ["isometricScaleName", "meters", "feet"];
 

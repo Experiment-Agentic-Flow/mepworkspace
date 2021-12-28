@@ -1,29 +1,39 @@
-import { Injectable } from '@angular/core';
-import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Injectable, OnDestroy } from '@angular/core';
+import { createColumnOptions, createRequiredRule, MEPColumnOptions, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root'
 })
 
-export class DrawingGridColumnDefinition {
+export class DrawingGridColumnDefinition implements OnDestroy {
+  
+  isAlive = true;
+  drawings: Drawing[];
   statusItems = [
     { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
     { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
     { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
   ];
   scalesData: Array<Scale> = [];
+  
 
   constructor(
     private translocoService: TranslocoService,
-    private scalesService: ScalesService
+    private scalesService: ScalesService,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
+    });
+
+    this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+      this.drawings = drawings;
     });
   }
 
@@ -63,6 +73,13 @@ export class DrawingGridColumnDefinition {
           type: 'required',
           trim: true,
           message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
+        }),
+        createCustomRule({
+          type: 'custom',
+          message: this.translocoService.translate('drawingsFeature.newDrawingList.uniqueNameValidation'),
+          ignoreEmptyValue: true,
+          reevaluate: true,
+          validationCallback: (options: { data?: any; value: string }) => this.validateUniqueName(options)
         })
       ],
       width: '20%'
@@ -118,5 +135,15 @@ export class DrawingGridColumnDefinition {
       width: '10%',
       allowSorting: true
     });
+  }
+
+  validateUniqueName(options: { data?: any; value: string }) {
+    const drawingName = this.drawings.find(x => x.id === options.data.id).name;
+    if (drawingName === options.value) return true;
+    return this.drawings.filter(x => x.name === options.value).length >= 1 ? false : true;
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

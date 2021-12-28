@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('DrawingGridColumnDefinition', () =>
 {
@@ -12,11 +13,16 @@ describe('DrawingGridColumnDefinition', () =>
     const scalesServiceStub = {
       scales$: of([]),
     };
+    const drawingsFacadeStub = {
+      allDrawings$: of()
+    }
+
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },],
     });
   });
 
@@ -43,6 +49,57 @@ describe('DrawingGridColumnDefinition', () =>
         });
       });
     });
+  });
+
+  describe('validateUniqueName', () => {
+    it('should pass validation if the current drawing name exist in drawings list', () => {
+      const eventArg = <any>{
+        data: <any>{ id: 'test' },
+        value: 'test-data',
+      };
+
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
+      const result = definitions.validateUniqueName(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should fail validation if the current drawing name already exist', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }, { id: 'test1', name: 'test-data1' }];
+      const eventArg = <any>{
+        data: <any>{ id: 'test' },
+        value: 'test-data',
+      };
+
+      definitions.validateUniqueName(eventArg);
+      const eventArg2 = <any>{
+        data: <any>{ id: 'test' },
+        value: 'test-data1',
+      };
+
+      const result2 = definitions.validateUniqueName(eventArg2);
+      expect(result2).toBeFalsy();
+    });
+
+    it('should call validateUniqueName if the current drawing name does not exists in drawings list', () => {
+      const eventArg = <any>{
+        data: <any>{ id: 'test' },
+        value: '',
+      };
+
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
+      const result = definitions.validateUniqueName(eventArg);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  it(`should set isAlive to false on ngOnDestroy`, () => {
+    const definitions = TestBed.inject(DrawingGridColumnDefinition);
+    definitions.ngOnDestroy()
+    expect(definitions.isAlive).toBeFalsy();
   });
 
 });
