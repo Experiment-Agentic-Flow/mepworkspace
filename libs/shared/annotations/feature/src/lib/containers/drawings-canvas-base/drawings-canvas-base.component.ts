@@ -41,7 +41,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
-  scales$ = this.scalesService.scales$;
+  scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
   drawingsAndConversions$: Observable<any>;
@@ -179,13 +179,28 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
-
     this.defineObservables();
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
   }
-
+  getScalesData() {
+    this.scales$ = combineLatest([
+      this.annotationsFacade.annotationGroups$,
+      this.scalesService.scales$,
+      this.stateService.selectedDrawing$
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(
+        ([annotations, scales, drawing]) => {
+          if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
+            return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+          }
+          return scales;
+        }
+      )
+    );
+  }
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
@@ -238,6 +253,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       })
     );
+    this.getScalesData();
   }
 
   startSubscriptions() {
@@ -263,7 +279,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
         this.activeDrawing = drawing;
-
         this.resetAnnotations(drawing.id);
 
         this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
