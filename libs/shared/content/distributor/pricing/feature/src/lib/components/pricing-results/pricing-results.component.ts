@@ -8,12 +8,14 @@ import { PricingResultsGridColumnDefinition } from './configuration/pricing-resu
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -40,13 +42,15 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   };
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
+  toolbarItems: MEPToolbarItem[];
 
   constructor(
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
     private distributorPricingService: DistributorPricingService,
-    private router: Router
+    private router: Router,
+    private translocoService: TranslocoService
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
@@ -74,6 +78,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
+    this.setupToolbarItems();
   }
 
   private setupGridOptions() {
@@ -85,6 +90,21 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
+  }
+
+  setupToolbarItems() {
+    this.toolbarItems = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: of(false),
+        id: 'select-lowest-price-button',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('distributorPricing.priceResultsPage.selectLowestPrice'),
+        itemClicked: (_: any) => {
+          this.onSelectLowestPrice();
+        },
+      } 
+     ] as MEPToolbarItem[];
   }
 
   onPricingStatusHidden(isSuccess: Boolean) {
