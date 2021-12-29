@@ -31,6 +31,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   searchResults$: Observable<SearchResult[]>;
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
+  selectedItems: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -68,6 +69,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.reloadPendingSearches(searches);
+      this.restoreSelectedItems(searches);
     });
   }
 
@@ -102,6 +104,17 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
       this.autocountFacade.loadSearchResults(url);
     }, AUTOCOUNT_POLL_INTERVAL_MS);
+  }
+
+  private restoreSelectedItems(searches: SearchResult[]) {
+    const selectedItemsClone = [...this.selectedItems];
+    this.selectedItems = [];
+    selectedItemsClone.forEach((item) => {
+      const searchResult = searches.find((result) => result.searchId === item.searchId);
+      if (searchResult) {
+        this.selectedItems.push(searchResult);
+      }
+    });
   }
 
   onPanelClosed() {
@@ -157,5 +170,17 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.cropImageService.getDataUrls([area], search.url, 0).then((imageUrls) => {
       this.patternDataUrls[search.searchId] = imageUrls[0];
     });
+  }
+
+  onSelectionChanged(e) {
+    if (e.addedItems.length > 0) {
+      this.selectedItems.push(e.addedItems[0]);
+    } else if (e.removedItems.length > 0) {
+      this.selectedItems.forEach((item, index) => {
+        if (item.searchId === e.removedItems[0].searchId) {
+          this.selectedItems.splice(index, 1);
+        }
+      });
+    }
   }
 }

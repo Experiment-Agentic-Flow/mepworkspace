@@ -23,6 +23,8 @@
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
+        [selectedItems] = "selectedItems"        
+        (onSelectionChanged)="onSelectionChanged($event)"
       >
         <div *dxTemplate="let searchResult of 'title'">
           <div id="searchItemContainer">
