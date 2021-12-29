@@ -315,18 +315,20 @@ describe('PriceResultsComponent', () => {
     });
   });
 
-  describe('Cheapest Price Notifications', () => {
-    it('should show cheapest price notification where the distributor price is the cheapest', () => {
+  describe('Lowest Price Notifications', () => {
+    it('should show when the distribuor price is the lowest', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: {
+          lowestPrice: 100,
           distributors: [
-            { distributorId: '1', distributorPrice: 300, uom: 1, isPriceExists: true },
-            { distributorId: '2', distributorPrice: 1000, uom: 10, isPriceExists: true },
-            { distributorId: '3', distributorPrice: 200, uom: 0, isPriceExists: true },
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
           ],
         },
         column: { dataField: '2' },
@@ -335,58 +337,64 @@ describe('PriceResultsComponent', () => {
       expect(result.visible).toEqual(true);
     });
 
-    it('should NOT show cheapest price notification where the distributor price is NOT the cheapest', () => {
+    it('should show a translated tooltip', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      const translocoService = TestBed.inject(TranslocoService);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translated-tooltip');
+
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: {
+          lowestPrice: 100,
+          distributors: [
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
+          ],
+        },
+        column: { dataField: '1' },
+      });
+
+      expect(result.tooltip).toEqual('translated-tooltip');
+    });
+
+    it('should NOT show where the distributor price is NOT the lowest', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: {
+          lowestPrice: 100,
           distributors: [
-            { distributorId: '1', distributorPrice: 300, uom: 1, isPriceExists: true },
-            { distributorId: '2', distributorPrice: 1000, uom: 10, isPriceExists: true },
-            { distributorId: '3', distributorPrice: 200, uom: 0, isPriceExists: true },
+            { distributorId: '1', distributorTotalPrice: 150, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
           ],
         },
-        column: { dataField: '3' },
+        column: { dataField: '1' },
       });
 
       expect(result.visible).toEqual(false);
     });
 
-    it('should NOT show cheapest price notification where the distributor price is zero', () => {
+    it('should NOT show when the distributor price does not exist', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: {
+          lowestPrice: 100,
           distributors: [
-            { distributorId: '1', distributorPrice: 300, uom: 1, isPriceExists: true },
-            { distributorId: '2', distributorPrice: 0, uom: 1, isPriceExists: true },
-            { distributorId: '3', distributorPrice: 200, uom: 0, isPriceExists: true },
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: false },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
           ],
         },
-        column: { dataField: '2' },
-      });
-
-      expect(result.visible).toEqual(false);
-    });
-
-    it('should NOT show cheapest price notification where the distributor price does not exist', () => {
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: {
-          distributors: [
-            { distributorId: '1', distributorPrice: 300, uom: 1, isPriceExists: true },
-            { distributorId: '2', distributorPrice: 1000, uom: 10, isPriceExists: false },
-            { distributorId: '3', distributorPrice: 200, uom: 0, isPriceExists: true },
-          ],
-        },
-        column: { dataField: '2' },
+        column: { dataField: '1' },
       });
 
       expect(result.visible).toEqual(false);

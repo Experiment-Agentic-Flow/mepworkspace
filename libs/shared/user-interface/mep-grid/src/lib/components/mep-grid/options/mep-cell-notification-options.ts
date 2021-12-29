@@ -7,6 +7,7 @@ export interface MEPCellNotificationOptions {
   iconPosition: 'left' | 'right';
   notificationCssClass: string;
   visible: boolean;
+  tooltip?: string;
 }
 
 export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
@@ -15,6 +16,7 @@ export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
   iconPosition: 'left',
   notificationCssClass: 'amber-notification',
   visible: false,
+  tooltip: null,
 };
 
 export const createMEPCellNotification = (

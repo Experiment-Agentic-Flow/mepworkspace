@@ -13,7 +13,7 @@
     "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern",
     "applySelections": "Auswahlen anwenden",
     "applySelectionsTooltip": "Auswahlen anwenden",
-    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus"    
+    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
@@ -21,6 +21,7 @@
     "priceUnit": "Preiseinheit",
     "quantity": "Menge",
     "acceptedPrice": "Akzeptierter Preis",
-    "budget": "Budget"  
+    "budget": "Budget",
+    "lowestPrice": "Niedrigster Preis"
   }
 }
