@@ -98,7 +98,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     notification.visible = false;
     const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
     if (
-      thisDistributor?.isPriceExists &&
+      thisDistributor.isPriceExists &&
       thisDistributor.distributorTotalPrice === cell.data.lowestPrice
     ) {
       notification.visible = true;
