@@ -23,18 +23,7 @@
   </div>
 
   <div class="price-results-grid-container mep-grid mep-grid-compact">
-    <div class="price-results-grid-action-items">
-      <div class="action-item">
-        <button
-          id="select-lowest-price-button"
-          class="theme-button-outline"
-          data-test="button-select-lowest-price"
-          (click)="onSelectLowestPrice()"
-        >
-          {{ t('selectLowestPrice') }}
-        </button>
-      </div>
-    </div>
+    <mep-toolbar id="priceResultsGridToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="44"> </mep-toolbar>
     <mep-grid [gridOptions]="gridOptions"></mep-grid>
   </div>
 
