@@ -14,6 +14,7 @@ describe('createGroupingOptions', () => {
     expect(options.iconPosition).toEqual('left');
     expect(options.notificationCssClass).toEqual('amber-notification');
     expect(options.visible).toEqual(false);
+    expect(options.tooltip).toBeNull();
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -22,12 +23,14 @@ describe('createGroupingOptions', () => {
       iconPosition: 'right',
       iconImageUrl: './assets/images/priority-amber.svg',
       visible: true,
+      tooltip: 'tooltip',
     });
 
     expect(options.iconMode).toEqual('image');
     expect(options.iconPosition).toEqual('right');
     expect(options.iconImageUrl).toEqual('./assets/images/priority-amber.svg');
     expect(options.visible).toEqual(true);
+    expect(options.tooltip).toEqual('tooltip');
   });
 
   it('should show amber notification in grid cell', () => {

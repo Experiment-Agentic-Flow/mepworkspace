@@ -146,5 +146,42 @@ describe('MEPCellNotificationDirective', () => {
       expect(notificationIcon).not.toBeNull();
       expect(notificationIcon.className).toContain('ticons ticons-priority_high');
     });
+
+    it('should set the notification icon title if tooltip configured', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: 'icon.svg',
+        notificationCssClass: 'notification',
+        visible: true,
+        tooltip:'tooltip'
+      });
+      fixture.detectChanges();
+
+      const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
+
+      expect(notificationIcon.title).toContain('tooltip');
+    });
+
+    it('should NOT set the notification icon title if tooltip is not configured', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: 'icon.svg',
+        notificationCssClass: 'notification',
+        visible: true,
+      });
+      fixture.detectChanges();
+
+      const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
+
+      expect(notificationIcon.title).toEqual('');
+    });
   });
 });

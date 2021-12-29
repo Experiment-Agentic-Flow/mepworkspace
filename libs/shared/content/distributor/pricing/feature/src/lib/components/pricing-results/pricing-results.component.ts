@@ -20,6 +20,7 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -52,7 +53,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
     private distributorPricingService: DistributorPricingService,
-    private router: Router
+    private router: Router,
+    private translocoService: TranslocoService
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
@@ -93,20 +95,15 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
     const notification = cheapestPriceNotificationOption;
+    notification.visible = false;
     const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-    let isCheapest = !!thisDistributor.isPriceExists && !!thisDistributor.distributorPrice;
-    if (isCheapest) {
-      const thisDistributorPrice = thisDistributor.distributorPrice / (thisDistributor.uom ? thisDistributor.uom : 1);
-      cell.data.distributors.every((distributor) => {
-        const price = distributor.distributorPrice / (distributor.uom ? distributor.uom : 1);
-        if (distributor.distributorId !== thisDistributor.distributorId && price < thisDistributorPrice) {
-          isCheapest = false;
-          return false; // Break loop
-        }
-        return true; // Continue loop
-      });
+    if (
+      thisDistributor?.isPriceExists &&
+      thisDistributor.distributorTotalPrice === cell.data.lowestPrice
+    ) {
+      notification.visible = true;
+      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
     }
-    notification.visible = isCheapest;
     return notification;
   };
 
