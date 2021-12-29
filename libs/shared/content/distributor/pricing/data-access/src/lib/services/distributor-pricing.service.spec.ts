@@ -326,7 +326,7 @@ describe('DistributorPricingService', () => {
       const subject = TestBed.inject(DistributorPricingService);
 
       // Act
-      let result: boolean;
+      let result: number;
       subject.selectLowestPrice('12345').subscribe((response) => (result = response));
 
       // Assert

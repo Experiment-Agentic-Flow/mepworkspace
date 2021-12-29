@@ -184,7 +184,7 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'selectLowestPrice')
         .withArgs('1')
-        .and.returnValue(of(true));
+        .and.returnValue(of(100));
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.selectLowestPrice$.subscribe((result) => emits.push(result));
@@ -193,7 +193,7 @@ describe('DistributorPricingEffects', () => {
         DistributorPricingActions.selectLowestPrice()
       );
 
-      expect(emits[0]).toEqual(DistributorPricingActions.selectLowestPriceSuccess());
+      expect(emits[0]).toEqual(DistributorPricingActions.selectLowestPriceSuccess({ payload: 100 }));
     });
   });  
 });

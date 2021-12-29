@@ -345,10 +345,10 @@ describe('PriceResultsComponent', () => {
       expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should refresh the grid when select lowest price is successfully processed', () => {
+    it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
-      component.priceSelectedCount$ = new BehaviorSubject<number>(1);
+      const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
       const selectLowestPriceSuccessSubject = new Subject<any>();
@@ -367,11 +367,12 @@ describe('PriceResultsComponent', () => {
       };
       const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       fixture.detectChanges();
-      selectLowestPriceSuccessSubject.next({});
+      selectLowestPriceSuccessSubject.next({ payload: 123 });
       fixture.detectChanges();
 
       expect(selectLowestPriceSpy).toHaveBeenCalled();
       expect(gridRefreshSpy).toHaveBeenCalled();
+      expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
     });
   });
 });

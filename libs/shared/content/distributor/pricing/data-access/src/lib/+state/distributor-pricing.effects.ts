@@ -75,8 +75,8 @@ export class DistributorPricingEffects {
       withLatestFrom(this.distributorPriceFacade.correlationId$),
       switchMap(([_, correlationId]) =>
         this.distributorPricingService.selectLowestPrice(correlationId).pipe(
-          map(() => {
-            return DistributorPricingActions.selectLowestPriceSuccess();
+          map((selectedPricesCount) => {
+            return DistributorPricingActions.selectLowestPriceSuccess({ payload: selectedPricesCount });
           })
         )
       )
