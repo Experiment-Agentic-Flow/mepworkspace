@@ -87,9 +87,9 @@ export class DistributorPricingService {
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
   } 
 
-  selectLowestPrice(correlationId: string) {
+  selectLowestPrice(correlationId: string): Observable<number> {
     const body = { correlationId };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/SelectLowestPrice', body, this.headers);
+    return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body, this.headers);
   } 
 
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
