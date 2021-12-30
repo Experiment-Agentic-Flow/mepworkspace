@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 class StubComponent {}
 
@@ -25,7 +26,7 @@ describe('PriceResultsComponent', () => {
   beforeEach(async () => {
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       selectedDistributors$: of([]),
-      correlationId$: of(undefined)
+      correlationId$: of(undefined),
     });
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
@@ -46,8 +47,18 @@ describe('PriceResultsComponent', () => {
     ];
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
-      declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        RouterTestingModule.withRoutes(routes),
+        MockModule(DxTooltipModule),
+      ],
+      declarations: [
+        PricingResultsComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(PricingStatusComponent),
+        MockComponent(MepToolbarComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
@@ -125,7 +136,7 @@ describe('PriceResultsComponent', () => {
     it('should NOT refresh the grid when the pricing status closes with failure', () => {
       pricingStatusComponent.hidden.emit(false);
       fixture.detectChanges();
-      
+
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
 
@@ -310,69 +321,76 @@ describe('PriceResultsComponent', () => {
     });
   });
 
-  describe('selectLowestPriceButton', () => {
-    it('should have a translated label', () => {
+  describe('Toolbar Items', () => {
+    it('should be created when setupToolbarItems() is called', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('distributorPricing.priceResultsPage.selectLowestPrice', undefined, 'en')
-        .and.returnValue('translated-label');
-
+      const translationSpy = spyOn(translocoService, 'translate').and.returnValues('Select Lowest Price');
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-
-      const btnSelectLowestPrice = fixture.debugElement.query(By.css('#select-lowest-price-button'))
-        .nativeElement as HTMLButtonElement;
-
-      expect(btnSelectLowestPrice.textContent).toContain('translated-label');
-    });
-
-    it('should not select lowest price when operation is in progress', () => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onSelectLowestPrice();
-      fixture.detectChanges();
-      component.onSelectLowestPrice();
-      fixture.detectChanges();
-
-      expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
-      const fixture = TestBed.createComponent(PricingResultsComponent);
-      component = fixture.componentInstance;
-      const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      const selectLowestPriceSuccessSubject = new Subject<any>();
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
-      fixture.detectChanges();
-
-      const btnSelectLowestPrice = fixture.debugElement.query(By.css('#select-lowest-price-button'))
-        .nativeElement as HTMLButtonElement;
-      btnSelectLowestPrice.click();
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh() {},
+      const expectedToolbarItems = [
+        {
+          ...defaultCustomButtonToolbarItem,
+          id: 'select-lowest-price-button',
+          text: 'Select Lowest Price',
+          itemClicked: (_: any) => {
+            component.onSelectLowestPrice();
           },
         },
-      };
-      const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      fixture.detectChanges();
-      selectLowestPriceSuccessSubject.next({ payload: 123 });
-      fixture.detectChanges();
+      ];
 
-      expect(selectLowestPriceSpy).toHaveBeenCalled();
-      expect(gridRefreshSpy).toHaveBeenCalled();
-      expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
+      component.setupToolbarItems();
+
+      expect(component.toolbarItems).toBeDefined();
+      expect(component.toolbarItems.length).toEqual(1);
+      expect(component.toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
+      expect(translationSpy).toHaveBeenCalled();
+    });
+
+    describe('Select Lowest Price', () => {
+      it('should not select lowest price when operation is in progress', () => {
+        const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+        const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+        distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
+        const fixture = TestBed.createComponent(PricingResultsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.onSelectLowestPrice();
+        fixture.detectChanges();
+        component.onSelectLowestPrice();
+        fixture.detectChanges();
+
+        expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
+        const fixture = TestBed.createComponent(PricingResultsComponent);
+        component = fixture.componentInstance;
+        const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
+        const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+        const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+        const selectLowestPriceSuccessSubject = new Subject<any>();
+        distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
+        fixture.detectChanges();
+
+        component.toolbarItems[0].itemClicked({});
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              refresh() {},
+            },
+          },
+        };
+        const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+        fixture.detectChanges();
+        selectLowestPriceSuccessSubject.next({ payload: 123 });
+        fixture.detectChanges();
+
+        expect(selectLowestPriceSpy).toHaveBeenCalled();
+        expect(gridRefreshSpy).toHaveBeenCalled();
+        expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
+      });
     });
   });
 });

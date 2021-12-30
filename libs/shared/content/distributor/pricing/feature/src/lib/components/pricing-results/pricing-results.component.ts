@@ -42,7 +42,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   };
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  toolbarItems: MEPToolbarItem[];
+  toolbarItems: MEPToolbarItem[] = [];
 
   constructor(
     private gridConfig: PricingResultsGridConfig,
@@ -107,7 +107,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
      ] as MEPToolbarItem[];
   }
 
-  onPricingStatusHidden(isSuccess: Boolean) {
+  onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }
