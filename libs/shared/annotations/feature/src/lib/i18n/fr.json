@@ -98,7 +98,7 @@
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "manualAlignButton": "Alignement manuel",
-    "copyAllAnnotations": "Copier toutes les annotations",
+    "copyAllAnnotationsButton": "Copier toutes les annotations",
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
     "name": "Nom",
     "scale": "Échelle",
