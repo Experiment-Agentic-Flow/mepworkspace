@@ -925,7 +925,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'setActiveCommand');
       });
 
-      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', , 'polar'];
+      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
       simpleCommandNames.forEach((simpleCommandName) =>
         it(`should set given ${simpleCommandName} command as active`, () => {
           component.onToolSelected(toolsProvider[simpleCommandName]);
