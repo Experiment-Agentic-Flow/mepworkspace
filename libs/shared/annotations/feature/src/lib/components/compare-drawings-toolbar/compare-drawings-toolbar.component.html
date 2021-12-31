@@ -1,0 +1,10 @@
+<div class="comapre-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+    <div class="left-division">
+        <button class="t-button secondary-color cancel-button">{{ t('cancelButton') }}</button>
+        <button class="t-button secondary-color manual-align-button">{{ t('manualAlignButton') }}</button>
+    </div>
+    <div class="right-division">
+        <button class="t-button primary-button"> {{ t('copyAllAnnotations') }}</button>
+        <p>{{ activeDrawing.name }} vs. {{ selectedDrawingToCompare.name }}</p>
+    </div>
+</div>

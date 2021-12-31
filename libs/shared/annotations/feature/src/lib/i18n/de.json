@@ -98,6 +98,8 @@
     "title": "Zeichnung vergleichen",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
+    "manualAlignButton": "Manuell ausrichten",
+    "copyAllAnnotations": "Alle Anmerkungen kopieren",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
     "name": "Name",
     "scale": "Massstab",
