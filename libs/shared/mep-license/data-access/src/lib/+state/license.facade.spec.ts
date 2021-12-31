@@ -24,7 +24,6 @@ describe('LicenseFacade', () => {
         'TruEst_Assemblies',
         'TruEst_ContractManagement',
         'TruEst_ServerSideCalculations',
-        'TruEst_Dev_EditCustomItems',
         'CX_Distributor_Management',
         'TruEst_TopazDiscovery',
         'TruEst_LMP',
@@ -318,21 +317,6 @@ describe('LicenseFacade', () => {
     facade.newCustomerSelection(<any>{ accountId: '1' });
 
     expect(store.dispatch).toHaveBeenCalledWith(new NewCustomerSelection(<any>{ accountId: '1' }));
-  });
-
-  it('featureEditCustomItems$ should return whether the current user has the TruEst_Dev_EditCustomItems feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_Dev_EditCustomItems: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureEditCustomItems$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
   });
 
   it('featureCustomizeAssembly$ should return whether the current user has the TruEst_CustomizeAssembly feature flag', () => {
