@@ -42,6 +42,7 @@ import { AnnotationMergeToastComponent } from '../../components/annotation-merge
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
 import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -50,6 +51,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
+  let navigationFacade: NavigationFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
@@ -322,6 +324,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
 
+    navigationFacade = MockService(NavigationFacade);
+    spyOn(navigationFacade,'setIsSidebarShown');
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -355,6 +360,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: NavigationFacade, useFactory: () => navigationFacade },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager }
@@ -1082,7 +1088,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should enable the "Compare" button', () => {
-      component.onDrawingSelectedToCompare(true);
+      component.onDrawingSelectedToCompare(<any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true });
       expect(component.isDrawingSelectedToCompare).toBeTruthy();
     });
 

@@ -839,4 +839,18 @@ describe('GraphicalTakeoffComponent', () => {
       }));
     });
   });
+
+  describe('On Drawing Compare Mode Activated', () => {
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should hide the takeOffBottom Panel', () => {
+      component.onDrawingCompareModeActivated(true);
+      expect(component.hideTakeoffBottomPanel).toBeTruthy();
+    });
+  });
 });

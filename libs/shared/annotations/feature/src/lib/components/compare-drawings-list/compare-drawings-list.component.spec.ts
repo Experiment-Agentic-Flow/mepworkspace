@@ -19,6 +19,7 @@ describe('CompareDrawingsListComponent', () => {
     rowType: 'data',
     data: mockList,
     selectedRowKeys: ['dummy-id'],
+    selectedRowsData: mockList[0],
     rowElement: {
       classList: {
         add: () => {}
@@ -108,7 +109,7 @@ describe('CompareDrawingsListComponent', () => {
     spyOn(component.drawingSelectedForComparison, 'emit');
     fixture.detectChanges();
     component.onSelectionChanged(gridMockData);
-    expect(component.drawingSelectedForComparison.emit).toHaveBeenCalledWith(true);
+    expect(component.drawingSelectedForComparison.emit).toHaveBeenCalled();
   });
 
   it('should clear the row selection once the modal is shown', () => {
