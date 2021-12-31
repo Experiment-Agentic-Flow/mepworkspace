@@ -43,6 +43,7 @@ import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/sr
 import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -325,7 +326,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
 
     navigationFacade = MockService(NavigationFacade);
-    spyOn(navigationFacade,'setIsSidebarShown');
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -348,7 +348,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
-        MockComponent(CompareDrawingsListComponent)
+        MockComponent(CompareDrawingsListComponent),
+        MockComponent(CompareDrawingsToolbarComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -3635,6 +3636,29 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onQuantityCanceled();
 
       expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('On Drawing Compare', () => {
+    it('should close the drawing list modal', () => {
+      component.compareDrawings();
+      expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
+    });
+
+    it('should activate the drawing compare mode', () => {
+      component.compareDrawings();
+      expect(component.isInDrawingCompareMode).toBeTruthy();
+    });
+
+    it('should close left navigation panel', () => {
+      spyOn(navigationFacade,'setIsSidebarShown');
+      component.compareDrawings();
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+    });
+
+    it('should hide the canvas toolbar and other panels', () => {
+      component.compareDrawings();
+      expect(component.isInDrawingCompareMode).toBeTruthy();
     });
   });
 });
