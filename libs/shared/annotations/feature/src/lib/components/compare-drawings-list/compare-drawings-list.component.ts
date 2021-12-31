@@ -17,7 +17,7 @@ export class CompareDrawingsListComponent implements OnInit {
 
   @ViewChild(MEPGridComponent, { static: false }) mepGrid: MEPGridComponent;
 
-  @Output() drawingSelectedForComparison = new EventEmitter<boolean>();
+  @Output() drawingSelectedForComparison = new EventEmitter<Drawing>();
 
   @Input()
   set drawingsList(value: Drawing[]) {
@@ -94,7 +94,7 @@ export class CompareDrawingsListComponent implements OnInit {
 
   onSelectionChanged(e) {
     if (e.selectedRowKeys.length > 0) {
-      this.drawingSelectedForComparison.emit(true);
+      this.drawingSelectedForComparison.emit(e.selectedRowsData[0]);
     }
   }
 

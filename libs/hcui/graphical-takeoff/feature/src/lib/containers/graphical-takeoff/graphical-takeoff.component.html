@@ -5,10 +5,11 @@
   (canvasCallback)="onCanvasCallback($event)"
   (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+  (drawingCompareModeActivated)="onDrawingCompareModeActivated($event)"
 >
 </mep-drawings-canvas-base>
 
-<div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
+<div id="takeoffBottom" *ngIf="!hideTakeoffBottomPanel" [class.bottom-open]="isBottomPanelOpen">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
       [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"

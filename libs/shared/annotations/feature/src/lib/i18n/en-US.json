@@ -97,6 +97,8 @@
     "title": "Drawing Compare",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
+    "manualAlignButton": "Manual Align",
+    "copyAllAnnotations": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
     "name": "Name",
     "scale": "Scale",

@@ -1,68 +1,175 @@
-<div id="drawing-tabs-container">
-  <mep-drawing-tab
-    *ngFor="let tab of tabs"
-    [drawingsAndScales]="drawingAndScale$ | async"
-    [drawingsAndConversions]="drawingsAndConversions$ | async"
-    [selectedDrawing]="activeDrawing"
-    [uploadHeaders]="headers$ | async"
-    [uploadUrl]="uploadUrl"
-    [isDisabled]="isActiveTakeoff"
-    (fileUploadComplete)="onDrawingUploadComplete($event)"
-    (fileUploadError)="onDrawingUploadFailed($event)"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
-    (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-    (deleteDrawing)="onDeleteDrawing($event)"
-  >
-  </mep-drawing-tab>
-</div>
+<ng-container *ngIf="!isInDrawingCompareMode" >
+  <div id="drawing-tabs-container">
+    <mep-drawing-tab
+      *ngFor="let tab of tabs"
+      [drawingsAndScales]="drawingAndScale$ | async"
+      [drawingsAndConversions]="drawingsAndConversions$ | async"
+      [selectedDrawing]="activeDrawing"
+      [uploadHeaders]="headers$ | async"
+      [uploadUrl]="uploadUrl"
+      [isDisabled]="isActiveTakeoff"
+      (fileUploadComplete)="onDrawingUploadComplete($event)"
+      (fileUploadError)="onDrawingUploadFailed($event)"
+      (drawingSearchChanged)="onDrawingSearchChanged($event)"
+      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+      (deleteDrawing)="onDeleteDrawing($event)"
+    >
+    </mep-drawing-tab>
+  </div>
 
-<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
-    [activeDrawing]="activeDrawing"
-    [availableScales]="scales$ | async"
-    [selectedScale]="selectedScale$ | async"
-    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
-    [disabled]="isNoDrawing"
-    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-    (toolSelected)="onToolSelected($event)"
-    (scaleChanged)="onScaleChanged($event)"
-    (calibrateClickedEvent)="startCalibration()"
-  >
-  </mep-canvas-toolbar>
 
-  <mep-adder-elevation-pane
-    [paneOpen]="showAdderElevationPane"
-    [adderElevationMode]="adderElevationMode"
-    [adderOrElevationValue]="adderOrElevationValue"
-    (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-  >
-  </mep-adder-elevation-pane>
-</div>
+  <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
+    <mep-canvas-toolbar
+      #canvasToolbar
+      [activeDrawing]="activeDrawing"
+      [availableScales]="scales$ | async"
+      [selectedScale]="selectedScale$ | async"
+      [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+      [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+      [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
+      [disabled]="isNoDrawing"
+      [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+      (toolSelected)="onToolSelected($event)"
+      (scaleChanged)="onScaleChanged($event)"
+      (calibrateClickedEvent)="startCalibration()"
+    >
+    </mep-canvas-toolbar>
 
-<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
-  <mep-calibrate-drawing-pane
-    #calibratePane
-    *ngIf="isCalibratePaneVisible"
-    [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
-    [messageText]="d('message')"
-    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-    [inputPlaceholderText]="d('placeholder')"
-    [cancelText]="'cancel' | transloco"
-    [submitText]="d('setScale')"
-    [isInputRequired]="true"
-    [disableSubmit]="!calculatedScale"
-    (onCancel)="onCalibrateCancel()"
-    (onSubmit)="onCalibrateComplete()"
-    (inputChanged)="onCalibrateInputChanged($event)"
+    <mep-adder-elevation-pane
+      [paneOpen]="showAdderElevationPane"
+      [adderElevationMode]="adderElevationMode"
+      [adderOrElevationValue]="adderOrElevationValue"
+      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
+    >
+    </mep-adder-elevation-pane>
+  </div>
+
+  <div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+    <mep-calibrate-drawing-pane
+      #calibratePane
+      *ngIf="isCalibratePaneVisible"
+      [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
+      [messageText]="d('message')"
+      [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+      [inputPlaceholderText]="d('placeholder')"
+      [cancelText]="'cancel' | transloco"
+      [submitText]="d('setScale')"
+      [isInputRequired]="true"
+      [disableSubmit]="!calculatedScale"
+      (onCancel)="onCalibrateCancel()"
+      (onSubmit)="onCalibrateComplete()"
+      (inputChanged)="onCalibrateInputChanged($event)"
+    >
+    </mep-calibrate-drawing-pane>
+  </div>
+
+  <mep-annotation-properties
+    *ngIf="isAnnotationPanelEnabled$ | async"
+    [isOpen]="isAnnotationPropertiesOpen$ | async"
+    (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
+  </mep-annotation-properties>
+
+  <mep-autocount-side-panel
+    [isOpen]="isAutoCountPanelOpen"
+    (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+    (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+    (newSearchClicked)="activateAutoCountTool()"
+    (repeatSearchClicked)="onShowRepeatSearch()"
   >
-  </mep-calibrate-drawing-pane>
-</div>
+  </mep-autocount-side-panel>
+
+  <mep-autocount-toast-component
+    [isShown]="isAutoCountToasterShown"
+    (autoCountToastCancelled)="onAutoCountToastCancelled()"
+    [content]="autoCountToastContent"
+    [cancelButton] = "autoCountToastCancelButton"
+  >
+  </mep-autocount-toast-component>
+
+  <mep-annotation-merge-toast-component
+    [isShown]="isMergeToastShown"
+    (mergeToastCancelled)="onMergeModeCancelled()"
+  >
+  </mep-annotation-merge-toast-component>
+
+  <mep-quantity-popup
+    [showQuantityPopup]="showQuantityPopup"
+    (quantitySubmitted)="onQuantitySubmitted($event)"
+    (quantityCanceled)="onQuantityCanceled()">
+  </mep-quantity-popup>
+
+
+  <mep-drawing-view-toolbar
+      id="sidePanelToolbar"
+      [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
+      [activeDrawing]="activeDrawing"
+      [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
+      [disabled]="isNoDrawing"
+      (rotationChangedEvent)="onRotationChangedEvent($event)"
+      (toolSelected)="onToolSelected($event)"
+      (filterSelected)="onFilterSelected($event)"
+    ></mep-drawing-view-toolbar>
+
+</ng-container>
+
+
+<mep-compare-drawings-toolbar 
+  *ngIf="isInDrawingCompareMode" 
+  [activeDrawing]="activeDrawing" 
+  [selectedDrawingToCompare]="selectedDrawingToCompare"
+></mep-compare-drawings-toolbar>
 
 <div id="takeoffMasterContainer" class="takeoff-master-container">
-  <!-- Delete confirmation dialog for drawings-->
+
+  <mep-slider-panel
+    *transloco="let t; read: 'sharedAnnotations.filters'"
+    id="filterAnnotationsPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isFilterPanelOpen"
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="225"
+    [showCloseBtn]="false"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel
+        [users]="annotationUsers"
+        [filterState]="annotationFilterState"
+        [layers]="annotationLayers"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+      >
+      </mep-annotation-filters-panel>
+    </ng-template>
+  </mep-slider-panel>
+
+  <mep-canvas
+    id="canvas"
+    [activeDrawing]="activeDrawing$ | async"
+    [userSettings]="getDefaultUserSettings(this.userId)"
+    [canvasCommand]="activeCommand"
+    [runValid]="true"
+    [activeAnnotations]="activeAnnotations"
+    (notificationEvent)="onNotifyUser($event)"
+    [rotationChange]="currentRotation"
+    (dataChangedEvent)="onDataChanged($event)"
+    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
+    [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+    (toggleCanvasRefresh)="toggleCanvasRefresh()"
+    [isInAdderMode]="isInAdderMode"
+    [adderValue]="adderCanvasValue"
+    [adderElevationPaneOpen]="showAdderElevationPane"
+  >
+  </mep-canvas>
+
+  <mep-create-workspace-popup></mep-create-workspace-popup>
+
+    <!-- Delete confirmation dialog for drawings-->
   <div id="deleteDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawings'">
     <dx-popup
       id="deleteDialog"
@@ -153,7 +260,7 @@
       </div>
     </dx-popup>
   </div>
-  <mep-create-workspace-popup></mep-create-workspace-popup>
+  
   <dx-popup
     id="{{ autoCountSearchPatternPopupId }}"
     [height]="'auto'"
@@ -170,6 +277,7 @@
       (close)="onCloseAutoCountSearchPattern($event)">
     </mep-autocount-search-popup>
   </dx-popup>
+
   <dx-popup id="{{autoCountSearchResultPopupId}}"
     [visible]="isAutoCountSearchResultVisible$ | async"
     [width]="'1088px'"
@@ -184,6 +292,7 @@
       (defineSecondarySearchArea)="activateAutoCountTool($event)">
     </mep-autocount-search-result>
   </dx-popup>
+
   <dx-popup
     id="{{ autoCountRepeatSearchPopupId }}"
     [height]="'auto'"
@@ -198,63 +307,6 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
-  <mep-slider-panel
-    *transloco="let t; read: 'sharedAnnotations.filters'"
-    id="filterAnnotationsPanel"
-    direction="left"
-    [canTrapFocus]="true"
-    [isFooterHidden]="false"
-    [isHeaderHidden]="false"
-    [isOpen]="isFilterPanelOpen"
-    [panelHeight]="'calc(100% + 45px)'"
-    [panelTopPosition]="'0px'"
-    [panelWidth]="225"
-    [showCloseBtn]="false"
-  >
-    <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
-    </ng-template>
-    <ng-template #panelContent>
-      <mep-annotation-filters-panel
-        [users]="annotationUsers"
-        [filterState]="annotationFilterState"
-        [layers]="annotationLayers"
-        (annotationFilterChange)="onAnnotationFilterChange($event)"
-      >
-      </mep-annotation-filters-panel>
-    </ng-template>
-  </mep-slider-panel>
-
-  <mep-drawing-view-toolbar
-    id="sidePanelToolbar"
-    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
-    [activeDrawing]="activeDrawing"
-    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
-    [disabled]="isNoDrawing"
-    (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"
-    (filterSelected)="onFilterSelected($event)"
-  ></mep-drawing-view-toolbar>
-
-  <mep-canvas
-    id="canvas"
-    [activeDrawing]="activeDrawing$ | async"
-    [userSettings]="getDefaultUserSettings(this.userId)"
-    [canvasCommand]="activeCommand"
-    [runValid]="true"
-    [activeAnnotations]="activeAnnotations"
-    (notificationEvent)="onNotifyUser($event)"
-    [rotationChange]="currentRotation"
-    (dataChangedEvent)="onDataChanged($event)"
-    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
-    [isCanvasRefreshEnabled]="canvasRefreshEnabled"
-    (toggleCanvasRefresh)="toggleCanvasRefresh()"
-    [isInAdderMode]="isInAdderMode"
-    [adderValue]="adderCanvasValue"
-    [adderElevationPaneOpen]="showAdderElevationPane"
-  >
-  </mep-canvas>
-  
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
       id="drawingCompareItemDialog"
@@ -289,38 +341,5 @@
   </div>
 </div>
 
-<mep-annotation-properties
-  *ngIf="isAnnotationPanelEnabled$ | async"
-  [isOpen]="isAnnotationPropertiesOpen$ | async"
-  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
-</mep-annotation-properties>
 
-<mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"
-  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
-  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-  (newSearchClicked)="activateAutoCountTool()"
-  (repeatSearchClicked)="onShowRepeatSearch()"
->
-</mep-autocount-side-panel>
-
-<mep-autocount-toast-component
-  [isShown]="isAutoCountToasterShown"
-  (autoCountToastCancelled)="onAutoCountToastCancelled()"
-  [content]="autoCountToastContent"
-  [cancelButton] = "autoCountToastCancelButton"
->
-</mep-autocount-toast-component>
-
-<mep-annotation-merge-toast-component
-  [isShown]="isMergeToastShown"
-  (mergeToastCancelled)="onMergeModeCancelled()"
->
-</mep-annotation-merge-toast-component>
-
-<mep-quantity-popup
-  [showQuantityPopup]="showQuantityPopup"
-  (quantitySubmitted)="onQuantitySubmitted($event)"
-  (quantityCanceled)="onQuantityCanceled()">
-</mep-quantity-popup>
 

@@ -16,6 +16,7 @@ import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWo
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -140,9 +141,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  @Output() drawingCompareModeActivated: EventEmitter<boolean> = new EventEmitter<boolean>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
   isDrawingSelectedToCompare = false;
+  isInDrawingCompareMode = false;
+  selectedDrawingToCompare: Drawing;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -154,7 +158,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private navigationFacade: NavigationFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1276,9 +1281,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
   }
 
-  onDrawingSelectedToCompare(e: boolean) {
+  onDrawingSelectedToCompare(e: Drawing) {
     // ToDo: Receive the drawing to be compared and compare drawings
-    this.isDrawingSelectedToCompare = e;
+    if (e.id) {
+      this.isDrawingSelectedToCompare = true;
+      this.selectedDrawingToCompare = e;
+    }
   }
 
   cancelDrawingsComparison() {
@@ -1287,7 +1295,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   compareDrawings() {
-    // ToDo: Compare drawings
+    this.isDrawingCompareListDialogVisible = false;
+    this.isInDrawingCompareMode = true;
+    this.navigationFacade.setIsSidebarShown(false);
+    this.drawingCompareModeActivated.emit(true);
   }
 
   onShowRepeatSearch(): void {
