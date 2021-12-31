@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
 
@@ -8,7 +10,12 @@ describe('CompareDrawingsToolbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CompareDrawingsToolbarComponent ]
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
+      declarations: [CompareDrawingsToolbarComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
     .compileComponents();
   });
@@ -21,5 +28,13 @@ describe('CompareDrawingsToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should contain the names of the active drawings and the selected drawing that is to compared', () => {
+    component.activeDrawing = <any>{id: '1', name: 'dummy'};
+    component.selectedDrawingToCompare = <any>{id: '2', name: 'dummy1'};
+    const drawings = fixture.debugElement.nativeElement.querySelector('p');
+    fixture.detectChanges();
+    expect(drawings.textContent).toContain('dummy vs. dummy1');
   });
 });
