@@ -21,7 +21,6 @@ describe('LicenseFacade', () => {
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
         'TruEst_Dev_SetCountLength',
-        'TruEst_Assemblies',
         'TruEst_ContractManagement',
         'TruEst_ServerSideCalculations',
         'TruEst_Dev_EditCustomItems',
@@ -146,9 +145,6 @@ describe('LicenseFacade', () => {
     it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Assemblies: true });
-        }
         if (selector === licenseQuery.getFlagsLoaded) {
           return of(true);
         }
@@ -175,21 +171,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureAssemblies$ should return whether the current user has the TruEst_Assemblies feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Assemblies: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureAssemblies$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
