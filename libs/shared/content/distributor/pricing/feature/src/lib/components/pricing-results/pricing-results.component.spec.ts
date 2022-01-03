@@ -113,6 +113,35 @@ describe('PriceResultsComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
+
+    it('should set toolbar to visible', () => {
+      expect(mepGrid.gridOptions.toolbarOptions.visible).toEqual(true);
+    });
+
+    it('should create toolbar items', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translationSpy = spyOn(translocoService, 'translate').and.returnValues('Select Lowest Price');
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const expectedToolbarItems = [
+        {
+          ...defaultCustomButtonToolbarItem,
+          id: 'select-lowest-price-button',
+          text: 'Select Lowest Price',
+          itemClicked: (_: any) => {
+            component.onSelectLowestPrice();
+          },
+        },
+      ];
+      const toolbarItems = component.gridOptions.toolbarOptions.items;
+      expect(toolbarItems).toBeDefined();
+      expect(toolbarItems.length).toEqual(1);
+      expect(toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
+      expect(translationSpy).toHaveBeenCalled();
+    });
   });
 
   describe('Pricing Status Component', () => {
@@ -321,76 +350,49 @@ describe('PriceResultsComponent', () => {
     });
   });
 
-  describe('Toolbar Items', () => {
-    it('should be created when setupToolbarItems() is called', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValues('Select Lowest Price');
+  describe('Select Lowest Price', () => {
+    it('should not select lowest price when operation is in progress', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const expectedToolbarItems = [
-        {
-          ...defaultCustomButtonToolbarItem,
-          id: 'select-lowest-price-button',
-          text: 'Select Lowest Price',
-          itemClicked: (_: any) => {
-            component.onSelectLowestPrice();
-          },
-        },
-      ];
 
-      component.setupToolbarItems();
+      component.onSelectLowestPrice();
+      fixture.detectChanges();
+      component.onSelectLowestPrice();
+      fixture.detectChanges();
 
-      expect(component.toolbarItems).toBeDefined();
-      expect(component.toolbarItems.length).toEqual(1);
-      expect(component.toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
-      expect(translationSpy).toHaveBeenCalled();
+      expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
     });
 
-    describe('Select Lowest Price', () => {
-      it('should not select lowest price when operation is in progress', () => {
-        const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-        const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-        distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
-        const fixture = TestBed.createComponent(PricingResultsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+    it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
+      const selectLowestPriceSuccessSubject = new Subject<any>();
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
+      fixture.detectChanges();
 
-        component.onSelectLowestPrice();
-        fixture.detectChanges();
-        component.onSelectLowestPrice();
-        fixture.detectChanges();
-
-        expect(selectLowestPriceSpy).toHaveBeenCalledTimes(1);
-      });
-
-      it('should refresh the grid and emit new selection count when select lowest price is successfully processed', () => {
-        const fixture = TestBed.createComponent(PricingResultsComponent);
-        component = fixture.componentInstance;
-        const priceSelectedCountSpy = spyOn(component.priceSelectedCount$, 'next');
-        const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-        const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-        const selectLowestPriceSuccessSubject = new Subject<any>();
-        distributorPricingFacade.isSelectLowestPriceSuccess$ = selectLowestPriceSuccessSubject.asObservable();
-        fixture.detectChanges();
-
-        component.toolbarItems[0].itemClicked({});
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              refresh() {},
-            },
+      component.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
           },
-        };
-        const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-        fixture.detectChanges();
-        selectLowestPriceSuccessSubject.next({ payload: 123 });
-        fixture.detectChanges();
+        },
+      };
+      const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      fixture.detectChanges();
+      selectLowestPriceSuccessSubject.next({ payload: 123 });
+      fixture.detectChanges();
 
-        expect(selectLowestPriceSpy).toHaveBeenCalled();
-        expect(gridRefreshSpy).toHaveBeenCalled();
-        expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
-      });
+      expect(selectLowestPriceSpy).toHaveBeenCalled();
+      expect(gridRefreshSpy).toHaveBeenCalled();
+      expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
     });
   });
 });
