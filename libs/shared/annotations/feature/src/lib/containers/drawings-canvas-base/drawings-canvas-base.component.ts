@@ -20,7 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, skip, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -368,33 +368,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const isAutoCountTool = activeTool === TOOLS.autoCount;
       this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
       if (isAutoCountTool) {
-        this.isAutoCountSearchResultVisibleSubject.next(false);
-        this.isAutoCountSearchPatternVisibleSubject.next(false);
+        this.isAutoCountPanelOpen = false;
       }
     });
 
     this.activeCanvasService.reviewOnDrawingInProgress$
       .pipe(takeWhile(() => this.alive))
       .subscribe((isReviewOnDrawingInProgress) => {
+        if (isReviewOnDrawingInProgress) {
+          this.isAutoCountPanelOpen = false;
+        }
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
         this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
       });
 
-    this.isAutoCountSearchPatternVisible$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isAutoCountSearchPatternVisible) => {
-        if (isAutoCountSearchPatternVisible) {
-          this.isAutoCountSearchResultVisibleSubject.next(false);
-        }
-      });
+      combineLatest([
+        this.isAutoCountSearchPatternVisible$,
+        this.isAutoCountSearchResultVisible$,
+      ])
+        .pipe(takeWhile(() => this.alive), skip(1))
+        .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
+          this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible )
+        });
 
-    this.isAutoCountSearchResultVisible$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isAutoCountSearchResultVisible) => {
-        if (isAutoCountSearchResultVisible) {
-          this.isAutoCountSearchPatternVisibleSubject.next(false);
-        }
-      });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
       this.activeStyle = style;
@@ -1038,6 +1034,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.removeReviewAnnotations(this.selectedSearchId);
     } else {
       this.resetActiveTool();
+      this.isAutoCountPanelOpen = true;
     }
   }
 
@@ -1264,11 +1261,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onShowRepeatSearch(): void {
     this.resetActiveTool();
-
-    this.isAutoCountRepeatSearchVisible = true;
+    this.setVisibilityForRepeatSearch(true);
   }
 
   onCloseAutoCountRepeatSearch(): void {
-    this.isAutoCountRepeatSearchVisible = false;
+    this.setVisibilityForRepeatSearch(false);
+  }
+
+  private setVisibilityForRepeatSearch(isAutoCountRepeatSearchVisible: boolean)  {
+    this.isAutoCountRepeatSearchVisible = isAutoCountRepeatSearchVisible;
+    this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
   }
 }
