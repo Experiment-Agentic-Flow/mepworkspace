@@ -112,15 +112,14 @@ export class AutoCountSearchResultComponent {
   }
 
   onDefineSecondarySearchArea(match: Match) {
+    this.onClose();
     this.defineSecondarySearchArea.emit({
       centerX: match.centerX,
       centerY: match.centerY,
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
-    });
-
-    this.onClose();
+    });   
   }
 
   onUpdateMatchesList(updatedMatches: number) {

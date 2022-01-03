@@ -117,8 +117,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   editSelection() {
-    this.editSearchArea.emit(this.area?.secondarySearchArea);
     this.onClose();
+    this.editSearchArea.emit(this.area?.secondarySearchArea);    
   }
 
   formatConfidence(value: number) {
