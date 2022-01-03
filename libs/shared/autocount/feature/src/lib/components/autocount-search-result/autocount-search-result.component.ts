@@ -60,6 +60,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       }
     });
 
+    //TODO: have to be discussed in the team 
     this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
       if (searchResult) {
         this.sortAndFilterMatches(searchResult);
