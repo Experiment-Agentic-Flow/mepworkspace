@@ -633,8 +633,8 @@
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "attachmentsButtonTooltip": "Anhänge",
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
-    "enabledReplaceButtonTooltip": "[Replace Item]",
-    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "enabledReplaceButtonTooltip": "Artikel ersetzen",
+    "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
     "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
     "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
@@ -747,9 +747,9 @@
     },
     "replaceItem": {
       "title": "Artikel ersetzen",
-      "findAMatchTitle": "[Find A Match]",
+      "searchForReplacementTitle": "Suche nach Ersatz",
       "itemToReplaceTitle": "Zu ersetzender Artikel",
-      "selectedReplacementItemTitle": "[Selected Replacement]",
+      "selectedReplacementItemTitle": "Ausgewählter Ersatz",
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
       "selectSizePlaceholder": "Abmessung auswählen",
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
