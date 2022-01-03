@@ -42,7 +42,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   };
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  toolbarItems: MEPToolbarItem[] = [];
 
   constructor(
     private gridConfig: PricingResultsGridConfig,
@@ -78,7 +77,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
-    this.setupToolbarItems();
   }
 
   private setupGridOptions() {
@@ -90,10 +88,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
-  }
-
-  setupToolbarItems() {
-    this.toolbarItems = [
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: of(false),
@@ -103,8 +99,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         itemClicked: (_: any) => {
           this.onSelectLowestPrice();
         },
-      } 
-     ] as MEPToolbarItem[];
+      },
+    ];
   }
 
   onPricingStatusHidden(isSuccess: boolean) {

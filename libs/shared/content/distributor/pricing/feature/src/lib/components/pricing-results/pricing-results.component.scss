@@ -22,14 +22,26 @@
 }
 
 .price-results-grid-container {
-  height: 94%;
+  height: 100%;
   margin: 0 14px 20px 14px;
 }
 
 :host::ng-deep #select-lowest-price-button {
-  height: 27px;
+  height: 26px;
   font-size: 12px;
   padding: 0 6px 0 6px;
+}
+
+:host::ng-deep .dx-toolbar-items-container {
+  height: 44px !important;
+}
+
+:host::ng-deep .dx-toolbar-item-content {
+  display: flex;
+}
+
+:host::ng-deep .dx-datagrid-header-panel {
+  margin-top: 4px !important;
 }
 
 :host ::ng-deep .price-results-container td.distributorColumn {
