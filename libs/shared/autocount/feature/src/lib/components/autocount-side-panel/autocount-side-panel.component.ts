@@ -31,7 +31,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   searchResults$: Observable<SearchResult[]>;
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
-  selectedItems: SearchResult[] = [];
+  selectedSearches: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -107,12 +107,12 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   private restoreSelectedItems(searches: SearchResult[]) {
-    const selectedItemsClone = [...this.selectedItems];
-    this.selectedItems = [];
+    const selectedItemsClone = [...this.selectedSearches];
+    this.selectedSearches = [];
     selectedItemsClone.forEach((item) => {
       const searchResult = searches.find((result) => result.searchId === item.searchId);
       if (searchResult) {
-        this.selectedItems.push(searchResult);
+        this.selectedSearches.push(searchResult);
       }
     });
   }
@@ -174,11 +174,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(e) {
     if (e.addedItems.length > 0) {
-      this.selectedItems.push(e.addedItems[0]);
+      if (this.selectedSearches.findIndex((item) => item.searchId === e.addedItems[0].searchId) === -1) {
+        this.selectedSearches.push(e.addedItems[0]);
+      }
     } else if (e.removedItems.length > 0) {
-      this.selectedItems.forEach((item, index) => {
+      this.selectedSearches.forEach((item, index) => {
         if (item.searchId === e.removedItems[0].searchId) {
-          this.selectedItems.splice(index, 1);
+          this.selectedSearches.splice(index, 1);
         }
       });
     }
