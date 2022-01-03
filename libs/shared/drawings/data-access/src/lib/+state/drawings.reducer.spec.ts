@@ -157,6 +157,7 @@ describe('Drawings Reducer', () => {
 
     it('RefreshDrawingsSuccess - should replace the list of known drawings', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
+      initialState.drawingsWithAnnotations = ['drawing-1'];
       const action = new RefreshDrawingsSuccess(drawings);
       const state = { ...initialState };
       state.selectedId = drawings[0].id;
