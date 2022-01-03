@@ -145,6 +145,9 @@ describe('LicenseFacade', () => {
     it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        }
         if (selector === licenseQuery.getFlagsLoaded) {
           return of(true);
         }
