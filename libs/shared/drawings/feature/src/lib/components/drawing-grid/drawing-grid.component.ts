@@ -257,6 +257,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
+    else if (parentType === "dataRow" && dataField === "name") {
+      editorOptions.maxLength = 250;
+    }
   }
  
   onCellClick(e: any) {
