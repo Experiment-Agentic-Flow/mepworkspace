@@ -329,7 +329,7 @@
           [drawingsList]="drawingCompareList$ | async"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
-        <div id="cancelCompareDialogButton" class="dialog-buttons">
+        <div id="cancelCompareDialogButton" class="dialog-buttons" *ngIf="(drawingCompareList$ | async).length">
           <button id="button-cancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
             {{ 'cancelButton' | transloco }}
           </button>
