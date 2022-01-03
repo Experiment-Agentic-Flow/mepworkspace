@@ -23,6 +23,7 @@ export class CompareDrawingsListComponent implements OnInit {
   set drawingsList(value: Drawing[]) {
     this._drawingsList = value;
     this.gridOptions = {...this.gridOptions, dataSource: this._drawingsList };
+    this.clearRowSelection();   
   }
 
   get drawingsList(): Drawing[] {
@@ -84,7 +85,6 @@ export class CompareDrawingsListComponent implements OnInit {
   }
 
   onRowPrepared(e) {
-    this.clearRowSelection();   
     if (e.rowType === 'data') {
       if (!e.data?.scale || e.data?.hasAnnotations) {
         e.rowElement.classList.add('disable-data-row');
@@ -99,6 +99,6 @@ export class CompareDrawingsListComponent implements OnInit {
   }
 
   clearRowSelection() {
-    this.mepGrid.dxGrid?.instance.deselectAll();
+    this.mepGrid?.dxGrid?.instance.deselectAll();
   }
 }

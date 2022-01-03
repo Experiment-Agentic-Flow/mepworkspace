@@ -37,4 +37,10 @@ describe('CompareDrawingsToolbarComponent', () => {
     fixture.detectChanges();
     expect(drawings.textContent).toContain('dummy vs. dummy1');
   });
+
+  it('should deactivate the drawing compare mode on click of cancel button', () => {
+    spyOn(component.deactivateDrawingCompareMode, 'emit');
+    component.cancelDrawingCompare();
+    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled()
+  });
 });

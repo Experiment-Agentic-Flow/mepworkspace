@@ -117,6 +117,7 @@
   *ngIf="isInDrawingCompareMode" 
   [activeDrawing]="activeDrawing" 
   [selectedDrawingToCompare]="selectedDrawingToCompare"
+  (deactivateDrawingCompareMode)="deactivateDrawingCompareMode(false)"
 ></mep-compare-drawings-toolbar>
 
 <div id="takeoffMasterContainer" class="takeoff-master-container">

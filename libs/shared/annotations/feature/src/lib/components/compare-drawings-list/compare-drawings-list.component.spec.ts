@@ -113,10 +113,10 @@ describe('CompareDrawingsListComponent', () => {
   });
 
   it('should clear the row selection once the modal is shown', () => {
-    spyOn(component, 'clearRowSelection');
+    spyOn(gridMockData.rowElement.classList, 'add');
     fixture.detectChanges();
     component.onRowPrepared(gridMockData);
-    expect(component.clearRowSelection).toHaveBeenCalled();
+    expect(gridMockData.rowElement.classList.add).toHaveBeenCalled();
   });
   
   it('should set specific configuration to the mep-grid', () => {
@@ -131,4 +131,15 @@ describe('CompareDrawingsListComponent', () => {
     expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
     expect(mepGrid.gridOptions.editing.mode).toBeUndefined();
   });
+
+  it('should clear the grid row selection', () => {
+    component.drawingsList = mockList;
+    component.gridOptions = getMockGridOptions();
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.clearRowSelection();
+    fixture.detectChanges();
+    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+  });
+
 });

@@ -3660,5 +3660,31 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.compareDrawings();
       expect(component.isInDrawingCompareMode).toBeTruthy();
     });
+
+    it('should emit the activate drawing compare event to parent component', () => {
+      spyOn(component.drawingCompareModeActivated, 'emit');
+      component.compareDrawings();
+      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('On Drawing Compare Deactivated', () => {
+
+    it('should deactivate the drawing compare mode', () => {
+      component.deactivateDrawingCompareMode();
+      expect(component.isInDrawingCompareMode).toBeFalsy();
+    });
+
+    it('should open left navigation panel', () => {
+      spyOn(navigationFacade,'setIsSidebarShown');
+      component.deactivateDrawingCompareMode();
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit the deactivate event to parent component', () => {
+      spyOn(component.drawingCompareModeActivated, 'emit');
+      component.deactivateDrawingCompareMode();
+      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalledWith(false);
+    });
   });
 });

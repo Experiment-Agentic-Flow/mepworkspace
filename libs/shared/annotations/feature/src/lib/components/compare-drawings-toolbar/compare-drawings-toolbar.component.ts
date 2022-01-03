@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
@@ -10,5 +10,11 @@ export class CompareDrawingsToolbarComponent {
 
   @Input() activeDrawing: Drawing;
   @Input() selectedDrawingToCompare: Drawing;
+
+  @Output() deactivateDrawingCompareMode = new EventEmitter<boolean>();
+
+  cancelDrawingCompare(): void {
+    this.deactivateDrawingCompareMode.emit(true);
+  }
 
 }
