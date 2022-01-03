@@ -759,7 +759,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
+      case CANVAS_CALLBACK.updateAnnotationReviewCallback:
+        this.updateAnnotationReview(event.data.target)        
+        break; 
     }
+  }
+
+  private updateAnnotationReview(annotation: any) {
+    this.canvasManager.updateAnnotationReviewStyle(annotation);
+    this.stateService.changeMatchSelection(annotation.searchId, annotation.className, annotation.selected);
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
