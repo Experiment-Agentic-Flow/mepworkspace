@@ -1293,6 +1293,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isDrawingCompareListDialogVisible = false;
     this.isDrawingSelectedToCompare = false;
   }
+  
+  deactivateDrawingCompareMode() {
+    this.isInDrawingCompareMode = false;
+    this.navigationFacade.setIsSidebarShown(true);
+    this.drawingCompareModeActivated.emit(false);
+  }
 
   compareDrawings() {
     this.isDrawingCompareListDialogVisible = false;
