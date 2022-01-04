@@ -7,7 +7,7 @@
   bottom: 0;
   top: 0;
   height: 100%;
-  z-index: 10012;
+  z-index: 1600;
   background-color: rgba($col_gray_8, 0.6);
   & #replaceItemSlider {
     .takeoff-toolbar-container .takeoff-dx-toolbar {
@@ -74,6 +74,7 @@
       max-height: 70px;
       padding: 8px;
       justify-content: flex-end;
+      z-index: 1700;
     }
     .replace-item {
       min-width: 100px;
