@@ -14,6 +14,7 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -46,11 +47,14 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
     private distributorPricingService: DistributorPricingService,
-    private router: Router
+    private router: Router,
+    private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
+    private translocoLocaleService: TranslocoLocaleService,
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
+        this.selectedDistributors=selectedDistributors;
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
@@ -58,6 +62,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
 
+  private localizeNumber = (
+    value: any,
+    type: NumberTypes,
+    minimumFractionDigits: number,
+    maximumFractionDigits: number
+  ) => {
+    return this.translocoLocaleService.localizeNumber(value, type, undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+  };
   ngOnInit(): void {
     combineLatest([this.correlationId$, this.stateService.sessionToken$])
       .pipe(
@@ -85,6 +100,63 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
+    this.gridOptions.summary = this.setupPricingResultsTotals();
+  }
+
+  private setupPricingResultsTotals() {
+    var summaryConfig= {
+      totalsLabelText: 'Totals',
+      groupItems: [
+        {
+          column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+        {
+          column: this.pricingResultsGridColumnDefinition.budget.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.pricingResultsGridColumnDefinition.budget.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+      ],
+      totalItems: [
+        {
+          column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+        {
+          column: this.pricingResultsGridColumnDefinition.budget.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+      ],
+    };
+
+    this.selectedDistributors.forEach(distributor => {
+      summaryConfig.groupItems.push( {
+        column: distributor.distributorId,
+        summaryType: 'distributorSelectedPriceSum',
+        showInGroupFooter: false,
+        alignByColumn: true,
+        showInColumn: distributor.distributorId,
+        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+      })
+
+      summaryConfig.totalItems.push(
+        {
+          column: distributor.distributorId,
+          summaryType: 'distributorSelectedPriceSum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+      )
+    });
+    return summaryConfig
   }
 
   onPricingStatusHidden(isSuccess: Boolean) {
