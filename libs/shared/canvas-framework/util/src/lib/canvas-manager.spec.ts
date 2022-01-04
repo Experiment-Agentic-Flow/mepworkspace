@@ -1735,6 +1735,7 @@ describe('CanvasManager', () => {
               radius: result.width,
               selected: testcase.expectedSelected,
               baseFill: testcase.color,
+              counted: result.counted
             };
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1773,6 +1774,7 @@ describe('CanvasManager', () => {
             radius: result.height,
             selected: false,
             baseFill: REVIEW_COLOR.yellow,
+            counted: result.counted
           };
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1908,6 +1910,20 @@ describe('CanvasManager', () => {
     canvasManager.setShowSegmentLength(true);
  
     expect(Config.showSegmentLength).toBeTruthy();
+   });
+
+   describe('updateAnnotationReviewStyle', () => {
+     it('should setObjectSpecialStyle', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
+     });
+
+     it('should requestRenderAll', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+     });
    });
 
 });
