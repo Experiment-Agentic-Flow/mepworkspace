@@ -81,4 +81,8 @@ export const changeFilterProperties = createAction(
   props<{ filters: FilterProperties }>()
 );
 
+export const createView = createAction('[Entity] CREATE_VIEW', props<{ filters: FilterProperties }>());
+
+export const createViewSuccess = createAction('[Entity] CREATE_VIEW_SUCCESS');
+
 export const resetDetailsFilters = createAction('[Entity] RESET_DETAILS_FILTERS');

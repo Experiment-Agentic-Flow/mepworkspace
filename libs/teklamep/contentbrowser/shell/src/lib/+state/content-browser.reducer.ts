@@ -22,6 +22,7 @@ export interface TreeViewState {
  */
 export interface EntityState {
   selectedEntity: any;
+  isViewCreated: boolean;
   filters: FilterProperties;
 }
 
@@ -41,6 +42,7 @@ export const initialTreeViewState: TreeViewState = {
  */
 export const initialEntityState: EntityState = {
   selectedEntity: {},
+  isViewCreated: false,
   filters: {
     manufacturers: [],
     discipline: emptyString,
@@ -98,6 +100,13 @@ const entityReducer = createReducer(
     })
   ),
   on(
+    ContentBrowserActions.createViewSuccess,
+    (state): EntityState => ({
+      ...state,
+      isViewCreated: true,
+    })
+  ),
+  on(
     ContentBrowserActions.changeSelectedManufacturerOrDiscipline,
     (state): EntityState => ({
       ...state,
@@ -143,6 +152,7 @@ const entityReducer = createReducer(
     ContentBrowserActions.resetDetailsFilters,
     (state): EntityState => ({
       ...state,
+      isViewCreated: false,
       filters: {
         manufacturers: state.filters.discipline ? [] : state.filters.manufacturers,
         discipline: state.filters.discipline,
