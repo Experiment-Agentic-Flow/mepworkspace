@@ -27,6 +27,7 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
+import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import { QuantityPopupComponent } from './components/quantity-popup/quantity-pop
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
     AnnotationMergeToastComponent,
-    QuantityPopupComponent
+    QuantityPopupComponent,
+    AnnotationAdderElevationComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

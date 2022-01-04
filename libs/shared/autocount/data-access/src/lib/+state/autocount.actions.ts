@@ -35,10 +35,18 @@ export const setTranslationLoaded = createAction(
   })
 );
 
-export const deletePatternSearchMatches = createAction('[Autocount] Delete Matches', (searchId: string, matches: string[]) => ({
-  searchId,
-  matches,
-}));
+export const changeMatchSelection = createAction(
+  '[Autocount] Change Serach Match Selection',
+  (payload: { searchId: string; className: string; isSelected: boolean }) => payload
+);
+
+export const deletePatternSearchMatches = createAction(
+  '[Autocount] Delete Matches',
+  (searchId: string, matches: string[]) => ({
+    searchId,
+    matches,
+  })
+);
 
 export const deletePatternSearchMatchesSuccess = createAction(
   '[Autocount] Delete Matches Success',

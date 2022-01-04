@@ -99,6 +99,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_CreateJobs: boolean;
   TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_KeyboardShortcuts: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -153,5 +154,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
   TruEst_LC_TrimbleConversionService: false,
-  TruEst_LC_DrawingCompare: false
+  TruEst_LC_DrawingCompare: false,
+  TruEst_LC_KeyboardShortcuts: false
 };

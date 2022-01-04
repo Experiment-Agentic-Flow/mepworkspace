@@ -801,7 +801,7 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getCountedValueByAnnotationId(storeState);
       expect(result).toBeUndefined();
     });
-    
+
     it('should return false when annotations do not have counted property', () => {
       storeState = {
         annotations: {
@@ -930,4 +930,238 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual(selectedAnnotations);
     });
   });
+
+  describe('getSelectedConnectedLineCircleAnnotation', () => {
+    it('should return selectedAnnotation with adder value if it is having selected annotationId when grouptype is connectedLine and type is circle', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  adder: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const expectedAnnotationsResult = <any>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        adder: 12,
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      };
+      const result = annotationsQuery.getSelectedConnectedLineCircleAnnotation(storeState);
+      expect(result).toEqual(expectedAnnotationsResult);
+    });
+
+    it('should not return selectedAnnotation when the selected annotation group is undefined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationId: 'test-1',
+        },
+      };
+      expect(annotationsQuery.getSelectedConnectedLineCircleAnnotation(storeState)).toEqual(undefined);
+    });
+  });
+
+  describe('getSelectedAnnotationHasAdderOrElevation', () => {
+   it('should return adder if the selected annotation is having adder property', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  adder: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(storeState)).toEqual('adder');
+    });
+
+    it('should return elevation if the selected annotation is having elevation property', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  elevation: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(storeState)).toEqual('elevation');
+    });
+
+    it('should return null if the selected annotation is undefined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-3',
+                  type: AnnotationsConstants.TYPE.circle,
+                  elevation: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(storeState)).toEqual(null);
+    });
+  });
+
+  it('should return null if the selected annotation is not having any properties', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: 'id-1',
+        selectedAnnotationId: 'test-1',
+        annotationGroups: <AnnotationGroup[]>[
+          {
+            id: 'id-1',
+            annotations: [
+              <Annotation>{
+                id: 'test-1',
+                type: AnnotationsConstants.TYPE.circle,
+                groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(storeState)).toEqual(null);
+  });
+
+  describe('getSelectedAnnotationAdderElevationValue', () => {
+    it('should return adder value if the selected annotation is having adder value', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  adder: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationAdderElevationValue(storeState)).toEqual(12);
+    });
+
+    it('should return elevation value if the selected annotation is having elevation value', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  adder: null,
+                  elevation: 12,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationAdderElevationValue(storeState)).toEqual(12);
+    });
+
+    it('should return undefined if the selected annotation group is not defined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-2',
+
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.line,
+                  adder: null,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotationAdderElevationValue(storeState)).toEqual(undefined);
+    });
+
+    it('should return undefined if the selected annotation is undefined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationId: 'test-1',
+        },
+      };
+       expect(annotationsQuery.getSelectedAnnotationAdderElevationValue(storeState)).toEqual(undefined);
+    });
+  })
 });
