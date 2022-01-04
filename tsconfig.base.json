@@ -226,7 +226,8 @@
       "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
       "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
-      "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"]
+      "@hcworkspace/cxui/procurement-projects/feature": ["libs/cxui/procurement-projects/feature/src/index.ts"],
+      "@hcworkspace/cxui/procurement-projects/model": ["libs/cxui/procurement-projects/model/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

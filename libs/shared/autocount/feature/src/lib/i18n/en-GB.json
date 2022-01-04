@@ -2,7 +2,8 @@
   "action": {
     "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
     "deleteSearchSuccess": "Auto Count was successfully deleted",
-    "deleteSearchFailed": "Failed to delete"
+    "deleteSearchFailed": "Failed to delete",
+    "deleteMatchSuccess": "Match deleted"
   },
   "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
@@ -20,6 +21,7 @@
     "searchButton": "Search",
     "autoCountLabel": "Auto Count",
     "primarySearchLabel": "New Primary Search",
+    "secondarySearchLabel": "New Secondary Search",
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "confidenceLabel": "Confidence",
@@ -54,5 +56,11 @@
     "commentLabel": "Choose the search(s) you wish to repeat, then select the drawing(s) you wish to search on",
     "previousSearchesLabel": "Previous Searches",
     "drawingsLabel": "Drawings"
+  },
+  "deleteConfirmation": {
+    "title": "Confirm changes",
+    "content": "Permanently Delete Item?",
+    "confirmButton": "Yes, Delete",
+    "cancelButton": "Cancel"
   }
 }

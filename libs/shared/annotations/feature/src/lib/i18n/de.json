@@ -31,6 +31,7 @@
     "polygonWorkspace": "Polygon-Arbeitsbereich",
     "dimensionLine": "Abmessung",
     "pointGroup": "Anzahl",
+    "searchResults": "Anzahl",
     "connectedLine": "Länge",
     "connectedPolygon": "Polygon",
     "rectangle": "Rechteck",
@@ -50,8 +51,9 @@
     "nameRequired": "Name ist erforderlich",
     "scaleLabel": "Masstab",
     "pointText": "Punkttext",
-    "pointTextPlaceholder": "Punkttext eingeben"
-
+    "pointTextPlaceholder": "Punkttext eingeben",
+    "adderLabel": "Addierer",
+    "elevationLabel": "Höhe"
   },
   "sidebar": {
     "annotation": "Anmerkung",

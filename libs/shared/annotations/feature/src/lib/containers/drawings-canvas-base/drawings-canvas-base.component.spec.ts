@@ -20,7 +20,8 @@ import {
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  Scale
+  Scale,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -39,7 +40,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
-
+import { using } from 'jasmine-test-cases';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -270,7 +271,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         adderValue: 15
       }),
       selectedSearchId$: of(),
-      setSelectedSearchId() {},
+      setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
+      changeMatchSelection: jasmine.createSpy('changeMatchSelection'),
     };
 
     scalesService = <any>{
@@ -366,9 +368,17 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
   });
 
-  it('scales$ should be stateService.allScales$', () => {
-    // must be defined for use in template
-    expect(component.scales$).toBe(scalesService.scales$);
+  it('scales$ should be scaleService.scales$', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+    annotationsFacade.annotationGroups$ = of(groups);
+    const scalesService = TestBed.inject(ScalesService);
+    scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.getScalesData();
+    fixture.detectChanges();
+    component.scales$.subscribe((scales) => {
+      expect(scales.length).toEqual(1);
+    });
   });
 
   describe('canvasSettings$', () => {
@@ -592,17 +602,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should hide the AutoCountSearchPattern dialog if AutoCount tool is activated again', (done) => {
-        component.isAutoCountSearchPatternVisibleSubject.next(true);
+      it('should hide the AutoCountPanel dialog if AutoCount tool is activated again', () => {
+        component.isAutoCountPanelOpen = true;
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next(TOOLS.autoCount);
 
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
+        expect(component.isAutoCountPanelOpen).toEqual(false);
       });
-
       
     });
 
@@ -2618,8 +2624,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         [true, false].forEach((value) =>
           it(`should provide value (${value}) based on feature flag`, () => {
             const stateService = TestBed.inject(StateService);
-            stateService.featureAnnotationProperties$ = hot('a', { a: value });
-
+            stateService.featureAnnotationProperties$ = hot('a', { a: value }); 
+           
             component.ngOnInit();
             fixture.detectChanges();
 
@@ -2702,6 +2708,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
         expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
+      });
+
+      it('should show AutocountPanel when no review on drawing in progress', () => {
+        component.isAutoCountPanelOpen = false; 
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+
+        component.onAutoCountToastCancelled();
+        
+        expect(component.isAutoCountPanelOpen).toEqual(true);
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
@@ -3308,17 +3324,39 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onCloseAutoCountSearchPattern', () => {
-    it('should close search pattern dialog', () => {
+    it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
       component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
 
-      component.onCloseAutoCountSearchPattern();
+      component.onCloseAutoCountSearchPattern(undefined);
 
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
+          expect(resultsValue).toEqual(false);
+          done();
+        });
+      });
+    });
+
+    it('if given a parent search id, should close create popup and open results popup', (done) => {
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(false);
+
+      component.onCloseAutoCountSearchPattern('parent-search-id');
+
+      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+        expect(createValue).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+          expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
+          expect(resultsValue).toEqual(true);
+          done();
+        });
       });
     });
   });
-  
+
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },
@@ -3441,29 +3479,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       
       expect(component.isAutoCountToasterShown).toEqual(true);
     });
+
+    it('should hide AutocountPanel when review on drawing is in progress', () => {      
+      component.isAutoCountPanelOpen = true;
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      canvasService.reviewOnDrawingInProgress$ = of(true);
+      
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
   });
 
   describe('isAutoCountSearchPatternVisible$', () => {
-    it('should hide AutoCountSearchResult dialog when AutoCountSearchPattern gets visible', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
+    using
+    .cases([true], [false])
+    .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
+      component.isAutoCountPanelOpen = value;
+      component.isAutoCountSearchPatternVisibleSubject.next(value);
 
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
+      expect(component.isAutoCountPanelOpen).toEqual(!value);
     });
   });
 
   describe('isAutoCountSearchResultVisible$', () => {
-    it('should hide AutoCountSearchPattern dialog when AutoCountSearchResult gets visible', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(true);
+    using
+    .cases([true], [false])
+    .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {      
+      component.isAutoCountPanelOpen = value;
+      component.isAutoCountSearchResultVisibleSubject.next(value);
 
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
+      expect(component.isAutoCountPanelOpen).toEqual(!value);
     });
   });  
 
@@ -3498,7 +3546,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onShowRepeatSearch()', () => {
-    it('shoul display auto count repeat search dialog and reset active tool', () => {
+    it('should display auto count repeat search dialog and reset active tool', () => {
       component.isAutoCountRepeatSearchVisible = false;
 
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
@@ -3511,15 +3559,32 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
       expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
     });
+
+    it('should hide AutoCountPanel', () => {
+      component.isAutoCountPanelOpen = true;
+
+      component.onShowRepeatSearch();
+
+      expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
   });
 
   describe('onCloseAutoCountRepeatSearch()', () => {
-    it('shoul hide auto count repeat search dialog', () => {
+    it('should hide auto count repeat search dialog', () => {
       component.isAutoCountRepeatSearchVisible = true;
 
       component.onCloseAutoCountRepeatSearch();
 
       expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+    });
+
+    it('should show AutoCountPanel', () => {
+      component.isAutoCountPanelOpen = false;
+
+      component.onCloseAutoCountRepeatSearch();
+
+      expect(component.isAutoCountPanelOpen).toEqual(true);
     });
   });
 
@@ -3552,5 +3617,37 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.removeAnnotationGroupById as jasmine.Spy).toHaveBeenCalled();
     });
+  });
+
+  describe('updateAnnotationReviewCallback', () => {
+    it('should updateAnnotationReviewStyle', () => {      
+      const target: any = {
+        searchId: '_searchId_',
+        className: '_className_',
+        selectId: '_selectId_',
+      };
+
+      component.onNotifyUser({
+        name: CANVAS_CALLBACK.updateAnnotationReviewCallback,
+        data: { target },
+      });
+
+      expect(canvasManager.updateAnnotationReviewStyle as jasmine.Spy).toHaveBeenCalledWith(target);
+    });
+
+    it('should changeMatchSelection', () => {
+      const target: any = {
+        searchId: '_searchId_',
+        className: '_className_',
+        selectId: '_selectId_',
+      };
+      component.onNotifyUser({
+        name: CANVAS_CALLBACK.updateAnnotationReviewCallback,
+        data: { target },
+      });
+
+      expect(stateService.changeMatchSelection as jasmine.Spy ).toHaveBeenCalledWith(target.searchId, target.className, target.selected);
+    });
+
   });
 });

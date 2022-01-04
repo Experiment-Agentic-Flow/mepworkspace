@@ -23,6 +23,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -87,6 +88,8 @@ describe('SummaryGridComponent', () => {
         filter$: of(),
       });
 
+      const toastServiceStub = MockService(ToastService);
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
@@ -101,6 +104,7 @@ describe('SummaryGridComponent', () => {
           { provide: SummaryDataAccessConfig, useValue: {} },
           { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
+          { provide: ToastService, useFactory: () => toastServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -1479,7 +1483,7 @@ describe('SummaryGridComponent', () => {
     expect(component.workBreakdownTrees).toEqual(expectedResult);
   });
 
-  fdescribe('Supplier Pricing', () => {
+  describe('Supplier Pricing', () => {
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = of(true);
@@ -1507,6 +1511,30 @@ describe('SummaryGridComponent', () => {
       component.onPricingStatusHidden(true);
   
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should show a success message when the pricing request completes successfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('summary.grid.priceUpdateSuccessMessage')
+      .and.returnValue('translated-success-message');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
   
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {

@@ -9,6 +9,7 @@ describe('Distributor Pricing Reducer', () => {
     initialState = {
       correlationId: undefined,
       selectedDistributors: [],
+      isApplyingPrices: false,
     };
   });
 
@@ -73,13 +74,35 @@ describe('Distributor Pricing Reducer', () => {
   });
 
   describe('pricingRequestCompleted', () => {
-    it('should clear the correlation id after pricing request is complete', () => {
+    it('should reset the feature state', () => {
       const newState = distributorPricingReducer(
         { ...initialState, correlationId: '1' },
         DistributorPricingActions.pricingRequestCompleted()
       );
 
-      expect(newState.correlationId).toBeUndefined();
+      expect(newState).toEqual(initialState);
+    });
+  });
+
+  describe('pricingRequestCancelled', () => {
+    it('should reset the feature state', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, isApplyingPrices: true },
+        DistributorPricingActions.pricingRequestCompleted()
+      );
+
+      expect(newState).toEqual(initialState);
+    });
+  });
+
+  describe('applyPricingSelections', () => {
+    it('should update the flag in state to indicate prices are being applied', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, isApplyingPrices: false },
+        DistributorPricingActions.applyPricingSelections()
+      );
+
+      expect(newState.isApplyingPrices).toBeTruthy();
     });
   });
 });

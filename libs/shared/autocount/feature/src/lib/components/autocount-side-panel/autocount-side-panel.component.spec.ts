@@ -269,6 +269,27 @@ describe('AutocountSidePanelComponent', () => {
       );
     });
 
+    it('should restore selected items if can be found in activeDrawingSearches', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      initComponent();
+      component.selectedSearches = [searchResult];
+      component.ngOnInit();
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should empty selected items if cannot be found in activeDrawingSearches', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      initComponent();
+      const otherSearchResult = { ...searchResult };
+      otherSearchResult.searchId = '__otherId__';
+
+      component.selectedSearches = [otherSearchResult];
+      component.ngOnInit();
+
+      expect(component.selectedSearches).toEqual([]);
+    });
+
     describe('reloadPendingSearches', () => {
       it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
         autocountFacade.activeDrawingSearches$ = of(null);
@@ -552,5 +573,48 @@ describe('AutocountSidePanelComponent', () => {
       fixture.detectChanges();
       expect(repeatSearchClickedSpy).toHaveBeenCalled();
     }));
+  });
+
+  describe('onSelectionChanged', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+    it('should remove item from selected items', () => {      
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [searchResult], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([]);
+    });
+
+    it('should not remove item from selected items if cannot be found', () => {
+      component.selectedSearches = [searchResult];
+      const selectedSearchResult = { ...searchResult };
+      selectedSearchResult.searchId = '__selectedSerachId__';
+      component.onSelectionChanged({ removedItems: [selectedSearchResult], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should add item in selected items', () => {
+      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should not change selection for no removed and no added items', () => {
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should not add twice the same search item', () => {
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+      expect(component.selectedSearches.length).toEqual(1);
+    });
+
   });
 });
