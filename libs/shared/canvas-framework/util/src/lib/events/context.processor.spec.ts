@@ -156,6 +156,15 @@ describe('ContextProcessor', () => {
       } as ContextInfo);
       expect(result).toBe(true);
     });
+    
+    it('should return true for a search result run with 1 object', () => {
+      const result = contextProcessor.canEndRun({
+        activeRun: true,
+        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+        runLength: 1,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
   });
 
   describe('canToggleAddersAndElevations', () => {
@@ -214,7 +223,11 @@ describe('ContextProcessor', () => {
     });
 
     describe('if run is active', () => {
-      [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.pointGroup].forEach((groupType) =>
+      [
+        AnnotationsConstants.GROUP_TYPE.connectedLine,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
+      ].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canCancelRun({
             activeRun: true,
@@ -237,7 +250,6 @@ describe('ContextProcessor', () => {
         AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
         AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
@@ -355,7 +367,7 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
 
       const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
-      
+
       expect(result).toBe(true);
       expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject);
     });
@@ -378,9 +390,9 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
-        group: [{ id: 'a1' },{ id: 'b2' }]
+        group: [{ id: 'a1' }, { id: 'b2' }],
       };
 
       const result = contextProcessor.canSplit(mock as ContextInfo);
@@ -407,9 +419,9 @@ describe('ContextProcessor', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
       const mock = {
         activeRun: false,
-        selectedObject: { id: 'a1' }, 
+        selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
-        group: [{ id: 'a1' },{ id: 'b2' }]
+        group: [{ id: 'a1' }, { id: 'b2' }],
       };
 
       const result = contextProcessor.canMerge(mock as ContextInfo);

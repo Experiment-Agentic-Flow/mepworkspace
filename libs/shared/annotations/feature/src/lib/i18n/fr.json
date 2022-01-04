@@ -31,6 +31,7 @@
     "polygonWorkspace": "Espace de travail polygone",
     "dimensionLine": "Dimension",
     "pointGroup": "Coût",
+    "searchResults": "Coût",
     "connectedLine": "Longueur",
     "connectedPolygon": "Polygone",
     "rectangle": "Rectangle",
@@ -50,7 +51,9 @@
     "nameRequired": "Le nom est requis",
     "scaleLabel": "Échelle",
     "pointText": "Texte de puce",
-    "pointTextPlaceholder": "Entrer le texte de puce"
+    "pointTextPlaceholder": "Entrer le texte de puce",
+    "adderLabel": "Additionneur",
+    "elevationLabel": "Élévation"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -91,5 +94,14 @@
     "deleteButton": "Supprimer",
     "cancelButton": "Annuler",
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Mesure de longueur",
+    "enterTotalLength": "Veuillez saisir la longueur totale",
+    "quantity": "Quantité",
+    "enterQuantity": "Saisir la quantité",
+    "quantityRequired": "La quantité est requise",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
   }
 }

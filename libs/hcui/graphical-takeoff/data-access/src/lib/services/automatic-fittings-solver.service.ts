@@ -13,7 +13,7 @@ export class AutomaticFittingsSolverService {
     annotationGroup: AnnotationGroup,
     estimateLineItem: EstimateLineItem
   ): Observable<EstimateLineItem[]> {
-    if (annotationGroup == null || annotationGroup.annotations == null) {
+    if (annotationGroup == null || annotationGroup.annotations == null  || annotationGroup.annotations.length === 0) {
       return of([]);
     }
     if (estimateLineItem == null) {
@@ -46,6 +46,12 @@ export class AutomaticFittingsSolverService {
     annotationGroupId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
+
+    let itemDescription = `${this.translocoService.translate('graphicalTakeoff.automaticFittings.bend')} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} | ${estimateLineItem.itemDescription}`;
+    if(estimateLineItem.sizeString) {
+      itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
+    }
+
     return {
       annotationGroupId: annotationGroupId,
       catalog: Catalog.Custom,
@@ -55,11 +61,7 @@ export class AutomaticFittingsSolverService {
       estimateId: estimateLineItem.estimateId,
       id: null,
       isAssembly: false,
-      itemDescription: `${this.translocoService.translate(
-        'graphicalTakeoff.automaticFittings.bend'
-      )} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${
-        estimateLineItem.itemDescription
-      } ${estimateLineItem.sizeString}`,
+      itemDescription: itemDescription,
       itemId: null,
       itemType: '',
       labor: 0,

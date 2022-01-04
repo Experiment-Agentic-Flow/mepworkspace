@@ -1,17 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import {
+  applyPricingSelectionsSuccess,
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of, EMPTY } from 'rxjs';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
+
+class StubComponent {}
 
 describe('PriceResultsComponent', () => {
   let component: PricingResultsComponent;
@@ -24,14 +30,24 @@ describe('PriceResultsComponent', () => {
     });
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
+      startingBreadcrumb$: of([]),
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => <any>{},
       acceptDistributorPrice: (id: string, distributorId: string) => <any>{},
       clearAcceptedDistributorPrice: (id: string) => <any>{},
+      applyPricingSelections: (id: string) => <any>{},
     });
+
+    const routes: Routes = [
+      {
+        path: '',
+        component: StubComponent,
+      },
+    ];
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
       declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -98,7 +114,7 @@ describe('PriceResultsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh() {},
+            refresh: jasmine.createSpy('refresh'),
           },
         },
       };
@@ -107,22 +123,15 @@ describe('PriceResultsComponent', () => {
         .injector.get(PricingStatusComponent);
     });
 
-    it('should should set method name to stop loader', () => {
-      expect(pricingStatusComponent.methodName).toEqual('DistributorPricesReceived');
-    });
-
-    it('should not show loader if close loader emitted', () => {
-      pricingStatusComponent.close.emit(false);
+    it('should NOT refresh the grid when the pricing status closes with failure', () => {
+      pricingStatusComponent.hidden.emit(false);
       fixture.detectChanges();
-
-      const statusComponent = fixture.debugElement.query(By.directive(PricingStatusComponent));
-      expect(statusComponent).toBeNull();
+      
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
 
-    it('should refresh grid when loader is stopped', () => {
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-
-      pricingStatusComponent.close.emit(true);
+    it('should refresh grid when the pricing status closes with success', () => {
+      pricingStatusComponent.hidden.emit(true);
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
@@ -209,6 +218,91 @@ describe('PriceResultsComponent', () => {
 
       expect(distributorPricingService.clearAcceptedDistributorPrice).toHaveBeenCalledWith('12345');
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('Should not increase the selected price count if there is already a distributor selected for that row', () => {    
+      let result;
+      component.priceSelectedCount$.subscribe(c => {
+        result = c;
+      })
+
+      component.onCellClicked({
+        rowType: 'data',
+        key: '12345',
+        column: { dataField: '6789' } as any,
+        data: { distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }, { distributorId: '213', isSelected: true, isPriceExists: true }] },
+      } as any);
+
+      expect(result).toEqual(0);      
+    });
+  });
+
+  describe('applySelectionsButton', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('distributorPricing.priceResultsPage.applySelections', undefined, 'en')
+        .and.returnValue('translated-label');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+        .nativeElement as HTMLButtonElement;
+
+      expect(btnApplySelections.textContent).toContain('translated-label');
+    });
+
+    it('should be disabled if there are no prices selected', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      component.priceSelectedCount$ = new BehaviorSubject(0);
+      fixture.detectChanges();
+
+      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+        .nativeElement as HTMLButtonElement;
+      expect(btnApplySelections.disabled).toBe(true);
+    });
+
+    it('should be enabled if there prices are selected', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      component.priceSelectedCount$ = new BehaviorSubject(0);
+      component.priceSelectedCount$.next(1);
+      fixture.detectChanges();
+
+      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+        .nativeElement as HTMLButtonElement;
+      expect(btnApplySelections.disabled).toBe(false);
+    });
+
+    it('should navigate to the summary page on apply selections success', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([{ name: 'summary', path: '/summary' }]);
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      component.priceSelectedCount$ = new BehaviorSubject<number>(1);
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'navigate');
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const applyPricingSelectionsSuccessSubject = new Subject<any>();
+      distributorPricingFacade.isApplyPricingSelectionsSuccess$ = applyPricingSelectionsSuccessSubject.asObservable();
+      fixture.detectChanges();
+
+      const btnApplySelections = fixture.debugElement.query(By.css('#btnApplySelections'))
+        .nativeElement as HTMLButtonElement;
+      btnApplySelections.click();
+      fixture.detectChanges();
+
+      applyPricingSelectionsSuccessSubject.next({});
+      fixture.detectChanges();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/summary']);
     });
   });
 });

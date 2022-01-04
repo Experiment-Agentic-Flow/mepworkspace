@@ -45,4 +45,25 @@ describe('DrawingGridColumnDefinition', () =>
     });
   });
 
+  describe('Name calculateCellValue', () => {
+    it(`should show first 250 characters if name exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const langLengthText = 'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
+
+      expect(definitions.name.calculateCellValue({ name: langLengthText })).not.toEqual(langLengthText);
+    });
+
+    it(`should show name if name not exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ name: 'Test' })).toEqual('Test');
+    });
+    
+    it(`should check rowData have name property`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
+    });
+  });
+
 });

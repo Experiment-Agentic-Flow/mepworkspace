@@ -118,6 +118,7 @@ export default class PatternSearchTool extends AnnotationTool {
         patternHeight,
         patternX,
         patternY,
+        secondarySearchArea: ActiveTool.tool.secondarySearchArea,
       });
 
       this.resetToolState();

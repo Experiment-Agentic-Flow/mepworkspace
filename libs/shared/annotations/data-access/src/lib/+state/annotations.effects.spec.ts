@@ -378,7 +378,7 @@ const mockStyle = {
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-     
+
       const annotationGroupSaveObjects = [
         {
           annotationGroup:{
@@ -1063,7 +1063,7 @@ const mockStyle = {
         command: 'updateObjectLayer',
         commandArgs: {
           groupId: 'group1',
-          layerId: true,
+          layerId: '1',
         },
         executeImmediately: true
       }
@@ -1072,6 +1072,52 @@ const mockStyle = {
       actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('id') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.annotationLayerChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+    });
+  });
+
+  describe('annotationAdderElevationValueChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectAdderElevationValue',
+        commandArgs: {
+          groupId: 'group1',
+          selectedAnnotationId: 'sa1',
+          adderElevationValue: 12,
+          isAdder: true,
+        },
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      annotationFacade.selectedAnnotationId$ = of('sa1');
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
+    });
+
+    it('should dispatch setActiveCanvasCommand action with selectedAnnotationGroup$ as undefined', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectAdderElevationValue',
+        commandArgs: {
+          groupId: 'group1',
+          selectedAnnotationId: 'sa1',
+          adderElevationValue: 12,
+          isAdder: true,
+        },
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationGroup$ = of(undefined);
+      annotationFacade.selectedAnnotationId$ = of('sa1');
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 });

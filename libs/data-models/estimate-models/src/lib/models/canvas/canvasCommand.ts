@@ -85,6 +85,7 @@ export enum COMMAND {
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
+  updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
@@ -109,7 +110,8 @@ export enum COMMAND {
   updateObjectCountById = "updateObjectCountById",
   updateObjectLayer = "updateObjectLayer",
   drawReviewResults = "drawReviewResults",  
-  drawSearchResults = "drawSearchResults"
+  drawSearchResults = "drawSearchResults",
+  updateIsoLength = 'updateIsoLength'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -162,7 +164,8 @@ export enum CANVAS_CALLBACK {
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
-  activateMergeModeCallback = 'activateMergeModeCallback'
+  activateMergeModeCallback = 'activateMergeModeCallback',
+  updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {

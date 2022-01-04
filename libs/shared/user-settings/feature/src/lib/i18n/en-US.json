@@ -56,5 +56,8 @@
     "cacheMs": "Cache (ms)",
     "cacheMsDescription": "Customize the time (in milliseconds) for when dismissed (hidden) annotations are brought on screen (into view). Higher values may increase performance",
     "cacheMsError": "Cache must be between 100 ms and 5000 ms"
+  },
+  "keyboardShortcutsSettings": {
+    "keyboardShortcuts": "Keyboard Shortcuts"
   }
 }
