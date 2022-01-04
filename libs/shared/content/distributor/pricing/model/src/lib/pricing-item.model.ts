@@ -3,7 +3,7 @@ export interface PricingItem {
   itemDescription: string;
   size: string;
   quantity: number;
-  priceLaborUnit: string;
+  uom: number;
   source: string;
   budget: number;
 }

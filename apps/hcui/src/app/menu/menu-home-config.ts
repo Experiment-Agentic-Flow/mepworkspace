@@ -15,11 +15,7 @@ export class MenuHomeConfig {
   }
 
   private getMenuItems() {
-    const projectsOrEstimatesLink$ = this.licenseFacade.featureProjects$.pipe(
-      map((featureProjects) => {
-        return featureProjects ? [this.menuDefinition.projects()] : [this.menuDefinition.estimates()];
-      })
-    );
+    const projectsLink$ = [this.menuDefinition.projects()];
 
     const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
       map((featureDistributorManagement) => {
@@ -27,7 +23,7 @@ export class MenuHomeConfig {
       })
     );
 
-    this.menuOptions$ = combineLatest([projectsOrEstimatesLink$, distributorManagement$]).pipe(
+    this.menuOptions$ = combineLatest([projectsLink$, distributorManagement$]).pipe(
       map(([projectOrEstimates, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(projectOrEstimates);
 

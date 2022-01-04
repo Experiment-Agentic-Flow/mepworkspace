@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autocount-side-panel.component';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
+import { hot } from 'jasmine-marbles';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -135,10 +136,11 @@ describe('AutocountSidePanelComponent', () => {
 
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeDrawingSearches$ = NEVER;
+    autocountFacade.activeDrawingSearches$ = of([] as SearchResult[]);
 
     stateService = MockService(StateService);
     stateService.activeDrawing$ = NEVER;
+    stateService.allDrawings$ = NEVER;
 
     cropImageService = MockService(CropImageService);
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
@@ -228,6 +230,65 @@ describe('AutocountSidePanelComponent', () => {
 
       expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
     }));
+
+    it('should filter searches by the "isDone" and "isRepeatable" properties', () => {
+      const searches: SearchResult[] = [
+        { isDone: true, isRepeatable: true } as SearchResult,
+        { isDone: false, isRepeatable: false } as SearchResult,
+      ];
+
+      autocountFacade.activeDrawingSearches$ = of(searches);
+      stateService.activeDrawing$ = of({} as Drawing);
+      stateService.allDrawings$ = of([]);
+
+      initComponent();
+
+      const doneAndRepeatableSearches = searches.filter((search) => search.isDone && search.isRepeatable);
+      let results = [];
+
+      component.doneAndRepeatableSearches$.subscribe((searches) => (results = searches));
+
+      expect(results).toEqual(doneAndRepeatableSearches);
+    });
+
+    it('should filter drawings and exclude actual drawing', () => {
+      const actualDrawing: Drawing = { id: 'drawingId1', isDigitalDrawing: true } as Drawing;
+      const drawings: Drawing[] = [
+        actualDrawing,
+        { id: 'drawingId2', isDigitalDrawing: false } as Drawing,
+        { id: 'drawingId3', isDigitalDrawing: true } as Drawing,
+      ];
+
+      stateService.activeDrawing$ = of(actualDrawing);
+      stateService.allDrawings$ = hot('-a|', { a: drawings });
+
+      initComponent();
+
+      expect(component.targetDrawings$).toBeObservable(
+        hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id) })
+      );
+    });
+
+    it('should restore selected items if can be found in activeDrawingSearches', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      initComponent();
+      component.selectedSearches = [searchResult];
+      component.ngOnInit();
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should empty selected items if cannot be found in activeDrawingSearches', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      initComponent();
+      const otherSearchResult = { ...searchResult };
+      otherSearchResult.searchId = '__otherId__';
+
+      component.selectedSearches = [otherSearchResult];
+      component.ngOnInit();
+
+      expect(component.selectedSearches).toEqual([]);
+    });
 
     describe('reloadPendingSearches', () => {
       it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
@@ -500,5 +561,60 @@ describe('AutocountSidePanelComponent', () => {
       component.deleteSearchResult('searchId');
       expect(autocountFacade.deletePatternSearch).toHaveBeenCalledWith('searchId');
     });
+  });
+
+  describe('onRepeatSearchClicked', () => {
+    it('should emit repeatSearchClicked', fakeAsync(() => {
+      initComponent();
+      const repeatSearchClickedSpy = spyOn(component.repeatSearchClicked, 'emit');
+
+      component.onRepeatSearchClicked();
+
+      fixture.detectChanges();
+      expect(repeatSearchClickedSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('onSelectionChanged', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+    it('should remove item from selected items', () => {      
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [searchResult], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([]);
+    });
+
+    it('should not remove item from selected items if cannot be found', () => {
+      component.selectedSearches = [searchResult];
+      const selectedSearchResult = { ...searchResult };
+      selectedSearchResult.searchId = '__selectedSerachId__';
+      component.onSelectionChanged({ removedItems: [selectedSearchResult], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should add item in selected items', () => {
+      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should not change selection for no removed and no added items', () => {
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [], addedItems: [] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+    });
+
+    it('should not add twice the same search item', () => {
+      component.selectedSearches = [searchResult];
+      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
+
+      expect(component.selectedSearches).toEqual([searchResult]);
+      expect(component.selectedSearches.length).toEqual(1);
+    });
+
   });
 });

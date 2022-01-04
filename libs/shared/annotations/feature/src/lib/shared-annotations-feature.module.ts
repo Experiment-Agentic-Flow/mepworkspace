@@ -24,7 +24,10 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
+import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
+import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
+import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 
 @NgModule({
   imports: [
@@ -58,7 +61,10 @@ import { AnnotationMergeToastComponent } from './components/annotation-merge-toa
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
-    AnnotationMergeToastComponent
+    AnnotationPointTextComponent,
+    AnnotationMergeToastComponent,
+    QuantityPopupComponent,
+    AnnotationAdderElevationComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

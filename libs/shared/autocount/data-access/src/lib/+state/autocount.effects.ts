@@ -45,7 +45,7 @@ export class AutocountEffects {
         const drawingUrl = action.template.url;
         return this.autocountService.createPatternSearch(action.template).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCount.createSearchSuccess');
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.toastService.success(message);
 
             return AutocountActions.loadSearches(drawingUrl);
@@ -65,7 +65,7 @@ export class AutocountEffects {
         const searchId = action.searchId;
         return this.autocountService.deletePatternSearchResult(searchId).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCount.deleteSearchSuccess');
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
             this.toastService.success(message);
             return AutocountActions.deletePatternSearchSuccess(searchId);
           }),
@@ -82,10 +82,30 @@ export class AutocountEffects {
       ofType(AutocountActions.deletePatternSearchFailure),
       withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
       map(([_, activeDrawingUrl]) => {
-        const message = this.translocoService.translate('autoCount.deleteSearchFailed');
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
         this.toastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+
+  deleteMatches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchMatches),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const matches = action.matches;
+        return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteMatchSuccess');
+            this.toastService.success(message);
+            return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchMatchesFailure({ searchId, matches, error }));
+          })
+        );
       })
     )
   );

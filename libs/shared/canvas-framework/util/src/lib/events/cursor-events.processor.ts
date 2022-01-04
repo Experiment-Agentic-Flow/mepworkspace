@@ -3,7 +3,8 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import Constants from '../config/constants';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
+import Constants, { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextProcessor } from './context.processor';
 
@@ -14,13 +15,14 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private contextProcessor: ContextProcessor) {}
+  constructor(private contextProcessor: ContextProcessor, private activeCanvasService: ActiveCanvasService) {}
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
-
     const contextInfo = this.contextProcessor.buildContextInfo(pointer);
+
     if (contextInfo) {
+      contextInfo.canvasClickPoint = ActiveCanvas.canvas.getPointer(e);
       setTimeout(() => {
         // launching context menu via right click, so cancel pan toggle that may be also be initiated via right click
         ActiveCanvas.canvas.fire('pan:cancelled');
@@ -33,24 +35,21 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === 0 /** left */) {
-      let color: string;
-      if (target?.fill === 'rgba(255,255,0,0.4)') {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {      
+      //TODO: check if here is the proper place to handle colors 
+      if (!target || target.counted) {
         return;
       }
 
-      if (target.selected === true) {
-        color = 'rgba(255,0,0,0.4)'; //red
-        target.selected = false;
-      } else {
-        color = 'rgba(0,255,0,0.4)'; //green
-        target.selected = true;
-      }
+      target.set({
+        baseFill: target.selected === true ? REVIEW_COLOR.red : REVIEW_COLOR.green,
+      });
+      target.selected = !target.selected;
 
       CallbackHandler.invoke({
         name: Constants.CALLBACK.updateAnnotationReviewCallback,
         type: 'notify',
-        data: { target, color },
+        data: { target },
       });
     }
   }

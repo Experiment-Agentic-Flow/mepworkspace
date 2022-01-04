@@ -33,7 +33,7 @@ describe('EstimateTakeoffEffects', () => {
       },
       getDataSourceConfiguration() {
         return undefined;
-      }
+      },
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -669,6 +669,42 @@ describe('EstimateTakeoffEffects', () => {
       };
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: expectedEstimateLineItem }));
+    });
+  });
+
+  describe('createEstimateLineItems$', () => {
+    it('should call createMultipleEstimateLineItems() method and dispatch createLineItemsSuccess() action when service result is valid', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }, <any>{ id: '2' }];
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'createMultipleEstimateLineItems').and.returnValue(of(lineItems));
+
+      actions$.next(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.createEstimateLineItems$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: lineItems }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createMultipleEstimateLineItems()', () => {
+      actions$.next(EstimateTakeoffActions.createLineItems({ lineItems: [<any>{}] }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(estimateItemService, 'createMultipleEstimateLineItems').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.createEstimateLineItems$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

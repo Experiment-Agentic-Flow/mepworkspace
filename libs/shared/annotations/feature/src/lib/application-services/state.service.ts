@@ -13,7 +13,7 @@ export abstract class StateService {
     abstract allNewScales$: Observable<Scale[]>;
     abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
-    abstract convertingDrawings$: Observable<Drawing[]>;
+    abstract convertingDrawings$: Observable<Partial<Drawing>[]>;
     abstract drawingsConvertURI: string;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
@@ -45,4 +45,5 @@ export abstract class StateService {
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);    
+    abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
 }

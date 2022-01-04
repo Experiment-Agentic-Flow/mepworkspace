@@ -8,7 +8,12 @@
     "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
   },
   "priceResultsPage": {
-    "priceResults": "Preisfindungsergebnisse"
+    "priceResults": "Preisfindungsergebnisse",
+    "priceReceivingHeader": "Preisermittlung ausführen",
+    "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern",
+    "applySelections": "Auswahlen anwenden",
+    "applySelectionsTooltip": "Auswahlen anwenden",
+    "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus"    
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
@@ -16,6 +21,6 @@
     "priceUnit": "Preiseinheit",
     "quantity": "Menge",
     "acceptedPrice": "Akzeptierter Preis",
-    "budget": "Budget"
+    "budget": "Budget"  
   }
 }

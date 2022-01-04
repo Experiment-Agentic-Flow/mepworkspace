@@ -92,7 +92,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadSearches('test-url'),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.createSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.createSearchSuccess');
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
@@ -121,7 +121,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearch$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchSuccess('searchId') })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.deleteSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteSearchSuccess');
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
@@ -157,7 +157,40 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearchFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.deleteSearchFailed');
+      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+    });
+  });
+
+  describe('deleteMatches$', () => {
+    it('should dispatch deletePatternSearchMatchesSuccess on success', () => {
+      (autocountService.deletePatternMatchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatchesSuccess('searchId', ['match23']) })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteMatchSuccess');
+    });
+
+    it('should dispatch deletePatternSearchMatchesFailure on error', () => {
+      (autocountService.deletePatternMatchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteMatches$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSearchMatchesFailure({
+            searchId: 'searchId',
+            matches: ['match23'],
+            error: 'error',
+          }),
+        })
+      );
     });
   });
 });

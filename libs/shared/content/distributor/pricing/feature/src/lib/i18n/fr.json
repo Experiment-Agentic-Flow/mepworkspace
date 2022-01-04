@@ -8,7 +8,12 @@
     "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
   },
   "priceResultsPage": {
-    "priceResults": "Résultats de tarification"
+    "priceResults": "Résultats de tarification",
+    "priceReceivingHeader": "Obtention des prix en cours",
+    "priceReceivingMessage": "L'obtention des prix du distributeur peut prendre quelques minutes",
+    "applySelections": "Appliquer les sélections",
+    "applySelectionsTooltip": "Appliquer les sélections",
+    "applySelectionsDisabledTooltip": "Pour appliquer les sélections, sélectionnez d'abord les prix"    
   },
   "priceResultsGrid": {
     "itemDescription": "Description de l'élément",
@@ -16,6 +21,6 @@
     "priceUnit": "Prix à l'unit",
     "quantity": "Quantité",
     "acceptedPrice": "Prix accepté",
-    "budget": "Budget"
+    "budget": "Budget"    
   }
 }

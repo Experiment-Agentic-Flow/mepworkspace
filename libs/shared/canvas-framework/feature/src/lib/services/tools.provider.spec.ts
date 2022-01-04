@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -8,10 +8,7 @@ describe('ToolsProvider', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [
-        ToolsProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+      providers: [ToolsProvider, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     });
 
     toolsProvider = TestBed.inject(ToolsProvider);
@@ -33,8 +30,27 @@ describe('ToolsProvider', () => {
 
   describe('polar', () => {
     it('should define COMMAND.togglePolar', () => {
-      const canvasCommand = toolsProvider.polar;      
-      expect(canvasCommand.command).toEqual(COMMAND.togglePolar)
+      const canvasCommand = toolsProvider.polar;
+      expect(canvasCommand.command).toEqual(COMMAND.togglePolar);
+    });
+  });
+
+  describe('searchResults', () => {
+    it('should get search results command', () => {
+      const command = toolsProvider.searchResults;
+      expect(command).toEqual({
+        id: 'canvasToolSearchResults',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: false,
+        name: 'en.takeoff.footer.searchResults',
+        tool: {
+          name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+          isAddition: false,
+          groupId: '',
+        },
+      });
     });
   });
 });

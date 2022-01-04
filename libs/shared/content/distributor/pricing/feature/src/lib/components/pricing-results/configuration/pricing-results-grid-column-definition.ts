@@ -21,7 +21,7 @@ export class PricingResultsGridColumnDefinition {
   }
   get priceLaborUnit(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'priceLaborUnit',
+      dataField: 'uom',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),
       alignment: 'right',
     });
@@ -38,6 +38,8 @@ export class PricingResultsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'acceptedPrice',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
     });
   }
   get budget(): MEPColumnOptions {

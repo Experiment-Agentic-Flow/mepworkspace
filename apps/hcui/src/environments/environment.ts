@@ -69,7 +69,8 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -82,7 +83,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
-    // return "http://localhost:12485/annotations";
+    //return "http://localhost:12485/annotations";
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
@@ -123,18 +124,25 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
+  get contentPricingSignalrURI() {
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
-    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
+    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingTrimbleConversionURI() {
+    return 'https://dev-portal.mepdevelopment.com/conversion';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';

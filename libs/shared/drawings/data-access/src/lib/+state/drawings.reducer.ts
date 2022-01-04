@@ -9,7 +9,7 @@ import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
-  convertingList: Drawing[];
+  convertingList: Partial<Drawing>[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   uoms: UnitOfMeasure[];
@@ -26,6 +26,7 @@ export interface DrawingsState {
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
+  drawingsWithAnnotations: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -41,7 +42,8 @@ export const initialState: DrawingsState = {
   pendingConversions: [],
   conversionResults: [],
   selectedDrawingIds: [],
-  busy: false
+  busy: false,
+  drawingsWithAnnotations: []
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -51,11 +53,41 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = { ...state, convertingList: [] }
       break;
     }
-    case DrawingsActionTypes.ConvertDrawing: {
-      const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, estimateId: action.estimateId, isConverting: true }]
+    case DrawingsActionTypes.SaveDocumentToConvert: {
       state = {
         ...state,
-        convertingList: updated
+        convertingList: [
+          ...state.convertingList,
+          {
+            id: action.drawingId,
+            name: action.fileName,
+            estimateId: action.estimateId,
+            isConverting: true,
+          },
+        ],
+      };
+      break;
+    }
+    case DrawingsActionTypes.SaveDocumentToConvertError:
+    case DrawingsActionTypes.BeginConversionError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter(drawing => drawing.id !== action.drawingId),
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawing: {
+      state = {
+        ...state,
+        convertingList: [
+          ...state.convertingList,
+          {
+            id: action.convertId,
+            name: action.filename,
+            estimateId: action.estimateId,
+            isConverting: true,
+          },
+        ],
       };
       break;
     }
@@ -84,9 +116,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.RefreshDrawingsSuccess: {
+      const changes = state.drawingsWithAnnotations.map( drawing => {
+        return {
+          key: drawing,
+          changes: [{ property: <keyof Drawing>'hasAnnotations', value: true}]
+        }
+      });
       state = {
         ...state,
-        drawingsList: action.payload,
+        drawingsList: setProperties(action.payload, changes),
         selectedId: getFirstOrPreferedDrawingId(action.payload, state.selectedId),
         loaded: true
       };
@@ -311,6 +349,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
 
       state = {
         ...state,
+        drawingsWithAnnotations: action.payload,
         drawingsList: setProperties(state.drawingsList, changes),
       };
       break;

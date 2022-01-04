@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
-  TruEst_Projects: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_Filters: boolean;
@@ -86,7 +85,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AnnotationProperties: boolean;
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
-  TruEst_Projects: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -99,7 +97,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_CanvasRendering: boolean;
   TruEst_LC_InsertPoint: boolean;
   LC_CreateJobs: boolean;
+  TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_KeyboardShortcuts: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -141,7 +141,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
   TruEst_LC_Layers: false,
-  TruEst_Projects: false,
   CX_Distributor_Management: false,
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
@@ -154,5 +153,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_CanvasRendering: false,
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
-  TruEst_LC_DrawingCompare: false
+  TruEst_LC_TrimbleConversionService: false,
+  TruEst_LC_DrawingCompare: false,
+  TruEst_LC_KeyboardShortcuts: false
 };

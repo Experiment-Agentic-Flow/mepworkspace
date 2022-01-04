@@ -22,7 +22,8 @@ import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -45,8 +46,12 @@ describe('SummaryGridComponent', () => {
         allDrawings$: EMPTY,
         estimatePhysicalDrawings$: EMPTY,
         currencySymbol$: of('US'),
-        estimateWbsTrees$: of(<any>[]),
+        estimateWbsTrees$: EMPTY,
         userId$: EMPTY,
+
+        getWorkBreakdownTreeIdColors() {
+          return of([]);
+        },
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -67,6 +72,7 @@ describe('SummaryGridComponent', () => {
         unitPrice: {},
         labor: {},
         netPrice: {},
+        workBreakdownExtendedColumns: [],
       });
 
       const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
@@ -82,6 +88,8 @@ describe('SummaryGridComponent', () => {
         filter$: of(),
       });
 
+      const toastServiceStub = MockService(ToastService);
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
@@ -96,13 +104,11 @@ describe('SummaryGridComponent', () => {
           { provide: SummaryDataAccessConfig, useValue: {} },
           { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
+          { provide: ToastService, useFactory: () => toastServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
-          set: 
-          { providers: [
-            { provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }
-          ]},
+          set: { providers: [{ provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }] },
         })
         .compileComponents();
     })
@@ -626,7 +632,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const optionChangedArgs = <any>{
         fullName: 'columns[13].filterValue',
-        value: 100
+        value: 100,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
@@ -662,7 +668,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const optionChangedArgs = <any>{
         fullName: 'columns[0].filterValue',
-        value: null
+        value: null,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
@@ -1339,25 +1345,28 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from allDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
-        dataField: 'drawingId',
-      });
+    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+      dataField: 'drawingId',
+    });
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
+    const cell = { column: { dataField: 'drawingId' }, data: { key: '199900' } };
     const stateService = TestBed.inject(StateService);
 
     const estimateId = 'estimateId';
-    const drawings = <any>[{
-      id: '199900',
-      name: 'drawing test'
-    }];
+    const drawings = <any>[
+      {
+        id: '199900',
+        name: 'drawing test',
+      },
+    ];
 
     stateService.allDrawings$ = of(drawings);
     component.requestOptions.estimateId = estimateId;
 
-    component.ngOnInit();
+    fixture.detectChanges();
+
     const result = component.loadCellLookupData(cell);
 
     expect(result).toEqual({ estimateId: estimateId, drawingName: drawings[0].name });
@@ -1365,33 +1374,181 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from estimate physicalDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+      dataField: 'drawingId',
+    });
+
+    const fixture = TestBed.createComponent(SummaryGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'drawingId' }, data: { key: '199900' } };
+    const stateService = TestBed.inject(StateService);
+
+    const estimateId = 'estimateId';
+    const drawings = <any>[
+      {
+        id: '2000',
+        name: 'drawing test',
+      },
+    ];
+
+    const physicalDrawings = [
+      <PhysicalDrawing>{
+        id: '199900',
+        name: 'drawingName',
+      },
+    ];
+
+    stateService.allDrawings$ = of(drawings);
+    stateService.estimatePhysicalDrawings$ = of(physicalDrawings);
+    component.requestOptions.estimateId = estimateId;
+
+    fixture.detectChanges();
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ estimateId: estimateId, drawingName: physicalDrawings[0].name });
+  });
+
+  [
+    { dataField: 'workBreakdown1', id: 'id1', name: 'Work Breakdown', color: 'red' },
+    { dataField: 'workBreakdown2', id: 'id2', name: 'WorkBreakdown2', color: 'yellow' },
+  ].forEach((testCase) =>
+    it('loadCellLookupData() should return the tree color for workBreakdownExtendedColumns', () => {
+      const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
       spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
         dataField: 'drawingId',
       });
 
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      const cell = { column: { dataField: testCase.dataField } };
+
+      const estimateWbsTreeList = [
+        <WorkBreakdownTree>{
+          id: testCase.id,
+          name: testCase.name,
+        },
+      ];
+      const treeIdColors = [
+        {
+          treeId: testCase.id,
+          color: testCase.color,
+        },
+      ];
+
+      const stateService = TestBed.inject(StateService);
+      stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
+      spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
+
+      fixture.detectChanges();
+
+      const result = component.loadCellLookupData(cell);
+
+      expect(result).toEqual({ color: testCase.color });
+    })
+  );
+
+  it('should set the tree color foreach estimateWbsTrees$ on ngOnInit()', () => {
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
+
+    const estimateWbsTreeList = [
+      <WorkBreakdownTree>{
+        id: 'id1',
+        name: 'Work Breakdown',
+      },
+    ];
+    const treeIdColors = [
+      {
+        treeId: 'id1',
+        color: 'red',
+      },
+    ];
+
+    const expectedResult = [
+      {
+        id: 'id1',
+        name: 'Work Breakdown',
+        color: 'red',
+      },
+    ];
+
     const stateService = TestBed.inject(StateService);
+    stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
+    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
-    const estimateId = 'estimateId';
-    const drawings = <any>[{
-      id: '2000',
-      name: 'drawing test'
-    }];
+    fixture.detectChanges();
 
-    const physicalDrawings = [<PhysicalDrawing>{
-      id: "199900",
-      name: "drawingName",     
-    }];
+    expect(component.workBreakdownTrees).toEqual(expectedResult);
+  });
 
-    stateService.allDrawings$ = of(drawings);
-    stateService.estimatePhysicalDrawings$ = of(physicalDrawings);    
-    component.requestOptions.estimateId = estimateId;
+  describe('Supplier Pricing', () => {
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(true);
+    });
 
-    component.ngOnInit();
-    const result = component.loadCellLookupData(cell);
+    it('should not configure the supplier pricing status when the functionality is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(false);
 
-    expect(result).toEqual({ estimateId: estimateId, drawingName: physicalDrawings[0].name });
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
+      expect(pricingStatus).toBeNull();
+
+    });
+
+    it('should refresh the grid when the pricing request completes successfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should show a success message when the pricing request completes successfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('summary.grid.priceUpdateSuccessMessage')
+      .and.returnValue('translated-success-message');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
+    });
+  
+    it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(false);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
   });
 });

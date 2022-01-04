@@ -53,6 +53,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +72,8 @@ export class CanvasManager {
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationMergeProcessor: AnnotationMergeProcessor
   ) {
     fabricExtensionsService.initialize();
 
@@ -182,7 +184,7 @@ export class CanvasManager {
 
       if (object.type === 'circle' && object.pointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
-          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+          position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -286,7 +288,6 @@ export class CanvasManager {
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
-    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -354,6 +355,10 @@ export class CanvasManager {
     return true;
   }
 
+  setShowSegmentLength(segmentLength: boolean) {
+    Config.showSegmentLength = segmentLength !== false;
+  }
+
   teardown() {
     this.cancelRun(false);
 
@@ -403,6 +408,7 @@ export class CanvasManager {
 
   setElevation(elevationValue: number) {
     ActiveTool.properties.elevation = elevationValue;
+    ActiveCanvas.isElevationMode = true;
     this.sendElevationChange(elevationValue);
   }
 
@@ -417,15 +423,18 @@ export class CanvasManager {
     });
   }
 
-  activateMergeMode() {
+  activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
       type: 'notify',
     });
 
-    // Call the merge processor (to be implemented)
-    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+    this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
+  }
+
+  cancelMerge() {
+    this.annotationMergeProcessor.cancelMerge();
   }
 
   extractBackground() {
@@ -615,6 +624,14 @@ export class CanvasManager {
     }
   }
 
+  removeAnnotationGroupById(groupId: string) {
+    const group = Selector.getObjectGroup(groupId);
+    group.forEach((obj, i) => {
+      ObjectUtils.destroy(group[i]);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   /**
    * Converts json annotation objects into fabric objects
    */
@@ -786,6 +803,11 @@ export class CanvasManager {
 
   changeToolProperties(properties: any) {
     ActiveTool.changeProperties(properties);
+  }
+
+  updateAnnotationReviewStyle(annotation: any) {
+    this.utilities.setObjectSpecialStyle(annotation);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   updateAnnotationReview(object: any, properties: any) {
@@ -991,6 +1013,30 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
+  }
+
+  updateObjectAdderElevationValue(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (obj?.id === properties.selectedAnnotationId) {
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
@@ -1764,6 +1810,7 @@ export class CanvasManager {
       options.height = match.height;
       options.radius = options.height > options.width ? options.height : options.width;
       options.ordinal += 1;
+      options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
@@ -1771,6 +1818,7 @@ export class CanvasManager {
       Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
+      newShape.set('shadow', null); //TODO: check way utilities.setObjectSpecialStyle(newShape) add shadow for counted
       reviewAnnotations.push(newShape);
     });
 

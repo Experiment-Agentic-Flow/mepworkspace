@@ -18,10 +18,17 @@
       "home": "Accueil",
       "help": "Aide",
       "profile": "Profil"
-    }
+    },
+    "companySettings": "Paramètres de l'enterprise"
   },
   "leftNavigation": {
     "projects": "Projets",
     "myDistributors": "Mes distributeurs"
+  },
+  "yesDelete": "Oui, supprimer",
+  "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
+  "cancelButton": "Annuler",
+  "calendar": {
+    "today": "Aujourd'hui"
   }
 }

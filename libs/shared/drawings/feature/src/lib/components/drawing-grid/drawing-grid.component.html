@@ -1,5 +1,6 @@
 <div id="drawings-container">
   <dx-file-uploader
+    *ngIf="useTrimbleConversionService === false"
     id="upload-drawing"
     dialogTrigger="{{ '#' + uploadButtonId }}"
     [uploadUrl]="uploadUrl"
@@ -14,8 +15,21 @@
     (onUploadError)="onUploadError($event)"
   >
   </dx-file-uploader>
+  <dx-file-uploader
+    *ngIf="useTrimbleConversionService === true"
+    id="upload-drawing"
+    dialogTrigger="{{ '#' + uploadButtonId }}"
+    multiple="true"
+    [allowedFileExtensions]="['.pdf']"
+    [uploadChunk]="uploadChunk"
+    chunkSize="524288000"
+    maxFileSize="524288000"
+    (onUploaded)="onChunkUploaded($event)"
+  ></dx-file-uploader>
+
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
+
 <dx-context-menu
   [dataSource]="scalesMenuData"
   width="auto"

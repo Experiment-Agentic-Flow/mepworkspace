@@ -9,6 +9,12 @@ import { UploadRequest } from '../models/upload-request';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StatusType } from '../models/status-type';
 
+export interface UploadDocument {
+  documentId: string;
+  estimateId: string;
+  scaleId: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -22,6 +28,14 @@ export class DrawingsService {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 
+  saveDocumentToConvert(documentId: string, estimateId: string) {
+    return this.httpClient.put<UploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, {
+      documentId,
+      estimateId,
+      scaleId: 'Not Set',
+    });
+  }
+
   convertDrawing(convertId: string, fileName: string, estimateId: string, userId: string) {
 
     fileName = fileName.replace(/\.pdf$/i, '');
@@ -30,10 +44,8 @@ export class DrawingsService {
     type beginConversion = { convertId: string, fileName: string, userId: string };
     // tslint:disable-next-line:interface-over-type-literal
     type queryConversion = { completed: boolean, failed: boolean };
-    // tslint:disable-next-line:interface-over-type-literal
-    type uploadDocument = { documentId: string, estimateId: string, scaleId: string };
 
-    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
+    const createDocument$ = this.saveDocumentToConvert(convertId, estimateId);
 
     const beginConvert = () => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId });
 
