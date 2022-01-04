@@ -5,7 +5,7 @@ import {
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
-  cheapestPriceNotificationOption,
+  lowestPriceNotificationOption,
   createExtensionMethods,
   MEPGridComponent,
   MEPGridOptions,
@@ -94,12 +94,12 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
-    const notification = cheapestPriceNotificationOption;
+    const notification = lowestPriceNotificationOption;
     notification.visible = false;
-    const thisDistributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
     if (
-      thisDistributor.isPriceExists &&
-      thisDistributor.distributorTotalPrice === cell.data.lowestPrice
+      distributor.isPriceExists &&
+      distributor.distributorTotalPrice === cell.data.lowestPrice
     ) {
       notification.visible = true;
       notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');

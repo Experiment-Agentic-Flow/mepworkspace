@@ -1,6 +1,6 @@
 import {
   amberCellNotificationOption,
-  cheapestPriceNotificationOption,
+  lowestPriceNotificationOption,
   createMEPCellNotification,
   greenCellNotificationOption,
 } from './mep-cell-notification-options';
@@ -44,9 +44,9 @@ describe('createGroupingOptions', () => {
     expect(greenCellNotificationOption.notificationCssClass).toEqual('green-notification');
   });
 
-  it('should show cheapest price notification in grid cell', () => {
-    expect(cheapestPriceNotificationOption.iconMode).toEqual('image');
-    expect(cheapestPriceNotificationOption.iconImageUrl).toEqual('./assets/images/cheapest-price.svg');
-    expect(cheapestPriceNotificationOption.notificationCssClass).toEqual('cheapest-price-notification');
+  it('should show lowest price notification in grid cell', () => {
+    expect(lowestPriceNotificationOption.iconMode).toEqual('image');
+    expect(lowestPriceNotificationOption.iconImageUrl).toEqual('./assets/images/lowest-price.svg');
+    expect(lowestPriceNotificationOption.notificationCssClass).toEqual('lowest-price-notification');
   });
 });

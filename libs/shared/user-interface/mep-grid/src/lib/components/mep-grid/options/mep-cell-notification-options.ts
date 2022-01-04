@@ -36,8 +36,8 @@ export const greenCellNotificationOption = createMEPCellNotification({
   notificationCssClass: 'green-notification',
 });
 
-export const cheapestPriceNotificationOption = createMEPCellNotification({
+export const lowestPriceNotificationOption = createMEPCellNotification({
   iconMode: 'image',
-  iconImageUrl: './assets/images/cheapest-price.svg',
-  notificationCssClass: 'cheapest-price-notification',
+  iconImageUrl: './assets/images/lowest-price.svg',
+  notificationCssClass: 'lowest-price-notification',
 });
