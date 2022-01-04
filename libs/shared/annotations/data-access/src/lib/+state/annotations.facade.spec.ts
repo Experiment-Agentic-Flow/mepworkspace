@@ -373,7 +373,7 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
     })
   });
-  
+
   describe('setSelectedCountAnnotations', () => {
     it('should dispatch a setSelectedCountAnnotations action', () => {
       const storeStub = TestBed.inject(Store);
@@ -436,7 +436,7 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
     })
   });
-  
+
   describe('selectedAnnotationWorkspaceLabelChanged', () => {
     it('should dispatch a annotationWorkspaceLabelChanged action', () => {
       const storeStub = TestBed.inject(Store);
@@ -462,7 +462,7 @@ describe('AnnotationsFacade', () => {
       );
     });
   });
-  
+
   describe('selectedAnnotationNoteTextChanged', () => {
     it('should dispatch a annotationNoteTextChanged action', () => {
       const storeStub = TestBed.inject(Store);
@@ -500,5 +500,63 @@ describe('AnnotationsFacade', () => {
       facade.selectedAnnotationLayerChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
     })
+  });
+
+  describe('selectedAnnotationAdderElevationChanged', () => {
+    it('should dispatch a annotationAdderElevationValueChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const value = 12;
+
+      facade.selectedAnnotationAdderElevationChanged(value, 'adder');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
+      );
+    });
+  });
+
+  describe('selectedConnectedLineCircleAnnotation$', () => {
+    it('should return selected connected line and circle annotations', () => {
+      const groupDetail = <AnnotationGroup>{
+        id: 'id-1',
+        annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
+      };
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getSelectedConnectedLineCircleAnnotation) {
+          return of(groupDetail);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.selectedConnectedLineCircleAnnotation$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(groupDetail);
+    });
+  });
+
+  describe('selectedAnnotationAdderElevationValue$', () => {
+    it('should return selected annotations adder or elevation value', () => {
+      const groupDetail = <AnnotationGroup>{
+        id: 'id-1',
+        annotations: [<Annotation>{ type: 'circle', adder: 12 }, <Annotation>{ type: 'circle', elevation: 11 }],
+      };
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getSelectedAnnotationAdderElevationValue) {
+          return of(groupDetail);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.selectedAnnotationAdderElevationValue$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(groupDetail);
+    });
   });
 });
