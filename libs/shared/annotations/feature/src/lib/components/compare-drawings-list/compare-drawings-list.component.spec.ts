@@ -1,14 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxDataGridModule } from 'devextreme-angular';
 import { CompareDrawingsListComponent } from './compare-drawings-list.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/drawings/feature';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { provideMockStore } from '@ngrx/store/testing';
-import { ScalesService } from '@hcworkspace/shared/drawings/feature';
-import { of } from 'rxjs';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
@@ -19,15 +14,14 @@ describe('CompareDrawingsListComponent', () => {
     rowType: 'data',
     data: mockList,
     selectedRowKeys: ['dummy-id'],
+    selectedRowsData: mockList[0],
     rowElement: {
       classList: {
         add: () => {}
       }
     }
   }
-  const scalesServiceStub = {
-    scales$: of([]),
-  };
+
   const getMockGridOptions = () => {
     return {
       editing: {
@@ -48,6 +42,21 @@ describe('CompareDrawingsListComponent', () => {
       ]
     };
   };
+
+  const DrawingGridColumnDefinitionMock = {
+    name: {
+      dataField: 'originalFileName',
+    },
+    hasAnnotations: {
+      dataField: 'hasAnnotations',
+    },
+    scale: {
+      dataField: 'scale',
+    },
+    uploaded: {
+      dataField: 'createdDate',
+    }
+  };
   let component: CompareDrawingsListComponent;
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
@@ -55,8 +64,7 @@ describe('CompareDrawingsListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoLocaleModule,
-        TranslocoTestingModule,
-        DxDataGridModule
+        TranslocoTestingModule
       ],
       declarations: [ 
         CompareDrawingsListComponent,
@@ -65,11 +73,8 @@ describe('CompareDrawingsListComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        DrawingGridColumnDefinition,
-        TranslocoService,
-        ScalesFacade,
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
-        provideMockStore()
+        { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
+        TranslocoService
       ]
     })
     .compileComponents();
@@ -108,14 +113,14 @@ describe('CompareDrawingsListComponent', () => {
     spyOn(component.drawingSelectedForComparison, 'emit');
     fixture.detectChanges();
     component.onSelectionChanged(gridMockData);
-    expect(component.drawingSelectedForComparison.emit).toHaveBeenCalledWith(true);
+    expect(component.drawingSelectedForComparison.emit).toHaveBeenCalled();
   });
 
   it('should clear the row selection once the modal is shown', () => {
-    spyOn(component, 'clearRowSelection');
+    spyOn(gridMockData.rowElement.classList, 'add');
     fixture.detectChanges();
     component.onRowPrepared(gridMockData);
-    expect(component.clearRowSelection).toHaveBeenCalled();
+    expect(gridMockData.rowElement.classList.add).toHaveBeenCalled();
   });
   
   it('should set specific configuration to the mep-grid', () => {
@@ -130,4 +135,15 @@ describe('CompareDrawingsListComponent', () => {
     expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
     expect(mepGrid.gridOptions.editing.mode).toBeUndefined();
   });
+
+  it('should clear the grid row selection', () => {
+    component.drawingsList = mockList;
+    component.gridOptions = getMockGridOptions();
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.clearRowSelection();
+    fixture.detectChanges();
+    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+  });
+
 });

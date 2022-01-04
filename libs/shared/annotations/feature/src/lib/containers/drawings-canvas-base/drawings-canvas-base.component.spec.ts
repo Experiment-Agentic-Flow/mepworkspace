@@ -1080,7 +1080,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should enable the "Compare" button', () => {
-      component.onDrawingSelectedToCompare(true);
+      component.onDrawingSelectedToCompare(<any>{id: '1', name: 'dummy'});
       expect(component.isDrawingSelectedToCompare).toBeTruthy();
     });
 

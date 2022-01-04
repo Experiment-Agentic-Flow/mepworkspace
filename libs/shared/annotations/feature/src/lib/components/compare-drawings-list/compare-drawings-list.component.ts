@@ -17,12 +17,13 @@ export class CompareDrawingsListComponent implements OnInit {
 
   @ViewChild(MEPGridComponent, { static: false }) mepGrid: MEPGridComponent;
 
-  @Output() drawingSelectedForComparison = new EventEmitter<boolean>();
+  @Output() drawingSelectedForComparison = new EventEmitter<Drawing>();
 
   @Input()
   set drawingsList(value: Drawing[]) {
     this._drawingsList = value;
     this.gridOptions = {...this.gridOptions, dataSource: this._drawingsList };
+    this.clearRowSelection();   
   }
 
   get drawingsList(): Drawing[] {
@@ -41,7 +42,7 @@ export class CompareDrawingsListComponent implements OnInit {
 
   getGridConfigs() {
     this.gridOptions = createGridOptions({
-      keyExpr: "id",
+      keyExpr: 'id',
       columns: this.getColumns(),
       dataSource: this.drawingsList,
       width: '100%',
@@ -84,7 +85,6 @@ export class CompareDrawingsListComponent implements OnInit {
   }
 
   onRowPrepared(e) {
-    this.clearRowSelection();   
     if (e.rowType === 'data') {
       if (!e.data?.scale || e.data?.hasAnnotations) {
         e.rowElement.classList.add('disable-data-row');
@@ -94,11 +94,11 @@ export class CompareDrawingsListComponent implements OnInit {
 
   onSelectionChanged(e) {
     if (e.selectedRowKeys.length > 0) {
-      this.drawingSelectedForComparison.emit(true);
+      this.drawingSelectedForComparison.emit(e.selectedRowsData[0]);
     }
   }
 
   clearRowSelection() {
-    this.mepGrid.dxGrid?.instance.deselectAll();
+    this.mepGrid?.dxGrid?.instance.deselectAll();
   }
 }
