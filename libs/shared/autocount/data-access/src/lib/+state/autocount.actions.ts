@@ -35,6 +35,11 @@ export const setTranslationLoaded = createAction(
   })
 );
 
+export const changeMatchSelection = createAction(
+  '[Autocount] Change Serach Match Selection',
+  (payload: { searchId: string; className: string; isSelected: boolean }) => payload
+);
+
 export const deletePatternSearchMatches = createAction(
   '[Autocount] Delete Matches',
   (searchId: string, matches: string[]) => ({

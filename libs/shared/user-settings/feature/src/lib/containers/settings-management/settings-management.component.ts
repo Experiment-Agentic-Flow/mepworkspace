@@ -23,6 +23,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   performanceSettingsData: PerformanceSettings;
   enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
+  enableKeyboardShortcutsFeature$: Observable<boolean>;
 
   popupVisible: boolean;
   selectedTabIndex = 0;
@@ -36,6 +37,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
     this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
     this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
+    this.enableKeyboardShortcutsFeature$ = this.stateService.enableKeyboardShortcutsFeature$;
   }
 
   ngOnInit() {
@@ -77,6 +79,16 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
           name: 'canvasSettings.stylesSettings',
           disabled: false,
           template: 'stylesList'
+        });
+      }
+    });
+
+    this.enableKeyboardShortcutsFeature$.pipe(takeWhile(() => this.alive)).subscribe(keyboardShortcutsFeature => {
+      if (keyboardShortcutsFeature) {
+        this.tabs.push({
+          name: 'keyboardShortcutsSettings.keyboardShortcuts',
+          disabled: false,
+          template: 'keyboardShortcuts'
         });
       }
     });

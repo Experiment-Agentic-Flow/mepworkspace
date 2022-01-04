@@ -40,6 +40,10 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
 
+  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
+    this.store.dispatch(AutocountActions.changeMatchSelection({ searchId, className, isSelected }));
+  }
+
   updateCounts(drawingUrl: string, height: number, counts: Count[]) {
     this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, height, counts }));
   }

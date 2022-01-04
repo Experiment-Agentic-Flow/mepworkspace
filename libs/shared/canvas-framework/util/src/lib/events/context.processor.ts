@@ -68,6 +68,7 @@ export class ContextProcessor {
       case GROUP_TYPE.connectedLine:
         return contextInfo.runLength >= 3;
       case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.searchResults:
         return contextInfo.runLength >= 1;
       default:
         return false;
@@ -96,6 +97,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case GROUP_TYPE.connectedLine:
       case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.searchResults:
         return true;
       default:
         return false;

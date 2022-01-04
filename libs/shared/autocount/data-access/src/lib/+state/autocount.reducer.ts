@@ -2,6 +2,7 @@ import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
+  changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -91,6 +92,21 @@ const reducer = createReducer(
   }),
   on(setTranslationLoaded, (state, action) => {
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
+    return state;
+  }),
+  on(changeMatchSelection, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
+    if (activeSearch) {
+      const match = activeSearch.matches.find((match) => match.className === action.className);
+      if (match) {
+        match.selected = action.isSelected;
+      }
+    }
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {

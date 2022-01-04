@@ -45,6 +45,7 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
-    abstract setSelectedSearchId(searchId:string);  
+    abstract setSelectedSearchId(searchId:string);      
+    abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
     abstract updateCounts(drawingUrl: string, height: number, counts: Count[]);
 }
