@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CompareDrawingsListComponent } from './compare-drawings-list.component';
@@ -90,10 +90,23 @@ describe('CompareDrawingsListComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update the drawing list when inputs changed', waitForAsync(() => {
+    component.drawingsList = mockList;
+    fixture.detectChanges();
+    expect(component._drawingsList).toBe(mockList);
+  })); 
+
   it('should create a grid options for mep-grid', () => {
     const configSpy = spyOn(component, 'getGridConfigs');
     component.ngOnInit();
     expect(configSpy).toHaveBeenCalled();
+  });
+
+  it('should run onSelectionChanged default config method', () => {
+    spyOn(component, 'onSelectionChanged')
+    fixture.detectChanges();
+    component.gridOptions.onSelectionChanged(gridMockData);
+    expect(component.onSelectionChanged).toHaveBeenCalled();
   });
 
   it('should get columns required for mep-grid', () => {
@@ -116,13 +129,37 @@ describe('CompareDrawingsListComponent', () => {
     expect(component.drawingSelectedForComparison.emit).toHaveBeenCalled();
   });
 
-  it('should clear the row selection once the modal is shown', () => {
+  it('should not emit the row selection event to the drawing base for drawing compare', () => {
+    spyOn(component.drawingSelectedForComparison, 'emit');
+    const gridMockDataClone = {...gridMockData, selectedRowKeys: [] };
+    fixture.detectChanges();
+    component.onSelectionChanged(gridMockDataClone);
+    expect(component.drawingSelectedForComparison.emit).not.toHaveBeenCalled();
+  });
+
+  it('should disable the rows if it hasAnnotations and scale is not set', () => {
     spyOn(gridMockData.rowElement.classList, 'add');
     fixture.detectChanges();
     component.onRowPrepared(gridMockData);
     expect(gridMockData.rowElement.classList.add).toHaveBeenCalled();
   });
   
+  it('should not disable the rows if rowType is not "data" and it has no hasAnnotations and scale is set', () => {
+    const gridMockDataClone = {...gridMockData, rowType: 'notData', data: { hasAnnotations: false, scale: false}  };
+    spyOn(gridMockDataClone.rowElement.classList, 'add');
+    fixture.detectChanges();
+    component.onRowPrepared(gridMockDataClone);
+    expect(gridMockDataClone.rowElement.classList.add).not.toHaveBeenCalled();
+  });
+
+  it('should not disable the rows if rowType is "data" and it has no hasAnnotations and scale is set', () => {
+    const gridMockDataClone = {...gridMockData, rowType: 'data', data: { hasAnnotations: false, scale: true}  };
+    spyOn(gridMockDataClone.rowElement.classList, 'add');
+    fixture.detectChanges();
+    component.onRowPrepared(gridMockDataClone);
+    expect(gridMockDataClone.rowElement.classList.add).not.toHaveBeenCalled();
+  });
+
   it('should set specific configuration to the mep-grid', () => {
     component.drawingsList = mockList;
     component.gridOptions = getMockGridOptions();
