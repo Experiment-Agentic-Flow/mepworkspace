@@ -1057,6 +1057,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onMergeModeCancelled(): void {
     this.isMergeToastShown = false;
+    this.canvasManager.cancelMerge();
   }
 
   toggleAdderMode(state: boolean): void {
