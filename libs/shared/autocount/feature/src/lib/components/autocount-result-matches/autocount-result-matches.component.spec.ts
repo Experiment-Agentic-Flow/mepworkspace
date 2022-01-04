@@ -6,6 +6,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
 import * as DevExtremeCustomDialog from 'devextreme/ui/dialog';
+const originalCustomDialog = DevExtremeCustomDialog.custom;
 
 describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
@@ -13,6 +14,8 @@ describe('AutocountResultMatchesComponent', () => {
   let autocountFacade: AutocountFacade;
 
   beforeEach(async () => {
+    (DevExtremeCustomDialog as any).custom = originalCustomDialog;
+
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
 
@@ -296,7 +299,7 @@ describe('AutocountResultMatchesComponent', () => {
     it('should call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
       const matchToDelete = component.matches[2];
 
-      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
         show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
       });
 
@@ -332,7 +335,7 @@ describe('AutocountResultMatchesComponent', () => {
         imgDataURL: '',
       };
 
-      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
         show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
       });
 
@@ -347,7 +350,7 @@ describe('AutocountResultMatchesComponent', () => {
     it('should not call delete on the server and not remove the match from the match array if confirmation modal is closed', fakeAsync(() => {
       const matchToDelete = component.matches[2];
 
-      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
         show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(false)),
       });
 
@@ -361,7 +364,7 @@ describe('AutocountResultMatchesComponent', () => {
     it('should add onClick functions to the custom modal buttons', fakeAsync(() => {
       const matchToDelete = component.matches[2];
 
-      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
         show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
       });
 
@@ -378,7 +381,7 @@ describe('AutocountResultMatchesComponent', () => {
     it('should emit updateMatchesList onDeleteMatch', fakeAsync(() => {
       const matchToDelete = component.matches[2];
 
-      spyOn(DevExtremeCustomDialog, 'custom').and.returnValue({
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
         show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
       });
       const updateMatchesListSpy = spyOn(component.updateMatchesList, 'emit');

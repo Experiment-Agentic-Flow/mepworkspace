@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageEstimateComponent } from '@hcworkspace/hcui/estimates/feature';
@@ -23,39 +23,38 @@ describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
 
-  const router: Router = <any>{
-    navigateByUrl() {},
-  };
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject() {
-      return {};
-    },
-    translate(item) {
-      return item;
-    },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
-  const activatedRouteStub: ActivatedRoute = <any>{
-    snapshot: {
-      data: {
-        get user() {
-          return 'testUser';
+  beforeEach(waitForAsync(() => {
+    const router: Router = <any>{
+      navigateByUrl() {},
+    };
+    
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+  
+    const activatedRouteStub: ActivatedRoute = <any>{
+      snapshot: {
+        data: {
+          get user() {
+            return 'testUser';
+          },
         },
       },
-    },
-  };
-
-  beforeEach(async(() => {
+    };
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       deleteAllEstimatesForProject(projectId) {},
