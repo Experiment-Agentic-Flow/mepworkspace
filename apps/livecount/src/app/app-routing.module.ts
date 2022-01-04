@@ -89,12 +89,9 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  {
-    path: ROUTE_PATHS.TAKEOFF,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+  { path: ROUTE_PATHS.TAKEOFF,
     redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
-    pathMatch: 'full'
-  },
+    pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -144,7 +141,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [],
-  imports: [BrowserModule, RouterModule.forRoot(routes)],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }
