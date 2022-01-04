@@ -31,6 +31,7 @@
     "polygonWorkspace": "Polygon Workspace",
     "dimensionLine": "Dimension",
     "pointGroup": "Count",
+    "searchResults": "Count",
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
     "rectangle": "Rectangle",
@@ -50,7 +51,9 @@
     "nameRequired": "Name is required",
     "scaleLabel": "Scale",
     "pointText": "Point Text",
-    "pointTextPlaceholder": "Enter Point Text"
+    "pointTextPlaceholder": "Enter Point Text",
+    "adderLabel": "Adder",
+    "elevationLabel": "Elevation"
   },
   "sidebar": {
     "annotation": "Annotation",

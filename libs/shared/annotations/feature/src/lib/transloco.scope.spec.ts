@@ -20,6 +20,7 @@ describe('Shared annotations feature transloco scope', () => {
       "polygonWorkspace",
       "dimensionLine",
       "pointGroup",
+      "searchResults",
       "connectedLine",
       "connectedPolygon",
       "rectangle",
@@ -39,7 +40,9 @@ describe('Shared annotations feature transloco scope', () => {
       "nameRequired",
       "scaleLabel",
       "pointText",
-      "pointTextPlaceholder"
+      "pointTextPlaceholder",
+      "adderLabel",
+      "elevationLabel"
     ];
     const sidebar = ["annotation", "apply", "close"];
     const canvas = ["calibratedScaleName"];

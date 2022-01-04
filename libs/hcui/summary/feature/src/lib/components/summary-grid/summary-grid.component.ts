@@ -35,6 +35,7 @@ import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-e
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -84,7 +85,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private filteringService: FilteringService,
     private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryFacade: SummaryFacade
+    private summaryFacade: SummaryFacade,
+    private toastService: ToastService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -450,6 +452,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
+      this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
       this.mepGrid.dxGrid.instance.refresh();
     }
   }

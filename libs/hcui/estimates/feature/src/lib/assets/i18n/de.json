@@ -90,12 +90,15 @@
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",
     "save": "Speichern",
-    "create": "Erstellen",
-    "status": {
-      "draft": "In Bearbeitung",
-      "lost": "Verloren",
-      "pending": "Anstehend",
-      "won": "Gewonnen"
-    }
-  }
+    "create": "Erstellen"
+  },
+  "status": {
+    "draft": "In Bearbeitung",
+    "lost": "Verloren",
+    "pending": "Anstehend",
+    "won": "Gewonnen"
+  },
+  "selectProject": "Projekt auswählen",
+  "requiredProject": "Projekt ist erforderlich",
+  "projectPlaceholder": "Projekt erstellen"
 }

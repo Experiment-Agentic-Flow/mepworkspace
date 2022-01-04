@@ -1,24 +1,58 @@
-import { ApplicationType, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { Currency } from '@hcworkspace/utils-common';
-import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { EMPTY, of } from 'rxjs';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ManageEstimateComponent } from './manage-estimate.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { getDebugNode } from '@angular/core';
-import { using } from 'jasmine-test-cases';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockComponent } from 'ng-mocks';
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  ApplicationType,
+  ContentLanguage,
+  DiscriminatorIndustry,
+  WorkBreakdownTree
+} from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { Currency } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
+import { using } from 'jasmine-test-cases';
+import { MockComponent } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
+  const allUserProjects = [
+    {
+      name: 'Westminster Building',
+      startDate: new Date(2021, 6, 4),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 20),
+      createdOn: new Date(2021, 6, 20),
+      modifiedBy: 'Ken Adams',
+    },
+    {
+      name: 'Project 1',
+      startDate: new Date(2021, 4, 3),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 21),
+      createdOn: new Date(2021, 6, 21),
+      modifiedBy: 'Ken Adams',
+    },
+    {
+      name: 'Project 2',
+      startDate: new Date(2020, 11, 4),
+      endDate: new Date(2021, 3, 31),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 22),
+      createdOn: new Date(2021, 6, 22),
+      modifiedBy: 'Ken Adams',
+    },
+  ];
+
   const stateServiceStub = {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
@@ -29,12 +63,16 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     applicationId$: of(),
-    resetUsedWorkBreakdowns() {}
+    resetUsedWorkBreakdowns() { },
+    get allUserProjects$() {
+      return of(allUserProjects);
+    },
+    setProjectId(id: string) { },
   };
 
   const estimatesFacadeStub = {
-    createEstimate() {},
-    editEstimate() {},
+    createEstimate() { },
+    editEstimate() { },
     isActionResultSuccessfull$: of(true),
   };
 
@@ -101,7 +139,7 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      stateServiceStub.applicationId$ = of(ApplicationType.Mep)
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -164,6 +202,21 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
+  describe('selectedProject', () => {
+    it('should set validation on selectProject', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isProjectSelectionEnabled = true;
+      fixture.detectChanges();
+
+      const estimateprojectSelectControl = component.estimateForm.get('selectedProject');
+      estimateprojectSelectControl.setValue(null);
+      component.isOnSubmit = true;
+
+      expect(estimateprojectSelectControl.errors).toBeDefined();
+  })
+})
+
   describe('Methods', () => {
     describe('closePopUp', () => {
       it('should call closeEstimatePopUp', () => {
@@ -225,7 +278,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-   describe('setDefaultValues', () => {
+    describe('setDefaultValues', () => {
       it('should set currentMeasuringUnit to metric for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
@@ -257,7 +310,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      ['CA','US'].forEach(region =>{
+      ['CA', 'US'].forEach((region) => {
         it(`should set currentMeasuringUnit to the user's default value if value is present, for ${region} user`, () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isCHLicense$ = of(false);
@@ -407,7 +460,7 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of(undefined)
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -1208,6 +1261,7 @@ describe('ManageEstimateComponent', () => {
         measurementUnits: null,
         estimateName: '',
         contentLanguageSelector: '',
+        selectedProject: null,
       });
 
       fixture.detectChanges();
@@ -1231,6 +1285,7 @@ describe('ManageEstimateComponent', () => {
         measurementUnits: null,
         estimateName: 'name',
         contentLanguageSelector: '',
+        selectedProject: null,
       });
 
       fixture.detectChanges();
@@ -1448,6 +1503,83 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       component.isNewEstimate = false;
+      component.currentLaborUnit = LaborUnits.TrimbleLabor;
+
+      const result = component.isEstimateDataFormInvalid();
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when selected project is invalid and isProjectSelectionEnabled is true', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      component.estimateForm.get('selectedProject').setValue(null);
+      component.isProjectSelectionEnabled = true;
+
+      const result = component.isEstimateDataFormInvalid();
+
+      expect(result).toBeTruthy();
+    });
+
+    it('should return false when selected project is invalid and isProjectSelectionEnabled is false', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      component.estimateForm.get('selectedProject').setValue(null);
+      component.isProjectSelectionEnabled = false;
+      component.isNewEstimate = true;
+      component.currentLaborUnit = LaborUnits.TrimbleLabor;
+
+      const result = component.isEstimateDataFormInvalid();
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return false when selected project is valid and isProjectSelectionEnabled is true', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false,
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      component.estimateForm.get('selectedProject').setValue({
+        id: '1',
+        name: 'test',
+        description: '',
+        startDate: '',
+        endDate: '',
+        licenseId: '152',
+      });
+      component.isProjectSelectionEnabled = true;
+      component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
 
       const result = component.isEstimateDataFormInvalid();
@@ -1815,6 +1947,177 @@ describe('ManageEstimateComponent', () => {
 
     stateService.applicationId$.subscribe((data) => {
       expect(component.applicationId).toEqual(data);
+    });
+  });
+
+  describe('allUserProjects', () => {
+    it('should load al projects', () => {
+      const expectedProjects: any[] = [
+        {
+          name: 'Project 1',
+          startDate: new Date(2021, 4, 3),
+          endDate: new Date(2021, 7, 4),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 21),
+          createdOn: new Date(2021, 6, 21),
+          modifiedBy: 'Ken Adams',
+        },
+        {
+          name: 'Project 2',
+          startDate: new Date(2020, 11, 4),
+          endDate: new Date(2021, 3, 31),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 22),
+          createdOn: new Date(2021, 6, 22),
+          modifiedBy: 'Ken Adams',
+        },
+        {
+          name: 'Westminster Building',
+          startDate: new Date(2021, 6, 4),
+          endDate: new Date(2021, 7, 4),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 20),
+          createdOn: new Date(2021, 6, 20),
+          modifiedBy: 'Ken Adams',
+        },
+      ];
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.projects).not.toBeNull();
+      expect(component.projects).toEqual(expectedProjects);
+    });
+
+    it('should order the projects', () => {
+      const expectedProjects: any[] = [
+        {
+          name: 'Project 1',
+          startDate: new Date(2021, 4, 3),
+          endDate: new Date(2021, 7, 4),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 21),
+          createdOn: new Date(2021, 6, 21),
+          modifiedBy: 'Ken Adams',
+        },
+        {
+          name: 'Project 2',
+          startDate: new Date(2020, 11, 4),
+          endDate: new Date(2021, 3, 31),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 22),
+          createdOn: new Date(2021, 6, 22),
+          modifiedBy: 'Ken Adams',
+        },
+        {
+          name: 'Westminster Building',
+          startDate: new Date(2021, 6, 4),
+          endDate: new Date(2021, 7, 4),
+          lastVisited: new Date(2021, 6, 25),
+          modifiedOn: new Date(2021, 6, 20),
+          createdOn: new Date(2021, 6, 20),
+          modifiedBy: 'Ken Adams',
+        },
+      ];
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.projects).not.toBeNull();
+      expect(component.projects).toEqual(expectedProjects);
+    });
+  });
+
+  describe('showWarningForInvalidProject', () => {
+    it('should show warning when project selection is invalid and onSubmit is true', () => {
+      const expectedResult = true;
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateForm.get('selectedProject').setValue(null);
+      component.isOnSubmit = true;
+
+      const result = component.showWarningForInvalidProject;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show warning when project selection is invalid and onSubmit is false', () => {
+      const expectedResult = false;
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateForm.get('selectedProject').setValue(null);
+      component.isOnSubmit = false;
+
+      const result = component.showWarningForInvalidProject;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show warning when project selection is valid and onSubmit is true', () => {
+      const expectedResult = false;
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.estimateForm.get('selectedProject').setValue({
+        id: '1',
+        name: 'test',
+        description: '',
+        startDate: '',
+        endDate: '',
+        licenseId: '152',
+      });
+      component.isOnSubmit = true;
+
+      const result = component.showWarningForInvalidProject;
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should set projectId to the selected value', () => {
+      const expectedResult = 'testId';
+      const testData = {
+        id: 'testId',
+        name: 'nameTest',
+        description: 'testDescription',
+        startDate: '',
+        endDate: '',
+        licenseId: '17892',
+      };
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSelectionChanged(testData);
+
+      expect(component.projectId).toEqual(expectedResult);
+    });
+
+    it('should call setProjectId with selected value', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      const setProjectIdSpy = spyOn(stateServiceStub, 'setProjectId');
+      const expectedResult = 'testId';
+      const testData = {
+        id: 'testId',
+        name: 'nameTest',
+        description: 'testDescription',
+        startDate: '',
+        endDate: '',
+        licenseId: '17892',
+      };
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSelectionChanged(testData);
+
+      expect(setProjectIdSpy).toHaveBeenCalledTimes(1);
+      expect(setProjectIdSpy).toHaveBeenCalledWith(expectedResult);
     });
   });
 });

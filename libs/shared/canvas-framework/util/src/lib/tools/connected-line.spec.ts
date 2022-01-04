@@ -740,7 +740,12 @@ describe('ConnectedLineTool', () => {
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
         Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
-
+        const obj = {
+          decorations: [{}],
+          removeDecorations: jasmine.createSpy('obj.removeDecorations'),
+        };
+        (connectedLineTool as any).objectsToSave.push(obj);
+        ActiveTool.properties.pointText = 'text';
         connectedLineTool.onMouseUp({ e: event });
         connectedLineTool.setElevation({ elevation: 55 });
         // mock new annotations before mouseUp
