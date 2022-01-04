@@ -18,6 +18,7 @@ export class ContentBrowserFacade {
   selectedFilterCategories$ = this.treeViewStore.select(contentBrowserSelectors.getSelectedFilterCategories);
   loadingState$ = this.treeViewStore.select(contentBrowserSelectors.getLoadingState);
   selectedEntity$ = this.entityStore.select(contentBrowserSelectors.getSelectedEntity);
+  isViewCreated$ = this.entityStore.select(contentBrowserSelectors.getViewCreatedStatus);
 
   constructor(
     private treeViewStore: Store<TreeViewState>,
@@ -46,7 +47,11 @@ export class ContentBrowserFacade {
   }
 
   updateFilters(filters: FilterProperties): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters: filters }));
+    this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters }));
+  }
+
+  createView(filters: FilterProperties): void {
+    this.entityStore.dispatch(ContentBrowserActions.createView({ filters }));
   }
 
   displayError(error: any): void {

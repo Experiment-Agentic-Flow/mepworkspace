@@ -91,6 +91,20 @@ describe('ContentBrowserFacade', () => {
     );
   });
 
+  it('createView', () => {
+    const filters: FilterProperties = {
+      manufacturers: [],
+      productType: 'productType',
+      discipline: 'discipline',
+      componentGroup: 'componentGroup',
+      additionalFilters: [],
+    };
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.createView(filters);
+    expect((store as any).dispatch).toHaveBeenCalledWith(ContentBrowserActions.createView({ filters: filters }));
+  });
+
   it('displayError', () => {
     const error = null;
 
