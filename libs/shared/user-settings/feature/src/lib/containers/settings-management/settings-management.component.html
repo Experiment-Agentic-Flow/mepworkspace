@@ -46,6 +46,11 @@
        <mep-styles-overview></mep-styles-overview>
       </div>
     </div>
+    <div id="keyboardShortcuts-settings" *ngIf="enableKeyboardShortcutsFeature$ | async">
+      <div *dxTemplate="let tab of 'keyboardShortcuts'">
+        keyboard Shortcuts
+      </div>
+    </div>
     <div id="performance-settings" *ngIf="enablePerformanceFeature$ | async">
       <div *dxTemplate="let tab of 'performance'">
         <mep-performance-settings 
