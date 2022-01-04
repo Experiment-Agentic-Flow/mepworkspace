@@ -432,7 +432,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
   }
 
-  cancelMerge(){
+  cancelMerge() {
     this.annotationMergeProcessor.cancelMerge();
   }
 
@@ -1012,6 +1012,30 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
+  }
+
+  updateObjectAdderElevationValue(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (obj?.id === properties.selectedAnnotationId) {
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
