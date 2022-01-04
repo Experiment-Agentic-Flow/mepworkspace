@@ -29,7 +29,7 @@ export class AdditionalFilter {
   hasValue(): boolean {
     return (
       !!this.value &&
-      (!!Number.parseInt(this.value as any) ||
+      (!!Number.parseInt(this.value as any, 10) ||
         (Array.isArray(this.value) && !!this.value.length) ||
         (!Array.isArray(this.value) && !!this.value.trim()))
     );
