@@ -3574,11 +3574,12 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onMergeModeCancelled', () => {
-    it('should set isMergeToastShown to false', () => {
+    it('should set isMergeToastShown to false and call cancelMerge on the canvasManager', () => {
       component.isMergeToastShown = true;
 
       component.onMergeModeCancelled();
       
+      expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(component.isMergeToastShown).toBe(false);
     });
   });
