@@ -234,7 +234,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private onEditorPreparing({parentType, editorOptions, row, dataField}: any) {
-  
     if (parentType === "dataRow" && row.data?.isConverting) {
       editorOptions.disabled = true;
     }
@@ -243,18 +242,26 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
     }
     else if (parentType === "dataRow" && dataField === "scaleId") {
+      const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
       const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
       if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
-          editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
+          editorOptions.dataSource = [ ...scalesData, row.data?.scale]
         }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
-        editorOptions.dataSource = [row.data?.scale, ...this.scalesData];
+        editorOptions.dataSource = [row.data?.scale, ...scalesData];
       }
+     else{
+      editorOptions.dataSource = scalesData;
+     }
+      
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
+    else if (parentType === "dataRow" && dataField === "name") {
+      editorOptions.maxLength = 250;
+    }
   }
-
+ 
   onCellClick(e: any) {
     if (e.rowType === "data" && e.row.data?.isConverting)
       return;
@@ -263,7 +270,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.router.navigate(['/graphical-takeoff']);
     }
   }
-
+  getScalesData(drawing) {
+    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
+      return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
+    }
+    return this.scalesData;
+  }
 
  //Emits when a context menu item next to the header checkbox is selected
  onMenuItemClick({itemData: { menuType }}: any): void {
