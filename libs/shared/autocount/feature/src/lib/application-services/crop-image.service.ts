@@ -51,7 +51,7 @@ export class CropImageService {
     this.dataUrlCache = {};
   }
 
-  private async createImage(url: string): Promise<HTMLImageElement> {
+  public async createImage(url: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((resolve) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';

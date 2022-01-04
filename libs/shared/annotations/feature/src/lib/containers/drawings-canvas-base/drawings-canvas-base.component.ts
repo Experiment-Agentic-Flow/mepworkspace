@@ -10,7 +10,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea, Count } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -18,6 +18,7 @@ import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcwo
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { CropImageService } from 'libs/shared/autocount/feature/src/lib/application-services/crop-image.service';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
@@ -149,7 +150,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private cropImageService: CropImageService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1259,7 +1262,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
-    this.setActiveCommand(command);
+    this.setActiveCommand(command);       
+    this.cropImageService.createImage(this.activeDrawing?.rasterImagePath).then((item)=> {      
+      this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, item.height, this.getExistingCounts())
+    });        
+  }
+
+  private getExistingCounts(): Count[] {
+    const potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
+    const countedByType = this.canvasManager.getAllCountedTakeoffByGroupType(potentialCountGroupTypes);
+    const counts: Count[] = [];
+    countedByType.forEach((counted)=> {
+      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted); //this.canvasManager.calculateTopLeftForMatch(counted.left, counted.top);
+      const count = {
+        //centerX: coords.x + counted.width / 2,
+        //centerY: coords.y + counted.height / 2,
+        centerX: coords.left + counted.width / 2,
+        centerY: coords.top + counted.height / 2,
+        width: counted.width,
+        height: counted.height
+      }
+      counts.push(count);
+    });
+    return counts;
   }
 
   onShowRepeatSearch(): void {
