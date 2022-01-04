@@ -8,7 +8,12 @@
     "getPricesDisableTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting distributor pricing may take a few minutes",
+    "applySelections": "Apply Selections",
+    "applySelectionsTooltip": "Apply Selections",
+    "applySelectionsDisabledTooltip": "To apply selections, select prices first"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",
@@ -16,6 +21,6 @@
     "priceUnit": "Price Unit",
     "quantity": "Quantity",
     "acceptedPrice": "Accepted Price",
-    "budget": "Budget"
+    "budget": "Budget"    
   }
 }

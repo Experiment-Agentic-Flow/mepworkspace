@@ -40,7 +40,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   estimateViewModel: HcuiEstimateViewModel;
   isNewEstimate: boolean;
   projectId: string;
-  isProjectsFeatureEnabled = false;
   isCreateJobsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
@@ -57,12 +56,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog
   ) {
+    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
+      this.applicationId = applicationId;
+    });
+
     this.configureGridOptions();
     this.setToolbarItems();
-
-    this.stateService.featureProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((flagSet) => {
-      this.isProjectsFeatureEnabled = flagSet;
-    });
 
     this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.isCreateJobsFeatureEnabled = flag;
@@ -70,23 +69,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
-      this.applicationId = applicationId;
-    });
     this.estimatesFacade.allEstimates$
       .pipe(
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
-          this.stateService.featureProjects$
         ),
-        filter(([, , selectedProjectId, featureProjects]) => selectedProjectId !== undefined || !featureProjects),
+        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
         if (loaded) {
-          if (this.applicationId === ApplicationType.Mep && this.isProjectsFeatureEnabled && this.projectId) {
+          if (this.applicationId === ApplicationType.Mep  && this.projectId) {
             if (this.projectId === NO_PROJECT) {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
@@ -141,10 +136,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       {
         ...defaultEditToolbarItem,
         id: 'editEstimate',
+        hideItem$: of(this.applicationId !== ApplicationType.Mep),
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
-        },
+        }
       },
       {
         ...defaultCreateToolbarItem,

@@ -19,6 +19,7 @@ import { SizeEditCellTemplateComponent } from './components/templates/size-edit-
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -43,7 +44,8 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
-    TakeoffItemBasicDetailComponent
+    TakeoffItemBasicDetailComponent,
+    ReplaceSizeHeaderCellTemplateComponent
   ],
   exports: [
     TakeoffToolbarComponent,

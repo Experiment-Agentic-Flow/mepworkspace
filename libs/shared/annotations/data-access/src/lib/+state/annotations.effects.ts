@@ -14,7 +14,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -240,13 +240,13 @@ export class AnnotationsEffects {
     })
   ));
 
-  splitAnnotations$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.splitAnnotations),
+  saveAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveAnnotationGroups),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
-      action.payload.forEach((group) => {
-        if (!group.user) {
-          group.user = {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
             id: userId,
             name: userName
           }
@@ -255,10 +255,18 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          return AnnotationActions.splitAnnotationsSuccess(action.payload);
+          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
+            this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
+          }
+
+          return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          return of(AnnotationActions.splitAnnotationsError());
+          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
+          }
+
+          return of(AnnotationActions.saveAnnotationGroupsError());
         })
       )
     })
@@ -395,6 +403,22 @@ export class AnnotationsEffects {
         layerId: action.selectedLayerId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationAdderElevationValueChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup?.id,
+        selectedAnnotationId: selectedAnnotationId,
+        adderOrElevation: action.adderOrElevation,
+        adderElevationValue: action.value
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })

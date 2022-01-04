@@ -1,4 +1,4 @@
-import { CanvasStyleProperties } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
@@ -7,6 +7,7 @@ export abstract class StateService {
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableDimensionTool$: Observable<boolean>;
+  abstract enableDrawingCompare$: Observable<boolean>;
   abstract enableHighlighterTool$: Observable<boolean>;
   abstract enableRectangularWorkspaceTool$: Observable<boolean>;
   abstract enablePolygonWorkspaceTool$: Observable<boolean>;
@@ -21,5 +22,5 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableInsertPoint$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract showSegmentLength$: Observable<string>;
+  abstract showSegmentLength$: Observable<boolean>;
 }

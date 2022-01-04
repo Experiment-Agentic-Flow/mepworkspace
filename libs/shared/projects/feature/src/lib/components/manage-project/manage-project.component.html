@@ -1,6 +1,6 @@
 <div *transloco="let t">
   <dx-popup
-    [width]="415"
+    [width]="647"
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
@@ -12,6 +12,7 @@
     (onHidden)="closePopUp()"
     (onShown)="onShown()"
     (onShowing)="onShowing()"
+    class="manage-project-dialog"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeProjectPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -28,87 +29,93 @@
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
           <input type="hidden" name="id" formControlName="id" />
-          <div class="form-group">
-            <label class="theme-input-label t-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
-            <input
-              #projectName
-              id="projectName"
-              class="theme-input input-with-clear"
-              [class.invalid]="invalidProjectName()"
-              name="projectName"
-              formControlName="projectName"
-              [placeholder]="t('projects.projectNamePlaceholder')"
-              mepClearButton
-              maxlength="255"
-            />
-            <div>
-              <label class="theme-input-error-message" *ngIf="invalidProjectName()">
-                {{ t('projects.projectNameRequired') }}
-              </label>
+          <div class="row">
+            <div class="col">
+              <div class="form-group">
+                <label class="theme-input-label t-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
+                <input
+                  #projectName
+                  id="projectName"
+                  class="theme-input input-with-clear"
+                  [class.invalid]="invalidProjectName()"
+                  name="projectName"
+                  formControlName="projectName"
+                  [placeholder]="t('projects.projectNamePlaceholder')"
+                  mepClearButton
+                  maxlength="255"
+                />
+                <div>
+                  <label class="theme-input-error-message" *ngIf="invalidProjectName()">
+                    {{ t('projects.projectNameRequired') }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('projects.projectDescription') }} </label>
+                <textarea
+                  id="projectDescription"
+                  class="theme-input"
+                  name="projectDescription"
+                  formControlName="projectDescription"
+                  [placeholder]="t('projects.projectDescriptionPlaceholder')"
+                >
+                </textarea>
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('projects.projectDescription') }} </label>
-            <textarea
-              id="projectDescription"
-              class="theme-input"
-              name="projectDescription"
-              formControlName="projectDescription"
-              [placeholder]="t('projects.projectDescriptionPlaceholder')"
-            >
-            </textarea>
-          </div>
+            <div class="col">
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+                <mep-email-input
+                  [formControl]="projectForm.controls['projectUsers']"
+                  placeholderText="{{ t('projects.addPeopleByEmail') }}"
+                  maxHeight="70px"
+                >
+                </mep-email-input>
 
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('projects.startDate') }}</label>
-            <dx-date-box
-              id="startDate"
-              name="startDate"
-              formControlName="startDate"
-              type="date"
-              placeholder="{{ t('projects.datePlaceholder') }}"
-              [useMaskBehavior]="true"
-              displayFormat="{{ t('projects.dateDisplayFormat') }}"
-              pickerType="calendar"
-              applyValueMode="useButtons"
-              cancelButtonText="{{ t('cancel') }}"
-              [showClearButton]="true"
-            >
-            </dx-date-box>
-          </div>
+                <div>
+                  <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
+                    {{ t('projects.invalidEmailValidationError') }}
+                  </label>
+                </div>
+              </div>
 
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('projects.endDate') }}</label>
-            <dx-date-box
-              id="endDate"
-              name="endDate"
-              formControlName="endDate"
-              type="date"
-              placeholder="{{ t('projects.datePlaceholder') }}"
-              [useMaskBehavior]="true"
-              displayFormat="{{ t('projects.dateDisplayFormat') }}"
-              pickerType="calendar"
-              applyValueMode="useButtons"
-              cancelButtonText="{{ t('cancel') }}"
-              [showClearButton]="true"
-            >
-            </dx-date-box>
-          </div>
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('projects.startDate') }}</label>
+                <dx-date-box
+                  id="startDate"
+                  name="startDate"
+                  formControlName="startDate"
+                  type="date"
+                  placeholder="{{ t('projects.datePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('projects.dateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('projects.cancel') }}"
+                  [showClearButton]="true"
+                >
+                </dx-date-box>
+              </div>
 
-            <mep-email-input
-              [formControl]="projectForm.controls['projectUsers']"
-              placeholderText="{{ t('projects.addPeopleByEmail') }}"
-              maxHeight="70px"
-            >
-            </mep-email-input>
-
-            <div>
-              <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
-                {{ t('projects.invalidEmailValidationError') }}
-              </label>
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('projects.endDate') }}</label>
+                <dx-date-box
+                  id="endDate"
+                  name="endDate"
+                  formControlName="endDate"
+                  type="date"
+                  placeholder="{{ t('projects.datePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('projects.dateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('projects.cancel') }}"
+                  [showClearButton]="true"
+                >
+                </dx-date-box>
+              </div>
             </div>
           </div>
         </form>
@@ -117,13 +124,13 @@
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp()">
-        {{ t('cancel') }}
+        {{ t('projects.cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateProject" form="projectForm" type="submit">
-        {{ isNewProject ? t('create') : t('save') }}
+        {{ isNewProject ? t('projects.create') : t('projects.save') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

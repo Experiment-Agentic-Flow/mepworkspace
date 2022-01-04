@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
 
 @Injectable()
@@ -29,7 +29,11 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
+  selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
+  selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
+  selectedAnnotationAdderElevationValue$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevationValue);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -82,8 +86,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
-  splitAnnotations(annotationGroups: AnnotationGroup[]) {
-    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups))
   }
 
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
@@ -125,8 +129,7 @@ export class AnnotationsFacade {
   includeInCount(counted: boolean){
     this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
-  
-  
+
   selectedAnnotationNoteTextChanged(text: string) {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
   }
@@ -140,5 +143,17 @@ export class AnnotationsFacade {
 
   selectedAnnotationLayerChanged(layerId: string){
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  }
+
+  setSelectedCountAnnotations(annotations: Annotation[]){
+    this.store.dispatch(AnnotationActions.setSelectedCountAnnotations(annotations));
+  }
+
+  clearSelectedCountAnnotations(){
+    this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
+  }
+
+  selectedAnnotationAdderElevationChanged(value: number, adderOrElevation: string) {
+    this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 }

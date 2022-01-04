@@ -30,6 +30,7 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
+  drawingTrimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
@@ -64,7 +65,8 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false,
     createJobs: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

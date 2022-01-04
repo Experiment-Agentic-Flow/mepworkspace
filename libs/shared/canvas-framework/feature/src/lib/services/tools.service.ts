@@ -20,6 +20,7 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableDimensionTool = false;
+  private enableDrawingCompare = false;
   private enableHighlighterTool = false;
   private enableRectangularWorkspaceTool = false;
   private enablePolygonWorkspaceTool = false;
@@ -61,6 +62,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
       this.enablePolarMode = enablePolarMode;
+    });
+    stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
+      this.enableDrawingCompare = enableDrawingCompare;
     });
   }
 
@@ -601,6 +605,10 @@ export class ToolsService implements OnDestroy {
         tool = this.toolsProvider.pointGroup;
         break;
       }
+      case CANVAS_OBJECT_GROUP_TYPE.searchResults: {
+        tool = this.toolsProvider.searchResults;
+        break;
+      }
     }
     if (tool) {
       tool.tool.isAddition = true;
@@ -626,6 +634,14 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
+    }
+    return tools;
+  }
+
+  getDrawingTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enableDrawingCompare) {
+      tools.push(this.toolsProvider.drawingCompare);
     }
     return tools;
   }

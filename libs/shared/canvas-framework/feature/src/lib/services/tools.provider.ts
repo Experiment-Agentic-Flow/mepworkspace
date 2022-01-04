@@ -287,6 +287,22 @@ export class ToolsProvider {
     };
   }
 
+  get searchResults(): CanvasCommand {
+    return {
+      id: 'canvasToolSearchResults',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: false,
+      name: this.translocoService.translate('takeoff.footer.searchResults'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        isAddition: false,
+        groupId: '',
+      },
+    };
+  }
+
   get connectedLine() {
     return {
       id: 'canvasToolLength',
@@ -354,6 +370,20 @@ export class ToolsProvider {
         secondarySearchArea: null,
       },
       svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get drawingCompare() {
+    return {
+      id: 'canvasDrawingCompare',
+      type: TOOL_TYPE.drawing,
+      command: null,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.drawingCompare'),
+      svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
       active: false,
     };

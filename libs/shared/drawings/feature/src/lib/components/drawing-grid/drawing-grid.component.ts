@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -20,7 +20,7 @@ import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDelete
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss']
 })
-export class DrawingGridComponent implements OnInit, OnDestroy {
+export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
  
   alive = true;
@@ -38,6 +38,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   uploadButtonId = 'new-drawing-list-upload-button';
+  useTrimbleConversionService: boolean;
   disableScaleMenu$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
@@ -64,7 +65,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
+      map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting as Drawing[],])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
@@ -99,6 +100,16 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
         .pipe(take(1))
         .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
+  }
+
+  ngAfterViewInit() {
+    this.stateService.useTrimbleConversionService$
+      .pipe(take(1))
+      .subscribe((useTrimbleConversionService) => {
+        setTimeout(() => {
+          this.useTrimbleConversionService = useTrimbleConversionService;
+        });
+      });
   }
 
   private configureGridOptions() {
@@ -223,7 +234,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   private onEditorPreparing({parentType, editorOptions, row, dataField}: any) {
-  
     if (parentType === "dataRow" && row.data?.isConverting) {
       editorOptions.disabled = true;
     }
@@ -232,18 +242,26 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
     }
     else if (parentType === "dataRow" && dataField === "scaleId") {
+      const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
       const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
       if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
-          editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
+          editorOptions.dataSource = [ ...scalesData, row.data?.scale]
         }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
-        editorOptions.dataSource = [row.data?.scale, ...this.scalesData];
+        editorOptions.dataSource = [row.data?.scale, ...scalesData];
       }
+     else{
+      editorOptions.dataSource = scalesData;
+     }
+      
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
+    else if (parentType === "dataRow" && dataField === "name") {
+      editorOptions.maxLength = 250;
+    }
   }
-
+ 
   onCellClick(e: any) {
     if (e.rowType === "data" && e.row.data?.isConverting)
       return;
@@ -252,7 +270,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       this.router.navigate(['/graphical-takeoff']);
     }
   }
-
+  getScalesData(drawing) {
+    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
+      return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
+    }
+    return this.scalesData;
+  }
 
  //Emits when a context menu item next to the header checkbox is selected
  onMenuItemClick({itemData: { menuType }}: any): void {
@@ -383,6 +406,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  uploadChunk = (file: File) => {
+    return this.drawingsFacade.uploadDrawings([file], this.selectedEstimateId);
+  };
+
+  onChunkUploaded(e) {
+    this.resetDxFileUploaderIfAllLoaded(e.component);
+  }
+
   get uploadHeaders$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
@@ -403,8 +434,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     }
     this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
 
-    if (event.component._files.every(file => file._isLoaded)) {
-      event.component.reset();
+    this.resetDxFileUploaderIfAllLoaded(event.component);
+  }
+
+  private resetDxFileUploaderIfAllLoaded(dxFileUploaderComponent: { _files: { _isLoaded: boolean }[]; reset: () => void }) {
+    if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
+      dxFileUploaderComponent.reset();
     }
   }
 

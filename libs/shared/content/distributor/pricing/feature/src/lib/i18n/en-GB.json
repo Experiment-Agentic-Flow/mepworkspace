@@ -5,10 +5,15 @@
     "pickDistributors": "Pick Distributors",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
-    "getPricesDisableTooltip": "To get prices, select distributors first"
+    "getPricesDisableTooltip": "To get prices, select distributors first",
+    "priceReceivingHeader": "Running Pricing",
+    "priceReceivingMessage": "Getting distributor pricing may take a few minutes"
   },
   "priceResultsPage": {
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "applySelections": "Apply Selections",
+    "applySelectionsTooltip": "Apply Selections",
+    "applySelectionsDisabledTooltip": "To apply selections, select prices first"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",

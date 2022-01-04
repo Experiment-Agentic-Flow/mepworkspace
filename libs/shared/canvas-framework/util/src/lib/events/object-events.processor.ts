@@ -19,6 +19,7 @@ import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
+import PendingSelectionManager from '../core/pending-selection.manager';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +34,8 @@ export class ObjectEventsProcessor {
     private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private pendingSelectionManager: PendingSelectionManager
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -159,15 +161,37 @@ export class ObjectEventsProcessor {
       return;
     }
 
+     //this is used for teh second item to confirm that it was a valid selectiopn after merge was clicked
+     if (this.pendingSelectionManager.anyPendingSelection()) {
+      if (!this.pendingSelectionManager.verifySelection(selObject)) {
+          // discard unwanted selection to prevent unexpected move or delete
+          selObject.canvas.discardActiveObject();
+      }
+      else{
+        this.pendingSelectionManager.completeSelection(selObject);
+      }
+      return;
+    }
+
     if (this.isCircleOfPolygon(selObject)) {
       return;
     }
 
     this.clearObjectsToRemove();
 
+    let clickPoint: fabric.Point;
+    if (selObject.oCoords) {
+      const x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
+      const y = selObject.oCoords.tl.y;
+      clickPoint = new fabric.Point(x, y);
+    } else {
+      clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
+    }
+
     if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId) {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
+      this.selObjectNotify(selObject, clickPoint);
       return;
     }
 
@@ -191,15 +215,6 @@ export class ObjectEventsProcessor {
     }
 
     Utilities.displayAreaAndPerimeter(selObject);
-
-    let clickPoint: fabric.Point;
-    if (selObject.oCoords) {
-      const x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
-      const y = selObject.oCoords.tl.y;
-      clickPoint = new fabric.Point(x, y);
-    } else {
-      clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
-    }
 
     if (
       selObject.type === 'polygonWorkspace' ||
@@ -226,36 +241,40 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      let group = null;
-      if (
-        ActiveCanvas.groupMode === true &&
-        !(selObject.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
-      ) {
-        let groupId = '';
-        if (selObject.groupId === undefined) {
-          if (selObject._objects && selObject._objects.length > 0) {
-            groupId = selObject._objects[0].groupId;
-          }
-        } else {
-          groupId = selObject.groupId;
+      this.selObjectNotify(selObject, clickPoint);
+    }
+  }
+
+  private selObjectNotify(selObject: any, clickPoint) {
+    let group = null;
+    if (
+      ActiveCanvas.groupMode === true &&
+      !(selObject.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine && selObject.type === 'circle')
+    ) {
+      let groupId = '';
+      if (selObject.groupId === undefined) {
+        if (selObject._objects && selObject._objects.length > 0) {
+          groupId = selObject._objects[0].groupId;
         }
-
-        group = this.utilities.selectObjectsByGroup(groupId);
-      }
-
-      if (group) {
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.objectsSelectedCallBack,
-          type: 'notify',
-          data: { group, targetObject: selObject, isExternal: false, clickPoint },
-        });
       } else {
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.objectsSelectedCallBack,
-          type: 'notify',
-          data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint },
-        });
+        groupId = selObject.groupId;
       }
+
+      group = this.utilities.selectObjectsByGroup(groupId);
+    }
+
+    if (group) {
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.objectsSelectedCallBack,
+        type: 'notify',
+        data: { group, targetObject: selObject, isExternal: false, clickPoint },
+      });
+    } else {
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.objectsSelectedCallBack,
+        type: 'notify',
+        data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint },
+      });
     }
   }
 

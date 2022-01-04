@@ -581,6 +581,12 @@
     },
     "shared-projects-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "cxui-procurement-projects-feature": {
+      "tags": ["scope:cxui", "type:feature"]
+    },
+    "cxui-procurement-projects-model": {
+      "tags": ["scope:cxui", "type:model"]
     }
   }
 }

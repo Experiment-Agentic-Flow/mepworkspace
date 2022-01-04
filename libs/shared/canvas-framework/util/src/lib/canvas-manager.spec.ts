@@ -1,9 +1,11 @@
+import { TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import { isNull } from 'util';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
@@ -15,6 +17,7 @@ import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -55,6 +58,7 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
   let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
@@ -68,12 +72,18 @@ describe('CanvasManager', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
+  let spyResults;
+  let spies;
+
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
+    spyOnAllFunctions(annotationMergeProcessor);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -107,22 +117,6 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-
-    canvasManager = new CanvasManager(
-      activeCanvasService,
-      annotationDeleteProcessor,
-      connection,
-      cursorEventsHandler,
-      cursorEventsProcessor,
-      dataSerializer,
-      decoration,
-      fabricExtensionsService,
-      keyboardEventsHandler,
-      objectEventsHandler,
-      panZoomEventsHandler,
-      utilities,
-      workspaceUtil
-    );
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -163,12 +157,8 @@ describe('CanvasManager', () => {
 
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
-  });
 
-  let spyResults;
-  let spies;
 
-  beforeEach(() => {
     spyResults = {
       Selector: {
         getGroupByObject: [],
@@ -199,6 +189,28 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
+
+
+    canvasManager = TestBed.configureTestingModule({
+      providers: [
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: Connection, useValue: connection },
+        { provide: CursorEventsHandler, useValue: cursorEventsHandler },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: FabricExtensionsService, useValue: fabricExtensionsService },
+        { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ObjectEventsHandler, useValue: objectEventsHandler },
+        { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+
+      ],
+    }).inject(CanvasManager);
+
   });
 
   function buildDocs(length) {
@@ -218,23 +230,7 @@ describe('CanvasManager', () => {
 
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
-      (fabricExtensionsService.initialize as jasmine.Spy).calls.reset();
-      canvasManager = new CanvasManager(
-        activeCanvasService,
-        annotationDeleteProcessor,
-        connection,
-        cursorEventsHandler,
-        cursorEventsProcessor,
-        dataSerializer,
-        decoration,
-        fabricExtensionsService,
-        keyboardEventsHandler,
-        objectEventsHandler,
-        panZoomEventsHandler,
-        utilities,
-        workspaceUtil
-      );
-      expect(fabricExtensionsService.initialize).toHaveBeenCalledWith();
+      expect(fabricExtensionsService.initialize).toHaveBeenCalled();
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
@@ -252,8 +248,10 @@ describe('CanvasManager', () => {
         objectEventsHandler,
         panZoomEventsHandler,
         utilities,
-        workspaceUtil
+        workspaceUtil,
+        annotationMergeProcessor
       );
+
       expect(ActiveTool.setToolCallback).toBeDefined();
     });
   });
@@ -1083,18 +1081,28 @@ describe('CanvasManager', () => {
   });
 
   describe('activateMergeMode', () => {
-    it('should invoke CallbackHandler with activateMergeModeCallback', () => {
+    it('should invoke CallbackHandler with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
       const invocation = {
         name: Constants.CALLBACK.activateMergeModeCallback,
         type: 'notify',
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');
-
-      canvasManager.activateMergeMode();
+      const contextInfo = {selectedObject:{id:"test"}}
+      canvasManager.activateMergeMode(contextInfo);
 
       expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({id:"test"});
     });
   });
+
+  describe('cancelMerge', () => {
+    it('should call cancelMerge on the annotationMergeProcessor', () => {
+      canvasManager.cancelMerge();
+
+      expect(annotationMergeProcessor.cancelMerge).toHaveBeenCalled();
+    });
+  });
+
 
   describe('setAddersAndElevationModeOnCanvas', () => {
     it(`should set ActiveCanvas adderElevationMode`, () => {
@@ -1727,6 +1735,7 @@ describe('CanvasManager', () => {
               radius: result.width,
               selected: testcase.expectedSelected,
               baseFill: testcase.color,
+              counted: result.counted
             };
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1765,6 +1774,7 @@ describe('CanvasManager', () => {
             radius: result.height,
             selected: false,
             baseFill: REVIEW_COLOR.yellow,
+            counted: result.counted
           };
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1883,5 +1893,91 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
       })
     );
+  });
+
+  it('removeAnnotationGroupById should remove objects of group from canvas', () => {
+    (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+      { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+      { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
+      { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+    ] as any[]);
+    canvasManager.removeAnnotationGroupById('groupId');
+
+    expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+  });
+
+   it('should set showSegmentLength to config', () => {
+    canvasManager.setShowSegmentLength(true);
+
+    expect(Config.showSegmentLength).toBeTruthy();
+   });
+
+   describe('updateAnnotationReviewStyle', () => {
+     it('should setObjectSpecialStyle', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
+     });
+
+     it('should requestRenderAll', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+     });
+   });
+
+    describe('updateObjectAdderElevationValue', () => {
+    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with updated adder value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 12, adderOrElevation: 'adder'  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should save objects with updated elevation value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 13, adderOrElevation: 'elevation'  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id and selected annotation id are undefined', () => {
+      const properties = { groupId: undefined, selectedAnnotationId: undefined };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not update adder/elevation object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1' };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(groupObj1.dirty).toBeFalsy();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
   });
 });

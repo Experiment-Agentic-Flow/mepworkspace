@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -165,11 +165,20 @@ export const clearSelectedAnnotationId = createAction(
   '[Annotations] Clear Selected Annotation Id'
 );
 
+export const setSelectedCountAnnotations = createAction(
+  '[Annotations] Set Selected Count Annotations',
+  (annotations: Annotation[]) => ({ annotations })
+);
+
+export const clearSelectedCountAnnotations = createAction(
+  '[Annotations] Clear Selected Count Annotations'
+);
+
 export const includeInCount = createAction(
   '[Annotations] Include In Count',
   (counted: boolean) => ({ counted })
   );
-  
+
 export const annotationWorkspaceLabelChanged = createAction(
   '[Annotations] Workspace label Changed',
   (label: string) => ({ label })
@@ -184,23 +193,28 @@ export const annotationNoteTextChanged = createAction(
   (text: string) => ({ text })
 );
 
-export const splitAnnotations = createAction(
-  '[Annotations] Split Annotations',
-  (payload: AnnotationGroup[]) => ({payload})
+export const saveAnnotationGroups = createAction(
+  '[Annotations] Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
-export const splitAnnotationsSuccess = createAction(
-  '[Annotations] Split Annotations Success',
-  (payload: AnnotationGroup[]) => ({payload})
+export const saveAnnotationGroupsSuccess = createAction(
+  '[Annotations] Save Annotation Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
-export const splitAnnotationsError = createAction(
-  '[Annotations] Split Annotations Error'
+export const saveAnnotationGroupsError = createAction(
+  '[Annotations] Save Annotation Groups Error'
 )
 
 export const annotationLayerChanged = createAction(
   '[Annotations] Layers Changed',
   (selectedLayerId: string) => ({ selectedLayerId })
+);
+
+export const annotationAdderElevationValueChanged = createAction(
+  '[Annotations] Adder/Elevation value Changed',
+  (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
 );
 
 const allAnnotationActions = union({
@@ -239,14 +253,17 @@ const allAnnotationActions = union({
   annotationStyleChanged,
   setSelectedAnnotationId,
   clearSelectedAnnotationId,
+  setSelectedCountAnnotations,
+  clearSelectedCountAnnotations,
   includeInCount,
   annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
-  splitAnnotations,
-  splitAnnotationsSuccess,
-  splitAnnotationsError,
-  annotationLayerChanged
+  saveAnnotationGroups,
+  saveAnnotationGroupsSuccess,
+  saveAnnotationGroupsError,
+  annotationLayerChanged,
+  annotationAdderElevationValueChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -31,6 +31,7 @@
     "polygonWorkspace": "Polygon-Arbeitsbereich",
     "dimensionLine": "Abmessung",
     "pointGroup": "Anzahl",
+    "searchResults": "Anzahl",
     "connectedLine": "Länge",
     "connectedPolygon": "Polygon",
     "rectangle": "Rechteck",
@@ -48,7 +49,11 @@
     "nameLabel": "Name",
     "namePlaceholder": "Name eingeben",
     "nameRequired": "Name ist erforderlich",
-    "scaleLabel": "Masstab"
+    "scaleLabel": "Masstab",
+    "pointText": "Punkttext",
+    "pointTextPlaceholder": "Punkttext eingeben",
+    "adderLabel": "Addierer",
+    "elevationLabel": "Höhe"
   },
   "sidebar": {
     "annotation": "Anmerkung",
@@ -89,6 +94,15 @@
     "deleteButton": "Löschen",
     "cancelButton": "Abbrechen",
     "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Längenmessung",
+    "enterTotalLength": "Bitte geben Sie die Gesamtlänge ein",
+    "quantity": "Menge",
+    "enterQuantity": "Menge eingeben",
+    "quantityRequired": "Die Menge ist erforderlich",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
   }
 
 }

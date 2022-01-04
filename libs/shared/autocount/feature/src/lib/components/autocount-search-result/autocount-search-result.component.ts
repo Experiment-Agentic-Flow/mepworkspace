@@ -1,34 +1,39 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map, skip, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-autocount-search-result',
   templateUrl: './autocount-search-result.component.html',
   styleUrls: ['./autocount-search-result.component.scss'],
 })
-export class AutoCountSearchResultComponent {
+export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
+  searchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
-  ignoreCounted = false;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
   private searchResult: SearchResult;
   private currentSearchConfidence = 1;
   private currentConfidence = 1;
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   onClose() {
@@ -36,30 +41,46 @@ export class AutoCountSearchResultComponent {
   }
 
   init(searchId: string) {
+    this.unsubscribe$.next();
+
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
     this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
-      if (!searchResult) {
-        return;
-      }
+      if (searchResult) {
+        this.sortAndFilterMatches(searchResult);
+        this.searchResult = searchResult;
+        this.searchId = searchResult.searchId;
+        this.searchResult.matches.forEach((match) => (match.selected = true));
+        this.allResultsSelected = true;
 
-      this.searchResult = searchResult;
-
-      this.currentSearchConfidence = Math.trunc(searchResult.confidence * 100);
-
-      searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
-
-      searchResult.matches.forEach((match) => (match.selected = true));
-      this.allResultsSelected = true;
-
-      this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
-
-      this.filteredMatches = searchResult.matches.filter((match) => !(this.ignoreCounted && match.counted));
-
-      if (this.currentSearchConfidence !== this.currentConfidence) {
-        this.onChangedSearchConfidence(this.currentConfidence);
+        this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
+        if (this.currentSearchConfidence !== this.currentConfidence) {
+          this.onChangedSearchConfidence(this.currentConfidence);
+        }
       }
     });
+
+    //TODO: have to be discussed in the team 
+    this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
+      if (searchResult) {
+        this.sortAndFilterMatches(searchResult);
+        this.searchResult = searchResult;
+        this.searchId = searchResult.searchId;
+      }
+    });
+  }
+
+  private sortAndFilterMatches(searchResult: SearchResult) {
+    searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+
+    //TODO:fake counted results. Remove it after implement HON-13688
+    if (searchResult.matches.length > 5) {
+      for (let i = 0; i < 5; i++) {
+        searchResult.matches[i].counted = true;
+      }
+    }
+    this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
+    this.remainingSelectionCount = this.filteredMatches.length;
   }
 
   selectAll(state: boolean) {
@@ -75,7 +96,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches,
+      matches: this.searchResult.matches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -104,14 +125,17 @@ export class AutoCountSearchResultComponent {
   }
 
   onDefineSecondarySearchArea(match: Match) {
+    this.onClose();
     this.defineSecondarySearchArea.emit({
       centerX: match.centerX,
       centerY: match.centerY,
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
-    });
+    });   
+  }
 
-    this.onClose();
+  onUpdateMatchesList(updatedMatches: number) {
+    this.remainingSelectionCount = updatedMatches;
   }
 }

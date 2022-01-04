@@ -1,4 +1,4 @@
-<div class="autoCountSidePanelContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountPanel'">
+<div class="autoCountSidePanelContainer" *transloco="let t; read: 'autoCount.panel'">
   <mep-slider-panel
     id="autoCountSlider"
     [canTrapFocus]="false"
@@ -23,6 +23,8 @@
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
+        [selectedItems] = "selectedSearches"        
+        (onSelectionChanged)="onSelectionChanged($event)"
       >
         <div *dxTemplate="let searchResult of 'title'">
           <div id="searchItemContainer">
@@ -42,7 +44,11 @@
               >
                 {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
               </div>
-              <i id="searchItemDelete" class="ticons ticons-trash_outline" (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"></i>
+              <i
+                id="searchItemDelete"
+                class="ticons ticons-trash_outline"
+                (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+              ></i>
             </div>
           </div>
         </div>
@@ -50,12 +56,42 @@
           <div *ngIf="searchResult.isDone" class="search-pattern-image">
             <img src="{{ patternDataUrls[searchResult.searchId] }}" />
           </div>
+          <div>
+            <ul id="subSearchesList">
+              <li id="subSearchResultItem" *ngFor="let subSearchResult of searchResult.subSearches">
+                <div id="subSearchItemContainer">
+                  <div id="subSearchItemNameContainer" class="nameContainer">
+                    {{ subSearchResult.name }}
+                  </div>
+                  <div id="subSearchItemActionContainer" class="actionsContainer">
+                    <span id="subSearchItemSpinner" [mepSpinner]="!subSearchResult.isDone" [mepSpinnerSize]="small"></span>
+                    <div
+                      id="subSearchItemMatches"
+                      *ngIf="subSearchResult.isDone"                      
+                    >
+                      {{ subSearchResult.matches?.length }}/{{ subSearchResult.matches?.length }}
+                    </div>
+                    <i
+                      id="subSearchItemDelete"
+                      class="ticons ticons-trash_outline"                      
+                    ></i>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
         </div>
       </dx-accordion>
     </ng-template>
 
     <ng-template #panelFooter>
-      <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button" disabled>
+      <button
+        id="repeatSearchButton"
+        type="button"
+        class="theme-button-primary"
+        [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
+        (click)="onRepeatSearchClicked()"
+      >
         {{ t('repeatSearch') }}
       </button>
       <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">

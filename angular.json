@@ -7981,6 +7981,66 @@
           "style": "scss"
         }
       }
+    },
+    "cxui-procurement-projects-feature": {
+      "projectType": "library",
+      "root": "libs/cxui/procurement-projects/feature",
+      "sourceRoot": "libs/cxui/procurement-projects/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/cxui/procurement-projects/feature/tsconfig.lib.json",
+              "libs/cxui/procurement-projects/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/cxui/procurement-projects/feature/src/test.ts",
+            "tsConfig": "libs/cxui/procurement-projects/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/cxui-procurement-projects-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "cxui-procurement-projects-model": {
+      "projectType": "library",
+      "root": "libs/cxui/procurement-projects/model",
+      "sourceRoot": "libs/cxui/procurement-projects/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/cxui/procurement-projects/model/tsconfig.lib.json",
+              "libs/cxui/procurement-projects/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/cxui/procurement-projects/model/src/test.ts",
+            "tsConfig": "libs/cxui/procurement-projects/model/tsconfig.spec.json",
+            "karmaConfig": "libs/cxui/procurement-projects/model/karma.conf.js"
+          },
+          "outputs": ["testreports/cxui-procurement-projects-model"]
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {

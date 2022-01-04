@@ -696,14 +696,14 @@ describe('SummaryNewComponent', () => {
       fixture.detectChanges();
       summaryHeaderComponent.getPricesTriggered.emit();
 
-      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('hcui', 'estimate-id-1', <
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', <
         PricingItem[]
       >[
         {
           itemId: 'item-id-1',
           itemDescription: 'item-description-1',
           size: '1',
-          priceLaborUnit: '1',
+          uom: 1,
           quantity: 1,
           source: 'TopazId',
           budget: 101,
@@ -712,7 +712,7 @@ describe('SummaryNewComponent', () => {
           itemId: 'item-id-2',
           itemDescription: 'item-description-2',
           size: '1',
-          priceLaborUnit: '1',
+          uom: 1,
           quantity: 1,
           source: 'TopazId',
           budget: 102,
@@ -721,7 +721,7 @@ describe('SummaryNewComponent', () => {
           itemId: 'item-id-3',
           itemDescription: 'item-description-3',
           size: '1',
-          priceLaborUnit: '1',
+          uom: 1,
           quantity: 1,
           source: 'BuildingData',
           budget: 103,
@@ -847,6 +847,43 @@ describe('SummaryNewComponent', () => {
 
       const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
       expect(mepBusyComponent.mepBusy).toBeFalsy();
+    });
+
+    it('should show error toast if publish items for distributor pricing failed', () => {
+      const publishItemsFailureSubject = new Subject();
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingFailure$ = publishItemsFailureSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('failed message');
+
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      publishItemsFailureSubject.next({});
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith('failed message');
     });
   });
 });

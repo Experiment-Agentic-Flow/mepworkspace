@@ -7,7 +7,8 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  AnnotationSplitProcessor
+  AnnotationSplitProcessor,
+  AnnotationAddPointProcessor
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -23,7 +24,7 @@ import { combineLatest } from 'rxjs';
 })
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
-  @Input() target: string;  
+  @Input() target: string;
   @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
@@ -45,7 +46,8 @@ export class ContextMenuComponent implements OnDestroy {
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationSplitProcessor: AnnotationSplitProcessor
+    private annotationSplitProcessor: AnnotationSplitProcessor,
+    private annotationAddPointProcessor: AnnotationAddPointProcessor
   ) {
 
     combineLatest([
@@ -113,7 +115,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         cssStyle: '',
         callback: () => {
-          // To be implemented in future task
+          this.annotationAddPointProcessor.addPointToLine(contextInfo.group, contextInfo.selectedObject, contextInfo.canvasClickPoint);
         },
       });
     }
@@ -135,7 +137,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.merge'),
         cssStyle: '',
         callback: () => {
-          this.canvasManager.activateMergeMode();
+          this.canvasManager.activateMergeMode(contextInfo);
         },
       });
     }

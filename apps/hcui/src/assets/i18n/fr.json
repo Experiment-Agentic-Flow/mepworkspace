@@ -113,6 +113,7 @@
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
+      "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
@@ -137,6 +138,10 @@
       "updateAvailable": "Mise à jour disponible :",
       "upToDate": "Les prix sont mis à jour.",
       "updateFailed": "La mise à jour des prix a échoué."
+    },
+    "distributorPricing": {
+      "updatingPricingHeader": "Mise à jour des prix en cours",
+      "updatingPricingMessage": "Mise à jour du distributeur et du prix de l'article de votre sélection en cours"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -263,7 +268,8 @@
     },
     "pricing": {
       "getPrice": "Obtenir des prix",
-      "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles"
+      "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+      "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification"
     }
   },
   "error": {
@@ -575,8 +581,8 @@
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection",
-      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
+      "editSelection": "Modifier la sélection",
+      "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",
@@ -586,23 +592,26 @@
       "drawResultsButton": "Dessiner les résultats",
       "uncountedResults": "résultats de recherche non comptés",
       "reviewOnDrawingButton":"Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"     
+      "selectAllResults": "Sélectionner tous les résultats"
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
       "cancelButton": "Annuler",
-      "contentReviewOnDrawing" : "Révision du dessin en cours",
-      "cancelButtonReviewOnDrawing" : "Finir la révision"
+      "contentReviewOnDrawing": "Révision du dessin en cours",
+      "cancelButtonReviewOnDrawing": "Finir la révision"
     },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
+    },
+    "automaticFittings": {
+      "bend": "Coude à",
+      "degree": "degrés"
     }
-  },
-  "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
-    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
-    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -623,8 +632,9 @@
     "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "attachmentsButtonTooltip": "Pièces jointes",
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
-    "enabledReplaceButtonTooltip": "[Replace Item]",
-    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "enabledReplaceButtonTooltip": "Remplacer l'article",
+    "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
+    "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
     "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
@@ -736,9 +746,13 @@
     },
     "replaceItem": {
       "title": "Remplacer l'article",
-      "findAMatchTitle": "[Find A Match]",
+      "searchForReplacementTitle": "Rechercher un remplacement",
       "itemToReplaceTitle": "Article à remplacer",
-      "selectedReplacementItemTitle": "[Selected Replacement]"
+      "selectedReplacementItemTitle": "Remplacement sélectionné",
+      "replaceItemTooltip": "Pour remplacer un article, sélectionnez d'abord une taille d'article",
+      "selectSizePlaceholder": "Sélectionner la taille",
+      "successReplace": "Remplacement réussi du ou des article(s)",
+      "failedReplace": "Erreur lors du remplacement du ou des article(s)"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -819,7 +833,8 @@
       "rotateRight": "Rotation à droite",
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Activer le mode polaire",
-      "deactivatePolarMode": "Désactiver le mode polaire"
+      "deactivatePolarMode": "Désactiver le mode polaire",
+      "searchResults": "Résultats de recherche"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1037,6 +1052,7 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "drawingCompare": "Comparaison de dessins",
     "selection": {
       "onlyPoints": "[Only points can be selected]",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
