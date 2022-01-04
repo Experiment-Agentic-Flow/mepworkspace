@@ -53,7 +53,8 @@
     "pointText": "Texte de puce",
     "pointTextPlaceholder": "Entrer le texte de puce",
     "adderLabel": "Additionneur",
-    "elevationLabel": "Élévation"
+    "elevationLabel": "Élévation",
+    "multipleValues": "Valeurs multiples"
   },
   "sidebar": {
     "annotation": "Annotation",

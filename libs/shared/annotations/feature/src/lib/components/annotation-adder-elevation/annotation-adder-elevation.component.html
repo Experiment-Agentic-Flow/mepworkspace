@@ -1,6 +1,5 @@
 <form
   id="updateAdderElevationForm"
-  *ngIf="showAdderElevationForm"
   [formGroup]="updateAdderElevationForm"
   class="adder-elevation-form"
 >
@@ -14,6 +13,7 @@
       (onValueChanged)="onChangeAdderElevation($event.value)"
       valueChangeEvent="keyup"
       formControlName="adderOrElevationValue"
+      placeholder="{{selectedAnnotationsAdderElevation.length>0 ? t('multipleValues'): '' }}"
       format="{{ adderElevationMode === 'Elevation' && adderOrElevationValue === null ? '#,###.##' : '#,##0.##' }}"
     >
     </dx-number-box>

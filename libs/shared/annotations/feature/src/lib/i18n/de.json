@@ -53,7 +53,8 @@
     "pointText": "Punkttext",
     "pointTextPlaceholder": "Punkttext eingeben",
     "adderLabel": "Addierer",
-    "elevationLabel": "Höhe"
+    "elevationLabel": "Höhe",
+    "multipleValues": "Mehrere Werte"
   },
   "sidebar": {
     "annotation": "Anmerkung",

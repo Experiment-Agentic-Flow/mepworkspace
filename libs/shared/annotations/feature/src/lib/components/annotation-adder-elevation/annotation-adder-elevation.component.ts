@@ -19,6 +19,8 @@ export class AnnotationAdderElevationComponent implements OnInit {
   showAdderElevationForm: boolean;
   adderElevationMode = '';
   selectedAnnotationHasAdderOrElevation: string;
+  sameValuesAoE:boolean;
+  selectedAnnotationsAdderElevation: number[];
   unsubscribe = new Subject();
 
   get adderElevationControl() {
@@ -33,6 +35,22 @@ export class AnnotationAdderElevationComponent implements OnInit {
 
   ngOnInit(): void {
     this.createAdderElevationForm();
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedAnnotationsAdderElevation => {
+      this.selectedAnnotationsAdderElevation = selectedAnnotationsAdderElevation;
+     this.sameValuesAoE =  selectedAnnotationsAdderElevation?.every( (val, i, arr) => val === arr[0] );
+     console.log(selectedAnnotationsAdderElevation)
+      if (selectedAnnotationsAdderElevation?.length > 0) {
+        if (this.sameValuesAoE) {
+          this.previousAdderElevationValue = selectedAnnotationsAdderElevation[0]
+          this.adderElevationControl.setValue(selectedAnnotationsAdderElevation[0]);
+        }
+        else {
+          this.adderElevationControl.setValue('');
+        }
+      }
+    
+     
+    });
 
     this.annotationsFacade.selectedAnnotationHasAdderOrElevation$
       .pipe(takeUntil(this.unsubscribe))
@@ -41,8 +59,10 @@ export class AnnotationAdderElevationComponent implements OnInit {
     this.annotationsFacade.selectedAnnotationAdderElevationValue$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((adderElevationValue) => {
+        if(!this.selectedAnnotationsAdderElevation){
         this.previousAdderElevationValue = adderElevationValue;
         this.adderElevationControl.setValue(adderElevationValue);
+        }
       });
 
     this.annotationsFacade.selectedConnectedLineCircleAnnotation$
