@@ -46,7 +46,7 @@ describe('createGroupingOptions', () => {
 
   it('should show lowest price notification in grid cell', () => {
     expect(lowestPriceNotificationOption.iconMode).toEqual('image');
-    expect(lowestPriceNotificationOption.iconImageUrl).toEqual('./assets/images/lowest-price.svg');
+    expect(lowestPriceNotificationOption.iconImageUrl).toEqual('assets/shared/images/lowest-price.svg');
     expect(lowestPriceNotificationOption.notificationCssClass).toEqual('lowest-price-notification');
   });
 });
