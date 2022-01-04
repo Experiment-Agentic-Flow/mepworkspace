@@ -91,6 +91,7 @@ export default class ActiveCanvas {
   static calibratingScale = false;
   static adderValue = 0;
   static isInAdderMode = false;
+  static isElevationMode = false;
 
   static groupMode = true;
   static nextLinkedView: any = null;

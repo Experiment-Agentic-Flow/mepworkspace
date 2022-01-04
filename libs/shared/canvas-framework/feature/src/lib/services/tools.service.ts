@@ -605,6 +605,10 @@ export class ToolsService implements OnDestroy {
         tool = this.toolsProvider.pointGroup;
         break;
       }
+      case CANVAS_OBJECT_GROUP_TYPE.searchResults: {
+        tool = this.toolsProvider.searchResults;
+        break;
+      }
     }
     if (tool) {
       tool.tool.isAddition = true;

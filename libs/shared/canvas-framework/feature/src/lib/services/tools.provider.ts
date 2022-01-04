@@ -287,6 +287,22 @@ export class ToolsProvider {
     };
   }
 
+  get searchResults(): CanvasCommand {
+    return {
+      id: 'canvasToolSearchResults',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: false,
+      name: this.translocoService.translate('takeoff.footer.searchResults'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        isAddition: false,
+        groupId: '',
+      },
+    };
+  }
+
   get connectedLine() {
     return {
       id: 'canvasToolLength',
