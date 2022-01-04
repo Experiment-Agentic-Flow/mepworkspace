@@ -184,7 +184,7 @@ export class CanvasManager {
 
       if (object.type === 'circle' && object.pointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
-          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+          position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -408,6 +408,7 @@ export class CanvasManager {
 
   setElevation(elevationValue: number) {
     ActiveTool.properties.elevation = elevationValue;
+    ActiveCanvas.isElevationMode = true;
     this.sendElevationChange(elevationValue);
   }
 
