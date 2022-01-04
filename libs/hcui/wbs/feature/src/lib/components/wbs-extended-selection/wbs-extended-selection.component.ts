@@ -141,7 +141,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+      if (this.selectedItems != null) {
+        nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+      }
 
       return nodeExtended;
     });
