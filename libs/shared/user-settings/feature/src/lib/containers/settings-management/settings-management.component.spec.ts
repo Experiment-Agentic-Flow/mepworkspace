@@ -56,7 +56,8 @@ describe('SettingsManagementComponent', () => {
     },
     get enablePerformanceFeature$() {
       return of(true);
-    }
+    },
+    enableKeyboardShortcutsFeature$: of()
   };
 
   beforeEach(async () => {
@@ -274,6 +275,27 @@ describe('SettingsManagementComponent', () => {
       component.setTabIndex();
 
       expect(component.selectedTabIndex).toBe(1);
+    });
+  });
+
+  describe('Keyboard Shortcuts feature', () => {
+    it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.enableKeyboardShortcutsFeature$ = of(false);
+      component.tabs = [];
+      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
+
+      expect(performanceElement).toBeNull();
+    });
+
+    it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.enableKeyboardShortcutsFeature$ = of(true);
+      fixture.detectChanges();
+
+      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
+
+      expect(performanceElement).toBeDefined();
     });
   });
 
