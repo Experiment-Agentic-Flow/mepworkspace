@@ -1283,9 +1283,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
   }
 
-  onDrawingSelectedToCompare(e: boolean) {
-    // ToDo: Receive the drawing to be compared and compare drawings
-    this.isDrawingSelectedToCompare = e;
+  onDrawingSelectedToCompare(e: Drawing) {
+    if (e.id) {
+      this.isDrawingSelectedToCompare = true;
+    }
   }
 
   cancelDrawingsComparison() {
