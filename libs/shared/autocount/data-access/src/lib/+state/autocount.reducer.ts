@@ -1,11 +1,15 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
+import * as _ from 'lodash';
 import {
+  changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
+  deletePatternSearchMatches,
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
+  setTranslationLoaded,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -15,6 +19,7 @@ export interface AutocountState {
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
   selectedSearchId: string;
+  isTranslationLoaded: boolean;
 }
 
 export interface AutocountPartialState {
@@ -26,6 +31,7 @@ export const initialState: AutocountState = {
   activeDrawingSearches: null,
   deletedSearchIds: [],
   selectedSearchId: null,
+  isTranslationLoaded: false,
 };
 
 const reducer = createReducer(
@@ -81,6 +87,41 @@ const reducer = createReducer(
   }),
   on(setSelectedSearchId, (state, action) => {
     state = { ...state, selectedSearchId: action.searchId };
+    return state;
+  }),
+  on(setTranslationLoaded, (state, action) => {
+    state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
+    return state;
+  }),
+  on(changeMatchSelection, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
+    if (activeSearch) {
+      const match = activeSearch.matches.find((match) => match.className === action.className);
+      if (match) {
+        match.selected = action.isSelected;
+      }
+    }
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+    return state;
+  }),
+  on(deletePatternSearchMatches, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+
+    const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
+
+    if (activeSearch) {
+      activeSearch.matches = activeSearch.matches.filter((m) => !action.matches.includes(m.className));
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+
     return state;
   })
 );

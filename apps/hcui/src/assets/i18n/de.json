@@ -113,6 +113,7 @@
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
       "pricePer2": "Arbeitseinheit",
+      "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "totalPrice": "Gesamtpreis",
@@ -137,6 +138,10 @@
       "updateAvailable": "Update verfügbar:",
       "upToDate": "Die Preise sind aktuell.",
       "updateFailed": "Die Preisaktualisierung ist fehlgeschlagen."
+    },
+    "distributorPricing": {
+      "updatingPricingHeader": "Preisermittlung aktualisieren",
+      "updatingPricingMessage": "Aktualisierung von Artikelanbieter und Artikelpreis aus Ihrer Auswahl"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -263,7 +268,8 @@
     },
     "pricing": {
       "getPrice": "Preise erhalten",
-      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
     }
   },
   "error": {
@@ -552,6 +558,48 @@
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
     },
+    "autoCountPanel": {
+      "autoCount": "Automatische Zählung",
+      "newSearch": "Neue Suche",
+      "repeatSearch": "Suche wiederholen"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Abbrechen",
+      "searchButton": "Suchen",
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Neue Primärsuche",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "confidenceLabel": "Konfidenz",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Ursprüngliche Rotation",
+      "cardinalRotations": "90° Rotationen",
+      "customRotations": "Benutzerdefinierte Rotationen",
+      "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationResultsLabel": "Rotationsergebnisse",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "Ende",
+      "customRotationIntervalLabel": "Intervall",
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+      "editSelection": "Auswahl bearbeiten",
+      "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "confidenceLabel": "Konfidenz",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen",
+      "uncountedResults": "ungezählte Suchergebnisse",
+      "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
+      "selectAllResults": "Alle Ergebnisse auswählen"
+    },
+    "autoCountToast": {
+      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen",
+      "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
+      "cancelButtonReviewOnDrawing": "Überprüfung beenden"
+    },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
@@ -585,8 +633,8 @@
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "attachmentsButtonTooltip": "Anhänge",
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
-    "enabledReplaceButtonTooltip": "[Replace Item]",
-    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "enabledReplaceButtonTooltip": "Artikel ersetzen",
+    "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
     "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
     "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
@@ -699,11 +747,13 @@
     },
     "replaceItem": {
       "title": "Artikel ersetzen",
-      "findAMatchTitle": "[Find A Match]",
+      "searchForReplacementTitle": "Suche nach Ersatz",
       "itemToReplaceTitle": "Zu ersetzender Artikel",
-      "selectedReplacementItemTitle": "[Selected Replacement]",
+      "selectedReplacementItemTitle": "Ausgewählter Ersatz",
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
-      "selectSizePlaceholder": "Abmessung auswählen"
+      "selectSizePlaceholder": "Abmessung auswählen",
+      "successReplace": "Erfolgreich ersetzte(r) Artikel",
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -783,7 +833,8 @@
       "rotateRight": "Nach rechts drehen",
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Polar-Modus aktivieren",
-      "deactivatePolarMode": "Polar-Modus deaktivieren"
+      "deactivatePolarMode": "Polar-Modus deaktivieren",
+      "searchResults": "Suchergebnisse"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

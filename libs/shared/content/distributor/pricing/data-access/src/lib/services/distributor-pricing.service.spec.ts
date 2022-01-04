@@ -65,11 +65,11 @@ describe('DistributorPricingService', () => {
       // Act
       let result: PublishItemsForDistributorPricingResponse;
       subject
-        .publishItemsForDistributorPricing('hcui', 'estimate-id-1', <PricingItem[]>[
+        .publishItemsForDistributorPricing('mep', 'estimate-id-1', <PricingItem[]>[
           {
             itemId: 'ItemId',
             itemDescription: 'ItemDescription',
-            priceLaborUnit: '1',
+            uom: 1,
             quantity: 1,
             size: 'Size',
           },
@@ -84,13 +84,13 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({ correlationId: '1' });
 
       expect(mockRequest.request.body).toEqual({
-        applicationId: 'hcui',
+        applicationId: 'mep',
         aggregateId: 'estimate-id-1',
         pricingItems: <PricingItem[]>[
           {
             itemId: 'ItemId',
             itemDescription: 'ItemDescription',
-            priceLaborUnit: '1',
+            uom: 1,
             quantity: 1,
             size: 'Size',
           },
@@ -283,7 +283,34 @@ describe('DistributorPricingService', () => {
       mockRequest.flush({});
 
       expect(mockRequest.request.body).toEqual({
-        id: '12345'
+        id: '12345',
+      });
+      expect(result).toEqual(<any>{});
+    });
+  });
+
+  describe('applyPricingSelections', () => {
+    it('should apply distributor price', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject.applyPricingSelections('12345').subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/ApplySelections',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
+        correlationId: '12345',
       });
       expect(result).toEqual(<any>{});
     });

@@ -51,7 +51,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       detailScale: [null, [Validators.required]],
     });
     this.updateNoteform = formBuilder.group({
-      text: [''],    
+      text: [''],
     });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
@@ -93,7 +93,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
       this.annotationType = annotationType;
     });
-    
+
     this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
       this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
     });
@@ -123,11 +123,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
   }
-  
+
   onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }
-  
+
   onChangeNoteText(event: string) {
     if (event && this.previouseNoteTextValue != event) {
     this.updateNotetextValue.next(event);

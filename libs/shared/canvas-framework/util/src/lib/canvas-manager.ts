@@ -288,7 +288,6 @@ export class CanvasManager {
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
-    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -354,6 +353,10 @@ export class CanvasManager {
     this.setPolarMode(false);
 
     return true;
+  }
+
+  setShowSegmentLength(segmentLength: boolean) {
+    Config.showSegmentLength = segmentLength !== false;
   }
 
   teardown() {
@@ -429,7 +432,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
   }
 
-  cancelMerge(){
+  cancelMerge() {
     this.annotationMergeProcessor.cancelMerge();
   }
 
@@ -620,6 +623,14 @@ export class CanvasManager {
     }
   }
 
+  removeAnnotationGroupById(groupId: string) {
+    const group = Selector.getObjectGroup(groupId);
+    group.forEach((obj, i) => {
+      ObjectUtils.destroy(group[i]);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   /**
    * Converts json annotation objects into fabric objects
    */
@@ -791,6 +802,11 @@ export class CanvasManager {
 
   changeToolProperties(properties: any) {
     ActiveTool.changeProperties(properties);
+  }
+
+  updateAnnotationReviewStyle(annotation: any) {
+    this.utilities.setObjectSpecialStyle(annotation);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   updateAnnotationReview(object: any, properties: any) {
@@ -996,6 +1012,30 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
+  }
+
+  updateObjectAdderElevationValue(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (obj?.id === properties.selectedAnnotationId) {
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
@@ -1769,6 +1809,7 @@ export class CanvasManager {
       options.height = match.height;
       options.radius = options.height > options.width ? options.height : options.width;
       options.ordinal += 1;
+      options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
@@ -1776,6 +1817,7 @@ export class CanvasManager {
       Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
+      newShape.set('shadow', null); //TODO: check way utilities.setObjectSpecialStyle(newShape) add shadow for counted
       reviewAnnotations.push(newShape);
     });
 

@@ -23,6 +23,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -48,9 +49,9 @@ describe('SummaryGridComponent', () => {
         estimateWbsTrees$: EMPTY,
         userId$: EMPTY,
 
-        getWorkBreakdownTreeIdColors(){
+        getWorkBreakdownTreeIdColors() {
           return of([]);
-        }
+        },
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
@@ -87,6 +88,8 @@ describe('SummaryGridComponent', () => {
         filter$: of(),
       });
 
+      const toastServiceStub = MockService(ToastService);
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
@@ -101,13 +104,11 @@ describe('SummaryGridComponent', () => {
           { provide: SummaryDataAccessConfig, useValue: {} },
           { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
+          { provide: ToastService, useFactory: () => toastServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
-          set: 
-          { providers: [
-            { provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }
-          ]},
+          set: { providers: [{ provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }] },
         })
         .compileComponents();
     })
@@ -631,7 +632,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const optionChangedArgs = <any>{
         fullName: 'columns[13].filterValue',
-        value: 100
+        value: 100,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
@@ -667,7 +668,7 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const optionChangedArgs = <any>{
         fullName: 'columns[0].filterValue',
-        value: null
+        value: null,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
@@ -1344,20 +1345,22 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from allDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
-        dataField: 'drawingId',
-      });
+    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+      dataField: 'drawingId',
+    });
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
+    const cell = { column: { dataField: 'drawingId' }, data: { key: '199900' } };
     const stateService = TestBed.inject(StateService);
 
     const estimateId = 'estimateId';
-    const drawings = <any>[{
-      id: '199900',
-      name: 'drawing test'
-    }];
+    const drawings = <any>[
+      {
+        id: '199900',
+        name: 'drawing test',
+      },
+    ];
 
     stateService.allDrawings$ = of(drawings);
     component.requestOptions.estimateId = estimateId;
@@ -1371,28 +1374,32 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from estimate physicalDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
-        dataField: 'drawingId',
-      });
+    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+      dataField: 'drawingId',
+    });
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
+    const cell = { column: { dataField: 'drawingId' }, data: { key: '199900' } };
     const stateService = TestBed.inject(StateService);
 
     const estimateId = 'estimateId';
-    const drawings = <any>[{
-      id: '2000',
-      name: 'drawing test'
-    }];
+    const drawings = <any>[
+      {
+        id: '2000',
+        name: 'drawing test',
+      },
+    ];
 
-    const physicalDrawings = [<PhysicalDrawing>{
-      id: "199900",
-      name: "drawingName",     
-    }];
+    const physicalDrawings = [
+      <PhysicalDrawing>{
+        id: '199900',
+        name: 'drawingName',
+      },
+    ];
 
     stateService.allDrawings$ = of(drawings);
-    stateService.estimatePhysicalDrawings$ = of(physicalDrawings);    
+    stateService.estimatePhysicalDrawings$ = of(physicalDrawings);
     component.requestOptions.estimateId = estimateId;
 
     fixture.detectChanges();
@@ -1474,5 +1481,74 @@ describe('SummaryGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.workBreakdownTrees).toEqual(expectedResult);
+  });
+
+  describe('Supplier Pricing', () => {
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(true);
+    });
+
+    it('should not configure the supplier pricing status when the functionality is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
+      expect(pricingStatus).toBeNull();
+
+    });
+
+    it('should refresh the grid when the pricing request completes successfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should show a success message when the pricing request completes successfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('summary.grid.priceUpdateSuccessMessage')
+      .and.returnValue('translated-success-message');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
+    });
+  
+    it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(false);
+  
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
   });
 });
