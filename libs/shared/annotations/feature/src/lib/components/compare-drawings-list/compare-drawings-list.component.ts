@@ -13,7 +13,7 @@ import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/
 export class CompareDrawingsListComponent implements OnInit {
 
   gridOptions: MEPGridOptions;
-  private _drawingsList: Drawing[] = [];
+  _drawingsList: Drawing[] = [];
 
   @ViewChild(MEPGridComponent, { static: false }) mepGrid: MEPGridComponent;
 
