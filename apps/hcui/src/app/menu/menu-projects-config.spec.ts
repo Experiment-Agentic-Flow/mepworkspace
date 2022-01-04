@@ -106,7 +106,6 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    console.log(emissions[0])
     expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1]).toBeUndefined();
@@ -128,7 +127,6 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    console.log(emissions[0])
     expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[1]).toBeUndefined();
   });
