@@ -734,9 +734,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
+       // this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
         this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
+        if(event.data?.targetObject?._objects){         
+          this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject?._objects[0].groupId);
+        }
+        else{
+          this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
+        }
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -794,6 +800,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     
     switch (event?.action) {
       case 'save': {
+        if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+          this.isAnnotationPropertiesOpen.next(false);
+           this.annotationsFacade.clearSelectedCountAnnotations();
+         }
         if (event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine && this.isIsometric) {
           this.quantityEventData = event.data;
           this.toggleQuantityPopup(true);
