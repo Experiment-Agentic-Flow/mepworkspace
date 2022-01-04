@@ -229,26 +229,13 @@ describe('AssemblyDetailsComponent', () => {
     });
 
     describe('add assembly', () => {
-      it('should display the add assembly button in the toolbar when customize assembly option is enabled', () => {
+      it('should display the add assembly button in the toolbar', () => {
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.deselectRow = of(false);
         fixture.detectChanges();
 
         expect(component.gridOptions.toolbarOptions.items).toEqual(
-          jasmine.arrayContaining([jasmine.objectContaining({ ...defaultAddToolbarItem })])
-        );
-      });
-
-      it('should NOT display the add assembly button in the toolbar when customize assembly option is disabled', () => {
-        fixture = TestBed.createComponent(AssemblyDetailsComponent);
-        component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = false;
-        component.deselectRow = of(false);
-        fixture.detectChanges();
-
-        expect(component.gridOptions.toolbarOptions.items).not.toEqual(
           jasmine.arrayContaining([jasmine.objectContaining({ ...defaultAddToolbarItem })])
         );
       });
@@ -262,7 +249,6 @@ describe('AssemblyDetailsComponent', () => {
 
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.deselectRow = of(false);
         fixture.detectChanges();
 
@@ -274,7 +260,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should emit an add assembly event when the add assembly button is clicked', () => {
         fixture = TestBed.createComponent(AssemblyDetailsComponent);
         component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         const addAssemblyClickedSpy = spyOn(component.addAssemblyItemClicked, 'emit');
         component.deselectRow = of(false);
         fixture.detectChanges();
@@ -292,7 +277,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should be disabled if no rows are selected', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
         component.deselectRow = of(false);
         fixture.detectChanges();
@@ -307,7 +291,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should  enable if grid row selected while list has more than one item', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
         component.deselectRow = of(false);
 
@@ -323,7 +306,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should  NOT enable if grid row selected while list has only one item', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}];
         component.deselectRow = of(false);
 
@@ -339,7 +321,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should provide a translated tooltip of deleteAssemblyItem while list has more than one item and one is selected', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -356,7 +337,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -373,7 +353,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}];
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -390,7 +369,6 @@ describe('AssemblyDetailsComponent', () => {
       it('should call deleteAssembly() on the delete assembly button click', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         component.gridOptions.dataSource = <any>[{}, {}];
         component.deselectRow = of(false);
 
@@ -407,7 +385,6 @@ describe('AssemblyDetailsComponent', () => {
     it('should call deleteAssembly and deselect row on confirming delete action', fakeAsync(() => {
       const fixture = TestBed.createComponent(AssemblyDetailsComponent);
       const component = fixture.componentInstance;
-      component.isCustomizeAssemblyEnabled = true;
       component.gridOptions.dataSource = <any>[{}, {}];
       const spyDeleteAssemblyItemClicked = spyOn(component.deleteAssemblyItemClicked, 'emit');
       component.deselectRow = of(false);
@@ -427,7 +404,6 @@ describe('AssemblyDetailsComponent', () => {
     it('should return false when press Cancel button on delete confirmation', () => {
       const fixture = TestBed.createComponent(AssemblyDetailsComponent);
       const component = fixture.componentInstance;
-      component.isCustomizeAssemblyEnabled = true;
       component.gridOptions.dataSource = <any>[{}, {}];
       component.deselectRow = of(false);
 
@@ -449,7 +425,6 @@ describe('AssemblyDetailsComponent', () => {
     it('should return true when press Delete button on delete confirmation', () => {
       const fixture = TestBed.createComponent(AssemblyDetailsComponent);
       const component = fixture.componentInstance;
-      component.isCustomizeAssemblyEnabled = true;
       component.gridOptions.dataSource = <any>[{}, {}];
       component.deselectRow = of(false);
 
@@ -472,7 +447,6 @@ describe('AssemblyDetailsComponent', () => {
   it('should deselect the row when deselectRow is configured and emits true', () => {
     const fixture = TestBed.createComponent(AssemblyDetailsComponent);
     const component = fixture.componentInstance;
-    component.isCustomizeAssemblyEnabled = true;
     component.gridOptions.dataSource = <any>[{}, {}];
     component.deselectRow = of(true);
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
@@ -486,7 +460,6 @@ describe('AssemblyDetailsComponent', () => {
   it('should NOT deselect the row when deselectRow is not configured', () => {
     const fixture = TestBed.createComponent(AssemblyDetailsComponent);
     const component = fixture.componentInstance;
-    component.isCustomizeAssemblyEnabled = true;
     component.gridOptions.dataSource = <any>[{}, {}];
     component.deselectRow = undefined
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
