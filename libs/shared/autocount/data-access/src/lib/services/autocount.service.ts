@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Match, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
 
@@ -47,5 +47,23 @@ export class AutocountService {
 
   deletePatternMatchResult(id: string, matchClassnames: string[]) {
     return this.httpClient.post(`${this.config.autocountURI}/pattern/matches/` + id, matchClassnames);
+  }
+
+  getUpdatedCounts(url: string, height: number, counts: Count[]) {
+    //check if can use match or shoud create a model with centerX, centerY, height and width
+    const countRequest = {
+      url,
+      counts,
+      options: {
+        // visual representation on the canvas and Cartesian coordindate plane are not the same
+        // image is further left than it looks on the canvas
+        offsetX: 10,
+        // image is further up that it looks on the canvas
+        offsetY: 10 + height,
+        flipX: false,
+        flipY: true,
+      },
+    };
+    return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.autocountURI}/count/list`, countRequest);
   }
 }

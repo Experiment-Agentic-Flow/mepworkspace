@@ -9,6 +9,7 @@ import {
   loadSearchesSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
+  updateCountsSuccess,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -106,6 +107,20 @@ const reducer = createReducer(
       activeDrawingSearches: activeSearches,
     };
 
+    return state;
+  }),
+  on(updateCountsSuccess, (state, action) => {
+    let updatedSerachResults = _.cloneDeep(state.activeDrawingSearches);
+    action.searchResults.forEach((updatedSearch) => {
+      const index = updatedSerachResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
+      if (index > -1) {
+        updatedSerachResults[index] = updatedSearch;
+      }
+    });
+    state = {
+      ...state,
+      activeDrawingSearches: updatedSerachResults,
+    };
     return state;
   })
 );

@@ -109,4 +109,26 @@ export class AutocountEffects {
       })
     )
   );
+
+  updateCounts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.updateCounts),
+      concatMap((action) => {
+        const drawingUrl = action.drawingUrl;
+        return this.autocountService.getUpdatedCounts(drawingUrl, action.height, action.counts).pipe(
+          map((result) => {
+            console.log(result.data);
+            return AutocountActions.updateCountsSuccess({
+              drawingUrl,
+              searchResults: result.data,
+            });
+          }),
+          catchError((error) => {
+            console.log(error);
+            return of(AutocountActions.updateCountsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

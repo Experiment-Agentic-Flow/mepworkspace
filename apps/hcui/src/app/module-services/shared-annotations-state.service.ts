@@ -17,6 +17,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -65,6 +66,9 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
+  updateCounts(drawingUrl: string, height: number, counts: Count[]) {
+    this.autocountFacade.updateCounts(drawingUrl, height, counts);
+  }
 
   constructor(
     private drawingsFacade: DrawingsFacade,
