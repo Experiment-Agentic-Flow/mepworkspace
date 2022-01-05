@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { ContactsConfig } from './configuration/contacts-config';
 
 @Component({
@@ -171,7 +171,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   editContact() {
     this.isNewContact = false;
     this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
-    this.selectedRows.asObservable().subscribe((row) => {
+    this.selectedRows.asObservable().pipe(filter(row => row?.length > 0)).subscribe((row) => {
       this.contactViewModel = { ...row[0] };
     });
     this.selectedContact = this.contactViewModel;
