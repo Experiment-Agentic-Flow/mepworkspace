@@ -277,7 +277,7 @@
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
+          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
             {{ 'cancelButton' | transloco }}
           </button>
           <button id="compareDrawingButton" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">

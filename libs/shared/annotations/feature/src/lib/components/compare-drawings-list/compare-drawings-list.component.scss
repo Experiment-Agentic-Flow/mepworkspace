@@ -2,7 +2,7 @@
 @import "libs/ui-common/src/lib/styles/colors.scss";
 @import "trimbleThemes/hcui/theme.scss";
 
-#gridSection {
+#drawingCompareGridContainer {
     height: 240px;
 }
 
@@ -13,10 +13,10 @@
     color: $col_trimble_gray;
 
     & .dx-data-row.dx-state-hover > td {
-        background-color: $col_blue_pale;
+        background-color: $col_blue_pale_2;
         cursor: pointer;
             & div.dx-template-wrapper {
-                background-color: $col_blue_pale;
+                background-color: $col_blue_pale_2;
             }
     }
 
