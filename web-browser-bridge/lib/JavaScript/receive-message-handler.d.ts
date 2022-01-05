@@ -22,7 +22,7 @@ export declare class ReceiveMessageHandler implements MessageHandler {
      * @param message the message to handle
      */
     sendRequest(message: string): string;
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<ReceiveMessageHandler, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<ReceiveMessageHandler, never>;
 }
 
 //# sourceMappingURL=receive-message-handler.d.ts.map

@@ -12,8 +12,8 @@ export class LayersSidePanelHelper {
 
     public async CreateNewLayerWithExistingStyle(LayerName, StyleName) {
         await this.CanvasAnnotationToolbarPage.ClickLayerDropdown();
-        
         await this.CanvasAnnotationToolbarPage.ClickManageLayers();
+        await browser.sleep(500)
         await this.LayersSidePanelPage.ClickCreateLayerButtonSidePanel();
         await this.LayersSidePanelPage.SendKeysLayerNameTextBox(LayerName);
         await this.LayersSidePanelPage.ClickCreateDefaultStyleDropdown();
