@@ -15,8 +15,8 @@ export class PricingResultsGridDistributorColumnDefinition {
       cssClass: 'distributorColumn',
       customCellTemplate: {
         templateName: 'distributorPriceTemplate',
-        component: DistributorPriceCellTemplateComponent
-      }
+        component: DistributorPriceCellTemplateComponent,
+      },
     });
   }
 }
