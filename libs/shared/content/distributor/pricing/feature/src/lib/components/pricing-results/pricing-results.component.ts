@@ -32,7 +32,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[];
   priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   disableGetPricesButton$: Observable<boolean>;
-  isGridLoadPanelEnabled = false;
+  isGridLoadPanelDisabled = true;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -90,7 +90,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
-      this.isGridLoadPanelEnabled = true;
+      this.isGridLoadPanelDisabled = false;
       this.mepGrid.dxGrid.instance.refresh();
     }
   }

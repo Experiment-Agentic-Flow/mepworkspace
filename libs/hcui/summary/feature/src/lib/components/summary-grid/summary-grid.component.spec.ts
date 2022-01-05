@@ -1536,6 +1536,21 @@ describe('SummaryGridComponent', () => {
   
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
+
+    it('should reactivate the grid spinner when pricing request completes successfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.isGridLoadPanelDisabled = true;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+  
+      component.onPricingStatusHidden(true);
+  
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
+    });
   
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
