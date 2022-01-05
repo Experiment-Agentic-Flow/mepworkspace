@@ -1,6 +1,6 @@
 @import'theme.scss';
 .item-list-grid-container {
-  height: 100%;
+  height: auto;
   & ::ng-deep #itemListGrid {
     width: 100% !important;
     max-width: 100% !important;
