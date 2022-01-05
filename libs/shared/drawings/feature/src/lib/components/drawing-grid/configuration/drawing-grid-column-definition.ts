@@ -65,7 +65,8 @@ export class DrawingGridColumnDefinition {
           message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
         })
       ],
-      width: '20%'
+      width: '20%',
+      calculateCellValue: (rowData) => rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name
     });
   }
   

@@ -39,4 +39,8 @@ export class AutocountFacade {
   setTranslationLoaded(isTranslationLoaded: boolean) {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
+  
+  changeMatchSelection(searchId: string, className: string, isSelected: boolean )  {
+    this.store.dispatch(AutocountActions.changeMatchSelection({searchId, className, isSelected}));
+  }
 }

@@ -56,5 +56,8 @@
     "cacheMs": "Cache (ms)",
     "cacheMsDescription": "Legen Sie die Zeit (in Millisekunden) fest, nach der ausgeblendete (versteckte) Anmerkungen auf dem Bildschirm angezeigt werden. Durch höhere Werte kann die Leistung erhöht werden",
     "cacheMsError": "Der Cache muss zwischen 100 ms und 5000 ms liegen"
+  },
+  "keyboardShortcutsSettings": {
+    "keyboardShortcuts": "Tastenkombinationen"
   }
 }

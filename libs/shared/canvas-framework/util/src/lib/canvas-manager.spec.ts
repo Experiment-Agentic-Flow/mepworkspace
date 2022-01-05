@@ -190,7 +190,7 @@ describe('CanvasManager', () => {
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
 
-    
+
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -1735,6 +1735,7 @@ describe('CanvasManager', () => {
               radius: result.width,
               selected: testcase.expectedSelected,
               baseFill: testcase.color,
+              counted: result.counted
             };
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1773,6 +1774,7 @@ describe('CanvasManager', () => {
             radius: result.height,
             selected: false,
             baseFill: REVIEW_COLOR.yellow,
+            counted: result.counted
           };
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
@@ -1906,8 +1908,76 @@ describe('CanvasManager', () => {
 
    it('should set showSegmentLength to config', () => {
     canvasManager.setShowSegmentLength(true);
- 
+
     expect(Config.showSegmentLength).toBeTruthy();
    });
 
+   describe('updateAnnotationReviewStyle', () => {
+     it('should setObjectSpecialStyle', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
+     });
+
+     it('should requestRenderAll', () => {
+       const annotation: any = {};
+       canvasManager.updateAnnotationReviewStyle(annotation);
+       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+     });
+   });
+
+    describe('updateObjectAdderElevationValue', () => {
+    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with updated adder value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 12, adderOrElevation: 'adder'  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should save objects with updated elevation value', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1', adderElevationValue: 13, adderOrElevation: 'elevation'  };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id and selected annotation id are undefined', () => {
+      const properties = { groupId: undefined, selectedAnnotationId: undefined };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not update adder/elevation object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1' };
+      canvasManager.updateObjectAdderElevationValue(properties);
+
+      expect(groupObj1.dirty).toBeFalsy();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
 });
