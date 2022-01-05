@@ -14,7 +14,9 @@
     "applySelections": "Auswahlen anwenden",
     "applySelectionsTooltip": "Auswahlen anwenden",
     "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus",
-    "selectLowestPrice": "Niedrigsten Preis auswählen"
+    "selectLowestPrice": "Niedrigsten Preis auswählen",
+    "of": "von",
+    "itemsSelected": "Artikeln ausgewählt"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
@@ -22,6 +24,6 @@
     "priceUnit": "Preiseinheit",
     "quantity": "Menge",
     "acceptedPrice": "Akzeptierter Preis",
-    "budget": "Budget"  
+    "budget": "Budget"
   }
 }
