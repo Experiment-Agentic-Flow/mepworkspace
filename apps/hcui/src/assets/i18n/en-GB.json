@@ -745,7 +745,7 @@
     },
     "replaceItem": {
       "title": "Replace Item",
-      "findAMatchTitle": "Find A Match",
+      "searchForReplacementTitle": "Search For Replacement",
       "itemToReplaceTitle": "Item To Replace",
       "selectedReplacementItemTitle": "Selected Replacement",
       "replaceItemTooltip": "To replace an item, select a size of an item first",
@@ -833,7 +833,8 @@
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
-      "deactivatePolarMode": "Deactivate Polar Mode"
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
