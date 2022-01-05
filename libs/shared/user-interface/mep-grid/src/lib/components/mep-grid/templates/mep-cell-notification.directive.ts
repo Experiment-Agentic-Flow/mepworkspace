@@ -33,12 +33,10 @@ export class MEPCellNotificationDirective implements OnChanges {
       cellText.innerHTML = this.hostElement.innerText;
       row.append(cellText);
 
-      row.classList.add(this.notificationOption.notificationCssClass);
+      row.classList.add(...this.notificationOption.notificationCssClass.split(' '));
       const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
       noticationIcon.className = 'col-auto';
-      if (this.notificationOption.tooltip) {
-        noticationIcon.title = this.notificationOption.tooltip;
-      }
+      noticationIcon.title = this.notificationOption.tooltip || '';
 
       if (this.notificationOption.iconMode === 'image') {
         const iconElement = this.renderer.createElement('img');

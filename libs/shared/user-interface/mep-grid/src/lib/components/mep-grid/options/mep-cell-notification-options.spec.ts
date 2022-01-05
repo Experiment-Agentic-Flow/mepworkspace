@@ -1,6 +1,5 @@
 import {
   amberCellNotificationOption,
-  lowestPriceNotificationOption,
   createMEPCellNotification,
   greenCellNotificationOption,
 } from './mep-cell-notification-options';
@@ -12,7 +11,7 @@ describe('createGroupingOptions', () => {
     expect(options.iconMode).toEqual('cssClass');
     expect(options.iconCssClass).toEqual('ticons ticons-priority_high');
     expect(options.iconPosition).toEqual('left');
-    expect(options.notificationCssClass).toEqual('amber-notification');
+    expect(options.notificationCssClass).toEqual('notification');
     expect(options.visible).toEqual(false);
     expect(options.tooltip).toBeNull();
   });
@@ -36,17 +35,12 @@ describe('createGroupingOptions', () => {
   it('should show amber notification in grid cell', () => {
     expect(amberCellNotificationOption.iconMode).toEqual('image');
     expect(amberCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-amber.svg');
+    expect(amberCellNotificationOption.notificationCssClass).toEqual('notification amber-notification');
   });
 
   it('should show green notification in grid cell', () => {
     expect(greenCellNotificationOption.iconMode).toEqual('image');
     expect(greenCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-green.svg');
-    expect(greenCellNotificationOption.notificationCssClass).toEqual('green-notification');
-  });
-
-  it('should show lowest price notification in grid cell', () => {
-    expect(lowestPriceNotificationOption.iconMode).toEqual('image');
-    expect(lowestPriceNotificationOption.iconImageUrl).toEqual('assets/shared/images/lowest-price.svg');
-    expect(lowestPriceNotificationOption.notificationCssClass).toEqual('lowest-price-notification');
+    expect(greenCellNotificationOption.notificationCssClass).toEqual('notification green-notification');
   });
 });

@@ -136,13 +136,15 @@ describe('MEPCellNotificationDirective', () => {
 
       component.notificationOption = createMEPCellNotification({
         visible: true,
+        notificationCssClass: 'notification notification1',
       });
       fixture.detectChanges();
 
       const notificationRow = fixture.debugElement.query(By.css('.row'));
       const notificationIcon = (notificationRow.nativeElement as HTMLDivElement).children[0].querySelector('i');
 
-      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('amber-notification')
+      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('notification');
+      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('notification1');
       expect(notificationIcon).not.toBeNull();
       expect(notificationIcon.className).toContain('ticons ticons-priority_high');
     });
@@ -157,7 +159,7 @@ describe('MEPCellNotificationDirective', () => {
         iconImageUrl: 'icon.svg',
         notificationCssClass: 'notification',
         visible: true,
-        tooltip:'tooltip'
+        tooltip: 'tooltip',
       });
       fixture.detectChanges();
 

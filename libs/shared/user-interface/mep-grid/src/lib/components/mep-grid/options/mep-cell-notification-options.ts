@@ -14,7 +14,7 @@ export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
   iconMode: 'cssClass',
   iconCssClass: 'ticons ticons-priority_high',
   iconPosition: 'left',
-  notificationCssClass: 'amber-notification',
+  notificationCssClass: 'notification',
   visible: false,
   tooltip: null,
 };
@@ -28,16 +28,11 @@ export const createMEPCellNotification = (
 export const amberCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
   iconImageUrl: './assets/images/priority-amber.svg',
+  notificationCssClass: 'notification amber-notification',
 });
 
 export const greenCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
   iconImageUrl: './assets/images/priority-green.svg',
-  notificationCssClass: 'green-notification',
-});
-
-export const lowestPriceNotificationOption = createMEPCellNotification({
-  iconMode: 'image',
-  iconImageUrl: 'assets/shared/images/lowest-price.svg',
-  notificationCssClass: 'lowest-price-notification',
+  notificationCssClass: 'notification green-notification',
 });
