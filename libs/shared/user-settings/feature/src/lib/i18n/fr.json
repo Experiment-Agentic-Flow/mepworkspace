@@ -56,5 +56,8 @@
     "cacheMs": "Cache (ms)",
     "cacheMsDescription": "Personnalisez le temps (en millisecondes) pendant lequel les annotations ignorées (cachées) sont replacées sur l'écran (dans la vue). Des valeurs plus élevées peuvent augmenter les performances",
     "cacheMsError": "Le cache doit être compris entre 100 ms et 5000 ms"
+  },
+  "keyboardShortcutsSettings": {
+    "keyboardShortcuts": "Raccourcis clavier"
   }
 }

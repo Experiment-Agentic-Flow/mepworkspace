@@ -8,7 +8,7 @@ import * as ContentBrowserActions from '../+state/content-browser.actions';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from '../+state/content-browser.selectors';
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 
 @Injectable({ providedIn: 'root' })
@@ -18,6 +18,7 @@ export class ContentBrowserFacade {
   selectedFilterCategories$ = this.treeViewStore.select(contentBrowserSelectors.getSelectedFilterCategories);
   loadingState$ = this.treeViewStore.select(contentBrowserSelectors.getLoadingState);
   selectedEntity$ = this.entityStore.select(contentBrowserSelectors.getSelectedEntity);
+  isViewCreated$ = this.entityStore.select(contentBrowserSelectors.getViewCreatedStatus);
 
   constructor(
     private treeViewStore: Store<TreeViewState>,
@@ -45,16 +46,12 @@ export class ContentBrowserFacade {
     this.entityStore.dispatch(ContentBrowserActions.changeSelectedEntity({ selectedEntity }));
   }
 
-  updateManufacturers(changedValue: string[]): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedManufacturer({ selected: changedValue }));
+  updateFilters(filters: FilterProperties): void {
+    this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters }));
   }
 
-  updateProductSeries(changedValue: string): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedProductSeries({ selected: changedValue }));
-  }
-
-  updateDiameter(changedValue: string): void {
-    this.entityStore.dispatch(ContentBrowserActions.changeSelectedDiameter({ selected: changedValue }));
+  createView(filters: FilterProperties): void {
+    this.entityStore.dispatch(ContentBrowserActions.createView({ filters }));
   }
 
   displayError(error: any): void {
