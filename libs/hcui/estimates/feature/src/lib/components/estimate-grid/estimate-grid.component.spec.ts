@@ -400,6 +400,20 @@ describe('EstimateGridComponent', () => {
       expect(component.isNewEstimate).toBeFalsy();
       expect(component.estimateViewModel).toEqual(expectedViewModel);
     });
+
+    it('should show the edit button when the application id is Mep', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applicationId = ApplicationType.Mep;
+      const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "editEstimate")
+
+      let expected: boolean;
+      editButton.hideItem$.subscribe((hidden) => (expected = hidden));
+
+      expect(expected).toEqual(false);
+    });
   });
 
   describe('Projects', () => {

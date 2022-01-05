@@ -5,9 +5,10 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { ResultsToDraw, Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
+import * as _ from 'lodash';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
@@ -266,6 +267,54 @@ describe('AutoCountSearchResultComponent', () => {
       component.init(searchResult.searchId);
 
       expect(component.filteredMatches).toEqual(searchResult.matches);
+    });
+
+    it('should filter and sort matches when searchResults$ emit again', () => {
+      const autocountFacade = TestBed.inject(AutocountFacade);
+      const searchResultSubject = new ReplaySubject<[SearchResult]>(1);
+      autocountFacade.activeDrawingSearches$ = searchResultSubject.asObservable();
+      searchResultSubject.next([searchResult]);
+
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const spy = spyOn<any>(component, 'sortAndFilterMatches');
+
+      component.init(searchResult.searchId);
+      expect(spy).toHaveBeenCalledWith(searchResult);
+
+      const searchResultClone = _.cloneDeep(searchResult);
+      searchResultClone.matches[1].selected = false;
+      searchResultSubject.next([searchResultClone]);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledWith(searchResultClone);
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not filter and sort matches when searchResults$ second emit cannot found', () => {
+      const autocountFacade = TestBed.inject(AutocountFacade);
+      const searchResultSubject = new ReplaySubject<[SearchResult]>(1);
+      autocountFacade.activeDrawingSearches$ = searchResultSubject.asObservable();
+      searchResultSubject.next([searchResult]);
+
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const spy = spyOn<any>(component, 'sortAndFilterMatches');
+
+      component.init(searchResult.searchId);
+      expect(spy).toHaveBeenCalledWith(searchResult);
+
+      const searchResultClone = _.cloneDeep(searchResult);
+      searchResultClone.matches[1].selected = false;
+      searchResultClone.searchId = '__otherId__';
+      searchResultSubject.next([searchResultClone]);
+
+      fixture.detectChanges();
+
+      expect(spy).not.toHaveBeenCalledWith(searchResultClone);
+      expect(spy).toHaveBeenCalledTimes(1);
     });
 
     describe('selectAll', () => {

@@ -36,7 +36,7 @@ describe('Active Canvas', () => {
         return this;
       });
 
-      ActiveCanvas.absolutePan({ x: 0, y: 1 });
+      ActiveCanvas.absolutePan(<any>{ x: 0, y: 1 });
 
       const expectedPosition = { scale: 10, x: 40, y: 50 };
       expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(expectedPosition);
@@ -54,7 +54,7 @@ describe('Active Canvas', () => {
         return this;
       });
 
-      ActiveCanvas.relativePan({ x: 0, y: 1 });
+      ActiveCanvas.relativePan(<any>{ x: 0, y: 1 });
 
       const expectedPosition = { scale: 10, x: 40, y: 50 };
       expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(expectedPosition);
@@ -90,7 +90,7 @@ describe('Active Canvas', () => {
         return this;
       });
 
-      ActiveCanvas.zoomToPoint({ x: 0, y: 1 }, 6);
+      ActiveCanvas.zoomToPoint(<any>{ x: 0, y: 1 }, 6);
 
       const expectedPosition = { scale: 10, x: 40, y: 50 };
       expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(expectedPosition);

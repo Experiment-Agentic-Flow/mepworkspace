@@ -190,6 +190,43 @@ const getCountedValueByAnnotationId = createSelector(
   }
 );
 
+const getSelectedConnectedLineCircleAnnotation = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (selectedAnnotation, selectedAnnotationId) => {
+    if (
+      selectedAnnotationId &&
+      selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
+    ) {
+      return selectedAnnotation.annotations.find(
+        (annotation) => annotation.id === selectedAnnotationId && annotation.type === AnnotationsConstants.TYPE.circle
+      );
+    }
+  }
+);
+
+const getSelectedAnnotationHasAdderOrElevation = createSelector(
+  getSelectedConnectedLineCircleAnnotation,
+  (annotation) => {
+    if (annotation) {
+      if (annotation.hasOwnProperty('adder') && annotation.adder !== null) {
+        return 'adder';
+      }
+
+      if (annotation.hasOwnProperty('elevation') && annotation.elevation !== 0) {
+        return 'elevation';
+      }
+    }
+    return null;
+  }
+);
+
+const getSelectedAnnotationAdderElevationValue = createSelector(getSelectedConnectedLineCircleAnnotation, (annotation) => {
+  if (annotation) {
+    return annotation.hasOwnProperty('adder') && annotation.adder !== null ? annotation.adder : annotation.elevation;
+  }
+});
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -220,4 +257,7 @@ export const annotationsQuery = {
   getSelectedAnnotationId,
   getCountedValueByAnnotationId,
   getSelectedCountAnnotations,
+  getSelectedConnectedLineCircleAnnotation,
+  getSelectedAnnotationAdderElevationValue,
+  getSelectedAnnotationHasAdderOrElevation,
 };
