@@ -2,16 +2,19 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
+import Constants, { MODES, MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
+import { using } from 'jasmine-test-cases';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
   let contextProcessor: ContextProcessor;
+  let activeCanvasService: ActiveCanvasService;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
@@ -20,6 +23,9 @@ describe('CursorEventsProcessor', () => {
   beforeEach(() => {
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
+
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
 
     windowEvent = {
       which: 2,
@@ -99,6 +105,120 @@ describe('CursorEventsProcessor', () => {
   describe('onMouseDown', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
       subject.onMouseDown(mouseEvent, target);
+    });
+
+    it('should not invoke CallbackHandler if is not ReviewOnDrawingInProgress', () => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const target: any = {
+        selected: true,
+        set() {},
+      };
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    using
+      .cases(
+        [MOUSE_EVENT_BUTTONS.middle],
+        [MOUSE_EVENT_BUTTONS.right],
+        [MOUSE_EVENT_BUTTONS.fourth],
+        [MOUSE_EVENT_BUTTONS.fifth]
+      )
+      .it('should not invoke CallbackHandler for other mouse events than mouse button left', (mouseButton) => {
+        mouseEvent = {
+          button: mouseButton,
+        } as MouseEvent;
+
+        const target: any = {
+          selected: true,
+          counted: false,
+          set() {},
+        };
+
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        subject.onMouseDown(mouseEvent, target);
+
+        expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+      });
+
+    it('should not invoke CallbackHandler if annotation is counted', () => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const target: any = {
+        counted: true,
+      };
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    using.cases([null], [undefined]).it('should not invoke CallbackHandler without annotation', (target) => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    using
+      .cases([false], [true])
+      .it('should invoke updateAnnotationReviewCallback with select status changed', (selected) => {
+        mouseEvent = {
+          button: MOUSE_EVENT_BUTTONS.left,
+        } as MouseEvent;
+
+        const target: any = {
+          selected: selected,
+          set() {},
+        };
+
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        subject.onMouseDown(mouseEvent, target);
+
+        target.selected = !selected;
+        const args = {
+          name: Constants.CALLBACK.updateAnnotationReviewCallback,
+          type: 'notify',
+          data: { target },
+        };
+        expect(CallbackHandler.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
+      });
+
+    using.cases([false], [true]).it('should set base fill color consistent with selected status', (selected) => {
+      mouseEvent = {
+        button: MOUSE_EVENT_BUTTONS.left,
+      } as MouseEvent;
+
+      const target: any = {
+        selected: selected,
+        set: jasmine.createSpy('set'),
+      };
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+      subject.onMouseDown(mouseEvent, target);
+
+      expect(target.set).toHaveBeenCalledWith(
+        selected === true ? { baseFill: REVIEW_COLOR.red } : { baseFill: REVIEW_COLOR.green }
+      );
     });
   });
 
