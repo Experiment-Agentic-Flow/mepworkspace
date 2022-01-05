@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -22,7 +23,11 @@ import Utilities from '../core/utilities';
 export default class SearchResultsTool {
   static bindToolSearchResult(dataSerializer: DataSerializer, utilities: Utilities) {
     var isSearchResult = function () {
-      return ActiveTool.tool && 'searchResults' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
+      return (
+        ActiveTool.tool &&
+        AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name &&
+        ActiveMode.mode.name !== MODES.pan
+      );
     };
 
     var runStarted = false;
@@ -34,7 +39,7 @@ export default class SearchResultsTool {
     var additionStarted = false;
 
     var options = {
-      groupId: '' as any, //todo make options a type
+      groupId: '',
       groupType: 'searchResults',
       ordinal: 0,
       counted: true,
@@ -54,7 +59,7 @@ export default class SearchResultsTool {
       takeoffItem: null,
     };
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
       if (isSearchResult() && event.e.button === 0) {
         options.groupId = ActiveTool.tool.groupId;
 
@@ -94,7 +99,7 @@ export default class SearchResultsTool {
           additionStarted = true;
         }
         runStarted = true;
-        var pointer = ActiveCanvas.canvas.getPointer(event.e);
+        var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
 
         options.ordinal = options.ordinal + 1;
 
@@ -106,9 +111,12 @@ export default class SearchResultsTool {
 
         pointList.push(point);
         utilities.setObjectSpecialStyle(point);
-        ActiveCanvas.canvas.add(point);
+        ActiveCanvas.foregroundCanvas.add(point);
         objectsToSave.push(point);
         ActiveRun.run = objectsToSave;
+
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
+
         CallbackHandler.invoke({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
@@ -117,7 +125,7 @@ export default class SearchResultsTool {
       }
     });
 
-    ActiveCanvas.canvas.on('key:down', function (e: any) {
+    ActiveCanvas.foregroundCanvas.on('key:down', function (e: any) {
       if (isSearchResult() && e.which === Constants.KEY_CODES.Enter) {
         endRun();
       } else if (isSearchResult() && e.which === Constants.KEY_CODES.Escape) {
@@ -125,13 +133,13 @@ export default class SearchResultsTool {
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.endRun, function () {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.endRun, function () {
       if (isSearchResult()) {
         endRun();
       }
     });
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.cancelRun, function (external: any) {
+    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.cancelRun, function (external: any) {
       if (isSearchResult()) {
         cancelRun(external);
       }
@@ -157,7 +165,7 @@ export default class SearchResultsTool {
           if (ActiveTool.tool.isAddition && obj < additionStarts.toString()) {
             //if addition dont erase the last vertex
           } else {
-            ActiveCanvas.canvas.remove(objectsToSave[obj]);
+            ActiveCanvas.foregroundCanvas.remove(objectsToSave[obj]);
           }
         }
       }

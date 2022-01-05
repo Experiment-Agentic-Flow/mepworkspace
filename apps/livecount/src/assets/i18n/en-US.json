@@ -88,7 +88,8 @@
       "length": "Length",
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
-      "deactivatePolarMode": "Deactivate Polar Mode"
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results"
     },
     "drawingScale": {
       "noScale": "No Scale",
