@@ -259,6 +259,7 @@
 <mep-annotation-properties
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
+  [showAddersElevation]="showAddersElevation$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 

@@ -170,7 +170,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   get isNoDrawing() {
-    return !this.activeDrawing.isDigitalDrawing;
+    return !this.activeDrawing?.isDigitalDrawing;
   }
 
   //Happens when a drawing is changed from within the drawings-canvas-base component.
@@ -179,7 +179,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
-    
+
     this.isScaleSet = isScaleSet;
     this.closeBottomPanel();
 

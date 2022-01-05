@@ -156,9 +156,9 @@ export const annotationStyleChanged = createAction(
     (selectedStyleId: string) => ({ selectedStyleId })
 );
 
-export const setSelectedAnnotationId = createAction(
-  '[Annotations] Set Selected Annotation Id',
-  (annotationId: string) => ({ annotationId })
+export const setSelectedAnnotationIds = createAction(
+  '[Annotations] Set Selected Annotation Ids',
+  (annotationIds: string[]) => ({ annotationIds })
 );
 
 export const clearSelectedAnnotationId = createAction(
@@ -251,7 +251,7 @@ const allAnnotationActions = union({
   setSelectedAnnotation,
   clearSelectedAnnotation,
   annotationStyleChanged,
-  setSelectedAnnotationId,
+  setSelectedAnnotationIds,
   clearSelectedAnnotationId,
   setSelectedCountAnnotations,
   clearSelectedCountAnnotations,
