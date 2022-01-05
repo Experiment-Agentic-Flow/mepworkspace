@@ -17,6 +17,7 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { from, Observable, of } from 'rxjs';
 import { first, map } from 'rxjs/operators';
+import { stringEmpty } from './util-data';
 
 @Injectable()
 export class ContentDataService {
@@ -161,12 +162,11 @@ export class ContentDataService {
    * @param numberOfItemsOnPage
    */
   async getPaginatedDataByFilters(filterProperties: FilterProperties, pageIndex: number, numberOfItemsOnPage: number) {
-    const filters = { ...filterProperties };
-    const results = this.checkPaginatedDataInCache(filters, pageIndex, numberOfItemsOnPage) ??
+    const results = this.checkPaginatedDataInCache(filterProperties, pageIndex, numberOfItemsOnPage) ??
       (await this.contentService
         .getPaginatedDataByFilters(
-          this.createViewFilters(filters),
-          this.createComponentFilters(filters),
+          this.createViewFilters(filterProperties),
+          this.createComponentFilters(filterProperties),
           pageIndex,
           numberOfItemsOnPage
         )
@@ -183,7 +183,7 @@ export class ContentDataService {
         }
       });
 
-    return { data: results.items, usedFilters: filters };
+    return { data: results.items, usedFilters: filterProperties };
   }
 
   /**
@@ -347,7 +347,26 @@ export class ContentDataService {
 
   private createComponentFilters(filterProperties: FilterProperties): ComponentBodyFilter[] {
     const filters: ComponentBodyFilter[] = [];
-    //TODO: add the rest of the properties when they are available in TopazV3
+    const productSeriesFilter = filterProperties.additionalFilters.find(
+      (item) => item.name === PropertyConstants.productSeries
+    );
+    if (productSeriesFilter && productSeriesFilter.hasValue()) {
+      filters.push({
+        field: PropertyConstants.stabiFilterProductSeries,
+        value: !Array.isArray(productSeriesFilter.value) ? productSeriesFilter.value : stringEmpty,
+        operand: 'eq',
+      });
+    }
+    const diameterFilter = filterProperties.additionalFilters.find(
+      (item) => item.name === PropertyConstants.diameter1Description
+    );
+    if (diameterFilter && diameterFilter.hasValue()) {
+      filters.push({
+        field: PropertyConstants.stabiFilterDiameter1Description,
+        value: !Array.isArray(diameterFilter.value) ? diameterFilter.value : stringEmpty,
+        operand: 'eq',
+      });
+    }
     return filters;
   }
 
@@ -356,12 +375,29 @@ export class ContentDataService {
       !!firstFilter &&
       !!secondFilter &&
       firstFilter.componentGroup === secondFilter.componentGroup &&
-      firstFilter.diameter === secondFilter.diameter &&
       firstFilter.discipline === secondFilter.discipline &&
-      firstFilter.productSeries === secondFilter.productSeries &&
       firstFilter.productType === secondFilter.productType &&
       firstFilter.manufacturers.length === secondFilter.manufacturers.length &&
-      firstFilter.manufacturers.every((firstArrayItem) => secondFilter.manufacturers.includes(firstArrayItem))
+      firstFilter.manufacturers.every((firstFilterArrayItem) =>
+        secondFilter.manufacturers.includes(firstFilterArrayItem)
+      ) &&
+      firstFilter.additionalFilters.length === secondFilter.additionalFilters.length &&
+      firstFilter.additionalFilters.every((firstFilterArrayItem) => {
+        const secondFilterArrayItem = secondFilter.additionalFilters.find(
+          (item) => item.name === firstFilterArrayItem.name
+        );
+        return secondFilterArrayItem
+          ? (Array.isArray(firstFilterArrayItem.value) &&
+              firstFilterArrayItem.value.length &&
+              Array.isArray(secondFilterArrayItem.value) &&
+              secondFilterArrayItem.value.length &&
+              firstFilterArrayItem.value.length === secondFilterArrayItem.value.length &&
+              firstFilterArrayItem.value.every((item) => secondFilterArrayItem.value.includes(item))) ||
+              (!Array.isArray(firstFilterArrayItem.value) &&
+                !Array.isArray(secondFilterArrayItem.value) &&
+                firstFilterArrayItem.value === secondFilterArrayItem.value)
+          : false;
+      })
     );
   }
 
@@ -382,14 +418,16 @@ export class ContentDataService {
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
                 this.getStabiContributors(item) &&
-                (!filterProperties.diameter
-                  ? true
-                  : filterProperties.diameter ===
-                    this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true)) &&
-                (!filterProperties.productSeries
-                  ? true
-                  : filterProperties.productSeries ===
-                    this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
+                filterProperties.additionalFilters.every((additionalFilter) =>
+                  additionalFilter.hasValue()
+                    ? Array.isArray(additionalFilter.value)
+                      ? additionalFilter.value.includes(
+                          this.getProperty(item, additionalFilter.propertyPath, additionalFilter.isStabiProperty)
+                        )
+                      : additionalFilter.value ===
+                        this.getProperty(item, additionalFilter.propertyPath, additionalFilter.isStabiProperty)
+                    : true
+                )
             )
             .slice((pageIndex - 1) * numberOfItemsOnPage, (pageIndex - 1) * numberOfItemsOnPage + numberOfItemsOnPage),
         }

@@ -46,6 +46,17 @@ export class ContentBrowserEffects {
     )
   );
 
+  createView$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.createView),
+      switchMap(async (action) => {
+        await this.contentDataService.createView(action.filters).toPromise();
+        return contentBrowserActions.createViewSuccess();
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
+    )
+  );
+
   loadManufacturersAndCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadManufacturersAndDisciplines),
