@@ -8,12 +8,12 @@
       {{ isAdderLabel ? t('adderLabel') : t('elevationLabel') }}
     </label>
     <dx-number-box
+      #adderElevationInput
       id="updateAdderElevationTextInput"
       class="adder-elevation-input"
-      (onValueChanged)="onChangeAdderElevation($event.value)"
-      valueChangeEvent="keyup"
+      (onKeyUp)="onChangeAdderElevation($event)"
       formControlName="adderOrElevationValue"
-      placeholder="{{selectedAnnotationsAdderElevation.length>0 ? t('multipleValues'): '' }}"
+      placeholder="{{ hasDifferentAddersOrElevations ? t('multipleValues') : '' }}"
       format="{{ adderElevationMode === 'Elevation' && adderOrElevationValue === null ? '#,###.##' : '#,##0.##' }}"
     >
     </dx-number-box>

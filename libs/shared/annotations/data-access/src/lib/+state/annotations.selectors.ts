@@ -230,17 +230,11 @@ const getSelectedAnnotationAdderElevationValue = createSelector(getSelectedConne
 const getSelectedAnnotationsCount = createSelector(getAnnotationsState, (state) => state.SelectedCountAnnotations);
 
 const getSelectedAnnotationsAdderElevation = createSelector(getSelectedAnnotationsCount, (annotations) => {
-  if (annotations && annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-    const annotationsAdderElevation: number[] = [];
-    annotations.forEach((annotation) => {
-      const annotationAdderElevation =
-        annotation.hasOwnProperty('adder') && annotation.adder !== null ? annotation.adder : annotation.elevation;
-        annotationsAdderElevation.push(annotationAdderElevation);
-    });
-   
-    return annotationsAdderElevation;
-  }
-})
+  console.log('From Selector', annotations?.map(a => a.adder || a.elevation));
+  return annotations?.map(a => a.adder || a.elevation) || [];
+});
+
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
