@@ -14,12 +14,13 @@ import { PricingResultsGridColumnDefinition } from './configuration/pricing-resu
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -90,6 +91,19 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: of(false),
+        id: 'select-lowest-price-button',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('distributorPricing.priceResultsPage.selectLowestPrice'),
+        itemClicked: (_: any) => {
+          this.onSelectLowestPrice();
+        },
+      },
+    ];
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
   }
 
@@ -97,17 +111,14 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     const notification = lowestPriceNotificationOption;
     notification.visible = false;
     const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-    if (
-      distributor.isPriceExists &&
-      distributor.distributorTotalPrice === cell.data.lowestPrice
-    ) {
+    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
       notification.visible = true;
       notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
     }
     return notification;
   };
 
-  onPricingStatusHidden(isSuccess: Boolean) {
+  onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }
@@ -152,6 +163,26 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.router.navigate([this.rootRoutes[0].path]);
+      });
+  }
+
+  onSelectLowestPrice() {
+    if (this.isPriceSelectionInProgress) {
+      return;
+    }
+
+    this.isPriceSelectionInProgress = true;
+    this.distributorPricingFacade.selectLowestPrice();
+    this.distributorPricingFacade.isSelectLowestPriceSuccess$
+      .pipe(
+        take(1),
+        takeUntil(this.unsubscribe),
+        map((action) => action.payload)
+      )
+      .subscribe((selectedPricesCount) => {
+        this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
+        this.priceSelectedCount$.next(selectedPricesCount);
       });
   }
 
