@@ -35,6 +35,7 @@ export class AnnotationsFacade {
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationAdderElevationValue$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevationValue);
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
+
   constructor(private store: Store<AnnotationsPartialState>) { }
 
   loadAnnotationsTemplate() {

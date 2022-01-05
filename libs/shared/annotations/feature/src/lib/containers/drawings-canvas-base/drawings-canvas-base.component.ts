@@ -94,7 +94,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-  
+
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -403,7 +403,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
     this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
-    
+
     if (isReviewOnDrawingInProgress) {
       this.autoCountToastContent = this.translocoService.translate(
         'autoCount.toast.contentReviewOnDrawing'
@@ -734,15 +734,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-       // this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
+        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
         this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
-        if(event.data?.targetObject?._objects){         
-          this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject?._objects[0].groupId);
-        }
-        else{
-          this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
-        }
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -766,8 +760,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.onMergeModeActivated();
         break;
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
-        this.updateAnnotationReview(event.data.target)        
-        break; 
+        this.updateAnnotationReview(event.data.target)
+        break;
     }
   }
 
@@ -797,7 +791,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!event.data) {
       return;
     }
-    
+
     switch (event?.action) {
       case 'save': {
         if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
@@ -832,7 +826,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     shape.isoLength = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
-    
+
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
 
@@ -867,19 +861,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private saveAnnotationGroups(saveObjects, actionType){
     const annotationGroupSaveObjects = [];
 
-    saveObjects.forEach(saveObject => {     
+    saveObjects.forEach(saveObject => {
       const objects = saveObject.command.objects;
       if (objects?.length < 1) {
         return;
       }
 
       const isLinked = Boolean(objects[0].takeoffId);
-      
+
       if (!isLinked) {
         annotationGroupSaveObjects.push(
           {
-            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), 
-            crudOperation: saveObject.crudOperation, 
+            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
+            crudOperation: saveObject.crudOperation,
             actionType: actionType
           });
       }
