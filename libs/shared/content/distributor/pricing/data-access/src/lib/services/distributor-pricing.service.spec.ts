@@ -342,4 +342,29 @@ describe('DistributorPricingService', () => {
       expect(result).toEqual(<any>{});
     });
   });
+
+  describe('getPriceAvailableItemsCount', () => {
+    it('should return price available items count', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: number;
+      subject.getPriceAvailableItemsCount('12345').subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'GET',
+        url: 'https://distributorPricing/GetPriceAvailableItemsCount/12345',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.url).toEqual('https://distributorPricing/GetPriceAvailableItemsCount/12345');
+      expect(result).toEqual(<any>{});
+    });
+  });
 });
