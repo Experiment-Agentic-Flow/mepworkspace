@@ -1,14 +1,17 @@
 <div id="autoCountSearchResult" *transloco="let t; read: 'autoCount.searchResult'">
   <div>
     <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
-    <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }} {{ (searchResult$ | async)?.name }}</h3>
-    <h5 id="autoCountSearchResultDate" *ngIf="isValidDate((searchResult$ | async)?.startDate)">
-      <strong>{{ (searchResult$ | async).startDate + 'Z' | date: dateTimeFormat }}</strong>
+    <h3 id="autoCountSearchResultName">
+      {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }} {{ searchResult?.name }}
+    </h3>
+    <h5 id="autoCountSearchResultDate" *ngIf="isValidDate(searchResult?.startDate)">
+      <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
     </h5>
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
       [searchId]="searchId"
+      [subSearchId]="subSearchId"
       [matches]="filteredMatches"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
       (updateMatchesList)="onUpdateMatchesList($event)"
