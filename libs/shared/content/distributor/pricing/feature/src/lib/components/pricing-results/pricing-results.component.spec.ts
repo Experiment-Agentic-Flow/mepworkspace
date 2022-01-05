@@ -34,9 +34,9 @@ describe('PriceResultsComponent', () => {
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => <any>{},
-      acceptDistributorPrice: (id: string, distributorId: string) => <any>{},
-      clearAcceptedDistributorPrice: (id: string) => <any>{},
-      applyPricingSelections: (id: string) => <any>{},
+      acceptDistributorPrice: (id: string, distributorId: string) => EMPTY,
+      clearAcceptedDistributorPrice: (id: string) => EMPTY,
+      applyPricingSelections: (id: string) => EMPTY,
     });
 
     const routes: Routes = [
@@ -386,7 +386,6 @@ describe('PriceResultsComponent', () => {
         },
       };
       const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      fixture.detectChanges();
       selectLowestPriceSuccessSubject.next({ payload: 123 });
       fixture.detectChanges();
 
