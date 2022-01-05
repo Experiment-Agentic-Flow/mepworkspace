@@ -72,13 +72,6 @@ export const changeSelectedProductType = createAction(
   props<{ selected: string }>()
 );
 
-export const changeSelectedProductSeries = createAction(
-  '[Entity] CHANGE_SELECTED_PRODUCT_SERIES',
-  props<{ selected: string }>()
-);
-
-export const changeSelectedDiameter = createAction('[Entity] CHANGE_SELECTED_DIAMETER', props<{ selected: string }>());
-
 export const changeSelectedManufacturerOrDiscipline = createAction(
   '[Entity] CHANGE_SELECTED_MANUFACTURER_OR_DISCIPLINE'
 );
@@ -87,5 +80,9 @@ export const changeFilterProperties = createAction(
   '[Entity] CHANGE_FILTER_PROPERTIES',
   props<{ filters: FilterProperties }>()
 );
+
+export const createView = createAction('[Entity] CREATE_VIEW', props<{ filters: FilterProperties }>());
+
+export const createViewSuccess = createAction('[Entity] CREATE_VIEW_SUCCESS');
 
 export const resetDetailsFilters = createAction('[Entity] RESET_DETAILS_FILTERS');

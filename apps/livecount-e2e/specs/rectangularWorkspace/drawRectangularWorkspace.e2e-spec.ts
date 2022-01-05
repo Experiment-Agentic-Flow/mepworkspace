@@ -1,121 +1,116 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Rectangular Workspace annotation and verify annotation properties', () => {
+describe('Draw Rectangular Workspace annotation with Default Style and Layer and verify annotation properties', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
-  const _stateHandler = new StateHandler();
   const _workspaceHelper = new WorkspaceHelper();
-
-  const projectName = 'LCC Automation';
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
+  
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
-
-  const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
+  const distance = 15;
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
+    await browser.sleep(3000);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Draw Rectangular Workspace annotation and verify DEFAULT annotation properties', () => {
+  describe('Draw Rectangular Workspace annotation with Default Style and Layer and verify DEFAULT annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord500];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await browser.sleep(1500);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should verify annotation Area property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(16731.59);
-    });
-
-    it('should verify annotation Length property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(517.4);
-    });
-
-    it('should verify annotation Type property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Group Type property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 0, 0)).toBe('Workspace 1');
-    });
-
-    it('should verify annotation Drawing Id property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation Detail Scale property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetWorkspaceDetailScale('name', 0, 0)).toBe('1/8" = 1\'');
+    it('should verify Annotation Side Panel DEFAULT Properties for Rectangular Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Workspace 1');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/8" = 1\'');
     });
   });
 
-  describe('Draw Rectangular Workspace annotation and verify CUSTOM annotation properties', () => {
+  describe('Draw Rectangular Workspace annotation with Default Style and Layer and verify CUSTOM annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord200];
 
+      await _annotationSidePanelPage.ClickCloseAnnotationSidePanel();
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
-      await browser.sleep(500);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should verify annotation Area property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(1942.99);
-    });
-
-    it('should verify annotation Length property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(187.01);
-    });
-
-    it('should verify annotation Type property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Group Type property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 1, 0)).toBe('customRectWS');
-    });
-
-    it('should verify annotation Drawing Id property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId',1, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation Detail Scale property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetWorkspaceDetailScale('name', 1, 0)).toBe('1/16" = 1\'');
+    it('hould verify Annotation Side Panel CUSTOM Properties for Rectangular Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/16" = 1\'');
     });
   });
 
-  describe('Draw a second Rectangular Workspace annotation and verify DEFAULT annotation properties', () => {
+  describe('Draw Rectangular Workspace annotation with Default Style and Layer and verify CUSTOM, CALIBRATED scale annotation properties', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
+      const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord400];
+
+      await _annotationSidePanelPage.ClickCloseAnnotationSidePanel();
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
+      await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
+      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+    });
+
+    it('should verify Annotation Side Panel CUSTOM, CALIBRATED scale Properties for Rectangular Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.56" = 1\'');
+    });
+  });
+
+  describe('Draw a second Rectangular Workspace annotation with Default Style and Layer and verify DEFAULT annotation properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord550, CoordinatesResources.XCoord700];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord200];
 
+      await _annotationSidePanelPage.ClickCloseAnnotationSidePanel();
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await browser.sleep(500);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should verify annotation Label property for SECOND placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 2, 0)).toBe('Workspace 2');
+    it('should verify Annotation Side Panel DEFAULT Properties for a second Rectangular Workspace drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('Workspace 2');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('1/8" = 1\'');
     });
   }); 
-
 });

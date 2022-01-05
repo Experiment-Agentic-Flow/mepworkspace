@@ -93,6 +93,17 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('changeMatchSelection', () => {
+    it('should dispatch changeMatchSelection action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.changeMatchSelection('search-Id1', 'match4', true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.changeMatchSelection({ searchId: 'search-Id1', className: 'match4', isSelected: true })
+      );
+    });
+  });
   describe('deletePatternSearchMatches', () => {
     it('should dispatch delete matches action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
