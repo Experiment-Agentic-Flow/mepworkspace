@@ -1,7 +1,7 @@
 import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
@@ -10,6 +10,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 
 const originalCustomDialog = dialog.custom;
 
@@ -29,8 +30,11 @@ describe('AssemblyDetailsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [AssemblyDetailsComponent, MockComponent(MEPGridComponent)],
-      providers: [{ provide: AssemblyItemsGridDefinition, useFactory: () => assemblyItemsGridConfigurationStub }],
+      declarations: [AssemblyDetailsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
+      providers: [
+        { provide: AssemblyItemsGridDefinition, useFactory: () => assemblyItemsGridConfigurationStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 
