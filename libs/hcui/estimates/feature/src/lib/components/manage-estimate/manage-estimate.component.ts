@@ -6,7 +6,7 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
@@ -19,6 +19,7 @@ import { locale } from 'devextreme/localization';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { NO_PROJECT } from './../../models/estimate-constants';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -60,12 +61,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
   projects: ProjectModel[];
+  isProjectRequired: boolean;
+  projectSelectorPlaceholder: string;
 
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
-    private estimateFacade: HcuiEstimatesFacade,
+    private estimateFacade: HcuiEstimatesFacade
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -115,19 +118,25 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.projectSelectorPlaceholder = this.isNewEstimate
+      ? this.translocoService.translateObject('mepEstimates.projectPlaceholder')
+      : this.translocoService.translateObject('mepEstimates.selectProject');
     this.buildForm();
+
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
     this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
       this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
     });
+
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({
         type: key,
         name: value,
       })
     );
+
     this.contentLanguages = Object.entries(
       this.translocoService.translateObject('mepEstimates.estimates.contentLanguageTypes')
     ).map(([key, value]) => ({
@@ -138,7 +147,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
 
     locale(this.translocoService.getActiveLang());
-
   }
 
   ngOnDestroy(): void {
@@ -155,7 +163,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       laborUnits: [],
       measurementUnits: [null, Validators.required],
       contentLanguageSelector: [null],
-      selectedProject: [null],
+      projectSelector: [null],
     });
     if (this.isCHLicense) {
       const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
@@ -163,9 +171,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       contentLanguageControl.updateValueAndValidity();
     }
     if (this.isProjectSelectionEnabled) {
-      const projectSelectionControl = this.estimateForm.get('selectedProject');
-      projectSelectionControl.setValidators([Validators.required]);
-      projectSelectionControl.updateValueAndValidity();
+      const projectSelectionControl = this.estimateForm.get('projectSelector');
+      if (this.isProjectRequired) {
+        projectSelectionControl.setValidators([Validators.required]);
+        projectSelectionControl.updateValueAndValidity();
+      }
     }
   }
 
@@ -203,9 +213,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
+    this.setControlValue('projectSelector', null);
   }
 
   onShowing() {
+    this.isProjectRequired =
+      this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId != NO_PROJECT));
+
     if (this.isNewEstimate) {
       this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForCreate();
       this.setDefaultValues();
@@ -238,7 +252,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   public get showWarningForInvalidProject() {
-    return this.isOnSubmit && this.getControlValue('selectedProject') == null;
+    return this.isOnSubmit && this.isProjectRequired && this.projectId == null;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -256,9 +270,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
-
-    if (this.isNewEstimate) {
+    if (this.projectId && this.projectId != NO_PROJECT) {
       this.estimateViewModel.projectId = this.projectId;
+    }
+    if (this.isNewEstimate) {
       this.setAppSettingsRequiredDataForNewEstimate();
       if (this.isCHLicense) {
         this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
@@ -297,6 +312,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         name: this.currentContentLanguageName,
       });
     }
+    if (this.isProjectSelectionEnabled) {
+      let selectedProject = this.projectId ? this.projects.find((item) => item.id == this.projectId) : null;
+      this.setControlValue('projectSelector', selectedProject);
+    }
   }
 
   getCurrencyBasedOnLabor(labor: LaborUnits) {
@@ -334,7 +353,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
-    if (this.isProjectSelectionEnabled && !this.getControlValue('selectedProject')) {
+    if (this.isProjectRequired && !this.projectId) {
       return true;
     }
     if (this.isNewEstimate) {
@@ -388,6 +407,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(event) {
     this.projectId = event.id;
-    this.estimateStateService.setProjectId(event.id);
+    if (this.isNewEstimate) {
+      this.estimateStateService.setProjectId(this.projectId);
+    }
   }
 }
