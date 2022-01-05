@@ -19,8 +19,9 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
+import {tap} from 'node_modules/rxjs/operators';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { filter, map, skip, take, takeWhile } from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, skip, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -94,7 +95,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-
+  showAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(map(value => !!value), distinctUntilChanged());
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -734,9 +735,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
-        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x!== undefined);
+        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId || event.data?.targetObject._objects[0].groupId);
+        this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:

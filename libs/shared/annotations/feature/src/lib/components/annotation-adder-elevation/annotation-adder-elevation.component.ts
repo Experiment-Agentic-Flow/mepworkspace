@@ -1,30 +1,22 @@
-import { Component, OnInit, ViewChild} from '@angular/core';
-import { Validators, FormGroup, FormControl } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DxNumberBoxComponent } from 'devextreme-angular';
-import {tap} from 'node_modules/rxjs/operators';
+import { fromEvent, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import {debounceTime, distinctUntilChanged, takeUntil} from 'rxjs/operators';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
 })
-export class AnnotationAdderElevationComponent implements OnInit {
-  @ViewChild('adderElevationInput') adderElevationInput: DxNumberBoxComponent;
+export class AnnotationAdderElevationComponent implements AfterViewInit {
+  @ViewChild('adderElevationInput') adderElevationInput: ElementRef;
 
   updateAdderElevationForm: FormGroup;
- // previousAdderElevationValue: number;
-  updateAdderElevationValue: Subject<number> = new Subject();
-  updateAdderElevationValue$ = this.updateAdderElevationValue.asObservable();
-  adderOrElevationValue = 0;
   showAdderElevationForm: boolean;
   adderElevationMode = '';
   selectedAnnotationHasAdderOrElevation: string;
-  sameValuesAoE:boolean;
-  selectedAnnotationsAdderElevation: number[];
   hasDifferentAddersOrElevations = false;
   unsubscribe = new Subject();
 
@@ -40,25 +32,23 @@ export class AnnotationAdderElevationComponent implements OnInit {
     this.updateAdderElevationForm = new FormGroup({
       adderOrElevationValue: new FormControl('adderOrElevationValue'),
     });
-
   }
 
-
-  ngOnInit(): void {
-    //Returns the selectedAnnotations Adders or Elevation values - Multiple Points Selection
-    this.annotationsFacade.selectedAnnotationsAdderElevation$//.pipe(takeUntil(this.unsubscribe))
+  ngAfterViewInit(): void {
+    //Returns the selectedAnnotations Adders or Elevation values
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
+        takeUntil(this.unsubscribe),
+        filter(value => !!value),
+        distinctUntilChanged())
       .subscribe(selectedAddersOrElevations => {
-        console.log('from the facade: ', selectedAddersOrElevations);
-
         if (!selectedAddersOrElevations.length) {
           return;
         }
 
-        this.selectedAnnotationsAdderElevation = selectedAddersOrElevations;
-        this.hasDifferentAddersOrElevations = new Set(selectedAddersOrElevations).size > 1;
+        this.showAdderElevationForm = !!selectedAddersOrElevations;
+        this.hasDifferentAddersOrElevations = selectedAddersOrElevations.length > 1;
 
         if (!this.hasDifferentAddersOrElevations) {
-          //this.previousAdderElevationValue = selectedAddersOrElevations[0]
           this.adderElevationControl.setValue(selectedAddersOrElevations[0]);
         } else {
           this.adderElevationControl.setValue('');
@@ -75,72 +65,31 @@ export class AnnotationAdderElevationComponent implements OnInit {
             this.updateAdderElevationForm.get('adderOrElevationValue').setValidators(
                 [Validators.required, Validators.min(0), Validators.max(9999)]
             );
-            this.adderElevationInput.min = 0;
+            this.adderElevationInput.nativeElement.min = 0;
             break;
           case 'elevation':
             this.updateAdderElevationForm.get('adderOrElevationValue').setValidators(
                 [Validators.required, Validators.min(-9999), Validators.max(9999)]
             );
-            this.adderElevationInput.min = -9999;
+            this.adderElevationInput.nativeElement.min = -9999;
             break;
         }
       }); //'adder', 'elevation' or null
 
-    //Returns the selectedAnnotations Adders or Elevation values - Single Point Selection
-    this.annotationsFacade.selectedAnnotationAdderElevationValue$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((adderElevationValue) => {
-        // if(!this.selectedAnnotationsAdderElevation){
-      //  this.previousAdderElevationValue = adderElevationValue;
-        this.adderElevationControl.setValue(adderElevationValue);
-        // }
-      });
-
-    //returns if the selected length annotation has points.
-    this.annotationsFacade.selectedConnectedLineCircleAnnotation$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((selectedConnectedLineCircleAnnotation) => {
-        this.showAdderElevationForm = !!selectedConnectedLineCircleAnnotation;
-      });
-
-    //Subscribes to the Updated adder or elevation value and does the update.
-    this.updateAdderElevationValue$
-      .pipe(takeUntil(this.unsubscribe), debounceTime(2000), distinctUntilChanged())
-      .subscribe((selectedAdderElevationValue) => {
-        let aOe = this.selectedAnnotationHasAdderOrElevation; //'adder', 'elevation' or null
-
-        if (!aOe) {
-          aOe = this.adderElevationMode.toLowerCase();
-        }
-
-        this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue, aOe);
-        this.adderOrElevationValue = selectedAdderElevationValue;
-      });
-
-  }
-
-  onChangeAdderElevation(event) {
-
-    const value = event.element.querySelector(".dx-texteditor-input").value;
-
-    //console.log('THIS SHOULD ONLY HAPPEN ON THE KEYUP EVENT', event);
-
-    if (value !== undefined && this.updateAdderElevationForm.controls['adderOrElevationValue'].valid) {
-      if (value < 0 && (this.selectedAnnotationHasAdderOrElevation === 'adder' ||
-          (this.selectedAnnotationHasAdderOrElevation === null && this.adderElevationMode === 'Adder'))
-      ) {
-        return;
-      }
-
-      this.updateAdderElevationValue.next(event);
-    }
+    fromEvent<any>(this.adderElevationInput.nativeElement, 'keyup')
+        .pipe(takeUntil(this.unsubscribe),
+            map(event => event.target.value),
+            debounceTime(1000),
+            distinctUntilChanged())
+        .subscribe(value => {
+          if (this.updateAdderElevationForm.controls['adderOrElevationValue'].valid){
+            this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationHasAdderOrElevation || this.adderElevationMode.toLowerCase());
+          }
+        });
   }
 
   get isAdderLabel(): boolean {
-    if (this.selectedAnnotationHasAdderOrElevation) {
-      return this.selectedAnnotationHasAdderOrElevation === 'adder';
-    } else {
-      return this.adderElevationMode === 'Adder';
-    }
+    return this.selectedAnnotationHasAdderOrElevation === 'adder' ||
+        (!this.selectedAnnotationHasAdderOrElevation && this.adderElevationMode === 'Adder');
   }
 }

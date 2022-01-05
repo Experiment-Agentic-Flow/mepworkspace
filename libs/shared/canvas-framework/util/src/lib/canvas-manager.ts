@@ -1016,55 +1016,27 @@ export class CanvasManager {
   }
 
   updateObjectAdderElevationValue(properties: any) {
-
-    if (!properties.groupId) {
-      return;
-    }
     let objectGroup: any[];
     let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
+      return;
+    }
+
     objectGroup = Selector.getObjectGroup(properties.groupId);
-    if(!properties.selectedAnnotationId){ 
-       objectGroup.forEach((obj: any, i) => {
-      if (objectGroup.hasOwnProperty(i)) {
-        properties.selectedAnnotations?.forEach((annotationobj: any) => {
-          if (objectGroup[i].id === annotationobj.id ) {
-            console.log(properties.adderElevationValue)
-            if(properties.adderOrElevation === 'adder'){
-             
-              objectGroup[i].adder = properties.adderElevationValue;
-                    objectGroup[i].elevation = 0;
-                  }
-                  if(properties.adderOrElevation === 'elevation'){
-                    objectGroup[i].elevation = properties.adderElevationValue;
-                    objectGroup[i].adder = null;
-                  }
-          }
-  
-        })
-      }
-      this.utilities.setObjectSpecialStyle(objectGroup[i]);
-  
-      objectGroup[i].dirty = true;
-     
-      objectsToSave.push(objectGroup[i]);
-    });    
-  }
-    else{  
+
       objectGroup.forEach((obj: any) => {
-        if (obj?.id === properties.selectedAnnotationId) {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
           obj[properties.adderOrElevation] = properties.adderElevationValue;
           this.utilities.setObjectSpecialStyle(obj);
           obj.dirty = true;
         }
       });
       objectsToSave = objectGroup;
-  
-     
-    }
+
     ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-      this.bindObjectDecorations();
-      objectsToSave.length = 0;
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
