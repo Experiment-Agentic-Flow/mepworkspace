@@ -18,6 +18,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   searchId: string;
+  subSearchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   allResultsSelected = false;
@@ -40,16 +41,23 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.close.emit();
   }
 
-  init(searchId: string) {
+  init(searchId: string, subSearchId?: string) {
     this.unsubscribe$.next();
 
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
     this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
       if (searchResult) {
-        this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
         this.searchId = searchResult.searchId;
+        this.subSearchId = subSearchId;
+
+        if (subSearchId) {
+          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+        }
+
+        this.sortAndFilterMatches(this.searchResult);
+
         this.searchResult.matches.forEach((match) => (match.selected = true));
         this.allResultsSelected = true;
 
@@ -60,12 +68,16 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       }
     });
 
-    //TODO: have to be discussed in the team 
+    //TODO: have to be discussed in the team
     this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
       if (searchResult) {
-        this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
-        this.searchId = searchResult.searchId;
+
+        if (subSearchId) {
+          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+        }
+
+        this.sortAndFilterMatches(this.searchResult);
       }
     });
   }
@@ -89,7 +101,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     });
   }
 
-  isValidDate(date: string): boolean {
+  isValidDate(date?: string): boolean {
     return date && !isNaN(new Date(date).getDate());
   }
 
@@ -132,7 +144,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
-    });   
+    });
   }
 
   onUpdateMatchesList(updatedMatches: number) {

@@ -13,6 +13,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AutocountResultMatchesComponent {
   @Input() searchId: string;
+  @Input() subSearchId?: string;
   @Input() matches: Match[];
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
   @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
@@ -65,7 +66,10 @@ export class AutocountResultMatchesComponent {
       if (confirmation) {
         const matchesToDelete = [match.className];
 
-        this.autocountFacade.deletePatternSearchMatches(this.searchId, matchesToDelete);
+        this.autocountFacade.deletePatternSearchMatches(
+          this.subSearchId ? this.subSearchId : this.searchId,
+          matchesToDelete
+        );
 
         this.removeMatches(matchesToDelete);
 

@@ -41,6 +41,7 @@
   "searchResult": {
     "autoCountLabel": "Comptage automatique",
     "primarySearchLabel": "Recherche primaire:",
+    "secondarySearchLabel": "Recherche secondaire:",
     "confidenceLabel": "Confiance",
     "closeButton": "Fermer",
     "drawResultsButton": "Dessiner les résultats",

@@ -44,6 +44,7 @@
     #subSearchItemContainer {
       display: flex;
       flex-flow: row nowrap;
+      cursor: pointer;
 
       .nameContainer {
         justify-content: flex-start;
@@ -66,21 +67,23 @@
           visibility: hidden;
         }
 
-        #searchItemSpinner, #subSearchItemSpinner {
+        #searchItemSpinner,
+        #subSearchItemSpinner {
           > .mep-spinner {
             position: relative;
             left: 0 !important;
             top: 0 !important;
             transform: translate(0, 0) !important;
           }
-        } 
+        }
 
-        #searchItemSpinner, #subSearchItemSpinner {
+        #searchItemSpinner,
+        #subSearchItemSpinner {
           .mep-spinner div {
             border-width: 3px;
           }
-        } 
-        
+        }
+
         #searchItemMatches,
         #subSearchItemMatches {
           font-family: Open Sans;
