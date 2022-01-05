@@ -5,8 +5,8 @@ import {
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
-  lowestPriceNotificationOption,
   createExtensionMethods,
+  createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -108,8 +108,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
-    const notification = lowestPriceNotificationOption;
-    notification.visible = false;
+    const notification = createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/lowest-price.svg',
+    });
     const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
     if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
       notification.visible = true;
