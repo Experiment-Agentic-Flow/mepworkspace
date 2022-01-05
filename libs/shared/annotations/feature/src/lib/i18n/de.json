@@ -95,6 +95,17 @@
     "cancelButton": "Abbrechen",
     "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
   },
+  "drawingCompare" : {
+    "title": "Drawing Compare",
+    "compareButton": "Compare",
+    "cancelButton": "Cancel",
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
+    "name": "Name",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "noDrawings": "No Drawings",
+    "noScaleSet": "No Scale Set"
+  },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
     "enterTotalLength": "Bitte geben Sie die Gesamtlänge ein",
