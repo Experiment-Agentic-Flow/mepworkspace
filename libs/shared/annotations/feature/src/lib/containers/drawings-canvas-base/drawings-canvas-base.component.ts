@@ -548,7 +548,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     // Todo: This functionality to be take care with ticket HON-13249
     /* 
     if(command.id === "canvasDrawingCompare") {
-      this.launchDrawingsListPopUp()
+      this.showDrawingComparePopup()
     } */
   }
 
@@ -1279,7 +1279,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  launchDrawingsListPopUp() {
+  showDrawingComparePopup() {
     this.isDrawingCompareListDialogVisible = true;
     this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
   }

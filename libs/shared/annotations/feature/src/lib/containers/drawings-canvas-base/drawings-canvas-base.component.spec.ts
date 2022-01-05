@@ -969,9 +969,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       // Todo: This functionality to be take care with ticket HON-13249
       /* it('should open the drawings list on a modal', () => {
-        spyOn(component, 'launchDrawingsListPopUp').and.callThrough()
+        spyOn(component, 'showDrawingComparePopup').and.callThrough()
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.launchDrawingsListPopUp).toHaveBeenCalled();
+        expect(component.showDrawingComparePopup).toHaveBeenCalled();
       }); */
     });
 
@@ -1069,7 +1069,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should show the drawing list modal and retrieve drawing lists to compare', () => {
-      component.launchDrawingsListPopUp();
+      component.showDrawingComparePopup();
       let drawingsList = [];
       drawingsFacade.allDrawings$
         .pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing)))
