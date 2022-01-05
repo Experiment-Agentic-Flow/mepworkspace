@@ -22,6 +22,7 @@ export class SharedUserSettingsStateService extends StateService {
   enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  enableKeyboardShortcutsFeature$: Observable<boolean>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -43,6 +44,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

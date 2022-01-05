@@ -34,7 +34,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         selectedEstimateId$: of(''),
         isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: EMPTY,
-        isCustomizeAssemblyEnabled$: of(false),
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),

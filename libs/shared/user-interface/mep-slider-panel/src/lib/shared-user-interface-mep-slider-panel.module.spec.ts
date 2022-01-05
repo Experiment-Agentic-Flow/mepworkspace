@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SharedUserInterfaceMepSliderPanelModule } from './shared-user-interface-mep-slider-panel.module';
 
 describe('SharedUserInterfaceMepToolbarModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepSliderPanelModule],
     }).compileComponents();

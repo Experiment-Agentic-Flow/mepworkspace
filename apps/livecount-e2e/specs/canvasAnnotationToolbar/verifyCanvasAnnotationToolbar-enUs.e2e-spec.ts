@@ -1,7 +1,9 @@
 import { browser } from 'protractor/built';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
+// import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+// import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 
 describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
@@ -11,11 +13,11 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   it('should verify Rectangle Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
@@ -60,6 +62,10 @@ describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
 
   it('should verify Freehand Highlighter Annotation Button is present on canvas annotation toolbar with tool tip', async () => {
     expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('freehandHighlighter')).toBe('Freehand Highlighter');
+  });
+
+  it('should verify Auto Count Button is present on canvas annotation toolbar with tool tip', async () => {
+    expect(await _canvasAnnotationToolbarPage.GetToolTipCanvasAnnotationToolbar('autoCount')).toBe('Auto Count');
   });
 
 });
