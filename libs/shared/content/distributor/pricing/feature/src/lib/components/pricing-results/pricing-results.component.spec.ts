@@ -136,6 +136,15 @@ describe('PriceResultsComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
+
+    it('should reactivate the grid spinner when status closes with success', () => {
+      component.isGridLoadPanelDisabled = true;
+      
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
+    });
   });
 
   describe('onCellClicked', () => {

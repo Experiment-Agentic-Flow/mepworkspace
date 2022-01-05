@@ -66,6 +66,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
   supplierPricingEnabled$: Observable<boolean>
   workBreakdownTrees: WorkBreakdownTree[] = [];
+  isGridLoadPanelDisabled = true;
 
   private isAlive = true;
   private priceUpdateItems: { [key: string]: boolean } = {};
@@ -452,6 +453,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   onPricingStatusHidden(isSuccess: Boolean) {
     if (isSuccess) {
+      this.isGridLoadPanelDisabled = false;
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
       this.mepGrid.dxGrid.instance.refresh();
     }
