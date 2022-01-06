@@ -1982,9 +1982,11 @@ describe('ManageEstimateComponent', () => {
         },
       ];
 
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.isProjectSelectionEnabled = true;
       fixture.detectChanges();
 
       expect(component.projects).not.toBeNull();
@@ -2022,9 +2024,11 @@ describe('ManageEstimateComponent', () => {
         },
       ];
 
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.isProjectSelectionEnabled = true;
       fixture.detectChanges();
 
       expect(component.projects).not.toBeNull();
