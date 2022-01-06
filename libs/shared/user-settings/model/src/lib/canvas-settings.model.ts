@@ -3,6 +3,7 @@ export interface CanvasSettings {
   adderValue: number;
   showOnCanvas: boolean;
   showSegmentLength: SegmentLengths;
+  showPointText: PointTexts;
   polarSettings?: PolarSettings;
 }
 
@@ -13,5 +14,10 @@ export interface PolarSettings {
 
 export enum SegmentLengths  {
   showWhenSelected = 'Show when selected',
+  showNever = 'Show never',
+}
+
+export enum PointTexts {
+  showAlways = 'Show always',
   showNever = 'Show never',
 }

@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -31,6 +31,7 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     adderValue: 0,
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
+    showPointText: PointTexts.showAlways,
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
@@ -49,6 +50,7 @@ const sharedSettingsReducer = createReducer(
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
     if (action.payload) {
       action.payload.canvasSettings.showSegmentLength = action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength;
+      action.payload.canvasSettings.showPointText = action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText;
     }
     return {
       ...state,
