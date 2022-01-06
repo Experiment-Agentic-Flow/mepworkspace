@@ -9,13 +9,16 @@ export class CanvasNavigationToolbarPage {
 
   //element locators
   actualSizeButton = element(by.id('canvasToolZoomActualSize'));
-
+  fitToWindowButton = element(by.id('canvasToolFitToWindow'))
 
   public async ClickCanvasNavigationToolbarButton(Button) {
     switch (Button) {
       case 'actualSize':
         await this.EventHandler.Click(this.actualSizeButton);
         break;
+        case 'fitToWindow':
+          await this.EventHandler.Click(this.fitToWindowButton);
+          break;
 
       default:
         console.log('Button is invalid !!!' + Button);

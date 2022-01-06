@@ -13,7 +13,7 @@ export declare abstract class RequestMessageService {
     sendRequest(method: string, params?: any): any;
     private parseResponse;
     private createRequest;
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<RequestMessageService, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<RequestMessageService, never>;
 }
 
 //# sourceMappingURL=request-message.service.d.ts.map

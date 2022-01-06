@@ -95,6 +95,17 @@
     "cancelButton": "Annuler",
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
   },
+  "drawingCompare" : {
+    "title": "Comparaison de dessins",
+    "compareButton": "Comparer",
+    "cancelButton": "Annuler",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
+    "name": "Nom",
+    "scale": "Échelle",
+    "uploaded": "Téléchargé",
+    "noDrawings": "Aucun dessin",
+    "noScaleSet": "Aucune échelle définie"
+  },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
     "enterTotalLength": "Veuillez saisir la longueur totale",

@@ -1,16 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { Input, Directive } from '@angular/core';
 import { ManageExtendedWbsCellTemplateComponent } from './manage-extended-wbs-cell-template.component';
 
 describe('ManageExtendedWbsCellTemplateComponent', () => {
   let component: ManageExtendedWbsCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedWbsCellTemplateComponent>;
 
+  @Directive({
+    // tslint:disable-next-line:directive-selector
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManageExtendedWbsCellTemplateComponent ]
-    })
-    .compileComponents();
+      declarations: [ManageExtendedWbsCellTemplateComponent, DxTemplateStubDirective],
+    }).compileComponents();
   });
 
   beforeEach(() => {
