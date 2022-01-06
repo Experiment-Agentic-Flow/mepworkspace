@@ -240,14 +240,6 @@ describe('ContextProcessor', () => {
       expect(result).toBe(true);
     });
 
-    it(`should return true if run type is pointGroup`, () => {
-      const result = contextProcessor.canMultiPageRun({
-        activeRun: true,
-        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
     [
       AnnotationsConstants.GROUP_TYPE.areaAnnotation,
       AnnotationsConstants.GROUP_TYPE.arrow,
@@ -262,6 +254,7 @@ describe('ContextProcessor', () => {
       AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
       AnnotationsConstants.GROUP_TYPE.stickyNote,
       AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
       AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
     ].forEach((groupType) =>
       it(`should return false if run type is ${groupType}`, () => {
