@@ -401,4 +401,28 @@ describe('DrawingService', () => {
     });
   });
 
+  describe('drawingNameExists', () => {
+    it('should check for duplicate drawing name', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      subject
+        .drawingNameExists('estimate-id', 'drawing-id', 'drawing-name')
+        .subscribe((result) => (emittedResult = result));
+
+      const expectedUrl =
+        configStub.drawingsURI +
+        '/drawing/records/exists?estimateId=estimate-id&drawingId=drawing-id&name=drawing-name';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
 })
