@@ -43,6 +43,7 @@ describe('ContextMenuComponent', () => {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
+      enableMultiPageRuns$: of(true),
       enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder'}),
     };
@@ -157,6 +158,27 @@ describe('ContextMenuComponent', () => {
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+        });
+
+        it('should show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is true', () => {
+          (contextProcessor.canMultiPageRun as any).and.returnValue(true);
+          component['isMultiPageRunsEnabled'] = true;
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.canvas.contextMenu.multiPageRun');
+        });
+
+        it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
+          (contextProcessor.canMultiPageRun as any).and.returnValue(true);
+          component['isMultiPageRunsEnabled'] = false;
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
+          expect(item).not.toBeDefined();
         });
 
         describe('AddersAndElevations', () => {
@@ -593,7 +615,7 @@ describe('ContextMenuComponent', () => {
               component.onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
-    
+
               expect(canvasManager.activateMergeMode).toHaveBeenCalledWith(contextInfo);
             });
           });
