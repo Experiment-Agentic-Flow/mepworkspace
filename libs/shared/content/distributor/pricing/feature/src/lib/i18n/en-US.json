@@ -24,6 +24,7 @@
     "priceUnit": "Price Unit",
     "quantity": "Quantity",
     "acceptedPrice": "Accepted Price",
-    "budget": "Budget"
+    "budget": "Budget",
+    "lowestPrice": "Lowest Price"
   }
 }
