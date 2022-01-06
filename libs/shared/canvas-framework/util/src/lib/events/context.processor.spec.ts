@@ -156,7 +156,7 @@ describe('ContextProcessor', () => {
       } as ContextInfo);
       expect(result).toBe(true);
     });
-    
+
     it('should return true for a search result run with 1 object', () => {
       const result = contextProcessor.canEndRun({
         activeRun: true,
@@ -211,6 +211,67 @@ describe('ContextProcessor', () => {
         })
       );
     });
+  });
+
+  describe('canMultiPageRun', () => {
+    it('should return false if run is not active', () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: false,
+        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false for a length run with 2 objects', () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runLength: 2,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true for a length run with 3 objects', () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        runLength: 3,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
+    it(`should return true if run type is pointGroup`, () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      AnnotationsConstants.GROUP_TYPE.circle,
+      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+      AnnotationsConstants.GROUP_TYPE.dimensionLine,
+      AnnotationsConstants.GROUP_TYPE.highlighter,
+      AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      AnnotationsConstants.GROUP_TYPE.linkedView,
+      AnnotationsConstants.GROUP_TYPE.rectangle,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+      AnnotationsConstants.GROUP_TYPE.stickyNote,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+    ].forEach((groupType) =>
+      it(`should return false if run type is ${groupType}`, () => {
+        const result = contextProcessor.canMultiPageRun({
+          activeRun: true,
+          runType: groupType,
+        } as ContextInfo);
+        expect(result).toBe(false);
+      })
+    );
   });
 
   describe('canCancelRun', () => {

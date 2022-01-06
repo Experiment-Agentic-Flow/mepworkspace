@@ -20,6 +20,7 @@ export abstract class StateService {
   abstract enablePolarModeTool$: Observable<boolean>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyleProperties>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableInsertPoint$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract showSegmentLength$: Observable<boolean>;
