@@ -203,7 +203,7 @@ describe('PriceResultsComponent', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'refresh');
     });
 
-    it('Should set selected distributor price as accepted price and refresh the grid', () => {
+    it('should set selected distributor price as accepted price and refresh the grid', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -215,7 +215,7 @@ describe('PriceResultsComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
-    it('Should not set selected distributor price if price not exists', () => {
+    it('should not set selected distributor price if price not exists', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -226,7 +226,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('Should not set selected distributor price if we clicked on a non data row', () => {
+    it('should not set selected distributor price if we clicked on a non data row', () => {
       component.onCellClicked({
         rowType: 'heading',
         key: '12345',
@@ -237,7 +237,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('Should not set selected distributor price if it is not a distributor price column', () => {
+    it('should not set selected distributor price if it is not a distributor price column', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -248,7 +248,7 @@ describe('PriceResultsComponent', () => {
       expect(distributorPricingService.acceptDistributorPrice).not.toHaveBeenCalled();
     });
 
-    it('Should clear selected distributor price and refresh the grid if the distributor was already selected ', () => {
+    it('should clear selected distributor price and refresh the grid if the distributor was already selected ', () => {
       component.onCellClicked({
         rowType: 'data',
         key: '12345',
@@ -393,6 +393,92 @@ describe('PriceResultsComponent', () => {
       expect(selectLowestPriceSpy).toHaveBeenCalled();
       expect(gridRefreshSpy).toHaveBeenCalled();
       expect(priceSelectedCountSpy).toHaveBeenCalledWith(123);
+    });
+  });
+
+  describe('Lowest Price Notifications', () => {
+    it('should show when the distribuor price is the lowest', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: {
+          lowestPrice: 100,
+          distributors: [
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
+          ],
+        },
+        column: { dataField: '2' },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should show a translated tooltip', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      const translocoService = TestBed.inject(TranslocoService);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translated-tooltip');
+
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: {
+          lowestPrice: 100,
+          distributors: [
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
+          ],
+        },
+        column: { dataField: '1' },
+      });
+
+      expect(result.tooltip).toEqual('translated-tooltip');
+    });
+
+    it('should NOT show where the distributor price is NOT the lowest', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: {
+          lowestPrice: 100,
+          distributors: [
+            { distributorId: '1', distributorTotalPrice: 150, isPriceExists: true },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
+          ],
+        },
+        column: { dataField: '1' },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
+    it('should NOT show when the distributor price does not exist', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: {
+          lowestPrice: 100,
+          distributors: [
+            { distributorId: '1', distributorTotalPrice: 100, isPriceExists: false },
+            { distributorId: '2', distributorTotalPrice: 100, isPriceExists: true },
+            { distributorId: '3', distributorTotalPrice: 200, isPriceExists: true },
+          ],
+        },
+        column: { dataField: '1' },
+      });
+
+      expect(result.visible).toEqual(false);
     });
   });
 
