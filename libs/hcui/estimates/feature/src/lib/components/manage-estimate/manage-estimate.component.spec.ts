@@ -1,4 +1,3 @@
-import { SelectedItem } from './../../../../../../../teklamep/elementselector/util/src/lib/selected-item';
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -603,10 +602,14 @@ describe('ManageEstimateComponent', () => {
       });
 
       using
-        .cases([true, true, NO_PROJECT, true] ,[true, true, '2', true],
-        [true, false, NO_PROJECT, false] ,[true, true, '2', true],
-        [false, true, NO_PROJECT, false] ,[false, true, '2', false]
-          )
+        .cases(
+          [true, true, NO_PROJECT, true],
+          [true, true, '2', true],
+          [true, false, NO_PROJECT, false],
+          [true, true, '2', true],
+          [false, true, NO_PROJECT, false],
+          [false, true, '2', false]
+        )
         .it(
           'should set isProjectRequired from list base on the othe variables. [isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult]:',
           (isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult) => {
