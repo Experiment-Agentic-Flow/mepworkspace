@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
+import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 
 describe('DrawingGridColumnDefinition', () =>
 {
@@ -12,10 +13,15 @@ describe('DrawingGridColumnDefinition', () =>
     const scalesServiceStub = {
       scales$: of([]),
     };
+    const drawingsServiceStub = {
+      drawingNameExists() { }
+    }
+    
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
+        { provide: DrawingsService, useFactory: () => drawingsServiceStub},
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
     });
   });
@@ -63,6 +69,21 @@ describe('DrawingGridColumnDefinition', () =>
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
+    });
+  });
+
+  describe('validateUniqueName', () => {
+    it('should pass validation if the current drawing name not exist in drawings list', () => {
+      const eventArg = <any>{
+        data: <any>{ id: 'test' },
+        value: 'test-data',
+      };
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const drawingsService = TestBed.inject(DrawingsService);
+      spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
+      const result = definitions.validateUniqueName(eventArg);
+
+      expect(result).toBeTruthy();
     });
   });
 

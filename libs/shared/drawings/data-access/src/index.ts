@@ -8,6 +8,7 @@ export * from './lib/models/conversion-result';
 export * from './lib/models/upload-request';
 export * from './lib/models/upload-request-response';
 export * from './lib/services/azure-signalr.service';
+export * from './lib/services/drawings.service';
 
 export * from './lib/config/drawings-data-access.config';
 export * from './lib/+state/drawings.facade';

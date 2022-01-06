@@ -67,6 +67,7 @@
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
+    "uniqueNameValidation": "Veuillez entrer un nom de dessin unique",
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",
