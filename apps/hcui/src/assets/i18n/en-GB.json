@@ -833,7 +833,8 @@
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
-      "deactivatePolarMode": "Deactivate Polar Mode"
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

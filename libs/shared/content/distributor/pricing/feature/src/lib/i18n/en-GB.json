@@ -13,7 +13,8 @@
     "priceResults": "Pricing Results",
     "applySelections": "Apply Selections",
     "applySelectionsTooltip": "Apply Selections",
-    "applySelectionsDisabledTooltip": "To apply selections, select prices first"
+    "applySelectionsDisabledTooltip": "To apply selections, select prices first",
+    "selectLowestPrice": "Select Lowest Price"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",
@@ -21,6 +22,7 @@
     "priceUnit": "Price Unit",
     "quantity": "Quantity",
     "acceptedPrice": "Accepted Price",
-    "budget": "Budget"
+    "budget": "Budget",
+    "lowestPrice": "Lowest Price"
   }
 }

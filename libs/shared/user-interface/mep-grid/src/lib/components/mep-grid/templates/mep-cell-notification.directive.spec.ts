@@ -136,15 +136,54 @@ describe('MEPCellNotificationDirective', () => {
 
       component.notificationOption = createMEPCellNotification({
         visible: true,
+        notificationCssClass: 'notification notification1',
       });
       fixture.detectChanges();
 
       const notificationRow = fixture.debugElement.query(By.css('.row'));
       const notificationIcon = (notificationRow.nativeElement as HTMLDivElement).children[0].querySelector('i');
 
-      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('amber-notification')
+      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('notification');
+      expect((notificationRow.nativeElement as HTMLDivElement).classList).toContain('notification1');
       expect(notificationIcon).not.toBeNull();
       expect(notificationIcon.className).toContain('ticons ticons-priority_high');
+    });
+
+    it('should set the notification icon title if tooltip configured', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: 'icon.svg',
+        notificationCssClass: 'notification',
+        visible: true,
+        tooltip: 'tooltip',
+      });
+      fixture.detectChanges();
+
+      const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
+
+      expect(notificationIcon.title).toContain('tooltip');
+    });
+
+    it('should NOT set the notification icon title if tooltip is not configured', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: 'icon.svg',
+        notificationCssClass: 'notification',
+        visible: true,
+      });
+      fixture.detectChanges();
+
+      const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
+
+      expect(notificationIcon.title).toEqual('');
     });
   });
 });

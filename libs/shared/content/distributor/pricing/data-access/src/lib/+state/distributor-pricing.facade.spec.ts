@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { DistributorPricingFacade } from './distributor-pricing.facade';
 import * as DistributorPricingActions from './distributor-pricing.actions';
 import { initialState, DistributorPricingPartialState } from './distributor-pricing.reducer';
@@ -106,6 +106,18 @@ describe('DistributorPricingFacade', () => {
       subject.applyPricingSelections();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.applyPricingSelections());
+    });
+  });
+
+  describe('selectLowestPrice', () => {
+    it('should dispatch an action to select lowest distributor price for each pricing item', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.selectLowestPrice();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.selectLowestPrice());
     });
   });
 
