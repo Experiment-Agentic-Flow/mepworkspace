@@ -1,3 +1,4 @@
+import { SelectedItem } from './../../../../../../../teklamep/elementselector/util/src/lib/selected-item';
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -204,7 +205,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('selectedProject', () => {
-    it('should set validation on selectProject when isProjectRequired = true', () => {
+    it('should set validation on projectSelector when isProjectRequired = true', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isProjectSelectionEnabled = true;
@@ -218,7 +219,7 @@ describe('ManageEstimateComponent', () => {
       expect(estimateprojectSelectControl.errors).toBeDefined();
     });
 
-    it('should not set validation on selectProject when isProjectRequired = false', () => {
+    it('should not set validation on projectSelector when isProjectRequired = false', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isProjectSelectionEnabled = true;
@@ -600,6 +601,31 @@ describe('ManageEstimateComponent', () => {
 
         expect(setAllowedIndustryForUpdateSpy).toHaveBeenCalledTimes(1);
       });
+
+      using
+        .cases([true, true, NO_PROJECT, true] ,[true, true, '2', true],
+        [true, false, NO_PROJECT, false] ,[true, true, '2', true],
+        [false, true, NO_PROJECT, false] ,[false, true, '2', false]
+          )
+        .it(
+          'should set isProjectRequired from list base on the othe variables. [isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult]:',
+          (isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult) => {
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isCHLicense$ = of(true);
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
+            component.statuses = [];
+            component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+            component.isNewEstimate = isNewEstimate;
+            component.isProjectSelectionEnabled = isProjectSelectionEnabled;
+            component.projectId = projectId;
+
+            component.onShowing();
+
+            expect(component.isProjectRequired).toEqual(expectedResult);
+          }
+        );
     });
 
     describe('mapViewModelToFormFields', () => {
@@ -609,7 +635,9 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.status')
           .and.returnValue(<any>{ won: 'Won' })
           .withArgs('mepEstimates.estimates.contentLanguageTypes')
-          .and.returnValue(<any>{ DECH: 'German (Switzerland)' });
+          .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
+          .withArgs('mepEstimates.selectProject')
+          .and.returnValue(<any>'Select project');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -621,6 +649,26 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel.dueDate = date;
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+        component.isProjectSelectionEnabled = true;
+        component.projects = [
+          {
+            id: '1',
+            name: 'test',
+            description: '',
+            startDate: '',
+            endDate: '',
+            licenseId: '152',
+          },
+          {
+            id: '2',
+            name: 'test2',
+            description: '',
+            startDate: '',
+            endDate: '',
+            licenseId: '152',
+          },
+        ];
+        component.projectId = '2';
 
         component.mapViewModelToFormFields();
 
@@ -630,6 +678,61 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['submitDate'].value).toEqual(date);
         expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
         expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
+        const selectedProject = component.estimateForm.get('projectSelector').value;
+        expect(selectedProject.id).toEqual('2');
+      });
+
+      it('should set form fileds based on estimateViewModel fields - no projectId set', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.status')
+          .and.returnValue(<any>{ won: 'Won' })
+          .withArgs('mepEstimates.estimates.contentLanguageTypes')
+          .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
+          .withArgs('mepEstimates.selectProject')
+          .and.returnValue(<any>'Select project');
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.status = 'Won';
+        const date = new Date();
+        component.estimateViewModel.dueDate = date;
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+        component.isProjectSelectionEnabled = true;
+        component.projects = [
+          {
+            id: '1',
+            name: 'test',
+            description: '',
+            startDate: '',
+            endDate: '',
+            licenseId: '152',
+          },
+          {
+            id: '2',
+            name: 'test2',
+            description: '',
+            startDate: '',
+            endDate: '',
+            licenseId: '152',
+          },
+        ];
+        component.projectId = null;
+
+        component.mapViewModelToFormFields();
+
+        expect(component.estimateForm.controls['estimateName'].value).toEqual('testEstimate');
+        expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
+        expect(component.currentStatus).toEqual({ type: 'won', name: 'Won' });
+        expect(component.estimateForm.controls['submitDate'].value).toEqual(date);
+        expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
+        expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
+        const selectedProject = component.estimateForm.get('projectSelector').value;
+        expect(selectedProject).toBeNull();
       });
 
       [
@@ -651,7 +754,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.status')
             .and.returnValue(<any>{ won: 'Won' })
             .withArgs('mepEstimates.estimates.contentLanguageTypes')
-            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' });
+            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
+            .withArgs('mepEstimates.selectProject')
+            .and.returnValue(<any>'Select project');
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
           );
@@ -688,7 +793,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH')
             .and.returnValue(<any>'Français (Suisse)')
             .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH')
-            .and.returnValue(<any>'German (Switzerland)');
+            .and.returnValue(<any>'German (Switzerland)')
+            .withArgs('mepEstimates.selectProject')
+            .and.returnValue(<any>'Select project');
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
