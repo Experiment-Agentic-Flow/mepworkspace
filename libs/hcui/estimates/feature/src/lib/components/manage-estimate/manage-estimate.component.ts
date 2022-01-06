@@ -119,9 +119,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
-    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-      this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
-    });
+
+    if (this.isProjectSelectionEnabled) {
+      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+        this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
+      });
+    }
+
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({
         type: key,

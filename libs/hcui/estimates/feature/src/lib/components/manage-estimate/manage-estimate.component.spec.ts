@@ -1951,7 +1951,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('allUserProjects', () => {
-    it('should load al projects', () => {
+    it('should load all projects', () => {
       const expectedProjects: any[] = [
         {
           name: 'Project 1',
@@ -1984,6 +1984,7 @@ describe('ManageEstimateComponent', () => {
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+      component.isProjectSelectionEnabled = true;
       fixture.detectChanges();
 
       expect(component.projects).not.toBeNull();
@@ -2023,6 +2024,7 @@ describe('ManageEstimateComponent', () => {
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+      component.isProjectSelectionEnabled = true;
       fixture.detectChanges();
 
       expect(component.projects).not.toBeNull();
