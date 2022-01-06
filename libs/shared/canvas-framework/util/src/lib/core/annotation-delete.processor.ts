@@ -111,6 +111,7 @@ export class AnnotationDeleteProcessor {
       CallbackHandler.invokeDeleteAnnotationCallBack(objects[0]);
     }
 
+    CallbackHandler.invokeUpdateCountCallBack(objects);
     this.annotationReverter.clearObjectsToRevert();
 
     return true;

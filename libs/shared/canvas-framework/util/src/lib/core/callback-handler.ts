@@ -49,6 +49,10 @@ export default class CallbackHandler {
     this.invokeNotify(Constants.CALLBACK.deleteAnnotationCallBack, objToDelete);
   }
 
+  static invokeUpdateCountCallBack(obj) { 
+    this.invokeNotify(Constants.CALLBACK.updateCountCallback, obj);
+  }
+
   static invokePresentCalibratedScaleCallBack(calculatedScale: {
     screenLength: number;
     screenUoM: UnitOfMeasure;
