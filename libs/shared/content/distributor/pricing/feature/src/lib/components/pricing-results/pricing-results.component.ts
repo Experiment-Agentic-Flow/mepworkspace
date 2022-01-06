@@ -1,9 +1,15 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createExtensionMethods,
+  createMEPCellNotification,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -70,10 +76,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([correlationId, sessionToken]) => {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        const pricingResultsDatasource = this.distributorPricingService.getPricingResultsDataSource(
-          this.requestOptions
-        );
-        this.gridOptions.dataSource = pricingResultsDatasource;
+        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
@@ -101,7 +104,21 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         },
       },
     ];
+    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
   }
+
+  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+    const notification = createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/lowest-price.svg',
+    });
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
+      notification.visible = true;
+      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
+    }
+    return notification;
+  };
 
   onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
