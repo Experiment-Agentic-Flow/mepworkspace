@@ -3,9 +3,9 @@
     <h2 class="items" id="priceResultsTitle">{{ t('priceResults') }}</h2>
     <div class="items action-items">
       <div class="action-item" #applySelectionsButton>
-        <span id="selectedPriceCount"  class="action-item" *ngIf="priceAvailableItemsCount!=null">
+        <span id="selectedPriceCount" class="action-item" *ngIf="priceAvailableItemsCount >= 0">
           {{ priceSelectedCount$ | async }} {{ t('of') }} {{ priceAvailableItemsCount }} {{ t('itemsSelected') }}
-          </span>
+        </span>
         <button
           id="btnApplySelections"
           class="theme-button-primary action-item"
