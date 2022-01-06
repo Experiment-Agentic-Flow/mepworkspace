@@ -10,6 +10,8 @@ import PendingSelectionManager from './pending-selection.manager';
 import { Subject } from 'rxjs';
 import Selector from './selector';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -17,6 +19,7 @@ describe('AnnotationMergeProcessor', () => {
   let utilities: Utilities;
   let annotationObject: AnnotationObjectInfo;
   let pendingSelectionManager: PendingSelectionManager;
+  let toastService: ToastService;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -26,12 +29,16 @@ describe('AnnotationMergeProcessor', () => {
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
     utilities = MockService(Utilities);
     annotationObject = MockService(AnnotationObjectInfo);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObject },
@@ -52,9 +59,9 @@ describe('AnnotationMergeProcessor', () => {
 
     it('should subscribe to pendingSelectionManager.annotationSelected$ and call mergeAnnotationGroups when the next value is emitted', () => {
       spyOn(annotationMergeProcessor,"mergeAnnotationGroups").and.callFake((first,second) => {return});
-      
+
       annotationMergeProcessor.startMerge({id:"123456"})
-      
+
       expect(annotationMergeProcessor.mergeAnnotationGroups).not.toHaveBeenCalled();
       pendingSelectionManager.annotationsSelected$.next({firstItemSelected: "item1", secondItemSelected: "item2"});
       expect(annotationMergeProcessor.mergeAnnotationGroups).toHaveBeenCalledWith("item1","item2");
@@ -116,6 +123,16 @@ describe('AnnotationMergeProcessor', () => {
       expect(mergeValid).toEqual(false);
     });
 
+    it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+
+      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1"}], [{id:"group2",groupId: "test1"}]);
+
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
+    });
+
     it('should return false if the first groups groupType is not the same as the second groups groupType', () => {
       spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
 
@@ -123,6 +140,16 @@ describe('AnnotationMergeProcessor', () => {
       .isMergeSelectionValid([{id:"group1",groupId: "test1", groupType: "point"}], [{id:"group2",groupId: "test2", groupType: "line"}]);
 
       expect(mergeValid).toEqual(false);
+    });
+
+    it('should create warning toast with message if the first groups groupType is not the same as the second groups groupType', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+
+      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1", groupType: "point"}], [{id:"group2",groupId: "test2", groupType: "line"}]);
+
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSameType');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {
@@ -233,7 +260,7 @@ describe('AnnotationMergeProcessor', () => {
 
       const expectedSaveObjects = [
         {
-          group: [  
+          group: [
             jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1}),
             jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2}),
             jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
