@@ -100,6 +100,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
+  private activeDrawingSearches: SearchResult[];
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -133,8 +134,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
-
   isAutoCountRepeatSearchVisible = false;
+  private potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -401,6 +402,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
+    });
+
+    this.stateService.activeDrawingSearches$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawingSearches) => {
+      this.activeDrawingSearches = activeDrawingSearches;
     });
   }
 
@@ -762,7 +767,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
-      case CANVAS_CALLBACK.updateAnnotationReviewCallback:
+      case CANVAS_CALLBACK.updateCountCallback:        
+        if (Array.isArray(event.data) && event.data.some(annotation => this.isPotentialCount(annotation))) {
+          this.updateCounted();
+        }               
+        break;  
+      case CANVAS_CALLBACK.updateAnnotationReviewCallback:        
         this.updateAnnotationReview(event.data.target)        
         break; 
     }
@@ -1267,21 +1277,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
-    this.setActiveCommand(command);       
-    this.cropImageService.createImage(this.activeDrawing?.rasterImagePath).then((item)=> {      
-      this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, item.height, this.getExistingCounts())
-    });        
+    this.setActiveCommand(command); 
+    this.updateCounted();
   }
 
-  private getExistingCounts(): Count[] {
-    const potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
-    const countedByType = this.canvasManager.getAllCountedTakeoffByGroupType(potentialCountGroupTypes);
+  private getExistingCounts(): Count[] {    
+    const countedByType = this.canvasManager.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
     const counts: Count[] = [];
-    countedByType.forEach((counted)=> {
-      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted); //this.canvasManager.calculateTopLeftForMatch(counted.left, counted.top);
-      const count = {
-        //centerX: coords.x + counted.width / 2,
-        //centerY: coords.y + counted.height / 2,
+    countedByType.forEach((counted) => {
+      // const x = counted.left + counted.width / 2;
+      // const y = counted.top + counted.height / 2;
+      let coords = this.annotationObjectInfo.getAbsoluteCoords(counted);  //this.canvasManager.calculateTopLeftForMatch(x, y);   
+      const count = {             
+        // centerX: coords.x + counted.width / 2, //
+        // centerY: coords.y + counted.height / 2,
         centerX: coords.left + counted.width / 2,
         centerY: coords.top + counted.height / 2,
         width: counted.width,
@@ -1290,6 +1299,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       counts.push(count);
     });
     return counts;
+  }
+
+  private isPotentialCount(annotation:any): boolean {
+    return this.potentialCountGroupTypes.includes(annotation.groupType);
+  }
+
+  updateCounted() { 
+    if (!this.activeDrawingSearches.some(search => search.isDone)) {
+      return;
+    }   
+   
+    this.cropImageService.createImage(this.activeDrawing?.rasterImagePath).then((item) => {      
+      this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, item.height, this.getExistingCounts()) 
+    });        
   }
 
   onShowRepeatSearch(): void {

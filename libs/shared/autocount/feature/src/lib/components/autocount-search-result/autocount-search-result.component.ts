@@ -74,11 +74,11 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
     //TODO:fake counted results. Remove it after implement HON-13688
-    if (searchResult.matches.length > 5) {
-      for (let i = 0; i < 5; i++) {
-        searchResult.matches[i].counted = true;
-      }
-    }
+    // if (searchResult.matches.length > 5) {
+    //   for (let i = 0; i < 5; i++) {
+    //     searchResult.matches[i].counted = true;
+    //   }
+    // }
     this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
     this.remainingSelectionCount = this.filteredMatches.length;
   }

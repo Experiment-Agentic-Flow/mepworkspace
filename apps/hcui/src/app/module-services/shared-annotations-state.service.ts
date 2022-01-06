@@ -17,7 +17,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -72,6 +72,7 @@ export class SharedAnnotationStateService extends StateService {
   updateCounts(drawingUrl: string, height: number, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, height, counts);
   }
+  activeDrawingSearches$: Observable<SearchResult[]>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -151,8 +152,10 @@ export class SharedAnnotationStateService extends StateService {
             }
         ));
   this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$; 
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
+    
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

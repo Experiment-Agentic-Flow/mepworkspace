@@ -305,6 +305,7 @@ export class ObjectEventsProcessor {
 
     const objects = ObjectUtils.getObjectsOfObject(e.target);
     objects.forEach((o) => this.onObjectMoving(o));
+    CallbackHandler.invoke({ name: Constants.CALLBACK.updateCountCallback, type: 'notify', data: objects });
   }
 
   private onObjectMoving(p: any) {
