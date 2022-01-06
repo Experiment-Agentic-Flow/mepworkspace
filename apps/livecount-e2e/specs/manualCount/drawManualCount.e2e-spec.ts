@@ -1,105 +1,67 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Manual Count annotation and verify annotation properties', () => {
-  const _stateHandler = new StateHandler();
-  const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
-  const groupId = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
+describe('Draw Manual Count annotation with Default Style and Layer and verify annotation properties', () => {
+  const _annotationDrawHelper = new AnnotationDrawHelper();
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
 
-  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
-  const xArray = [
-    CoordinatesResources.XCoord85,
-    CoordinatesResources.XCoord100,
-    CoordinatesResources.XCoord150,
-  ];
-  const yArray = [
-    CoordinatesResources.YCoord85,
-    CoordinatesResources.YCoord85,
-    CoordinatesResources.YCoord85,
-  ];
-
+  
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
-    await browser.sleep(500);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Draw a 3 point manual count annotation group and verify properties of FIRST point placed', () => {
+  describe('Draw a 3 point manual count annotation group with Default Style and Layer and verify annotation properties with the checkbox of Include in Count SELECTED', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-    it('should verify annotation DRAWING ID property for FIRST placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 0)).toBe(drawingId);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
     });
 
-    it('should verify annotation GROUP ID property for FIRST placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0)).toBe(groupId);
-    });
-
-    it('should verify annotation GROUP TYPE property for FIRST placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 0)).toBe('pointGroup');
-    });
-
-    it('should verify annotation TYPE property for FIRST placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 0)).toBe('circle');
-    });
-
-    it('should verify annotation ID property for FIRST placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 0)).toBeDefined()
+    it('should verify Annotation Side Panel Properties for Manual Count annotation group drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('3 of 3');
     });
   }); 
 
-  describe('Draw a 3 point manual count annotation group and verify properties of SECOND point placed', () => {
+  describe('Draw a 3 point manual count annotation group with Default Style and Layer and verify annotation properties with the checkbox of Include in Count DESELECTED', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
+      const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
-    it('should verify annotation DRAWING ID property for SECOND placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 1)).toBe(drawingId);
+      await _annotationSidePanelPage.ClickCloseAnnotationSidePanel();
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
+      await browser.sleep(1000);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+      await browser.sleep(500);
+      await _annotationSidePanelPage.ClickCheckboxIncludeInCount();
+      await browser.sleep(500);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
     });
 
-    it('should verify annotation GROUP ID property for SECOND placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 1)).toBe(groupId);
+    it('should verify Annotation Side Panel Properties for Manual Count annotation group drawn with Default Style and Layer', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('2 of 3');
     });
-
-    it('should verify annotation GROUP TYPE property for SECOND placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 1)).toBe('pointGroup');
-    });
-
-    it('should verify annotation TYPE property for SECOND placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 1)).toBe('circle');
-    });
-
-    it('should verify annotation ID property for SECOND placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 1)).toBeDefined()
-    });
-  }); 
-
-  describe('Draw a 3 point manual count annotation group and verify properties of THIRD point placed', () => {
-
-    it('should verify annotation DRAWING ID property for THIRD placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 2)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for THIRD placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 2)).toBe(groupId);
-    });
-
-    it('should verify annotation GROUP TYPE property for THIRD placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 2)).toBe('pointGroup');
-    });
-
-    it('should verify annotation TYPE property for THIRD placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('type', 0,2)).toBe('circle');
-    });
-
-    it('should verify annotation ID property for THIRD placed manual Count point in annotation group', async () => {
-        expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 2)).toBeDefined()
-    });
-  }); 
+  });
 });

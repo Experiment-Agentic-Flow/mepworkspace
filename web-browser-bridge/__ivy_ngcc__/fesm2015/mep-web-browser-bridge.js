@@ -7,15 +7,16 @@ import { CommonModule } from '@angular/common';
 import * as ɵngcc0 from '@angular/core';
 class WebBrowserBridgeModule {
 }
-WebBrowserBridgeModule.ɵmod = ɵngcc0.ɵɵdefineNgModule({ type: WebBrowserBridgeModule });
-WebBrowserBridgeModule.ɵinj = ɵngcc0.ɵɵdefineInjector({ factory: function WebBrowserBridgeModule_Factory(t) { return new (t || WebBrowserBridgeModule)(); }, imports: [[CommonModule]] });
-(function () { (typeof ngJitMode === "undefined" || ngJitMode) && ɵngcc0.ɵɵsetNgModuleScope(WebBrowserBridgeModule, { imports: function () { return [CommonModule]; } }); })();
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(WebBrowserBridgeModule, [{
+WebBrowserBridgeModule.ɵfac = function WebBrowserBridgeModule_Factory(t) { return new (t || WebBrowserBridgeModule)(); };
+WebBrowserBridgeModule.ɵmod = /*@__PURE__*/ ɵngcc0.ɵɵdefineNgModule({ type: WebBrowserBridgeModule });
+WebBrowserBridgeModule.ɵinj = /*@__PURE__*/ ɵngcc0.ɵɵdefineInjector({ imports: [[CommonModule]] });
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(WebBrowserBridgeModule, [{
         type: NgModule,
         args: [{
                 imports: [CommonModule]
             }]
     }], null, null); })();
+(function () { (typeof ngJitMode === "undefined" || ngJitMode) && ɵngcc0.ɵɵsetNgModuleScope(WebBrowserBridgeModule, { imports: function () { return [CommonModule]; } }); })();
 
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
@@ -67,7 +68,7 @@ class WindowManagerService {
 WindowManagerService.ɵfac = function WindowManagerService_Factory(t) { return new (t || WindowManagerService)(); };
 WindowManagerService.ɵprov = ɵɵdefineInjectable({ factory: function WindowManagerService_Factory() { return new WindowManagerService(); }, token: WindowManagerService, providedIn: "root" });
 WindowManagerService.ctorParameters = () => [];
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(WindowManagerService, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(WindowManagerService, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
@@ -108,7 +109,7 @@ class RequestMessageService {
 }
 RequestMessageService.ɵfac = function RequestMessageService_Factory(t) { return new (t || RequestMessageService)(); };
 RequestMessageService.ɵprov = ɵɵdefineInjectable({ factory: function RequestMessageService_Factory() { return new RequestMessageService(); }, token: RequestMessageService, providedIn: "root" });
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(RequestMessageService, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(RequestMessageService, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
@@ -132,7 +133,7 @@ DotNetRequestMessageService.ɵprov = ɵɵdefineInjectable({ factory: function Do
 DotNetRequestMessageService.ctorParameters = () => [
     { type: WindowManagerService }
 ];
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(DotNetRequestMessageService, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(DotNetRequestMessageService, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
@@ -153,7 +154,7 @@ JSRequestMessageService.ɵprov = ɵɵdefineInjectable({ factory: function JSRequ
 JSRequestMessageService.ctorParameters = () => [
     { type: WindowManagerService }
 ];
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(JSRequestMessageService, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(JSRequestMessageService, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
@@ -209,7 +210,7 @@ class JsMessageService {
 JsMessageService.ɵfac = function JsMessageService_Factory(t) { return new (t || JsMessageService)(); };
 JsMessageService.ɵprov = ɵɵdefineInjectable({ factory: function JsMessageService_Factory() { return new JsMessageService(); }, token: JsMessageService, providedIn: "root" });
 JsMessageService.ctorParameters = () => [];
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(JsMessageService, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(JsMessageService, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
@@ -263,7 +264,7 @@ ReceiveMessageHandler.ctorParameters = () => [
     { type: JsMessageService },
     { type: WindowManagerService }
 ];
-/*@__PURE__*/ (function () { ɵngcc0.ɵsetClassMetadata(ReceiveMessageHandler, [{
+(function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(ReceiveMessageHandler, [{
         type: Injectable,
         args: [{
                 providedIn: 'root'
