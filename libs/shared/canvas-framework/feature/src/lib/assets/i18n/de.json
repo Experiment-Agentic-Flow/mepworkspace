@@ -24,5 +24,12 @@
       "enable": "Höhe aktivieren",
       "disable": "Höhe deaktivieren"
     }
+  },
+  "toast": {
+    "warning": {
+      "cannotBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",
+      "cannotBothBeLinked": "Die Zusammenführung kann nicht abgeschlossen werden. Bitte wählen Sie eine nicht verknüpfte Anmerkung desselben Typs aus, um die Zusammenführung abzuschliessen.",
+      "cannotBeSelf": "Anmerkungen können nicht mit sich selbst zusammengeführt werden. Bitte wählen Sie eine andere Anmerkung, um die Zusammenführung abzuschliessen."
+    }
   }
 }

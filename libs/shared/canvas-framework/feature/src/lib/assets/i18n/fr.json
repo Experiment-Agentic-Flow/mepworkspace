@@ -24,5 +24,12 @@
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
     }
+  },
+  "toast": {
+    "warning": {
+      "cannotBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",
+      "cannotBothBeLinked": "Impossible de terminer la fusion. Veuillez sélectionner une annotation dissociée du même type pour terminer la fusion.",
+      "cannotBeSelf": "Impossible de fusionner l'annotation avec elle-même. Veuillez sélectionner une annotation différente pour terminer la fusion."
+    }
   }
 }
