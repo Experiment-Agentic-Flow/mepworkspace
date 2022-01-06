@@ -86,6 +86,10 @@ describe('PriceResultsComponent', () => {
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     });
 
+    it('should have the spinner disabled initially', () => {
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
+
     it('should use correlation id to get datasource configured', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });

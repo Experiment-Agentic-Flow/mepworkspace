@@ -124,6 +124,11 @@ describe('MEPGridComponent', () => {
     expect(() => fixture.detectChanges()).toThrow();
   });
 
+  it('should have the spinner enabled initially', () => {
+    const fixture = TestBed.createComponent(MEPGridComponent);
+    expect(fixture.componentInstance.isLoadPanelDisabled).toEqual(false);
+  });
+
   describe('Templates', () => {
     describe('common templates', () => {
       it(`should load common cell templates`, () => {
