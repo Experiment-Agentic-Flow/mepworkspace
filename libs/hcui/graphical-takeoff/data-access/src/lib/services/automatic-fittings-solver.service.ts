@@ -3,6 +3,7 @@ import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace
 import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -33,7 +34,7 @@ export class AutomaticFittingsSolverService {
       const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
       if (bendAngle > 0) {
-        const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, estimateLineItem);
+        const lineItemBendSolution = this.getLineItemBendSolution(bendAngle, annotationGroup.id, connectorPoint.id, estimateLineItem);
         lineItemsBends.push(lineItemBendSolution);
       }
     });
@@ -44,6 +45,7 @@ export class AutomaticFittingsSolverService {
   private getLineItemBendSolution(
     bendAngle: number,
     annotationGroupId: string,
+    annotationId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
 
@@ -54,12 +56,13 @@ export class AutomaticFittingsSolverService {
 
     return {
       annotationGroupId: annotationGroupId,
+      annotationId: annotationId,
       catalog: Catalog.Custom,
       discountMultiplier: 1,
       drawingId: estimateLineItem.drawingId,
       drawingName: estimateLineItem.drawingName,
       estimateId: estimateLineItem.estimateId,
-      id: null,
+      id: Guid.create().toString(),
       isAssembly: false,
       itemDescription: itemDescription,
       itemId: null,
