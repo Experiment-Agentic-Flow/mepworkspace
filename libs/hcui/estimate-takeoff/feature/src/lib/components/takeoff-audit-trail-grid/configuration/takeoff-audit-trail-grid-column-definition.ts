@@ -19,6 +19,7 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { DrawingTemplateComponent } from '../../templates/drawing-template/drawing-template.component';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -199,6 +200,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   drawing = createColumnOptions({
     dataField: 'drawingName',
     caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
+    customCellTemplate: { templateName: 'drawingTemplate', component: DrawingTemplateComponent },
     allowSorting: true,
     allowFiltering: true,
   });
@@ -215,7 +217,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
     allowSorting: true,
     allowFiltering: true,
-    calculateFilterExpression: this.originFilterExpression,  
+    calculateFilterExpression: this.originFilterExpression,
   });
 
   validateAssemblyQuantity(eventArg) {

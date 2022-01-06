@@ -36,6 +36,7 @@ import { CustomItemsOverviewComponent } from './components/custom-items-overview
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
+import { DrawingTemplateComponent } from './components/templates/drawing-template/drawing-template.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -144,6 +145,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffItemToReplaceGridComponent,
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
+    DrawingTemplateComponent
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
@@ -153,7 +155,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAddItemComponent,
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
-    CustomItemsOverviewComponent
+    CustomItemsOverviewComponent,
+    DrawingTemplateComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
