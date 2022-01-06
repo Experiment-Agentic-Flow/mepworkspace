@@ -68,7 +68,7 @@ describe('EstimateTakeoffStateService', () => {
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
     loadNodes() {},
-    getTreeIdColors() {}
+    getTreeIdColors() {},
   };
 
   beforeEach(() =>
@@ -122,7 +122,10 @@ describe('EstimateTakeoffStateService', () => {
         { treeId: 'treeId 2', treeName: 'WorkBreakdown 2', forestId: 'forestId' },
       ];
 
-      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' }];
+      const wbsReferenceData = [
+        ...expectedWbsReferenceData,
+        { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' },
+      ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData));
@@ -185,7 +188,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const expected: Currency = "narrow";
+    const expected: Currency = 'narrow';
     spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -212,10 +215,10 @@ describe('EstimateTakeoffStateService', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
 
-    const treesInformation = <any> {
+    const treesInformation = <any>{
       forestId: 'forestId',
       treeId: 'treeId',
-      deletedNodes: false
+      deletedNodes: false,
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -268,18 +271,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return featureCustomizeAssembly$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureCustomizeAssembly$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isCustomizeAssemblyEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
@@ -312,7 +303,7 @@ describe('EstimateTakeoffStateService', () => {
       scaleId: 'scaleId',
       thumbnailPath: 'thumbnailPath',
       userId: 'userId',
-      status: 1
+      status: 1,
     };
     spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
 
@@ -334,16 +325,18 @@ describe('EstimateTakeoffStateService', () => {
 
   it('estimateWbsTrees$ should return the estimate workBreakdown tree list from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
-      id: '1232-1312-3123-4587',
-      name: 'Work Breakdown',
-    }];
+    const wbsTreeList: WorkBreakdownTree[] = [
+      <WorkBreakdownTree>{
+        id: '1232-1312-3123-4587',
+        name: 'Work Breakdown',
+      },
+    ];
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     let treesResult = [];
-    subject.estimateWbsTrees$.subscribe(result => treesResult = result);
+    subject.estimateWbsTrees$.subscribe((result) => (treesResult = result));
 
     expect(treesResult).toBeDefined();
     expect(treesResult.length).toEqual(wbsTreeList.length);
@@ -356,7 +349,7 @@ describe('EstimateTakeoffStateService', () => {
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
-    service.featureReplaceLineItem$.subscribe((res) => result = res);
+    service.featureReplaceLineItem$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
   });

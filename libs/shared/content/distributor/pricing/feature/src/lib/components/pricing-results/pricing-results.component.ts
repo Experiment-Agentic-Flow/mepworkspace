@@ -1,21 +1,28 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createExtensionMethods,
+  createMEPCellNotification,
+  MEPGridComponent,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
-
 @Component({
   selector: 'mep-pricing-results',
   templateUrl: './pricing-results.component.html',
@@ -48,13 +55,14 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private distributorPricingService: DistributorPricingService,
     private router: Router,
+    private translocoService: TranslocoService,
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
-    private translocoLocaleService: TranslocoLocaleService,
+    private translocoLocaleService: TranslocoLocaleService
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
-        this.selectedDistributors=selectedDistributors;
+        this.selectedDistributors = selectedDistributors;
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
@@ -82,10 +90,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([correlationId, sessionToken]) => {
         this.requestOptions.correlationId = correlationId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        const pricingResultsDatasource = this.distributorPricingService.getPricingResultsDataSource(
-          this.requestOptions
-        );
-        this.gridOptions.dataSource = pricingResultsDatasource;
+        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
       });
 
     this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
@@ -100,11 +105,25 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: of(false),
+        id: 'select-lowest-price-button',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('distributorPricing.priceResultsPage.selectLowestPrice'),
+        itemClicked: (_: any) => {
+          this.onSelectLowestPrice();
+        },
+      },
+    ];
+    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
     this.gridOptions.summary = this.setupPricingResultsTotals();
   }
 
   private setupPricingResultsTotals() {
-    var summaryConfig= {
+    var summaryConfig = {
       totalsLabelText: 'Totals',
       groupItems: [
         {
@@ -138,28 +157,39 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       ],
     };
 
-    this.selectedDistributors.forEach(distributor => {
-      summaryConfig.groupItems.push( {
+    this.selectedDistributors.forEach((distributor) => {
+      summaryConfig.groupItems.push({
         column: distributor.distributorId,
         summaryType: 'distributorSelectedPriceSum',
         showInGroupFooter: false,
         alignByColumn: true,
         showInColumn: distributor.distributorId,
         customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
-      })
+      });
 
-      summaryConfig.totalItems.push(
-        {
-          column: distributor.distributorId,
-          summaryType: 'distributorSelectedPriceSum',
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
-        },
-      )
+      summaryConfig.totalItems.push({
+        column: distributor.distributorId,
+        summaryType: 'distributorSelectedPriceSum',
+        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+      });
     });
-    return summaryConfig
+    return summaryConfig;
   }
 
-  onPricingStatusHidden(isSuccess: Boolean) {
+  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+    const notification = createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/lowest-price.svg',
+    });
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
+      notification.visible = true;
+      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
+    }
+    return notification;
+  };
+
+  onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
       this.mepGrid.dxGrid.instance.refresh();
     }
@@ -204,6 +234,26 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.router.navigate([this.rootRoutes[0].path]);
+      });
+  }
+
+  onSelectLowestPrice() {
+    if (this.isPriceSelectionInProgress) {
+      return;
+    }
+
+    this.isPriceSelectionInProgress = true;
+    this.distributorPricingFacade.selectLowestPrice();
+    this.distributorPricingFacade.isSelectLowestPriceSuccess$
+      .pipe(
+        take(1),
+        takeUntil(this.unsubscribe),
+        map((action) => action.payload)
+      )
+      .subscribe((selectedPricesCount) => {
+        this.mepGrid.dxGrid.instance.refresh();
+        this.isPriceSelectionInProgress = false;
+        this.priceSelectedCount$.next(selectedPricesCount);
       });
   }
 

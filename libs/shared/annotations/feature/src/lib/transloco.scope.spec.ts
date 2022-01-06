@@ -40,7 +40,9 @@ describe('Shared annotations feature transloco scope', () => {
       "nameRequired",
       "scaleLabel",
       "pointText",
-      "pointTextPlaceholder"
+      "pointTextPlaceholder",
+      "adderLabel",
+      "elevationLabel"
     ];
     const sidebar = ["annotation", "apply", "close"];
     const canvas = ["calibratedScaleName"];
@@ -64,6 +66,17 @@ describe('Shared annotations feature transloco scope', () => {
     const workspaceProperties = ["createWorkspace", "cancelButton", "saveButton", "nameLabel", "namePlaceholder","nameRequired", "scaleLabel", "doNotAskAgainThisSession"];
     const deleteTakeoff = ["title", "deleteButton", "cancelButton", "deleteMessage"];
     const quantityPopup = ["lengthMeasurement", "enterTotalLength", "quantity", "enterQuantity", "quantityRequired", "save", "cancel"];
+    const drawingCompare = [
+      "title",
+      "compareButton",
+      "cancelButton",
+      "drawingCompareSelectionHint",
+      "name",
+      "scale",
+      "uploaded",
+      "noDrawings",
+      "noScaleSet"
+    ];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
@@ -76,6 +89,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
+      expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
     })
     it('should check translation strings for en-GB', async () => {
       const result = await scopeLoader['en-GB']();
@@ -88,6 +102,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
+      expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
     })
     it('should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
@@ -100,6 +115,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
+      expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
     })
     it('should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
@@ -112,6 +128,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
+      expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
     })
   })
 

@@ -15,4 +15,5 @@ describe('NsNodeSolverShellModule', () => {
   it('should create', () => {
     expect(TeklamepQuickconnectorShellModule).toBeDefined();
   });
+  
 });
