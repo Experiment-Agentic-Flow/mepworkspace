@@ -24,6 +24,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
+import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -92,7 +93,7 @@ describe('SummaryGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
+        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
@@ -236,6 +237,14 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.export.customizeExcelCell).toEqual(fixture.componentInstance.customizeExcelCell);
+    });
+
+    it('should have the spinner disabled initially', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
   });
 
@@ -1542,11 +1551,15 @@ describe('SummaryGridComponent', () => {
       component.isGridLoadPanelDisabled = true;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: jasmine.createSpy('refresh'),
+          refresh() {},
         },
       };
+      fixture.detectChanges();
 
-      component.onPricingStatusHidden(true);
+      const pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+      pricingStatusComponent.hidden.emit(true);
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
