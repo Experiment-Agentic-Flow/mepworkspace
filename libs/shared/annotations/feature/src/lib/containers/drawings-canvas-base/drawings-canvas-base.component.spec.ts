@@ -11,7 +11,7 @@ import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
@@ -40,6 +40,8 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
+import { map } from 'rxjs/operators';
+import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { using } from 'jasmine-test-cases';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -47,6 +49,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
+  let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
@@ -317,6 +320,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
     spyOn(annotationsFacade,'saveAnnotationGroups');
 
+    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -338,6 +344,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(CompareDrawingsListComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -348,6 +355,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager }
@@ -914,7 +922,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'setActiveCommand');
       });
 
-      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', , 'polar'];
+      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
       simpleCommandNames.forEach((simpleCommandName) =>
         it(`should set given ${simpleCommandName} command as active`, () => {
           component.onToolSelected(toolsProvider[simpleCommandName]);
@@ -957,6 +965,12 @@ describe('DrawingsCanvasBaseComponent', () => {
             fill: 'pink',
           });
         });
+      });
+
+      it('should open the drawings list on a modal', () => {
+        spyOn(component, 'showDrawingComparePopup').and.callThrough()
+        component.onToolSelected(toolsProvider['drawingCompare']);
+        expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
     });
 
@@ -1052,6 +1066,39 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
+
+    it('should show the drawing list modal and retrieve drawing lists to compare', () => {
+      component.showDrawingComparePopup();
+      let drawingsList = [];
+      drawingsFacade.allDrawings$
+        .pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing)))
+        .subscribe(res => drawingsList = res);
+      
+      expect(component.isDrawingCompareListDialogVisible).toBeTruthy();
+      expect(drawingsList.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('should enable the "Compare" button', () => {
+      component.onDrawingSelectedToCompare(<any>{id: '1', name: 'dummy'});
+      expect(component.isDrawingSelectedToCompare).toBeTruthy();
+    });
+
+    it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
+      component.cancelDrawingsComparison();
+      expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
+      expect(component.isDrawingSelectedToCompare).toBeFalsy();
+    });
+
+    it('should start comparison of drawings', fakeAsync(() => {
+      spyOn(component, 'compareDrawings');
+      component.isDrawingSelectedToCompare = true;
+      component.isDrawingCompareListDialogVisible = true;
+      fixture.detectChanges();
+      const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
+      button.triggerEventHandler('click', null);
+      tick();
+      expect(component.compareDrawings).toHaveBeenCalled();
+    }));
   });
 
   describe('Calibration', () => {
