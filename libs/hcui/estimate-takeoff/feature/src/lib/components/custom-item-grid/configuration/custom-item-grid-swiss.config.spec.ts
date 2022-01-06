@@ -10,12 +10,11 @@ import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
 describe('CustomItemGridSwissConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() { },
+      translate() {},
     };
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
-      isEditCustomItemsEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
