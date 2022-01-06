@@ -5,6 +5,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -74,6 +75,7 @@ describe('PointGroupTool', () => {
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
     spyOn(Utilities, 'resetActiveTool');
+    Config.showPointText = true;
   });
 
   afterEach(() => {

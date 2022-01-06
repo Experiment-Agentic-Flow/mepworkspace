@@ -17,8 +17,10 @@
     "saveUserAppSettingsError": "Failed to save user app settings",
     "stylesSettings": "Styles",
     "segmentLength": "Segment Length",
+    "pointText": "Point Text",
     "showWhenSelected": "Show when selected",
-    "showNever": "Show never"
+    "showNever": "Show never",
+    "showAlways": "Show always"
   },
   "polarSettings": {
     "polarSettings": "Polar Settings",
