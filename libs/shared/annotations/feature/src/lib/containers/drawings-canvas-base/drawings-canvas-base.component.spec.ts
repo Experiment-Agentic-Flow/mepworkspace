@@ -968,9 +968,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should open the drawings list on a modal', () => {
-        spyOn(component, 'launchDrawingsListPopUp').and.callThrough()
+        spyOn(component, 'showDrawingComparePopup').and.callThrough()
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.launchDrawingsListPopUp).toHaveBeenCalled();
+        expect(component.showDrawingComparePopup).toHaveBeenCalled();
       });
     });
 
