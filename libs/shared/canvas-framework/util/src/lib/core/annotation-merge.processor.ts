@@ -1,6 +1,8 @@
 import { Injectable } from "@angular/core";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
 import { AnnotationObjectInfo } from "@hcworkspace/shared/annotations/util";
+import { ToastService } from "@hcworkspace/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
 import { take } from "rxjs/operators";
 import DataSerializer from "./data-serializer";
 import { ObjectFactory } from "./object-factory";
@@ -21,6 +23,8 @@ export class AnnotationMergeProcessor {
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
     private pendingSelectionManager: PendingSelectionManager,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities) {
   }
 
@@ -47,10 +51,12 @@ export class AnnotationMergeProcessor {
     }
 
     if (firstGroupSelected[0].groupId === secondGroupSelected[0].groupId){
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSelf'));
       return false;
     }
 
     if (firstGroupSelected[0].groupType !== secondGroupSelected[0].groupType) {
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSameType'));
       return false;
     }
 
@@ -93,20 +99,20 @@ export class AnnotationMergeProcessor {
     ].forEach(prop => {
         commonPropertySet[prop] = propertySetSource[prop];
     });
-   
+
     const mergedObjectGroup = []
-    if (propertySetSource === firstPointOfEndGroup || 
+    if (propertySetSource === firstPointOfEndGroup ||
       Object.keys(commonPropertySet).some(prop => lastPointOfStartGroup[prop] !== commonPropertySet[prop])
     ) {
 
-      
+
       firstGroupSelected.forEach(startObj => {
         startObj.set(commonPropertySet);
         this.utilities.setObjectSpecialStyle(startObj);
         mergedObjectGroup.push(startObj);
       });
     }
-   
+
     secondGroupSelected.forEach((endObj, i) => {
       endObj.ordinal = lastPointOfStartGroup.ordinal + i + 2;
       endObj.set(commonPropertySet);
@@ -115,12 +121,12 @@ export class AnnotationMergeProcessor {
     });
 
     const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: secondGroupId}], crudOperation: 'delete'}];
-   
+
     if (mergedObjectGroup.length > 0){
       this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
-    }    
+    }
   }
 }
 
-   
+
 

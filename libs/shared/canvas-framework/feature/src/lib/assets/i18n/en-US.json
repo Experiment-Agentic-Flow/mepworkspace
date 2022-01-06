@@ -24,5 +24,12 @@
       "enable": "Enable Elevation",
       "disable": "Disable Elevation"
     }
+  },
+  "toast": {
+    "warning": {
+      "cannotBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
+      "cannotBothBeLinked": "Merge cannot be completed. Please select an unlinked annotation of the same type to complete the merge.",
+      "cannotBeSelf": "Annotation cannot be merged with itself. Please select a different annotation to complete the merge."
+    }
   }
 }
