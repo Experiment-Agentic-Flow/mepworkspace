@@ -218,7 +218,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onShowing() {
     this.isProjectRequired =
-      this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId != NO_PROJECT));
+      this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
 
     if (this.isNewEstimate) {
       this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForCreate();
@@ -270,7 +270,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
-    if (this.projectId && this.projectId != NO_PROJECT) {
+    if (this.projectId && this.projectId !== NO_PROJECT) {
       this.estimateViewModel.projectId = this.projectId;
     }
     if (this.isNewEstimate) {
@@ -313,7 +313,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     }
     if (this.isProjectSelectionEnabled) {
-      let selectedProject = this.projectId ? this.projects.find((item) => item.id == this.projectId) : null;
+      const selectedProject = this.projectId ? this.projects.find((item) => item.id === this.projectId) : null;
       this.setControlValue('projectSelector', selectedProject);
     }
   }
