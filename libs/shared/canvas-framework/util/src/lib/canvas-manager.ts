@@ -597,7 +597,8 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId): boolean {
+    let clearSelectedItem = true;
     if (annotations) {
       ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
       const enlivenedObjects = this.enlivenObjects(annotations);
@@ -611,9 +612,13 @@ export class CanvasManager {
       this.bindObjectDecorations();
       this.toggleShadows(Config.renderShadows);
 
-      if (defaultSelectedId) {
-        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
+      const selectedId = defaultSelectedId || this.annotationMergeProcessor.selectedId; 
+
+      if (selectedId) {
+        const groupId = Selector.getObjectGroupIdById(selectedId);
         this.selectObjectsByGroupId(groupId, false);
+        this.annotationMergeProcessor.selectedId = "";
+        clearSelectedItem = false;
       }
 
       if (ActiveCanvas.detached) {
@@ -621,6 +626,8 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+
+      return clearSelectedItem;
     }
   }
 
