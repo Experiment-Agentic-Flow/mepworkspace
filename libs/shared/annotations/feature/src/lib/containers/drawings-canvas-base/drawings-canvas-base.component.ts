@@ -746,7 +746,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let groupId = "";
 
         if (event.data?.targetObject?.groupId){
-          groupId = event.data?.targetObject?.groupId;
+          groupId = event.data.targetObject.groupId;
         }
         else if(event.data?.group?.length > 0){
           groupId = event.data.group[0].groupId;
