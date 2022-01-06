@@ -1496,7 +1496,6 @@ describe('SummaryGridComponent', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
       expect(pricingStatus).toBeNull();
-
     });
 
     it('should refresh the grid when the pricing request completes successfully', () => {
@@ -1507,9 +1506,9 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(true);
-  
+
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
@@ -1519,10 +1518,10 @@ describe('SummaryGridComponent', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.grid.priceUpdateSuccessMessage')
-      .and.returnValue('translated-success-message');
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('summary.grid.priceUpdateSuccessMessage')
+        .and.returnValue('translated-success-message');
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1531,9 +1530,9 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(true);
-  
+
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
 
@@ -1546,12 +1545,12 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(true);
-  
+
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
-  
+
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1560,9 +1559,9 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(false);
-  
+
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
   });
