@@ -743,8 +743,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);
+        let groupId = "";
+
+        if (event.data?.targetObject?.groupId){
+          groupId = event.data?.targetObject?.groupId;
+        }
+        else if(event.data?.group?.length > 0){
+          groupId = event.data.group[0].groupId;
+        }
+        
+        this.annotationsFacade.setSelectedAnnotationGroup(groupId);
+        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject?.id);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
         this.isAnnotationPropertiesOpen.next(true);
         break;
