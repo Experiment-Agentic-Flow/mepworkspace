@@ -167,6 +167,7 @@ describe('ContextMenuComponent', () => {
           component.onShowing(e);
 
           const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
+          item.callback();
           expect(item).toBeDefined();
           expect(item.text).toBe('en.canvas.contextMenu.multiPageRun');
         });
