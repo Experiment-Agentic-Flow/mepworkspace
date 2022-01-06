@@ -266,6 +266,15 @@ export class GraphicalTakeoffEffects {
       switchMap(([action, currentAnnotation]) =>
         this.automaticFittingsSolverService.generateAutomaticFittings(currentAnnotation, action.estimateLineItem).pipe(
           map((automaticFittings) => {
+            automaticFittings.forEach(eli => {
+              const annotationToBeMapped = currentAnnotation.annotations.find(annotation => annotation.id === eli.annotationId);
+              if(annotationToBeMapped) {
+                annotationToBeMapped.takeoffId = eli.id;
+              }
+            });
+
+            this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotation);
+
             return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
               estimateLineItem: action.estimateLineItem,
               automaticFittings: automaticFittings,

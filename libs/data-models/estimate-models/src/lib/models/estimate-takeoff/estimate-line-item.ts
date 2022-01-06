@@ -6,6 +6,7 @@ import { Origin } from '@hcworkspace/data-models/estimate-models';
 export interface EstimateLineItem {
   attachments?: number;
   annotationGroupId?: string;
+  annotationId?: string;
   catalog: Catalog;
   catalogNumber?: string;
   children?: EstimateLineItem[];
