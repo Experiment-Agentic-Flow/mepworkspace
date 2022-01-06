@@ -2,7 +2,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter, switchMap } from 'rxjs/operators';
+import { map, takeWhile, filter } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -43,7 +43,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isManageWbsSliderOpened$: Observable<boolean>;
   isAttachmentsSliderOpened$: Observable<boolean>;
   featureServerSideCalculations$: Observable<boolean>;
-  isEditCustomItemsEnabled$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
@@ -104,7 +103,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
     this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
-    this.isEditCustomItemsEnabled$ = this.licenseFacade.featureEditCustomItems$;
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
