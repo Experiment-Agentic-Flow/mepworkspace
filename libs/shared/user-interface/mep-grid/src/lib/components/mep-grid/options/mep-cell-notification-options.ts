@@ -1,4 +1,5 @@
 import * as _ from 'lodash';
+
 export interface MEPCellNotificationOptions {
   iconMode: 'image' | 'cssClass';
   iconImageUrl?: string;
@@ -6,14 +7,16 @@ export interface MEPCellNotificationOptions {
   iconPosition: 'left' | 'right';
   notificationCssClass: string;
   visible: boolean;
+  tooltip?: string;
 }
 
 export const defaultMEPCellNotificationOptions: MEPCellNotificationOptions = {
   iconMode: 'cssClass',
   iconCssClass: 'ticons ticons-priority_high',
   iconPosition: 'left',
-  notificationCssClass: 'amber-notification',
+  notificationCssClass: 'notification',
   visible: false,
+  tooltip: null,
 };
 
 export const createMEPCellNotification = (
@@ -25,10 +28,11 @@ export const createMEPCellNotification = (
 export const amberCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
   iconImageUrl: './assets/images/priority-amber.svg',
+  notificationCssClass: 'notification amber-notification',
 });
 
 export const greenCellNotificationOption = createMEPCellNotification({
   iconMode: 'image',
   iconImageUrl: './assets/images/priority-green.svg',
-  notificationCssClass: 'green-notification',
+  notificationCssClass: 'notification green-notification',
 });

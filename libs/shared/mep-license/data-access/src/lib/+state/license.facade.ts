@@ -28,11 +28,8 @@ export class LicenseFacade {
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   hideSystems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hide_Systems));
-  featureAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Assemblies));
   featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
-  featureEditCustomItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_EditCustomItems));
-  featureCustomizeAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CustomizeAssembly));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
   featureServerlessConversion$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));

@@ -51,7 +51,9 @@
     "nameRequired": "Le nom est requis",
     "scaleLabel": "Échelle",
     "pointText": "Texte de puce",
-    "pointTextPlaceholder": "Entrer le texte de puce"
+    "pointTextPlaceholder": "Entrer le texte de puce",
+    "adderLabel": "Additionneur",
+    "elevationLabel": "Élévation"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -92,6 +94,17 @@
     "deleteButton": "Supprimer",
     "cancelButton": "Annuler",
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
+  },
+  "drawingCompare" : {
+    "title": "Comparaison de dessins",
+    "compareButton": "Comparer",
+    "cancelButton": "Annuler",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
+    "name": "Nom",
+    "scale": "Échelle",
+    "uploaded": "Téléchargé",
+    "noDrawings": "Aucun dessin",
+    "noScaleSet": "Aucune échelle définie"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
