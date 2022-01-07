@@ -77,7 +77,8 @@ describe('Shared annotations feature transloco scope', () => {
       "scale",
       "uploaded",
       "noDrawings",
-      "noScaleSet"
+      "noScaleSet",
+      "autoAlignSuccessToastMsg"
     ];
 
     it('should check translation strings for en-US', async () => {
