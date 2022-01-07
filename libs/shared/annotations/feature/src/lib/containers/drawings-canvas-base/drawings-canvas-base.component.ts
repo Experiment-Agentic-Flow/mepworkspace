@@ -747,7 +747,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationId();
-        this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
@@ -797,7 +796,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case 'save': {
         if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
           this.isAnnotationPropertiesOpen.next(false);
-           this.annotationsFacade.clearSelectedCountAnnotations();
          }
         if (event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine && this.isIsometric) {
           this.quantityEventData = event.data;

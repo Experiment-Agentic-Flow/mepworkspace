@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {ComponentFixture, fakeAsync, flush, TestBed, tick} from '@angular/core/testing';
+import {FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ElementRef } from '@angular/core';
 
 describe('AnnotationAdderElevationComponent', () => {
   let component: AnnotationAdderElevationComponent;
@@ -16,8 +16,7 @@ describe('AnnotationAdderElevationComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    selectedAnnotationAdderElevationValue$: of(),
-    selectedConnectedLineCircleAnnotation$: of(),
+    selectedAnnotationsAdderElevation$: of(),
     selectedAnnotationHasAdderOrElevation$: of(),
     selectedAnnotationAdderElevationChanged() {},
   };
@@ -37,6 +36,9 @@ describe('AnnotationAdderElevationComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     component = fixture.componentInstance;
+
+    const element = document.createElement('input');
+    component.adderElevationInput = new ElementRef<any>(element);
     fixture.detectChanges();
   });
 
@@ -44,144 +46,101 @@ describe('AnnotationAdderElevationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should create adder elevation form with elevation mode specific validations', () => {
-    component.adderElevationMode = 'Elevation';
-    component.createAdderElevationForm();
-    expect(component.updateAdderElevationForm).toBeDefined();
-  });
-
-  it('should create adder elevation form with basic validations', () => {
-    component.adderElevationMode = undefined;
-    component.createAdderElevationForm();
-    expect(component.updateAdderElevationForm).toBeDefined();
-  });
-
   it('canvasSettings$ should return vertical length of the user settings', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.canvasSettings$ = of(<any>{
-      verticalLength: 'Elevation',
-    });
-
-    stateService.canvasSettings$.subscribe((settings) => {
-      expect(settings.verticalLength).toBe('Elevation');
-    });
-  });
-
-  it('onChangeAdderElevation should save the value to the subject updateAdderElevationValue to update', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationAdderElevationChanged');
-
-    component.createAdderElevationForm();
-    component.selectedAnnotationHasAdderOrElevation = 'adder';
-    component.updateAdderElevationValue$ = of(12);
-    component.onChangeAdderElevation(12);
+    stateService.canvasSettings$ = of(<any>{ verticalLength: 'elevation' });
+    fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
+    component = fixture.componentInstance;
+    const element = document.createElement('input');
+    component.adderElevationInput = new ElementRef<any>(element);
     fixture.detectChanges();
 
-    expect(expectedSpy).toHaveBeenCalled();
+    expect(component.adderElevationMode).toEqual('elevation');
   });
 
-  it('onChangeAdderElevation should not save the negative value to the subject updateAdderElevationValue if it is adder', () => {
+  it('should set adder or elevation value for selected annotation', fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationAdderElevationChanged');
+    annotationsFacade.selectedAnnotationsAdderElevation$ = of([12]);
 
-    component.createAdderElevationForm();
-    component.adderElevationMode = 'Adder';
-    component.selectedAnnotationHasAdderOrElevation = null;
-    component.updateAdderElevationValue$ = of(-12);
-    component.onChangeAdderElevation(-12);
+    component.ngAfterViewInit();
     fixture.detectChanges();
+    flush();
 
-    expect(expectedSpy).toHaveBeenCalled();
-  });
+    expect(component.adderElevationControl.value).toEqual(12);
+  }));
 
-  it('onChangeAdderElevation should not save the undefined value', () => {
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    component.onChangeAdderElevation(undefined);
-
-    expect(component.adderOrElevationValue).toBe(0);
-  });
-
-  it('should set adder or elevation value for selected annotation', () => {
+  it('should NOT set adder or elevation value for selected annotation if multiple values present', fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    annotationsFacade.selectedAnnotationAdderElevationValue$ = of(12);
+    annotationsFacade.selectedAnnotationsAdderElevation$ = of([12, 13, 14]);
 
-    component.ngOnInit();
+    component.ngAfterViewInit();
     fixture.detectChanges();
-    annotationsFacade.selectedAnnotationAdderElevationValue$.subscribe((adderElevation) => {
-      expect(component.previousAdderElevationValue).toBe(adderElevation);
-      expect(component.adderElevationControl.value).toBe(adderElevation);
-    });
-  });
+    flush();
 
-  it('should set adder or elevation for selected annotation', () => {
+    expect(component.hasDifferentAddersOrElevations).toBe(true);
+    expect(component.adderElevationControl.value).toEqual('');
+  }));
+
+  it('should NOT show form if selected annotation if has no adders or elevation ', fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
+    annotationsFacade.selectedAnnotationsAdderElevation$ = of([]);
+
+    component.ngAfterViewInit();
+    fixture.detectChanges();
+    flush();
+
+    expect(component.showAdderElevationForm).toBe(false);
+  }));
+
+  it('should set \'adder\' string for selected annotation and apply validators', fakeAsync(() => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationHasAdderOrElevation$ = of('adder');
-
-    component.ngOnInit();
+    spyOn(component.adderElevationControl,'setValidators');
+    component.ngAfterViewInit();
     fixture.detectChanges();
-    annotationsFacade.selectedAnnotationHasAdderOrElevation$.subscribe((adderOrElevation) => {
-      expect(component.selectedAnnotationHasAdderOrElevation).toBe(adderOrElevation);
-    });
-  });
+    flush();
 
-  it('should show adder elevation form only for selected annotation with group type connnected line and type circle', () => {
+    expect(component.selectedAnnotationHasAdderOrElevation).toBe('adder');
+    expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
+    expect(component.adderElevationInput.nativeElement.min).toEqual('0');
+  }));
+
+  it('should set \'elevation\' string for selected annotation and apply validators', fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    annotationsFacade.selectedConnectedLineCircleAnnotation$ = of(<any>{
-      id: 'test-1',
-      type: AnnotationsConstants.TYPE.circle,
-      adder: null,
-      groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-    });
-
-    component.ngOnInit();
+    annotationsFacade.selectedAnnotationHasAdderOrElevation$ = of('elevation');
+    spyOn(component.adderElevationControl,'setValidators');
+    component.ngAfterViewInit();
     fixture.detectChanges();
+    flush();
 
-    annotationsFacade.selectedConnectedLineCircleAnnotation$.subscribe((s) => {
-      expect(component.showAdderElevationForm).toBeTruthy();
-    });
-  });
-
-  it('should not show adder elevation if selected annotation is undefined', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    annotationsFacade.selectedConnectedLineCircleAnnotation$ = of(undefined);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    annotationsFacade.selectedConnectedLineCircleAnnotation$.subscribe((s) => {
-      expect(component.showAdderElevationForm).toBeFalsy();
-    });
-  });
+    expect(component.selectedAnnotationHasAdderOrElevation).toBe('elevation');
+    expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
+    expect(component.adderElevationInput.nativeElement.min).toEqual('-9999');
+  }));
 
   it('isAdderLabel should return true if selected annotation has adder', () => {
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
     component.selectedAnnotationHasAdderOrElevation = 'adder';
     expect(component.isAdderLabel).toBeTruthy();
   });
 
   it('isAdderLabel should return true if selected annotation has null then it should take preference from user setting', () => {
-    const fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
 
     component.selectedAnnotationHasAdderOrElevation = null;
     component.adderElevationMode = 'Adder';
     expect(component.isAdderLabel).toBeTruthy();
   });
+
+  describe('adderElevation input keyup event', () => {
+    it('should call selectedAnnotationAdderElevationChanged on the annotation facade if the form is valid', fakeAsync(() => {
+      const event = new KeyboardEvent('keyup', {});
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationFacade,'selectedAnnotationAdderElevationChanged');
+      component.ngAfterViewInit();
+      fixture.detectChanges();
+      component.adderElevationInput.nativeElement.dispatchEvent(event);
+      tick(1000);
+      expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalled();
+    }));
+  });
+
 });

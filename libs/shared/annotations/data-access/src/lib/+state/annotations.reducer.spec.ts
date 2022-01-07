@@ -712,33 +712,17 @@ describe('Annotations Reducer', () => {
 
   describe('setSelectedAnnotationId', () => {
     it('should set setSelectedAnnotationId', () => {
-      const action = annotationsActions.setSelectedAnnotationId('id-123');
+      const action = annotationsActions.setSelectedAnnotationIds(['id-123']);
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationId).toEqual('id-123');
+      expect(result.selectedAnnotationIds).toEqual(['id-123']);
     });
   });
 
   describe('clearSelectedAnnotationId', () => {
     it('should clear clearSelectedAnnotationId', () => {
-      const action = annotationsActions.clearSelectedAnnotationId();
+      const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationId).toBeNull();
-    });
-  });
-  describe('setSelectedCountAnnotations', () => {
-    it('should set setSelectedCountAnnotations', () => {
-      const annotation = <any>[{ id: 'test', pointText: 'text' }]
-      const action = annotationsActions.setSelectedCountAnnotations(annotation);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toEqual(annotation);
-    });
-  });
-
-  describe('clearSelectedCountAnnotations', () => {
-    it('should clear clearSelectedCountAnnotations', () => {
-      const action = annotationsActions.clearSelectedCountAnnotations();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toBeNull();
+      expect(result.selectedAnnotationIds).toEqual([]);
     });
   });
 });

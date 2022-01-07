@@ -412,11 +412,10 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.annotationAdderElevationValueChanged),
     withLatestFrom(
       this.annotationsFacade.selectedAnnotationGroup$,
-      this.annotationsFacade.selectedAnnotationIds$,
-      this.annotationsFacade.selectedAnnotationsAdderElevation$),
+      this.annotationsFacade.selectedAnnotationIds$),
     concatMap(([action, selectedAnnotationGroup, selectedAnnotationIds]) => {
       const commandArgs = {
-        groupId: selectedAnnotationGroup?.id,
+        groupId: selectedAnnotationGroup.id,
         selectedAnnotationIds,
         adderOrElevation:  action.adderOrElevation,
         adderElevationValue: parseFloat(action.value+''),

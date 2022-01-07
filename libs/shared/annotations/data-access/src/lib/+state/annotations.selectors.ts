@@ -163,11 +163,11 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
     }, 0);
 }
 
-const getSelectedAnnotationIds = createSelector(getAnnotationsState,(state) => state?.selectedAnnotationIds);
+const getSelectedAnnotationIds = createSelector(getAnnotationsState,(state) => state.selectedAnnotationIds);
 
 const getSelectedAnnotationId = createSelector(getAnnotationsState,
-    (state) => state?.selectedAnnotationIds?.length === 1
-        ? state?.selectedAnnotationIds[0]
+    (state) => state.selectedAnnotationIds && state.selectedAnnotationIds.length === 1
+        ? state.selectedAnnotationIds[0]
         : null);
 
 const getSelectedCountAnnotations = createSelector(
@@ -180,7 +180,7 @@ const getSelectedCountAnnotations = createSelector(
         (x) => x.id === selectedAnnotationId && x.type === AnnotationsConstants.TYPE.circle
       );
     }
-    return state.SelectedCountAnnotations;
+    return null;
   }
 );
 
@@ -226,24 +226,20 @@ const getSelectedAnnotationHasAdderOrElevation = createSelector(
   }
 );
 
-// const getSelectedAnnotationAdderElevationValue = createSelector(getSelectedConnectedLineCircleAnnotation, (annotation) => {
-//   if (annotation) {
-//     return annotation.hasOwnProperty('adder') && annotation.adder !== null ? annotation.adder : annotation.elevation;
-//   }
-// });
-
-//const getSelectedAnnotationsCount = createSelector(getAnnotationsState, (state) => state.SelectedCountAnnotations);
-
 const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,  (state) => {
-  // const idsToFind = state.selectedAnnotationIds;
-   const group = state.annotationGroups.find(x => x.id === state?.selectedAnnotationGroupId);
- // console.log('222', group?.annotations.filter(y => idsToFind.includes(y.id)));
-  if(group?.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine){
+  const { annotationGroups, selectedAnnotationGroupId, selectedAnnotationIds } = state;
+  if(!annotationGroups || !selectedAnnotationGroupId || !selectedAnnotationIds) {
+    return null;
+  }
+  const group = state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
+
+  if(group.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine &&
+     group.annotations[0].type !== AnnotationsConstants.TYPE.circle){
     return null;
   }
 
-  return Array.from(new Set(state?.annotationGroups.find(x => x.id === state?.selectedAnnotationGroupId)?.annotations
-      .filter(y => state?.selectedAnnotationIds.includes(y.id)).map(a => a.adder || a.elevation)) || []);
+  return Array.from(new Set(state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId).annotations
+      .filter(y => state.selectedAnnotationIds.includes(y.id)).map(a => a.adder || a.elevation)) || []);
 });
 
 
@@ -279,7 +275,6 @@ export const annotationsQuery = {
   getCountedValueByAnnotationId,
   getSelectedCountAnnotations,
   getSelectedConnectedLineCircleAnnotation,
-  //getSelectedAnnotationAdderElevationValue,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationsAdderElevation
 };
