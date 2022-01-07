@@ -1,7 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { Router } from '@angular/router';
-import { StateService } from '@hcworkspace/shared/annotations/feature';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -10,7 +8,7 @@ import { StateService } from '@hcworkspace/shared/annotations/feature';
 })
 export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
-  @Output() deactivateDrawingCompareModeInBase = new EventEmitter<any>();
+  @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
 
   constructor(
     private navigationFacade: NavigationFacade
@@ -20,8 +18,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareModeInBase(): void {
-    this.deactivateDrawingCompareModeInBase.emit();
+  onDeactivateDrawingCompareMode(): void {
+    this.deactivateDrawingCompareMode.emit();
   }
 
   ngOnDestroy(): void {

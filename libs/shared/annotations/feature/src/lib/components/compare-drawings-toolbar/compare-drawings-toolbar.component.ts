@@ -12,10 +12,10 @@ export class CompareDrawingsToolbarComponent {
   @Input() activeDrawing: Drawing;
   @Input() selectedDrawingToCompare: Drawing; */
 
-  @Output() deactivateDrawingCompareModeInToolBar = new EventEmitter<any>();
+  @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
 
   cancelDrawingCompare(): void {
-    this.deactivateDrawingCompareModeInToolBar.emit();
+    this.deactivateDrawingCompareMode.emit();
   }
 
 }
