@@ -21,7 +21,15 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationIds, clearSelectedAnnotationId, setSelectedCountAnnotations, clearSelectedCountAnnotations
+  clearActiveCanvasCommand,
+  loadAnnotationsTemplate,
+  updateAnnotationScaleSuccess,
+  updateAnnotationScaleFailure,
+  updateAnnotationScale,
+  clearSelectedAnnotation,
+  setSelectedAnnotation,
+  setSelectedAnnotationIds,
+  clearSelectedAnnotationIds,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -40,7 +48,6 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
-  SelectedCountAnnotations: Annotation[];
 }
 
 export const initialState: AnnotationsState = {
@@ -56,7 +63,6 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
-  SelectedCountAnnotations: []
 };
 
 export interface AnnotationsPartialState {
@@ -291,24 +297,10 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
-    case clearSelectedAnnotationId.type: {
+    case clearSelectedAnnotationIds.type: {
       state = {
         ...state,
         selectedAnnotationIds: []
-      };
-      break;
-    }
-    case setSelectedCountAnnotations.type: {
-      state = {
-        ...state,
-        SelectedCountAnnotations: action.annotations
-      };
-      break;
-    }
-    case clearSelectedCountAnnotations.type: {
-      state = {
-        ...state,
-        SelectedCountAnnotations: null
       };
       break;
     }

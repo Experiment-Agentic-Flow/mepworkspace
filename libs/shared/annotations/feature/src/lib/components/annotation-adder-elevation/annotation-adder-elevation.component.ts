@@ -11,10 +11,10 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./annotation-adder-elevation.component.scss'],
 })
 export class AnnotationAdderElevationComponent implements AfterViewInit {
-  @ViewChild('adderElevationInput') adderElevationInput: ElementRef;
+  @ViewChild('adderElevationInput', { static: true }) adderElevationInput: ElementRef;
 
   updateAdderElevationForm: FormGroup;
-  showAdderElevationForm: boolean;
+  showAdderElevationForm = false;
   adderElevationMode = '';
   selectedAnnotationHasAdderOrElevation: string;
   hasDifferentAddersOrElevations = false;
@@ -30,7 +30,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
     });
 
     this.updateAdderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl('adderOrElevationValue'),
+      adderOrElevationValue: new FormControl(''),
     });
   }
 
@@ -42,10 +42,10 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
         distinctUntilChanged())
       .subscribe(selectedAddersOrElevations => {
         if (!selectedAddersOrElevations.length) {
+          this.showAdderElevationForm = false;
           return;
         }
-
-        this.showAdderElevationForm = !!selectedAddersOrElevations;
+        this.showAdderElevationForm = true;
         this.hasDifferentAddersOrElevations = selectedAddersOrElevations.length > 1;
 
         if (!this.hasDifferentAddersOrElevations) {
@@ -62,13 +62,13 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
         this.selectedAnnotationHasAdderOrElevation = adderOrElevation
         switch(adderOrElevation){
           case 'adder':
-            this.updateAdderElevationForm.get('adderOrElevationValue').setValidators(
+            this.adderElevationControl.setValidators(
                 [Validators.required, Validators.min(0), Validators.max(9999)]
             );
             this.adderElevationInput.nativeElement.min = 0;
             break;
           case 'elevation':
-            this.updateAdderElevationForm.get('adderOrElevationValue').setValidators(
+            this.adderElevationControl.setValidators(
                 [Validators.required, Validators.min(-9999), Validators.max(9999)]
             );
             this.adderElevationInput.nativeElement.min = -9999;
@@ -77,15 +77,15 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
       }); //'adder', 'elevation' or null
 
     fromEvent<any>(this.adderElevationInput.nativeElement, 'keyup')
-        .pipe(takeUntil(this.unsubscribe),
-            map(event => event.target.value),
-            debounceTime(1000),
-            distinctUntilChanged())
-        .subscribe(value => {
-          if (this.updateAdderElevationForm.controls['adderOrElevationValue'].valid){
-            this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationHasAdderOrElevation || this.adderElevationMode.toLowerCase());
-          }
-        });
+      .pipe(takeUntil(this.unsubscribe),
+          map(event => event.target.value),
+          debounceTime(1000),
+          distinctUntilChanged())
+      .subscribe(value => {
+        if (this.updateAdderElevationForm.controls['adderOrElevationValue'].valid){
+          this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationHasAdderOrElevation || this.adderElevationMode.toLowerCase());
+        }
+      });
   }
 
   get isAdderLabel(): boolean {
