@@ -8,6 +8,7 @@ import {
   loadSearchesSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
+  updateCountsSuccess,
 } from './autocount.actions';
 import { autocountReducer, AutocountState, initialState } from './autocount.reducer';
 
@@ -313,6 +314,63 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeDrawingSearches).toEqual(state.activeDrawingSearches);
     });
+  });
 
+  describe('updateCountsSuccess', () => {
+    let state;
+    let updateCountedResult;
+    beforeEach(() => {
+      state = {
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            name: 'new search 1',
+            matches: [{ className: 'match1' }, { className: 'match2' }, { className: 'match3' }],
+          },
+          {
+            searchId: 'search-Id2',
+            name: 'new search 2',
+            matches: [{ className: 'match1' }, { className: 'match2' }, { className: 'match3' }],
+          },
+        ],
+      } as AutocountState;
+
+    });
+
+    it('should update search results for counted', () => {
+      updateCountedResult = [
+        {
+          searchId: 'search-Id2',
+          name: 'new search 2',
+          matches: [
+            { className: 'match1', counted: true },
+            { className: 'match2', counted: false },
+            { className: 'match3', counted: false },
+          ],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(state, updateCountsSuccess({ searchResults: updateCountedResult }));
+
+      expect(result.activeDrawingSearches[1]).toEqual(updateCountedResult[0] as SearchResult);
+    });
+
+    it('should not change activeDrawingSearches if search result with counted cannot be found', () => {
+      updateCountedResult = [
+        {
+          searchId: 'search-Id3',
+          name: 'new search 2',
+          matches: [
+            { className: 'match1', counted: true },
+            { className: 'match2', counted: false },
+            { className: 'match3', counted: false },
+          ],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(state, updateCountsSuccess({ searchResults: updateCountedResult }));
+
+      expect(result.activeDrawingSearches.includes(updateCountedResult[0])).toEqual(false);
+    });
   });
 });

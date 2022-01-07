@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -104,6 +104,7 @@ describe('AutocountFacade', () => {
       );
     });
   });
+
   describe('deletePatternSearchMatches', () => {
     it('should dispatch delete matches action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
@@ -111,6 +112,26 @@ describe('AutocountFacade', () => {
       autocountFacade.deletePatternSearchMatches('searchId', ['match23']);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearchMatches('searchId', ['match23']));
+    });
+  });
+
+  describe('updateCounts', () => {
+    it('should dispatch update Counts action', () => {
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.updateCounts('test-url', 100, counts);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.updateCounts({ drawingUrl: 'test-url', height: 100, counts: counts })
+      );
     });
   });
 });
