@@ -10,6 +10,7 @@ import PendingSelectionManager from './pending-selection.manager';
 import { Subject } from 'rxjs';
 import Selector from './selector';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { AttachPoint } from '../models/attach-point';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -27,6 +28,8 @@ describe('AnnotationMergeProcessor', () => {
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
     utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     annotationObject = MockService(AnnotationObjectInfo);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -154,7 +157,7 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeAnnotationGroups()', () => {
-    it('should get the oject group of the first and second item selected, check they are valid and call mergePointGroups if the groupType is a pointGroup ', () => {
+    it('should get the oject group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
       {
         if (groupId === "group1"){
@@ -166,16 +169,16 @@ describe('AnnotationMergeProcessor', () => {
         return null;
       });
       spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(true);
-      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
+      spyOn(annotationMergeProcessor,"mergeGroups").and.returnValue();
 
       annotationMergeProcessor.mergeAnnotationGroups({groupType: "pointGroup", groupId: "group1"}, {groupId: "group2"})
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
       expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
-      expect(annotationMergeProcessor.mergePointGroups).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
+      expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
     });
 
-    it('should not call mergePointGroups if the groups arent valid ', () => {
+    it('should not call mergeGroups if the groups arent valid ', () => {
       spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
       {
         if (groupId === "group1"){
@@ -187,16 +190,16 @@ describe('AnnotationMergeProcessor', () => {
         return null;
       });
       spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(false);
-      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
+      spyOn(annotationMergeProcessor,"mergeGroups").and.returnValue();
 
       annotationMergeProcessor.mergeAnnotationGroups({groupType: "pointGroup", groupId: "group1"}, {groupId: "group2"})
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
       expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
-      expect(annotationMergeProcessor.mergePointGroups).not.toHaveBeenCalled();
+      expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
 
-    it('should not call mergePointGroups if the first selected item is not a pointGroup', () => {
+    it('should not call mergeGroups if the groups are null arent valid ', () => {
       spyOn(Selector, "getObjectGroup").and.callFake((groupId) =>
       {
         if (groupId === "group1"){
@@ -207,18 +210,20 @@ describe('AnnotationMergeProcessor', () => {
         }
         return null;
       });
-      spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(true);
-      spyOn(annotationMergeProcessor,"mergePointGroups").and.returnValue();
+      spyOn(annotationMergeProcessor, "isMergeSelectionValid").and.returnValue(false);
+      spyOn(annotationMergeProcessor,"mergeGroups").and.returnValue();
 
-      annotationMergeProcessor.mergeAnnotationGroups({groupType: "line", groupId: "group1"}, {groupId: "group2"})
+      annotationMergeProcessor.mergeAnnotationGroups(null, null);
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
-      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({id: "group1"},{id: "group2"});
-      expect(annotationMergeProcessor.mergePointGroups).not.toHaveBeenCalled();
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith(null,null);
+      expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
+    
   });
 
-  describe('mergePointGroups()', () => {
+  describe('mergeGroups()', () => {
+    
     it('should call dataSerializer.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted', () => {
       const firstGroupSelected = [
         {id: "item1", groupId: "group1", ordinal: 1, set(){}},
@@ -246,10 +251,132 @@ describe('AnnotationMergeProcessor', () => {
         { group: [ {groupId: "group2"}], crudOperation: "delete" }
       ]
 
-      annotationMergeProcessor.mergePointGroups(firstGroupSelected,secondGroupSelected);
+      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
 
       expect(dataSerializer.saveAnnotationGroups)
         .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
+    });
+
+    it('If the first point of the end group has a takeoffId then should use that property set for the new merged group', () => {
+      const firstGroupSelected = [
+        {id: "item1", groupId: "group1", ordinal: 1, set(){}},
+        {id: "item2", groupId: "group1", ordinal: 2, set(){}},
+        {id: "item3", groupId: "group1", ordinal: 3, set(){}},
+      ];
+      const secondGroupSelected = [
+        {id: "item4", groupId: "group2", ordinal: 1, set(){}, testProperty: "test", takeoffId: "take_123"},
+        {id: "item5", groupId: "group2", ordinal: 2,set(){}},
+        {id: "item6", groupId: "group2", ordinal: 3,set(){}},
+      ];
+
+      const expectedSaveObjects = [
+        {
+          group: [  
+            jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1,testProperty: undefined}),
+            jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2, testProperty: undefined}),
+            jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3, testProperty: undefined}),
+            jasmine.objectContaining({id: "item4", groupId: "group1", ordinal: 5, testProperty: "test"}),
+            jasmine.objectContaining({id: "item5", groupId: "group1", ordinal: 6, testProperty: undefined}),
+            jasmine.objectContaining({id: "item6", groupId: "group1", ordinal: 7, testProperty: undefined})
+          ],
+          crudOperation: "save"
+        },
+        { group: [ {groupId: "group2"}], crudOperation: "delete" }
+      ]
+
+      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
+
+      expect(dataSerializer.saveAnnotationGroups)
+        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
+    });
+
+    it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
+      
+      utilities.cloneDistinct = jasmine.createSpy()
+        .and.returnValue({id: "itemClone", groupId: "group1", ordinal: 2, set(){}, groupType: "connectedLine", type: "line", counted: true, isoLength: 5, isoText:"test"})
+      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
+
+      const firstGroupSelected = [
+        {id: "item1", groupId: "group1", ordinal: 1, set(){}, groupType: "connectedLine", type: "circle"},
+        {id: "item2", groupId: "group1", ordinal: 2, set(){}, groupType: "connectedLine", type: "line", counted: true, isoLength: 5, isoText:"test"},
+        {id: "item3", groupId: "group1", ordinal: 3, set(){}, groupType: "connectedLine", type: "circle", 
+          canvas:{
+            add(annotation){}
+          } 
+        },
+      ];
+      
+      const canvasSpy = spyOn(firstGroupSelected[2].canvas,"add");
+      const secondGroupSelected = [
+        {id: "item4", groupId: "group2", ordinal: 1, set(){}, groupType: "connectedLine", type: "circle"},
+        {id: "item5", groupId: "group2", ordinal: 2, set(){}, groupType: "connectedLine", type: "line"},
+        {id: "item6", groupId: "group2", ordinal: 3, set(){}, groupType: "connectedLine", type: "circle"},
+      ];
+
+      const expectedSaveObjects = [
+        {
+          group: [  
+            jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1}),
+            jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2}),
+            jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
+            jasmine.objectContaining({id: "itemClone", groupId: "group1", ordinal: 4, groupType: "connectedLine", type: "line", counted: false, isoLength: 0, isoText:undefined}),
+            jasmine.objectContaining({id: "item4", groupId: "group1",ordinal: 5}),
+            jasmine.objectContaining({id: "item5", groupId: "group1",ordinal: 6}),           
+            jasmine.objectContaining({id: "item6",groupId: "group1", ordinal: 7})
+          ],
+          crudOperation: "save"
+        },
+        { group: [ {groupId: "group2"}], crudOperation: "delete" }
+      ]
+
+      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
+
+      expect(canvasSpy).toHaveBeenCalledWith(jasmine.objectContaining({id: "itemClone", groupId: "group1", ordinal: 4}));
+      expect(utilities.cloneDistinct)
+        .toHaveBeenCalledWith(jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2, groupType: "connectedLine", type: "line", counted: true, isoLength: 5, isoText:"test"}));
+      expect(utilities.connectLineToCircle).toHaveBeenCalledWith(
+        jasmine.objectContaining(
+          {id: "itemClone", groupId: "group1", ordinal: 4, groupType: "connectedLine", type: "line", counted: false, isoLength: 0, isoText:undefined}),
+          jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
+          AttachPoint.start       
+        );
+      expect(recalculateLineFromPointSpy).toHaveBeenCalledTimes(2);
+      expect(recalculateLineFromPointSpy.calls.all()[0].args[0]).toEqual(jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}));
+      expect(recalculateLineFromPointSpy.calls.all()[1].args[0]).toEqual(jasmine.objectContaining({id: "item4", ordinal: 5}));
+
+      expect(dataSerializer.saveAnnotationGroups)
+        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
+    });
+
+    it('should not add the new line to the canvas layer on the last point of the start group if canvas is null', () => {
+      
+      utilities.cloneDistinct = jasmine.createSpy()
+        .and.returnValue({id: "itemClone", groupId: "group1", ordinal: 2, set(){}, groupType: "connectedLine", type: "line", counted: true, isoLength: 5, isoText:"test"})
+      const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
+
+      const firstGroupSelected = [
+        {id: "item1", groupId: "group1", ordinal: 1, set(){}, groupType: "connectedLine", type: "circle"},
+        {id: "item2", groupId: "group1", ordinal: 2, set(){}, groupType: "connectedLine", type: "line", counted: true, isoLength: 5, isoText:"test"},
+        {id: "item3", groupId: "group1", ordinal: 3, set(){}, groupType: "connectedLine", type: "circle", 
+          canvas:{
+            add(annotation){}
+          } 
+        },
+      ];
+      const secondGroupSelected = [
+        {id: "item4", groupId: "group2", ordinal: 1, set(){}, groupType: "connectedLine", type: "circle"},
+        {id: "item5", groupId: "group2", ordinal: 2, set(){}, groupType: "connectedLine", type: "line"},
+        {id: "item6", groupId: "group2", ordinal: 3, set(){}, groupType: "connectedLine", type: "circle"},
+      ];
+
+      const canvasSpy = spyOn(firstGroupSelected[2].canvas,"add");
+
+      firstGroupSelected[2].canvas = null;
+
+      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
+   
+      expect(canvasSpy).not.toHaveBeenCalled();
+      
     });
   });
 });

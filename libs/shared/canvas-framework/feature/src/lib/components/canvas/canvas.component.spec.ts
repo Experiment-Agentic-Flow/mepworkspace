@@ -234,7 +234,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
@@ -250,7 +250,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -261,13 +261,14 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
-      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("123456");
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("123456");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -278,6 +279,7 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "123456");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
 
 

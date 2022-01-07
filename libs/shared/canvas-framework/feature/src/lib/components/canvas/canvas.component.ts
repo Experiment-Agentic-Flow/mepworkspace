@@ -216,14 +216,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.canvasManager.changeMode({ name: MODES.select });
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              const selectedId = this.canvasManager.getSelectedAnnotationId();
+              const selectedId = this.canvasManager.getMergedAnnotationId();
               const clearSelection = !selectedId;
-              
+
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
               if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
+
+              //Make sure that only selected after a merge
+              this.canvasManager.clearMergedAnnotationId();
+
               setTimeout(() => {
                 this.toggleCanvasRefresh.emit();
               });

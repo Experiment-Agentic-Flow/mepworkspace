@@ -597,11 +597,12 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
-  getSelectedAnnotationId(){
+   //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId(){
     return this.annotationMergeProcessor.selectedId; 
   }
-
-  clearSelectedAnnotationId(){
+  
+  clearMergedAnnotationId(){
     this.annotationMergeProcessor.selectedId = "";
   }
 

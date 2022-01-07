@@ -86,7 +86,8 @@ export class AnnotationMergeProcessor {
   mergeGroups(firstGroupSelected,secondGroupSelected){
     const lastPointOfStartGroup = firstGroupSelected[firstGroupSelected.length - 1];
     const firstPointOfEndGroup = secondGroupSelected[0];
-    const secondGroupId = firstPointOfEndGroup.groupId;
+    const mergedGroupId = lastPointOfStartGroup.groupId;
+    const groupToDeleteId = firstPointOfEndGroup.groupId;
 
     const commonPropertySet = ObjectFactory.getActiveProperties();
     const propertySetSource = firstPointOfEndGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
@@ -142,12 +143,13 @@ export class AnnotationMergeProcessor {
    
     secondGroupSelected.forEach((endObj, i) => {
       endObj.ordinal = lastPointOfStartGroup.ordinal + i + 2;
+      endObj.groupId = mergedGroupId;
       endObj.set(commonPropertySet);
       this.utilities.setObjectSpecialStyle(endObj);
       mergedObjectGroup.push(endObj);
     });
 
-    const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: secondGroupId}], crudOperation: 'delete'}];
+    const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: groupToDeleteId}], crudOperation: 'delete'}];
    
     if (mergedObjectGroup.length > 0){
       this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
