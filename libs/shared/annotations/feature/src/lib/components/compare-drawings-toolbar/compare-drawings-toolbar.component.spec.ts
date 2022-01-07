@@ -30,17 +30,18 @@ describe('CompareDrawingsToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should contain the names of the active drawings and the selected drawing that is to compared', () => {
+  /* To be uncommented on ticket HON-13260
+  it('should contain the names of the active drawings and the selected drawing that is to be compared', () => {
     component.activeDrawing = <any>{id: '1', name: 'dummy'};
     component.selectedDrawingToCompare = <any>{id: '2', name: 'dummy1'};
     const drawings = fixture.debugElement.nativeElement.querySelector('p');
     fixture.detectChanges();
     expect(drawings.textContent).toContain('dummy vs. dummy1');
-  });
+  }); */
 
   it('should deactivate the drawing compare mode on click of cancel button', () => {
-    spyOn(component.deactivateDrawingCompareMode, 'emit');
+    spyOn(component.deactivateDrawingCompareModeInToolBar, 'emit');
     component.cancelDrawingCompare();
-    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled()
+    expect(component.deactivateDrawingCompareModeInToolBar.emit).toHaveBeenCalled()
   });
 });

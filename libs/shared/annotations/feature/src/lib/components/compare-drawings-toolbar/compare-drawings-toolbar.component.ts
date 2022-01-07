@@ -8,13 +8,14 @@ import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 })
 export class CompareDrawingsToolbarComponent {
 
+  /* To be uncommented in ticket HON-13260
   @Input() activeDrawing: Drawing;
-  @Input() selectedDrawingToCompare: Drawing;
+  @Input() selectedDrawingToCompare: Drawing; */
 
-  @Output() deactivateDrawingCompareMode = new EventEmitter<boolean>();
+  @Output() deactivateDrawingCompareModeInToolBar = new EventEmitter<any>();
 
   cancelDrawingCompare(): void {
-    this.deactivateDrawingCompareMode.emit(true);
+    this.deactivateDrawingCompareModeInToolBar.emit();
   }
 
 }

@@ -42,7 +42,6 @@ import { AnnotationMergeToastComponent } from '../../components/annotation-merge
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
 import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
 
@@ -52,7 +51,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
-  let navigationFacade: NavigationFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
@@ -326,8 +324,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
 
-    navigationFacade = MockService(NavigationFacade);
-
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -362,7 +358,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: NavigationFacade, useFactory: () => navigationFacade },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager }
@@ -3681,46 +3676,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
     });
 
-    it('should activate the drawing compare mode', () => {
-      component.compareDrawings();
-      expect(component.isInDrawingCompareMode).toBeTruthy();
-    });
-
-    it('should close left navigation panel', () => {
-      spyOn(navigationFacade,'setIsSidebarShown');
-      component.compareDrawings();
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-    });
-
-    it('should hide the canvas toolbar and other panels', () => {
-      component.compareDrawings();
-      expect(component.isInDrawingCompareMode).toBeTruthy();
-    });
-
     it('should emit the activate drawing compare event to parent component', () => {
       spyOn(component.drawingCompareModeActivated, 'emit');
       component.compareDrawings();
-      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('On Drawing Compare Deactivated', () => {
-
-    it('should deactivate the drawing compare mode', () => {
-      component.deactivateDrawingCompareMode();
-      expect(component.isInDrawingCompareMode).toBeFalsy();
-    });
-
-    it('should open left navigation panel', () => {
-      spyOn(navigationFacade,'setIsSidebarShown');
-      component.deactivateDrawingCompareMode();
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
-    });
-
-    it('should emit the deactivate event to parent component', () => {
-      spyOn(component.drawingCompareModeActivated, 'emit');
-      component.deactivateDrawingCompareMode();
-      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalledWith(false);
+      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalled();
     });
   });
   

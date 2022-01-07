@@ -1,41 +1,49 @@
-<mep-drawings-canvas-base
-  [selectedItemId]="estimateLineItemId"
-  (scaleChanged)="onScaleChanged($event)"
-  (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
-  (canvasCallback)="onCanvasCallback($event)"
-  (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
-  (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
-  (drawingCompareModeActivated)="onDrawingCompareModeActivated($event)"
->
-</mep-drawings-canvas-base>
-
-<div id="takeoffBottom" *ngIf="!hideTakeoffBottomPanel" [class.bottom-open]="isBottomPanelOpen">
-  <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
-    <mep-takeoff-toolbar
-      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
-      [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="false"
-      [nextButtonText]="t('nextSummary')"
-      [nextButtonRouterLink]="summaryRouterLink"
-      (searchClicked)="onTakeOffToolbarSearch()"
-      (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
-      (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
-      (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-      (activeToolbarItemChange)="onActiveToolbarItemChange()"
-    ></mep-takeoff-toolbar>
-  </div>
-  <mep-takeoff-bottom-panel
-    [activePanel]="activeBottomPanel"
-    [annotationGroupId]="annotationGroupId"
-    [isPanelOpen]="isBottomPanelOpen"
-    (close)="closeBottomPanel()"
-    (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
-    (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
-    (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
-    (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
-    (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
-    (takeoffCommitted)="onTakeoffCommitted()"
-    (takeoffCancelled)="onTakeoffCancelled()"
+<ng-container *ngIf="!isDrawingCompareMode">
+  <mep-drawings-canvas-base
+    [selectedItemId]="estimateLineItemId"
+    (scaleChanged)="onScaleChanged($event)"
+    (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
+    (canvasCallback)="onCanvasCallback($event)"
+    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+    (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+    (drawingCompareModeActivated)="onDrawingCompareModeActivated($event)"
   >
-  </mep-takeoff-bottom-panel>
-</div>
+  </mep-drawings-canvas-base>
+
+  <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
+    <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
+      <mep-takeoff-toolbar
+        [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
+        [(activeToolbarItem)]="activeToolbarItem"
+        [showNextButton]="false"
+        [nextButtonText]="t('nextSummary')"
+        [nextButtonRouterLink]="summaryRouterLink"
+        (searchClicked)="onTakeOffToolbarSearch()"
+        (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
+        (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
+        (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+        (activeToolbarItemChange)="onActiveToolbarItemChange()"
+      ></mep-takeoff-toolbar>
+    </div>
+    <mep-takeoff-bottom-panel
+      [activePanel]="activeBottomPanel"
+      [annotationGroupId]="annotationGroupId"
+      [isPanelOpen]="isBottomPanelOpen"
+      (close)="closeBottomPanel()"
+      (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+      (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+      (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+      (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+      (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+      (takeoffCommitted)="onTakeoffCommitted()"
+      (takeoffCancelled)="onTakeoffCancelled()"
+    >
+    </mep-takeoff-bottom-panel>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="isDrawingCompareMode">
+  <mep-compare-drawings-base
+    (deactivateDrawingCompareModeInBase)="onDeactivateDrawingCompareModeInGTF()"
+  ></mep-compare-drawings-base>
+</ng-container>

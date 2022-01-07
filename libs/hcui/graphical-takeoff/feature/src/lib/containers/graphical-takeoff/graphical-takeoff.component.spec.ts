@@ -14,6 +14,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -48,6 +49,7 @@ describe('GraphicalTakeoffComponent', () => {
         declarations: [
           GraphicalTakeoffComponent,
           MockComponent(DrawingsCanvasBaseComponent),
+          MockComponent(CompareDrawingsBaseComponent),
           MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffBottomPanelComponent),
         ],
@@ -842,15 +844,20 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('On Drawing Compare Mode Activated', () => {
 
-    beforeEach(() => {
+    it('should activate the drawing compare mode', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      component.onDrawingCompareModeActivated();
+      expect(component.isDrawingCompareMode).toBeTruthy();
     });
 
-    it('should hide the takeOffBottom Panel', () => {
-      component.onDrawingCompareModeActivated(true);
-      expect(component.hideTakeoffBottomPanel).toBeTruthy();
+    it('should not activate the drawing compare mode', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.onDeactivateDrawingCompareModeInGTF();
+      expect(component.isDrawingCompareMode).toBeFalsy();
     });
   });
 });
