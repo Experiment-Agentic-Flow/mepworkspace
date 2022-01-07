@@ -24,14 +24,8 @@ import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  DeletePreventedCallbackData,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -113,6 +107,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
 
+
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
@@ -157,6 +152,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  isDrawingCompareListDialogVisible = false;
+  drawingCompareList$: Observable<Drawing[]>;
+  isDrawingSelectedToCompare = false;
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -166,7 +165,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -397,13 +397,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
       });
 
-    combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
-      .pipe(
-        takeWhile(() => this.alive),
-        skip(1)
-      )
+    combineLatest([
+      this.isAutoCountSearchPatternVisible$,
+      this.isAutoCountSearchResultVisible$,
+    ])
+      .pipe(takeWhile(() => this.alive), skip(1))
       .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
-        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
+        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible)
       });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
@@ -505,7 +505,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
   }
-
+  get isIsometricDrawingWithAnnotation() {
+    return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
+  }
   deleteDrawing(drawing: DrawingListModel) {
     this.activeAnnotations = null; //should call the clear active annotations on the facade instead.
     this.stateService.deleteDrawing(drawing.id);
@@ -549,6 +551,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       command.tool.style = this.activeStyle;
     }
     this.setActiveCommand(command);
+
+    if (command.id === "canvasDrawingCompare") {
+      this.showDrawingComparePopup()
+    }
   }
 
   onFilterSelected(event) {
@@ -565,9 +571,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
+    if (scaleData.newScale?.scaleType !== ScaleType.NoScale && scaleData.previousScale?.scaleType !== ScaleType.NoScale) {
+      const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
+      this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
+    }
     this.isScaleSet = true;
     this.cancelRun();
   };
@@ -876,7 +884,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private saveAnnotationGroups(saveObjects, actionType) {
     const annotationGroupSaveObjects = [];
 
-    saveObjects.forEach((saveObject) => {
+    saveObjects.forEach(saveObject => {
       const objects = saveObject.command.objects;
       if (objects?.length < 1) {
         return;
@@ -885,11 +893,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const isLinked = Boolean(objects[0].takeoffId);
 
       if (!isLinked) {
-        annotationGroupSaveObjects.push({
-          annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
-          crudOperation: saveObject.crudOperation,
-          actionType: actionType,
-        });
+        annotationGroupSaveObjects.push(
+          {
+            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
+            crudOperation: saveObject.crudOperation,
+            actionType: actionType
+          });
       }
     });
 
@@ -1285,6 +1294,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
     this.setActiveCommand(command);
+  }
+
+  showDrawingComparePopup() {
+    this.isDrawingCompareListDialogVisible = true;
+    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
+  }
+
+  onDrawingSelectedToCompare(e: Drawing) {
+    if (e.id) {
+      this.isDrawingSelectedToCompare = true;
+    }
+  }
+
+  cancelDrawingsComparison() {
+    this.isDrawingCompareListDialogVisible = false;
+    this.isDrawingSelectedToCompare = false;
+  }
+
+  compareDrawings() {
+    // ToDo: Compare drawings
   }
 
   onShowRepeatSearch(): void {

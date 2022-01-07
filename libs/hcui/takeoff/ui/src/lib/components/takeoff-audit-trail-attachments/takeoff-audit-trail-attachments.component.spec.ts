@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemQuantityComponent } from '@hcworkspace/hcui/shared/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
@@ -25,6 +26,7 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
         MockDirective(SpinnerDirective),
         MockDirective(BusyDirective),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+        MockDirective(CdkTrapFocus),
       ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
