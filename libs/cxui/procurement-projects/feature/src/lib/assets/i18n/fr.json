@@ -4,6 +4,11 @@
     "completionDate": "Date de réalisation",
     "createdOn": "Créé le",
     "createdBy": "Créé par",
-    "address":"Adresse"
+    "address": "Adresse",
+    "distributors": "Distributeurs",
+    "distributorsGrid": {
+      "name": "Distributeur",
+      "accountId": "ID de compte"
+    }
   }
 }
