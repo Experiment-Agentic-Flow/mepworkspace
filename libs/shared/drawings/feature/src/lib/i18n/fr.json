@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Continuer sans les dessins",
     "continue": "Continuer",
     "selectSystems": "Suivant : Systèmes",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "nextTakeOff": "Suivant : Commencer la saisie",
+    "noScaleSet": "Aucune échelle définie"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",

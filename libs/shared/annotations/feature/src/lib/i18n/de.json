@@ -95,6 +95,17 @@
     "cancelButton": "Abbrechen",
     "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
   },
+  "drawingCompare" : {
+    "title": "Zeichnung vergleichen",
+    "compareButton": "Vergleichen",
+    "cancelButton": "Abbrechen",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
+    "name": "Name",
+    "scale": "Massstab",
+    "uploaded": "Hochgeladen",
+    "noDrawings": "Keine Zeichnungen",
+    "noScaleSet": "Kein Massstab gesetzt"
+  },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
     "enterTotalLength": "Bitte geben Sie die Gesamtlänge ein",

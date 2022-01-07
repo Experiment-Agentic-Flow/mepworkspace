@@ -22,6 +22,7 @@ export interface TreeViewState {
  */
 export interface EntityState {
   selectedEntity: any;
+  isViewCreated: boolean;
   filters: FilterProperties;
 }
 
@@ -41,13 +42,13 @@ export const initialTreeViewState: TreeViewState = {
  */
 export const initialEntityState: EntityState = {
   selectedEntity: {},
+  isViewCreated: false,
   filters: {
     manufacturers: [],
     discipline: emptyString,
     componentGroup: emptyString,
     productType: emptyString,
-    productSeries: emptyString,
-    diameter: emptyString,
+    additionalFilters: [],
   },
 };
 
@@ -99,6 +100,13 @@ const entityReducer = createReducer(
     })
   ),
   on(
+    ContentBrowserActions.createViewSuccess,
+    (state): EntityState => ({
+      ...state,
+      isViewCreated: true,
+    })
+  ),
+  on(
     ContentBrowserActions.changeSelectedManufacturerOrDiscipline,
     (state): EntityState => ({
       ...state,
@@ -134,29 +142,23 @@ const entityReducer = createReducer(
     })
   ),
   on(
-    ContentBrowserActions.changeSelectedProductSeries,
-    (state, { selected }): EntityState => ({
+    ContentBrowserActions.changeFilterProperties,
+    (state, { filters }): EntityState => ({
       ...state,
-      filters: { ...state.filters, productSeries: selected },
-    })
-  ),
-  on(
-    ContentBrowserActions.changeSelectedDiameter,
-    (state, { selected }): EntityState => ({
-      ...state,
-      filters: { ...state.filters, diameter: selected },
+      filters: { ...filters },
     })
   ),
   on(
     ContentBrowserActions.resetDetailsFilters,
     (state): EntityState => ({
       ...state,
+      isViewCreated: false,
       filters: {
-        ...initialEntityState.filters,
         manufacturers: state.filters.discipline ? [] : state.filters.manufacturers,
         discipline: state.filters.discipline,
         componentGroup: state.filters.componentGroup,
         productType: state.filters.productType,
+        additionalFilters: [],
       },
     })
   )

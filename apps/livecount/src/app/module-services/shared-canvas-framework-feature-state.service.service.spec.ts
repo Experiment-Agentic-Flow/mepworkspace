@@ -146,6 +146,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+  describe('enableMultiPageRuns$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
   describe('enableLayers$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
