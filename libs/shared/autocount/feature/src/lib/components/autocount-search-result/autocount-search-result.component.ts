@@ -23,7 +23,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   remainingSelectionCount = 0;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
-  private searchResult: SearchResult;
+  searchResult: SearchResult;
   private currentSearchConfidence = 1;
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
