@@ -753,8 +753,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
         
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject?.id);
-        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
+        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject?.id || '');
+        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:

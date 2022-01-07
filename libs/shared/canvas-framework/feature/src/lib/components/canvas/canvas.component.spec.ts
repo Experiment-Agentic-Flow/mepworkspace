@@ -234,6 +234,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
@@ -241,7 +242,7 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
 
@@ -249,6 +250,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -256,10 +258,28 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).toHaveBeenCalled();
     }));
+
+    it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
+      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getSelectedAnnotationId = jasmine.createSpy().and.returnValue("123456");
+
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
+      });
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "123456");
+      expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+      expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
+    }));
+
 
     it('should handle rotationChange changes', () => {
       component.rotationChange = 90;

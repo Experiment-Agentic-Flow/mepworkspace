@@ -1584,8 +1584,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onNotifyUser(event);
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
-        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith(undefined);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith(undefined);
+        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1601,20 +1601,15 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK.objectsSelectedCallBack, 
           data: { 
             targetObject: null, takeoffId: '123456',
-            group: [{
-              groupId: "group1"
-            },
-            {
-              groupId: "group2"
-            }]  
+            group: []  
           },
         };
 
         component.onNotifyUser(event);
         
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
-        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith(undefined);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith(undefined);
+        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1635,8 +1630,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onNotifyUser(event);
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
-        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith(undefined);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith(undefined);
+        expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
