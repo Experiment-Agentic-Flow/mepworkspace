@@ -106,7 +106,8 @@
     "scale": "Scale",
     "uploaded": "Uploaded",
     "noDrawings": "No Drawings",
-    "noScaleSet": "No Scale Set"
+    "noScaleSet": "No Scale Set",
+    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment."
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

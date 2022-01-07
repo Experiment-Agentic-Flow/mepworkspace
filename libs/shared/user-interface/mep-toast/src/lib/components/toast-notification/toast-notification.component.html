@@ -1,4 +1,4 @@
-<div #toast [hidden]="!isShown" id="toastNotification" class="toast toast-primary" [ngClass]="isShown? 'show' : ''"> 
+<div #toast [hidden]="!isShown" id="toastNotification" class="toast" [ngClass]="[ isShown ? 'show' : '', toastType ]"> 
   <div class="toast-content">
     <ng-template [ngTemplateOutlet]="toastContent"> </ng-template>
   </div>

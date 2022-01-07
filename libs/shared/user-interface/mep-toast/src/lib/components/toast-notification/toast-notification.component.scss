@@ -1,6 +1,7 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import "libs/ui-common/src/lib/styles/colors.scss";
+@import "trimbleThemes/hcui/theme.scss";
 
-.toast-primary {
+.toast {
   z-index: 99999;
   height: auto;
   position: absolute;
@@ -11,20 +12,48 @@
   width: auto;
   max-width: max-content;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  left: 35%;
-  color: $col_blue_dark;
-  background-color: $col_blue_light_2;
-  border-color: #0063a3;
-  box-shadow: 0 0 8px rgb(36 35 45 / 30%);
   padding: 12px 16px;
   align-items: center;
   font-size: 12px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 18px;
+  font-weight: 400;
+  left: 0;
+  right: 0;
+  
+  & .toast-content {
+    white-space: pre-line;
+  }
 }
 
-:host ::ng-deep .toast-buttons button {
-  margin: 0 8px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-weight: 600;
+:host ::ng-deep .snack-info {
+  color: $col_blue_dark;
+  background-color: $col_blue_light_2;
+  border-color: $col_trimble_blue_mid;
+  box-shadow: 0px 0px 8px rgba(0, 95, 158, 0.4);
+  & .toast-content {
+    & i {
+      color: $col_trimble_blue_mid;
+    }
+  }
+  & .toast-buttons button {
+    margin: 0 8px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+  }  
+}
+
+:host ::ng-deep .snack-success {
+  color: $col_trimble_gray;
+  background-color: $col_green_pale_3;
+  border-color: $col_green;
+  box-shadow: 0px 0px 8px rgba(0, 95, 158, 0.4);
+    & .toast-content {
+      & i {
+        color: $col_green !important;
+      }
+    }
 }

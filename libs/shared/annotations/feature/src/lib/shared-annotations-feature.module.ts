@@ -32,6 +32,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { CompareDrawingsComponent } from './components/compare-drawings/compare-drawings.component';
+import { AutoAlignCompleteToastComponent } from './components/compare-drawings/auto-align-complete-toast/auto-align-complete-toast.component';
 
 @NgModule({
   imports: [
@@ -73,7 +74,8 @@ import { CompareDrawingsComponent } from './components/compare-drawings/compare-
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
-    CompareDrawingsComponent
+    CompareDrawingsComponent,
+    AutoAlignCompleteToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
