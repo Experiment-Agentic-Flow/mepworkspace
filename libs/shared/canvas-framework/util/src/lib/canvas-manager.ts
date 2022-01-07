@@ -601,6 +601,10 @@ export class CanvasManager {
     return this.annotationMergeProcessor.selectedId; 
   }
 
+  clearSelectedAnnotationId(){
+    this.annotationMergeProcessor.selectedId = "";
+  }
+
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {    
     if (annotations) {
       ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
@@ -615,12 +619,9 @@ export class CanvasManager {
       this.bindObjectDecorations();
       this.toggleShadows(Config.renderShadows);
 
-      const selectedId = defaultSelectedId || this.annotationMergeProcessor.selectedId; 
-
-      if (selectedId) {
-        const groupId = Selector.getObjectGroupIdById(selectedId);
+      if (defaultSelectedId) {
+        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
         this.selectObjectsByGroupId(groupId, false);
-        this.annotationMergeProcessor.selectedId = "";
       }
 
       if (ActiveCanvas.detached) {
