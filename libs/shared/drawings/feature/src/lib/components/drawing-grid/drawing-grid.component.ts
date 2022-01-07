@@ -187,8 +187,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
       const previousScale = previousValue || selectedScale;
-      if (selectedScale.scaleType !== ScaleType.NoScale || previousScale.scaleType !== ScaleType.NoScale) {
-        //note: no scale can be selected only when there is no annotations exist,
+      if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
+        //note: no-scale can be selected only when there is no annotations exist,
         //in this case no need to make un-necessory call to update
         this.updateAnnotations(selectedScale, previousScale, event.key);
       }
@@ -237,7 +237,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
+  private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
     if (parentType === "dataRow" && row.data?.isConverting) {
       editorOptions.disabled = true;
     }
@@ -252,11 +252,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
         editorOptions.dataSource = [...scalesData, row.data?.scale]
       }
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) {
+        editorOptions.disabled = true      
+      }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
         editorOptions.dataSource = [row.data?.scale, ...scalesData];
-      }
-      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) {
-        editorOptions.dataSource = [row.data?.scale];
       }
       else {
         editorOptions.dataSource = scalesData;
