@@ -769,6 +769,7 @@ describe('EstimateLineItemService', () => {
     subject.replaceEstimateLineItem(itemToReplaceId, selectedLineItem).subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records/replace');
+    expect(selectedLineItem.id).toEqual(null);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body.itemToReplaceId).toEqual(itemToReplaceId);
     expect(request.request.body.substituteItem).toEqual(selectedLineItem);
