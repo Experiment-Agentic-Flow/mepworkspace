@@ -1,338 +1,325 @@
-<ng-container *ngIf="!isInDrawingCompareMode">
-  <div id="drawing-tabs-container">
-    <mep-drawing-tab
-      *ngFor="let tab of tabs"
-      [drawingsAndScales]="drawingAndScale$ | async"
-      [drawingsAndConversions]="drawingsAndConversions$ | async"
-      [selectedDrawing]="activeDrawing"
-      [uploadHeaders]="headers$ | async"
-      [uploadUrl]="uploadUrl"
-      [isDisabled]="isActiveTakeoff"
-      (fileUploadComplete)="onDrawingUploadComplete($event)"
-      (fileUploadError)="onDrawingUploadFailed($event)"
-      (drawingSearchChanged)="onDrawingSearchChanged($event)"
-      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-      (deleteDrawing)="onDeleteDrawing($event)"
-    >
-    </mep-drawing-tab>
-  </div>
+<div id="drawing-tabs-container">
+  <mep-drawing-tab
+    *ngFor="let tab of tabs"
+    [drawingsAndScales]="drawingAndScale$ | async"
+    [drawingsAndConversions]="drawingsAndConversions$ | async"
+    [selectedDrawing]="activeDrawing"
+    [uploadHeaders]="headers$ | async"
+    [uploadUrl]="uploadUrl"
+    [isDisabled]="isActiveTakeoff"
+    (fileUploadComplete)="onDrawingUploadComplete($event)"
+    (fileUploadError)="onDrawingUploadFailed($event)"
+    (drawingSearchChanged)="onDrawingSearchChanged($event)"
+    (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+    (deleteDrawing)="onDeleteDrawing($event)"
+  >
+  </mep-drawing-tab>
+</div>
 
-  <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-    <mep-canvas-toolbar
-      #canvasToolbar
-      [activeDrawing]="activeDrawing"
-      [availableScales]="scales$ | async"
-      [selectedScale]="selectedScale$ | async"
-      [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
-      [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-      [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
-      [disabled]="isNoDrawing"
-      [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-      (toolSelected)="onToolSelected($event)"
-      (scaleChanged)="onScaleChanged($event)"
-      (calibrateClickedEvent)="startCalibration()"
-    >
-    </mep-canvas-toolbar>
+<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
+  <mep-canvas-toolbar
+    #canvasToolbar
+    [activeDrawing]="activeDrawing"
+    [availableScales]="scales$ | async"
+    [selectedScale]="selectedScale$ | async"
+    [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+    [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
+    [disabled]="isNoDrawing"
+    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    (toolSelected)="onToolSelected($event)"
+    (scaleChanged)="onScaleChanged($event)"
+    (calibrateClickedEvent)="startCalibration()"
+  >
+  </mep-canvas-toolbar>
 
-    <mep-adder-elevation-pane
-      [paneOpen]="showAdderElevationPane"
-      [adderElevationMode]="adderElevationMode"
-      [adderOrElevationValue]="adderOrElevationValue"
-      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-    >
-    </mep-adder-elevation-pane>
-  </div>
+  <mep-adder-elevation-pane
+    [paneOpen]="showAdderElevationPane"
+    [adderElevationMode]="adderElevationMode"
+    [adderOrElevationValue]="adderOrElevationValue"
+    (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
+  >
+  </mep-adder-elevation-pane>
+</div>
 
-  <div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
-    <mep-calibrate-drawing-pane
-      #calibratePane
-      *ngIf="isCalibratePaneVisible"
-      [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
-      [messageText]="d('message')"
-      [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-      [inputPlaceholderText]="d('placeholder')"
-      [cancelText]="'cancel' | transloco"
-      [submitText]="d('setScale')"
-      [isInputRequired]="true"
-      [disableSubmit]="!calculatedScale"
-      (onCancel)="onCalibrateCancel()"
-      (onSubmit)="onCalibrateComplete()"
-      (inputChanged)="onCalibrateInputChanged($event)"
-    >
-    </mep-calibrate-drawing-pane>
-  </div>
+<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+  <mep-calibrate-drawing-pane
+    #calibratePane
+    *ngIf="isCalibratePaneVisible"
+    [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
+    [messageText]="d('message')"
+    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+    [inputPlaceholderText]="d('placeholder')"
+    [cancelText]="'cancel' | transloco"
+    [submitText]="d('setScale')"
+    [isInputRequired]="true"
+    [disableSubmit]="!calculatedScale"
+    (onCancel)="onCalibrateCancel()"
+    (onSubmit)="onCalibrateComplete()"
+    (inputChanged)="onCalibrateInputChanged($event)"
+  >
+  </mep-calibrate-drawing-pane>
+</div>
 
-  <div id="takeoffMasterContainer" class="takeoff-master-container">
-    <!-- Delete confirmation dialog for drawings-->
-    <div id="deleteDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawings'">
-      <dx-popup
-        id="deleteDialog"
-        #deleteDialog
-        class="delete-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'auto'"
-        [showTitle]="true"
-        title="{{ d('deleteDrawing') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="true"
-        [showCloseButton]="false"
-        [(visible)]="isDeleteDialogVisible"
-        (onHidden)="onDeleteDialogHidden($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <div id="deleteDialogMessage" class="dialog-message">
-            {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
-          </div>
-          <div id="deleteDialogButtons" class="dialog-buttons">
-            <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
-              {{ 'cancel' | transloco }}
-            </button>
-            <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
-              {{ d('delete') }}
-            </button>
-          </div>
-        </div>
-      </dx-popup>
-
-      <dx-popup
-        id="removeDialog"
-        #removeDialog
-        class="remove-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'auto'"
-        [showTitle]="true"
-        title="{{ d('cannotDeleteHeader') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="true"
-        [showCloseButton]="false"
-        [(visible)]="isRemoveDialogVisible"
-        (onHidden)="onRemoveDialogHidden($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <div id="removeDialogMessage" class="dialog-message">
-            {{ d('cannotDeleteMessage') }}
-          </div>
-          <div id="removeDialogButtons" class="dialog-buttons">
-            <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
-              {{ 'ok' | transloco }}
-            </button>
-          </div>
-        </div>
-      </dx-popup>
-    </div>
-
-    <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
-      <dx-popup
-        id="deleteTakeoffItemDialog"
-        #deleteTakeoffDialog
-        class="delete-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'auto'"
-        [showTitle]="true"
-        title="{{ d('title') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="true"
-        [showCloseButton]="false"
-        [(visible)]="isDeleteTakeoffDialogVisible"
-        (onHidden)="hideDeleteTakeoffDialog()"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <div id="deleteDialogMessage" class="dialog-message">
-            {{ d('deleteMessage') }}
-          </div>
-          <div id="deleteDialogButtons" class="dialog-buttons">
-            <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
-              {{ 'cancel' | transloco }}
-            </button>
-            <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
-              {{ d('deleteButton') }}
-            </button>
-          </div>
-        </div>
-      </dx-popup>
-    </div>
-    <mep-create-workspace-popup></mep-create-workspace-popup>
+<div id="takeoffMasterContainer" class="takeoff-master-container">
+  <!-- Delete confirmation dialog for drawings-->
+  <div id="deleteDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawings'">
     <dx-popup
-      id="{{ autoCountSearchPatternPopupId }}"
+      id="deleteDialog"
+      #deleteDialog
+      class="delete-dialog graphical-takeoff-dialog"
       [height]="'auto'"
-      [width]="'800px'"
-      [showTitle]="false"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('deleteDrawing') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteDialogVisible"
+      (onHidden)="onDeleteDialogHidden($event)"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
+        </div>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
+            {{ d('delete') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+
+    <dx-popup
+      id="removeDialog"
+      #removeDialog
+      class="remove-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('cannotDeleteHeader') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isRemoveDialogVisible"
+      (onHidden)="onRemoveDialogHidden($event)"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="removeDialogMessage" class="dialog-message">
+          {{ d('cannotDeleteMessage') }}
+        </div>
+        <div id="removeDialogButtons" class="dialog-buttons">
+          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
+            {{ 'ok' | transloco }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+
+  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
+    <dx-popup
+      id="deleteTakeoffItemDialog"
+      #deleteTakeoffDialog
+      class="delete-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteTakeoffDialogVisible"
+      (onHidden)="hideDeleteTakeoffDialog()"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('deleteMessage') }}
+        </div>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
+            {{ d('deleteButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+  <mep-create-workspace-popup></mep-create-workspace-popup>
+  <dx-popup
+    id="{{ autoCountSearchPatternPopupId }}"
+    [height]="'auto'"
+    [width]="'800px'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [visible]="isAutoCountSearchPatternVisible$ | async"
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-search-popup
+      (editSearchArea)="activateAutoCountTool($event)"
+      (close)="onCloseAutoCountSearchPattern($event)">
+    </mep-autocount-search-popup>
+  </dx-popup>
+  <dx-popup id="{{autoCountSearchResultPopupId}}"
+    [visible]="isAutoCountSearchResultVisible$ | async"
+    [width]="'1088px'"
+    [height]="'532px'"
+    [showTitle]="false"
+    [closeOnOutsideClick]="false"
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-search-result
+      (close)="onCloseAutoCountSearchResult()"
+      (reviewOnDrawing)="onReviewOnDrawing($event)"
+      (drawAutoCountResults)="onDrawAutoCountResults($event)"
+      (defineSecondarySearchArea)="activateAutoCountTool($event)">
+    </mep-autocount-search-result>
+  </dx-popup>
+  <dx-popup
+    id="{{ autoCountRepeatSearchPopupId }}"
+    [height]="'auto'"
+    [width]="'800px'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [visible]="isAutoCountRepeatSearchVisible"
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+  </dx-popup>
+
+  <mep-slider-panel
+    *transloco="let t; read: 'sharedAnnotations.filters'"
+    id="filterAnnotationsPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isFilterPanelOpen"
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="225"
+    [showCloseBtn]="false"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel
+        [users]="annotationUsers"
+        [filterState]="annotationFilterState"
+        [layers]="annotationLayers"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+      >
+      </mep-annotation-filters-panel>
+    </ng-template>
+  </mep-slider-panel>
+
+  <mep-drawing-view-toolbar
+    id="sidePanelToolbar"
+    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
+    [activeDrawing]="activeDrawing"
+    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
+    [disabled]="isNoDrawing"
+    (rotationChangedEvent)="onRotationChangedEvent($event)"
+    (toolSelected)="onToolSelected($event)"
+    (filterSelected)="onFilterSelected($event)"
+  ></mep-drawing-view-toolbar>
+
+  <mep-canvas
+    id="canvas"
+    [activeDrawing]="activeDrawing$ | async"
+    [userSettings]="getDefaultUserSettings(this.userId)"
+    [canvasCommand]="activeCommand"
+    [runValid]="true"
+    [activeAnnotations]="activeAnnotations"
+    (notificationEvent)="onNotifyUser($event)"
+    [rotationChange]="currentRotation"
+    (dataChangedEvent)="onDataChanged($event)"
+    (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
+    [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+    (toggleCanvasRefresh)="toggleCanvasRefresh()"
+    [isInAdderMode]="isInAdderMode"
+    [adderValue]="adderCanvasValue"
+    [adderElevationPaneOpen]="showAdderElevationPane"
+  >
+  </mep-canvas>
+  
+  <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
+    <dx-popup
+      id="drawingCompareItemDialog"
+      #drawingCompareDialog
+      class="drawing-compare-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'932px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
       [dragEnabled]="false"
       [shading]="true"
       [closeOnOutsideClick]="false"
       [showCloseButton]="false"
-      [visible]="isAutoCountSearchPatternVisible$ | async"
-      (onContentReady)="onContentReady($event)">
-      <mep-autocount-search-popup
-        (editSearchArea)="activateAutoCountTool($event)"
-        (close)="onCloseAutoCountSearchPattern($event)">
-      </mep-autocount-search-popup>
-    </dx-popup>
-    <dx-popup id="{{autoCountSearchResultPopupId}}"
-      [visible]="isAutoCountSearchResultVisible$ | async"
-      [width]="'1088px'"
-      [height]="'532px'"
-      [showTitle]="false"
-      [closeOnOutsideClick]="false"
-      (onContentReady)="onContentReady($event)">
-      <mep-autocount-search-result
-        (close)="onCloseAutoCountSearchResult()"
-        (reviewOnDrawing)="onReviewOnDrawing($event)"
-        (drawAutoCountResults)="onDrawAutoCountResults($event)"
-        (defineSecondarySearchArea)="activateAutoCountTool($event)">
-      </mep-autocount-search-result>
-    </dx-popup>
-    <dx-popup
-      id="{{ autoCountRepeatSearchPopupId }}"
-      [height]="'auto'"
-      [width]="'800px'"
-      [showTitle]="false"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="false"
-      [showCloseButton]="false"
-      [visible]="isAutoCountRepeatSearchVisible"
-      (onContentReady)="onContentReady($event)">
-      <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
-    </dx-popup>
-
-    <mep-slider-panel
-      *transloco="let t; read: 'sharedAnnotations.filters'"
-      id="filterAnnotationsPanel"
-      direction="left"
-      [canTrapFocus]="true"
-      [isFooterHidden]="false"
-      [isHeaderHidden]="false"
-      [isOpen]="isFilterPanelOpen"
-      [panelHeight]="'calc(100% + 45px)'"
-      [panelTopPosition]="'0px'"
-      [panelWidth]="225"
-      [showCloseBtn]="false"
+      [(visible)]="isDrawingCompareListDialogVisible"
+      (onHidden)="cancelDrawingsComparison()"
     >
-      <ng-template #headerTitleTemplate>
-        <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
-      </ng-template>
-      <ng-template #panelContent>
-        <mep-annotation-filters-panel
-          [users]="annotationUsers"
-          [filterState]="annotationFilterState"
-          [layers]="annotationLayers"
-          (annotationFilterChange)="onAnnotationFilterChange($event)"
-        >
-        </mep-annotation-filters-panel>
-      </ng-template>
-    </mep-slider-panel>
-
-    <mep-drawing-view-toolbar
-      id="sidePanelToolbar"
-      [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
-      [activeDrawing]="activeDrawing"
-      [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
-      [disabled]="isNoDrawing"
-      (rotationChangedEvent)="onRotationChangedEvent($event)"
-      (toolSelected)="onToolSelected($event)"
-      (filterSelected)="onFilterSelected($event)"
-    ></mep-drawing-view-toolbar>
-
-    <mep-canvas
-      id="canvas"
-      [activeDrawing]="activeDrawing$ | async"
-      [userSettings]="getDefaultUserSettings(this.userId)"
-      [canvasCommand]="activeCommand"
-      [runValid]="true"
-      [activeAnnotations]="activeAnnotations"
-      (notificationEvent)="onNotifyUser($event)"
-      [rotationChange]="currentRotation"
-      (dataChangedEvent)="onDataChanged($event)"
-      (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
-      [isCanvasRefreshEnabled]="canvasRefreshEnabled"
-      (toggleCanvasRefresh)="toggleCanvasRefresh()"
-      [isInAdderMode]="isInAdderMode"
-      [adderValue]="adderCanvasValue"
-      [adderElevationPaneOpen]="showAdderElevationPane"
-    >
-    </mep-canvas>
-    
-    <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
-      <dx-popup
-        id="drawingCompareItemDialog"
-        #drawingCompareDialog
-        class="drawing-compare-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'932px'"
-        [showTitle]="true"
-        title="{{ d('title') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="false"
-        [showCloseButton]="false"
-        [(visible)]="isDrawingCompareListDialogVisible"
-        (onHidden)="cancelDrawingsComparison()"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <mep-compare-drawings-list 
-            [drawingsList]="drawingCompareList$ | async"
-            (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
-          ></mep-compare-drawings-list>
-          <div id="cancelCompareDialogButton" class="dialog-buttons">
-            <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
-              {{ 'cancelButton' | transloco }}
-            </button>
-            <button id="compareDrawingButton" *ngIf="(drawingCompareList$ | async).length" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">
-              {{ d('compareButton') }}
-            </button>
-          </div>
+      <div *dxTemplate="let data of 'content'">
+        <mep-compare-drawings-list 
+          [drawingsList]="drawingCompareList$ | async"
+          (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
+        ></mep-compare-drawings-list>
+        <div id="cancelCompareDialogButton" class="dialog-buttons">
+          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
+            {{ 'cancelButton' | transloco }}
+          </button>
+          <button id="compareDrawingButton" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">
+            {{ d('compareButton') }}
+          </button>
         </div>
-      </dx-popup>
-    </div>
+      </div>
+    </dx-popup>
   </div>
+</div>
 
-  <mep-annotation-properties
-    *ngIf="isAnnotationPanelEnabled$ | async"
-    [isOpen]="isAnnotationPropertiesOpen$ | async"
-    (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
-  </mep-annotation-properties>
+<mep-annotation-properties
+  *ngIf="isAnnotationPanelEnabled$ | async"
+  [isOpen]="isAnnotationPropertiesOpen$ | async"
+  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
+</mep-annotation-properties>
 
-  <mep-autocount-side-panel
-    [isOpen]="isAutoCountPanelOpen"
-    (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
-    (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-    (newSearchClicked)="activateAutoCountTool()"
-    (repeatSearchClicked)="onShowRepeatSearch()"
-  >
-  </mep-autocount-side-panel>
+<mep-autocount-side-panel
+  [isOpen]="isAutoCountPanelOpen"
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+  (newSearchClicked)="activateAutoCountTool()"
+  (repeatSearchClicked)="onShowRepeatSearch()"
+>
+</mep-autocount-side-panel>
 
-  <mep-autocount-toast-component
-    [isShown]="isAutoCountToasterShown"
-    (autoCountToastCancelled)="onAutoCountToastCancelled()"
-    [content]="autoCountToastContent"
-    [cancelButton] = "autoCountToastCancelButton"
-  >
-  </mep-autocount-toast-component>
+<mep-autocount-toast-component
+  [isShown]="isAutoCountToasterShown"
+  (autoCountToastCancelled)="onAutoCountToastCancelled()"
+  [content]="autoCountToastContent"
+  [cancelButton] = "autoCountToastCancelButton"
+>
+</mep-autocount-toast-component>
 
-  <mep-annotation-merge-toast-component
-    [isShown]="isMergeToastShown"
-    (mergeToastCancelled)="onMergeModeCancelled()"
-  >
-  </mep-annotation-merge-toast-component>
+<mep-annotation-merge-toast-component
+  [isShown]="isMergeToastShown"
+  (mergeToastCancelled)="onMergeModeCancelled()"
+>
+</mep-annotation-merge-toast-component>
 
-  <mep-quantity-popup
-    [showQuantityPopup]="showQuantityPopup"
-    (quantitySubmitted)="onQuantitySubmitted($event)"
-    (quantityCanceled)="onQuantityCanceled()">
-  </mep-quantity-popup>
-</ng-container>
-
-
-<ng-container *ngIf="isInDrawingCompareMode">
-  <mep-compare-drawings-toolbar 
-    *ngIf="isInDrawingCompareMode" 
-    [activeDrawing]="activeDrawing" 
-    [selectedDrawingToCompare]="selectedDrawingToCompare"
-    (deactivateDrawingCompareMode)="deactivateDrawingCompareMode(false)"
-  ></mep-compare-drawings-toolbar>
-  <mep-compare-drawings></mep-compare-drawings>
-</ng-container>
+<mep-quantity-popup
+  [showQuantityPopup]="showQuantityPopup"
+  (quantitySubmitted)="onQuantitySubmitted($event)"
+  (quantityCanceled)="onQuantityCanceled()">
+</mep-quantity-popup>

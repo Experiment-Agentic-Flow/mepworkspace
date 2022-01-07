@@ -16,7 +16,6 @@ import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWo
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -141,12 +140,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
-  @Output() drawingCompareModeActivated: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() drawingCompareModeActivated: EventEmitter<boolean> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
   isDrawingSelectedToCompare = false;
-  isInDrawingCompareMode = false;
-  selectedDrawingToCompare: Drawing;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -158,8 +155,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
-    private drawingsFacade: DrawingsFacade,
-    private navigationFacade: NavigationFacade
+    private drawingsFacade: DrawingsFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1290,7 +1286,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onDrawingSelectedToCompare(e: Drawing) {
     if (e.id) {
       this.isDrawingSelectedToCompare = true;
-      this.selectedDrawingToCompare = e;
     }
   }
 
@@ -1298,18 +1293,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isDrawingCompareListDialogVisible = false;
     this.isDrawingSelectedToCompare = false;
   }
-  
-  deactivateDrawingCompareMode() {
-    this.isInDrawingCompareMode = false;
-    this.navigationFacade.setIsSidebarShown(true);
-    this.drawingCompareModeActivated.emit(false);
-  }
-
   compareDrawings() {
     this.isDrawingCompareListDialogVisible = false;
-    this.isInDrawingCompareMode = true;
-    this.navigationFacade.setIsSidebarShown(false);
-    this.drawingCompareModeActivated.emit(true);
+    this.drawingCompareModeActivated.emit();
   }
 
   onShowRepeatSearch(): void {
