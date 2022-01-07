@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
@@ -14,6 +15,7 @@ import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -266,14 +268,16 @@ export class GraphicalTakeoffEffects {
       switchMap(([action, currentAnnotation]) =>
         this.automaticFittingsSolverService.generateAutomaticFittings(currentAnnotation, action.estimateLineItem).pipe(
           map((automaticFittings) => {
+
+            const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
             automaticFittings.forEach(eli => {
-              const annotationToBeMapped = currentAnnotation.annotations.find(annotation => annotation.id === eli.annotationId);
+              const annotationToBeMapped = currentAnnotationCopy.annotations.find(annotation => annotation.id === eli.annotationId);
               if(annotationToBeMapped) {
                 annotationToBeMapped.takeoffId = eli.id;
               }
             });
 
-            this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotation);
+            this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
 
             return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
               estimateLineItem: action.estimateLineItem,
