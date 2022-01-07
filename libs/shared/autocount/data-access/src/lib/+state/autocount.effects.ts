@@ -114,12 +114,10 @@ export class AutocountEffects {
     this.actions$.pipe(
       ofType(AutocountActions.updateCounts),
       concatMap((action) => {
-        const drawingUrl = action.drawingUrl;
-        return this.autocountService.getUpdatedCounts(drawingUrl, action.height, action.counts).pipe(
+        return this.autocountService.getUpdatedCounts(action.drawingUrl, action.height, action.counts).pipe(
           map((result) => {
             console.log(result.data);
             return AutocountActions.updateCountsSuccess({
-              drawingUrl,
               searchResults: result.data,
             });
           }),

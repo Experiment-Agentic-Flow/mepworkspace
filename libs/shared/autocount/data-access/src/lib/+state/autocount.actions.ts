@@ -67,10 +67,7 @@ export const updateCounts = createAction(
 
 export const updateCountsSuccess = createAction(
   '[Autocount] Update Counts Success',
-  (payload: { drawingUrl: string; searchResults: SearchResult[] }) => payload
+  props<{ searchResults: SearchResult[] }>()
 );
 
-export const updateCountsFailure = createAction(
-  '[Autocount] Update Counts Failure',
-  (payload: { error: any }) => payload
-);
+export const updateCountsFailure = createAction('[Autocount] Update Counts Failure', props<{ error: any }>());

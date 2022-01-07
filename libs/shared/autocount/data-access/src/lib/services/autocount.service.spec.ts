@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
 import { AutocountService } from './autocount.service';
@@ -134,4 +134,27 @@ describe('AutocountService', () => {
       req.flush({ data: true });
     });
   });
+
+  describe('getUpdatedCounts', () => {
+    it('should return result of POST with encoded url to /count/list', (done) => {
+      const testSearch = { name: 'test' } as SearchResult;
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+      autocountService.getUpdatedCounts('test-url', 100, counts).subscribe((result) => {
+        expect(result).toEqual({ data: [testSearch] });
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/count/list');
+      expect(req.request.method).toBe('POST');
+      req.flush({ data: [testSearch] });
+    });
+  });
+
 });

@@ -49,7 +49,7 @@ export class AutocountService {
     return this.httpClient.post(`${this.config.autocountURI}/pattern/matches/` + id, matchClassnames);
   }
 
-  getUpdatedCounts(url: string, height: number, counts: Count[]) {     
+  getUpdatedCounts(url: string, height: number, counts: Count[]) {
     const countRequest = {
       url,
       counts,
