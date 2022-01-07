@@ -222,9 +222,45 @@ describe('AnnotationMergeProcessor', () => {
     
   });
 
+  describe('clearMergedAnnotationId()', () => {
+    it('should set the mergedAnnotationId back to empty', () => {
+      const firstGroupSelected = [
+        {id: "item1", groupId: "group1", ordinal: 1, set(){}},
+        {id: "item2", groupId: "group1", ordinal: 2, set(){}},
+        {id: "item3", groupId: "group1", ordinal: 3, set(){}},
+      ];
+      const secondGroupSelected = [
+        {id: "item4", groupId: "group2", ordinal: 1, set(){}},
+        {id: "item5", groupId: "group2", ordinal: 2,set(){}},
+        {id: "item6", groupId: "group2", ordinal: 3,set(){}},
+      ];
+
+      const expectedSaveObjects = [
+        {
+          group: [  
+            jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1}),
+            jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2}),
+            jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
+            jasmine.objectContaining({id: "item4", ordinal: 5}),
+            jasmine.objectContaining({id: "item5", ordinal: 6}),
+            jasmine.objectContaining({id: "item6", ordinal: 7})
+          ],
+          crudOperation: "save"
+        },
+        { group: [ {groupId: "group2"}], crudOperation: "delete" }
+      ]
+
+      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
+
+      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual("item3");
+      annotationMergeProcessor.clearMergedAnnotationId();
+      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual("");
+    });
+  });
+
   describe('mergeGroups()', () => {
-    
-    it('should call dataSerializer.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted', () => {
+    it(`should call dataSerializer.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted
+      and save the merged group id so it can be selected after the merged group has been saved`, () => {
       const firstGroupSelected = [
         {id: "item1", groupId: "group1", ordinal: 1, set(){}},
         {id: "item2", groupId: "group1", ordinal: 2, set(){}},
@@ -255,39 +291,8 @@ describe('AnnotationMergeProcessor', () => {
 
       expect(dataSerializer.saveAnnotationGroups)
         .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
-    });
 
-    it('If the first point of the end group has a takeoffId then should use that property set for the new merged group', () => {
-      const firstGroupSelected = [
-        {id: "item1", groupId: "group1", ordinal: 1, set(){}},
-        {id: "item2", groupId: "group1", ordinal: 2, set(){}},
-        {id: "item3", groupId: "group1", ordinal: 3, set(){}},
-      ];
-      const secondGroupSelected = [
-        {id: "item4", groupId: "group2", ordinal: 1, set(){}, testProperty: "test", takeoffId: "take_123"},
-        {id: "item5", groupId: "group2", ordinal: 2,set(){}},
-        {id: "item6", groupId: "group2", ordinal: 3,set(){}},
-      ];
-
-      const expectedSaveObjects = [
-        {
-          group: [  
-            jasmine.objectContaining({id: "item1", groupId: "group1", ordinal: 1,testProperty: undefined}),
-            jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2, testProperty: undefined}),
-            jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3, testProperty: undefined}),
-            jasmine.objectContaining({id: "item4", groupId: "group1", ordinal: 5, testProperty: "test"}),
-            jasmine.objectContaining({id: "item5", groupId: "group1", ordinal: 6, testProperty: undefined}),
-            jasmine.objectContaining({id: "item6", groupId: "group1", ordinal: 7, testProperty: undefined})
-          ],
-          crudOperation: "save"
-        },
-        { group: [ {groupId: "group2"}], crudOperation: "delete" }
-      ]
-
-      annotationMergeProcessor.mergeGroups(firstGroupSelected,secondGroupSelected);
-
-      expect(dataSerializer.saveAnnotationGroups)
-        .toHaveBeenCalledWith(expectedSaveObjects,{ isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.merge });
+      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual("item3");
     });
 
     it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
@@ -320,9 +325,9 @@ describe('AnnotationMergeProcessor', () => {
             jasmine.objectContaining({id: "item2", groupId: "group1", ordinal: 2}),
             jasmine.objectContaining({id: "item3", groupId: "group1", ordinal: 3}),
             jasmine.objectContaining({id: "itemClone", groupId: "group1", ordinal: 4, groupType: "connectedLine", type: "line", counted: false, isoLength: 0, isoText:undefined}),
-            jasmine.objectContaining({id: "item4", groupId: "group1",ordinal: 5}),
-            jasmine.objectContaining({id: "item5", groupId: "group1",ordinal: 6}),           
-            jasmine.objectContaining({id: "item6",groupId: "group1", ordinal: 7})
+            jasmine.objectContaining({id: "item4", ordinal: 5}),
+            jasmine.objectContaining({id: "item5", ordinal: 6}),           
+            jasmine.objectContaining({id: "item6",ordinal: 7})
           ],
           crudOperation: "save"
         },

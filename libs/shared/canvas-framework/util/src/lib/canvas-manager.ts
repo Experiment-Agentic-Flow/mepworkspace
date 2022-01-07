@@ -599,11 +599,11 @@ export class CanvasManager {
 
    //Returns an annotation Id if a merge has just taken place
   getMergedAnnotationId(){
-    return this.annotationMergeProcessor.selectedId; 
+    return this.annotationMergeProcessor.getMergedAnnotationId(); 
   }
   
   clearMergedAnnotationId(){
-    this.annotationMergeProcessor.selectedId = "";
+    this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {    
