@@ -10,6 +10,7 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -33,7 +34,7 @@ export const projectRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
   ],
-  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent],
+  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, ProjectDistributorsGridComponent],
   exports: [],
   providers: [
     {
