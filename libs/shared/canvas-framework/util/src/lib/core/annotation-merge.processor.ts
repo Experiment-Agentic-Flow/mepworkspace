@@ -19,12 +19,6 @@ export class AnnotationMergeProcessor {
   pendingSelection;
   private _mergedAnnotationId = "";
   
-
-  set mergedGroupId(value) {
-    this._mergedAnnotationId = value;
-  }
-
-
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
