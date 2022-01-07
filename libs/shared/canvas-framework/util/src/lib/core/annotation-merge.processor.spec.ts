@@ -172,7 +172,7 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeAnnotationGroups()', () => {
-    it('should get the oject group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
+    it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
           return <any>{ id: 'group1' };
