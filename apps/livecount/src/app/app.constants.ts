@@ -8,4 +8,5 @@ export const ROUTE_PATHS = {
   SETTINGS: 'settings',
   COMPANY_SETTINGS: 'companysettings',
   API_ERROR: 'apiError',
+  EULA: 'eula',
 };
