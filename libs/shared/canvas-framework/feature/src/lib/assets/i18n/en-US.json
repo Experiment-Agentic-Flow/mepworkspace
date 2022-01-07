@@ -16,6 +16,7 @@
     "deleteAnnotation": "Delete",
     "copy": "Copy",
     "paste": "Paste",
+    "multiPageRun": "Multi-Page Run",
     "adder": {
       "enable": "Enable Adders",
       "disable": "Disable Adders"
