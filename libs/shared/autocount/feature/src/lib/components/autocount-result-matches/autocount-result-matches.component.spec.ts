@@ -392,5 +392,20 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(updateMatchesListSpy).toHaveBeenCalledWith(component.matches.length);
     }));
+
+    it('should delete match for subSearchResult', fakeAsync(() => {
+      component.subSearchId = '_subSearchId_';
+      const matchToDelete = component.matches[2];
+
+      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
+        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
+      });
+
+      component.onDeleteMatch(matchToDelete);
+
+      tick();
+
+      expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('_subSearchId_', ['match3']);
+    }));
   });
 });
