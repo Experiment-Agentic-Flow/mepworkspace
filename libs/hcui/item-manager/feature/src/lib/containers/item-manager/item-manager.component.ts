@@ -33,6 +33,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   itemFilters: string[] = [];
   header: string;
   browserLang: string;
+  isItemList: boolean;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -102,6 +103,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.activeComponent = componentReference;
       const currentArea = componentReference.activeArea.type;
+      this.isItemList = componentReference.activeArea.isItemList;
       this.isItemListActive = currentArea === AreaType.ItemLists;
       this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
       this.isItemLibraryActive = currentArea === AreaType.ItemLibrary;
