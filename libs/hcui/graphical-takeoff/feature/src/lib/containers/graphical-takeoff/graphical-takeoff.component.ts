@@ -302,11 +302,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  onDrawingCompareModeActivated(): void {
+  onActivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = true;
   }
 
-  onDeactivateDrawingCompareModeInGTF(): void {
+  onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
   }
 

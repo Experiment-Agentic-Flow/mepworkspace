@@ -6,7 +6,7 @@
     (canvasCallback)="onCanvasCallback($event)"
     (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
     (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
-    (drawingCompareModeActivated)="onDrawingCompareModeActivated($event)"
+    (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
   >
   </mep-drawings-canvas-base>
 
@@ -44,6 +44,6 @@
 
 <ng-container *ngIf="isDrawingCompareMode">
   <mep-compare-drawings-base
-    (deactivateDrawingCompareModeInBase)="onDeactivateDrawingCompareModeInGTF()"
+    (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
   ></mep-compare-drawings-base>
 </ng-container>
