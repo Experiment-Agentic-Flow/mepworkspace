@@ -36,14 +36,25 @@ export class DistributorManagementService {
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
-  searchDistributors(zipCode: string, distance: number, industry: string) {
-    const encodedZipCode = encodeURIComponent(zipCode);
-    const encodedDistance = encodeURIComponent(distance);
-    const encodedIndustry = encodeURIComponent(industry);
-    const url =
-      `${this.distributorManagementURI}?zipCode=${encodedZipCode}` +
-      `&distance=${encodedDistance}` +
-      `&industry=${encodedIndustry}`;
+  searchDistributors(postalCode: string, distance: number, industryTypes: string[]) {
+    let queryParams: string[] = [];
+
+    if (!!postalCode?.trim()) {
+      queryParams.push(`PostalCode=${encodeURIComponent(postalCode)}`);
+    }
+
+    if (distance > 0) {
+      queryParams.push(`Distance=${encodeURIComponent(distance)}`);
+    }
+
+    if (industryTypes?.length > 0) {
+      queryParams.push(...industryTypes.map((industryType) => `IndustryTypes=${encodeURIComponent(industryType)}`));
+    }
+
+    queryParams.push(`PageNumber=1`);
+    queryParams.push(`PageSize=100`);
+
+    const url = `${this.distributorManagementURI}/locations?${queryParams.join('&')}`;
     return this.httpClient
       .get<PaginatedDistributors>(url, this.headers)
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
