@@ -21,8 +21,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
-  @Output() updateCounted = new EventEmitter();
-
+  
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
@@ -62,7 +61,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
       this.url = url;
       this.autocountFacade.loadSearchResults(this.url);
-      this.updateCounted.emit();      
     });
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
@@ -105,7 +103,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.autocountFacade.loadSearchResults(url);
-      this.updateCounted.emit();      
     }, AUTOCOUNT_POLL_INTERVAL_MS);
   }
 

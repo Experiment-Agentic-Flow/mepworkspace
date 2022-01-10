@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -54,6 +54,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 @Injectable({
   providedIn: 'root',
@@ -73,7 +74,8 @@ export class CanvasManager {
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private annotationMergeProcessor: AnnotationMergeProcessor
+    private annotationMergeProcessor: AnnotationMergeProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo,    
   ) {
     fabricExtensionsService.initialize();
 
@@ -1771,7 +1773,7 @@ export class CanvasManager {
 
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
-    options.groupType = 'searchResults';
+    options.groupType = 'searchResults'; //TODO: change the group
     options.baseStroke = null;
     options.baseVertexStroke = null;
     options.stroke = 'rgba(0,0,0,0.4)';
@@ -1830,6 +1832,30 @@ export class CanvasManager {
       type: 'notify',
       data: { reviewAnnotations: reviewAnnotations },
     });
+  }
+
+  private potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
+
+  public getExistingCounts(): Count[] {    
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image
+    const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);    
+    const counts: Count[] = [];
+    countedByType.forEach((counted) => {
+      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);  
+      const calculated = ObjectUtils.calculateAreaWithDpiRatio(coords.left, coords.top, counted.width, counted.height, img);      
+      const count: Count = {             
+        centerX: calculated.x + counted.width / 2, 
+        centerY: calculated.y + counted.height / 2, 
+        height: counted.height,
+        width: counted.width
+      }
+      counts.push(count);      
+    });
+    return counts;
+  }
+
+  public isPotentialCount(annotation:any): boolean {
+    return this.potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   getObjectsByGroupId(groupId: any) {

@@ -48,5 +48,5 @@ export abstract class StateService {
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);      
     abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
-    abstract updateCounts(drawingUrl: string, height: number, counts: Count[]);    
+    abstract updateCounts(drawingUrl: string, counts: Count[]);
 }

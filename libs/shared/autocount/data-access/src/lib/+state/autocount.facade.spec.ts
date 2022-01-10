@@ -127,10 +127,10 @@ describe('AutocountFacade', () => {
       ];
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.updateCounts('test-url', 100, counts);
+      autocountFacade.updateCounts('test-url', counts);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.updateCounts({ drawingUrl: 'test-url', height: 100, counts: counts })
+        AutocountActions.updateCounts({ drawingUrl: 'test-url', counts: counts })
       );
     });
   });
