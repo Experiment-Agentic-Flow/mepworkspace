@@ -78,7 +78,9 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false,
     createJobs: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
