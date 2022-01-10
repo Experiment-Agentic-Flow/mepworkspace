@@ -156,6 +156,23 @@ describe('Decoration', () => {
             expect(decorations[0].hidden).toBe(false);
           });
 
+          it('show text decoration', function () {
+            objWithDecorations.elevation = 1;
+            Config.showPointText = true;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'textDecoration';
+
+            objWithDecorations.showDecorations(true);
+
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+          });
+
           it('skip elevation decoration', function () {
             objWithDecorations.elevation = 1;
             Config.showAdderAndElevation = false;
@@ -248,6 +265,7 @@ describe('Decoration', () => {
           describe('if showing adder and elevation', function () {
             beforeEach(function () {
               Config.showAdderAndElevation = true;
+              decorations[0].specialType = 'adderDecoration';
             });
 
             it('should show decoration if it is NOT visible', function () {

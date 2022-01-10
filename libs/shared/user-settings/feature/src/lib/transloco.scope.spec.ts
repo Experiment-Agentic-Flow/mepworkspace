@@ -24,7 +24,8 @@ describe('Shared settings feature transloco scope', () => {
       'stylesSettings',
       'segmentLength',
       'showWhenSelected',
-      'showNever'
+      'showNever',
+      'showAlways'
     ];
     const polarSettingsKeys = [
       'polarSettings',

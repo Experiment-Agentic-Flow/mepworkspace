@@ -34,6 +34,7 @@ export default class Config {
   };
 
   static showSegmentLength = true;
+  static showPointText = true;
   static perimeter: string = '';
   static area: string = '';
   static loadScreen: any;

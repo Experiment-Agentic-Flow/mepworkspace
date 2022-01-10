@@ -19,7 +19,7 @@ import {
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  PolarSettings, SegmentLengths,
+  PolarSettings, VerticalLengths,
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -88,10 +88,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+    let showVerticalLength;
     this.isCanvasRefreshEnabled = true;
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
         this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+      });
+    this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedVerticalLength => {
+        showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
       });
 
     this.options = {
@@ -108,7 +113,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: this.adderValue,
-      showAdderAndElevation: true,
+      showAdderAndElevation: showVerticalLength,
       canvasLock: false,
       allowCanvasEdits: false,
       // one callback to rule them all
