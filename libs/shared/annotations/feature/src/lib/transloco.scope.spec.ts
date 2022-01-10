@@ -70,6 +70,8 @@ describe('Shared annotations feature transloco scope', () => {
       "title",
       "compareButton",
       "cancelButton",
+      "manualAlignButton",
+      "copyAllAnnotationsButton",
       "drawingCompareSelectionHint",
       "name",
       "scale",

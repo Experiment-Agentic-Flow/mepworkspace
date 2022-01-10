@@ -42,6 +42,7 @@ import { AnnotationMergeToastComponent } from '../../components/annotation-merge
 import { AutocountRepeatSearchComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-repeat-search/autocount-repeat-search.component';
 import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -344,7 +345,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
-        MockComponent(CompareDrawingsListComponent)
+        MockComponent(CompareDrawingsListComponent),
+        MockComponent(CompareDrawingsToolbarComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -1079,7 +1081,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should enable the "Compare" button', () => {
-      component.onDrawingSelectedToCompare(<any>{ id: '1', name: 'dummy' });
+      component.onDrawingSelectedToCompare(<any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true });
       expect(component.isDrawingSelectedToCompare).toBeTruthy();
     });
 
@@ -1091,6 +1093,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should start comparison of drawings', fakeAsync(() => {
       spyOn(component, 'compareDrawings');
+      component.drawingCompareList$ = of(<any>[{id: '1', name: 'dummy'}])
       component.isDrawingSelectedToCompare = true;
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
@@ -3773,6 +3776,19 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  describe('On Drawing Compare', () => {
+    it('should close the drawing list modal', () => {
+      component.compareDrawings();
+      expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
+    });
+
+    it('should emit the activate drawing compare event to parent component', () => {
+      spyOn(component.activateDrawingCompareMode, 'emit');
+      component.compareDrawings();
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
+    });
+  });
+  
   describe('updateAnnotationReviewCallback', () => {
     it('should updateAnnotationReviewStyle', () => {
       const target: any = {
