@@ -130,6 +130,14 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.estimateItemService.createMultipleEstimateLineItems(action.lineItems).pipe(
           map((items) => {
+            const itemDescription = items[0].itemDescription;
+            const numberOfFittings = items.length.toString();
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
+                itemDescription,
+                numberOfFittings,
+              })
+            );
             return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
           }),
           catchError(() => {

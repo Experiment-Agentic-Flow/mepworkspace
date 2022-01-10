@@ -738,7 +738,8 @@
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
-      "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
+      "failedInsert": "Erreur lors de l'ajout à la liste d'articles",
+      "automaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles"
     },
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",
