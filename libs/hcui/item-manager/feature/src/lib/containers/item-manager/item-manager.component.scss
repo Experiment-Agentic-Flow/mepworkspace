@@ -1,9 +1,12 @@
 @import '../../../styles.scss';
 
+.item-manager-item-list {
+  padding: 16px 16px 0 16px;
+}
+
 .item-manager {
   height: 100%;
   background-color: $col_white;
-  padding: 16px 16px 0 16px;
 }
 
 .item-manager-action-bar {
