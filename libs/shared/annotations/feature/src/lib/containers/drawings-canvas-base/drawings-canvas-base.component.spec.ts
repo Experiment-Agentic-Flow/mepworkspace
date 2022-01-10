@@ -2053,10 +2053,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
           component.onDataChanged(fakeEvent);
-          setTimeout(() => {
-            expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
-            expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
-          });
+         
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+        
         })
 
         it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
