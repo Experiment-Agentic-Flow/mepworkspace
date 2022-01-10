@@ -489,6 +489,22 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('onShowing', () => {
+      it('should set selectedProjectId based on projectId', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAllowedIndustryForCreate');
+        spyOn(component, 'setDefaultValues');
+        component.isPopUpVisible = true;
+        component.isNewEstimate = true;
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.projectId = 'testId';
+        component.selectedProjectId = null;
+
+        component.onShowing();
+
+        expect(component.selectedProjectId).toEqual('testId');
+      });
+
       it('should call setDefaultValues for isNewEstimate = true', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -618,6 +634,8 @@ describe('ManageEstimateComponent', () => {
             const fixture = TestBed.createComponent(ManageEstimateComponent);
             const component = fixture.componentInstance;
             fixture.detectChanges();
+            spyOn(component, 'setDefaultValues');
+            spyOn(component, 'mapViewModelToFormFields');
             component.statuses = [];
             component.estimateViewModel = new HcuiEstimateViewModel('estimator');
             component.isNewEstimate = isNewEstimate;
