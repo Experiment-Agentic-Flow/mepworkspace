@@ -123,7 +123,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   }
 
   private setupPricingResultsTotals() {
-    var summaryConfig = {
+    const summaryConfig = {
       totalsLabelText: 'Totals',
       groupItems: [
         {
@@ -160,7 +160,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.selectedDistributors.forEach((distributor) => {
       summaryConfig.groupItems.push({
         column: distributor.distributorId,
-        summaryType: 'distributorSelectedPriceSum',
+        summaryType: 'distributorPricesSum',
         showInGroupFooter: false,
         alignByColumn: true,
         showInColumn: distributor.distributorId,
@@ -169,7 +169,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
       summaryConfig.totalItems.push({
         column: distributor.distributorId,
-        summaryType: 'distributorSelectedPriceSum',
+        summaryType: 'distributorPricesSum',
         customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
       });
     });
