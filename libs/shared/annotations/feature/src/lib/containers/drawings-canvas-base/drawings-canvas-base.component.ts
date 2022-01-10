@@ -95,7 +95,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-  showAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(map(value => !!value), distinctUntilChanged());
+  selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;

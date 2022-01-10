@@ -184,6 +184,20 @@ describe('AnnotationAdderElevationComponent', () => {
       expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalled();
     }));
 
+    it('should call selectedAnnotationAdderElevationChanged with preferred vertical length on the annotation facade if the form is valid', fakeAsync(() => {
+      const event = new KeyboardEvent('keyup', {});
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationFacade,'selectedAnnotationAdderElevationChanged');
+      annotationFacade.selectedAnnotationHasAdderOrElevation$ = of(null);
+      component.adderElevationMode = 'Elevation';
+      component.ngAfterViewInit();
+      fixture.detectChanges();
+      component.updateAdderElevationForm.controls['editAdderOrElevationValue'].setValue('15');
+      component.editAdderElevation.nativeElement.dispatchEvent(event);
+      tick(1000);
+      expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalledWith(15, 'elevation');
+    }));
+
     it('should not call selectedAnnotationAdderElevationChanged on the annotation facade if the form is not valid', fakeAsync(() => {
       const event = new KeyboardEvent('keyup', {});
       const annotationFacade = TestBed.inject(AnnotationsFacade);
