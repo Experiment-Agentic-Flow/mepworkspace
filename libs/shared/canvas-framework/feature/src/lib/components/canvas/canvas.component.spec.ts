@@ -10,6 +10,7 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import {
+  PointTexts,
   PolarSettings,
 } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
@@ -864,5 +865,14 @@ describe('CanvasComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
+  });
+
+  it('should get showPointText from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showPointText$ = of(PointTexts.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.options.showPointText).toBeTruthy();
   });
 });
