@@ -1982,19 +1982,19 @@ describe('CanvasManager', () => {
   });
 
   describe('updateObjectPointText', () => {
-    let groupObj1: { groupId: string; id: string; pointText:{}; dirty: boolean };
+    let groupObj1: { groupId: string; id: string; pointText: {}; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
 
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
       spyOn(canvasManager, 'bindObjectDecorations');
 
-      groupObj1 = { groupId: 'gid1', id: 'go1',pointText:{},  dirty: false };
+      groupObj1 = { groupId: 'gid1', id: 'go1', pointText: {}, dirty: false };
       spyResults.Selector.getObjectGroup = [groupObj1];
     });
 
     it('should save objects with pointtext', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], pointText:"test" };
+      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], pointText: "test" };
       canvasManager.updateObjectPointText(properties);
 
       const expectedObjectsToSave = groupObj1;

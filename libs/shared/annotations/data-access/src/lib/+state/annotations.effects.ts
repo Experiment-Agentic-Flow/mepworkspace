@@ -311,7 +311,7 @@ export class AnnotationsEffects {
 
   annotationPointTextChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationPointTextChanged),
-    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$,  this.annotationsFacade.selectedAnnotationIds$),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
     concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
       const commandArgs = {
         groupId: selectedAnnotation?.id,

@@ -803,10 +803,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     
     switch (event?.action) {
       case 'save': {
-        if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||  event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+        if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
           this.isAnnotationPropertiesOpen.next(false);
-           this.annotationsFacade.clearSelectedAnnotationIds();
-         }
+          this.annotationsFacade.clearSelectedAnnotationIds();
+        }
         if (event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine && this.isIsometric) {
           this.quantityEventData = event.data;
           this.toggleQuantityPopup(true);

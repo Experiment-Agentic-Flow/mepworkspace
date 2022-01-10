@@ -475,7 +475,7 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-   describe('selectedAnnotationPointTextChanged', () => {
+  describe('selectedAnnotationPointTextChanged', () => {
     it('should dispatch a selectedAnnotationPointTextChanged action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();

@@ -15,7 +15,7 @@ export class AnnotationPointTextComponent implements  AfterViewInit, OnDestroy {
   @ViewChild('updatePointTextInput') updatePointTextInput: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
-  selctedCountAnnotations : Annotation[];
+  selectedCountAnnotations : Annotation[];
   get pointText() {
     return this.updatePointTextform.get('pointText');
   }
@@ -33,23 +33,23 @@ export class AnnotationPointTextComponent implements  AfterViewInit, OnDestroy {
  
   ngAfterViewInit(): void {
     this.annotationsFacade.selectedPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedpointText => {
-      this.selctedCountAnnotations = selctedpointText;
-      
-      if (this.selctedCountAnnotations?.length === 1) {
-        this.pointText.setValue(this.selctedCountAnnotations[0].pointText);      
-    }
-   else{
-    this.pointText.setValue('');
-   }
+      this.selectedCountAnnotations = selctedpointText;
+
+      if (this.selectedCountAnnotations?.length === 1) {
+        this.pointText.setValue(this.selectedCountAnnotations[0].pointText);
+      }
+      else {
+        this.pointText.setValue('');
+      }
     });
 
     fromEvent<any>(this.updatePointTextInput.nativeElement, 'keyup')
-    .pipe(takeUntil(this.unsubscribe$),
+      .pipe(takeUntil(this.unsubscribe$),
         map(event => event.target.value),
         debounceTime(1000),
         distinctUntilChanged())
-    .subscribe(value => {
-        this.annotationsFacade.selectedAnnotationPointTextChanged(value);  
-    });
+      .subscribe(value => {
+        this.annotationsFacade.selectedAnnotationPointTextChanged(value);
+      });
   }
 }
