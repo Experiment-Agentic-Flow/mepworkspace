@@ -17,10 +17,6 @@
       <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
         ><img id="logo" class="appIcon" [src]="headerIcon"
       /></a>
-      <ng-container *ngIf="!currentTopBarElements.isToggleAndTitleHidden">
-        <div *ngIf="title$ | async" id="verticalLine"></div>
-        <div class="title text-truncate">{{ title$ | async }}</div>
-      </ng-container>
 
       <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
