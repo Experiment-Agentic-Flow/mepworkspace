@@ -29,7 +29,9 @@ import { AnnotationMergeToastComponent } from './components/annotation-merge-toa
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
+import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 
 @NgModule({
   imports: [
@@ -69,10 +71,13 @@ import { AnnotationAdderElevationComponent } from './components/annotation-adder
     AnnotationMergeToastComponent,
     CompareDrawingsListComponent,
     QuantityPopupComponent,
-    AnnotationAdderElevationComponent
+    CompareDrawingsToolbarComponent,
+    AnnotationAdderElevationComponent,
+    CompareDrawingsBaseComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
+    CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
   ],
