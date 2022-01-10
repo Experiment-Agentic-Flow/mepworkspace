@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
@@ -13,7 +14,10 @@ describe('CompareDrawingsBaseComponent', () => {
     navigationFacade = MockService(NavigationFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [ CompareDrawingsBaseComponent ],
+      declarations: [ 
+        CompareDrawingsBaseComponent,
+        MockComponent(CompareDrawingsToolbarComponent)
+      ],
       providers: [
         { provide: NavigationFacade, useFactory: () => navigationFacade }
       ]
