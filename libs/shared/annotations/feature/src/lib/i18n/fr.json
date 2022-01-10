@@ -114,5 +114,11 @@
     "quantityRequired": "La quantité est requise",
     "save": "Enregistrer",
     "cancel": "Annuler"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
+      "cancelButton": "Annuler"
+    }
   }
 }

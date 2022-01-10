@@ -312,6 +312,13 @@
 >
 </mep-autocount-toast-component>
 
+<mep-multi-page-run-toast
+  [isShown]="isMultiPageRunPanelOpen"
+  (multiPageRunCancelled)="onMultiPageRunCancelled()"
+  [content]="multiPageRunToastContent"
+  [cancelButton] = "multiPageRunToastCancelButton"
+>
+</mep-multi-page-run-toast>
 <mep-annotation-merge-toast-component
   [isShown]="isMergeToastShown"
   (mergeToastCancelled)="onMergeModeCancelled()"

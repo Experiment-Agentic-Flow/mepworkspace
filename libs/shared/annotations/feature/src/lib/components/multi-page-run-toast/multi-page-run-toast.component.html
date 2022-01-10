@@ -1,0 +1,13 @@
+<div class="multiRunToastContainer">
+  <mep-toast-notification id="multiRunToast" [isShown]="isShown">
+    <ng-template #toastContent>
+      <div>{{ content }}</div>
+    </ng-template>
+
+    <ng-template #toastButtons>
+      <button id="cancelSearchButton" type="button" (click)="onToastClosed()">
+        {{ cancelButton }}
+      </button>
+    </ng-template>
+  </mep-toast-notification>
+</div>
