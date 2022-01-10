@@ -37,11 +37,12 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   correlationId$ = this.distributorPricingFacade.correlationId$;
   gridOptions: MEPGridOptions;
-  private isPriceSelectionInProgress = false;
   selectedDistributors: Distributor[];
   priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   disableGetPricesButton$: Observable<boolean>;
+  isGridLoadPanelDisabled = true;
 
+  private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
     authorizationToken: undefined,
@@ -122,6 +123,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onPricingStatusHidden(isSuccess: boolean) {
     if (isSuccess) {
+      this.isGridLoadPanelDisabled = false;
       this.mepGrid.dxGrid.instance.refresh();
     }
   }
