@@ -706,37 +706,6 @@ describe('ConnectedLineTool', () => {
         });
       });
 
-      [
-        { elevation: 45, expected: '+45' },
-        { elevation: -45, expected: '-45' },
-        { elevation: 0, expected: '0' },
-      ]
-      .forEach(({elevation, expected}) => {
-        it(`should build circle with elevation when it is set to ${elevation}`, () => {
-          connectedLineTool.setElevation({ elevation: elevation });
-          
-          connectedLineTool.onMouseUp({ e: event });
-  
-          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
-  
-          expect(addedCircle.elevation).toEqual(elevation);
-          expect(addedCircle.showDecorations).toHaveBeenCalled();
-          expect(decoration.attach).toHaveBeenCalledWith(
-            addedCircle,
-            jasmine.objectContaining({
-              specialType: 'elevationDecoration',
-              text: expected + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-            }),
-            true
-          );
-          expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
-          expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-            name: Constants.CALLBACK.getCurrentRunCallBack,
-            type: 'notify',
-            data: { currentRun: [{ id: 'serialized_object_Id' }] },
-          });
-        });
-      });
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
         Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';

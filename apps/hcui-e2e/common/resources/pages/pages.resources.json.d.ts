@@ -15,6 +15,7 @@ interface Pages {
   EstimateTakeoff: string;
   Settings: string;
   Drawings: string;
+  Jobs: string;
 }
 declare const value: Pages;
 export = value;

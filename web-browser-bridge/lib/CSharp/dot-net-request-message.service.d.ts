@@ -9,7 +9,7 @@ export declare class DotNetRequestMessageService extends RequestMessageService {
     protected messageHandler: MessageHandler;
     constructor(windowManager: WindowManagerService);
     messageHandlerAvailable(): boolean;
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<DotNetRequestMessageService, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<DotNetRequestMessageService, never>;
 }
 
 //# sourceMappingURL=dot-net-request-message.service.d.ts.map

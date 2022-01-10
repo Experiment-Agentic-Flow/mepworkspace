@@ -1,39 +1,36 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { CanvasToolbarHelper } from '../../helpers/canvas/canvasToolBar.helper';
 import { ContextMenuHelper } from '../../helpers/contextMenu/contextMenu.helper';
 import { CopyPasteHelper } from '../../helpers/copyPaste/copyPaste.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Copy Paste Rectangular Workspace Annotation and verify annotation properties', () => {
+describe('Copy Paste Rectangular Workspace Annotation and verify annotation side panel properties', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _contextMenuHelper = new ContextMenuHelper();
   const _copyPasteHelper = new CopyPasteHelper();
-  const _stateHandler = new StateHandler();
   const _workspaceHelper = new WorkspaceHelper();
 
-  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
   const distance = 15;
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Copy Paste Rectangular Workspace Annotation with DEFAULT properties on SAME DRAWING via Context Menu and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
-    const groupIdSource = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
-    const idSource = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
-
+  describe('Copy Paste Rectangular Workspace Annotation with DEFAULT properties on SAME DRAWING via Context Menu and verify side panel properties', () => {
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord900,
@@ -49,38 +46,20 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 100, 'copy');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 100, 'paste');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(700, 100);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with DEFAULT properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 1, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with DEFAULT properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 1, 0)).not.toBe(groupIdSource);
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with DEFAULT properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with DEFAULT on properties Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 1, 0)).not.toBe(idSource);
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with DEFAULT properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 1, 0)).toBe('Workspace 2');
+    it('should verify annotation side panel properties for Pasted Annotation with DEFAULT properties on Same Drawing', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('Workspace 1');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/8" = 1\'');
     });
   });
 
-  describe('Copy Paste Rectangular Workspace Annotation with CUSTOM properties on SAME DRAWING via Context Menu and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 3);
-    const groupIdSource = _stateHandler.GetAnnotationPropertyValue('groupId', 2, 0);
-    const idSource = _stateHandler.GetAnnotationPropertyValue('id', 2, 0);
-
+  describe('Copy Paste Rectangular Workspace Annotation with CUSTOM properties on SAME DRAWING via Context Menu and verify side panelproperties', () => {
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord900,
@@ -96,38 +75,20 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 250, 'copy');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 250, 'paste');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(700, 250);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 3, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 3, 0)).not.toBe(groupIdSource);
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 3, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 3, 0)).not.toBe(idSource);
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 3, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 3, 0)).toBe('Workspace 3');
+    it('should verify annotation side panel for Pasted Annotation with CUSTOM properties on Same Drawing', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/16" = 1\'');
     });
   });
 
-  describe('Copy Paste Rectangular Workspace Annotation with CUSTOM name and CALIBRATED scale on SAME DRAWING via Context Menu and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 5);
-    const groupIdSource = _stateHandler.GetAnnotationPropertyValue('groupId', 4, 0);
-    const idSource = _stateHandler.GetAnnotationPropertyValue('id', 4, 0);
-
+  describe('Copy Paste Rectangular Workspace Annotation with CUSTOM name and CALIBRATED scale on SAME DRAWING via Context Menu and verify side panel properties', () => {
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord900,
@@ -144,36 +105,20 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 350, 'copy');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 350, 'paste');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(700, 350);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 5, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 5, 0)).not.toBe(groupIdSource);
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 5, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 5, 0)).not.toBe(idSource);
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 5, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 5, 0)).toBe('Workspace 4');
+    it('should verify annotation side panel for Pasted Annotation with CUSTOM name and CALIBRATED scale on Same Drawing', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('0.56" = 1\'');
     });
   });
 
-  describe('Copy Paste Rectangular Annotation with DEFAULT properties on DIFFERENT DRAWING with DIFFERENT SCALE via ShortCut Key and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 6);
-
+  describe('Copy Paste Rectangular Annotation with DEFAULT properties on DIFFERENT DRAWING with DIFFERENT SCALE via ShortCut Key and verify side panel properties', () => {
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord300,
@@ -191,36 +136,20 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await browser.sleep(500);
       await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 100, 'v');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 150);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0)).toBeDefined();
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 0)).toBeDefined();
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 0, 0)).toBe('Workspace 1');
+    it('should verify annotation side panel properties for Pasted Annotation with DEFAULT properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/16" = 1\'');
     });
   });
 
   describe('Copy Paste Rectangular Annotation with CUSTOM properties on DIFFERENT DRAWING with DIFFERENT SCALE via ShortCut Key and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 7);
-
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord300,
@@ -239,36 +168,20 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await browser.sleep(500);
       await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 250, 'v');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 250);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 1, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 1, 0)).toBeDefined();
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 1, 0)).toBeDefined();
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 1, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 1, 0)).toBe('Workspace 2');
+    it('should verify annotation side panel properties for Pasted Annotation with CUSTOM properties on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/16" = 1\'');
     });
   });
 
   describe('Copy Paste Rectangular Annotation with CUSTOM name and CALIBRATED scale on DIFFERENT DRAWING with DIFFERENT SCALE via ShortCut Key and verify properties', () => {
-    const drawingId = _stateHandler.GetDrawingPropertyValue('id', 8);
-
     beforeAll(async () => {
       const xArray = [
         CoordinatesResources.XCoord300,
@@ -288,30 +201,17 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await browser.sleep(500);
       await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 350, 'v');
       await browser.sleep(1000);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(350, 350);
     });
 
-    it('should verify annotation DRAWING ID property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 2, 0)).toBe(drawingId);
-    });
-
-    it('should verify annotation GROUP ID property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupId', 2, 0)).toBeDefined();
-    });
-
-    it('should verify annotation GROUP TYPE property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 2, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation ID property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('id', 2, 0)).toBeDefined();
-    });
-
-    it('should verify annotation TYPE property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('type', 2, 0)).toBe('rectangleWorkspace');
-    });
-
-    it('should verify annotation Label property for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('label', 2, 0)).toBe('Workspace 3');
+    it('should verify annotation side panel properties for Pasted Annotation with CUSTOM name and CALIBRATED on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+      expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsWorkspaceName()).toBe('customRectWS');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('0.06" = 1\'');
     });
   });
+
 });
