@@ -66,7 +66,8 @@ export const environment: IEnvironment = {
     insertPoint: false,
     createJobs: false,
     drawingCompare: false,
-    keyboardShortcuts: false
+    keyboardShortcuts: false,
+    multiPageRuns: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

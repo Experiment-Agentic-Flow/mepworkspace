@@ -66,7 +66,8 @@ export const environment: IEnvironment = {
     insertPoint: false,
     createJobs: false,
     drawingCompare: false,
-    keyboardShortcuts: false
+    keyboardShortcuts: false,
+    multiPageRuns: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
