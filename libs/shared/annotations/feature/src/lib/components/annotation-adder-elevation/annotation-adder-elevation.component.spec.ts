@@ -2,10 +2,11 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import {Observable} from 'rxjs/Observable';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import {TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
 import { ElementRef } from '@angular/core';
 
 describe('AnnotationAdderElevationComponent', () => {
@@ -105,7 +106,7 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture.detectChanges();
     flush();
 
-    expect(component.selectedAnnotationHasAdderOrElevation).toBe('adder');
+    expect(component.selectedAnnotationAdderElevationString).toBe('adder');
     expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
     expect(component.editAdderElevation.nativeElement.min).toEqual('0');
   }));
@@ -118,22 +119,57 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture.detectChanges();
     flush();
 
-    expect(component.selectedAnnotationHasAdderOrElevation).toBe('elevation');
+    expect(component.selectedAnnotationAdderElevationString).toBe('elevation');
     expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
     expect(component.editAdderElevation.nativeElement.min).toEqual('-9999');
   }));
 
-  it('adderLabel should return true if selected annotation has adder', () => {
-    component.selectedAnnotationHasAdderOrElevation = 'adder';
-    expect(component.adderLabel).toBeTruthy();
-  });
+  describe('adderElevationLabel', () =>{
+    it('should return adder label when the selected annotation\'s string is adder', () =>{
+      component.selectedAnnotationAdderElevationString = 'adder';
+      component.adderElevationMode = 'Adder';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
 
-  it('adderLabel should return if selected annotation has null then it should take preference from user setting', () => {
+      component.adderElevationLabel;
+      fixture.detectChanges();
 
-    component.selectedAnnotationHasAdderOrElevation = null;
-    component.adderElevationMode = 'Adder';
-    expect(component.adderLabel).toBeTruthy();
-  });
+      expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.annotationDetails.adderLabel');
+    })
+    it('should return elevation label when the selected annotation\'s string is elevation', () => {
+      component.selectedAnnotationAdderElevationString = 'elevation';
+      component.adderElevationMode = 'Adder';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      component.adderElevationLabel;
+      fixture.detectChanges();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.annotationDetails.elevationLabel');
+    })
+    it('should return adder label when the selected annotation\'s string is null and user preference is adder', () =>{
+      component.selectedAnnotationAdderElevationString = null;
+      component.adderElevationMode = 'Adder';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      component.adderElevationLabel;
+      fixture.detectChanges();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.annotationDetails.adderLabel');
+    })
+    it('should return Elevation label when the selected annotation\'s string is null and user preference is elevation', () => {
+       component.selectedAnnotationAdderElevationString = null;
+       component.adderElevationMode = 'Elevation';
+       const translocoService = TestBed.inject(TranslocoService);
+       spyOn(translocoService, 'translate');
+
+       component.adderElevationLabel;
+       fixture.detectChanges();
+
+       expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.annotationDetails.elevationLabel');
+     })
+  })
 
   describe('adderElevation input keyup event', () => {
     it('should call selectedAnnotationAdderElevationChanged on the annotation facade if the form is valid', fakeAsync(() => {
@@ -146,6 +182,19 @@ describe('AnnotationAdderElevationComponent', () => {
       component.editAdderElevation.nativeElement.dispatchEvent(event);
       tick(1000);
       expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalled();
+    }));
+
+    it('should not call selectedAnnotationAdderElevationChanged on the annotation facade if the form is not valid', fakeAsync(() => {
+      const event = new KeyboardEvent('keyup', {});
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationFacade,'selectedAnnotationAdderElevationChanged');
+      annotationFacade.selectedAnnotationHasAdderOrElevation$ = of('adder');
+      component.ngAfterViewInit();
+      fixture.detectChanges();
+      component.updateAdderElevationForm.controls['editAdderOrElevationValue'].setValue('');
+      component.editAdderElevation.nativeElement.dispatchEvent(event);
+      tick(1000);
+      expect(annotationFacade.selectedAnnotationAdderElevationChanged).not.toHaveBeenCalled();
     }));
   });
 

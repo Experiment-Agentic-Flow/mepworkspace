@@ -15,7 +15,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
   updateAdderElevationForm: FormGroup;
   showAdderElevationForm = false;
   adderElevationMode = '';
-  selectedAnnotationHasAdderOrElevation: string;
+  selectedAnnotationAdderElevationString: string;
   hasDifferentAddersOrElevations = false;
   unsubscribe = new Subject();
 
@@ -63,7 +63,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
     this.annotationsFacade.selectedAnnotationHasAdderOrElevation$
       .pipe(takeUntil(this.unsubscribe), filter(() => !!this.editAdderElevation))
       .subscribe((adderOrElevation) => {
-        this.selectedAnnotationHasAdderOrElevation = adderOrElevation
+        this.selectedAnnotationAdderElevationString = adderOrElevation
         switch(adderOrElevation){
           case 'adder':
             this.adderElevationControl.setValidators(
@@ -83,20 +83,19 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
 
     fromEvent<any>(this.editAdderElevation.nativeElement, 'keyup')
       .pipe(takeUntil(this.unsubscribe),
-          map(event => event.target.value),
+          map(event => parseFloat(event.target.value)),
           debounceTime(1000),
           distinctUntilChanged())
       .subscribe(value => {
         if (this.updateAdderElevationForm.controls['editAdderOrElevationValue'].valid){
-          this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationHasAdderOrElevation || this.adderElevationMode.toLowerCase());
+          this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationAdderElevationString || this.adderElevationMode.toLowerCase());
         }
       });
   }
 
   get adderElevationLabel(): string {
-    const key =  this.selectedAnnotationHasAdderOrElevation === 'adder' ||
-    (!this.selectedAnnotationHasAdderOrElevation && this.adderElevationMode === 'Adder')
-    ? 'adderLabel' : 'elevationLabel';
+    const key = this.selectedAnnotationAdderElevationString === 'adder' || (!this.selectedAnnotationAdderElevationString && this.adderElevationMode === 'Adder')
+                ? 'adderLabel' : 'elevationLabel';
     return this.translocoService.translate('sharedAnnotations.annotationDetails.' + key);
   }
 }

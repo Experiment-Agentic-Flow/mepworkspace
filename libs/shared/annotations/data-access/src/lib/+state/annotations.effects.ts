@@ -418,7 +418,7 @@ export class AnnotationsEffects {
         groupId: selectedAnnotationGroup.id,
         selectedAnnotationIds,
         adderOrElevation:  action.adderOrElevation,
-        adderElevationValue: parseFloat(action.value+''),
+        adderElevationValue: action.value,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;
