@@ -710,19 +710,19 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('setSelectedAnnotationId', () => {
-    it('should set setSelectedAnnotationId', () => {
-      const action = annotationsActions.setSelectedAnnotationId('id-123');
+  describe('setSelectedAnnotationIds', () => {
+    it('should set setSelectedAnnotationIds', () => {
+      const action = annotationsActions.setSelectedAnnotationIds(['id-123']);
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationId).toEqual('id-123');
+      expect(result.selectedAnnotationIds).toEqual(['id-123']);
     });
   });
 
-  describe('clearSelectedAnnotationId', () => {
-    it('should clear clearSelectedAnnotationId', () => {
-      const action = annotationsActions.clearSelectedAnnotationId();
+  describe('clearSelectedAnnotationIds', () => {
+    it('should clear clearSelectedAnnotationIds', () => {
+      const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationId).toBeNull();
+      expect(result.selectedAnnotationIds).toBeNull();
     });
   });
   describe('setSelectedCountAnnotations', () => {

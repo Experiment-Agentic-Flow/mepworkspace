@@ -19,7 +19,7 @@
 
         <ng-template #panelContent>
           <mep-annotation-style></mep-annotation-style>
-          <mep-annotation-point-text></mep-annotation-point-text>
+          <mep-annotation-point-text *ngIf="showPointText"></mep-annotation-point-text>
           <mep-annotation-layer></mep-annotation-layer>
           <mep-annotation-details></mep-annotation-details>
           <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
