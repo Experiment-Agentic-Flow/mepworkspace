@@ -140,7 +140,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
-  @Output() drawingCompareModeActivated: EventEmitter<boolean> = new EventEmitter<any>();
+  @Output() activateDrawingCompareMode: EventEmitter<boolean> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
   isDrawingSelectedToCompare = false;
@@ -1299,7 +1299,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
   compareDrawings() {
     this.isDrawingCompareListDialogVisible = false;
-    this.drawingCompareModeActivated.emit();
+    this.activateDrawingCompareMode.emit();
   }
 
   onShowRepeatSearch(): void {

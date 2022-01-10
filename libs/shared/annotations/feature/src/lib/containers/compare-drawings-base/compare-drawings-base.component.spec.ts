@@ -42,9 +42,9 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   it('should emit deactivate drawing compare mode event to graphical takeoff', () => {
-    spyOn(component.deactivateDrawingCompareModeInBase, 'emit');
-    component.onDeactivateDrawingCompareModeInBase();
-    expect(component.deactivateDrawingCompareModeInBase.emit).toHaveBeenCalled();
+    spyOn(component.deactivateDrawingCompareMode, 'emit');
+    component.onDeactivateDrawingCompareMode();
+    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
   });
 
   it('should open left navigation panel', () => {

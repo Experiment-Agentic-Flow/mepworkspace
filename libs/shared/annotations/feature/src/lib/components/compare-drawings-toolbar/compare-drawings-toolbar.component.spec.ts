@@ -40,8 +40,8 @@ describe('CompareDrawingsToolbarComponent', () => {
   }); */
 
   it('should deactivate the drawing compare mode on click of cancel button', () => {
-    spyOn(component.deactivateDrawingCompareModeInToolBar, 'emit');
+    spyOn(component.deactivateDrawingCompareMode, 'emit');
     component.cancelDrawingCompare();
-    expect(component.deactivateDrawingCompareModeInToolBar.emit).toHaveBeenCalled()
+    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled()
   });
 });

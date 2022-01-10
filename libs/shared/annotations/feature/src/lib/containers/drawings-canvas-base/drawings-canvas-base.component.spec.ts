@@ -3677,9 +3677,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should emit the activate drawing compare event to parent component', () => {
-      spyOn(component.drawingCompareModeActivated, 'emit');
+      spyOn(component.activateDrawingCompareMode, 'emit');
       component.compareDrawings();
-      expect(component.drawingCompareModeActivated.emit).toHaveBeenCalled();
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
     });
   });
   
