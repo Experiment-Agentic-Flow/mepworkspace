@@ -86,6 +86,11 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     combineLatest([wbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
+        if (this.selectedItems != null && this.selectedItems.length > 0) {
+          const selectedItemsExtended = this.mapExtendedNodes(wbsTreeList, this.selectedItems);
+          this.selectedItems = [];
+          selectedItemsExtended.forEach((selectedItem) => this.selectedNodesExtended.push(selectedItem));
+        }
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
@@ -144,9 +149,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      if (this.selectedItems != null) {
-        nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
-      }
+      nodeExtended.isSelected = this.selectedNodesExtended.some((selectedItem) => selectedItem.id === node.id);
 
       return nodeExtended;
     });
