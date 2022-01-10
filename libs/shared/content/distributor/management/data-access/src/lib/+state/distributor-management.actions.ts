@@ -42,7 +42,7 @@ export const deleteDistributorFailure = createAction(MyDistributorsActionTypes.D
 
 export const searchDistributors = createAction(
   MyDistributorsActionTypes.SearchDistributors,
-  props<{ payload: { zipCode: string; distance: number; industry: string } }>()
+  props<{ payload: { zipCode: string; distance: number; industryTypes: string[]; } }>()
 );
 
 export const searchDistributorsSuccess = createAction(

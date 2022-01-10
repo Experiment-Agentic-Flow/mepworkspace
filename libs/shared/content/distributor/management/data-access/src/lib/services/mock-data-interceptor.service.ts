@@ -14,22 +14,13 @@ export class MockDataInterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     const distributorUrl = 'cloud.dev.api.trimblecloud.com/topaz/distributor-relationship/v3';
+    const searchDistributorsIndex = request.url.indexOf(`${distributorUrl}/locations`);
     const index = request.url.indexOf(distributorUrl);
-    if (index >= 0) {
+
+    if (searchDistributorsIndex === -1 && index >= 0) {
       const replaceUrl = 'api/distributors';
       const queryString = request.url.slice(index + distributorUrl.length);
       if (queryString !== '') {
-        if (finalRequest.method === 'GET') {
-          finalRequest = request.clone({ url: replaceUrl });
-          return next.handle(finalRequest).pipe(
-            filter((event) => event instanceof HttpResponse),
-            delay(2000), // Simulate real-world delay
-            map((event: HttpResponse<any>) =>
-              event.clone({ body: { items: this.applySearchQuery(event.body, queryString) } })
-            )
-          );
-        }
-
         if (finalRequest.method === 'POST') {
           const newBody = { ...request.body };
           newBody.id = Guid.create().toString();
@@ -56,37 +47,7 @@ export class MockDataInterceptService implements HttpInterceptor {
       }
       finalRequest = request.clone({ url: replaceUrl + queryString });
     }
+
     return next.handle(finalRequest);
-  }
-
-  private applySearchQuery(responseBody: any[], queryString: string) {
-    const searchParams = new URLSearchParams(queryString);
-    const zipCode = searchParams.get('zipCode');
-    const distance = Number.parseInt(searchParams.get('distance'), 10);
-    const industry = searchParams.get('industry');
-
-    return responseBody
-      .filter((distributor) => {
-        return (
-          (distance === -1 ||
-            distributor.zipCodeDistances?.filter(
-              (zipCodeDistance) => zipCodeDistance.zipCode === zipCode && zipCodeDistance.distance <= distance
-            ).length > 0) &&
-          distributor.industry === industry
-        );
-      })
-      .map((distributor) => {
-        return {
-          ...distributor,
-          distance: distributor.zipCodeDistances?.find((zipCodeDistance) => zipCodeDistance.zipCode === zipCode)
-            ?.distance,
-        };
-      })
-      .map((distributor) => {
-        return {
-          ...distributor,
-          status: DistributorStatus.Available,
-        };
-      });
   }
 }

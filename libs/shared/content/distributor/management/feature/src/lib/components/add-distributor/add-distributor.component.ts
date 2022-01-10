@@ -64,10 +64,26 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.industries = Object.entries(this.translocoService.translateObject('distributorManagement.addDistributors.industries')).map(([key, value]) => ({
-      industryKey: key,
-      industryValue: value,
-    }));
+    this.industries = [
+      {
+        industryKey: 'M',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Mechanical'
+        ),
+      },
+      {
+        industryKey: 'P',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Plumbing'
+        ),
+      },
+      {
+        industryKey: 'E',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Electrical'
+        ),
+      },
+    ];
     this.gridOptions = this.setupGridOptions();
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required]),
@@ -88,7 +104,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
       this.distanceControl.value.distance,
-      this.industryControl.value.industryKey
+      [this.industryControl.value.industryKey]
     );
   }
 

@@ -32,10 +32,12 @@ export class DistributorManagementEffects {
       ofType(DistributorManagementActions.searchDistributors),
       switchMap((action) =>
         this.distributorManagementService
-          .searchDistributors(action.payload.zipCode, action.payload.distance, action.payload.industry)
+          .searchDistributors(action.payload.zipCode, action.payload.distance, action.payload.industryTypes)
           .pipe(
             map((distributors: Distributor[]) =>
-              DistributorManagementActions.searchDistributorsSuccess({ payload: distributors })
+              DistributorManagementActions.searchDistributorsSuccess({
+                payload: distributors.map((distributor) => <Distributor>{ ...distributor, status: 'Available' }),
+              })
             ),
             catchError(() => {
               return of(DistributorManagementActions.searchDistributorsFailure());
