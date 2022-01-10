@@ -252,28 +252,6 @@ describe('LoginEffects', () => {
     );
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
-    const subject: LoginEffects = TestBed.inject(LoginEffects);
-
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
-
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
-  });
-
-  it('should dispatch CheckoutLicense on TermsActions.acceptedTermsSuccess action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
-    const subject: LoginEffects = TestBed.inject(LoginEffects);
-
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
-
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
-  });
-
   function expectNavigatedTo(path: string) {
     expect(routerStub.navigate).toHaveBeenCalledWith([path]);
   }
