@@ -97,6 +97,10 @@ describe('PriceResultsComponent', () => {
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     });
 
+    it('should have the spinner disabled initially', () => {
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
+
     it('should use correlation id to get datasource configured', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
@@ -175,6 +179,15 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should reactivate the grid spinner when status closes with success', () => {
+      component.isGridLoadPanelDisabled = true;
+      
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
   });
 
