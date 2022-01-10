@@ -16,6 +16,7 @@
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
     "paste": "Coller",
+    "multiPageRun": "Multipage exécution",
     "adder": {
       "enable": "Activer les additionneurs",
       "disable": "Désactiver les additionneurs"
