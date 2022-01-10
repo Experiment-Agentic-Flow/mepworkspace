@@ -14,7 +14,9 @@
     "applySelections": "Appliquer les sélections",
     "applySelectionsTooltip": "Appliquer les sélections",
     "applySelectionsDisabledTooltip": "Pour appliquer les sélections, sélectionnez d'abord les prix",
-    "selectLowestPrice": "Sélectionner le prix le plus bas"    
+    "selectLowestPrice": "Sélectionner le prix le plus bas",
+    "of": "of",
+    "itemsSelected": "articles sélectionnés"
   },
   "priceResultsGrid": {
     "itemDescription": "Description de l'élément",
