@@ -15,14 +15,20 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.navigationFacade.setIsSidebarShown(false);
+    this.updateSideBarSettings(false);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.deactivateDrawingCompareMode.emit();
   }
 
+  updateSideBarSettings(state: boolean): void {
+    setTimeout(() => {
+      this.navigationFacade.setIsSidebarShown(state);
+    }, 0);
+  }
+
   ngOnDestroy(): void {
-    this.navigationFacade.setIsSidebarShown(true);
+    this.updateSideBarSettings(true);
   }
 }

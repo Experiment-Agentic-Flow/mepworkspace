@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -36,9 +36,9 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   it('should close left navigation panel', () => {
-    spyOn(navigationFacade,'setIsSidebarShown');
+    spyOn(component,'updateSideBarSettings');
     component.ngOnInit();
-    expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+    expect(component.updateSideBarSettings).toHaveBeenCalledWith(false);
   });
 
   it('should emit deactivate drawing compare mode event to graphical takeoff', () => {
@@ -48,8 +48,19 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   it('should open left navigation panel', () => {
-    spyOn(navigationFacade,'setIsSidebarShown');
+    spyOn(component,'updateSideBarSettings');
     component.ngOnDestroy();
-    expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    expect(component.updateSideBarSettings).toHaveBeenCalledWith(true);
   });
+
+  it('should update the settings for sidebar when updateSideBarSettings is called', fakeAsync(() => {
+    spyOn(navigationFacade,'setIsSidebarShown');
+    component.updateSideBarSettings(true);
+    tick(100);
+    fixture.detectChanges()
+
+    fixture.whenStable().then(() => {
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalled();
+    })
+  }));
 });
