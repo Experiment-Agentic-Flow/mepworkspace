@@ -1980,4 +1980,37 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
+
+  describe('updateObjectPointText', () => {
+    let groupObj1: { groupId: string; id: string; pointText:{}; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      groupObj1 = { groupId: 'gid1', id: 'go1',pointText:{},  dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with pointtext', () => {
+      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], pointText:"test" };
+      canvasManager.updateObjectPointText(properties);
+
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+    it('should not allow to save objects if group id and selected annotation ids are undefined', () => {
+      const properties = { groupId: undefined, selectedAnnotationIds: undefined };
+      canvasManager.updateObjectPointText(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+  });
 });

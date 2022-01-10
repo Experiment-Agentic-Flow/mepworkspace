@@ -755,7 +755,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-1',
             annotations: [
@@ -775,7 +775,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-2',
-          selectedAnnotationId: 'id-1',
+          selectedAnnotationIds: ['id-1'],
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-2',
             annotations: [
@@ -807,7 +807,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-2',
-          selectedAnnotationId: 'id-1',
+          selectedAnnotationIds: ['id-1'],
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-2',
             annotations: [
@@ -840,7 +840,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -871,7 +871,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -902,7 +902,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -930,6 +930,115 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual(selectedAnnotations);
     });
   });
+  describe('getSelectedPointText', () => {
+    it('should return selectedAnnotation if it is having selected annotationid when grouptype is connectedLine', () => {
+      const connectedLineAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-2'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [connectedLineAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getSelectedPointText(storeState);
+      expect(result).toEqual([circleAnnotation]);
+    });
+    it('should return selectedAnnotation if it is having selected annotationid when grouptype is pointGroup', () => {
+      const pointGroupAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [pointGroupAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
+      const result = annotationsQuery.getSelectedPointText(storeState);
+      expect(result).toEqual([pointGroupAnnotation]);
+    });
+   
+    it('should return empty array when group is other than pointgroup and connectedline , ', () => {
+      const annotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.stickyNote,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [annotation],
+            },
+          ],
+        },
+      };
+      const result = annotationsQuery.getSelectedPointText(storeState);
+      expect(result).toEqual([]);
+    });
+    it('should return empty array when group is other than pointgroup and connectedline hh , ', () => {
+      const annotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.stickyNote,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: undefined,
+          annotationGroups:undefined,
+          selectedAnnotationIds :['test-1']
+        },
+      };
+      const result = annotationsQuery.getSelectedPointText(storeState);
+      expect(result).toEqual([]);
+    });
+   
+  });
+
 
   describe('getSelectedConnectedLineCircleAnnotation', () => {
     it('should return selectedAnnotation with adder value if it is having selected annotationId when grouptype is connectedLine and type is circle', () => {
@@ -937,7 +1046,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -968,7 +1077,7 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
         },
       };
       expect(annotationsQuery.getSelectedConnectedLineCircleAnnotation(storeState)).toEqual(undefined);
@@ -981,7 +1090,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -1006,7 +1115,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -1082,7 +1191,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -1107,7 +1216,7 @@ describe('Annotations Selectors', () => {
         annotations: {
           ...storeState.annotations,
           selectedAnnotationGroupId: 'id-1',
-          selectedAnnotationId: 'test-1',
+          selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',

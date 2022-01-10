@@ -1,17 +1,18 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { Subject } from 'rxjs';
-import { takeUntil, takeWhile } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile } from 'rxjs/operators';
+import { fromEvent } from 'rxjs';
 
 @Component({
   selector: 'mep-annotation-point-text',
   templateUrl: './annotation-point-text.component.html',
   styleUrls: ['./annotation-point-text.component.scss']
 })
-export class AnnotationPointTextComponent implements OnInit, OnDestroy {
+export class AnnotationPointTextComponent implements  AfterViewInit, OnDestroy {
+  @ViewChild('updatePointTextInput') updatePointTextInput: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
   selctedCountAnnotations : Annotation[];
@@ -24,19 +25,31 @@ export class AnnotationPointTextComponent implements OnInit, OnDestroy {
     });
    }
 
-  ngOnInit(): void {
-    this.annotationsFacade.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedAnnotations => {
-      this.selctedCountAnnotations = selctedAnnotations;
-      if (this.selctedCountAnnotations?.length === 1) {
-          this.pointText.setValue(this.selctedCountAnnotations[0].pointText);      
-      }
-     else{
-      this.pointText.setValue('');
-     }
-    });
-  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+ 
+  ngAfterViewInit(): void {
+    this.annotationsFacade.selectedPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedpointText => {
+      this.selctedCountAnnotations = selctedpointText;
+      
+      if (this.selctedCountAnnotations?.length === 1) {
+        this.pointText.setValue(this.selctedCountAnnotations[0].pointText);      
+    }
+   else{
+    this.pointText.setValue('');
+   }
+    });
+
+    fromEvent<any>(this.updatePointTextInput.nativeElement, 'keyup')
+    .pipe(takeUntil(this.unsubscribe$),
+        map(event => event.target.value),
+        debounceTime(1000),
+        distinctUntilChanged())
+    .subscribe(value => {
+        this.annotationsFacade.selectedAnnotationPointTextChanged(value);  
+    });
   }
 }

@@ -1034,7 +1034,58 @@ const mockStyle = {
       );
     });
   });
+  describe('annotationPointTextChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+      const selectedAnnotationIds = ['test-1', 'test-2'];
+      const mockCommand = <any>{
+        command: 'updateObjectPointText',
+        commandArgs: {
+          groupId: 'group-id',
+          pointText: text,
+          selectedAnnotationIds,
+        },
+        executeImmediately: true,
+      };
 
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
+        })
+      );
+    });
+    it('should dispatch action when selectedAnnotationGroup is null', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+      const selectedAnnotationIds = ['test-1', 'test-2']
+      const mockCommand = <any>{
+        command: 'updateObjectPointText',
+        commandArgs: {
+          groupId: 'group-id',
+          pointText: text,
+          selectedAnnotationIds,
+        },
+        executeImmediately: true,
+      };
+
+      annotationFacade.selectedAnnotationGroup$ = of(null);
+      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
+        })
+      );
+    });
+  });
   describe('includeInCountChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);

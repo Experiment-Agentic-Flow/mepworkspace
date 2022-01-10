@@ -29,11 +29,13 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
   selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
   selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationAdderElevationValue$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevationValue);
+  selectedPointText$ = this.store.select(annotationsQuery.getSelectedPointText);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -118,12 +120,12 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 
-  setSelectedAnnotationId(annotationId: string){
-    this.store.dispatch(AnnotationActions.setSelectedAnnotationId(annotationId));
+  setSelectedAnnotationIds(annotationIds: string[]){
+    this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
   }
-
-  clearSelectedAnnotationId(){
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotationId());
+ 
+  clearSelectedAnnotationIds(){
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
   }
 
   includeInCount(counted: boolean){
@@ -132,6 +134,10 @@ export class AnnotationsFacade {
 
   selectedAnnotationNoteTextChanged(text: string) {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
+  }
+
+  selectedAnnotationPointTextChanged(pointText: string) {
+    this.store.dispatch(AnnotationActions.annotationPointTextChanged(pointText));
   }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));

@@ -114,6 +114,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() panelHeight: any;
     @Input() panelTopPosition: any;
     @Input() showBusy;
+    @Input() showPointText;
 
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
@@ -310,6 +311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
         
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.selectedPointText$ = of([]);
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
     annotationsFacade.currentAnnotation$ = of();
@@ -319,7 +321,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.isAnnotationScaleUpdated$ = of();
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
     spyOn(annotationsFacade,'saveAnnotationGroups');
-
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
 
@@ -388,6 +389,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
+  it('should call selectedPointText$', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'test' }];
+    annotationsFacade.selectedPointText$ = of(groups);
+
+    fixture.detectChanges();
+    component.showPointText$.subscribe(data => {
+      expect(data).toBeFalsy();
+    })
+  })
 
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
@@ -1543,6 +1554,15 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacadeSpy).toHaveBeenCalled();
       });
     });
+    describe('selectionClearedCallBack', () => {
+      it('should clear selectedAnnotationId on selectionClearedCallBack gg ff', () => {   
+ 
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: {_objects:[{groupId:'124',takeoffId:'123456', id: 'foo42'}]} , takeoffId:'123456'} };
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+      expect(event.data.targetObject._objects.length).toEqual(1)
+      });
+    });
 
     describe('addersOrElevationsModeCallback', () => {
       it(`should toggle the adder-elevation pane visibility`, () => {
@@ -2018,6 +2038,26 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
+        });
+      });
+      describe('should call clearSelectedAnnotationIds ', () => {
+        const takeoffId = null;
+
+        it(`should call clearSelectedAnnotationIds if annotation type is connectedLine && pointgroup `, () => {
+          const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+        
+         const clearSelectedAnnotationIdsSpy =   spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
+        
+          component.onDataChanged(fakeEvent);
+
+         expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
+       
         });
       });
 
