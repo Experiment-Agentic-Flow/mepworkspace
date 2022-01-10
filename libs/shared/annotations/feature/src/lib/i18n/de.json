@@ -96,15 +96,15 @@
     "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
   },
   "drawingCompare" : {
-    "title": "Drawing Compare",
-    "compareButton": "Compare",
-    "cancelButton": "Cancel",
-    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
+    "title": "Zeichnung vergleichen",
+    "compareButton": "Vergleichen",
+    "cancelButton": "Abbrechen",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
     "name": "Name",
-    "scale": "Scale",
-    "uploaded": "Uploaded",
-    "noDrawings": "No Drawings",
-    "noScaleSet": "No Scale Set"
+    "scale": "Massstab",
+    "uploaded": "Hochgeladen",
+    "noDrawings": "Keine Zeichnungen",
+    "noScaleSet": "Kein Massstab gesetzt"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
