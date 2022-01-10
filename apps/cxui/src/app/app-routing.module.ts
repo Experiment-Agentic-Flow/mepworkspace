@@ -102,7 +102,7 @@ const routes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [BrowserModule, RouterModule.forRoot(routes)],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

@@ -30,7 +30,7 @@ import { httpLoader } from './transloco.loader';
     BrowserModule,
     TeklamepQuickconnectorShellModule,
     TeklamepSharedErrorModule,
-    RouterModule.forRoot([]),
+    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     EffectsModule.forRoot([]),
     StoreModule.forRoot(
       {},

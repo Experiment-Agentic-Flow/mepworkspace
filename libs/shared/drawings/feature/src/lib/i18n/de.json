@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "continue": "Fortsetzen",
     "selectSystems": "Weiter: Systeme",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "nextTakeOff": "Weiter: Stückliste erstellen",
+    "noScaleSet": "Kein Massstab gesetzt"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",

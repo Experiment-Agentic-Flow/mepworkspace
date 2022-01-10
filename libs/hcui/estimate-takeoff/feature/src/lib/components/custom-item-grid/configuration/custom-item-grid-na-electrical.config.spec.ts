@@ -10,12 +10,11 @@ import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electric
 describe('CustomItemGridNaElectricalConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() { },
+      translate() {},
     };
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
-      isEditCustomItemsEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
