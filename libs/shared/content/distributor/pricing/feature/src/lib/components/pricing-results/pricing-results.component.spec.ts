@@ -17,7 +17,6 @@ import { PricingResultsComponent } from './pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
-import { selectDistributors } from '../../../../../data-access/src/lib/+state/distributor-pricing.actions';
 
 class StubComponent {}
 
@@ -524,7 +523,7 @@ describe('PriceResultsComponent', () => {
       expect(mepGrid.gridOptions.summary.groupItems).toContain(
         jasmine.objectContaining({
           column: '1',
-          summaryType: 'distributorSelectedPriceSum',
+          summaryType: 'distributorPricesSum',
           showInGroupFooter: false,
           alignByColumn: true,
         })
@@ -599,7 +598,7 @@ describe('PriceResultsComponent', () => {
       expect(mepGrid.gridOptions.summary.totalItems[2]).toEqual(
         jasmine.objectContaining({
           column: '1',
-          summaryType: 'distributorSelectedPriceSum',
+          summaryType: 'distributorPricesSum',
         })
       );
     });
