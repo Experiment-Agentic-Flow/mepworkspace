@@ -36,6 +36,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
+  showVerticalLength$: Observable<string>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
     super();
@@ -92,6 +93,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       .pipe(map(([selectedSegmentLength, scaleType]) => {
         return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
       }));
+    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showVerticalLength'));
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {

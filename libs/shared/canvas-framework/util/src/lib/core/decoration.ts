@@ -147,7 +147,9 @@ export default class Decoration {
         if (!object.visible) {
           //if object is not visible we really shouldnt be showing the decoration
           showDecoration = false;
-        } else if (decoration.persist && Config.showAdderAndElevation) {
+        } else if (decoration.persist && Config.showAdderAndElevation && ['adderDecoration', 'elevationDecoration'].includes(decoration.specialType)) {
+          showDecoration = true;
+        } else if (decoration.persist && Config.showPointText && decoration.specialType === 'textDecoration') {
           showDecoration = true;
         }
 
@@ -175,6 +177,8 @@ export default class Decoration {
           let visible = true;
           if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
             visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
+          } else if (decoration.specialType === 'textDecoration') {
+            visible = Boolean(Config.showPointText);
           }
 
           decoration.visible = decoration.isVisible = visible;

@@ -39,7 +39,8 @@ export class CanvasSettingsComponent implements OnChanges {
       verticalLength: [this.canvasSettingsViewModel.verticalLength, [Validators.required]],
       adderValue: [{ value: this.canvasSettingsViewModel.adderValue, disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false }, [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(\.[0-9]{1,2})?$'), Validators.min(0)]],
       showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas],
-      showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength]
+      showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength],
+      showVerticalLength: [this.canvasSettingsViewModel.showVerticalLength]
     });
 
   }

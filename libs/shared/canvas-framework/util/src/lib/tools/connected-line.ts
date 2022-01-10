@@ -695,7 +695,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations = Config.showAdderAndElevation; // force to display the elevation and cross point
       elevationPoint.updateDecorations(false);
       elevationPoint.showDecorations(true, true);
     }

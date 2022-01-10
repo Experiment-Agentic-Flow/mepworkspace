@@ -18,7 +18,8 @@
     "stylesSettings": "Stile",
     "segmentLength": "Segmentlänge",
     "showWhenSelected": "Bei Auswahl anzeigen",
-    "showNever": "Nie anzeigen"
+    "showNever": "Nie anzeigen",
+    "showAlways": "Immer anzeigen"
   },
   "polarSettings": {
     "polarSettings": "Polar-Einstellungen",

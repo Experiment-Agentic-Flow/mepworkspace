@@ -37,18 +37,30 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="enableShowOnDrawingFeature$ | async">
-      <div>
-        <h3>{{ t('canvasSettings.showOnCanvas') }}
-        </h3>
+    <div *ngIf="enableShowOnDrawingFeature$ | async">
+      <h3>{{ t('canvasSettings.showOnCanvas') }}</h3>
+    
+      <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
+        <label>{{ t('canvasSettings.verticalLength')}}</label>
+        <div>
+          <input type="radio" class="settings-radio-btn" value="Show always" formControlName="showVerticalLength">
+          <span class="label-text">{{ t('canvasSettings.showAlways')}}</span>
+          <div class="margin-top">
+            <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showVerticalLength">
+            <span class="label-text">{{ t('canvasSettings.showWhenSelected')}}</span>
+          </div>
+        </div>
       </div>
-      <label>{{ t('canvasSettings.segmentLength')}}</label>
-      <div>
-        <input type="radio" class="settings-radio-btn" value="Show when selected" formControlName="showSegmentLength">
-        <span class="label-text">{{ t('canvasSettings.showWhenSelected')}}</span>
-        <div class="margin-top">
-          <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showSegmentLength">
-          <span class="label-text">{{ t('canvasSettings.showNever')}}</span>
+    
+      <div class="form-group">
+        <label>{{ t('canvasSettings.segmentLength')}}</label>
+        <div>
+          <input type="radio" class="settings-radio-btn" value="Show when selected" formControlName="showSegmentLength">
+          <span class="label-text">{{ t('canvasSettings.showWhenSelected')}}</span>
+          <div class="margin-top">
+            <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showSegmentLength">
+            <span class="label-text">{{ t('canvasSettings.showNever')}}</span>
+          </div>
         </div>
       </div>
     </div>
