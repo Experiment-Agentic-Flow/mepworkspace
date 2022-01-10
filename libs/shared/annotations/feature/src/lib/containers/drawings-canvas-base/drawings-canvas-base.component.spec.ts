@@ -1553,15 +1553,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacadeSpy).toHaveBeenCalled();
       });
-    });
-    describe('selectionClearedCallBack', () => {
-      it('should clear selectedAnnotationId on selectionClearedCallBack gg ff', () => {   
- 
-        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: {_objects:[{groupId:'124',takeoffId:'123456', id: 'foo42'}]} , takeoffId:'123456'} };
-        component.onNotifyUser(event);
-        fixture.detectChanges();
+    }); 
+    it('should set multiple objects on onNotifyUser ', () => {
+
+      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] }, takeoffId: '123456' } };
+      component.onNotifyUser(event);
+      fixture.detectChanges();
       expect(event.data.targetObject._objects.length).toEqual(1)
-      });
     });
 
     describe('addersOrElevationsModeCallback', () => {
@@ -2051,13 +2049,13 @@ describe('DrawingsCanvasBaseComponent', () => {
             data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
           };
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-        
-         const clearSelectedAnnotationIdsSpy =   spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
-        
+
+          const clearSelectedAnnotationIdsSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
+
           component.onDataChanged(fakeEvent);
 
-         expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
-       
+          expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
+
         });
       });
 

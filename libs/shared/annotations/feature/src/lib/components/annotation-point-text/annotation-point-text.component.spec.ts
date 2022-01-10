@@ -44,7 +44,7 @@ describe('AnnotationPointTextComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedPointText$.subscribe((data) => {
-      expect(component.selctedCountAnnotations).toEqual(data);
+      expect(component.selectedCountAnnotations).toEqual(data);
       expect(component.pointText.value).toBe(data[0].pointText);
 
     });
@@ -55,11 +55,11 @@ describe('AnnotationPointTextComponent', () => {
 
     const fixture = TestBed.createComponent(AnnotationPointTextComponent);
     const component = fixture.componentInstance;
-    component.selctedCountAnnotations = undefined;
+    component.selectedCountAnnotations = undefined;
     fixture.detectChanges();
 
     annotationsFacade.selectedPointText$.subscribe((data) => {
-      expect(component.selctedCountAnnotations).toEqual(data);
+      expect(component.selectedCountAnnotations).toEqual(data);
       expect(component.pointText.value).toBe('');
     });
   });
