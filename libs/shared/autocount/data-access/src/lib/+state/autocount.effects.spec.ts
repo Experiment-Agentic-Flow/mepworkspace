@@ -209,7 +209,7 @@ describe('AutocountEffects', () => {
         },
       ];
 
-      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', height: 100, counts: counts });
+      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', counts: counts });
       actions$ = hot('-a-|', {
         a: action,
       });
@@ -232,7 +232,7 @@ describe('AutocountEffects', () => {
         },
       ];
 
-      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', height: 100, counts: counts });
+      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', counts: counts });
       actions$ = hot('-a', {
         a: action,
       });

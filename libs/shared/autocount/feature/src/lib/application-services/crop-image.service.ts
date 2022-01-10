@@ -10,7 +10,7 @@ export class CropImageService {
 
   async getDataUrls(areas: PatternSearchArea[], url: string, padding: number): Promise<string[]> {
     const result: string[] = [];
-    
+
     let img = this.imageCache[url];
 
     if (!img) {
@@ -46,12 +46,12 @@ export class CropImageService {
     return result;
   }
 
-  private invalidateCache () {
+  private invalidateCache() {
     this.imageCache = {};
     this.dataUrlCache = {};
   }
 
-  public async createImage(url: string): Promise<HTMLImageElement> {
+  private async createImage(url: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((resolve) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';

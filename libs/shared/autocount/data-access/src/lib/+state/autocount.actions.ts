@@ -62,7 +62,7 @@ export const deletePatternSearchMatchesFailure = createAction(
 
 export const updateCounts = createAction(
   '[Autocount] Update Counts',
-  (payload: { drawingUrl: string; height: number; counts: Count[] }) => payload
+  (payload: { drawingUrl: string; counts: Count[] }) => payload
 );
 
 export const updateCountsSuccess = createAction(

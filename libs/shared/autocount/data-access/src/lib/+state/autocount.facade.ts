@@ -44,7 +44,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.changeMatchSelection({ searchId, className, isSelected }));
   }
 
-  updateCounts(drawingUrl: string, height: number, counts: Count[]) {
-    this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, height, counts }));
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, counts }));
   }
 }

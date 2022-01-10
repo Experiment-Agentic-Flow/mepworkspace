@@ -66,8 +66,8 @@ export class SharedAnnotationStateService extends StateService {
   changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
     this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
   }
-  updateCounts(drawingUrl: string, height: number, counts: Count[]) {
-    this.autocountFacade.updateCounts(drawingUrl, height, counts);
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.autocountFacade.updateCounts(drawingUrl, counts);
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
   

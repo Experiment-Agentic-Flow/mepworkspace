@@ -146,7 +146,7 @@ describe('AutocountService', () => {
           height: 100,
         },
       ];
-      autocountService.getUpdatedCounts('test-url', 100, counts).subscribe((result) => {
+      autocountService.getUpdatedCounts('test-url', counts).subscribe((result) => {
         expect(result).toEqual({ data: [testSearch] });
         done();
       });

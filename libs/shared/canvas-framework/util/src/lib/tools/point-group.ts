@@ -163,12 +163,6 @@ export default class PointGroupTool extends AnnotationTool {
       runEnded: args.runEndedFromCanvas,
     });
     
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.updateCountCallback,
-      type: 'notify',
-      data: this.objectsToSave,
-    });
-
     this.resetToolState();
   }
 

@@ -49,18 +49,15 @@ export class AutocountService {
     return this.httpClient.post(`${this.config.autocountURI}/pattern/matches/` + id, matchClassnames);
   }
 
-  getUpdatedCounts(url: string, height: number, counts: Count[]) {
+  getUpdatedCounts(url: string, counts: Count[]) {
     const countRequest = {
       url,
       counts,
       options: {
-        // visual representation on the canvas and Cartesian coordindate plane are not the same
-        // image is further left than it looks on the canvas
-        offsetX: 10,
-        // image is further up that it looks on the canvas
-        offsetY: 10 + height,
+        offsetX: 0,
+        offsetY: 0,
         flipX: false,
-        flipY: true,
+        flipY: false,
       },
     };
     return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.autocountURI}/count/list`, countRequest);
