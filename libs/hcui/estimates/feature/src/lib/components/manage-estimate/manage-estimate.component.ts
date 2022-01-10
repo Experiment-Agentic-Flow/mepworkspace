@@ -64,6 +64,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   projects: ProjectModel[];
   isProjectRequired: boolean;
   projectSelectorPlaceholder: string;
+  selectedProjectId: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -127,7 +128,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
-   
+
     // this condition will be removed when estimates feature is part of the shared module
     if (this.applicationId === ApplicationType.Mep) {
       this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
@@ -222,6 +223,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onShowing() {
+    this.selectedProjectId = this.projectId;
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
 
@@ -257,7 +259,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   public get showWarningForInvalidProject() {
-    return this.isOnSubmit && this.isProjectRequired && this.projectId == null;
+    return this.isOnSubmit && this.isProjectRequired && this.selectedProjectId == null;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -275,8 +277,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
-    if (this.projectId && this.projectId !== NO_PROJECT) {
-      this.estimateViewModel.projectId = this.projectId;
+    if (this.selectedProjectId && this.selectedProjectId !== NO_PROJECT) {
+      this.estimateViewModel.projectId = this.selectedProjectId;
     }
     if (this.isNewEstimate) {
       this.setAppSettingsRequiredDataForNewEstimate();
@@ -318,7 +320,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     }
     if (this.isProjectSelectionEnabled) {
-      const selectedProject = this.projectId ? this.projects.find((item) => item.id === this.projectId) : null;
+      const selectedProject = this.selectedProjectId ? this.projects.find((item) => item.id === this.selectedProjectId) : null;
       this.setControlValue('projectSelector', selectedProject);
     }
   }
@@ -358,7 +360,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
-    if (this.isProjectRequired && !this.projectId) {
+    if (this.isProjectRequired && !this.selectedProjectId) {
       return true;
     }
     if (this.isNewEstimate) {
@@ -411,9 +413,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(event) {
-    this.projectId = event.id;
+    this.selectedProjectId = event.id;
     if (this.isNewEstimate) {
-      this.estimateStateService.setProjectId(this.projectId);
+      this.estimateStateService.setProjectId(this.selectedProjectId);
     }
   }
 }
