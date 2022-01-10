@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Takeoff without drawings",
     "continue": "Continue",
     "selectSystems": "Next: Systems",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "noScaleSet": "No Scale Set"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
