@@ -1,10 +1,11 @@
-import {ComponentFixture, fakeAsync, flush, TestBed, tick} from '@angular/core/testing';
-import {FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { ElementRef } from '@angular/core';
 
 describe('AnnotationAdderElevationComponent', () => {
@@ -23,12 +24,17 @@ describe('AnnotationAdderElevationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule],
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()],
       declarations: [AnnotationAdderElevationComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false}} }
+
       ],
     }).compileComponents();
   });
@@ -36,9 +42,8 @@ describe('AnnotationAdderElevationComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     component = fixture.componentInstance;
-
     const element = document.createElement('input');
-    component.adderElevationInput = new ElementRef<any>(element);
+    component.editAdderElevation = new ElementRef<any>(element);
     fixture.detectChanges();
   });
 
@@ -52,7 +57,7 @@ describe('AnnotationAdderElevationComponent', () => {
     fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     component = fixture.componentInstance;
     const element = document.createElement('input');
-    component.adderElevationInput = new ElementRef<any>(element);
+    component.editAdderElevation = new ElementRef<any>(element);
     fixture.detectChanges();
 
     expect(component.adderElevationMode).toEqual('elevation');
@@ -102,7 +107,7 @@ describe('AnnotationAdderElevationComponent', () => {
 
     expect(component.selectedAnnotationHasAdderOrElevation).toBe('adder');
     expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
-    expect(component.adderElevationInput.nativeElement.min).toEqual('0');
+    expect(component.editAdderElevation.nativeElement.min).toEqual('0');
   }));
 
   it('should set \'elevation\' string for selected annotation and apply validators', fakeAsync(() => {
@@ -115,19 +120,19 @@ describe('AnnotationAdderElevationComponent', () => {
 
     expect(component.selectedAnnotationHasAdderOrElevation).toBe('elevation');
     expect(component.adderElevationControl.setValidators).toHaveBeenCalled();
-    expect(component.adderElevationInput.nativeElement.min).toEqual('-9999');
+    expect(component.editAdderElevation.nativeElement.min).toEqual('-9999');
   }));
 
-  it('isAdderLabel should return true if selected annotation has adder', () => {
+  it('adderLabel should return true if selected annotation has adder', () => {
     component.selectedAnnotationHasAdderOrElevation = 'adder';
-    expect(component.isAdderLabel).toBeTruthy();
+    expect(component.adderLabel).toBeTruthy();
   });
 
-  it('isAdderLabel should return true if selected annotation has null then it should take preference from user setting', () => {
+  it('adderLabel should return if selected annotation has null then it should take preference from user setting', () => {
 
     component.selectedAnnotationHasAdderOrElevation = null;
     component.adderElevationMode = 'Adder';
-    expect(component.isAdderLabel).toBeTruthy();
+    expect(component.adderLabel).toBeTruthy();
   });
 
   describe('adderElevation input keyup event', () => {
@@ -137,7 +142,7 @@ describe('AnnotationAdderElevationComponent', () => {
       spyOn(annotationFacade,'selectedAnnotationAdderElevationChanged');
       component.ngAfterViewInit();
       fixture.detectChanges();
-      component.adderElevationInput.nativeElement.dispatchEvent(event);
+      component.editAdderElevation.nativeElement.dispatchEvent(event);
       tick(1000);
       expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalled();
     }));

@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import {AfterViewInit, Component, ElementRef, ViewChild} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import {TranslocoService} from '@ngneat/transloco';
 import { fromEvent, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -11,8 +12,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./annotation-adder-elevation.component.scss'],
 })
 export class AnnotationAdderElevationComponent implements AfterViewInit {
-  @ViewChild('adderElevationInput', { static: true }) adderElevationInput: ElementRef;
-
   updateAdderElevationForm: FormGroup;
   showAdderElevationForm = false;
   adderElevationMode = '';
@@ -20,22 +19,26 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
   hasDifferentAddersOrElevations = false;
   unsubscribe = new Subject();
 
+  @ViewChild('editAdderElevation') public editAdderElevation: ElementRef;
+  @ViewChild('adderLabel') public adderLabel;
+
   get adderElevationControl() {
-    return this.updateAdderElevationForm.get('adderOrElevationValue');
+    return this.updateAdderElevationForm.get('editAdderOrElevationValue');
   }
 
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  constructor(private translocoService: TranslocoService,
+              private stateService: StateService,
+              private annotationsFacade: AnnotationsFacade) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
       this.adderElevationMode = settings.verticalLength;
     });
 
     this.updateAdderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl(''),
+      editAdderOrElevationValue: new FormControl(''),
     });
   }
 
-  ngAfterViewInit(): void {
-    //Returns the selectedAnnotations Adders or Elevation values
+  public ngAfterViewInit() {
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
         takeUntil(this.unsubscribe),
         filter(value => !!value),
@@ -50,14 +53,15 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
 
         if (!this.hasDifferentAddersOrElevations) {
           this.adderElevationControl.setValue(selectedAddersOrElevations[0]);
+          this.editAdderElevation.nativeElement.placeholder = ''
         } else {
-          this.adderElevationControl.setValue('');
+            this.adderElevationControl.setValue('');
+            this.editAdderElevation.nativeElement.placeholder = this.translocoService.translate('sharedAnnotations.annotationDetails.multipleValues');
         }
       });
 
-    //Returns a string 'adder' or 'elevation' for the selected annotation
     this.annotationsFacade.selectedAnnotationHasAdderOrElevation$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(takeUntil(this.unsubscribe), filter(() => !!this.editAdderElevation))
       .subscribe((adderOrElevation) => {
         this.selectedAnnotationHasAdderOrElevation = adderOrElevation
         switch(adderOrElevation){
@@ -65,31 +69,34 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
             this.adderElevationControl.setValidators(
                 [Validators.required, Validators.min(0), Validators.max(9999)]
             );
-            this.adderElevationInput.nativeElement.min = 0;
+            this.editAdderElevation.nativeElement.min = 0;
             break;
           case 'elevation':
             this.adderElevationControl.setValidators(
                 [Validators.required, Validators.min(-9999), Validators.max(9999)]
             );
-            this.adderElevationInput.nativeElement.min = -9999;
+            this.editAdderElevation.nativeElement.min = -9999;
             break;
         }
-      }); //'adder', 'elevation' or null
+        this.adderLabel.nativeElement.innerText = this.adderElevationLabel;
+      });
 
-    fromEvent<any>(this.adderElevationInput.nativeElement, 'keyup')
+    fromEvent<any>(this.editAdderElevation.nativeElement, 'keyup')
       .pipe(takeUntil(this.unsubscribe),
           map(event => event.target.value),
           debounceTime(1000),
           distinctUntilChanged())
       .subscribe(value => {
-        if (this.updateAdderElevationForm.controls['adderOrElevationValue'].valid){
+        if (this.updateAdderElevationForm.controls['editAdderOrElevationValue'].valid){
           this.annotationsFacade.selectedAnnotationAdderElevationChanged(value, this.selectedAnnotationHasAdderOrElevation || this.adderElevationMode.toLowerCase());
         }
       });
   }
 
-  get isAdderLabel(): boolean {
-    return this.selectedAnnotationHasAdderOrElevation === 'adder' ||
-        (!this.selectedAnnotationHasAdderOrElevation && this.adderElevationMode === 'Adder');
+  get adderElevationLabel(): string {
+    const key =  this.selectedAnnotationHasAdderOrElevation === 'adder' ||
+    (!this.selectedAnnotationHasAdderOrElevation && this.adderElevationMode === 'Adder')
+    ? 'adderLabel' : 'elevationLabel';
+    return this.translocoService.translate('sharedAnnotations.annotationDetails.' + key);
   }
 }
