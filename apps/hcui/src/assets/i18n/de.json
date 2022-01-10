@@ -739,7 +739,8 @@
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
-      "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+      "failedInsert": "Fehler beim Hinzufügen zur Stückliste",
+      "automaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
     },
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",

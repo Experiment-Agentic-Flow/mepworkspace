@@ -738,7 +738,8 @@
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
-      "failedInsert": "Failed to add to Audit Trail"
+      "failedInsert": "Failed to add to Audit Trail",
+      "automaticFittingsSuccess": "{{itemDescription}} and {{numberOfFittings}} fitting(s) successfully added to Audit Trail"
     },
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",
