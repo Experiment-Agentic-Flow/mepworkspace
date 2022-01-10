@@ -161,8 +161,7 @@ export default class PointGroupTool extends AnnotationTool {
       notify: true,
       context: null,
       runEnded: args.runEndedFromCanvas,
-    });
-    
+    });    
     this.resetToolState();
   }
 

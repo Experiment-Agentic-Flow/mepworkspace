@@ -1837,20 +1837,22 @@ export class CanvasManager {
   private potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
 
   public getExistingCounts(): Count[] {    
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image
-    const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);    
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image    
     const counts: Count[] = [];
-    countedByType.forEach((counted) => {
-      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);  
-      const calculated = ObjectUtils.calculateAreaWithDpiRatio(coords.left, coords.top, counted.width, counted.height, img);      
-      const count: Count = {             
-        centerX: calculated.x + counted.width / 2, 
-        centerY: calculated.y + counted.height / 2, 
-        height: counted.height,
-        width: counted.width
-      }
-      counts.push(count);      
-    });
+    if (img) {
+      const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);    
+      countedByType.forEach((counted) => {
+        const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);  
+        const calculated = Calculate.calculateTopLeftDpiRatio(coords.left, coords.top, img);      
+        const count: Count = {             
+          centerX: calculated.x + counted.width / 2, 
+          centerY: calculated.y + counted.height / 2, 
+          height: counted.height,
+          width: counted.width
+        }
+        counts.push(count);      
+      });  
+    }
     return counts;
   }
 
