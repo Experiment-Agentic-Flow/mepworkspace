@@ -1650,7 +1650,7 @@ describe('AutomaticFittingsSolverService', () => {
       expect(bends[0].catalog).toEqual(Catalog.Custom);
       expect(bends[0].discountMultiplier).toEqual(1);
       expect(bends[0].isAssembly).toEqual(false);
-      expect(bends[0].isAutomaticFitting).toEqual(false);
+      expect(bends[0].isAutomaticFitting).toEqual(true);
       expect(bends[0].itemType).toEqual('');
       expect(bends[0].labor).toEqual(0);
       expect(bends[0].laborTotal).toEqual(0);
