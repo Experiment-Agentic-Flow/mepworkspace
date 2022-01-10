@@ -90,6 +90,7 @@ describe('SharedAnnotationStateService', () => {
   const autocountFacadeStub = {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
+    changeMatchSelection() {},
   };
 
   beforeEach(() => {
@@ -427,7 +428,18 @@ describe('SharedAnnotationStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
+
+    it('should call the changeMatchSelection on the AutocountFacade when changeMatchSelection is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'changeMatchSelection');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.changeMatchSelection('searchId', 'match', true);
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
+    });
   }); 
+
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

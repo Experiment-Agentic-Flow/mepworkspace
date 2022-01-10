@@ -129,7 +129,7 @@ describe('DrawingGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     drawingsFacade = MockService(DrawingsFacade);
-    drawingsFacade.allDrawings$  = of();
+    drawingsFacade.allDrawings$ = of();
     drawingsFacade.allScales$ = of();
     drawingsFacade.convertingDrawings$ = of();
 
@@ -468,6 +468,46 @@ describe('DrawingGridComponent', () => {
       expect(editDrawingSpy).not.toHaveBeenCalled();
     });
 
+    it('should NOT call updateAnnotations on the component', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const componentSpy = spyOn(component, 'updateAnnotations');
+      const rowUpdateArgs = {
+        newData: { scaleId: "123" },
+        oldData: { scaleId: "124" },
+        key: { id: 1 }
+      };
+      component.scalesData = <any>[
+        { scaleType: ScaleType.Calibrated, id: "123" },
+        { scaleType: ScaleType.NoScale, id: "124" }
+      ];
+
+      component.onRowUpdating(rowUpdateArgs);
+
+      expect(componentSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call updateAnnotations on the component', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const componentSpy = spyOn(component, 'updateAnnotations');
+      const rowUpdateArgs = {
+        newData: { scaleId: "123" },
+        oldData: { scaleId: "124" },
+        key: { id: 1 }
+      };
+      component.scalesData = <any>[
+        { scaleType: ScaleType.Calibrated, id: "123" },
+        { scaleType: ScaleType.Metric, id: "124" }
+      ];
+
+      component.onRowUpdating(rowUpdateArgs);
+
+      expect(componentSpy).toHaveBeenCalled();
+    });
+
     it('should call the drawing facade on status change', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
@@ -662,6 +702,25 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
+    });
+
+    it('should disable scale selection when a drawing is isometric scale and has annotation', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      //component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'scaleId',
+        editorOptions: { searchEnabled: true, disabled: false },
+        row: { data: { hasAnnotations: true, scale: { scaleType: ScaleType.NoScale, id: "test123" } } }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.disabled).toBe(true);
     });
 
     it('should assign calibrated scale for scaleId dataField when row editing ', () => {

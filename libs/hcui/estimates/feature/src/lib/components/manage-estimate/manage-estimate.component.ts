@@ -1,6 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
+  ApplicationType,
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
@@ -126,9 +127,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
-    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-      this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
-    });
+   
+    // this condition will be removed when estimates feature is part of the shared module
+    if (this.applicationId === ApplicationType.Mep) {
+      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+        this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
+      });
+    }
 
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({

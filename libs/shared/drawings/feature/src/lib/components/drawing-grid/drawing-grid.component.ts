@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { Router } from '@angular/router';
-import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
@@ -21,8 +21,8 @@ import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDelete
   styleUrls: ['./drawing-grid.component.scss']
 })
 export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
- @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
- 
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+
   alive = true;
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
@@ -53,12 +53,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router) {
     this.configureGridOptions();
     this.stateService.userId$
-    .pipe(
-      take(1),
-      tap((userId) => this.userId = userId),
-      map((userId) => `new-drawing-grid-user-state-${userId}`)
-    )
-    .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
+      .pipe(
+        take(1),
+        tap((userId) => this.userId = userId),
+        map((userId) => `new-drawing-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
   }
@@ -75,7 +75,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
           const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
           const scale = allScales.find(x => x.id === drawing?.scaleId);
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
-            return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')}
+            return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected') }
           }
           if (!drawing.scale && drawing.scaleId !== 'Not Set' && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
@@ -84,7 +84,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
         });
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
-        this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
+        this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
     this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
@@ -98,8 +98,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.stateService.selectedEstimateId$
-        .pipe(take(1))
-        .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
+      .pipe(take(1))
+      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
   ngAfterViewInit() {
@@ -167,7 +167,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-    this.gridOptions.onCellClick =(event) => this.onCellClick(event);
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
 
   }
 
@@ -187,7 +187,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
       const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
       const previousScale = previousValue || selectedScale;
-      this.updateAnnotations(selectedScale, previousScale, event.key);
+      if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
+        //note: no-scale can be selected only when there is no annotations exist,
+        //in this case no need to make un-necessory call to update
+        this.updateAnnotations(selectedScale, previousScale, event.key);
+      }
     } else if (updatePropertyName === 'status') {
       this.drawingsFacade.editDrawingStatus(event.key, event.newData[updatePropertyName], event.oldData[updatePropertyName]);
     }
@@ -233,7 +237,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private onEditorPreparing({parentType, editorOptions, row, dataField}: any) {
+  private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
     if (parentType === "dataRow" && row.data?.isConverting) {
       editorOptions.disabled = true;
     }
@@ -244,24 +248,27 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     else if (parentType === "dataRow" && dataField === "scaleId") {
       const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
-      const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
-      if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
-          editorOptions.dataSource = [ ...scalesData, row.data?.scale]
-        }
+      const orphanedScale = this.scalesData.find(drawing => drawing.id === row.data?.scaleId);
+      if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
+        editorOptions.dataSource = [...scalesData, row.data?.scale]
+      }
+      else if (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) {
+        editorOptions.disabled = true      
+      }
       else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
         editorOptions.dataSource = [row.data?.scale, ...scalesData];
       }
-     else{
-      editorOptions.dataSource = scalesData;
-     }
-      
+      else {
+        editorOptions.dataSource = scalesData;
+      }
+
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
     else if (parentType === "dataRow" && dataField === "name") {
       editorOptions.maxLength = 250;
     }
   }
- 
+
   onCellClick(e: any) {
     if (e.rowType === "data" && e.row.data?.isConverting)
       return;
@@ -277,15 +284,15 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     return this.scalesData;
   }
 
- //Emits when a context menu item next to the header checkbox is selected
- onMenuItemClick({itemData: { menuType }}: any): void {
-    if(this.mepGrid === undefined || this.mepGrid.dxGrid === undefined){
+  //Emits when a context menu item next to the header checkbox is selected
+  onMenuItemClick({ itemData: { menuType } }: any): void {
+    if (this.mepGrid === undefined || this.mepGrid.dxGrid === undefined) {
       return;
     }
 
     const grid = this.mepGrid.dxGrid.instance;
 
-    switch (menuType){
+    switch (menuType) {
       case 'all': {
         this.selectAll = true;
         grid.selectAll();
@@ -302,11 +309,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     }
     //Doing this just to kick off the change detection.
-   this.gridOptions = {...this.gridOptions, selection: {...this.gridOptions.selection, selectAll: this.selectAll }}
+    this.gridOptions = { ...this.gridOptions, selection: { ...this.gridOptions.selection, selectAll: this.selectAll } }
   }
 
   //Emits when the header checkbox's value is changed.
-  onHeaderCheckboxSelectionValueChanged({value: selectAllChecked}: any) {
+  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
     const grid = this.mepGrid?.dxGrid?.instance;
 
     if (selectAllChecked === true) {
@@ -317,7 +324,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({selectedRowKeys, component, selectedRowsData}: any) {
+  onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
     if (selectedRowsData.some(x => x.isConverting))
       return;
     if (selectedRowKeys.length === component.totalCount()) {
@@ -335,8 +342,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.disableScaleMenu$.next(this.selectAll === false)
     this.disableDeleteDrawing$.next(this.selectAll === false)
-// I personally don't like this but Angular change detection does not kick in
-// when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
+    // I personally don't like this but Angular change detection does not kick in
+    // when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
       selection: {
@@ -369,14 +376,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []){
-    if(!selectedDrawingIds.length || !scale){
+  setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
+    if (!selectedDrawingIds.length || !scale) {
       return;
     }
 
     const drawingContainsAnnotations = this.drawings.filter(x => selectedDrawingIds.includes(x.id)).some(x => x.hasAnnotations);
 
-    if(drawingContainsAnnotations){
+    if (drawingContainsAnnotations) {
       this.toggleDialog(true);
       return;
     }
@@ -384,7 +391,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.drawingsFacade.editMultipleDrawingsScale(selectedDrawingIds, scale);
   }
 
-  public toggleDialog(visible: boolean){
+  public toggleDialog(visible: boolean) {
     this.isDialogVisible = visible;
   }
 
@@ -396,10 +403,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (!(ScrollView.getInstance(el) as ScrollView === undefined)) {
       return;
     }
-      // define height
-      el.style.height = "250px";
-      // create scroll view
-      return new ScrollView(el, { });
+    // define height
+    el.style.height = "250px";
+    // create scroll view
+    return new ScrollView(el, {});
   };
 
   ngOnDestroy() {
