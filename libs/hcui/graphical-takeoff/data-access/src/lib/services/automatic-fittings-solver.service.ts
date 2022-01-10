@@ -63,6 +63,7 @@ export class AutomaticFittingsSolverService {
       drawingName: estimateLineItem.drawingName,
       estimateId: estimateLineItem.estimateId,
       id: Guid.create().toString(),
+      isAutomaticFitting: true,
       isAssembly: false,
       itemDescription: itemDescription,
       itemId: null,

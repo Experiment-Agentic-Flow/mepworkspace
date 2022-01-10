@@ -7,6 +7,7 @@ export interface EstimateLineItem {
   attachments?: number;
   annotationGroupId?: string;
   annotationId?: string;
+  isAutomaticFitting?: boolean;
   catalog: Catalog;
   catalogNumber?: string;
   children?: EstimateLineItem[];

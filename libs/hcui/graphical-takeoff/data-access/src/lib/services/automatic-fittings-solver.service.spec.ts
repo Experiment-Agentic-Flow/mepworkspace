@@ -1347,6 +1347,124 @@ describe('AutomaticFittingsSolverService', () => {
       expect(bends[0].annotationGroupId).toEqual(annotationGroup.id);
     });
 
+    it('should assign the associated annotation id of corresponding cicle annotation for each bend solution', () => {
+      const firstCicleAnnotationToBeSolvedIdentifier = "identifer1";
+      const secondCicleAnnotationToBeSolvedIdentifier = "identifer2";
+
+      const annotationGroup = <any>{
+        id: '33131b45-eba7-a4ff-b407-342ecdbca940',
+        annotations: [
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'start',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+            x1: -74.54971704749374,
+            x2: 74.54971704749374,
+            y1: 0,
+            y2: 0,
+          },
+          {
+            type: 'circle',
+            id: firstCicleAnnotationToBeSolvedIdentifier,
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+            x1: -49.79586346126092,
+            x2: 49.79586346126092,
+            y1: 49.79586346126092,
+            y2: -49.79586346126092,
+          },
+          {
+            type: 'circle',
+            id: secondCicleAnnotationToBeSolvedIdentifier,
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+          {
+            type: 'line',
+            id: '719faf3a-362d-d821-698a-91850d43724a',
+            x1: 0,
+            x2: 0,
+            y1: -54.470589529609406,
+            y2: 54.470589529609406,
+          },
+          {
+            type: 'circle',
+            connectionIds: [
+              {
+                attach: 'end',
+                lineId: '719faf3a-362d-d821-698a-91850d43724a',
+                mirrorObjId: null,
+              },
+              {
+                attach: 'start',
+                lineId: '0b176f33-241a-6c71-85f7-32ab2728e151',
+                mirrorObjId: null,
+              },
+            ],
+            counted: true,
+          },
+        ],
+      };
+
+      const estimateLineItem = <any>{
+        itemDescription: 'not needed',
+        drawingId: 'drawingId',
+        drawingName: 'monalisa',
+        manufacturer: 'the best in town',
+        material: 'leather',
+        sizeString: 'xl',
+        wbsMetadata: {},
+        workBreakdown1: 'workbreakdown1',
+        workBreakdown2: 'workbreakdown2',
+        workBreakdown3: 'workbreakdown3',
+        workBreakdown4: 'workbreakdown4',
+      };
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends[0].annotationId).toEqual(firstCicleAnnotationToBeSolvedIdentifier);
+      expect(bends[1].annotationId).toEqual(secondCicleAnnotationToBeSolvedIdentifier);
+    });
+
     it('should assign the correct information from the main estimate line item object to the bend solution', () => {
       const annotationGroup = <any>{
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
@@ -1527,11 +1645,12 @@ describe('AutomaticFittingsSolverService', () => {
         .generateAutomaticFittings(annotationGroup, estimateLineItem)
         .subscribe((af) => (bends = af));
 
-      expect(bends[0].id).toEqual(null);
-      expect(bends[0].itemId).toEqual(null);
+      expect(bends[0].id).not.toBeNull();
+      expect(bends[0].itemId).toBeNull();
       expect(bends[0].catalog).toEqual(Catalog.Custom);
       expect(bends[0].discountMultiplier).toEqual(1);
       expect(bends[0].isAssembly).toEqual(false);
+      expect(bends[0].isAutomaticFitting).toEqual(false);
       expect(bends[0].itemType).toEqual('');
       expect(bends[0].labor).toEqual(0);
       expect(bends[0].laborTotal).toEqual(0);
