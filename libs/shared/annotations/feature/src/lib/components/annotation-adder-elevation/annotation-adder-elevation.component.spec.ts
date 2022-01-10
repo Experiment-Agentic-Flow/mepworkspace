@@ -142,6 +142,7 @@ describe('AnnotationAdderElevationComponent', () => {
       spyOn(annotationFacade,'selectedAnnotationAdderElevationChanged');
       component.ngAfterViewInit();
       fixture.detectChanges();
+      component.updateAdderElevationForm.controls['editAdderOrElevationValue'].setValue('9');
       component.editAdderElevation.nativeElement.dispatchEvent(event);
       tick(1000);
       expect(annotationFacade.selectedAnnotationAdderElevationChanged).toHaveBeenCalled();
