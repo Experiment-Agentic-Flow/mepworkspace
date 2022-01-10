@@ -111,7 +111,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() panelHeight: any;
     @Input() panelTopPosition: any;
     @Input() showBusy;
-
+    @Input() showAddersElevation;
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -1720,7 +1720,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.onDataChanged(fakeEvent);
 
-      expect(annotationSerializer.groupObjects).not.toHaveBeenCalledWith();
+      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
       expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
       expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
     });
@@ -1743,9 +1743,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
         component.onDataChanged(fakeEvent);
 
-        expect(annotationSerializer.groupObjects).not.toHaveBeenCalledWith();
+        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
         expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
-        expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalledWith();
+        expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
       });
 
 
