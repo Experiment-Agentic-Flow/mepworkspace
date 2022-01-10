@@ -14,7 +14,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.projects).toEqual(projectsResponse);
+      expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
     });
 
     it('should set projects to an empty array if projects returned is undefined', () => {
@@ -51,7 +51,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{ name: "project2", id: "project2" }]);
+      expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: "project2", id: "project2" }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual("project2");
     });
@@ -66,7 +66,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{ name: "project1", id: "project1" }, { name: "project2", id: "project2" }]);
+      expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: "project1", id: "project1" }, { name: "project2", id: "project2" }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual("project2");
     });
@@ -104,7 +104,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{ name: "project2" }]);
+      expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: "project2" }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
     });
 
@@ -141,7 +141,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual([{ id: "789415", name: "project2" }]);
+      expect(newState.projects).toEqual(jasmine.arrayContaining([{ id: "789415", name: "project2" }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
     });
 
@@ -203,7 +203,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.selectedProjectUsers).toEqual(['asdf']);
+      expect(newState.selectedProjectUsers).toEqual(jasmine.arrayContaining(['asdf']));
     });
   });
 

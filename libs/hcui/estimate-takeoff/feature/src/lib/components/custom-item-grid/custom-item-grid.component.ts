@@ -1,4 +1,4 @@
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -45,14 +45,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([this.stateService.userId$, this.stateService.isEditCustomItemsEnabled$])
-      .pipe(take(1))
-      .subscribe(([userId, allowEditing]) => {
-        this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
-        this.gridOptions.columns.forEach((column) => {
-          column.allowEditing = allowEditing && !this.isGridEditingDisabled;
-        });
+    this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
+      this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
+      this.gridOptions.columns.forEach((column) => {
+        column.allowEditing = !this.isGridEditingDisabled;
       });
+    });
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
     this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {

@@ -2,7 +2,7 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
@@ -13,8 +13,6 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
-
-  title$ = this.navigationFacade.title$;
 
   currentTopBarElements: TopBarElements;
   headerIcon: string;
