@@ -71,29 +71,5 @@ export class ObjectUtils {
     return object != null && typeof object === 'object';
   }
 
-  static calculateAreaWithDpiRatio(left: number, top: number, width: number, height: number, img: fabric.Image ) {   
-    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
-    const DRAWING_DPI = 96;
-    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / DRAWING_DPI;
-
-    let unsetX = left - img.left;
-    if (img.originX === 'center') {
-      unsetX += img.width / 2;
-    }
-    const x = unsetX * vectorRasterDpiRatio;
-
-    let unsetY = top - img.top;
-    if (img.originY === 'center') {
-      unsetY += img.height / 2;
-    }
-    // flip Y coord because for pattern search the origin of an image is bottom left (Y axis is inverted)
-    const y = (img.height - unsetY) * vectorRasterDpiRatio;
-
-    const widthDpiRatio = width * vectorRasterDpiRatio;
-    const heightDpiRatio = height * vectorRasterDpiRatio;
-
-    return { widthDpiRatio, heightDpiRatio, x, y };
-  }
-
 
 }
