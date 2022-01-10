@@ -41,6 +41,7 @@ export interface IFeatureToggle {
   TruEst_ReplaceItem: boolean;
   TruEst_LC_InsertPoint: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -94,6 +95,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_KeyboardShortcuts: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -146,5 +148,6 @@ export const initialFeatureData: FeatureToggleData = {
   LC_CreateJobs: false,
   TruEst_LC_TrimbleConversionService: false,
   TruEst_LC_DrawingCompare: false,
-  TruEst_LC_KeyboardShortcuts: false
+  TruEst_LC_KeyboardShortcuts: false,
+  TruEst_LC_MultiPageRuns: false,
 };

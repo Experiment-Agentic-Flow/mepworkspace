@@ -34,6 +34,7 @@ export class ContextMenuComponent implements OnDestroy {
   private useMergeSplitAnnotationsFeature = false;
   private useInsertPointAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
+  private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
 
   constructor(
@@ -55,14 +56,16 @@ export class ContextMenuComponent implements OnDestroy {
       this.stateService.enableMergeSplitAnnotations$,
       this.stateService.enableInsertPoint$,
       this.stateService.enableAddersElevation$,
+      this.stateService.enableMultiPageRuns$,
       this.stateService.canvasSettings$,
     ])
     .pipe(takeWhile(() => this.isAlive))
-    .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, canvasSettings]) => {
+    .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
       this.useCopyPasteAnnotationsFeature = enableCopyPaste;
       this.useMergeSplitAnnotationsFeature = enableMergeSplit;
       this.useInsertPointAnnotationsFeature = enableInsertPoint;
       this.isAddersAndElevationsEnabled = enableAddersElevation;
+      this.isMultiPageRunsEnabled = enableMultiPageRuns;
       this.canvasSettings = canvasSettings;
     });
   }
@@ -197,6 +200,15 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.commit'),
         cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
+      });
+    }
+
+    if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
+      this.items.push({
+        id: 'multiPageRunMenuItem',
+        text: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
+        cssStyle: '',
+        callback: () => {},
       });
     }
 

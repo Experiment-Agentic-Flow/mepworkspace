@@ -856,6 +856,7 @@ describe('WbsExtendedSelectionComponent', () => {
           forestId: 'forestId',
         },
       ],
+      isSimpleMode: false,
       expectedNodes: [
         {
           id: 'id',
@@ -890,6 +891,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ],
       selectedItems: undefined,
+      isSimpleMode: false,
       expectedNodes: [
         {
           id: 'id',
@@ -907,7 +909,7 @@ describe('WbsExtendedSelectionComponent', () => {
       fixture.detectChanges();
       component.items = testCase.wbsNodes;
       component.selectedItems = testCase.selectedItems;
-      component.isSimpleMode = true;
+      component.isSimpleMode = testCase.isSimpleMode;
 
       const wbsTree: WorkBreakdownTree = { id: 'treeId1', name: 'Tree1', color: 'blue' };
 
@@ -926,8 +928,14 @@ describe('WbsExtendedSelectionComponent', () => {
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
+      component.form = new FormBuilder().group({
+        workBreakdowns: new FormBuilder().group({
+          WorkBreakdown3: <any>{},
+        }),
+      });
       component.ngOnInit();
       fixture.detectChanges();
+
 
       expect(component.dataSource).not.toBeNull();
       expect(component.activeWbsNodesExtended).toEqual(testCase.expectedNodes);
@@ -1410,7 +1418,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
     component.items = wbsNodes;
     component.selectedItems = null;
-    component.isSimpleMode = true;
+    component.isSimpleMode = false;
 
     const wbsTrees: WorkBreakdownTree[] = [
       { id: treeId1, name: nameTree1, color: colorTree1 },
@@ -1433,6 +1441,11 @@ describe('WbsExtendedSelectionComponent', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(usedWorkBreakdowns));
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
+    component.form = new FormBuilder().group({
+      workBreakdowns: new FormBuilder().group({
+        WorkBreakdown3: <any>{},
+      }),
+    });
 
     component.ngOnInit();
     fixture.detectChanges();

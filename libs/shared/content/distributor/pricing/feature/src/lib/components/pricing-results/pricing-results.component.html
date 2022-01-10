@@ -26,7 +26,8 @@
   </div>
 
   <div class="price-results-grid-container mep-grid mep-grid-compact">
-    <mep-grid [gridOptions]="gridOptions"></mep-grid>
+    <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled">
+    </mep-grid>
   </div>
 
   <mep-pricing-status
