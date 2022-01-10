@@ -646,10 +646,7 @@
               "libs/cxui/procurement-projects/model/tsconfig.lib.json",
               "libs/cxui/procurement-projects/model/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/cxui/procurement-projects/model/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/model/**/*"]
           }
         },
         "test": {
@@ -659,9 +656,7 @@
             "tsConfig": "libs/cxui/procurement-projects/model/tsconfig.spec.json",
             "karmaConfig": "libs/cxui/procurement-projects/model/karma.conf.js"
           },
-          "outputs": [
-            "testreports/cxui-procurement-projects-model"
-          ]
+          "outputs": ["testreports/cxui-procurement-projects-model"]
         }
       },
       "schematics": {
@@ -9876,8 +9871,5 @@
         "type:util"
       ]
     }
-  },
-  "cli": {
-    "analytics": "59298561-497d-40fc-9ca7-cadceb828afb"
   }
 }
