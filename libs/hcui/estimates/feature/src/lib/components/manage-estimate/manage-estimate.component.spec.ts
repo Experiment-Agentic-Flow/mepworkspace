@@ -611,8 +611,8 @@ describe('ManageEstimateComponent', () => {
           [false, true, '2', false]
         )
         .it(
-          'should set isProjectRequired from list base on the othe variables. [isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult]:',
-          (isProjectSelectionEnabled, isNewEstimate, projectId, expectedResult) => {
+          'should set isProjectRequired from list base on the othe variables. [isProjectSelectionEnabled, isNewEstimate, selectedProjectId, expectedResult]:',
+          (isProjectSelectionEnabled, isNewEstimate, selectedProjId, expectedResult) => {
             const stateServiceStub: StateService = TestBed.inject(StateService);
             stateServiceStub.isCHLicense$ = of(true);
             const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -622,7 +622,7 @@ describe('ManageEstimateComponent', () => {
             component.estimateViewModel = new HcuiEstimateViewModel('estimator');
             component.isNewEstimate = isNewEstimate;
             component.isProjectSelectionEnabled = isProjectSelectionEnabled;
-            component.projectId = projectId;
+            component.projectId = selectedProjId;
 
             component.onShowing();
 
@@ -671,7 +671,7 @@ describe('ManageEstimateComponent', () => {
             licenseId: '152',
           },
         ];
-        component.projectId = '2';
+        component.selectedProjectId = '2';
 
         component.mapViewModelToFormFields();
 
@@ -977,7 +977,7 @@ describe('ManageEstimateComponent', () => {
 
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.isNewEstimate = true;
-        component.projectId = 'test';
+        component.selectedProjectId = 'test';
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
         component.estimateForm.get('estimateId').setValue('test_estimate_id');
         const date: Date = new Date();
@@ -1741,7 +1741,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.projectId = '1';
+      component.selectedProjectId = '1';
       component.isProjectRequired = true;
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
@@ -2304,7 +2304,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSelectionChanged(testData);
 
-      expect(component.projectId).toEqual(expectedResult);
+      expect(component.selectedProjectId).toEqual(expectedResult);
     });
 
     it('should set projectId to the selected value when isNewEstimate=true', () => {
@@ -2324,7 +2324,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSelectionChanged(testData);
 
-      expect(component.projectId).toEqual(expectedResult);
+      expect(component.selectedProjectId).toEqual(expectedResult);
     });
 
     it('should call setProjectId with selected value for newEstimate', () => {
