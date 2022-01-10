@@ -19,9 +19,9 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import {tap} from 'node_modules/rxjs/operators';
+import { tap} from 'node_modules/rxjs/operators';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import {distinctUntilChanged, filter, map, skip, take, takeWhile} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeWhile} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -141,6 +141,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
+  @Output() activateDrawingCompareMode: EventEmitter<boolean> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
   isDrawingSelectedToCompare = false;
@@ -748,8 +749,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
+        let groupId = "";
+
+        if (event.data?.targetObject?.groupId){
+          groupId = event.data.targetObject.groupId;
+        }
+        else if(event.data?.group?.length > 0){
+          groupId = event.data.group[0].groupId;
+        }
         const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x!== undefined);
-        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId || event.data?.targetObject._objects[0].groupId);
+        this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
@@ -1296,9 +1305,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isDrawingCompareListDialogVisible = false;
     this.isDrawingSelectedToCompare = false;
   }
-
   compareDrawings() {
-    // ToDo: Compare drawings
+    this.isDrawingCompareListDialogVisible = false;
+    this.activateDrawingCompareMode.emit();
   }
 
   onShowRepeatSearch(): void {
