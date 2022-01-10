@@ -17,7 +17,6 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 
 import { LoginEffects } from './login.effects';
 import {
-  CheckoutLicense,
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
