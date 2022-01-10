@@ -41,7 +41,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
   public ngAfterViewInit() {
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
         takeUntil(this.unsubscribe),
-        filter(value => !!value),
+        //filter(value => !!value),
         distinctUntilChanged())
       .subscribe(selectedAddersOrElevations => {
         if (!selectedAddersOrElevations.length) {

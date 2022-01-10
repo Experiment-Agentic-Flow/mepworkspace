@@ -254,7 +254,7 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
-  
+
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
       id="drawingCompareItemDialog"
@@ -272,7 +272,7 @@
       (onHidden)="cancelDrawingsComparison()"
     >
       <div *dxTemplate="let data of 'content'">
-        <mep-compare-drawings-list 
+        <mep-compare-drawings-list
           [drawingsList]="drawingCompareList$ | async"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
@@ -292,7 +292,7 @@
 <mep-annotation-properties
   [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block': 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
-  [showAddersElevation]="showAddersElevation$ | async"
+  [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 

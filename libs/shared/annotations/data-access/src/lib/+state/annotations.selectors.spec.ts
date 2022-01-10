@@ -1175,7 +1175,7 @@ describe('Annotations Selectors', () => {
       expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
     });
 
-    it('should return null if annotation group is not connectedLine and type is not circle', () => {
+    it('should return [] if annotation group is not connectedLine and type is not circle', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -1198,10 +1198,10 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual(null);
+      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
     });
 
-    it('should return null if the selected annotation id or group id is undefined or null', () => {
+    it('should return [] if the selected annotation id or group id is undefined or null', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -1211,7 +1211,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual(null);
+      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
     });
   })
 });

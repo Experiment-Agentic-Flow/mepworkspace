@@ -228,14 +228,18 @@ const getSelectedAnnotationHasAdderOrElevation = createSelector(
 
 const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,  (state) => {
   const { annotationGroups, selectedAnnotationGroupId, selectedAnnotationIds } = state;
-  if(!annotationGroups || !selectedAnnotationGroupId || !selectedAnnotationIds) {
-    return null;
+  if(!annotationGroups || !selectedAnnotationGroupId || !selectedAnnotationIds.length) {
+    return [];
   }
   const group = state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
 
-  if(!group || group.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine &&
-     group.annotations[0].type !== AnnotationsConstants.TYPE.circle){
-    return null;
+  //selectedAnnotationIds should be of type 'circle'
+  const hasSelectedPoints =  group.annotations
+      .filter(x => selectedAnnotationIds.includes(x.id))
+      .every(x => x.type === AnnotationsConstants.TYPE.circle);
+
+  if(!group || group.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine || !hasSelectedPoints){
+    return [];
   }
 
   return Array.from(

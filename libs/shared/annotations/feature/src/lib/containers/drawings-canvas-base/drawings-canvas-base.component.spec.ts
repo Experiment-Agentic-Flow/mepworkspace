@@ -1531,6 +1531,15 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(value).toEqual(true);
         });
       });
+
+      it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{id: 1}]} } };
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationsFacade, 'setSelectedAnnotationIds');
+        component.onNotifyUser(event);
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([1]);
+
+      })
     });
 
     describe('selectionClearedCallBack', () => {
