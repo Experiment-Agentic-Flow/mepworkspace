@@ -12,8 +12,9 @@ import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerSelectorComponent } from 'libs/shared/layers/feature/src/lib/components/layer-selector/layer-selector.component';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -84,9 +85,14 @@ describe('CanvasToolbarComponent', () => {
           NgSelectModule,
           UiCommonModule,
           TranslocoLocaleModule,
-          TranslocoTestingModule,
+          TranslocoTestingModule
         ],
-        declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
+        declarations: [
+          CanvasToolbarComponent, 
+          ToolbarComponent, 
+          DrawingRotationComponent,
+          MockComponent(LayerSelectorComponent)
+        ],
         providers: [
           { provide: ToolsService, useValue: toolsService },
           { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
