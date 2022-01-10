@@ -345,7 +345,7 @@ describe('CanvasManager', () => {
   describe('getMergedAnnotationId()', () => {
     it('should return the mergedAnnotationId from the annotationMergeProcessor ', () => {
       annotationMergeProcessor.getMergedAnnotationId = jasmine.createSpy().and.returnValue("123456")
-     
+
       expect(canvasManager.getMergedAnnotationId()).toEqual("123456");
     });
   });
@@ -353,7 +353,7 @@ describe('CanvasManager', () => {
   describe('clearMergedAnnotationId()', () => {
     it('should call clearMergedAnnotationId on the annotationMergeProcessor ', () => {
       canvasManager.clearMergedAnnotationId();
-     
+
       expect(annotationMergeProcessor.clearMergedAnnotationId).toHaveBeenCalled();
     });
   });
@@ -1112,10 +1112,10 @@ describe('CanvasManager', () => {
   });
 
   describe('cancelMerge', () => {
-    it('should call cancelMerge on the annotationMergeProcessor', () => {
+    it('should call endMerge on the annotationMergeProcessor', () => {
       canvasManager.cancelMerge();
 
-      expect(annotationMergeProcessor.cancelMerge).toHaveBeenCalled();
+      expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
     });
   });
 
