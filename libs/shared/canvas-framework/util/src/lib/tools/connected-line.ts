@@ -200,7 +200,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     if (ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
-      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode ||  ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
       this.decoration.attach(circle, pointText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
@@ -299,7 +299,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean, isMultiPageRun?: boolean }) {
     if (!args) {
       args = {};
     }
@@ -356,7 +356,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           this.canvas.requestRenderAll();
         }
       }
-      
+
       ActiveCanvas.isInAdderMode = false;
       ActiveCanvas.isElevationMode = false;
 
@@ -452,11 +452,19 @@ export default class ConnectedLineTool extends AnnotationTool {
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
         };
 
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.continueRunCallBack,
-          type: 'notify',
-          data: { runInfo: runInfo },
-        });
+        if (args.isMultiPageRun) {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.continueRunCallBack,
+            type: 'notify',
+            data: { runInfo: runInfo },
+          });
+        } else {
+          CallbackHandler.invoke({
+            name: Constants.CALLBACK.continueMultiPageRunCallBack,
+            type: 'notify',
+            data: { runInfo: runInfo },
+          });
+        }
       }
 
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
@@ -477,6 +485,10 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
   }
 
+  endCurrentPageRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean; isMultiPageRun?: boolean }) {
+    this.endRun(args);
+  }
+
   cancelRun(external: boolean = false) {
     this.runStarted = false;
 
@@ -495,7 +507,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
 
     this.removeLineInProgress();
-   
+
     ActiveCanvas.isInAdderMode = false;
     ActiveCanvas.isElevationMode = false;
 
