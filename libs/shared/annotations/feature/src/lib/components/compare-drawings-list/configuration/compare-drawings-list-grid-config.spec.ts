@@ -1,0 +1,63 @@
+import { TestBed } from '@angular/core/testing';
+import { DrawingGridColumnDefinition } from '@hcworkspace/shared/drawings/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CompareDrawingsListGridConfig } from './compare-drawings-list-grid-config';
+
+describe('CompareDrawingsListGridConfig', () => {
+
+  beforeEach(() => {
+    const DrawingGridColumnDefinitionMock = {
+      name: {
+        dataField: 'name',
+      },
+      hasAnnotations: {
+        dataField: 'hasAnnotations',
+      },
+      scale: {
+        dataField: 'scale',
+      },
+      uploaded: {
+        dataField: 'uploaded',
+      }
+    };
+    
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock }
+      ],
+    });
+  });
+
+  it('should create an instance', () => {
+    const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+    expect(gridConfig).toBeTruthy();
+  });
+
+  it('should provide the columns to the drawings list grid', () => {
+    const dataFields = [
+      'name',
+      'scale',
+      'hasAnnotations',
+      'uploaded'
+    ];
+    const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+
+    expect(gridConfig.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(gridConfig.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  describe('getGridOptions', () => {
+    it('should  return the grid options', () => {
+      const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+
+      const gridOptions = gridConfig.getGridOptions();
+
+      expect(gridOptions).toEqual(gridConfig.options);
+    });
+  });
+});

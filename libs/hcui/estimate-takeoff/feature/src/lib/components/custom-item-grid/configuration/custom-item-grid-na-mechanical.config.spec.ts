@@ -15,7 +15,6 @@ describe('CustomItemGridNaMechanicalConfig', () => {
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
-      isEditCustomItemsEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);

@@ -68,6 +68,7 @@ export class DistributorPricingService {
       store: store,
       reshapeOnPush: true,
     });
+    
     return dataSource;
   }
 
@@ -84,6 +85,11 @@ export class DistributorPricingService {
   applyPricingSelections(correlationId: string) {
     const body = { correlationId };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
+  } 
+
+  selectLowestPrice(correlationId: string): Observable<number> {
+    const body = { correlationId };
+    return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body, this.headers);
   } 
 
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {

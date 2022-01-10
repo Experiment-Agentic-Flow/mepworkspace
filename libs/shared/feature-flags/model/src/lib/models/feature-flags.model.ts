@@ -10,7 +10,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_Dev_EditCustomItems: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
@@ -42,6 +41,7 @@ export interface IFeatureToggle {
   TruEst_ReplaceItem: boolean;
   TruEst_LC_InsertPoint: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -59,7 +59,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_Dev_EditCustomItems: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
@@ -96,6 +95,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_KeyboardShortcuts: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -113,7 +113,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
-  TruEst_Dev_EditCustomItems: false,
   TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
   TruEst_LC_IsometricScale: false,
@@ -149,5 +148,6 @@ export const initialFeatureData: FeatureToggleData = {
   LC_CreateJobs: false,
   TruEst_LC_TrimbleConversionService: false,
   TruEst_LC_DrawingCompare: false,
-  TruEst_LC_KeyboardShortcuts: false
+  TruEst_LC_KeyboardShortcuts: false,
+  TruEst_LC_MultiPageRuns: false,
 };
