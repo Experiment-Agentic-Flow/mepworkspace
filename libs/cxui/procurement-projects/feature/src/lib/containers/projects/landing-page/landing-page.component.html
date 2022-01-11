@@ -1,1 +1,13 @@
-<mep-cxui-project-details></mep-cxui-project-details>
+<div id="landingPage" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+  <div id="projectDetails" fxFlex="25">
+    <mep-cxui-project-details></mep-cxui-project-details>
+  </div>
+
+  <div id="featureCardsContainer" fxFlex>
+    <div id="featureCards" fxLayout="row wrap" fxLayoutGap="32px grid">
+      <div fxFlex="33%" fxFlex.xs="100%" fxFlex.md="25%" >
+       <mep-feature-card [featureCardModel]="featureCardModel"></mep-feature-card>
+      </div>
+    </div>
+  </div>
+</div>
