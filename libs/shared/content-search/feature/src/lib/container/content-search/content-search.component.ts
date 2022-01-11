@@ -33,6 +33,7 @@ import { ContentSearchService } from '../../services/content-search.service';
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
   @Output() searchReady = new EventEmitter<any>();
+  @Input() scopeRegistrationDelay = 0;
 
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
@@ -71,11 +72,11 @@ export class ContentSearchComponent implements OnInit {
     // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
     // to be maintained. https://jira.trimble.tools/browse/HON-11344
     setTimeout(() => {
-      this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
-      this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
-      this.isFeatureScopeAdded = true;
-    });
-  }
+        this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
+        this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+        this.isFeatureScopeAdded = true;
+      }, this.scopeRegistrationDelay);
+    }
 
   ngAfterViewInit() {
     this.options.api = this.contentSearchService;

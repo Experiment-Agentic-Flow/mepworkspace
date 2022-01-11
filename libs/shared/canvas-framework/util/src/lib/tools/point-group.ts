@@ -2,6 +2,7 @@ import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotatio
 import _ from 'lodash';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -104,9 +105,9 @@ export default class PointGroupTool extends AnnotationTool {
       if (ActiveTool.properties.pointText) {
         point.pointText = ActiveTool.properties.pointText;
         const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
-        this.decoration.attach(point, pointText, true);
+        this.decoration.attach(point, pointText, Config.showPointText);
         point.updateDecorations(false);
-        point.showDecorations(true);
+        point.showDecorations(Config.showPointText);
       }
 
       this.objectsToSave.push(point);
