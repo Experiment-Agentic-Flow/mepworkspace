@@ -12,7 +12,7 @@ describe('AnnotationPointTextComponent', () => {
   let component: AnnotationPointTextComponent;
   let fixture: ComponentFixture<AnnotationPointTextComponent>;
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    selectedPointText$: of(),
+    selectedCircleAnnotations$: of(),
     selectedAnnotationPointTextChanged() {},
   }
   beforeEach(async () => {
@@ -35,30 +35,30 @@ describe('AnnotationPointTextComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  it('selectedPointText$ should set  pointtext', () => {
+  it('selectedCircleAnnotations$ should set  pointtext', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.selectedPointText$ = of(<any>[{ pointext: "text", id: 'textid', groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }])
+    annotationsFacade.selectedCircleAnnotations$ = of(<any>[{ pointext: "text", id: 'textid', groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }])
 
     const fixture = TestBed.createComponent(AnnotationPointTextComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    annotationsFacade.selectedPointText$.subscribe((data) => {
+    annotationsFacade.selectedCircleAnnotations$.subscribe((data) => {
       expect(component.selectedCountAnnotations).toEqual(data);
       expect(component.pointText.value).toBe(data[0].pointText);
 
     });
   });
-  it('selectedPointText$ should set pointtext as empty', () => {
+  it('selectedCircleAnnotations$ should set pointtext as empty', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.selectedPointText$ = of(undefined)
+    annotationsFacade.selectedCircleAnnotations$ = of(undefined)
 
     const fixture = TestBed.createComponent(AnnotationPointTextComponent);
     const component = fixture.componentInstance;
     component.selectedCountAnnotations = undefined;
     fixture.detectChanges();
 
-    annotationsFacade.selectedPointText$.subscribe((data) => {
+    annotationsFacade.selectedCircleAnnotations$.subscribe((data) => {
       expect(component.selectedCountAnnotations).toEqual(data);
       expect(component.pointText.value).toBe('');
     });

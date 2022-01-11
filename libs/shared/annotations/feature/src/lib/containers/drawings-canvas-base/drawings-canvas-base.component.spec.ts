@@ -312,7 +312,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.selectedPointText$ = of([]);
+    annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
     annotationsFacade.currentAnnotation$ = of();
@@ -392,10 +392,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
-  it('should call selectedPointText$', () => {
+  it('should call showPointText$', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'test' }];
-    annotationsFacade.selectedPointText$ = of(groups);
+    annotationsFacade.selectedCircleAnnotations$ = of(groups);
 
     fixture.detectChanges();
     component.showPointText$.subscribe(data => {
@@ -1554,7 +1554,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
 
         const event = { 
@@ -1571,7 +1571,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([{id:"1245"}]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith("id_5678");
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalled();
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1581,7 +1581,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
         const event = { 
           name: CANVAS_CALLBACK.objectsSelectedCallBack, 
@@ -1600,7 +1600,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1610,7 +1610,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
         const event = { 
           name: CANVAS_CALLBACK.objectsSelectedCallBack, 
@@ -1624,7 +1624,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1634,7 +1634,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
 
         const event = { 
@@ -1646,7 +1646,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });

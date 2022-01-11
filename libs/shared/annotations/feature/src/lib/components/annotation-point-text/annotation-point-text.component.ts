@@ -32,7 +32,7 @@ export class AnnotationPointTextComponent implements  AfterViewInit, OnDestroy {
 
  
   ngAfterViewInit(): void {
-    this.annotationsFacade.selectedPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedpointText => {
+    this.annotationsFacade.selectedCircleAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedpointText => {
       this.selectedCountAnnotations = selctedpointText;
 
       if (this.selectedCountAnnotations?.length === 1) {

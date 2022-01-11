@@ -959,7 +959,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedPointText(storeState);
+      const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
       expect(result).toEqual([circleAnnotation]);
     });
     it('should return selectedAnnotation if it is having selected annotationid when grouptype is pointGroup', () => {
@@ -989,7 +989,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedPointText(storeState);
+      const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
       expect(result).toEqual([pointGroupAnnotation]);
     });
    
@@ -1014,17 +1014,11 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedPointText(storeState);
+      const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
       expect(result).toEqual([]);
     });
-    it('should return empty array when group is other than pointgroup and connectedline hh , ', () => {
-      const annotation = <Annotation>{
-        id: 'test-1',
-        type: AnnotationsConstants.TYPE.circle,
-        pointText: 'text',
-        groupType: AnnotationsConstants.GROUP_TYPE.stickyNote,
-      };
-
+    it('should return empty array when group undefined , ', () => {
+   
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -1033,7 +1027,7 @@ describe('Annotations Selectors', () => {
           selectedAnnotationIds :['test-1']
         },
       };
-      const result = annotationsQuery.getSelectedPointText(storeState);
+      const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
       expect(result).toEqual([]);
     });
    
