@@ -37,6 +37,7 @@ describe('PriceResultsComponent', () => {
       acceptDistributorPrice: (id: string, distributorId: string) => EMPTY,
       clearAcceptedDistributorPrice: (id: string) => EMPTY,
       applyPricingSelections: (id: string) => EMPTY,
+      getPriceAvailableItemsCount: (correlationId: string) => EMPTY,
     });
 
     const routes: Routes = [
@@ -94,6 +95,10 @@ describe('PriceResultsComponent', () => {
 
     it('should set pagesize to 100', () => {
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
+    });
+
+    it('should have the spinner disabled initially', () => {
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
 
     it('should use correlation id to get datasource configured', () => {
@@ -174,6 +179,15 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should reactivate the grid spinner when status closes with success', () => {
+      component.isGridLoadPanelDisabled = true;
+      
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
   });
 
@@ -478,6 +492,91 @@ describe('PriceResultsComponent', () => {
       });
 
       expect(result.visible).toEqual(false);
+    });
+  });
+
+  describe('Selected Items Count', () => {
+    it('should not display on intial load', () => {
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
+      expect(spanSelectedPriceCount).toBeNull();
+    });
+
+    it('should display when grid load with distributor price', () => {
+      let pricingStatusComponent: PricingStatusComponent;
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const translocoService = TestBed.inject(TranslocoService);
+
+      distributorPricingFacade.correlationId$ = of('correlation-Id');
+      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
+        .withArgs('correlation-Id')
+        .and.returnValue(of(10));
+
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.priceSelectedCount$.next(1);
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+      pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
+        .nativeElement as HTMLSpanElement;
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
+    });
+
+    it('should display updated values with price selected count change', () => {
+      let pricingStatusComponent: PricingStatusComponent;
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const translocoService = TestBed.inject(TranslocoService);
+
+      distributorPricingFacade.correlationId$ = of('correlation-Id');
+      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
+        .withArgs('correlation-Id')
+        .and.returnValue(of(10));
+
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+      pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
+        .nativeElement as HTMLSpanElement;
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 0 translation 10 translation ');
+
+      component.priceSelectedCount$.next(1);
+      fixture.detectChanges();
+
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
     });
   });
 });
