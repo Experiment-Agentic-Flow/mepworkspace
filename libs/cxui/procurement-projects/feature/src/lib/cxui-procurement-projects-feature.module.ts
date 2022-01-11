@@ -1,4 +1,3 @@
-import { featureFlagsConfig } from './../../../../../../apps/cxui/src/app/module-configs/feature-flags.config';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
@@ -11,9 +10,6 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { FeatureCardComponent } from './components/feature-card/feature-card.component';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 
 export const projectRoutes: Route[] = [
   {
@@ -36,10 +32,8 @@ export const projectRoutes: Route[] = [
     FlexLayoutModule,
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
-    MatCardModule,
-    MatDividerModule,
   ],
-  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, FeatureCardComponent],
+  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent],
   exports: [],
   providers: [
     {
