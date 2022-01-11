@@ -14,7 +14,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { LayerSelectorComponent } from 'libs/shared/layers/feature/src/lib/components/layer-selector/layer-selector.component';
+import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
