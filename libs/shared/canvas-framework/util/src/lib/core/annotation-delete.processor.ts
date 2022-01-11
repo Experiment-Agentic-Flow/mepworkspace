@@ -110,7 +110,7 @@ export class AnnotationDeleteProcessor {
       }
       CallbackHandler.invokeDeleteAnnotationCallBack(objects[0]);
     }
-    
+
     this.annotationReverter.clearObjectsToRevert();
 
     return true;

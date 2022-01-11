@@ -35,6 +35,7 @@ export abstract class StateService {
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
     abstract activeDrawingSearches$: Observable<SearchResult[]>;
+    abstract isCountedUpdated$: Observable<boolean>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);

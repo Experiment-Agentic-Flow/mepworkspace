@@ -23,11 +23,7 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(
-    private dataSerializer: DataSerializer, 
-    private utilities: Utilities, 
-    private decoration: Decoration,
-  ) {
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private decoration: Decoration) {
     super();
   }
 
@@ -100,10 +96,9 @@ export default class PointGroupTool extends AnnotationTool {
       // Temporarily lock created points so that they cannot be selected/moved during the run.
       point.selectable = false;
 
-      
       if (ActiveTool.properties.pointText) {
         point.pointText = ActiveTool.properties.pointText;
-        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
+        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ position: 'top-right' });
         this.decoration.attach(point, pointText, true);
         point.updateDecorations(false);
         point.showDecorations(true);
@@ -161,7 +156,7 @@ export default class PointGroupTool extends AnnotationTool {
       notify: true,
       context: null,
       runEnded: args.runEndedFromCanvas,
-    });    
+    });
     this.resetToolState();
   }
 

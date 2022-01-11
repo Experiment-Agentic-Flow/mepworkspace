@@ -70,6 +70,7 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.updateCounts(drawingUrl, counts);
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
+  isCountedUpdated$: Observable<boolean>;
   
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -145,6 +146,7 @@ export class SharedAnnotationStateService extends StateService {
       }));
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
+    this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
       this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
       this.isMetric$ = this.estimatesFacade.isMetric$;
   }

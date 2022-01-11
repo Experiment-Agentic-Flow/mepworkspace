@@ -623,6 +623,9 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+      // if (Array.isArray(annotations.objects)) { //&& annotations.objects.some(annotation =>this.isPotentialCount(annotation))) {
+      //   CallbackHandler.invokeNotify(Constants.CALLBACK.updateCountCallback);
+      // }      
     }
   }
 
@@ -1773,7 +1776,7 @@ export class CanvasManager {
 
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
-    options.groupType = 'searchResults'; //TODO: change the group
+    options.groupType = AnnotationsConstants.GROUP_TYPE.drawReviewResult;
     options.baseStroke = null;
     options.baseVertexStroke = null;
     options.stroke = 'rgba(0,0,0,0.4)';
@@ -1820,7 +1823,6 @@ export class CanvasManager {
       Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
-      newShape.set('shadow', null); //TODO: check way utilities.setObjectSpecialStyle(newShape) add shadow for counted
       reviewAnnotations.push(newShape);
     });
 
