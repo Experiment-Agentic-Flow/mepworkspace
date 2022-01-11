@@ -1,17 +1,18 @@
 
-import { CanvasSettings, PerformanceSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PerformanceSettings, PointTexts, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
-  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected, showPointText: PointTexts.showAlways, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
     canvasSettings: {
       verticalLength: '',
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
+      showPointText: PointTexts.showAlways,
       polarSettings: {
         polarCountEnabled: false,
         angleInterval: 45,
@@ -75,6 +76,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           adderValue: 0,
           showOnCanvas: true,
           showSegmentLength: null,
+          showPointText: null,
           polarSettings: {
             polarCountEnabled: false,
             angleInterval: 45,
