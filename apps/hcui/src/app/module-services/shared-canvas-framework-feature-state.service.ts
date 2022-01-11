@@ -36,6 +36,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
+  enableMultiPageRuns$: Observable<boolean>;
+  showPointText$: Observable<string>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -93,6 +95,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
@@ -101,6 +104,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       .pipe(map(([selectedSegmentLength, scaleType]) => {
         return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
       }));
+    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
