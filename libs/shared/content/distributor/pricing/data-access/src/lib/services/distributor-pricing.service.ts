@@ -68,29 +68,44 @@ export class DistributorPricingService {
       store: store,
       reshapeOnPush: true,
     });
-    
+
     return dataSource;
   }
 
   acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
     const body = { id, distributorId };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', body, this.headers);
+    return this.httpClient.post<boolean>(
+      this.env.distributorPricingURI + '/AcceptDistributorPrice',
+      body,
+      this.headers
+    );
   }
 
   clearAcceptedDistributorPrice(id: string): Observable<boolean> {
     const body = { id };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body, this.headers);
+    return this.httpClient.post<boolean>(
+      this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice',
+      body,
+      this.headers
+    );
   }
 
   applyPricingSelections(correlationId: string) {
     const body = { correlationId };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
-  } 
+  }
 
   selectLowestPrice(correlationId: string): Observable<number> {
     const body = { correlationId };
     return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body, this.headers);
-  } 
+  }
+
+  getPriceAvailableItemsCount(correlationId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.env.distributorPricingURI}/GetPriceAvailableItemsCount/${correlationId}`,
+      this.headers
+    );
+  }
 
   private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
     options.headers = {
