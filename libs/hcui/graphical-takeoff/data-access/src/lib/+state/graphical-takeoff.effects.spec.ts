@@ -956,71 +956,43 @@ describe('GraphicalTakeoffEffects', () => {
       expect(afSolverService.generateAutomaticFittings).toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
     });
 
-    fit('should show a toast error if AutomaticFittingsSolverService throwError', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.insertItem.failedInsert')
-        .and.returnValue('Failed create takeoff.');
-
 
       const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-      const errorMessage = { message: 'Server error', status: 500 };
 
-      const automaticFittings = [<EstimateLineItem>{ id: null, itemDescription: 'Bend 90' }];
+      const errorMessage = { message: 'Server error', status: 500 };
       const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      // afSolverService.generateAutomaticFittings = jasmine
-      //   .createSpy('generateAutomaticFittings')
-      //   .and.returnValue(throwError(errorMessage));
-      spyOn(afSolverService, 'generateAutomaticFittings').and.throwError('Server error');
-spyOn(toastService, 'error');
-spyOn(toastService, 'success');
-      const estimateLineItem = <EstimateLineItem>{ id: '112' };
+      afSolverService.generateAutomaticFittings = jasmine
+        .createSpy('generateAutomaticFittings')
+        .and.returnValue(throwError(errorMessage));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.insertItem.failedInsert')
+        .and.returnValue('Failed insert takeoff.');
+      
+      const estimateLineItem = <EstimateLineItem>{};
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.generateAutomaticFittings({
-          estimateLineItem: estimateLineItem,
+          estimateLineItem: estimateLineItem
         }),
       });
-      // actions$.next(
-      //   GraphicalTakeoffActions.generateAutomaticFittings({
-      //     estimateLineItem: estimateLineItem,
-      //   })
-      // );
+
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      // expect(effects.generateAutomaticFittings$).toBeObservable(
-      //   hot('(a)', {
-      //     a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
-      //       estimateLineItem: estimateLineItem,
-      //       automaticFittings: automaticFittings,
-      //     }),
-      //   })
-      // );
-
-
-
-      // const emits = [];
-      // effects.generateAutomaticFittings$.subscribe((action) => emits.push(action));
-
-      // effects.generateAutomaticFittings$.subscribe((result) => {
-      //   expect(toastService.success).not.toHaveBeenCalled();
-      //   expect(toastService.error).toHaveBeenCalled();
-      //   expect(result).toThrow();
-      // });
-
-      // effects.generateAutomaticFittings$.subscribe((result) => {
-      //   // expect(createToastSpy).toHaveBeenCalledTimes(1);
-      //    expect(result).toEqual(throwError());
-      //    expect(afSolverService.generateAutomaticFittings).not.toHaveBeenCalledWith(
-      //      currentAnnotation,
-      //      estimateLineItem
-      //    );
-      // });
-      // expect(afSolverService.generateAutomaticFittings).not.toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
-
+      expect(effects.generateAutomaticFittings$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.generateAutomaticFittingsFailure({
+            error: errorMessage,
+          }),
+        })
+      );
+      
       expect(toastService.success).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
 

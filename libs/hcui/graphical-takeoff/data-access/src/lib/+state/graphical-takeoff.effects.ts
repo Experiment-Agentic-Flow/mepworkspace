@@ -273,7 +273,7 @@ export class GraphicalTakeoffEffects {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return throwError(error);
+            return of(GraphicalTakeoffActions.generateAutomaticFittingsFailure({ error: error }));
           })
         )
       )
