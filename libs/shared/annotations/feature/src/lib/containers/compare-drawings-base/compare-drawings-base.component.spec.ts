@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings/compare-drawings-toolbar/compare-drawings-toolbar.component';
 
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
