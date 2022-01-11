@@ -30,6 +30,20 @@ const jobsRoutes: Route[] = [
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
   {
+    path: ROUTE_PATHS.EULA,
+    loadChildren: () =>
+      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
     path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
