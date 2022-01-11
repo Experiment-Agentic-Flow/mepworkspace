@@ -20,6 +20,7 @@ import {
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
+  CustomerClaimAdded,
   CustomerFacade,
   CustomerSelected,
   FeatureFlagError,
@@ -35,6 +36,7 @@ import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -44,7 +46,7 @@ describe('LoginEffects', () => {
     selectedDrawing$: of(),
     allDrawings$: of([]),
   };
-  
+
   const customerFacadeStub = <any>{
     sku$: EMPTY,
   };
@@ -180,7 +182,7 @@ describe('LoginEffects', () => {
     expect(subject.applicationSettingsError$).toBeObservable(
       hot('a', { a: new UpdateCompanySettingsLoading(false) })
     );
-    expectNavigatedTo('apiError');    
+    expectNavigatedTo('apiError');
   });
 
   it('should redirect to api error page on application settings error', () => {
@@ -190,7 +192,7 @@ describe('LoginEffects', () => {
     expect(subject.applicationSettingsError$).toBeObservable(
       hot('a', { a: new UpdateCompanySettingsLoading(false) })
     );
-    expectNavigatedTo('apiError');    
+    expectNavigatedTo('apiError');
   });
 
   describe('graphical-takeoff', () => {
@@ -238,6 +240,17 @@ describe('LoginEffects', () => {
       expect(subject.selectDrawingGraphicalTakeoff$).toBeObservable(hot('-'));
     });
   });
+
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {
+    const subject: LoginEffects = TestBed.inject(LoginEffects);
+
+    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
+
+    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') })
+    );
+  });
+
   function expectNavigatedTo(path: string) {
     expect(routerStub.navigate).toHaveBeenCalledWith([path]);
   }
