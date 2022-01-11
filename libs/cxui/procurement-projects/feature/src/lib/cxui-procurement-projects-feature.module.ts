@@ -11,6 +11,7 @@ import { LandingPageComponent } from './containers/projects/landing-page/landing
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const projectRoutes: Route[] = [
   {
@@ -33,6 +34,7 @@ export const projectRoutes: Route[] = [
     FlexLayoutModule,
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
+    SharedUserInterfaceMepGridModule,
   ],
   declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, ProjectDistributorsGridComponent],
   exports: [],
