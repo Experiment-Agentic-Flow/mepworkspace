@@ -1,3 +1,4 @@
+import { Type } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { FeatureCardsType } from './feature-cards-enum';
 
@@ -16,5 +17,9 @@ export class CxuiProcurementFeatureCards {
       default:
         return 'FeatureCardsType not found';
     }
+  }
+
+  get ImageName(): string {
+    return FeatureCardsType[this.type].toLowerCase();
   }
 }
