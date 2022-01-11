@@ -435,7 +435,7 @@ export class CanvasManager {
   }
 
   cancelMerge() {
-    this.annotationMergeProcessor.cancelMerge();
+    this.annotationMergeProcessor.endMerge();
   }
 
   extractBackground() {
@@ -600,14 +600,14 @@ export class CanvasManager {
 
    //Returns an annotation Id if a merge has just taken place
   getMergedAnnotationId(){
-    return this.annotationMergeProcessor.getMergedAnnotationId(); 
+    return this.annotationMergeProcessor.getMergedAnnotationId();
   }
-  
+
   clearMergedAnnotationId(){
     this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {    
+  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
     if (annotations) {
       ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
       const enlivenedObjects = this.enlivenObjects(annotations);

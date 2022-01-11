@@ -65,16 +65,16 @@ describe('AnnotationMergeProcessor', () => {
     });
   });
 
-  describe('cancelMerge()', () => {
+  describe('endMerge()', () => {
     it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', () => {
       annotationMergeProcessor.startMerge({ id: '123456' });
+      spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
-      const observers = pendingSelectionManager.annotationsSelected$.observers.length;
-      annotationMergeProcessor.cancelMerge();
+      annotationMergeProcessor.endMerge();
 
-      expect(observers).toBe(1);
+      expect(annotationMergeProcessor.subscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.annotationsSelected$.observers).toBeNull();
+      expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
     });
   });
 
@@ -183,6 +183,7 @@ describe('AnnotationMergeProcessor', () => {
       });
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
+      annotationMergeProcessor.subscription = {unsubscribe: function(){}};
 
       annotationMergeProcessor.mergeAnnotationGroups(
         { groupType: 'pointGroup', groupId: 'group1' },
@@ -233,6 +234,20 @@ describe('AnnotationMergeProcessor', () => {
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
       expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith(null, null);
       expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
+    });
+
+    it('should call endMerge', () => {
+      spyOn(annotationMergeProcessor, 'endMerge');
+      spyOn(annotationMergeProcessor, 'mergeGroups');
+      spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
+      annotationMergeProcessor.startMerge({ id: '123456' });
+
+      annotationMergeProcessor.mergeAnnotationGroups(
+        { groupType: 'pointGroup', groupId: 'group1' },
+        { groupId: 'group2' }
+      );
+
+      expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
     });
   });
 
