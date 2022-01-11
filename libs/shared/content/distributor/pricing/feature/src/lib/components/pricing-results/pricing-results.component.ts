@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil, switchMap } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -40,6 +40,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[];
   priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   disableGetPricesButton$: Observable<boolean>;
+  priceAvailableItemsCount: number;
   isGridLoadPanelDisabled = true;
 
   private isPriceSelectionInProgress = false;
@@ -125,6 +126,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     if (isSuccess) {
       this.isGridLoadPanelDisabled = false;
       this.mepGrid.dxGrid.instance.refresh();
+      this.setPriceAvailableItemsCount();
     }
   }
 
@@ -188,6 +190,15 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.isPriceSelectionInProgress = false;
         this.priceSelectedCount$.next(selectedPricesCount);
       });
+  }
+
+  private setPriceAvailableItemsCount() {
+    this.correlationId$
+      .pipe(
+        switchMap((correlationId) => this.distributorPricingService.getPriceAvailableItemsCount(correlationId)),
+        take(1)
+      )
+      .subscribe((totalCount) => (this.priceAvailableItemsCount = totalCount));
   }
 
   ngOnDestroy(): void {
