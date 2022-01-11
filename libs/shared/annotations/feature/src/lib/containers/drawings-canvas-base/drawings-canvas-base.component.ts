@@ -94,7 +94,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-  showPointText$ = this.annotationsFacade.selectedPointText$.pipe(map(value => value.length!==0), distinctUntilChanged());
+  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
 
 
   autoCountToastContent: string;
@@ -760,7 +760,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
-        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x!== undefined);
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data?.targetObject?.id].filter(x => x!== undefined);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
