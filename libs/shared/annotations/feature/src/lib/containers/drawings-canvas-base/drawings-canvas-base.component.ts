@@ -10,7 +10,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -400,12 +400,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.selectedSearchId = selectedSearchId;
     });
 
-    this.stateService.activeDrawingSearches$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawingSearches) => {
-      if (!ObjectUtils.deepEqual(this.activeDrawingSearches, activeDrawingSearches)) {
-        this.activeDrawingSearches = activeDrawingSearches;
-        this.updateCounted()
-      }      
-    });
+    combineLatest([this.stateService.activeDrawingSearches$, this.stateService.isCountedUpdated$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([activeDrawingSearches, isCountedUpdated]) => {
+        if (!isCountedUpdated) {
+          this.activeDrawingSearches = activeDrawingSearches;
+          this.updateCounted();
+        }
+      });
   }
 
   private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
@@ -769,6 +771,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
+      case CANVAS_CALLBACK.updateCountCallback:        
+       // if (Array.isArray(event.data) && event.data.some(annotation => this.canvasManager.isPotentialCount(annotation))) {
+          this.updateCounted();
+        //}               
+        break;  
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:        
         this.updateAnnotationReview(event.data.target)        
         break; 
@@ -1285,8 +1292,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.activeDrawingSearches?.some(search => search.isDone)) {
       return;
     }   
-       
-    this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, this.canvasManager.getExistingCounts())     
+    this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, this.canvasManager.getExistingCounts()) 
   }
 
   onShowRepeatSearch(): void {

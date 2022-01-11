@@ -20,7 +20,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
-  @Output() repeatSearchClicked = new EventEmitter();  
+  @Output() repeatSearchClicked = new EventEmitter();
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];

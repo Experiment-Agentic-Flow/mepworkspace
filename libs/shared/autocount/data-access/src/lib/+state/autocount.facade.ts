@@ -13,6 +13,7 @@ export class AutocountFacade {
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
+  isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
 
   constructor(private store: Store<AutocountPartialState>) {}
 

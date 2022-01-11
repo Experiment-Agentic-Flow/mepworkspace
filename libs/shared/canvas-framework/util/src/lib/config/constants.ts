@@ -100,6 +100,7 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
+    updateCountCallback: 'updateCountCallback',
   };
 
   static EVENTS = {

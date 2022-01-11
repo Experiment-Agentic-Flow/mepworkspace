@@ -105,6 +105,26 @@ describe('Autocount Reducer', () => {
       expect(result.activeDrawingUrl).toBe('test-url');
       expect(result.activeDrawingSearches).toEqual(activeDrawingSearches);
     });
+
+    it('should set isCountedUpdated on false', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [],
+        deletedSearchIds: [],
+        isCountedUpdated: true,
+      } as AutocountState;
+      const updatedSearches = [] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.isCountedUpdated).toEqual(false);
+    });
   });
 
   describe('unknown action', () => {
@@ -333,8 +353,8 @@ describe('Autocount Reducer', () => {
             matches: [{ className: 'match1' }, { className: 'match2' }, { className: 'match3' }],
           },
         ],
+        isCountedUpdated: false,
       } as AutocountState;
-
     });
 
     it('should update search results for counted', () => {
@@ -371,6 +391,14 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, updateCountsSuccess({ searchResults: updateCountedResult }));
 
       expect(result.activeDrawingSearches.includes(updateCountedResult[0])).toEqual(false);
+    });
+
+    it('should set isCountedUpdated on true', () => {
+      updateCountedResult = [] as SearchResult[];
+
+      const result = autocountReducer(state, updateCountsSuccess({ searchResults: updateCountedResult }));
+
+      expect(result.isCountedUpdated).toEqual(true);
     });
   });
 });
