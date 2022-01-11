@@ -321,6 +321,12 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.setPolarMode).toHaveBeenCalledWith(false);
     });
+
+    it('should set showPointText', () => {
+      canvasManager.init({ showPointText: true })
+
+      expect(Config.showPointText).toBeTruthy();
+    });
   });
 
   describe('bindConnectedObjects', () => {

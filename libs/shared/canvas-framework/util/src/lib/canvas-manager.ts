@@ -182,7 +182,7 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      if (object.type === 'circle' && object.pointText) {
+      if (object.type === 'circle' && object.pointText && Config.showPointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
           position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
         });
@@ -291,6 +291,7 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
+    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
