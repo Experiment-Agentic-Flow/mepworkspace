@@ -597,7 +597,16 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+   //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId(){
+    return this.annotationMergeProcessor.getMergedAnnotationId(); 
+  }
+  
+  clearMergedAnnotationId(){
+    this.annotationMergeProcessor.clearMergedAnnotationId();
+  }
+
+  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {    
     if (annotations) {
       ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
       const enlivenedObjects = this.enlivenObjects(annotations);
