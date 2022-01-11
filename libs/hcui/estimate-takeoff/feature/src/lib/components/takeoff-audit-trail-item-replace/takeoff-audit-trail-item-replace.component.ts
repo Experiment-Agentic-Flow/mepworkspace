@@ -178,7 +178,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentProviders = this.stateService.favoritesContentProviders$;
+              contentProviders = this.stateService.assemblyFavoritesContentProviders$;
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$;
