@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { take } from 'rxjs/operators';
 import { AttachPoint } from '../models/attach-point';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
@@ -13,6 +12,7 @@ import Utilities from './utilities';
   providedIn: 'root',
 })
 export class AnnotationMergeProcessor {
+  subscription;
   listenerDeregisterers = [];
   pendingSelection;
   private _mergedAnnotationId = '';
@@ -33,16 +33,16 @@ export class AnnotationMergeProcessor {
   }
 
   startMerge(firstItemSelected) {
-    this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {
+    this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
       this.mergeAnnotationGroups(selections.firstItemSelected, selections.secondItemSelected);
     });
 
     this.pendingSelectionManager.startSelection(firstItemSelected);
   }
 
-  cancelMerge() {
+  endMerge() {
     this.pendingSelectionManager.cancelSelection();
-    this.pendingSelectionManager.annotationsSelected$.unsubscribe();
+    this.subscription.unsubscribe();
   }
 
   isMergeSelectionValid(firstGroupSelected, secondGroupSelected) {
@@ -78,6 +78,7 @@ export class AnnotationMergeProcessor {
     }
 
     this.mergeGroups(firstGroupSelected, secondGroupSelected);
+    this.endMerge();
   }
 
   mergeGroups(firstGroupSelected, secondGroupSelected) {
