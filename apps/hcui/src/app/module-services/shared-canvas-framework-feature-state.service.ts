@@ -38,6 +38,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
+  showPointText$: Observable<string>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -106,6 +107,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       }));
     this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showVerticalLength'));
+    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {

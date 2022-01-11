@@ -41,7 +41,8 @@ describe('ToolsService', () => {
     selectedOrDefaultStyle$: of(),
     enableInsertPoint$: of(),
     showSegmentLength$: of(),
-    showVerticalLength$: of()
+    showVerticalLength$: of(),
+    showPointText$: of()
   };
 
   let toolsProvider: ToolsProvider;

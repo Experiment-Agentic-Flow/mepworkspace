@@ -4,6 +4,7 @@ export interface CanvasSettings {
   showOnCanvas: boolean;
   showSegmentLength: SegmentLengths;
   showVerticalLength: VerticalLengths;
+  showPointText: PointTexts;
   polarSettings?: PolarSettings;
 }
 
@@ -20,4 +21,9 @@ export enum SegmentLengths  {
 export enum VerticalLengths {
   showAlways = 'Show always',
   showWhenSelected = 'Show when selected'
+}
+
+export enum PointTexts {
+  showAlways = 'Show always',
+  showNever = 'Show never',
 }

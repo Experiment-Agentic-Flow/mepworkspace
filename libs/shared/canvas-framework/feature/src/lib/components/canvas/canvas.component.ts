@@ -20,6 +20,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import {
   PolarSettings, VerticalLengths,
+  PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -89,6 +90,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnInit() {
     let showVerticalLength;
+    let showPointText;
     this.isCanvasRefreshEnabled = true;
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
@@ -97,6 +99,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedVerticalLength => {
         showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
+      });
+
+    this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedPointText => {
+        showPointText = selectedPointText === PointTexts.showAlways;
       });
 
     this.options = {
@@ -120,7 +127,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
-      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText')
+      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+      showPointText: showPointText
     };
 
     this.canvasManager.init(this.options);
@@ -221,11 +229,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.canvasManager.changeMode({ name: MODES.select });
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
+              const selectedId = this.canvasManager.getMergedAnnotationId();
+              const clearSelection = !selectedId;
+
+              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
+
+              //Make sure that only selected after a merge
+              this.canvasManager.clearMergedAnnotationId();
+
               setTimeout(() => {
                 this.toggleCanvasRefresh.emit();
               });

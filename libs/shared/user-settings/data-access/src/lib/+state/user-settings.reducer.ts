@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -32,6 +32,7 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
     showVerticalLength: VerticalLengths.showAlways,
+    showPointText: PointTexts.showAlways,
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
@@ -48,13 +49,21 @@ const sharedSettingsReducer = createReducer(
   })),
 
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
+    let settings
     if (action.payload) {
-      action.payload.canvasSettings.showSegmentLength = action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength;
-      action.payload.canvasSettings.showVerticalLength = action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength;
+      settings = {
+        ...action.payload,
+        canvasSettings: {
+          ...action.payload.canvasSettings,
+          showSegmentLength: action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
+          showVerticalLength: action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
+          showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText
+        }
+      }
     }
     return {
       ...state,
-      settings: action.payload ?? defaultData,
+      settings: settings ?? defaultData,
       isUserSettingsLoaded: true
     }
   }),
