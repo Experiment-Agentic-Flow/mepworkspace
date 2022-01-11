@@ -375,11 +375,20 @@ describe('PriceResultsComponent', () => {
     it('should not select lowest price when operation is in progress', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
+      const isSelectLowestPriceSuccess = new Subject();
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccess.asObservable();
+      
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+      
       component.onSelectLowestPrice();
       fixture.detectChanges();
       component.onSelectLowestPrice();
@@ -505,6 +514,8 @@ describe('PriceResultsComponent', () => {
     it('should not display on intial load', () => {
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+      
       const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
       expect(spanSelectedPriceCount).toBeNull();
     });
