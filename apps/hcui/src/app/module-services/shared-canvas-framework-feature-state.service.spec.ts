@@ -25,7 +25,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   const drawingsFacadeStub = {
     selectedDrawing$: of()
   }
-  
+
     TestBed.configureTestingModule({
       providers: [SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
@@ -154,6 +154,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableMultiPageRuns$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

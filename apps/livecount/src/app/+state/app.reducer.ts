@@ -17,6 +17,7 @@ import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
 
 export interface AppState { }
 
@@ -49,6 +50,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       LAYERS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
+      TERMS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

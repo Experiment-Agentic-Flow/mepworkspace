@@ -1951,7 +1951,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('allUserProjects', () => {
-    it('should load al projects', () => {
+    it('should load all projects', () => {
       const expectedProjects: any[] = [
         {
           name: 'Project 1',
@@ -1981,6 +1981,9 @@ describe('ManageEstimateComponent', () => {
           modifiedBy: 'Ken Adams',
         },
       ];
+
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2020,6 +2023,9 @@ describe('ManageEstimateComponent', () => {
           modifiedBy: 'Ken Adams',
         },
       ];
+
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;

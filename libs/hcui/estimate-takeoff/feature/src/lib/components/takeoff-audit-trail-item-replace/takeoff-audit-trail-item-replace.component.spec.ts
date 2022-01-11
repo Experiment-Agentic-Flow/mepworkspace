@@ -68,6 +68,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
       setSelectedLineItem() {},
+      clearSelectedLineItem() {},
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
@@ -215,6 +216,16 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
     });
+  });
+
+  it('should call clearSelectedLineItem on ngOnInit()', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const clearSelectionLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    fixture.detectChanges();
+
+    expect(clearSelectionLineItemSpy).toHaveBeenCalled();
   });
 
   it('should call setSelectedLineItem with selected custom item and enable the replace button', () => {
