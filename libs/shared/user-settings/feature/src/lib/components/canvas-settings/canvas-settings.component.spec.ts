@@ -8,7 +8,7 @@ import { CanvasSettingsComponent } from './canvas-settings.component';
 import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { PointTexts, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -18,7 +18,8 @@ describe('CanvasSettingsComponent', () => {
     verticalLength: '',
     adderValue: 10,
     showOnCanvas: true,
-    showSegmentLength: SegmentLengths.showWhenSelected
+    showSegmentLength: SegmentLengths.showWhenSelected,
+    showPointText: PointTexts.showAlways
   }
 
   const stateServiceStub = {
@@ -100,7 +101,8 @@ describe('CanvasSettingsComponent', () => {
       verticalLength: 'Elevation',
       adderValue: 0,
       showOnCanvas: true,
-      showSegmentLength: SegmentLengths.showWhenSelected
+      showSegmentLength: SegmentLengths.showWhenSelected,
+      showPointText: PointTexts.showAlways
     }
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
@@ -117,7 +119,8 @@ describe('CanvasSettingsComponent', () => {
         verticalLength: 'Adder',
         adderValue: 0,
         showOnCanvas: true,
-        showSegmentLength: SegmentLengths.showWhenSelected
+        showSegmentLength: SegmentLengths.showWhenSelected,
+        showPointText: PointTexts.showNever
       }
       component.canvasSettingsViewModel = canvasSettings;
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
