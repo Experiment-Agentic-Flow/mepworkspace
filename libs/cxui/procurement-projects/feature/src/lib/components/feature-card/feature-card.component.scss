@@ -11,6 +11,7 @@
     font-size: $font-size-18;
     font-weight: 600;
     padding: $spacing-03;
+    background-color: $col_white;
   }
 
   .card-header,
@@ -18,8 +19,12 @@
     background-color: $col_white;
   }
 
+  .card-body {
+    padding: $spacing-03;
+  }
+
   .content-image {
-    display: flex;
+    // display: flex;
     height: 80px;
   }
 
