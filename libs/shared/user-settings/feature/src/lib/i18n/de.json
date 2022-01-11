@@ -17,8 +17,10 @@
     "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen",
     "stylesSettings": "Stile",
     "segmentLength": "Segmentlänge",
+    "pointText": "Punkttext",
     "showWhenSelected": "Bei Auswahl anzeigen",
-    "showNever": "Nie anzeigen"
+    "showNever": "Nie anzeigen",
+    "showAlways": "Immer anzeigen"
   },
   "polarSettings": {
     "polarSettings": "Polar-Einstellungen",

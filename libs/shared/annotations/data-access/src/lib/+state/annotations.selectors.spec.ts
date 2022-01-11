@@ -995,16 +995,15 @@ describe('Annotations Selectors', () => {
    
     it('should return empty array when group is other than pointgroup and connectedline , ', () => {
       const annotation = <Annotation>{
-        id: 'test-1',
+        id: 'test-2',
         type: AnnotationsConstants.TYPE.circle,
         pointText: 'text',
         groupType: AnnotationsConstants.GROUP_TYPE.stickyNote,
       };
-
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationGroupId: undefined,
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1022,9 +1021,15 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationGroupId: undefined,
-          annotationGroups:undefined,
-          selectedAnnotationIds :['test-1']
+          selectedAnnotationGroupId: 'id-1',
+          annotationGroups:<AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: undefined
+            },
+          ],
+       
+          selectedAnnotationIds :undefined
         },
       };
       const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
