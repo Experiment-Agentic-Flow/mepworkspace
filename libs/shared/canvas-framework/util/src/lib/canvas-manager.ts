@@ -182,7 +182,7 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      if (object.type === 'circle' && object.pointText) {
+      if (object.type === 'circle' && object.pointText && Config.showPointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
           position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
         });
@@ -285,13 +285,13 @@ export class CanvasManager {
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
-    Config.showPointText = true // as part of HON-13937 value updated based on user settings
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
+    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -435,7 +435,7 @@ export class CanvasManager {
   }
 
   cancelMerge() {
-    this.annotationMergeProcessor.cancelMerge();
+    this.annotationMergeProcessor.endMerge();
   }
 
   extractBackground() {
@@ -596,6 +596,15 @@ export class CanvasManager {
     }
 
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
+  }
+
+   //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId(){
+    return this.annotationMergeProcessor.getMergedAnnotationId();
+  }
+
+  clearMergedAnnotationId(){
+    this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {

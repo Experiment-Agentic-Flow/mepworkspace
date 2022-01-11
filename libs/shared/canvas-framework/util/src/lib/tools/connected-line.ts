@@ -201,9 +201,9 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
       const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode ||  ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
-      this.decoration.attach(circle, pointText, true);
+      this.decoration.attach(circle, pointText, Config.showPointText);
       circle.updateDecorations(false);
-      circle.showDecorations(true);
+      circle.showDecorations(Config.showPointText);
     }
 
     if (!this.checkedDetailScale) {
@@ -275,13 +275,14 @@ export default class ConnectedLineTool extends AnnotationTool {
         if (this.objectsToSave[this.objectsToSave.length - 1].decorations) {
           this.objectsToSave[this.objectsToSave.length - 1].removeDecorations();
         }
-
-        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{
-          position: args.elevation ? 'bottom-right' : 'top-right'
-        });
-        this.decoration.attach(this.objectsToSave[this.objectsToSave.length - 1], pointText, true);
-        this.objectsToSave[this.objectsToSave.length - 1].updateDecorations(false);
-        this.objectsToSave[this.objectsToSave.length - 1].showDecorations(true);
+        if (Config.showPointText) {
+          const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{
+            position: args.elevation ? 'bottom-right' : 'top-right'
+          });
+          this.decoration.attach(this.objectsToSave[this.objectsToSave.length - 1], pointText, Config.showPointText);
+          this.objectsToSave[this.objectsToSave.length - 1].updateDecorations(false);
+          this.objectsToSave[this.objectsToSave.length - 1].showDecorations(Config.showPointText);
+        }
       }
       this.setElevationToElement(args.elevation, this.objectsToSave[this.objectsToSave.length - 1]);
     }

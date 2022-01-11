@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import {
   PolarSettings, VerticalLengths,
+  PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -57,7 +58,8 @@ describe('CanvasComponent', () => {
     },
     selectedOrDefaultStyle$: of(),
     showSegmentLength$: of(),
-    showVerticalLength$: of()
+    showVerticalLength$: of(),
+    showPointText$: of()
   };
 
   let spyResult: any;
@@ -235,6 +237,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
@@ -242,7 +245,7 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
 
@@ -250,6 +253,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -257,10 +261,30 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
+
+    it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
+      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("123456");
+
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
+      });
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "123456");
+      expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+      expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
+    }));
+
 
     it('should handle rotationChange changes', () => {
       component.rotationChange = 90;
@@ -873,5 +897,14 @@ describe('CanvasComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.options.showAdderAndElevation).toBeTruthy();
+  });
+  
+  it('should get showPointText from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showPointText$ = of(PointTexts.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.options.showPointText).toBeTruthy();
   });
 });
