@@ -183,6 +183,10 @@ export const annotationNoteTextChanged = createAction(
   '[Annotations] Note text Changed',
   (text: string) => ({ text })
 );
+export const annotationPointTextChanged = createAction(
+  '[Annotations] Point text Changed',
+  (pointText: string) => ({ pointText })
+);
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -246,6 +250,7 @@ const allAnnotationActions = union({
   clearSelectedAnnotationIds,
   includeInCount,
   annotationNoteTextChanged,
+  annotationPointTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   saveAnnotationGroups,

@@ -10,6 +10,7 @@ export class AnnotationPropertiesComponent {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
+  @Input() showPointText = false;
   @Input() showAddersElevation  = false;
 
   @Output() annotationPropertiesCancelled = new EventEmitter();
