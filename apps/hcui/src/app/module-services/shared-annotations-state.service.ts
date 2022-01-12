@@ -1,22 +1,22 @@
-import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import {Injectable} from '@angular/core';
+import {linePatternMap, Scale, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import {StateService} from '@hcworkspace/shared/annotations/feature';
+import {AutocountFacade} from '@hcworkspace/shared/autocount/data-access';
+import {Drawing, DrawingsDataAccessConfig, DrawingsFacade} from '@hcworkspace/shared/drawings/data-access';
+import {EstimatesFacade} from '@hcworkspace/shared/estimates/data-access';
+import {MeasurementSystem} from '@hcworkspace/shared/estimates/model';
+import {FeatureToggleData} from "@hcworkspace/shared/feature-flags/model";
+import {LayerNode, LayersFacade} from '@hcworkspace/shared/layers/data-access';
+import {MepAuthenticateFacade} from '@hcworkspace/shared/mep-authenticate/data-access';
+import {LicenseFacade} from '@hcworkspace/shared/mep-license/data-access';
+import {ScalesFacade} from '@hcworkspace/shared/scales/data-access';
+import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import {SharedUserSettingsFacade} from '@hcworkspace/shared/user-settings/data-access';
+import {CanvasSettings} from '@hcworkspace/shared/user-settings/model';
+import {combineLatest, Observable} from 'rxjs';
+import {map} from 'rxjs/operators';
+import {environment} from '../../environments/environment';
+import {SharedDrawingsStateService} from './shared-drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -48,6 +48,7 @@ export class SharedAnnotationStateService extends StateService {
   enableLayers$: Observable<boolean>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
+  isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) =>
@@ -149,6 +150,8 @@ export class SharedAnnotationStateService extends StateService {
   this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
+        map(scale => scale?.scaleType === ScaleType.NoScale));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
