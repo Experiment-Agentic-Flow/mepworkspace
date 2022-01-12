@@ -454,13 +454,13 @@ export default class ConnectedLineTool extends AnnotationTool {
 
         if (args.isMultiPageRun) {
           CallbackHandler.invoke({
-            name: Constants.CALLBACK.continueRunCallBack,
+            name: Constants.CALLBACK.continueMultiPageRunCallBack,
             type: 'notify',
             data: { runInfo: runInfo },
           });
         } else {
           CallbackHandler.invoke({
-            name: Constants.CALLBACK.continueMultiPageRunCallBack,
+            name: Constants.CALLBACK.continueRunCallBack,
             type: 'notify',
             data: { runInfo: runInfo },
           });

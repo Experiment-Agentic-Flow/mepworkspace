@@ -1,25 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ToastNotificationComponent } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockComponent } from 'ng-mocks';
 
-import { MultiRunToastComponent } from './multi-run-toast.component';
+import { MultiPageRunToastComponent } from './multi-page-run-toast.component';
 
-describe('MultiRunToastComponent', () => {
-  let component: MultiRunToastComponent;
-  let fixture: ComponentFixture<MultiRunToastComponent>;
+describe('MultiPageRunToastComponent', () => {
+  let component: MultiPageRunToastComponent;
+  let fixture: ComponentFixture<MultiPageRunToastComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MultiRunToastComponent ]
+      declarations: [ 
+        MultiPageRunToastComponent,
+        MockComponent(ToastNotificationComponent) ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(MultiRunToastComponent);
+    fixture = TestBed.createComponent(MultiPageRunToastComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onPanelClosed', () => {
+    it('should emit multiPageRunCancelled', () => {
+      const multiPageRunCancelledSpy = spyOn(component.multiPageRunCancelled, 'emit');
+      component.onToastClosed();
+      fixture.detectChanges();
+      expect(multiPageRunCancelledSpy).toHaveBeenCalled();
+    });
   });
 });

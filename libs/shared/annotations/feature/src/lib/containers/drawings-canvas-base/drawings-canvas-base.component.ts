@@ -76,7 +76,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
-  isMultiPageRunPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
@@ -96,6 +95,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
 
+  isMultiPageRunPanelOpen = false;
   multiPageRunToastContent: string;
   multiPageRunToastCancelButton: string;
 
@@ -720,6 +720,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onNotifyUser(event: any) {
     if (!event) return;
+    console.log(event.name);
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -727,6 +728,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.continueMultiPageRunCallBack:
         this.activateMultiPageRunTool();
+        this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.canvasCallback.emit(event);
@@ -1043,8 +1045,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onAutoCountPanelCancelled(): void {
     this.isAutoCountPanelOpen = false;
   }
+
   onMultiPageRunCancelled(): void {
-    this.isMultiPageRunPanelOpen = false;
+    this.configMultiPageRunToaster(false);
     this.cancelRun();
   }
 
