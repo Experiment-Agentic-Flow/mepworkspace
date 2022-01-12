@@ -1,7 +1,7 @@
-import {AfterViewInit, Component, ElementRef, ViewChild} from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import {TranslocoService} from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { fromEvent, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -41,7 +41,6 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
   public ngAfterViewInit() {
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
         takeUntil(this.unsubscribe),
-        //filter(value => !!value),
         distinctUntilChanged())
       .subscribe(selectedAddersOrElevations => {
         if (!selectedAddersOrElevations.length) {

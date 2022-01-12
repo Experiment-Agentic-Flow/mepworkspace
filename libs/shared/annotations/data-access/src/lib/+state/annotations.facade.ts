@@ -123,7 +123,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
   }
 
-  clearSelectedAnnotationId(){
+  clearSelectedAnnotationIds(){
     this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
   }
 

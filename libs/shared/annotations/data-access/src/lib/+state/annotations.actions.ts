@@ -243,7 +243,7 @@ const allAnnotationActions = union({
   clearSelectedAnnotation,
   annotationStyleChanged,
   setSelectedAnnotationIds,
-  clearSelectedAnnotationId: clearSelectedAnnotationIds,
+  clearSelectedAnnotationIds,
   includeInCount,
   annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
