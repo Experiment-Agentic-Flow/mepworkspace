@@ -284,7 +284,7 @@ export class CanvasManager {
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
-    Config.showAdderAndElevation = options.showAdderAndElevation;
+    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
