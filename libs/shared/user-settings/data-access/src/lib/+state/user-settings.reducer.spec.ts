@@ -1,17 +1,18 @@
 
-import { CanvasSettings, PerformanceSettings, PointTexts, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
-  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected, showPointText: PointTexts.showAlways, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
     canvasSettings: {
       verticalLength: '',
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
+      showVerticalLength: VerticalLengths.showAlways,
       showPointText: PointTexts.showAlways,
       polarSettings: {
         polarCountEnabled: false,
@@ -76,6 +77,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           adderValue: 0,
           showOnCanvas: true,
           showSegmentLength: null,
+          showVerticalLength: null,
           showPointText: null,
           polarSettings: {
             polarCountEnabled: false,
@@ -83,10 +85,19 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           }
         }
       }
+      const settings = {
+        ...mockPayload,  
+        canvasSettings: {
+          ...mockPayload.canvasSettings,
+          showSegmentLength: defaultData.canvasSettings.showSegmentLength,
+          showVerticalLength: defaultData.canvasSettings.showVerticalLength,
+          showPointText: defaultData.canvasSettings.showPointText
+        }
+      }
       const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.settings).toEqual(mockPayload);
+      expect(result.settings).toEqual(settings);
     });
   });
 
