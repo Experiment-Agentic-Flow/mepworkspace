@@ -18,20 +18,21 @@ export class CreateJobHelper {
 
 
   public async CreateNewJob(estimate: Estimate) {
+    await browser.sleep(3000);
     await this.JobsPage.ClickCreateJobButton();
     await this.JobsPage.EnterValueInJobNameTextbox(estimate.EstimateName);
     await this.JobsPage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await this.JobsPage.ClickCreateJobButtonModal();
-  }
+  };
 
   public async LoginCreateNewLiveCountJobUploadDrawing(drawingName) {
     await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await this.CreateNewJob(this.Estimate)
-    await browser.sleep(1500)
+    await browser.sleep(1500);
     await this.JobsPage.DoubleClickJobRow();
-    await browser.sleep(1500)
+    await browser.sleep(1500);
     await new AllDrawingsPage().UploadFile(drawingName);
-    await browser.sleep(5000); // need to fix
+    await browser.sleep(8000); // need to fix
     return this.Estimate;
   };
 

@@ -59,6 +59,7 @@ describe('Delete Line Highlighter annotation and verify green toaster', () => {
       const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray, true);
+      await browser.sleep(1000);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 

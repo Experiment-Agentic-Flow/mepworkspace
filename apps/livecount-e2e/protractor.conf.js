@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-     './specs/logon/logon.e2e-spec.ts',
+    // './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -87,7 +87,7 @@ exports.config = {
     // './specs/manualCount/multipleSelectMoveCountAnnotation.e2e-spec.ts'
     // './specs/manualCount/multipleSelectDeleteCountAnnotation.e2e-spec.ts'
     // './specs/primaryAutoCount/autoCountNewPrimarySearchVerifyModal.e2e-spec.ts'
-    // './specs/length/drawLengthRunWithCustomStyle.e2e-spec.ts'
+    './specs/length/drawLengthRunWithCustomStyle.e2e-spec.ts'
     // './specs/manualCount/drawManualCountWithCustomStyle.e2e-spec.ts',
     // './specs/polygon/drawPolygonWithCustomStyle.e2e-spec.ts',
     // './specs/lineHighlighter/drawLineHighlighterWithCustomStyle.e2e-spec.ts',

@@ -1,16 +1,13 @@
 import { browser } from 'protractor';
-//import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { DrawingPage } from '../../../hcui-e2e/page-models/estimates/drawings/drawings.page';
-//import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 
 const dateFormat = require('dateformat');
 
 describe('Upload single page pdf and verify drawing list', () => {
   const _drawingPage = new DrawingPage();
 
-  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
 
   beforeAll(async () => {
