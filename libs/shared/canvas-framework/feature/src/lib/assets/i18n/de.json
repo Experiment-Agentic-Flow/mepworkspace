@@ -16,6 +16,7 @@
     "deleteAnnotation": "Löschen",
     "copy": "Kopieren",
     "paste": "Einfügen",
+    "multiPageRun": "Mehrseitige Lauf",
     "adder": {
       "enable": "Addierer aktivieren",
       "disable": "Addierer deaktivieren"

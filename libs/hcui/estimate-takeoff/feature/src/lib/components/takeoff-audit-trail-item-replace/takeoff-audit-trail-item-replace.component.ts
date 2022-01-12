@@ -44,6 +44,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   isTooltipVisible = false;
+  scopeRegistrationDelay = 1000;
 
   constructor(
     private stateService: StateService,
@@ -76,6 +77,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
@@ -178,7 +181,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentProviders = this.stateService.favoritesContentProviders$;
+              contentProviders = this.stateService.assemblyFavoritesContentProviders$;
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$;

@@ -141,6 +141,6 @@ describe('NavigationStateService', () => {
 
     const result = subject.getHeaderIcon();
 
-    expect(result).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
+    expect(result).toEqual('../assets/images/trimble-estimation-mep-logo.svg');
   });
 });
