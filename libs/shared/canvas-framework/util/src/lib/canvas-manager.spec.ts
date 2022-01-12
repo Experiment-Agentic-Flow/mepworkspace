@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { isNull } from 'util';
@@ -54,6 +54,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -71,6 +72,7 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationObjectInfo: AnnotationObjectInfo; 
 
   let spyResults;
   let spies;
@@ -118,6 +120,10 @@ describe('CanvasManager', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -163,6 +169,7 @@ describe('CanvasManager', () => {
       Selector: {
         getGroupByObject: [],
         getObjectGroup: [],
+        getAllCountedTakeoffByGroupTypes: []
       },
     };
 
@@ -249,7 +256,8 @@ describe('CanvasManager', () => {
         panZoomEventsHandler,
         utilities,
         workspaceUtil,
-        annotationMergeProcessor
+        annotationMergeProcessor,
+        annotationObjectInfo
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -1635,7 +1643,7 @@ describe('CanvasManager', () => {
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: 'searchResults',
+            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
             left: positionCoords.x,
@@ -1662,7 +1670,7 @@ describe('CanvasManager', () => {
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: 'searchResults',
+            groupType:  AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
             left: positionCoords.x,
@@ -1721,7 +1729,7 @@ describe('CanvasManager', () => {
             const options = {
               searchId: resultsToDraw.searchId,
               groupId: resultsToDraw.searchId,
-              groupType: 'searchResults',
+              groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult,
               baseStroke: null,
               baseVertexStroke: null,
               stroke: 'rgba(0,0,0,0.4)',
@@ -1760,7 +1768,7 @@ describe('CanvasManager', () => {
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: 'searchResults',
+            groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult,
             baseStroke: null,
             baseVertexStroke: null,
             stroke: 'rgba(0,0,0,0.4)',
@@ -1978,6 +1986,134 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.saveObjects).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
+
+  describe('getExistingCounts', () => {
+    let backgroundImage;
+    beforeEach(() => {
+      backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'left',
+        originY: 'left',
+      } as fabric.Image;
+    });
+    it('should return empty list with counts if backgroundImage is not loaded', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+
+      const counts = canvasManager.getExistingCounts();
+
+      expect(counts).toBeTruthy();
+      expect(counts.length).toEqual(0);
+    });
+
+    it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]);//callFake(() => spyResults.Selector.getAllCountedTakeoffByGroupTypes);
+
+      const counts = canvasManager.getExistingCounts();
+
+      expect(counts).toBeTruthy();
+      expect(counts.length).toEqual(0);
+    });
+
+    it('should return list with counts ', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const countedByType = [
+        { width: 100, height: 100 },
+        { width: 200, height: 200 },
+      ];
+      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue(countedByType);
+
+      const coords = {
+        left: 20,
+        top: 40,
+      };
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue(coords);
+
+      const calculatedCoords = {
+        x: 500,
+        y: 600,
+      };
+
+      spyOn(Calculate, 'calculateTopLeftDpiRatio').and.returnValue(calculatedCoords);
+
+      const counts = canvasManager.getExistingCounts();
+
+      expect(counts).toBeTruthy();
+      expect(counts.length).toEqual(2);
+
+      counts.forEach((value, index) => {
+        const count: Count = {
+          centerX: calculatedCoords.x + countedByType[index].width / 2,
+          centerY: calculatedCoords.y + countedByType[index].height / 2,
+          height: countedByType[index].height,
+          width: countedByType[index].width,
+        };
+        expect(value).toEqual(count);
+      });
+    });    
+  });
+
+  describe('isPotentialCount', () => {
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) =>
+      it('should by potential count', () => {
+        const annotation = {
+          groupType: groupType
+        }
+        expect(canvasManager.isPotentialCount(annotation)).toEqual(true);
+      })
+    );
+    [AnnotationsConstants.GROUP_TYPE.drawReviewResult, AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle].forEach((groupType) =>
+      it('should not by potential count', () => {
+        const annotation = {
+          groupType: groupType
+        }
+        expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
+      })
+    );
+  });
+
+  describe('loadAnnotationsWithoutRefresh', () => {
+    [null, undefined].forEach((annotations) =>
+      it('should not call updateCountCallback without annotation', () => {
+        canvasManager.loadAnnotationsWithoutRefresh(annotations, '_defaultSelectedId_');
+        expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
+      })
+    );
+
+    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
+      const objects = [
+        { left: 100, top: 100 },
+        { left: 200, top: 200 },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(objects);
+
+      canvasManager.loadAnnotationsWithoutRefresh(objects, null);
+      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
+    });
+
+    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
+      const objects = [
+        { left: 100, top: 100 },
+        { left: 200, top: 200 },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
+
+      const enlivenedObjects = [
+        { left: 150, top: 150, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+        { left: 250, top: 250, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+      ];
+      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
+
+      canvasManager.loadAnnotationsWithoutRefresh(enlivenedObjects, null);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.updateCountCallback);
     });
   });
 });

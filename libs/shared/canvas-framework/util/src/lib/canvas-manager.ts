@@ -75,7 +75,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private annotationMergeProcessor: AnnotationMergeProcessor,
-    private annotationObjectInfo: AnnotationObjectInfo,    
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     fabricExtensionsService.initialize();
 
@@ -186,7 +186,7 @@ export class CanvasManager {
 
       if (object.type === 'circle' && object.pointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
-          position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
+          position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -601,7 +601,8 @@ export class CanvasManager {
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
     if (annotations) {
-      ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
+      const oldObjects = ActiveCanvas.canvas.getObjects();
+      ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
@@ -623,10 +624,30 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
-      // if (Array.isArray(annotations.objects)) { //&& annotations.objects.some(annotation =>this.isPotentialCount(annotation))) {
-      //   CallbackHandler.invokeNotify(Constants.CALLBACK.updateCountCallback);
-      // }      
+
+      const result = this.getDifferenceBetweenOldAndNewCanvasObjects(oldObjects, enlivenedObjects);
+
+      if (Array.isArray(result) && result.some((annotation) => this.isPotentialCount(annotation))) {
+        CallbackHandler.invokeNotify(Constants.CALLBACK.updateCountCallback);
+      }
     }
+  }
+
+  private getDifferenceBetweenOldAndNewCanvasObjects(
+    oldObjects: fabric.Object[],
+    newObjects: fabric.Object[]
+  ): fabric.Object[] {
+    // A comparer annotation by position.
+    const isSame = (a, b) => a.left == b.left && a.top == b.top;
+    // Get items that only occur in the left array,
+    // using the compareFunction to determine equality.
+    const onlyInLeft = (left, right, compareFunction) =>
+      left.filter((leftValue) => !right.some((rightValue) => compareFunction(leftValue, rightValue)));
+
+    const onlyInOld = onlyInLeft(oldObjects, newObjects, isSame);
+    const onlyInNew = onlyInLeft(newObjects, oldObjects, isSame);
+
+    return [...onlyInOld, ...onlyInNew];
   }
 
   removeAnnotationGroupById(groupId: string) {
@@ -1836,29 +1857,32 @@ export class CanvasManager {
     });
   }
 
-  private potentialCountGroupTypes = [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults];
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
 
-  public getExistingCounts(): Count[] {    
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image    
+  public getExistingCounts(): Count[] {
     const counts: Count[] = [];
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;    
     if (img) {
-      const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);    
+      const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
       countedByType.forEach((counted) => {
-        const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);  
-        const calculated = Calculate.calculateTopLeftDpiRatio(coords.left, coords.top, img);      
-        const count: Count = {             
-          centerX: calculated.x + counted.width / 2, 
-          centerY: calculated.y + counted.height / 2, 
+        const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
+        const calculatedCoords = Calculate.calculateTopLeftDpiRatio(coords.left, coords.top, img);
+        const count: Count = {
+          centerX: calculatedCoords.x + counted.width / 2,
+          centerY: calculatedCoords.y + counted.height / 2,
           height: counted.height,
-          width: counted.width
-        }
-        counts.push(count);      
-      });  
+          width: counted.width,
+        };
+        counts.push(count);
+      });
     }
     return counts;
   }
 
-  public isPotentialCount(annotation:any): boolean {
+  public isPotentialCount(annotation: any): boolean {
     return this.potentialCountGroupTypes.includes(annotation.groupType);
   }
 
