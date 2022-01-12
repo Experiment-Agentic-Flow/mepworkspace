@@ -143,11 +143,9 @@ export class CreateWorkspacePopupComponent implements OnInit {
       this.scalesData$ = this.scales$
     }
     else {
-     // this.form.controls['detailScale'].enable();
       this.scalesData$ = this.scales$.pipe(map((scales) => {
         return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
-      }
-      ));
+      }));
     }
   }
 }
