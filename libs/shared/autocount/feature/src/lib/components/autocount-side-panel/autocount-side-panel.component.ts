@@ -18,7 +18,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
-  @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
+  @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
 
@@ -126,21 +126,45 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
-    searchResult.matches.forEach((match) => {
-      const patternSearchAreaArray = [
-        {
-          patternHeight: match.height,
-          patternWidth: match.width,
-          patternX: match.centerX,
-          patternY: match.centerY,
-        },
-      ] as PatternSearchArea[];
-      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
-        match.imgDataURL = item[0];
+    if (searchResult.isDone) {
+      searchResult.matches.forEach((match) => {
+        const patternSearchAreaArray = [
+          {
+            patternHeight: match.height,
+            patternWidth: match.width,
+            patternX: match.centerX,
+            patternY: match.centerY,
+          },
+        ] as PatternSearchArea[];
+        this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+          match.imgDataURL = item[0];
+        });
       });
-    });
 
-    this.showAutoCountSearchResult.emit(searchResult);
+      this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
+    }
+  }
+
+  onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
+    if (subSearchResult.isDone) {
+      subSearchResult.matches.forEach((match) => {
+        if (!match.imgDataURL) {
+          const patternSearchAreaArray = [
+            {
+              patternHeight: match.height,
+              patternWidth: match.width,
+              patternX: match.centerX,
+              patternY: match.centerY,
+            },
+          ] as PatternSearchArea[];
+          this.cropImageService.getDataUrls(patternSearchAreaArray, subSearchResult.url, 100).then((item) => {
+            match.imgDataURL = item[0];
+          });
+        }
+      });
+
+      this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
+    }
   }
 
   deleteSearchResult(searchId: string) {
