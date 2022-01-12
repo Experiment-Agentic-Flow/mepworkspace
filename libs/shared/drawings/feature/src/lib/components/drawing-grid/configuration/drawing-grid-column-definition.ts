@@ -1,18 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions, createAsyncRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { map, take } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
-import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 
-export class DrawingGridColumnDefinition {
+export class DrawingGridColumnDefinition implements OnDestroy {
   
+  isAlive = true;
+  drawings: Drawing[];
   statusItems = [
     { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
     { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
@@ -23,10 +26,15 @@ export class DrawingGridColumnDefinition {
   constructor(
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
-    private drawingsService: DrawingsService
+    private drawingsService: DrawingsService,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
+    });
+
+    this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+      this.drawings = drawings;
     });
   }
 
@@ -131,8 +139,14 @@ export class DrawingGridColumnDefinition {
   }
 
   validateUniqueName(event) {
-    return this.drawingsService.drawingNameExists(event.data.estimateId, event.data.id, event.value)
+    const drawingName = this.drawings.find(x => x.id === event.data.id).name;
+    if (drawingName === event.value) return of(true).toPromise();
+    return this.drawingsService.drawingNameExists(event.data.estimateId, event.value)
       .pipe(map(result => !result))
       .toPromise();
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }
