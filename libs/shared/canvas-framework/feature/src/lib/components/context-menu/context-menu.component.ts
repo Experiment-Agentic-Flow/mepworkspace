@@ -202,13 +202,13 @@ export class ContextMenuComponent implements OnDestroy {
         callback: () => this.canvasManager.endRun(false),
       });
     }
-
+    
     if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
         cssStyle: '',
-        callback: () => {},
+        callback: () => this.canvasManager.endCurrentPageRun(true),
       });
     }
 

@@ -1561,6 +1561,12 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
   }
 
+  endCurrentPageRun(continueRun: boolean) {
+    this.changeMode({ name: MODES.select });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
+  }
+
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
