@@ -93,7 +93,8 @@ describe('SharedAnnotationStateService', () => {
     selectedSearchId$: of(),
     changeMatchSelection() {},
     updateCounts() {},
-    activeDrawingSearches$: of()
+    activeDrawingSearches$: of(),
+    isCountedUpdated$: of()
   };
 
   beforeEach(() => {

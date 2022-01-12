@@ -772,9 +772,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.onMergeModeActivated();
         break;
       case CANVAS_CALLBACK.updateCountCallback:        
-       // if (Array.isArray(event.data) && event.data.some(annotation => this.canvasManager.isPotentialCount(annotation))) {
           this.updateCounted();
-        //}               
         break;  
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:        
         this.updateAnnotationReview(event.data.target)        
@@ -1288,7 +1286,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
 
-  updateCounted() { 
+  private updateCounted() { 
     if (!this.activeDrawingSearches?.some(search => search.isDone)) {
       return;
     }   
