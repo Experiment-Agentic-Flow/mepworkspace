@@ -157,7 +157,7 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1", groupType: "point"}], [{id:"group2",groupId: "test2", groupType: "line"}]);
 
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSameType');
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {

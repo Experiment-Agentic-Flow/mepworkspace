@@ -64,7 +64,7 @@ export class AnnotationMergeProcessor {
     }
 
     if (firstGroupSelected[0].groupType !== secondGroupSelected[0].groupType) {
-      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSameType'));
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.mustBeSameType'));
       return false;
     }
 
