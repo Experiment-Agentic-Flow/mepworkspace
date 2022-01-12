@@ -115,6 +115,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() panelHeight: any;
     @Input() panelTopPosition: any;
     @Input() showBusy;
+    @Input() showPointText;
     @Input() showAddersElevation;
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
@@ -391,6 +392,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
+  it('should call showPointText$', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'test' }];
+    annotationsFacade.selectedCircleAnnotations$ = of(groups);
+
+    fixture.detectChanges();
+    component.showPointText$.subscribe(data => {
+      expect(data).toBeFalsy();
+    })
+  })
 
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
@@ -1654,6 +1665,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacadeSpy).toHaveBeenCalled();
       });
     });
+    it('should set multiple objects on onNotifyUser ', () => {
+
+      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] }, takeoffId: '123456' } };
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+      expect(event.data.targetObject._objects.length).toEqual(1)
+    });
 
     describe('addersOrElevationsModeCallback', () => {
       it(`should toggle the adder-elevation pane visibility`, () => {
@@ -2129,6 +2147,26 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
+        });
+      });
+      describe('should call clearSelectedAnnotationIds ', () => {
+        const takeoffId = null;
+
+        it(`should call clearSelectedAnnotationIds if annotation type is connectedLine && pointgroup `, () => {
+          const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+
+          const clearSelectedAnnotationIdsSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
+
+          component.onDataChanged(fakeEvent);
+
+          expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
+
         });
       });
 
@@ -3399,13 +3437,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('should open search result dialog if search is done', (done) => {
+      it('should open search result dialog', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
-        searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
 
-        component.onShowAutoCountSearchResult(searchResult);
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
@@ -3413,41 +3450,16 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should initialize search result dialog if search is done', () => {
-        searchResult.isDone = true;
+      it('should initialize search result dialog', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
 
-        component.onShowAutoCountSearchResult(searchResult);
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
 
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
-      });
-
-      it('should not open search result dialog if search is not done', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        searchResult.isDone = false;
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
-      });
-
-      it('should not initialize search result dialog if search is not done', () => {
-        searchResult.isDone = false;
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(component.autoCountSearchResultComponent.init).not.toHaveBeenCalledWith(searchResult);
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId');
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const previousSearchId = '_previousSearchId_'
-        searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -3465,8 +3477,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should reset active tool if not review on drawing is in progress', () => {
-        searchResult.isDone = true;
-
         spyOn(component.autoCountSearchResultComponent, 'init');
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
@@ -3478,6 +3488,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
       });
 
+      it('should setSelectedSearchId as subSearchId when it is defined', () => {
+        const subSearchId = '_subSearchId_';
+
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
+
+        expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+      });
     });
   });
 

@@ -293,6 +293,7 @@
   [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block': 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0"
+  [showPointText]="showPointText$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 

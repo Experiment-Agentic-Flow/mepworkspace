@@ -710,8 +710,8 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('setSelectedAnnotationId', () => {
-    it('should set setSelectedAnnotationId', () => {
+  describe('setSelectedAnnotationIds', () => {
+    it('should set setSelectedAnnotationIds', () => {
       const action = annotationsActions.setSelectedAnnotationIds(['id-123']);
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.selectedAnnotationIds).toEqual(['id-123']);

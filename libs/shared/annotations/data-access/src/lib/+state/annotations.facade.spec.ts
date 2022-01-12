@@ -404,7 +404,7 @@ describe('AnnotationsFacade', () => {
       facade.clearSelectedAnnotationIds();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationIds());
     })
-  });
+  })
 
   describe('includeInCount', () => {
     it('includeInCount should dispatch a includeInCount action', () => {
@@ -451,6 +451,18 @@ describe('AnnotationsFacade', () => {
 
       facade.selectedAnnotationNoteTextChanged(text);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+    });
+  });
+
+  describe('selectedAnnotationPointTextChanged', () => {
+    it('should dispatch a selectedAnnotationPointTextChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+
+      facade.selectedAnnotationPointTextChanged(text);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationPointTextChanged(text));
     });
   });
 
