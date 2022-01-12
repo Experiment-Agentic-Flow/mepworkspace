@@ -22,7 +22,7 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-
+import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Component({
   selector: 'mep-pricing-results',
   templateUrl: './pricing-results.component.html',
@@ -57,11 +57,14 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private distributorPricingService: DistributorPricingService,
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
+    private translocoLocaleService: TranslocoLocaleService
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe((selectedDistributors) => {
+        this.selectedDistributors = selectedDistributors;
         this.gridOptions = this.gridConfig.getGridOptions(selectedDistributors);
         this.setupGridOptions();
       });
@@ -69,6 +72,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
 
+  private localizeNumber = (
+    value: any,
+    type: NumberTypes,
+    minimumFractionDigits: number,
+    maximumFractionDigits: number
+  ) => {
+    return this.translocoLocaleService.localizeNumber(value, type, undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+  };
   ngOnInit(): void {
     combineLatest([this.correlationId$, this.stateService.sessionToken$])
       .pipe(
@@ -107,6 +121,61 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
+    this.gridOptions.summary = this.setupPricingResultsTotals();
+  }
+
+  private setupPricingResultsTotals() {
+    const summaryConfig = {
+      totalsLabelText: 'Totals',
+      groupItems: [
+        {
+          column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+        {
+          column: this.pricingResultsGridColumnDefinition.budget.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.pricingResultsGridColumnDefinition.budget.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+      ],
+      totalItems: [
+        {
+          column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+        {
+          column: this.pricingResultsGridColumnDefinition.budget.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+      ],
+    };
+
+    this.selectedDistributors.forEach((distributor) => {
+      summaryConfig.groupItems.push({
+        column: distributor.distributorId,
+        summaryType: 'distributorPricesSum',
+        showInGroupFooter: false,
+        alignByColumn: true,
+        showInColumn: distributor.distributorId,
+        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+      });
+
+      summaryConfig.totalItems.push({
+        column: distributor.distributorId,
+        summaryType: 'distributorPricesSum',
+        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+      });
+    });
+    return summaryConfig;
   }
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {

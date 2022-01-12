@@ -5,7 +5,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
-}) 
+})
 export default class PendingSelectionManager {
 
   private initialSelection;
@@ -22,7 +22,6 @@ export default class PendingSelectionManager {
 
   completeSelection(nextItem){
     this.annotationsSelected$.next({firstItemSelected: this.initialSelection,secondItemSelected: nextItem});
-    this.initialSelection = null;
   }
 
   anyPendingSelection() {
@@ -32,7 +31,7 @@ export default class PendingSelectionManager {
   verifySelection(selection) {
     if (!selection || !selection.groupId){
       return false;
-    } 
+    }
     return true;
   }
 
