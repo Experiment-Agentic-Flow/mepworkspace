@@ -118,6 +118,9 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsStateService } from './module-services/terms-state.service';
+import { termsConfig } from './module-configs/terms.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent, ApierrorComponent],
@@ -149,6 +152,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -218,6 +222,9 @@ import { ApierrorComponent } from './apierror/apierror.component';
     {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
+    },
+    { provide: TermsStateServiceInterface,
+      useExisting: TermsStateService,
     },
     NotificationsFacade,
     OrchestrationFacade,
