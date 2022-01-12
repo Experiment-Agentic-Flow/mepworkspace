@@ -8,7 +8,7 @@ import { FavoritesSearchAdapter } from './favorites-search.adapter';
 import { Catalog, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
-export class AssemblyAddItemFavoritesSearchAdaper extends FavoritesSearchAdapter {
+export class AssemblyFavoritesSearchAdaper extends FavoritesSearchAdapter {
   constructor(favoritesSearchService: FavoritesSearchService, stateService: StateService) {
     super(favoritesSearchService, stateService);
   }
