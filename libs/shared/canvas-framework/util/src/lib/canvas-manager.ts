@@ -435,7 +435,7 @@ export class CanvasManager {
   }
 
   cancelMerge() {
-    this.annotationMergeProcessor.endMerge();
+    this.annotationMergeProcessor?.endMerge();
   }
 
   extractBackground() {
