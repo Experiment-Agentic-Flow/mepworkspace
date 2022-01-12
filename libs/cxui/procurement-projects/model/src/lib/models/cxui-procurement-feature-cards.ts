@@ -1,5 +1,3 @@
-import { Type } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
 import { FeatureCardsType } from './feature-cards-enum';
 
 export class CxuiProcurementFeatureCards {
@@ -7,15 +5,15 @@ export class CxuiProcurementFeatureCards {
   newsText: string;
   totalsText: string;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor() {}
 
-  get Title(): string {
+  get TitleString(): string {
     switch (this.type) {
       case FeatureCardsType.Bom:
-        return this.translocoService.translateObject('procurementProjects.boms');
+        return 'procurementProjects.boms';
 
       default:
-        return 'FeatureCardsType not found';
+        return 'CardType not found';
     }
   }
 

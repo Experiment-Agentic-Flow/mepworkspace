@@ -1,14 +1,14 @@
-<div id="featureCard" class="card">
-  <div class="card-header">{{featureCardModel.Title}}</div>
+<div id="featureCard" class="card" *transloco="let t">
+  <div class="card-header">{{ t(featureCardModel.TitleString) }}</div>
 
   <div class="card-body">
     <div class="text-center content-image">
-      <img id="imgFeatureCard" src="assets/images/cards/{{featureCardModel.ImageName}}.svg" />
+      <img id="imgFeatureCard" src="assets/images/cards/{{ featureCardModel.ImageName }}.svg" />
     </div>
 
     <!-- <div class="content-text"> -->
-      <div class="new-boms-text">{{featureCardModel.newsText}}</div>
-      <div>{{featureCardModel.totalsText}}</div>
+    <div class="new-boms-text">{{ featureCardModel.newsText }}</div>
+    <div>{{ featureCardModel.totalsText }}</div>
     <!-- </div> -->
   </div>
 
