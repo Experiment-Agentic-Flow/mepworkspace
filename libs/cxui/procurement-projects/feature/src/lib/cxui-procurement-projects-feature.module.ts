@@ -6,13 +6,11 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CardComponent } from './components/card/card.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { FeatureCardComponent } from './components/feature-card/feature-card.component';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 
 export const projectRoutes: Route[] = [
   {
@@ -36,7 +34,7 @@ export const projectRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
   ],
-  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, FeatureCardComponent, ],
+  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, CardComponent],
   exports: [],
   providers: [
     {

@@ -1,7 +1,7 @@
-import { FeatureCardsType } from './feature-cards-enum';
+import { CardType } from './card-enum';
 
-export class CxuiProcurementFeatureCards {
-  type: FeatureCardsType;
+export class CardModel {
+  type: CardType;
   newsText: string;
   totalsText: string;
 
@@ -9,7 +9,7 @@ export class CxuiProcurementFeatureCards {
 
   get TitleString(): string {
     switch (this.type) {
-      case FeatureCardsType.Bom:
+      case CardType.Bom:
         return 'procurementProjects.boms';
 
       default:
@@ -18,6 +18,6 @@ export class CxuiProcurementFeatureCards {
   }
 
   get ImageName(): string {
-    return FeatureCardsType[this.type].toLowerCase();
+    return CardType[this.type].toLowerCase();
   }
 }
