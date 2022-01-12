@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -77,13 +77,11 @@ describe('EstimateCloseoutComponent', () => {
   class StubComponent {}
 
   beforeEach(async () => {
-    routes = [
-      { path: 'estimate-closeout/final-pricing', component: StubComponent },
-    ];
+    routes = [{ path: 'estimate-closeout/final-pricing', component: StubComponent }];
 
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective),],
+      declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
@@ -101,17 +99,19 @@ describe('EstimateCloseoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set isOnFinalPricing to true if route contains final-pricing ', async (done) => {
-    const router: Router = TestBed.inject(Router);
-    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
+  it(
+    'should set isOnFinalPricing to true if route contains final-pricing ',
+    waitForAsync(() => {
+      const router: Router = TestBed.inject(Router);
+      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-    router.navigate(['estimate-closeout/final-pricing']).then(() => {
-      expect(subject.isOnFinalPricing).toEqual(true);
-      done();
-    });
-  });
+      router.navigate(['estimate-closeout/final-pricing']).then(() => {
+        expect(subject.isOnFinalPricing).toEqual(true);
+      });
+    })
+  );
 
   it('should get finalPricingPayloadModel', () => {
     const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;

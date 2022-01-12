@@ -24,7 +24,6 @@ import {
   RentalEquipmentPricingModel,
 } from '../models';
 
-
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
@@ -230,6 +229,8 @@ describe('CloseoutEffects', () => {
     it('should handle load labour error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadLabor() });
 
@@ -253,6 +254,8 @@ describe('CloseoutEffects', () => {
     it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.loadTotalLaborFromLineItem()', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalLaborFromLineItem = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborFromLineItem('test') });
 
@@ -278,6 +281,8 @@ describe('CloseoutEffects', () => {
     it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getTotalPriceFromLineItem()', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalPriceFromLineItem = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadTotalPriceFromLineItem('test') });
 
@@ -307,6 +312,8 @@ describe('CloseoutEffects', () => {
     it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getLaborDetailFromEstimateLineItem()', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getLaborDetailFromLineItem = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadLaborDetailFromLineItem('test') });
 
@@ -334,6 +341,8 @@ describe('CloseoutEffects', () => {
     it('should handle update rental equipment error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.adjustRentalEquipment = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateRentalEquipmentPricingModel(<any>{}) });
 
@@ -359,6 +368,8 @@ describe('CloseoutEffects', () => {
     it('should handle update general expense error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.adjustGeneralExpense = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateGeneralExpensePricingModel(<any>{}) });
 
@@ -384,6 +395,8 @@ describe('CloseoutEffects', () => {
     it('should handle update subcontractor error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.adjustSubContractor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateSubContractorsPricingModel(<any>{}) });
 
@@ -409,6 +422,8 @@ describe('CloseoutEffects', () => {
     it('should handle update projected totals error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.updateFinalPricingTotals = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateTotals(<any>{}) });
 
@@ -433,6 +448,8 @@ describe('CloseoutEffects', () => {
     it('should handle update material final pricing error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.updateMaterialPricing = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateMaterialPricingModel(<any>{}) });
 
@@ -457,6 +474,8 @@ describe('CloseoutEffects', () => {
     it('should handle update labor final pricing error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.updateLaborPricing = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateLaborPricingModel(<any>{}) });
 
@@ -479,6 +498,8 @@ describe('CloseoutEffects', () => {
     it('should handle load total labor error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLabor() });
 
@@ -507,6 +528,8 @@ describe('CloseoutEffects', () => {
     it('should handle load total labor using estimate line item error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalLaborUsingLineItemData = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       const payload: BreakdownsPayload = {
         wbsBreakdowns: [],
@@ -541,6 +564,8 @@ describe('CloseoutEffects', () => {
     it('should handle save labor error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateLaborPayloadModel(<any>{}) });
 
@@ -564,6 +589,8 @@ describe('CloseoutEffects', () => {
     it('should handle start Direct labor review error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Direct) });
 
@@ -585,6 +612,8 @@ describe('CloseoutEffects', () => {
     it('should handle start Breakdown labor review error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
 
@@ -606,6 +635,8 @@ describe('CloseoutEffects', () => {
     it('should handle start Indirect labor review error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveLabor = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Indirect) });
 
@@ -625,6 +656,8 @@ describe('CloseoutEffects', () => {
     it('should handle load equipment error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getEquipment = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadEquipment() });
 
@@ -651,6 +684,8 @@ describe('CloseoutEffects', () => {
     it('should handle save equipment error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveEquipment = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateEquipmentPayloadModel(<any>{}) });
 
@@ -674,6 +709,8 @@ describe('CloseoutEffects', () => {
     it('should handle load general expense error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getGeneralExpense = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadGeneralExpense() });
 
@@ -700,6 +737,8 @@ describe('CloseoutEffects', () => {
     it('should handle save general expense error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveGeneralExpense = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateGeneralExpensePayloadModel(<any>{}) });
 
@@ -721,6 +760,8 @@ describe('CloseoutEffects', () => {
     it('should handle load subcontractors error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getSub = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadSub() });
 
@@ -745,6 +786,8 @@ describe('CloseoutEffects', () => {
     it('should handle save subcontractors error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveSub = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateSubPayloadModel(<any>{}) });
 
@@ -773,6 +816,8 @@ describe('CloseoutEffects', () => {
     it('should handle update subcontractors error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveSub = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateSubPayloadModel(<any>{}) });
 
@@ -799,6 +844,8 @@ describe('CloseoutEffects', () => {
     it('should handle update subcontractor quote error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveSub = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateQuoteSubPayloadModel(<any>{}) });
 
@@ -822,6 +869,8 @@ describe('CloseoutEffects', () => {
     it('should handle load final pricing error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getFinalPricing = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadFinalPricing() });
 
@@ -861,6 +910,8 @@ describe('CloseoutEffects', () => {
       };
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getFinalPricingUsingLineItemData = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: CloseoutActions.loadFinalPricingUsingLineItem({ estimateId, lineItemPayload }) });
 
@@ -886,6 +937,8 @@ describe('CloseoutEffects', () => {
     it('should handle update finaly pricing error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveFinalPricing = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateFinalPricingPayloadModel(<any>{}) });
 
@@ -909,6 +962,8 @@ describe('CloseoutEffects', () => {
     it('should handle load breakdown factoring error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getBreakdown = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadBreakdown() });
 
@@ -935,6 +990,8 @@ describe('CloseoutEffects', () => {
     it('should handle update breakdown error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveBreakdown = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.CreateBreakdownPayloadModel(<any>{}) });
 
@@ -961,6 +1018,8 @@ describe('CloseoutEffects', () => {
     it('should handle update global factor breakdown error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveBreakdown = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateGlobalFactorsModel(<any>{}) });
 
@@ -987,6 +1046,8 @@ describe('CloseoutEffects', () => {
     it('should handle update systems error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveBreakdown = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateSystemsBreakdownsModel(<any>{}) });
 
@@ -1013,6 +1074,8 @@ describe('CloseoutEffects', () => {
     it('should handle update drawings breakdown error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.saveBreakdown = () => throwError('error');
+      spyOn<any>(effects, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a-|', { a: new CloseoutActions.UpdateDrawingsBreakdownsModel(<any>{}) });
 
@@ -1044,6 +1107,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'getBreakdownUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', { a: CloseoutActions.loadBreakdownUsingLineItem });
 
@@ -1084,7 +1149,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
-
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.createBreakdownPayloadModelUsingLineItem({
           data: <any>{ selectedBreakdown: <any>{} },
@@ -1125,6 +1191,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.createLaborPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1161,6 +1229,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveEquipment').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.createEquipmentPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1189,7 +1259,9 @@ describe('CloseoutEffects', () => {
 
       expect(subject.saveSubUsingLineItemData$).toBeObservable(
         hot('--(ab)', {
-          a: CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data: <any>{ id: '123', estimateId: 'estId' } }),
+          a: CloseoutActions.createSubPayloadModelUsingLineItemSuccess({
+            data: <any>{ id: '123', estimateId: 'estId' },
+          }),
           b: CloseoutActions.createLineItemPayload({ estimateId: 'estId' }),
         })
       );
@@ -1202,6 +1274,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.saveSubPayloadModelUsingLineItem({ data: <any>{ id: 1 } }),
       });
@@ -1247,6 +1321,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateSubPayloadModelUsingLineItem({ data: <any>{ id: 1 }, estimateId: 'estId' }),
       });
@@ -1287,6 +1363,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateQuoteSubPayloadModelUsingLineItem({ data: <any>{ id: 11 }, estimateId: 'estId' }),
       });
@@ -1322,6 +1400,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.createLaborPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1358,6 +1438,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveEquipment').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.createEquipmentPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1404,6 +1486,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateSubPayloadModelUsingLineItem({ data: <any>{ id: 1 }, estimateId: 'estId' }),
       });
@@ -1440,6 +1524,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateMaterialPricingModelUsingLineItem({ data: <any>{} }),
       });
@@ -1476,6 +1562,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateLaborPricingModelUsingLineItem({ data: <any>{} }),
       });
@@ -1512,6 +1600,8 @@ describe('CloseoutEffects', () => {
 
       TestBed.inject(CloseoutFacade);
       const subject = TestBed.inject(CloseoutEffects);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
       actions = hot('-a', {
         a: CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({ data: <any>{} }),
       });
@@ -1547,6 +1637,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateGlobalFactorsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1583,6 +1675,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1619,6 +1713,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateWbsBreakdownsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1657,6 +1753,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveGeneralExpense').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.createGeneralExpensePayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1694,6 +1792,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'adjustSubContractorUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data: <any>{} }),
@@ -1731,6 +1831,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'updateFinalPricingTotalsUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateTotalsUsingLineItem({ data: <any>{} }),
@@ -1804,6 +1906,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.startLaborUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
@@ -1841,6 +1945,8 @@ describe('CloseoutEffects', () => {
 
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'adjustGeneralExpenseUsingLineItemData').and.returnValue(responseStub);
+      spyOn<any>(subject, 'apiErrorRaise');
+      spyOn<any>(console, 'error');
 
       actions = hot('-a', {
         a: CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({ data: <any>{} }),
