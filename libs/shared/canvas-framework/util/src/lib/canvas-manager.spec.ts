@@ -323,8 +323,7 @@ describe('CanvasManager', () => {
     });
 
     it('should set showPointText', () => {
-      initOptions.showPointText = true;
-      canvasManager.init(initOptions);
+      canvasManager.init({ ...initOptions, showPointText: true });
 
       expect(Config.showPointText).toBeTruthy();
     });
