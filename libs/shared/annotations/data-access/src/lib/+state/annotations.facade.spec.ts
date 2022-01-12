@@ -396,12 +396,12 @@ describe('AnnotationsFacade', () => {
     })
   });
 
-  describe('clearSelectedAnnotationId', () => {
-    it('clearSelectedAnnotationId should dispatch a clearSelectedAnnotationId action', () => {
+  describe('clearSelectedAnnotationIds', () => {
+    it('clearSelectedAnnotationIds should dispatch a clearSelectedAnnotationIds action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedAnnotationId();
+      facade.clearSelectedAnnotationIds();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationIds());
     })
   });

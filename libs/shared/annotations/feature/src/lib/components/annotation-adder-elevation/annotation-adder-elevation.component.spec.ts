@@ -2,11 +2,10 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {Observable} from 'rxjs/Observable';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
-import {TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ElementRef } from '@angular/core';
 
 describe('AnnotationAdderElevationComponent', () => {
