@@ -7,13 +7,15 @@ export class ProjectDistributorsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   distributorName = createColumnOptions({
+    allowResizing: false,
+    caption: this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.name'),
     dataField: 'name',
     sortOrder: 'asc',
-    caption: this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.name'),
   });
 
   accountId = createColumnOptions({
-    dataField: 'distributorId',
+    allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.accountId'),
+    dataField: 'distributorId',
   });
 }

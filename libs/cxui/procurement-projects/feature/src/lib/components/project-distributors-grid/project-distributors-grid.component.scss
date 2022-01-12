@@ -4,6 +4,10 @@
   height: 265px;
 }
 
+:host ::ng-deep #projectDistributorsContainer mep-grid .dx-sort {
+  display: none !important;
+}
+
 :host #projectDistributorsGrid ::ng-deep {
   .dx-datagrid {
     tr.dx-row {
