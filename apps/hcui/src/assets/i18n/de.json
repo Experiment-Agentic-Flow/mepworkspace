@@ -541,6 +541,16 @@
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Anmerkung wurde erfolgreich aufgeteilt",
+      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
+    },
+    "merge": {
+      "success": "Anmerkungen wurden erfolgreich zusammengeführt",
+      "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
+    }
+  },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "drawingScale": {

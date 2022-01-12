@@ -255,17 +255,33 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
-            this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
+                break;
           }
-
+              case ActionType.merge:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
+                break;
+              }
+            }
+          }
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
+                break;
           }
-
+              case ActionType.merge:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
+                break;
+              }
+            }
+          }
           return of(AnnotationActions.saveAnnotationGroupsError());
         })
       )
