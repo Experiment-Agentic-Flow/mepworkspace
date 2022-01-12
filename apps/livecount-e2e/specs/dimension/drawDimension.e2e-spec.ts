@@ -1,43 +1,36 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Draw Dimension annotation and verify annotation properties', () => {
-  const _stateHandler = new StateHandler();
-  const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
-
-  const projectName = 'LCC Automation'
+describe('Draw Dimension annotation with Default Style and Layer and verify annotation properties', () => {
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
+  const _annotationHelper = new AnnotationHelper();
+  
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const xArray = [CoordinatesResources.XCoord495, CoordinatesResources.XCoord500];
   const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
-    await browser.sleep(500);
+    await browser.sleep(1000);
+    await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  it('should verify annotation Length property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(29.65);
-  });
-
-  it('should verify annotation Type property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 1)).toBe('line');
-  });
-
-  it('should verify annotation Group Type property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 1)).toBe('dimensionLine');
-  });
-
-  it('should verify annotation Drawing Id property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 1)).toBe(drawingId);
+  it('should verify Annotation Side Panel Properties for Dimension drawn with Default Style and Layer', async () => {
+    expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe('Default');
+    expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
+    expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
+    expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('95.13 ft');
   });
 });

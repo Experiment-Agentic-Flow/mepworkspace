@@ -188,7 +188,7 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      if (object.type === 'circle' && object.pointText) {
+      if (object.type === 'circle' && object.pointText && Config.showPointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
           position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
         });
@@ -290,13 +290,14 @@ export class CanvasManager {
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
-    Config.showAdderAndElevation = options.showAdderAndElevation;
+    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
+    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -440,7 +441,7 @@ export class CanvasManager {
   }
 
   cancelMerge() {
-    this.annotationMergeProcessor.cancelMerge();
+    this.annotationMergeProcessor.endMerge();
   }
 
   extractBackground() {
@@ -601,6 +602,15 @@ export class CanvasManager {
     }
 
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
+  }
+
+   //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId(){
+    return this.annotationMergeProcessor.getMergedAnnotationId();
+  }
+
+  clearMergedAnnotationId(){
+    this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
@@ -1068,7 +1078,28 @@ export class CanvasManager {
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+  updateObjectPointText(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
 
+    if (!properties.groupId && !properties.selectedAnnotationIds) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (properties.selectedAnnotationIds?.includes(obj?.id)) {
+        obj.pointText = properties.pointText,
+          this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];

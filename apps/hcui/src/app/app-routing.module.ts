@@ -202,15 +202,12 @@ const appRoutes: Routes = [
       menuItemIds: ['menuMyDistributors'],
     },
   },
-  {
-    path: 'favorites',
+  { path: 'favorites',
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-  },
+        menuItemIds: ['menuEstimateTakeoff'],
+    } },
   {
     path: 'takeoff',
     children: [...takeoffRoutes],
@@ -423,7 +420,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }

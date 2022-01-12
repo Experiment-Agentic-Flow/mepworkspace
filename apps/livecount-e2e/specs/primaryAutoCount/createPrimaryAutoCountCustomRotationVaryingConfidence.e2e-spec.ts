@@ -2,9 +2,8 @@ import { browser } from 'protractor/built';
 import { AutoCountPage } from '../../page-models/autoCount.page';
 import { AutoCountHelper } from '../../helpers/autoCount/autoCount.helper';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
-import { CanvasNavigationToolbarPage } from '../../page-models/canvasNavigationToolBar.page';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import * as CoordinatesResources from '../../resources/autoCount/autoCountCoordinates.resources.json';
 
 describe('Run Primary Auto Count with Custom rotations and varying confidence then verify name and count returned on annotation side panel', () => {
@@ -12,20 +11,18 @@ describe('Run Primary Auto Count with Custom rotations and varying confidence th
   const _autoCountPage = new AutoCountPage();
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
 
-  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const xArray = [CoordinatesResources.A1XStart325, CoordinatesResources.A1XEnd360];
   const yArray = [CoordinatesResources.A1YStart290, CoordinatesResources.A1YEnd350];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new CanvasNavigationToolbarPage().ClickCanvasNavigationToolbarButton('actualSize');
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await browser.sleep(500);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Verify name and count returned on side panel for primary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals ', () => {

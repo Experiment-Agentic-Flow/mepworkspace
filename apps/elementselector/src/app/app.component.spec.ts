@@ -21,7 +21,7 @@ describe('AppComponent', () => {
         RouterTestingModule,
         TeklamepElementselectorShellModule,
         TeklamepSharedErrorModule,
-        RouterModule.forRoot([]),
+        RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
         EffectsModule.forRoot([]),
         StoreModule.forRoot(
           {},

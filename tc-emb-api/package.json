@@ -20,11 +20,7 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/@twebcomponents/tc-emb-api/-/@twebcomponents/tc-emb-api-0.0.10.tgz",
-  "_shasum": "9508df3071312b5e280a25d268eaf13c2958cdb4",
   "_spec": "@twebcomponents/tc-emb-api",
-  "_where": "D:\\git\\workspace\\ui\\mepworkspace",
-  "author": "",
   "bundleDependencies": false,
   "dependencies": {
     "global": "^4.4.0"

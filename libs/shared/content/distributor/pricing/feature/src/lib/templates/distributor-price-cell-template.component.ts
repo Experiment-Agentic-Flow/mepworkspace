@@ -10,6 +10,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [style.backgroundColor]="'white'"
       class="distributor-cell"
       [ngClass]="getDistributorIsClickableAndSelected(cell.column.dataField, cell.data.distributors)"
+      mepCellNotification
+      [notificationOption]="showCellNotification(cell)"
     >
       {{
         getDistributorPrice(cell.column.dataField, cell.data.distributors)

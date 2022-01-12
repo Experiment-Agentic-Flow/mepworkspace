@@ -127,6 +127,7 @@ describe('ContentBrowserShellComponent', () => {
     Entity: {
       selectedEntity: undefined,
       filters: undefined,
+      isViewCreated: false,
     },
   };
 
@@ -297,11 +298,31 @@ describe('ContentBrowserShellComponent', () => {
       Entity: {
         selectedEntity: testObject,
         filters: undefined,
+        isViewCreated: true,
       },
     });
 
     expect(component.isPrimaryButtonEnabled).toBeFalsy();
     expect((component as any).selectedItem).toEqual(testObject);
+  });
+
+  it('setSelectedItem null object', () => {
+    component.isPrimaryButtonEnabled = true;
+
+    const testObject = null;
+
+    store.setState({
+      ...mockedState,
+      Entity: {
+        selectedEntity: testObject,
+        filters: undefined,
+        isViewCreated: true,
+      },
+    });
+
+    expect(component.isPrimaryButtonEnabled).toBeTruthy();
+    expect((component as any).selectedItem).toEqual(testObject);
+    expect(component.parsedValue).toEqual('{"trimble_id":""}');
   });
 
   it('change selection index', () => {

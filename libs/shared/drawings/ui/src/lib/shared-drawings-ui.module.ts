@@ -6,6 +6,7 @@ import { HasAnnotationsCellTemplateComponent } from './components/templates/has-
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
 
 @NgModule({
   imports: [
@@ -17,11 +18,13 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
   ],
   declarations: [
     ThumbnailCellTemplateComponent,
-    HasAnnotationsCellTemplateComponent
+    HasAnnotationsCellTemplateComponent,
+    ScalesWithoutDropdownCellTemplateComponent
   ],
   exports: [
     ThumbnailCellTemplateComponent,
-    HasAnnotationsCellTemplateComponent
+    HasAnnotationsCellTemplateComponent,
+    ScalesWithoutDropdownCellTemplateComponent
   ]
 })
 export class SharedDrawingsUiModule { }

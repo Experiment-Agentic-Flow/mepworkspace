@@ -1,8 +1,6 @@
 import { browser } from 'protractor/built';
-import { CreateEstimateHelper } from '../../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { NavigationHelper } from '../../../../hcui-e2e/common/helpers/common/navigation.helper';
-import { HeaderPage } from '../../../../hcui-e2e/page-models/common/header.page';
+import { CreateJobHelper } from '../../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../../helpers/estimate/deleteJob.helper';
 import { UserSettingsHelper } from '../../../helpers/graphicalTakeoffSettings/userSettings.helper';
 import { UserSettingsStylePage } from '../../../page-models/userSettingsStyle.page';
 import { UserSettingsStyleHelper } from '../../../helpers/graphicalTakeoffSettings/userSettingsStyle.helper';
@@ -10,17 +8,17 @@ import { UserSettingsStyleHelper } from '../../../helpers/graphicalTakeoffSettin
 describe('Create New Style and verify properties', () => {
   const _userSettingsStylePage = new UserSettingsStylePage();
   const _userSettingsStyleHelper = new UserSettingsStyleHelper();
-  const projectName = 'LCC Automation';
+
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
     await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Create Style with undefined required fields and verify validation', () => {

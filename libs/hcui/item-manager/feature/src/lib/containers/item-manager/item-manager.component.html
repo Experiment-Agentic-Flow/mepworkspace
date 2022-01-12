@@ -1,4 +1,4 @@
-<div class="item-manager" *transloco="let t; read: 'itemManager'">
+<div class="item-manager" [ngClass]="{ 'item-manager-item-list': isItemList }" *transloco="let t; read: 'itemManager'">
   <div class="item-manager-action-bar" [ngClass]="{ 'item-list-action-bar': isItemListActive }">
     <div
       class="breadcrumbs"
@@ -15,7 +15,7 @@
         'item-list-item-header': isItemListActive
       }"
     >
-      {{ (header$ | async) }}
+      {{ header$ | async }}
     </div>
 
     <ng-container *ngIf="isItemLibraryActive">
