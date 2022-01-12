@@ -23,7 +23,7 @@
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
-        [selectedItems] = "selectedSearches"        
+        [selectedItems]="selectedSearches"
         (onSelectionChanged)="onSelectionChanged($event)"
       >
         <div *dxTemplate="let searchResult of 'title'">
@@ -60,21 +60,27 @@
             <ul id="subSearchesList">
               <li id="subSearchResultItem" *ngFor="let subSearchResult of searchResult.subSearches">
                 <div id="subSearchItemContainer">
-                  <div id="subSearchItemNameContainer" class="nameContainer">
+                  <div
+                    id="subSearchItemNameContainer"
+                    class="nameContainer"
+                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                  >
                     {{ subSearchResult.name }}
                   </div>
                   <div id="subSearchItemActionContainer" class="actionsContainer">
-                    <span id="subSearchItemSpinner" [mepSpinner]="!subSearchResult.isDone" [mepSpinnerSize]="small"></span>
+                    <span
+                      id="subSearchItemSpinner"
+                      [mepSpinner]="!subSearchResult.isDone"
+                      [mepSpinnerSize]="small"
+                    ></span>
                     <div
                       id="subSearchItemMatches"
-                      *ngIf="subSearchResult.isDone"                      
+                      *ngIf="subSearchResult.isDone"
+                      (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                     >
                       {{ subSearchResult.matches?.length }}/{{ subSearchResult.matches?.length }}
                     </div>
-                    <i
-                      id="subSearchItemDelete"
-                      class="ticons ticons-trash_outline"                      
-                    ></i>
+                    <i id="subSearchItemDelete" class="ticons ticons-trash_outline"></i>
                   </div>
                 </div>
               </li>
