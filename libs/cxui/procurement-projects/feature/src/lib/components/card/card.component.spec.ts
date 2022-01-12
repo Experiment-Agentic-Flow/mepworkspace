@@ -15,12 +15,17 @@ describe('FeatureCardsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CardComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    component.cardModel = new CardModel();
+    component.cardModel = {
+      title: 'procurementProjects.boms',
+      image: 'bom',
+      newsText: '1 New BOM',
+      totalsText: '5 BOM',
+    };
+
     expect(component).toBeTruthy();
   });
 });

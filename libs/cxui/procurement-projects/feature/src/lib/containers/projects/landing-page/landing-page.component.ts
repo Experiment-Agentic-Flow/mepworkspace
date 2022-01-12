@@ -18,10 +18,11 @@ export class LandingPageComponent implements OnInit {
       this.projectId = pMap.get('projectId');
     });
 
-    this.cardModel = new CardModel();
-    this.cardModel.title = 'procurementProjects.boms';
-    this.cardModel.image = 'bom';
-    this.cardModel.newsText = '1 New BOM';
-    this.cardModel.totalsText = '5 BOM';
+    this.cardModel = {
+      title: 'procurementProjects.boms',
+      image: 'bom',
+      newsText: '1 New BOM',
+      totalsText: '5 BOM',
+    };
   }
 }
