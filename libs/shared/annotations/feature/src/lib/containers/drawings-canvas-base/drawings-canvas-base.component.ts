@@ -432,6 +432,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+      this.cancelMerge();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -442,7 +443,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
-      if (command.category === TOOL_CATEGORY.annotations){
+      if (command?.category === TOOL_CATEGORY.annotations){
         this.cancelMerge();
       }
 
@@ -574,7 +575,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
     this.canvasManager.setDrawingScale(this.activeScale);
-    this.cancelMerge();
   }
 
   //canvas toolbar related
