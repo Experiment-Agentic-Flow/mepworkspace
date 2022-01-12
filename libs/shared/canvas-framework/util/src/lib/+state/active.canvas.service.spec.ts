@@ -49,9 +49,18 @@ describe('ActiveCanvasService', () => {
       it(`should set review on drawing in progress to ${value}`, () => {
         activeCanvasService.setReviewOnDrawingInProgress(value);
 
-        expect(activeCanvasService.isReviewOnDrawingInProgress).toEqual(value); 
+        expect(activeCanvasService.isReviewOnDrawingInProgress).toEqual(value);
       });
     });
   });
 
+  describe('reviewOnDrawingInProgress()', () => {
+    [true, false].forEach((value) => {
+      it(`should set secondary search area in progress to ${value}`, () => {
+        activeCanvasService.setSecondarySearchAreaInProgress(value);
+
+        expect(activeCanvasService.isSecondarySearchAreaInProgress).toEqual(value);
+      });
+    });
+  });
 });

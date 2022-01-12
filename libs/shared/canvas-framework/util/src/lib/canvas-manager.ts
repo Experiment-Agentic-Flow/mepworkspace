@@ -598,7 +598,7 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
-   //Returns an annotation Id if a merge has just taken place
+  //Returns an annotation Id if a merge has just taken place
   getMergedAnnotationId(){
     return this.annotationMergeProcessor.getMergedAnnotationId();
   }
@@ -712,6 +712,8 @@ export class CanvasManager {
     if (tool.secondarySearchArea) {
       this.drawSecondarySearchArea(tool.secondarySearchArea);
     }
+
+    this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
 
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
