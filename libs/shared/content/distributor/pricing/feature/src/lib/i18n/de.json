@@ -14,7 +14,10 @@
     "applySelections": "Auswahlen anwenden",
     "applySelectionsTooltip": "Auswahlen anwenden",
     "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus",
-    "selectLowestPrice": "Niedrigsten Preis auswählen"
+    "selectLowestPrice": "Niedrigsten Preis auswählen",
+    "of": "von",
+    "itemsSelected": "Artikeln ausgewählt",
+    "totals": "Summe"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",

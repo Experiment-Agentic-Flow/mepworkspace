@@ -16,6 +16,7 @@ import { PricingStatusComponent } from '../pricing-status/pricing-status.compone
 import { PricingResultsComponent } from './pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 
 class StubComponent {}
 
@@ -37,6 +38,7 @@ describe('PriceResultsComponent', () => {
       acceptDistributorPrice: (id: string, distributorId: string) => EMPTY,
       clearAcceptedDistributorPrice: (id: string) => EMPTY,
       applyPricingSelections: (id: string) => EMPTY,
+      getPriceAvailableItemsCount: (correlationId: string) => EMPTY,
     });
 
     const routes: Routes = [
@@ -45,6 +47,11 @@ describe('PriceResultsComponent', () => {
         component: StubComponent,
       },
     ];
+
+    const columnDefinitionsStub = MockService(PricingResultsGridColumnDefinition, {
+      acceptedPrice: {},
+      budget: {},
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -64,6 +71,7 @@ describe('PriceResultsComponent', () => {
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
+        { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
       ],
     }).compileComponents();
   });
@@ -94,6 +102,10 @@ describe('PriceResultsComponent', () => {
 
     it('should set pagesize to 100', () => {
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
+    });
+
+    it('should have the spinner disabled initially', () => {
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
 
     it('should use correlation id to get datasource configured', () => {
@@ -174,6 +186,15 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should reactivate the grid spinner when status closes with success', () => {
+      component.isGridLoadPanelDisabled = true;
+
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
   });
 
@@ -354,11 +375,19 @@ describe('PriceResultsComponent', () => {
     it('should not select lowest price when operation is in progress', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
-      distributorPricingFacade.isSelectLowestPriceSuccess$ = of(<any>{});
+      const isSelectLowestPriceSuccess = new Subject();
+      distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccess.asObservable();
+
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
       component.onSelectLowestPrice();
       fixture.detectChanges();
       component.onSelectLowestPrice();
@@ -387,7 +416,6 @@ describe('PriceResultsComponent', () => {
       };
       const gridRefreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       selectLowestPriceSuccessSubject.next({ payload: 123 });
-      fixture.detectChanges();
 
       expect(selectLowestPriceSpy).toHaveBeenCalled();
       expect(gridRefreshSpy).toHaveBeenCalled();
@@ -478,6 +506,257 @@ describe('PriceResultsComponent', () => {
       });
 
       expect(result.visible).toEqual(false);
+    });
+  });
+
+  describe('Selected Items Count', () => {
+    it('should not display on intial load', () => {
+      fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
+      expect(spanSelectedPriceCount).toBeNull();
+    });
+
+    it('should display when grid load with distributor price', () => {
+      let pricingStatusComponent: PricingStatusComponent;
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const translocoService = TestBed.inject(TranslocoService);
+
+      distributorPricingFacade.correlationId$ = of('correlation-Id');
+      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
+        .withArgs('correlation-Id')
+        .and.returnValue(of(10));
+
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.priceSelectedCount$.next(1);
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+      pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
+        .nativeElement as HTMLSpanElement;
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
+    });
+
+    it('should display updated values with price selected count change', () => {
+      let pricingStatusComponent: PricingStatusComponent;
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const translocoService = TestBed.inject(TranslocoService);
+
+      distributorPricingFacade.correlationId$ = of('correlation-Id');
+      spyOn(distributorPricingService, 'getPriceAvailableItemsCount')
+        .withArgs('correlation-Id')
+        .and.returnValue(of(10));
+
+      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translation');
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+      pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+
+      pricingStatusComponent.hidden.emit(true);
+      fixture.detectChanges();
+
+      const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
+        .nativeElement as HTMLSpanElement;
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 0 translation 10 translation ');
+
+      component.priceSelectedCount$.next(1);
+      fixture.detectChanges();
+
+      expect(spanSelectedPriceCount.innerHTML).toEqual(' 1 translation 10 translation ');
+    });
+  });
+
+  describe('groupItems', () => {
+    it('should set configuration for "acceptedPriceTotal" and "budgetTotal" columns', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.summary.groupItems[0]).toEqual(
+        jasmine.objectContaining({
+          column: 'acceptedPrice',
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+        })
+      );
+      expect(mepGrid.gridOptions.summary.groupItems[1]).toEqual(
+        jasmine.objectContaining({
+          column: 'budget',
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+        })
+      );
+    });
+
+    it('should set configuration for dynamic distributors columns', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.summary.groupItems).toContain(
+        jasmine.objectContaining({
+          column: '1',
+          summaryType: 'distributorPricesSum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+        })
+      );
+    });
+
+    it('should customize text for acceptedPriceTotal', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
+
+      expect(result).toEqual('2.00');
+    });
+
+    it('should customize text for budgetTotal', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
+
+      expect(result).toEqual('2.00');
+    });
+
+    it('should customize text for dynamic distributor column', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.groupItems[2].customizeText({ value: 2.1 });
+
+      expect(result).toEqual('2.10');
+    });
+  });
+
+  describe('totalItems', () => {
+    it('should customize the text for the totals footer label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('Totals');
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      expect(mepGrid.gridOptions.summary.totalsLabelText).toEqual('Totals');
+    });
+
+    it('should set configuration for "acceptedPriceTotal" and "budgetTotal" columns', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.summary.totalItems[0]).toEqual(
+        jasmine.objectContaining({
+          column: 'acceptedPrice',
+          summaryType: 'sum',
+        })
+      );
+      expect(mepGrid.gridOptions.summary.totalItems[1]).toEqual(
+        jasmine.objectContaining({
+          column: 'budget',
+          summaryType: 'sum',
+        })
+      );
+    });
+
+    it('should set configuration for dynamic distributors columns', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.summary.totalItems[2]).toEqual(
+        jasmine.objectContaining({
+          column: '1',
+          summaryType: 'distributorPricesSum',
+        })
+      );
+    });
+
+    it('should customize text for acceptedPrice', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
+
+      expect(result).toEqual('2.00');
+    });
+
+    it('should customize text for budget', () => {
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 2 });
+
+      expect(result).toEqual('2.00');
+    });
+
+    it('should customize text for dynamic distributors columns', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
+
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.summary.totalItems[2].customizeText({ value: 2.2 });
+
+      expect(result).toEqual('2.20');
     });
   });
 });
