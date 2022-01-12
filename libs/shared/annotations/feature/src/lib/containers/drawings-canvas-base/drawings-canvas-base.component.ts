@@ -7,6 +7,7 @@ import {
   KEY_BINDING_ACTION,
   Scale,
   ScaleType,
+  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
@@ -441,6 +442,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
+      if (command.category === TOOL_CATEGORY.annotations){
+        this.cancelMerge();
+      }
+
       if (command?.executeImmediately) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
@@ -495,6 +500,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.setDefaultAddersValue();
     }
     this.cancelRun();
+    this.cancelMerge();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -544,7 +550,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
     this.activeCommand = command;
-    this.annotationsFacade.setActiveCanvasCommand(command);
+    this.annotationsFacade.setActiveCanvasCommand(command);    
   }
 
   onToolSelected(command: CanvasCommand) {
@@ -568,6 +574,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   setScaleOnCanvas(scale: Scale) {
     this.activeScale = scale;
     this.canvasManager.setDrawingScale(this.activeScale);
+    this.cancelMerge();
   }
 
   //canvas toolbar related
@@ -1058,6 +1065,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.cancelMerge();
   }
 
   onAutoCountPanelCancelled(): void {
@@ -1101,6 +1109,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeCancelled(): void {
+    this.cancelMerge();
+  }
+
+  cancelMerge(){
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
@@ -1175,6 +1187,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
+    this.cancelMerge();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
