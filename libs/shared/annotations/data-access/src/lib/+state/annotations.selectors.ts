@@ -292,7 +292,6 @@ export const annotationsQuery = {
   getSelectedCountAnnotations,
   getSelectedCircleAnnotations,
   getSelectedConnectedLineCircleAnnotation,
-  getSelectedAnnotationAdderElevationValue,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationsAdderElevation
 };
