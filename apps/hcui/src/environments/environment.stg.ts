@@ -51,6 +51,7 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     dimensionTool: false,
+    arrow: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,

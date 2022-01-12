@@ -23,6 +23,7 @@ describe('ToolsService', () => {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableArrowTool$: of(true),
     enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
@@ -38,7 +39,7 @@ describe('ToolsService', () => {
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
     enableInsertPoint$: of(),
-    showSegmentLength$: of()
+    showSegmentLength$: of(),
   };
 
   let toolsProvider: ToolsProvider;
@@ -174,7 +175,7 @@ describe('ToolsService', () => {
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
-      style: {}
+      style: {},
     };
 
     const expected = {
@@ -183,7 +184,7 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
-      style: {}
+      style: {},
     };
 
     const result = toolsService.createTakeoffArgs(fakeData);
@@ -240,6 +241,7 @@ describe('ToolsService', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
       stateService.enableDimensionTool$ = of(true);
       stateService.enableHighlighterTool$ = of(true);
+      stateService.enableArrowTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
@@ -248,6 +250,7 @@ describe('ToolsService', () => {
         toolsProvider.rectangle,
         toolsProvider.circle,
         toolsProvider.stickyNote,
+        toolsProvider.arrow,
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
         toolsProvider.dimensionLine,
@@ -258,6 +261,12 @@ describe('ToolsService', () => {
       stateService.enableDimensionTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.dimensionLine);
+    });
+
+    it('should not include arrow if not enabled', () => {
+      stateService.enableArrowTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.arrow);
     });
 
     it('should not include highlighter if not enabled', () => {
@@ -324,7 +333,6 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
     });
-
   });
 
   describe('getAdditionTool()', () => {
@@ -335,9 +343,9 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
         fill: 'fill',
-        stroke:'stroke',
+        stroke: 'stroke',
         strokeWidth: 2,
-        linePattern:'linePattern',
+        linePattern: 'linePattern',
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -352,8 +360,18 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0},
-
+          style: {
+            fill: 'fill',
+            stroke: 'stroke',
+            strokeWidth: 2,
+            linePattern: 'linePattern',
+            circleStyle: 'circle',
+            radius: 2,
+            layerId: 'default',
+            styleId: 'default',
+            pointText: 'point-text',
+            opacity: 0,
+          },
         },
       });
     });
@@ -365,9 +383,9 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
         fill: 'fill',
-        stroke:'stroke',
+        stroke: 'stroke',
         strokeWidth: 2,
-        linePattern:'linePattern',
+        linePattern: 'linePattern',
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -382,7 +400,18 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0}
+          style: {
+            fill: 'fill',
+            stroke: 'stroke',
+            strokeWidth: 2,
+            linePattern: 'linePattern',
+            circleStyle: 'circle',
+            radius: 2,
+            layerId: 'default',
+            styleId: 'default',
+            pointText: 'point-text',
+            opacity: 0,
+          },
         },
       });
     });
