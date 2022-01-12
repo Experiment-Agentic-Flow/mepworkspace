@@ -24,6 +24,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
+import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -92,7 +93,7 @@ describe('SummaryGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent)],
+        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
@@ -236,6 +237,14 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.export.customizeExcelCell).toEqual(fixture.componentInstance.customizeExcelCell);
+    });
+
+    it('should have the spinner disabled initially', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
   });
 
@@ -1496,7 +1505,6 @@ describe('SummaryGridComponent', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
       expect(pricingStatus).toBeNull();
-
     });
 
     it('should refresh the grid when the pricing request completes successfully', () => {
@@ -1507,9 +1515,9 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(true);
-  
+
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
@@ -1519,10 +1527,10 @@ describe('SummaryGridComponent', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('summary.grid.priceUpdateSuccessMessage')
-      .and.returnValue('translated-success-message');
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('summary.grid.priceUpdateSuccessMessage')
+        .and.returnValue('translated-success-message');
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1531,12 +1539,31 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(true);
-  
+
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
-  
+
+    it('should reactivate the grid spinner when pricing request completes successfully', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.isGridLoadPanelDisabled = true;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh() {},
+        },
+      };
+      fixture.detectChanges();
+
+      const pricingStatusComponent = fixture.debugElement
+        .query(By.directive(PricingStatusComponent))
+        .injector.get(PricingStatusComponent);
+      pricingStatusComponent.hidden.emit(true);
+
+      expect(component.isGridLoadPanelDisabled).toEqual(false);
+    });
+
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1545,9 +1572,9 @@ describe('SummaryGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-  
+
       component.onPricingStatusHidden(false);
-  
+
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
   });
