@@ -1,22 +1,21 @@
-<div id="featureCard" class="card" *transloco="let t">
-  <div class="card-header">{{ t(featureCardModel.TitleString) }}</div>
+<article class="card" fxFlex="none" fxLayout="column" *transloco="let t">
+  <header fxFlex="46px">{{ t(featureCardModel.Title) }}</header>
 
-  <div class="card-body">
-    <div class="text-center content-image">
-      <img id="imgFeatureCard" src="assets/images/cards/{{ featureCardModel.ImageName }}.svg" />
+  <section class="body" fxFlexAlign="stretch">
+    <div class="image">
+      <img src="assets/images/cards/{{ featureCardModel.ImageName }}.svg" />
     </div>
 
-    <!-- <div class="content-text"> -->
-    <div class="new-boms-text">{{ featureCardModel.newsText }}</div>
-    <div>{{ featureCardModel.totalsText }}</div>
-    <!-- </div> -->
-  </div>
+    <div class="text">
+      <span class="green-text">{{ featureCardModel.newsText }}</span>
+      <span>{{ featureCardModel.totalsText }}</span>
+    </div>
+  </section>
 
-  <div class="card-footer">
-    <img id="imgOpenCard" src="assets/images/cards/openCard.svg" />
-  </div>
-</div>
-
+  <footer fxFlex="46px" fxFlexAlign="end end">
+    <img src="assets/images/cards/openCard.svg" />
+  </footer>
+</article>
 <!-- <mat-card id="featureCard" class="feature-mat-card">
   <mat-card-title>#BOMs</mat-card-title>
   <mat-divider [inset]="true"></mat-divider>
