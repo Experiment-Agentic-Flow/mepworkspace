@@ -541,6 +541,16 @@
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "L'annotation a été divisée avec succès",
+      "failure": "L'annotation n'a pas été divisée avec succès"
+    },
+    "merge": {
+      "success": "Les annotations été fusionnées avec succès",
+      "failure": "Les annotations n'ont pas été fusionnées avec succès"
+    }
+  },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "drawingScale": {
