@@ -323,7 +323,8 @@ describe('CanvasManager', () => {
     });
 
     it('should set showPointText', () => {
-      canvasManager.init({ showPointText: true })
+      initOptions.showPointText = true;
+      canvasManager.init(initOptions);
 
       expect(Config.showPointText).toBeTruthy();
     });
@@ -527,6 +528,24 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should set secondary search are in progress on active canvas service if the tool has defined secondarySearchArea', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      canvasManager.changeTool({ tool: {} } as CanvasCommand);
+      expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
+
+      canvasManager.changeTool({ tool: { secondarySearchArea: {} } } as CanvasCommand);
+      expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(true);
     });
   });
 

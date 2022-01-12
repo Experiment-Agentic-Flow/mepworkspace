@@ -592,6 +592,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountToasterShown).toBeTruthy();
       });
 
+      it('should show the AutoCount toaster if the active tool is AutoCount for secondary search', () => {
+        component.isAutoCountToasterShown = false;
+
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+
+        canvasService.activeTool$.next(TOOLS.autoCount);
+
+        expect(component.isAutoCountToasterShown).toBeTruthy();
+        expect(component.autoCountToastContent).toEqual('en.autoCount.toast.toastContentDefineSecondarySearchArea');
+      });
+
       it('should hide the AutoCount toaster if the active tool is not AutoCount', () => {
         component.isAutoCountToasterShown = true;
         const canvasService = TestBed.inject(ActiveCanvasService);
