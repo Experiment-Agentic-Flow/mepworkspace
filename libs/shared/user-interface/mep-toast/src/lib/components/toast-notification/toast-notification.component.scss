@@ -1,31 +1,38 @@
 @import "libs/ui-common/src/lib/styles/colors.scss";
 @import "trimbleThemes/hcui/theme.scss";
 
-.toast {
-  z-index: 99999;
-  height: auto;
-  position: absolute;
+
+.toast-container {
   display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  bottom: $spacing-07;
-  width: auto;
-  max-width: max-content;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: 12px 16px;
-  align-items: center;
-  font-size: 12px;
-  margin-left: auto;
-  margin-right: auto;
-  line-height: 18px;
-  font-weight: 400;
+  justify-content: center;
+  position: absolute;
+  bottom: 48px;
   left: 0;
-  right: 0;
-  
-  & .toast-content {
-    white-space: pre-line;
+  width: 100%;
+
+  .toast {
+    z-index: 99999;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    width: auto;
+    max-width: -webkit-max-content;
+    max-width: -moz-max-content;
+    max-width: max-content;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 12px 16px;
+    align-items: center;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    
+    & .toast-content {
+      white-space: pre-line;
+    }
   }
 }
+
 
 :host ::ng-deep .snack-info {
   color: $col_blue_dark;
@@ -58,7 +65,7 @@
     }
 }
 
-:host ::ng-deep .warning-snack {
+:host ::ng-deep .snack-warning {
   color: $col_white;
   background-color: $col_red;
   border-color: $col_red_dark;
