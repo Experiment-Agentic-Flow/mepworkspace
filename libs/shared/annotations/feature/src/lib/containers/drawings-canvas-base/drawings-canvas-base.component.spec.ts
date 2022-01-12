@@ -2869,7 +2869,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
         const toolsService = TestBed.inject(ToolsService);
-        const expectedValue = "testObject";
+        const expectedValue = 'testObject';
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
         component.onAutoCountToastCancelled();
@@ -2889,7 +2889,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_'
+        const searchId = '_searchId_';
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
@@ -2902,7 +2902,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onAutoCountToastCancelled();
 
         expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
-
       });
 
       it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
@@ -2918,7 +2917,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-    })
+      it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(false);
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+
+        component.onAutoCountToastCancelled();
+
+        component.isAutoCountSearchResultVisible$.subscribe((value) => {
+          expect(value).toEqual(true);
+          done();
+        });
+      });
+    });
 
     describe('checkFiltersInUse', () => {
       [
