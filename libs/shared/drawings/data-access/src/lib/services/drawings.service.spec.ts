@@ -411,12 +411,12 @@ describe('DrawingService', () => {
 
       let emittedResult = null;
       subject
-        .drawingNameExists('estimate-id', 'drawing-id', 'drawing-name')
+        .drawingNameExists('estimate-id', 'drawing-name')
         .subscribe((result) => (emittedResult = result));
 
       const expectedUrl =
         configStub.drawingsURI +
-        '/drawing/records/exists?estimateId=estimate-id&drawingId=drawing-id&name=drawing-name';
+        '/drawing/records/exists?estimateId=estimate-id&name=drawing-name';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');

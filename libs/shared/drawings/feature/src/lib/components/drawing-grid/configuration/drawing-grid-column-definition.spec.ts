@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
-import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 
 describe('DrawingGridColumnDefinition', () =>
 {
@@ -16,13 +16,17 @@ describe('DrawingGridColumnDefinition', () =>
     const drawingsServiceStub = {
       drawingNameExists() { }
     }
-    
+    const drawingsFacadeStub = {
+      allDrawings$: of()
+    }
+
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub},
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
+        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },],
     });
   });
 
@@ -78,13 +82,39 @@ describe('DrawingGridColumnDefinition', () =>
         data: <any>{ id: 'test' },
         value: 'test-data',
       };
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      const drawingsService = TestBed.inject(DrawingsService);
-      spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
-      const result = definitions.validateUniqueName(eventArg);
 
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
+      const result = definitions.validateUniqueName(eventArg);
       expect(result).toBeTruthy();
     });
+
+    it('should fail validation if the current drawing name already exist', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }, { id: 'test1', name: 'test-data1' }];
+      const eventArg = <any>{
+        data: <any>{ id: 'test' },
+        value: 'test-data',
+      };
+
+      definitions.validateUniqueName(eventArg);
+      const eventArg2 = <any>{
+        data: <any>{ id: 'test', estimateId: '123' },
+        value: 'test-data1',
+      };
+      const drawingsService = TestBed.inject(DrawingsService);
+
+      const spy = spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
+      definitions.validateUniqueName(eventArg2);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it(`should set isAlive to false on ngOnDestroy`, () => {
+    const definitions = TestBed.inject(DrawingGridColumnDefinition);
+    definitions.ngOnDestroy()
+    expect(definitions.isAlive).toBeFalsy();
   });
 
 });

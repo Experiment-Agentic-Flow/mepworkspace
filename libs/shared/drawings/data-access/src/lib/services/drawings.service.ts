@@ -162,12 +162,11 @@ export class DrawingsService {
     return this.httpClient.get(`${this.drawingsConfig.drawingsConvertServerlessURI}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`);
   }
 
-  drawingNameExists(estimateId: string, drawingId: string, drawingName: string) {
+  drawingNameExists(estimateId: string, drawingName: string) {
     const encodedDrawingName = encodeURIComponent(drawingName);
     return this.httpClient.get<boolean>(
       `${this.drawingsConfig.drawingsURI}/drawing/records/exists` +
       `?estimateId=${estimateId}` +
-      `&drawingId=${drawingId}` +
       `&name=${encodedDrawingName}`
     );
   }
