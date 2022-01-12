@@ -60,9 +60,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -80,7 +81,8 @@ export class OrchestrationEffects {
     private translocoService: TranslocoService,
     private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
-    private layersStateService: SharedLayerStateService
+    private layersStateService: SharedLayerStateService,
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(
@@ -129,6 +131,38 @@ export class OrchestrationEffects {
     })
   ), { dispatch: false });
 
+
+
+  createProjectFromEstimateCreation$ = createEffect(() => this.actions$.pipe(
+    ofType(HcuiEstimateActions.manageEstimateWithNewProject),
+    map((action) => {
+      return ProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
+    })
+  ));
+
+  createEstimateWhenNewProjectWasCreated$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProjectFromEstimateCreationSuccess),
+    withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+    filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
+    mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
+      pendingEstimate.projectId = action.payload.id;
+      return [
+        EstimateActions.createEstimate({ estimate: pendingEstimate }),
+        WbsActions.resetUsedWorkBreakdowns()
+      ]
+    })
+  ));
+
+  editEstimateWhenNewProjectWasCreated$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProjectFromEstimateCreationSuccess),
+    withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+    filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
+    map(([action, pendingEstimate, pendingEstimateMode]) => {
+      pendingEstimate.projectId = action.payload.id;
+
+      return EstimateActions.editEstimate({ estimate: pendingEstimate });
+    })
+  ));
 
   customSizeAdded$ = createEffect(() => this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
