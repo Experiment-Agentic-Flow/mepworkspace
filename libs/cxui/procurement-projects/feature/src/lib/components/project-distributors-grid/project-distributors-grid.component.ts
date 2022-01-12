@@ -5,7 +5,6 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
-import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-cxui-project-distributors-grid',
@@ -15,7 +14,7 @@ import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep
 })
 export class ProjectDistributorsGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
-  private readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject();
 
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
@@ -28,20 +27,12 @@ export class ProjectDistributorsGridComponent implements OnInit {
     this.setupDatasource();
   }
 
-  private setupGridOptions(): void {
+  setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions.onToolbarPreparing = (e) =>
-      (e.toolbarOptions.elementAttr = { id: 'projectDistributorsGridToolbar', class: 'mep-toolbar-compact' });
     this.gridOptions.editing.mode = 'cell';
-    // this.gridOptions.toolbarOptions.visible = true;
-    // this.gridOptions.toolbarOptions.items = [
-    //   {
-    //     ...defaultDeleteToolbarItem,
-    //   },
-    // ];
   }
 
-  private setupDatasource(): void {
+  setupDatasource(): void {
     this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
     });
