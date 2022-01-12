@@ -109,8 +109,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
 
   isMultiPageRunPanelOpen = false;
-  multiPageRunToastContent: string;
-  multiPageRunToastCancelButton: string;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -432,10 +430,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private configMultiPageRunToaster(isMultiPageRunTool: boolean) {
+  private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
     this.isMultiPageRunPanelOpen = isMultiPageRunTool;
-    this.multiPageRunToastContent = this.translocoService.translate('sharedAnnotations.multiPageRun.toast.toastContent');
-    this.multiPageRunToastCancelButton = this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton');
   }
 
   streamActiveScale() {
@@ -727,7 +723,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onNotifyUser(event: any) {
     if (!event) return;
-    console.log(event.name);
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -1079,7 +1074,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onMultiPageRunCancelled(): void {
-    this.configMultiPageRunToaster(false);
+    this.setMultiPageRunToaster(false);
     this.cancelRun();
   }
 
@@ -1101,7 +1096,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
   
   activateMultiPageRunTool(): void {    
-    this.configMultiPageRunToaster(true);
+    this.setMultiPageRunToaster(true);
   }
 
   onAutoCountToastCancelled(): void {
