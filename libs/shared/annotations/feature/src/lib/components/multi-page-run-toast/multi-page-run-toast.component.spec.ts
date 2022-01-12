@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToastNotificationComponent } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockComponent } from 'ng-mocks';
-
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MultiPageRunToastComponent } from './multi-page-run-toast.component';
 
 describe('MultiPageRunToastComponent', () => {
@@ -10,11 +10,13 @@ describe('MultiPageRunToastComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ 
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      declarations: [
         MultiPageRunToastComponent,
-        MockComponent(ToastNotificationComponent) ]
+        MockComponent(ToastNotificationComponent)]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
