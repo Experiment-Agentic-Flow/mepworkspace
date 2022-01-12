@@ -10,7 +10,7 @@ export class CanvasPanZoomHelper {
   CanvasNavigationToolbarPage: CanvasNavigationToolbarPage;
 
   public async CollapseAuditTrailClickCanvasNavigationToolBarButton(button) {
-    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
+    //await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
     await this.CanvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton(button);
   }
 } // end CanvasPanZoomHelper

@@ -11,6 +11,7 @@ import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Observable, Subject } from 'rxjs';
 import {
+  AdditionalFilter,
   ContentbrowserPropertiesPipe,
   ContentDataService,
   displayDnDiameters,
@@ -24,9 +25,10 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
-import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { diametersSortingFunction, mmUnit, dnUnit, inchUnit } from '@hcworkspace/teklamep/contentbrowser/util';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
+import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -95,6 +97,9 @@ export class DetailsComponent implements OnInit {
       false,
       sortAlphabeticallyWithNumbersFunction
     );
+    this.filterProperties.additionalFilters.push(
+      new AdditionalFilter(PropertyConstants.productSeries, ComponentPropertyPathConstants.productSeriesPath, true)
+    );
 
     const diametersDropdownFilter = this.createDropdownFilter(
       FilterType.SearchDropdown,
@@ -112,10 +117,19 @@ export class DetailsComponent implements OnInit {
           ? displayInchesDiameters(item)
           : displayMilimetersDiameters(item)
     );
+    this.filterProperties.additionalFilters.push(
+      new AdditionalFilter(
+        PropertyConstants.diameter1Description,
+        ComponentPropertyPathConstants.diameter1DescriptionPath,
+        true
+      )
+    );
 
     this.filterData.dataSource.push(productSeriesDropdownFilter);
     this.filterData.dataSource.push(diametersDropdownFilter);
     this.filterData = { ...this.filterData };
+
+    this.contentBrowserFacade.createView(this.filterProperties);
   }
 
   private setShowListProperties() {
@@ -227,53 +241,48 @@ export class DetailsComponent implements OnInit {
     this.resetEntityListSubject.next();
   }
 
-  updateFilters(event: { selection: any | any[]; filter: any }) {
+  updateFilters(event: { selection: any | any[]; filter: CbDropdownFilter | CbSliderFilter }) {
     const selection = !event.selection
       ? undefined
       : Array.isArray(event.selection)
       ? event.selection.map((item) => item.originalName)
       : event.selection.originalName;
     const filter = event.filter;
-    switch (true) {
-      case this.filterData.dataSource.find((item) => item.label === 'Manufacturers') === filter:
-        {
-          this.contentBrowserFacade.updateManufacturers(selection);
-          if (ContentDataService.components.haveloaded) {
-            this.updateAvailableFilterData(
-              ComponentPropertyPathConstants.ManufacturerNamePath,
-              false,
-              selection,
-              filter
-            );
-          }
-        }
-        break;
-      case this.filterData.dataSource.find((item) => item.label === 'Product Series') === filter:
-        {
-          this.contentBrowserFacade.updateProductSeries(selection);
-          if (ContentDataService.components.haveloaded) {
-            this.updateAvailableFilterData(ComponentPropertyPathConstants.productSeriesPath, true, selection, filter);
-          }
-        }
-        break;
-      case this.filterData.dataSource.find((item) => item.label === 'Diameters') === filter:
-        {
-          this.contentBrowserFacade.updateDiameter(selection);
-          if (ContentDataService.components.haveloaded) {
-            this.updateAvailableFilterData(
-              ComponentPropertyPathConstants.diameter1DescriptionPath,
-              true,
-              selection,
-              filter
-            );
-          }
-        }
-        break;
+
+    if (!filter) {
+      return;
     }
+
+    const updated = this.tryUpdateMainFilters(filter.propertyPath, selection);
+
+    if (!updated) {
+      this.filterProperties.additionalFilters.find(
+        (additionalFilter) => additionalFilter.propertyPath === filter.propertyPath
+      ).value = selection;
+    }
+
+    if (ContentDataService.components.haveloaded) {
+      this.updateAvailableFilterData(selection, filter);
+    }
+    this.contentBrowserFacade.updateFilters(this.filterProperties);
   }
 
-  private updateAvailableFilterData(propertyPath: string, isStabiProperty: boolean, selection: any, filter: any) {
-    const existingFilter = this.selectedPropertyFilters.find((item) => item.propertyPath === propertyPath);
+  /**
+   * Try update the main filters - Manufacturers, ProductType, ComponentGroup, Discipline
+   * @param filterPropertyPath
+   * @param value The value to be updated with
+   * @returns True if the any of the mantioned filters were updated, False otherwise
+   */
+  private tryUpdateMainFilters(filterPropertyPath: string, value: any): boolean {
+    if (filterPropertyPath === ComponentPropertyPathConstants.ManufacturerNamePath) {
+      this.filterProperties.manufacturers = value;
+      return true;
+    }
+    return false;
+  }
+
+  private updateAvailableFilterData(selection: any, filter: CbDropdownFilter | CbSliderFilter) {
+    const existingFilter = this.selectedPropertyFilters.find((item) => item.propertyPath === filter.propertyPath);
     //Check if the user deselects the entire filter
     if (!selection || (Array.isArray(selection) && !selection.length)) {
       this.selectedPropertyFilters = this.selectedPropertyFilters.filter((item) => item !== existingFilter);
@@ -295,8 +304,8 @@ export class DetailsComponent implements OnInit {
     } else {
       //user is selecting a filter
       const propertyFilter = {
-        propertyPath,
-        isStabiProperty,
+        propertyPath: filter.propertyPath,
+        isStabiProperty: filter.isStabiProperty,
         values: Array.isArray(selection) ? selection : [selection],
       };
 
@@ -321,24 +330,28 @@ export class DetailsComponent implements OnInit {
     getGroupNameFunction: (item: string) => string = () => undefined,
     getDisplayNameFunction: (item: string) => string = (item) => item
   ): DropdownFilter {
-    const dropdownFilter = new DropdownFilter();
+    const dropdownFilter = new CbDropdownFilter();
     dropdownFilter.filterType = filterType;
     dropdownFilter.label = filterLabel;
     dropdownFilter.isGrouped = itemsAreGrouped;
     dropdownFilter.sortGroupsDescending = true;
+    dropdownFilter.propertyPath = filterPropertyPath;
+    dropdownFilter.isStabiProperty = isfilterPropertyStabi;
 
-    getDataFunction.pipe(first()).subscribe(
-      (data) =>
-        (dropdownFilter.data = sortFunction([...new Set(data)]).map((item: any) => {
-          return new DropdownFilterItem(
-            Guid.create().toString(),
-            getDisplayNameFunction(item),
-            item,
-            getGroupNameFunction(item)
-          );
-        })),
-      (error) => this.contentBrowserFacade.displayError(error)
-    );
+    this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
+      getDataFunction.pipe(first()).subscribe(
+        (data) =>
+          (dropdownFilter.data = sortFunction([...new Set(data)]).map((item: any) => {
+            return new DropdownFilterItem(
+              Guid.create().toString(),
+              getDisplayNameFunction(item),
+              item,
+              getGroupNameFunction(item)
+            );
+          })),
+        (error) => this.contentBrowserFacade.displayError(error)
+      );
+    });
 
     this.UpdateAvailableFiltersSubject.subscribe((data) =>
       this.filterDisabledFields(dropdownFilter, filterPropertyPath, isfilterPropertyStabi, data)

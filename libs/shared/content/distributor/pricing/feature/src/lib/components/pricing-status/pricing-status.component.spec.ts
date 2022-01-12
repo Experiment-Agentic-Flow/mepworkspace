@@ -122,8 +122,6 @@ describe('PricingStatusComponent', () => {
 
       expect(overlay).toBeNull();
     });
-
-    it('should show the status overlay whenever a pricing status is received', () => {});
   });
 
   describe('Statuses', () => {

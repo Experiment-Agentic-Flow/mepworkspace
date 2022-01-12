@@ -53,17 +53,15 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureAssemblies$,
       this.licenseFacade.featureTopazDiscovery$,
     ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
+      map(([isUKLicense, isCHLicense, selectedFavorite, region, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
           isUKLicense,
           isCHLicense,
           selectedFavorite.industry,
           -1,
           region,
-          isAssembliesEnabled,
           isTopazDiscoveryEnabled
         );
       })
@@ -74,17 +72,15 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureAssemblies$,
       this.licenseFacade.featureTopazDiscovery$,
     ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
+      map(([isUKLicense, isCHLicense, selectedEstimate, region, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
           isUKLicense,
           isCHLicense,
           selectedEstimate.industry,
           selectedEstimate.version,
           region,
-          isAssembliesEnabled,
           isTopazDiscoveryEnabled
         );
       })
@@ -97,7 +93,6 @@ export class ContentProviderFactory {
     industry,
     estimateVersion,
     region,
-    isAssembliesEnabled,
     isTopazDiscoveryEnabled
   ) {
     const contentProviders: ContentProvider[] = [];
@@ -114,7 +109,7 @@ export class ContentProviderFactory {
         contentProviders.push(this.topazUsElectricalProvider);
       }
 
-      if (isAssembliesEnabled && (estimateVersion === 2 || estimateVersion === -1)) {
+      if ((estimateVersion === 2 || estimateVersion === -1)) {
         contentProviders.push(this.assembliesProvider);
       }
     } else {

@@ -5,7 +5,10 @@ import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockModule } from 'ng-mocks';
+import { DxNumberBoxModule } from 'devextreme-angular';
 
 describe('AnnotationAdderElevationComponent', () => {
   let component: AnnotationAdderElevationComponent;
@@ -24,7 +27,13 @@ describe('AnnotationAdderElevationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule],
+      imports: [
+        FormsModule, 
+        ReactiveFormsModule,
+        TranslocoLocaleModule,
+        TranslocoTestingModule,
+        MockModule(DxNumberBoxModule)
+      ],
       declarations: [AnnotationAdderElevationComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

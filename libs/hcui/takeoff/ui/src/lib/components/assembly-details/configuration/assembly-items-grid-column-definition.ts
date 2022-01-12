@@ -30,7 +30,7 @@ export class AssemblyItemsGridDefinition {
 
   quantity = createColumnOptions({
     alignment: 'right',
-    allowEditing: false,
+    allowEditing: true,
     allowResizing: false,
     caption: this.translocoService.translate('quantity'),
     dataField: 'quantity',

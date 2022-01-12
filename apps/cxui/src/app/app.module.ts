@@ -91,7 +91,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([]),
+    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

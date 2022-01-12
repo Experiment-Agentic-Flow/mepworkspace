@@ -20,7 +20,7 @@ export declare class WindowManagerService {
      * Gets the getJSMessageHandler (communication from JS->DotNet) from window.external
      */
     getJsMessageHandler(): MessageHandler;
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<WindowManagerService, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<WindowManagerService, never>;
 }
 
 //# sourceMappingURL=window-manager.service.d.ts.map

@@ -46,7 +46,6 @@ describe('TakeoffAddItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: of(undefined),
-        isCustomizeAssemblyEnabled$: of(false),
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
@@ -875,9 +874,6 @@ describe('TakeoffAddItemComponent', () => {
 
   describe('Assemblies', () => {
     beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isCustomizeAssemblyEnabled$ = of(true);
-
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
     });
@@ -986,35 +982,21 @@ describe('TakeoffAddItemComponent', () => {
     });
 
     describe('Assembly description', () => {
-      it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
+      it('should add assemblyDescriptionFormControl control on form', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
 
         fixture.detectChanges();
 
         expect(component.assemblyDescriptionControl).toBeTruthy();
       });
 
-      it('should not add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is false', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isCustomizeAssemblyEnabled$ = of(false);
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = false;
-
-        fixture.detectChanges();
-
-        expect(component.assemblyDescriptionControl).toBeFalsy();
-      });
-
       it('should fail validation when a description is not specified', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         fixture.detectChanges();
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });

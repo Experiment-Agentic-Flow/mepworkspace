@@ -8,7 +8,7 @@ import { map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators'
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { FormGroup, FormControl } from '@angular/forms';
+import { AbstractControl,FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 
@@ -64,7 +64,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
     this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
       //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
-      if (this.selectedItems == null) {
+      if (this.selectedItems == null && !this.isSimpleMode) {
         this.selectedItems = items;
       }
     });
@@ -91,6 +91,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
         this.setSelectedNodes(this.activeWbsNodesExtended);
         this.updateDataSource();
+        if (!this.isSimpleMode) {
+          this.initWbsFormControls(wbsTreeList.map((tree) => tree.name));
+        }
       });
 
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -141,7 +144,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+      if (this.selectedItems != null) {
+        nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+      }
 
       return nodeExtended;
     });
@@ -258,6 +263,25 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  //initialize form controls for workBreakdowns
+  private initWbsFormControls(trees: string[]) {
+    if (this.form != null) {
+      const formGroup: FormGroup = this.form.controls['workBreakdowns'] as FormGroup;
+      trees.forEach((tree) => {
+        const formControl: AbstractControl = formGroup.controls[tree];
+        if (formControl != null) {
+          const isNodeRemoved =
+            this.activeWbsNodesExtended.find((item) => item.id === (formControl.value as WbsNodeExtended).id) == null
+              ? true
+              : false;
+          if (isNodeRemoved) {
+            formGroup.removeControl(tree);
+          }
+        }
+      });
+    }
   }
 
   private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {

@@ -156,13 +156,12 @@ export const annotationStyleChanged = createAction(
     (selectedStyleId: string) => ({ selectedStyleId })
 );
 
-export const setSelectedAnnotationId = createAction(
-  '[Annotations] Set Selected Annotation Id',
-  (annotationId: string) => ({ annotationId })
+export const setSelectedAnnotationIds = createAction(
+  '[Annotations] Set Selected Annotation Ids',
+  (annotationIds: string[]) => ({ annotationIds })
 );
-
-export const clearSelectedAnnotationId = createAction(
-  '[Annotations] Clear Selected Annotation Id'
+export const clearSelectedAnnotationIds = createAction(
+  '[Annotations] Clear Selected Annotation Ids'
 );
 
 export const setSelectedCountAnnotations = createAction(
@@ -192,7 +191,10 @@ export const annotationNoteTextChanged = createAction(
   '[Annotations] Note text Changed',
   (text: string) => ({ text })
 );
-
+export const annotationPointTextChanged = createAction(
+  '[Annotations] Point text Changed',
+  (pointText: string) => ({ pointText })
+);
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({payload})
@@ -251,12 +253,13 @@ const allAnnotationActions = union({
   setSelectedAnnotation,
   clearSelectedAnnotation,
   annotationStyleChanged,
-  setSelectedAnnotationId,
-  clearSelectedAnnotationId,
+  setSelectedAnnotationIds,
+  clearSelectedAnnotationIds,
   setSelectedCountAnnotations,
   clearSelectedCountAnnotations,
   includeInCount,
   annotationNoteTextChanged,
+  annotationPointTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   saveAnnotationGroups,
