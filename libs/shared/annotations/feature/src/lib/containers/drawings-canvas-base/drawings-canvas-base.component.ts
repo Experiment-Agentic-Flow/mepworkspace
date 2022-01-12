@@ -100,6 +100,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
+  private loadedDrawingUrl: string;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -408,6 +409,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.updateCounted();
         }
       });
+
+    this.canvasManager.loadedDrawingUrl$.pipe(takeWhile(() => this.alive)).subscribe((url)=> {
+      this.loadedDrawingUrl = url;
+      this.updateCounted();
+    })
+  
   }
 
   private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
@@ -1287,7 +1294,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private updateCounted() { 
-    if (!this.activeDrawingSearches?.some(search => search.isDone)) {
+    const isActiveDrawingLoaded = this.loadedDrawingUrl !== this.activeDrawing?.imagePath;
+    if (isActiveDrawingLoaded || !this.activeDrawingSearches?.some(search => search.isDone)) {
       return;
     }   
     this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, this.canvasManager.getExistingCounts()) 

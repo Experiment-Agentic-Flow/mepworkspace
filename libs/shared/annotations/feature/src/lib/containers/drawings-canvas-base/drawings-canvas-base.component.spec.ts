@@ -308,6 +308,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+    canvasManager.loadedDrawingUrl$ = of();
         
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.annotationGroups$ = of([]);
@@ -3689,8 +3690,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should not call updateCounted if objects to save is not an array', () => {
         const data = {
           objects: '_test_',
-          groupCount: { countedLength: 456.25 },
-          options: { runEnded: false, isNew: false },
+          groupCount: {},
+          options: {},
         };
         const fakeEvent = {
           action: 'save',
@@ -3728,8 +3729,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call updateCounted if objects are potential count', () => {
         const data = {
           objects: [{ groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }],
-          groupCount: { countedLength: 456.25 },
-          options: { runEnded: false, isNew: false },
+          groupCount: {},
+          options: {},
         };
         const fakeEvent = {
           action: 'save',
@@ -3757,6 +3758,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(updateCounted).toHaveBeenCalled();
       });
     });
+
 
     describe('activeDrawingSearches$', () => {
       it('should not call updateCounted if counts are already updated', () => {
@@ -3789,7 +3791,26 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
       });
 
-      it('should call updateCounted if search result is done and no update count ', () => {
+      it('should not call updateCounted if active drawing is not loaded', () => {
+        const searchResult = {
+          isDone: true,
+        } as SearchResult;
+
+        component.activeDrawing.imagePath = '_imagePath_';
+        const canvasManager = TestBed.inject(CanvasManager);        
+        canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.isCountedUpdated$ = of(false);
+        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      });
+
+      it('should call updateCounted if search result is done, backgroud image is loaded and no update count ', () => {
         const searchResult = {
           isDone: true,
         } as SearchResult;
@@ -3799,9 +3820,14 @@ describe('DrawingsCanvasBaseComponent', () => {
           height: 100,
           width: 200,
         };
+        
+        component.activeDrawing.imagePath = '_imagePath_';
+        component.activeDrawing.rasterImagePath = '_rasterImagePath_';
 
-        component.activeDrawing.rasterImagePath = '_imagePath_';
+        const canvasManager = TestBed.inject(CanvasManager);
         (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+        canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.isCountedUpdated$ = of(false);
         stateServiceStub.activeDrawingSearches$ = of([searchResult]);
@@ -3809,7 +3835,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
 
-        expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_imagePath_', [count]);
+        expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
       });
     });
   });
