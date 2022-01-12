@@ -131,7 +131,7 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.createMultipleEstimateLineItems(action.lineItems).pipe(
           map((items) => {
             const itemDescription = items[0].itemDescription;
-            const numberOfFittings = items.length.toString();
+            const numberOfFittings = items.length - 1;
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
                 itemDescription,
