@@ -44,6 +44,7 @@ import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
+import exp from 'constants';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -924,6 +925,42 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.activeCommandId).toEqual(null);
     }));
 
+    it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component,"cancelMerge");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelMerge).toHaveBeenCalled();    
+    }));
+
+    it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.views };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component,"cancelMerge");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelMerge).not.toHaveBeenCalled();    
+    }));
+
+
+
     it('onRotationChanged sets the current rotation', () => {
       component.currentRotation = -1;
       component.activeDrawing.rotation = 3;
@@ -1048,6 +1085,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       }
       expect(setScaleSpy).toHaveBeenCalledWith(scale);
+    });
+
+    it('should call cancelMerge when the activeDrawingScale emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(undefined);
+      
+      spyOn(component, 'cancelMerge');
+
+      component.streamActiveScale();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
@@ -2749,10 +2797,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call cancel run command', () => {
+    it('should call cancel run command and cancel merge', () => {
       const selectedDrawing = {};
+
+      spyOn(component,"cancelMerge");
       component.onSelectedDrawingChanged(selectedDrawing);
+
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
@@ -3852,5 +3904,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isIsometric = value.isIsometric;
         expect(component.isIsometricDrawingWithAnnotation).toEqual(value.result);
       });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should set alive to false and cancel any pending Merges', () => {
+      component.alive = true;
+      spyOn(component,"cancelMerge");
+
+      component.ngOnDestroy();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.alive).toEqual(false);
+    });
   });
 });
