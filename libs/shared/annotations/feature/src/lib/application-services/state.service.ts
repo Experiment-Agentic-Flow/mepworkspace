@@ -30,10 +30,10 @@ export abstract class StateService {
     abstract canvasSettings$: Observable<CanvasSettings>;
     abstract activeLayerId$: Observable<string>;
     abstract selectedOrDefaultStyle$: Observable<any>;
-    abstract selectedSearchId$: Observable<string>; 
+    abstract selectedSearchId$: Observable<string>;
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
-
+    abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
@@ -44,6 +44,6 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
-    abstract setSelectedSearchId(searchId:string);    
+    abstract setSelectedSearchId(searchId:string);
     abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
 }
