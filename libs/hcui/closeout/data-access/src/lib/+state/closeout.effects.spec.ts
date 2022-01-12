@@ -23,6 +23,7 @@ import {
   MaterialPricingModel,
   RentalEquipmentPricingModel,
 } from '../models';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -1956,5 +1957,39 @@ describe('CloseoutEffects', () => {
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
+  });
+
+  it('should log error in apiErrorRaise method for HttpErrorResponse instance', () => {
+    const closeoutService = TestBed.inject(CloseoutService);
+    const errorResponse = new HttpErrorResponse({
+      error: '404 error',
+      status: 404,
+      statusText: 'Not Found',
+    });
+    closeoutService.saveLabor = () => throwError(errorResponse);
+    spyOn<any>(console, 'error');
+
+    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+    expect(effects.startReview$).toBeObservable(
+      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+    );
+    expect(effects.errorMessage.error).toBe('"Http failure response for (unknown url): 404 Not Found"');
+    expect(effects.errorMessage.customText).toBe('Backend returned error message in action: StartLabor.');
+  });
+
+  it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
+    const closeoutService = TestBed.inject(CloseoutService);
+    const errorResponse = new ErrorEvent('ERROR', { error: 400, message: 'error message' });
+    closeoutService.saveLabor = () => throwError(errorResponse);
+    spyOn<any>(console, 'error');
+
+    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+    expect(effects.startReview$).toBeObservable(
+      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+    );
+    expect(effects.errorMessage.error).toBe('"error message"');
+    expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
   });
 });
