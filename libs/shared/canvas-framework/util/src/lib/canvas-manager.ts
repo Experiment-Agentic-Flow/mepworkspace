@@ -184,7 +184,7 @@ export class CanvasManager {
 
       if (object.type === 'circle' && object.pointText && Config.showPointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
-          position: object.adder && object.adder > 0 || object.elevation ? 'bottom-right' : 'top-right',
+          position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -598,12 +598,12 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
-   //Returns an annotation Id if a merge has just taken place
-  getMergedAnnotationId(){
+  //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId() {
     return this.annotationMergeProcessor.getMergedAnnotationId();
   }
 
-  clearMergedAnnotationId(){
+  clearMergedAnnotationId() {
     this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
@@ -779,6 +779,22 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
+
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
+
+    let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
+    if (scale > 5) scale = 5;
+    if (scale < 0.1) scale = 0.1;
+
+    const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
+    const centerMatchY = ((rectangle.aCoords.tl.y + rectangle.aCoords.br.y) * scale) / 2 - viewport.height / 2;
+
+    const positionSettings: PositionSettings = { x: -centerMatchX, y: -centerMatchY, scale };
+
+    ActiveCanvas.setPosition(positionSettings);
   }
 
   changeMode(mode: CanvasMode) {
