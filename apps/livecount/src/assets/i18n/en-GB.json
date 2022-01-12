@@ -80,6 +80,7 @@
       "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
       "dimension": "Dimension",
+      "arrow": "Arrow",
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
