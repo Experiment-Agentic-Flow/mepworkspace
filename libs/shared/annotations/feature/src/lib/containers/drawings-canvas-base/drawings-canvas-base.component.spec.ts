@@ -3085,7 +3085,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAnnotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups', () => {
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress', () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
         const mockObject2 = { ...mockObject, id: 'foo43' };
         const mockCanvasObjects = [mockObject, mockObject2];
@@ -3099,6 +3099,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+        spyOn(component,"cancelMerge");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3108,6 +3109,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
         expect(component.drawingChanged).toBe(false);
         expect(component.annotationFiltersInUse).toBe(false);
+        expect(component.cancelMerge).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -3751,7 +3753,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('onMergeModeCancelled', () => {
+  describe('cancelMerge', () => {
     it('should set isMergeToastShown to false and call cancelMerge on the canvasManager', () => {
       component.isMergeToastShown = true;
 
@@ -3759,6 +3761,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(component.isMergeToastShown).toBe(false);
+    });
+  });
+
+  describe('onMergeModeCancelled', () => {
+    it('should call cancelMerge', () => {     
+      spyOn(component,"cancelMerge");
+
+      component.onMergeModeCancelled();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
   });
 
