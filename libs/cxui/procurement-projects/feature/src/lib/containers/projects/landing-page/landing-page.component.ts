@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CardModel, CardType } from '@hcworkspace/cxui/procurement-projects/model';
+import { CardModel } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-landing-page',
@@ -19,7 +19,8 @@ export class LandingPageComponent implements OnInit {
     });
 
     this.cardModel = new CardModel();
-    this.cardModel.type = CardType.Bom;
+    this.cardModel.title = 'procurementProjects.boms';
+    this.cardModel.image = 'bom';
     this.cardModel.newsText = '1 New BOM';
     this.cardModel.totalsText = '5 BOM';
   }
