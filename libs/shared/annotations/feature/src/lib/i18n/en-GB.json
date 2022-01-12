@@ -58,8 +58,8 @@
   },
   "sidebar": {
     "annotation": "Annotation",
-    "apply":"Apply",
-    "close":"Close"
+    "apply": "Apply",
+    "close": "Close"
   },
   "canvas": {
     "calibratedScaleName": "Calibrated"
@@ -96,7 +96,7 @@
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
   },
-  "drawingCompare" : {
+  "drawingCompare": {
     "title": "Drawing Compare",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
@@ -117,5 +117,11 @@
     "quantityRequired": "Quantity is required",
     "save": "Save",
     "cancel": "Cancel"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Select the next drawing for the continued measurement",
+      "cancelButton": "Cancel"
+    }
   }
 }
