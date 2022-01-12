@@ -102,6 +102,19 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-front')).toBe(true);
     });
 
+    it('should not initialize again if base is already initialized', () => {
+      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+
+      const activeSelection = new fabric.ActiveSelection([annotations[1], annotations[3]], { canvas });
+
+      expect(toastService.warning).not.toHaveBeenCalled();
+      expect(activeSelection._objects).toEqual([]);
+
+      fabricExtensionsActiveSelection.initializeExtension();
+      expect(toastService.warning).not.toHaveBeenCalled();
+      expect(activeSelection._objects).toEqual([]);
+    });
+
     describe('if active objects already exist', () => {
       it('should add items from the same group if there are any selectable', () => {
         const backGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
