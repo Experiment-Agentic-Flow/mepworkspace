@@ -84,6 +84,7 @@
     <mep-content-search
       [attr.data-test]="replaceItemSearch"
       [options]="contentSearchOptions"
+      [scopeRegistrationDelay] ="scopeRegistrationDelay"
       (searchReady)="onContentSearchReady($event)"
     ></mep-content-search>
   </ng-template>
