@@ -313,6 +313,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = of();
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
