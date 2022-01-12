@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CxuiProcurementFeatureCards, FeatureCardsType } from '@hcworkspace/cxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-landing-page',
@@ -12,14 +11,14 @@ export class LandingPageComponent implements OnInit {
   projectId = null;
   featureCardModel: CxuiProcurementFeatureCards;
 
-  constructor(private route: ActivatedRoute, private translocoService: TranslocoService) {}
+  constructor(private route: ActivatedRoute) {}
 
   ngOnInit() {
     this.route.paramMap.subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
 
-    this.featureCardModel = new CxuiProcurementFeatureCards(this.translocoService);
+    this.featureCardModel = new CxuiProcurementFeatureCards();
     this.featureCardModel.type = FeatureCardsType.Bom;
     this.featureCardModel.newsText = '1 New BOM';
     this.featureCardModel.totalsText = '5 BOM';

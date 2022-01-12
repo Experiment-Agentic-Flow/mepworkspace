@@ -1,25 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { FeatureCardsComponent } from './feature-card.component';
+import { CxuiProcurementFeatureCards } from '@hcworkspace/cxui/procurement-projects/model';
+import { FeatureCardComponent } from './feature-card.component';
 
 describe('FeatureCardsComponent', () => {
-  let component: FeatureCardsComponent;
-  let fixture: ComponentFixture<FeatureCardsComponent>;
+  let component: FeatureCardComponent;
+  let fixture: ComponentFixture<FeatureCardComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FeatureCardsComponent ]
-    })
-    .compileComponents();
+      declarations: [FeatureCardComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(FeatureCardsComponent);
+    fixture = TestBed.createComponent(FeatureCardComponent);
     component = fixture.componentInstance;
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
+    component.featureCardModel = new CxuiProcurementFeatureCards();
     expect(component).toBeTruthy();
   });
 });
