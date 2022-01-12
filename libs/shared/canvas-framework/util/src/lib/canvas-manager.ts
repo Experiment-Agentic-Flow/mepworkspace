@@ -55,11 +55,15 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasManager {
+  private loadedDrawingUrl: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -1685,9 +1689,10 @@ export class CanvasManager {
 
     ActiveCanvas.backgroundCanvas.setBackgroundImage(
       imageUrl,
-      () => {
+      () => {        
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-        this.fitToViewport();
+        this.fitToViewport();        
+        this.loadedDrawingUrl.next(imageUrl);
       },
       {
         top: center.top,
@@ -1864,7 +1869,7 @@ export class CanvasManager {
 
   public getExistingCounts(): Count[] {
     const counts: Count[] = [];
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;    
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (img) {
       const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
       countedByType.forEach((counted) => {
