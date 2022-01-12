@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyAddItemFavoritesSearchAdaper } from './assembly-add-item-favorites-search.adapter';
+import { AssemblyFavoritesSearchAdaper } from './assembly-favorites-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockService } from 'ng-mocks';
 import { FavoritesSearchService } from '../services/favorites-search.service';
 import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Catalog, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
-describe('AssemblyAddItemFavoritesSearchAdaper', () => {
+describe('AssemblyFavoritesSearchAdaper', () => {
   const config: MyContentDataAccessConfig = {
     itemLibraryURI: 'http://Test-Favorites',
     itemManagerFolderURI: 'http://Test-Favorites/folders',
@@ -28,7 +28,7 @@ describe('AssemblyAddItemFavoritesSearchAdaper', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        AssemblyAddItemFavoritesSearchAdaper,
+        AssemblyFavoritesSearchAdaper,
         { provide: MyContentDataAccessConfig, useFactory: () => config },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
@@ -37,7 +37,7 @@ describe('AssemblyAddItemFavoritesSearchAdaper', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyAddItemFavoritesSearchAdaper);
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
     expect(subject).toBeDefined();
   });
 
@@ -51,7 +51,7 @@ describe('AssemblyAddItemFavoritesSearchAdaper', () => {
           { id: '2', source: Catalog.Assemblies },
         ])
       );
-    const subject = TestBed.inject(AssemblyAddItemFavoritesSearchAdaper);
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
 
     const emits = [];
     subject.runSearchQuery(<any>{ filters: [{ filterKey: 'filter-key-1' }] }).subscribe(result => emits.push(result));

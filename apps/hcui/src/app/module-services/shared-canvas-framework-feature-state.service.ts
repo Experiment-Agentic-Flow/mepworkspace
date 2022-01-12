@@ -36,6 +36,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
+  showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
   showPointText$: Observable<string>;
 
@@ -104,6 +105,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       .pipe(map(([selectedSegmentLength, scaleType]) => {
         return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
       }));
+    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showVerticalLength'));
     this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showPointText'));
 
