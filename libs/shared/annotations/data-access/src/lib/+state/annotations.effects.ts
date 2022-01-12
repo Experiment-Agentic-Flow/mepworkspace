@@ -255,17 +255,33 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
-            this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
+                break;
           }
-
+              case ActionType.merge:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
+                break;
+              }
+            }
+          }
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          if (action.payload.length > 0 && action.payload[0].actionType === ActionType.split){
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
+                break;
           }
-
+              case ActionType.merge:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
+                break;
+              }
+            }
+          }
           return of(AnnotationActions.saveAnnotationGroupsError());
         })
       )
@@ -304,6 +320,21 @@ export class AnnotationsEffects {
         text: action.text,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationPointTextChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationPointTextChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+    concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation?.id,
+        pointText: action.pointText,
+        selectedAnnotationIds,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
