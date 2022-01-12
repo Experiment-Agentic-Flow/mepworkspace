@@ -10,7 +10,7 @@
   left: 0;
   width: 100%;
 
-  .toast {
+  & .toast {
     z-index: 99999;
     height: auto;
     display: flex;
@@ -45,7 +45,7 @@
     }
   }
   & .toast-buttons button {
-    margin: 0 8px;
+    margin: 0 0 0 8px;
     border: none;
     background: transparent;
     color: inherit;
