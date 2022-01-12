@@ -26,7 +26,7 @@ describe('TopNavigationComponent', () => {
                 };
               },
               get menuType() {
-                return "Home";
+                return 'Home';
               },
               get isSidebarShown() {
                 return false;
@@ -64,9 +64,8 @@ describe('TopNavigationComponent', () => {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
-              title$: EMPTY,
               isTopbarElementsLoaded$: EMPTY,
-              menuType$: of("Estimates"),
+              menuType$: of('Estimates'),
               homeRoute$: of('/estimates'),
               isSidebarExpanded$: of(true),
               topbarElements$: of({
@@ -75,7 +74,7 @@ describe('TopNavigationComponent', () => {
                 isGainsightHidden: false,
                 isUserSettingsHidden: false,
               }),
-              setIsSidebarExpanded() { },
+              setIsSidebarExpanded() {},
             }),
         },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
