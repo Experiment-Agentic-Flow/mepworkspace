@@ -9,6 +9,7 @@ export enum MODES {
 
 export enum TOOLS {
   autoCount = 'Auto Count',
+  multiPageRun = 'Multi Page Run'
 }
 
 export enum CURSORS {

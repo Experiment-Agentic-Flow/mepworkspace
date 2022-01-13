@@ -375,6 +375,26 @@ export class ToolsProvider {
     };
   }
 
+  get multiPageRunTool() {
+    return {
+      id: 'canvaMultiPageRunTool',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
+      tool: {
+        name: TOOLS.multiPageRun,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+      },
+      enabled: true,
+      active: false,
+    };
+  }
+
   get drawingCompare() {
     return {
       id: 'canvasDrawingCompare',
