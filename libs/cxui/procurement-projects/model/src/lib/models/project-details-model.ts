@@ -1,4 +1,4 @@
-export class CxuiProcurementProjectDetails {
+export class ProjectDetailsModel {
   projectId: string;
   projectName: string;
   startDate: Date;
