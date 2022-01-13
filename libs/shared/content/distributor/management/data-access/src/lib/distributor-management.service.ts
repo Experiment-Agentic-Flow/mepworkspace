@@ -48,7 +48,7 @@ export class DistributorManagementService {
     pageNumber: number,
     pageSize: number
   ) {
-    let queryParams: string[] = [];
+    const queryParams: string[] = [];
     queryParams.push(`PostalCode=${encodeURIComponent(postalCode)}`);
     queryParams.push(`Distance=${encodeURIComponent(distance)}`);
     queryParams.push(...industryTypes.map((industryType) => `IndustryTypes=${encodeURIComponent(industryType)}`));
