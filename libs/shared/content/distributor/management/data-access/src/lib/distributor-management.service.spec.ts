@@ -60,7 +60,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri + '/v3');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
@@ -76,7 +76,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri + '/v3');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships');
       expect(req.request.method).toEqual('GET');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
@@ -97,13 +97,13 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri + '/v3');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3');
+      expect(req.request.url).toEqual(uri + '/v3/relationships');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
