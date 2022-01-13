@@ -1,10 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
-import {
-  DevextremeTestDoublesModule,
-  DxDataGridTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective, ngMocks } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
@@ -26,6 +23,7 @@ import DataSource from 'devextreme/data/data_source';
 import Store from 'devextreme/data/abstract_store';
 import { createGridOptions } from '../../..';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -902,6 +900,68 @@ describe('MEPGridComponent', () => {
         const dataSource = new DataSource(new Store());
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
+          dataSourceDataChangedCallBack = eventCallBack;
+        });
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [{}],
+          dataSource: dataSource,
+          noDataInfoGraphic: {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+          },
+        };
+        fixture.componentInstance.gridOptions.dataSource;
+        fixture.detectChanges();
+
+        fixture.componentInstance.dxGrid.instance = {
+          totalCount: jasmine.createSpy('totalCount').and.returnValue(1),
+        } as any;
+
+        dataSourceDataChangedCallBack();
+        fixture.detectChanges();
+        const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+
+        expect(noDataPlaceholder).toBeNull();
+      });
+
+      it('should show when the customStire finishes loading and has NO data', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const dataSource = new CustomStore({}) as any;
+        let dataSourceDataChangedCallBack;
+        dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
+          dataSourceDataChangedCallBack = eventCallBack;
+        });
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [{}],
+          dataSource: dataSource,
+          noDataInfoGraphic: {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+          },
+        };
+        fixture.componentInstance.gridOptions.dataSource;
+        fixture.detectChanges();
+
+        fixture.componentInstance.dxGrid.instance = {
+          totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
+        } as any;
+
+        dataSourceDataChangedCallBack();
+        fixture.detectChanges();
+        const noDataPlaceholder = fixture.debugElement
+          .query(By.directive(MepInfographicComponent))
+          .injector.get(MepInfographicComponent);
+
+        expect(noDataPlaceholder).toBeDefined();
+      });
+
+      it('should NOT show when the custom store finishes loading and has data', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const dataSource = new CustomStore();
+        let dataSourceDataChangedCallBack;
+        dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
         });
         fixture.componentInstance.gridOptions = <any>{

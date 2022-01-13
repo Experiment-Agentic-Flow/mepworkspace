@@ -9,8 +9,5 @@ export interface Distributor {
   stateProvince: string;
   country: string;
   postalCode: string;
-  industry: string;
-  distance: string;
-  statusDate: string;
   status: DistributorStatus;
 }

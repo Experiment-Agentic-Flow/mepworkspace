@@ -5,7 +5,12 @@ import { filter, map, switchMapTo } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Distributor, PaginatedDistributors } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  MyDistributor,
+  Paginated,
+  SearchedDistributor,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -30,23 +35,28 @@ export class DistributorManagementService {
       .subscribe();
   }
 
-  getMyDistributors(): Observable<Distributor[]> {
+  getMyDistributors(): Observable<MyDistributor[]> {
     return this.httpClient
-      .get<PaginatedDistributors>(this.distributorManagementURI, this.headers)
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI, this.headers)
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
-  searchDistributors(zipCode: string, distance: number, industry: string) {
-    const encodedZipCode = encodeURIComponent(zipCode);
-    const encodedDistance = encodeURIComponent(distance);
-    const encodedIndustry = encodeURIComponent(industry);
-    const url =
-      `${this.distributorManagementURI}?zipCode=${encodedZipCode}` +
-      `&distance=${encodedDistance}` +
-      `&industry=${encodedIndustry}`;
-    return this.httpClient
-      .get<PaginatedDistributors>(url, this.headers)
-      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
+  searchDistributors(
+    postalCode: string,
+    distance: number,
+    industryTypes: string[],
+    pageNumber: number,
+    pageSize: number
+  ) {
+    let queryParams: string[] = [];
+    queryParams.push(`PostalCode=${encodeURIComponent(postalCode)}`);
+    queryParams.push(`Distance=${encodeURIComponent(distance)}`);
+    queryParams.push(...industryTypes.map((industryType) => `IndustryTypes=${encodeURIComponent(industryType)}`));
+    queryParams.push(`PageNumber=${pageNumber}`);
+    queryParams.push(`PageSize=${pageSize}`);
+
+    const url = `${this.distributorManagementURI}/locations?${queryParams.join('&')}`;
+    return this.httpClient.get<Paginated<SearchedDistributor>>(url, this.headers);
   }
 
   deleteDistributor(id: string) {
