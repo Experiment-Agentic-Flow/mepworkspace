@@ -17,7 +17,6 @@ export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean> = of(true);
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
-  enableNewDrawingList$: Observable<boolean> = of(true);
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -55,7 +54,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
-    this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));

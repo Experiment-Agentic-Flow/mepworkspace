@@ -57,7 +57,9 @@ describe('SettingsManagementComponent', () => {
     get enablePerformanceFeature$() {
       return of(true);
     },
-    enableKeyboardShortcutsFeature$: of()
+    get enableKeyboardShortcutsFeature$() {
+      return of(true);
+    }
   };
 
   beforeEach(async () => {
@@ -281,18 +283,20 @@ describe('SettingsManagementComponent', () => {
   describe('Keyboard Shortcuts feature', () => {
     it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.enableKeyboardShortcutsFeature$ = of(false);
+      spyOnProperty(stateService, "enableKeyboardShortcutsFeature$").and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       component.tabs = [];
-      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
 
-      expect(performanceElement).toBeNull();
+      expect(component.tabs.length).toEqual(0);
     });
 
     it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.enableKeyboardShortcutsFeature$ = of(true);
-      fixture.detectChanges();
+      spyOnProperty(stateService, "enableKeyboardShortcutsFeature$").and.returnValue(of(true));
 
+      fixture.detectChanges();
       const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
 
       expect(performanceElement).toBeDefined();

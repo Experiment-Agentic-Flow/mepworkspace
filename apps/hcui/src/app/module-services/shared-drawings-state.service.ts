@@ -19,7 +19,6 @@ export class SharedDrawingsStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
-  enableNewDrawingList$: Observable<boolean>;
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -48,7 +47,6 @@ export class SharedDrawingsStateService extends StateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.enableNewDrawingList$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;

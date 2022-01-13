@@ -15,8 +15,6 @@ export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
   @Input() drawingsAndConversions: any[];
-  @Input() uploadHeaders;
-  @Input() uploadUrl;
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -26,9 +24,7 @@ export class DrawingTabComponent implements OnInit{
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   drawingSearchText;
-  isUploadDrawingModalVisible = false;
   showLiveCountFeatures = false;
-  enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
 
   constructor(private stateService: StateService){
   }
@@ -64,14 +60,6 @@ export class DrawingTabComponent implements OnInit{
     this.fileUploadError.emit(event)
   }
 
-  openUploadModal = () => {
-    this.isUploadDrawingModalVisible = true;
-  }
-
-  closeUploadModal(e) {
-    this.isUploadDrawingModalVisible = false;
-  }
-
   handleDrawingSearch(searchText) {
     this.drawingSearchText = searchText;
     this.drawingSearchChanged.emit(searchText);
@@ -83,15 +71,8 @@ export class DrawingTabComponent implements OnInit{
   }
 
   onCloseDrawingSelect() {
-    if ( this.isUploadDrawingModalVisible ) {
-      // Don't close the drawing dropdown after upload dialog closes (this also avoids resetting search text)
-      // This is a total hack but the upload dialog should be going away and replaced with a new upload solution
-      this.drawingsSelect.open();
-    }
-    else {
       if ( this.drawingSearchText !== "" ) {
         this.clearDrawingSearch();
       }
-    }
   }
 }
