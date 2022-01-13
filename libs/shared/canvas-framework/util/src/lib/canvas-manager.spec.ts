@@ -491,7 +491,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
     });
 
-    it('should draw on canvas a rectangle for primary search match', () => {
+    it('should set zoom and position when secondary match rectangle is drawn', () => {
       const command = {
         tool: {
           name: 'autocount',
@@ -511,7 +511,17 @@ describe('CanvasManager', () => {
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
       };
-      const rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+      rectangle.height = 95; 
+      rectangle.width = 120; 
+      rectangle.strokeWidth = 4; 
+      rectangle.aCoords =  {
+        tl: { x: 1, y: 1 },
+        tr: { x: 2, y: 1 },
+        bl: { x: 1, y: 2 },
+        br: { x: 2, y: 2 },
+      };
+
       spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([]);
@@ -525,6 +535,63 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+
+      canvasManager.changeTool(command as CanvasCommand);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      const expectedSettings = { x: 878, y: 441, scale: 5 };
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
+    });
+
+    it('should draw on canvas a rectangle for secondary search match', () => {
+      const command = {
+        tool: {
+          name: 'autocount',
+          secondarySearchArea: {
+            searchId: 'searchId',
+            centerX: 1,
+            centerY: 2,
+            height: 3,
+            width: 4,
+          },
+        },
+        command: COMMAND.drawAnnotation,
+      };
+      const options = {
+        groupId: 'searchId',
+        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        stroke: '#ffa500',
+        vertexStroke: '#ffa500',
+      };
+      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+      rectangle.height = 95; 
+      rectangle.width = 120; 
+      rectangle.strokeWidth = 4; 
+      rectangle.aCoords =  {
+        tl: { x: 1, y: 1 },
+        tr: { x: 2, y: 1 },
+        bl: { x: 1, y: 2 },
+        br: { x: 2, y: 2 },
+      };
+      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([]);
+
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
       canvasManager.changeTool(command as CanvasCommand);
 
