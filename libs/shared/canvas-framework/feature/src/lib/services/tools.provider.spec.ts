@@ -35,6 +35,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('pointText', () => {
+    it('should define COMMAND.togglePointText', () => {
+      const canvasCommand = toolsProvider.pointText;
+      expect(canvasCommand.command).toEqual(COMMAND.togglePointText);
+    });
+  });
+
   describe('searchResults', () => {
     it('should get search results command', () => {
       const command = toolsProvider.searchResults;

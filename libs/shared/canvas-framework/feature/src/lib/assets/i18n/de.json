@@ -25,5 +25,7 @@
       "enable": "Höhe aktivieren",
       "disable": "Höhe deaktivieren"
     }
-  }
+  },
+  "showPointText": "Punkttext anzeigen",
+  "hidePointText":"Punkttext ausblenden"
 }
