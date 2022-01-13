@@ -16,7 +16,6 @@ export class AllDrawingsPage {
 
   SelectFilesButton = element(by.css('input[type=file]'));
   DrawingUploadSpinner = element.all(by.css('[class="mep-spinner"]'));
-  
 
   public async UploadFile(filePath: string) {    
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
