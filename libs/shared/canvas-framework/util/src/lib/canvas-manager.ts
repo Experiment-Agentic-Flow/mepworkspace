@@ -746,6 +746,8 @@ export class CanvasManager {
       this.drawSecondarySearchArea(tool.secondarySearchArea);
     }
 
+    this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
+
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
