@@ -6,8 +6,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor, Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { MyDistributor } from '../../../model/src/lib/my-distributor.model';
+import { Distributor, MyDistributor, Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
