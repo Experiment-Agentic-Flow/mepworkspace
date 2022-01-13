@@ -25,5 +25,7 @@
       "enable": "Enable Elevation",
       "disable": "Disable Elevation"
     }
-  }
+  },
+  "showPointText": "Show Point Text",
+  "hidePointText":"Hide Point Text"
 }

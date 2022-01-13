@@ -25,5 +25,7 @@
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
     }
-  }
+  },
+  "showPointText": "Afficher le texte de puce",
+  "hidePointText":"Masquer le texte de puce"
 }

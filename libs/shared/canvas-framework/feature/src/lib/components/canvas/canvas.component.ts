@@ -23,7 +23,7 @@ import {
   PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -45,7 +45,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    public  activeCanvasService: ActiveCanvasService,
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -104,6 +105,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedPointText => {
         showPointText = selectedPointText === PointTexts.showAlways;
+        this.activeCanvasService.setPointText(showPointText);
+      });
+
+    this.activeCanvasService.pointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedPointText => {
+        this.canvasManager.showPointText(selectedPointText);
       });
 
     this.options = {
@@ -129,7 +136,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       showPointText: showPointText
-    };
+      };
 
     this.canvasManager.init(this.options);
 
@@ -309,6 +316,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
+        case COMMAND.togglePointText:
+          this.canvasManager.setPointText(!canvasCommand.state);      
+          break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;

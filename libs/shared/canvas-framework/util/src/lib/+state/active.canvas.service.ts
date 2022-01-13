@@ -11,7 +11,8 @@ export class ActiveCanvasService {
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
-
+  private pointTextSubject = new BehaviorSubject<boolean>(false);
+  pointText$ = this.pointTextSubject.asObservable();
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
   public get isReviewOnDrawingInProgress(): boolean {
@@ -28,6 +29,10 @@ export class ActiveCanvasService {
 
   setPolarMode(state: boolean) {
     this.polarModeSubject.next(state);
+  }
+
+  setPointText(state:boolean){
+    this.pointTextSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {

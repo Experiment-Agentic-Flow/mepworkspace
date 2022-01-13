@@ -1550,7 +1550,19 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
+  showPointText(pointText: boolean) {
+    Config.showPointText = pointText !== false;
+  }
+  
+  setPointText(active: boolean) {
+    this.activeCanvasService.setPointText(active);
+    const objects = ActiveCanvas?.canvas?.getObjects();
+    if (objects?.length > 0) {
+      this.bindObjectDecorations();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
   getCurrentRun() {
     return ActiveRun.run;
   }
