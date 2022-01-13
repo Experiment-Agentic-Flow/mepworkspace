@@ -62,7 +62,8 @@ export const environment: IEnvironment = {
     insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   logRocketKey: 'nrtgow/truest',
 
