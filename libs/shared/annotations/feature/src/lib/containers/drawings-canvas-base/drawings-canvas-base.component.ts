@@ -108,6 +108,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
 
+  isMultiPageRunPanelOpen = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -440,6 +441,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
+  private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
+    this.isMultiPageRunPanelOpen = isMultiPageRunTool;
+  }
+
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
       this.isScaleSet = !!activeScale;
@@ -733,6 +738,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
+        break;
+      case CANVAS_CALLBACK.continueMultiPageRunCallBack:
+        this.activateMultiPageRunTool();
+        this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.canvasCallback.emit(event);
@@ -1084,6 +1093,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
+  onMultiPageRunCancelled(): void {
+    this.setMultiPageRunToaster(false);
+    this.cancelRun();
+  }
+
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
@@ -1099,6 +1113,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       autoCountTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.setActiveCommand(autoCountTool);
+  }
+  
+  activateMultiPageRunTool(): void {    
+    this.setMultiPageRunToaster(true);
   }
 
   onAutoCountToastCancelled(): void {
