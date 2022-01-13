@@ -109,4 +109,22 @@ export class AutocountEffects {
       })
     )
   );
+
+  updateCounts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.updateCounts),
+      concatMap((action) => {
+        return this.autocountService.getUpdatedCounts(action.drawingUrl, action.counts).pipe(
+          map((result) => {
+            return AutocountActions.updateCountsSuccess({
+              searchResults: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.updateCountsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }
