@@ -34,6 +34,7 @@ export class SharedDrawingsStateService extends StateService {
   drawingsConvertURI = this.config.drawingsConvertURI;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
+  enableDetachedWindows$: Observable<boolean>;
 
   constructor(
     private takeoffService: TakeoffService,
@@ -62,6 +63,7 @@ export class SharedDrawingsStateService extends StateService {
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
