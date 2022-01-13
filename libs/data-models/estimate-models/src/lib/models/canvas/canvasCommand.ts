@@ -82,6 +82,7 @@ export enum COMMAND {
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
   endRun = 'endRun',
+  endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
@@ -137,6 +138,7 @@ export enum CANVAS_CALLBACK {
   objectsSelectedCallBack = 'objectsSelectedCallBack',
   selectionClearedCallBack = 'selectionClearedCallBack',
   continueRunCallBack = 'continueRunCallBack',
+  continueMultiPageRunCallBack = 'continueMultiPageRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
@@ -144,7 +146,7 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
-  endRunCallBack = 'endRunCallBack',
+  endRunCallBack = 'endRunCallBack',  
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',
@@ -167,6 +169,7 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
+  updateCountCallback = 'updateCountCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
