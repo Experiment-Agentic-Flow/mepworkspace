@@ -106,7 +106,8 @@
     "scale": "Échelle",
     "uploaded": "Téléchargé",
     "noDrawings": "Aucun dessin",
-    "noScaleSet": "Aucune échelle définie"
+    "noScaleSet": "Aucune échelle définie",
+    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin."
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
@@ -116,5 +117,11 @@
     "quantityRequired": "La quantité est requise",
     "save": "Enregistrer",
     "cancel": "Annuler"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
+      "cancelButton": "Annuler"
+    }
   }
 }
