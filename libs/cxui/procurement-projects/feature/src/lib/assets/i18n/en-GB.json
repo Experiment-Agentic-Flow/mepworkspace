@@ -1,4 +1,5 @@
 ﻿{
+  "boms":"BOMs",
   "projectDetails": {
     "startDate": "Start Date",
     "completionDate": "Completion Date",

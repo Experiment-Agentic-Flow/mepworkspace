@@ -3,7 +3,7 @@ import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -41,8 +41,8 @@ describe('TakeoffReplaceItemComponent', () => {
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      favoritesContentProviders$: of([
-        <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
+      assemblyFavoritesContentProviders$: of([
+        <ContentProvider>{ providerKey: 'noAssemblyFavorites', contentSearchConfig: { providerKey: 'noAssemblyFavorites' } }
       ]),
       contentProviders$: of([
         <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
@@ -300,6 +300,24 @@ describe('TakeoffReplaceItemComponent', () => {
     fixture.detectChanges();
 
     expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
+  });
+
+  it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onTakeoffToolbarItemClick(ToolbarOptions.Favorites);
+
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'noAssemblyFavorites')).toBeTruthy();
+  });
+
+  it('should use contentProviders$ when using the Library tab', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'item-library')).toBeTruthy();
   });
 
   describe('onContentSearchReady', () => {
