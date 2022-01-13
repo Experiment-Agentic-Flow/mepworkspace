@@ -166,9 +166,7 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
 const getSelectedAnnotationIds = createSelector(getAnnotationsState,(state) => state.selectedAnnotationIds);
 
 const getSelectedAnnotationId = createSelector(getAnnotationsState,
-    (state) => state.selectedAnnotationIds && state.selectedAnnotationIds.length === 1
-        ? state.selectedAnnotationIds[0]
-        : null);
+    (state) => state.selectedAnnotationIds?.length > 0 ? state.selectedAnnotationIds[0] : null );
 
 const getSelectedCountAnnotations = createSelector(
   getAnnotationsState,

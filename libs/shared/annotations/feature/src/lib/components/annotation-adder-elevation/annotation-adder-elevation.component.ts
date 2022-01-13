@@ -60,10 +60,10 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
       });
 
     this.annotationsFacade.selectedAnnotationHasAdderOrElevation$
-      .pipe(takeUntil(this.unsubscribe), filter(() => !!this.editAdderElevation))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((adderOrElevation) => {
         this.selectedAnnotationAdderElevationString = adderOrElevation
-        switch(adderOrElevation){
+        switch(adderOrElevation || this.adderElevationMode.toLowerCase()){
           case 'adder':
             this.adderElevationControl.setValidators(
                 [Validators.required, Validators.min(0), Validators.max(9999)]
