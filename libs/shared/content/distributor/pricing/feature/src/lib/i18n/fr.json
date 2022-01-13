@@ -16,7 +16,8 @@
     "applySelectionsDisabledTooltip": "Pour appliquer les sélections, sélectionnez d'abord les prix",
     "selectLowestPrice": "Sélectionner le prix le plus bas",
     "of": "of",
-    "itemsSelected": "articles sélectionnés"
+    "itemsSelected": "articles sélectionnés",
+    "totals": "Totaux"
   },
   "priceResultsGrid": {
     "itemDescription": "Description de l'élément",

@@ -44,6 +44,7 @@ import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
+import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -113,6 +114,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() panelHeight: any;
     @Input() panelTopPosition: any;
     @Input() showBusy;
+    @Input() showPointText;
 
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
@@ -309,6 +311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
     annotationsFacade.currentAnnotation$ = of();
@@ -344,6 +347,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
+        MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent)
       ],
       imports: [
@@ -388,6 +392,16 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scales.length).toEqual(1);
     });
   });
+  it('should call showPointText$', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'test' }];
+    annotationsFacade.selectedCircleAnnotations$ = of(groups);
+
+    fixture.detectChanges();
+    component.showPointText$.subscribe(data => {
+      expect(data).toBeFalsy();
+    })
+  })
 
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
@@ -896,6 +910,42 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.activeCommandId).toEqual(null);
     }));
 
+    it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.annotations };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component,"cancelMerge");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelMerge).toHaveBeenCalled();    
+    }));
+
+    it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
+      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false, category: TOOL_CATEGORY.views };
+      component.activeCommand$ = of(dummyCanvasCommand);
+
+      component.activeCommand = null;
+      component.activeCommandId = null;
+
+      spyOn(component,"cancelMerge");
+
+      component.streamActiveCanvasCommand();
+      fixture.detectChanges();
+
+      flush();
+
+      expect(component.cancelMerge).not.toHaveBeenCalled();    
+    }));
+
+
+
     it('onRotationChanged sets the current rotation', () => {
       component.currentRotation = -1;
       component.activeDrawing.rotation = 3;
@@ -1020,6 +1070,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       }
       expect(setScaleSpy).toHaveBeenCalledWith(scale);
+    });
+
+    it('should call cancelMerge when the activeDrawingScale emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.activeDrawingScale$ = of(undefined);
+      
+      spyOn(component, 'cancelMerge');
+
+      component.streamActiveScale();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
@@ -1430,6 +1491,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('continueMultiPageRunCallBack', () => {
+      it('should emit canvas callback', () => {
+        spyOn(component.canvasCallback, 'emit');
+        spyOn(component, 'toggleAdderMode');
+        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+    });
+
     describe('cancelRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
         spyOn(component.canvasCallback, 'emit');
@@ -1526,7 +1600,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
 
         const event = { 
@@ -1543,7 +1617,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([{id:"1245"}]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith("id_5678");
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalled();
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1553,7 +1627,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
         const event = { 
           name: CANVAS_CALLBACK.objectsSelectedCallBack, 
@@ -1572,7 +1646,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1582,7 +1656,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
         const event = { 
           name: CANVAS_CALLBACK.objectsSelectedCallBack, 
@@ -1596,7 +1670,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1606,7 +1680,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedCountAnnotations");
-        spyOn(annotationsFacade,"setSelectedAnnotationId");
+        spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
 
         const event = { 
@@ -1618,7 +1692,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedCountAnnotations).toHaveBeenCalledWith([]);
-        expect(annotationsFacade.setSelectedAnnotationId).toHaveBeenCalledWith('');
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
@@ -1635,6 +1709,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacadeSpy).toHaveBeenCalled();
       });
+    }); 
+    it('should set multiple objects on onNotifyUser ', () => {
+
+      const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] }, takeoffId: '123456' } };
+      component.onNotifyUser(event);
+      fixture.detectChanges();
+      expect(event.data.targetObject._objects.length).toEqual(1)
     });
 
     describe('addersOrElevationsModeCallback', () => {
@@ -1745,6 +1826,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
+    });
+
+    describe('continueMultiPageRunCallBack', () => {
+      it('should activate multiPageRun by invoking activateMultiPageRunTool()', () => {
+        component.isMultiPageRunPanelOpen = false;
+        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+      });
     });
   });
 
@@ -2113,6 +2206,26 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({ annotationGroup: expectedResult, quantity: 8 });
         });
       });
+      describe('should call clearSelectedAnnotationIds ', () => {
+        const takeoffId = null;
+
+        it(`should call clearSelectedAnnotationIds if annotation type is connectedLine && pointgroup `, () => {
+          const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+          };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+
+          const clearSelectedAnnotationIdsSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
+
+          component.onDataChanged(fakeEvent);
+
+          expect(clearSelectedAnnotationIdsSpy).toHaveBeenCalled();
+
+        });
+      });
 
       describe('if annotation type is connectedLine and isIsometric', () => {
         const takeoffId = null;
@@ -2290,7 +2403,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },
           crudOperation: "save",
-          actionType: "split"};
+          actionType: "split"
+        };
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(
@@ -2352,7 +2466,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },
           crudOperation: "delete",
-          actionType: "merge"};
+          actionType: "merge"
+        };
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(
@@ -2694,10 +2809,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call cancel run command', () => {
+    it('should call cancel run command and cancel merge', () => {
       const selectedDrawing = {};
+
+      spyOn(component,"cancelMerge");
       component.onSelectedDrawingChanged(selectedDrawing);
+
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
@@ -2978,7 +3097,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAnnotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups', () => {
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress', () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
         const mockObject2 = { ...mockObject, id: 'foo43' };
         const mockCanvasObjects = [mockObject, mockObject2];
@@ -2992,6 +3111,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+        spyOn(component,"cancelMerge");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3001,6 +3121,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
         expect(component.drawingChanged).toBe(false);
         expect(component.annotationFiltersInUse).toBe(false);
+        expect(component.cancelMerge).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
@@ -3381,13 +3502,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('should open search result dialog if search is done', (done) => {
+      it('should open search result dialog', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
-        searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
 
-        component.onShowAutoCountSearchResult(searchResult);
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
@@ -3395,41 +3515,16 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should initialize search result dialog if search is done', () => {
-        searchResult.isDone = true;
+      it('should initialize search result dialog', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
 
-        component.onShowAutoCountSearchResult(searchResult);
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
 
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
-      });
-
-      it('should not open search result dialog if search is not done', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        searchResult.isDone = false;
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
-      });
-
-      it('should not initialize search result dialog if search is not done', () => {
-        searchResult.isDone = false;
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(component.autoCountSearchResultComponent.init).not.toHaveBeenCalledWith(searchResult);
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId');
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const previousSearchId = '_previousSearchId_'
-        searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
         const canvasService = TestBed.inject(ActiveCanvasService);
@@ -3447,8 +3542,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should reset active tool if not review on drawing is in progress', () => {
-        searchResult.isDone = true;
-
         spyOn(component.autoCountSearchResultComponent, 'init');
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
@@ -3460,6 +3553,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
       });
 
+      it('should setSelectedSearchId as subSearchId when it is defined', () => {
+        const subSearchId = '_subSearchId_';
+
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
+
+        expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+      });
     });
   });
 
@@ -3665,7 +3765,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('onMergeModeCancelled', () => {
+  describe('cancelMerge', () => {
     it('should set isMergeToastShown to false and call cancelMerge on the canvasManager', () => {
       component.isMergeToastShown = true;
 
@@ -3673,6 +3773,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(component.isMergeToastShown).toBe(false);
+    });
+  });
+
+  describe('onMergeModeCancelled', () => {
+    it('should call cancelMerge', () => {     
+      spyOn(component,"cancelMerge");
+
+      component.onMergeModeCancelled();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
     });
   });
 
@@ -3818,5 +3928,29 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isIsometric = value.isIsometric;
         expect(component.isIsometricDrawingWithAnnotation).toEqual(value.result);
       });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should set alive to false and cancel any pending Merges', () => {
+      component.alive = true;
+      spyOn(component,"cancelMerge");
+
+      component.ngOnDestroy();
+
+      expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.alive).toEqual(false);
+    });
+  });
+
+  describe('multiPageRun', () => {
+    it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
+      component.activateMultiPageRunTool();
+      expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+    });
+    
+    it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
+      component.onMultiPageRunCancelled();
+      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+    });
   });
 });

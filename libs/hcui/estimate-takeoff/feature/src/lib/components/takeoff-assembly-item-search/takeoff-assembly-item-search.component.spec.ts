@@ -41,7 +41,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
-        assemblyAddItemFavoritesContentProviders$: of([
+        assemblyFavoritesContentProviders$: of([
           <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
         ]),
         contentProviders$: of([
