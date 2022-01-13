@@ -74,19 +74,9 @@ describe('DrawingTabComponent', () => {
     });
   });
 
-  describe('onCloseDrawingSelect()', ()=>{
-    it('should detect if the drawing upload modal is open and prevent being closed', () => {
-      const openSpy = spyOn(component.drawingsSelect, 'open');
-      component.isUploadDrawingModalVisible = true;
-
-      component.onCloseDrawingSelect();
-
-      expect(openSpy).toHaveBeenCalled();
-    });
-
+  describe('onCloseDrawingSelect()', ()=> {
     it('should detect if the drawing list is being filtered and clear the search text', () => {
       const clearSpy = spyOn(component, 'clearDrawingSearch');
-      component.isUploadDrawingModalVisible = false;
       component.drawingSearchText = "hamburger";
 
       component.onCloseDrawingSelect();
@@ -94,19 +84,6 @@ describe('DrawingTabComponent', () => {
       expect(clearSpy).toHaveBeenCalled();
     });
   });
-
-  it('openUploadModal opens the modal', () => {
-    component.isUploadDrawingModalVisible = false;
-    component.openUploadModal();
-    expect(component.isUploadDrawingModalVisible).toBe(true);
-  })
-
-  it('closeUploadModal should close the upload drawings modal', () => {
-    const fakeEvent = {};
-    component.isUploadDrawingModalVisible = true;
-    component.closeUploadModal(fakeEvent);
-    expect(component.isUploadDrawingModalVisible).toEqual(false);
-  })
 
   it('onDeleteClicked should emit the drawing when clicked', () => {
     const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');
@@ -181,35 +158,5 @@ describe('DrawingTabComponent', () => {
 
     expect(component.showLiveCountFeatures).toBe(false);
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
-  });
-
-  it('should show option to upload drawings if enableNewDrawingList feature flag is turned on', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableNewDrawingList$ = of(true);
-
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = [];
-    component.enableNewDrawingList$.subscribe(res => result.push(res));
-
-    expect(result[0]).toBe(true);
-    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeDefined();
-  });
-
-  it('should not show option to upload drawings if enableNewDrawingList feature flag is turned off', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableNewDrawingList$ = of(false);
-
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = [];
-    component.enableNewDrawingList$.subscribe(res => result.push(res));
-
-    expect(result[0]).toBe(false);
-    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeFalsy();
   });
  });

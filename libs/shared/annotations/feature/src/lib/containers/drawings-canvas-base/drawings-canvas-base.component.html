@@ -4,8 +4,6 @@
     [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
-    [uploadHeaders]="headers$ | async"
-    [uploadUrl]="uploadUrl"
     [isDisabled]="isActiveTakeoff"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
     (fileUploadError)="onDrawingUploadFailed($event)"
