@@ -6973,7 +6973,7 @@
             "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
           },
           "outputs": [
-            "testreports/shared-projects-data-access"
+            "testreports/hcui-projects-data-access"
           ]
         }
       },
