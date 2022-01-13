@@ -5,6 +5,7 @@ import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Injectable } from '@angular/core';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +39,7 @@ export default class Decoration {
   static drawLengthText(text: string, options?: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = 'lengthDecoration';
+    properties.specialType = DecorationSpecialTypes.lengthDecoration;
 
     var textDecoration = new fabric.Text(text, properties);
     return textDecoration;
@@ -46,7 +47,7 @@ export default class Decoration {
 
   static drawElevationText(value: number, uom: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
-    properties.specialType = 'elevationDecoration';
+    properties.specialType = DecorationSpecialTypes.elevationDecoration;
     properties.position = 'top-right';
     var sign = value > 0 ? '+' : '';
     var textDecoration = new fabric.Text(sign + value + uom, properties);
@@ -56,7 +57,7 @@ export default class Decoration {
   static drawAdderText(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = 'adderDecoration';
+    properties.specialType = DecorationSpecialTypes.adderDecoration;
     properties.position = 'top-right';
 
     var textDecoration = new fabric.Text(text, properties);
@@ -66,7 +67,7 @@ export default class Decoration {
   static drawLink(text: string, options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = 'linkDecoration';
+    properties.specialType = DecorationSpecialTypes.linkDecoration;
 
     properties.fontFamily = 'WebDings';
     properties.fontSize = 20;
@@ -147,7 +148,9 @@ export default class Decoration {
         if (!object.visible) {
           //if object is not visible we really shouldnt be showing the decoration
           showDecoration = false;
-        } else if (decoration.persist && Config.showAdderAndElevation) {
+        } else if (decoration.persist && Config.showAdderAndElevation && [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(decoration.specialType)) {
+          showDecoration = true;
+        } else if (decoration.persist && Config.showPointText && decoration.specialType === DecorationSpecialTypes.textDecoration) {
           showDecoration = true;
         }
 
@@ -173,8 +176,10 @@ export default class Decoration {
         const { counted, adder, elevation } = object;
         if (counted || adder > 0 || elevation > 0 || decoration.persist) {
           let visible = true;
-          if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
+          if (decoration.specialType === DecorationSpecialTypes.adderDecoration || decoration.specialType === DecorationSpecialTypes.elevationDecoration) {
             visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
+          } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
+            visible = Boolean(Config.showPointText);
           }
 
           decoration.visible = decoration.isVisible = visible;
@@ -185,14 +190,14 @@ export default class Decoration {
             canvas.add(decoration);
           }
 
-          if (flattenCrossPoints && decoration.specialType === 'crossPoint') {
+          if (flattenCrossPoints && decoration.specialType === DecorationSpecialTypes.crossPoint) {
             decoration.sendToBack();
           }
         }
       }
 
       function _hideDecoration(decoration) {
-        if (decoration.specialType === 'crossPoint') {
+        if (decoration.specialType === DecorationSpecialTypes.crossPoint) {
           // cannot hide cross point
           return;
         }
@@ -214,21 +219,21 @@ export default class Decoration {
   static updateDecorationText(object: any, decoration: any) {
     var text: string;
     switch (decoration.specialType) {
-      case 'lengthDecoration':
+      case DecorationSpecialTypes.lengthDecoration:
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
         break;
-      case 'areaDecoration':
+      case DecorationSpecialTypes.areaDecoration:
         text = object.area + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object area
         break;
-      case 'perimeterDecoration':
+      case DecorationSpecialTypes.perimeterDecoration:
         text = object.perimeter + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object perimeter
         break;
-      case 'adderDecoration':
+      case DecorationSpecialTypes.adderDecoration:
         text = object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
         break;
-      case 'elevationDecoration':
-      case 'textDecoration':
-      case 'linkDecoration':
+      case DecorationSpecialTypes.elevationDecoration:
+      case DecorationSpecialTypes.textDecoration:
+      case DecorationSpecialTypes.linkDecoration:
         text = decoration.text; //doesn't change
         break;
       default:
