@@ -403,7 +403,7 @@ export default class Calculate {
     }
   }
 
-  static calculateTopLeftDpiRatio(left: number, top: number, img: fabric.Image ) {   
+  static getTopLeftWithDpiRatio(left: number, top: number, img: fabric.Image ) {   
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
     let unsetX = left - img.left;

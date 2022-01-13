@@ -1910,7 +1910,7 @@ export class CanvasManager {
       const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
       countedByType.forEach((counted) => {
         const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
-        const calculatedCoords = Calculate.calculateTopLeftDpiRatio(coords.left, coords.top, img);
+        const calculatedCoords = Calculate.getTopLeftWithDpiRatio(coords.left, coords.top, img);
         const count: Count = {
           centerX: calculatedCoords.x + counted.width / 2,
           centerY: calculatedCoords.y + counted.height / 2,
