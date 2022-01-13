@@ -37,7 +37,7 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<MyDistributor[]> {
     return this.httpClient
-      .get<Paginated<MyDistributor>>(this.distributorManagementURI, this.headers)
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships', this.headers)
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
