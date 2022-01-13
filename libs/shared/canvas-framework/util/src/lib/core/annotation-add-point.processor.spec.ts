@@ -121,20 +121,23 @@ describe('AnnotationAddPointProcessor', () => {
       };
     });
 
-    it('should return a connectedLine with 3 circles and 2 lines', () => {
+    it('should call saveObjects with and return a connectedLine with 3 circles and 2 lines', () => {
       const group = [annotationCircle1, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       const canvasClickPoint = {x: 5, y: 5};
 
-      annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
+      const returned = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
       const saveGroup = saveSpy.calls.mostRecent().args[0];
-      expect(saveGroup.length).toEqual(5);
-      expect(saveGroup.filter(x => x.type === "circle").length).toEqual(3);
-      expect(saveGroup.filter(x => x.type === "line").length).toEqual(2);
+
+      [returned, saveGroup].forEach((group => {
+        expect(group.length).toEqual(5);
+        expect(group.filter(x => x.type === "circle").length).toEqual(3);
+        expect(group.filter(x => x.type === "line").length).toEqual(2);
+      }));
     });
 
-    it('should return a connectedLine with 4 circles and 3 lines', () => {
+    it('should call saveObjects with and return a connectedLine with 4 circles and 3 lines', () => {
       const group = [annotationCircle1, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       let canvasClickPoint = {x: 5, y: 5};
@@ -145,67 +148,90 @@ describe('AnnotationAddPointProcessor', () => {
 
       canvasClickPoint = {x: 10, y: 10}
 
-      annotationAddPointProcessor.addPointToLine(saveGroup, saveGroup[3], canvasClickPoint);
+      const returned = annotationAddPointProcessor.addPointToLine(saveGroup, saveGroup[3], canvasClickPoint);
 
       saveGroup = saveSpy.calls.mostRecent().args[0];
 
-      expect(saveGroup.length).toEqual(7);
-      expect(saveGroup.filter(x => x.type === "circle").length).toEqual(4);
-      expect(saveGroup.filter(x => x.type === "line").length).toEqual(3);
+      [returned, saveGroup].forEach((group => {
+        expect(group.length).toEqual(7);
+        expect(group.filter(x => x.type === "circle").length).toEqual(4);
+        expect(group.filter(x => x.type === "line").length).toEqual(3);
+      }));
     });
 
-    it('should return a connectedLine with the correct types and ordinal values', () => {
+    it('should call saveObjects with and return a connectedLine with the correct types and ordinal values', () => {
       const group = [annotationCircle1, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       const canvasClickPoint = {x: 5, y: 5};
 
-      annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
+      const returned = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
       const saveGroup = saveSpy.calls.mostRecent().args[0];
-      expect(saveGroup[0].ordinal).toEqual(1);
-      expect(saveGroup[0].type).toEqual("circle");
-      expect(saveGroup[1].ordinal).toEqual(2);
-      expect(saveGroup[1].type).toEqual("line");
-      expect(saveGroup[2].ordinal).toEqual(3);
-      expect(saveGroup[2].type).toEqual("circle");
-      expect(saveGroup[3].ordinal).toEqual(4);
-      expect(saveGroup[3].type).toEqual("line");
-      expect(saveGroup[4].ordinal).toEqual(5);
-      expect(saveGroup[4].type).toEqual("circle");
+
+      [returned, saveGroup].forEach((group => {
+        expect(group[0].ordinal).toEqual(1);
+        expect(group[0].type).toEqual("circle");
+        expect(group[1].ordinal).toEqual(2);
+        expect(group[1].type).toEqual("line");
+        expect(group[2].ordinal).toEqual(3);
+        expect(group[2].type).toEqual("circle");
+        expect(group[3].ordinal).toEqual(4);
+        expect(group[3].type).toEqual("line");
+        expect(group[4].ordinal).toEqual(5);
+        expect(group[4].type).toEqual("circle");
+      }));
     });
 
-    it('should return a connectedLine in which the circles all have the correct connectionIds', () => {
+    it('should call saveObjects with and return a connectedLine in which the circles all have the correct connectionIds', () => {
       const group = [annotationCircle1, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       const canvasClickPoint = {x: 5, y: 5};
 
-      annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
+      const returned = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
       const saveGroup = saveSpy.calls.mostRecent().args[0];
-      expect(saveGroup[0].connectionIds[0]).toEqual({
-        attach: 'start',
-        lineId: 'l1'
-      });
-      expect(saveGroup[0].id).toEqual("c1");
-      expect(saveGroup[1].id).toEqual("l1");
 
-      expect(saveGroup[2].connectionIds[0]).toEqual({
-        attach: 'end',
-        lineId: 'l1'
-      });
-      expect(saveGroup[2].connectionIds[1]).toEqual({
-        attach: 'start',
-        lineId: 'l2'
-      });
-      expect(saveGroup[2].id).toEqual("c1a");
-      expect(saveGroup[3].id).toEqual("l2");
+      [returned, saveGroup].forEach((group => {
+        expect(group[0].connectionIds[0]).toEqual({
+          attach: 'start',
+          lineId: 'l1'
+        });
+        expect(group[0].id).toEqual("c1");
+        expect(group[1].id).toEqual("l1");
 
-      expect(saveGroup[4].connectionIds[0]).toEqual({
-        attach: 'end',
-        lineId: 'l2'
-      });
-      expect(saveGroup[4].id).toEqual("c2");
+        expect(group[2].connectionIds[0]).toEqual({
+          attach: 'end',
+          lineId: 'l1'
+        });
+        expect(group[2].connectionIds[1]).toEqual({
+          attach: 'start',
+          lineId: 'l2'
+        });
+        expect(group[2].id).toEqual("c1a");
+        expect(group[3].id).toEqual("l2");
+
+        expect(group[4].connectionIds[0]).toEqual({
+          attach: 'end',
+          lineId: 'l2'
+        });
+        expect(group[4].id).toEqual("c2");
+      }));
     });
+
+    it('should NOT call saveObjects but still return a connectedLine with 3 circles and 2 lines when saveImmediately is false', () => {
+      const group = [annotationCircle1, annotationLine1, annotationCircle2];
+      const selectedObject = annotationLine1;
+      const canvasClickPoint = {x: 5, y: 5};
+
+      const returned = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint, false);
+
+      expect(saveSpy).not.toHaveBeenCalled();
+
+      expect(returned.length).toEqual(5);
+      expect(returned.filter(x => x.type === "circle").length).toEqual(3);
+      expect(returned.filter(x => x.type === "line").length).toEqual(2);
+    });
+
   });
 
   describe('moveToLine', () => {
