@@ -561,7 +561,7 @@
     },
     "loading": "Laden",
     "takeoff": {
-      "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
+      "failedTakeoff": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden",
       "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
       "saveAnnotationsFailed": "Failed to save the annotations",
