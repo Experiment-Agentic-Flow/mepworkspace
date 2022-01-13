@@ -15,6 +15,10 @@ export class FabricExtensionsActiveSelection {
   constructor(private toastService: ToastService, private translocoService: TranslocoService) {}
 
   initializeExtension() {
+    if (this.base.initialize) { // already initialized
+      return;
+    }
+
     const base = this.base;
     const toastService = this.toastService;
     const translocoService = this.translocoService;

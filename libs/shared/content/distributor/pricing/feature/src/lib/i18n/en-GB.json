@@ -16,7 +16,8 @@
     "applySelectionsDisabledTooltip": "To apply selections, select prices first",
     "selectLowestPrice": "Select Lowest Price",
     "of": "of",
-    "itemsSelected": "Items Selected"
+    "itemsSelected": "Items Selected",
+    "totals": "Totals"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",
