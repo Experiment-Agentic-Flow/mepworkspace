@@ -1134,6 +1134,7 @@
                   "with": "apps/hangers/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1160,6 +1161,7 @@
                   "with": "apps/hangers/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1186,6 +1188,7 @@
                   "with": "apps/hangers/src/environments/environment.stg.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1212,6 +1215,7 @@
                   "with": "apps/hangers/src/environments/environment.local.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,

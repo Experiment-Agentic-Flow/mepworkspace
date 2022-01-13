@@ -26,13 +26,14 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
-import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { MultiPageRunToastComponent } from './components/multi-page-run-toast/multi-page-run-toast.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
+import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
+import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { AutoAlignCompleteToastComponent } from './components/auto-align-complete-toast/auto-align-complete-toast.component';
 
 @NgModule({
   imports: [
@@ -74,6 +75,7 @@ import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
+    AutoAlignCompleteToastComponent,
     CompareDrawingsBaseComponent,
     MultiPageRunToastComponent
   ],
