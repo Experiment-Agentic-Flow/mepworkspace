@@ -46,7 +46,7 @@ export class AnnotationMergeProcessor {
 
   endMerge() {
     this.pendingSelectionManager.cancelSelection();
-    this.subscription.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
   isMergeSelectionValid(firstGroupSelected, secondGroupSelected) {

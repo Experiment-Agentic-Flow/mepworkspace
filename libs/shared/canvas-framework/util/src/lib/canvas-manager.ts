@@ -284,7 +284,7 @@ export class CanvasManager {
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
-    Config.showAdderAndElevation = options.showAdderAndElevation;
+    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
@@ -1048,7 +1048,28 @@ export class CanvasManager {
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+  updateObjectPointText(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
 
+    if (!properties.groupId && !properties.selectedAnnotationIds) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (properties.selectedAnnotationIds?.includes(obj?.id)) {
+        obj.pointText = properties.pointText,
+          this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
@@ -1538,6 +1559,12 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+  }
+
+  endCurrentPageRun(continueRun: boolean) {
+    this.changeMode({ name: MODES.select });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
   }
 
   undoInRun() {
