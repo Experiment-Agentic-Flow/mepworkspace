@@ -17,6 +17,10 @@ export class ActiveCanvasService {
   public get isReviewOnDrawingInProgress(): boolean {
     return this.reviewOnDrawingInProgressSubject.getValue();
   }
+  private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
+  public get isSecondarySearchAreaInProgress(): boolean {
+    return this.secondarySearchAreaInProgressSubject.getValue();
+  }
 
   setAnnotationMode(mode: MODES) {
     this.annotationMode.next(mode);
@@ -32,5 +36,9 @@ export class ActiveCanvasService {
 
   setReviewOnDrawingInProgress(state: boolean) {
     this.reviewOnDrawingInProgressSubject.next(state);
+  }
+
+  setSecondarySearchAreaInProgress(state: boolean) {
+    this.secondarySearchAreaInProgressSubject.next(state);
   }
 }
