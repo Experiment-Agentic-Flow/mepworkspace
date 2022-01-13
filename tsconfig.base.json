@@ -53,6 +53,7 @@
       "@hcworkspace/hcui/old-takeoff/model": ["libs/hcui/old-takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/picklist/data-access": ["libs/hcui/picklist/data-access/src/index.ts"],
       "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"],
+      "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
       "@hcworkspace/hcui/shared/feature": ["libs/hcui/shared/feature/src/index.ts"],

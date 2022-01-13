@@ -8,7 +8,7 @@ import { CanvasSettingsComponent } from './canvas-settings.component';
 import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { PointTexts, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
+import { SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -19,6 +19,7 @@ describe('CanvasSettingsComponent', () => {
     adderValue: 10,
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
+    showVerticalLength: VerticalLengths.showAlways,
     showPointText: PointTexts.showAlways
   }
 
@@ -102,6 +103,7 @@ describe('CanvasSettingsComponent', () => {
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
+      showVerticalLength: VerticalLengths.showAlways,
       showPointText: PointTexts.showAlways
     }
 
@@ -120,6 +122,7 @@ describe('CanvasSettingsComponent', () => {
         adderValue: 0,
         showOnCanvas: true,
         showSegmentLength: SegmentLengths.showWhenSelected,
+        showVerticalLength: VerticalLengths.showAlways,
         showPointText: PointTexts.showNever
       }
       component.canvasSettingsViewModel = canvasSettings;
