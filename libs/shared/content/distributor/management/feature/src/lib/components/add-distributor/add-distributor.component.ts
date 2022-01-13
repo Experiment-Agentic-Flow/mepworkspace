@@ -1,12 +1,11 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { map, take, tap } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
@@ -14,7 +13,11 @@ import {
   Distributor,
   DistributorDistance,
   DistributorStatus,
+  Paginated,
+  SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
+import CustomStore from 'devextreme/data/custom_store';
+import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -36,7 +39,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: '5 miles', distance: 8047 },
     { description: '10 miles', distance: 16093 },
     { description: '15 miles', distance: 24140 },
-    { description: 'over 20 miles', distance: -1 },
+    { description: 'over 20 miles', distance: 100000 },
   ];
 
   get zipCodeControl() {
@@ -59,53 +62,23 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private gridConfig: AddDistributorGridConfig,
     private translocoService: TranslocoService,
-    private distributorManagementFacade: DistributorManagementFacade,
-    private dialog: DialogService
+    private dialog: DialogService,
+    private distributorManagementService: DistributorManagementService
   ) {}
 
   ngOnInit() {
-    this.industries = [
-      {
-        industryKey: 'M',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Mechanical'
-        ),
-      },
-      {
-        industryKey: 'P',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Plumbing'
-        ),
-      },
-      {
-        industryKey: 'E',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Electrical'
-        ),
-      },
-    ];
+    this.loadIndustries();
     this.gridOptions = this.setupGridOptions();
     this.searchCriteriaForm = this.formBuilder.group({
-      zipCodeFormControl: new FormControl(null, [Validators.required]),
+      zipCodeFormControl: new FormControl(null, [Validators.required, Validators.minLength(5)]),
       distanceFormControl: new FormControl(null, [Validators.required]),
       industryFormControl: new FormControl(null, [Validators.required]),
     });
-
-    this.distributorManagementFacade.searchedDistributors$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((distributors) => {
-        this.showBusy = false;
-        this.gridOptions.dataSource = distributors || [];
-      });
   }
 
   onFormSubmit() {
     this.showBusy = true;
-    this.distributorManagementFacade.searchDistributors(
-      this.zipCodeControl.value,
-      this.distanceControl.value.distance,
-      [this.industryControl.value.industryKey]
-    );
+    this.setUpDatasource();
   }
 
   private setupGridOptions(): MEPGridOptions {
@@ -162,9 +135,82 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     };
 
     options.noDataText = this.translocoService.translateObject('distributorManagement.addDistributors.noResultsText');
+
+    options.remoteOperations = true;
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'virtual';
+    options.paging.pageSize = 20;
     return options;
   }
 
+  private loadIndustries() {
+    this.industries = [
+      {
+        industryKey: 'M',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Mechanical'
+        ),
+      },
+      {
+        industryKey: 'P',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Plumbing'
+        ),
+      },
+      {
+        industryKey: 'E',
+        industryValue: this.translocoService.translateObject(
+          'distributorManagement.addDistributors.industries.Electrical'
+        ),
+      },
+    ];
+  }
+
+  private setUpDatasource() {
+    const customStore = new CustomStore({
+      load: this.loadDistributors,
+    });
+    this.gridOptions.dataSource = customStore as any;
+  }
+
+  loadDistributors = (loadOptions): Promise<any> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : loadOptions['skip'] / loadOptions['take'] + 1;
+    const pageSize = loadOptions['take'];
+    return this.distributorManagementService
+      .searchDistributors(
+        this.zipCodeControl.value,
+        this.distanceControl.value.distance,
+        [this.industryControl.value.industryKey],
+        pageNumber,
+        pageSize
+      )
+      .pipe(
+        tap(() => (this.showBusy = false)),
+        map(
+          (pageResult) =>
+            <Paginated<SearchedDistributor>>{
+              ...pageResult,
+              items: [...pageResult.items].map(
+                (distributor) => <SearchedDistributor>{ ...distributor, status: 'Available' }
+              ),
+            }
+        )
+      )
+      .toPromise()
+      .then((response: any) => {
+        return {
+          data: response.items,
+          totalCount: response.totalItems,
+        };
+      })
+      .catch((error) => {
+        this.showBusy = false;
+        return {
+          data: [],
+          totalCount: 0,
+        };
+      });
+  };
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
