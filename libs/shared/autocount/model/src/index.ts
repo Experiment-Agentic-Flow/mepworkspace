@@ -1,3 +1,4 @@
+export * from './lib/count.model';
 export * from './lib/match.model';
 export * from './lib/search-area.model';
 export * from './lib/search-result.model';
