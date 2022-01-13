@@ -5,5 +5,7 @@
     "createdOn": "Created On",
     "createdBy": "Created By",
     "address":"Address"
-  }
+  },
+  "projects":"Projects",
+  "bomList":"BOM List"
 }
