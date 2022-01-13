@@ -113,8 +113,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
-  private loadedDrawingUrl: string;
-
+  
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -147,7 +146,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
-  isAutoCountRepeatSearchVisible = false;  
+  isAutoCountRepeatSearchVisible = false;
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -417,20 +416,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.selectedSearchId = selectedSearchId;
     });
 
-    combineLatest([this.stateService.activeDrawingSearches$, this.stateService.isCountedUpdated$])
+    combineLatest([this.stateService.activeDrawingSearches$, this.stateService.isCountedUpdated$, this.canvasManager.loadedDrawingUrl$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([activeDrawingSearches, isCountedUpdated]) => {
-        if (!isCountedUpdated) {
+      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl]) => {
+        const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
+        if (!isCountedUpdated && isActiveDrawingLoaded ) {
           this.activeDrawingSearches = activeDrawingSearches;
           this.updateCounted();
         }
       });
-
-    this.canvasManager.loadedDrawingUrl$.pipe(takeWhile(() => this.alive)).subscribe((url)=> {
-      this.loadedDrawingUrl = url;
-      this.updateCounted();
-    })
-  
+    
   }
 
   private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
@@ -1339,8 +1334,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private updateCounted() { 
-    const isActiveDrawingLoaded = this.loadedDrawingUrl !== this.activeDrawing?.imagePath;
-    if (isActiveDrawingLoaded || !this.activeDrawingSearches?.some(search => search.isDone)) {
+    if (!this.activeDrawingSearches?.some(search => search.isDone)) {
       return;
     }   
     this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, this.canvasManager.getExistingCounts()) 
