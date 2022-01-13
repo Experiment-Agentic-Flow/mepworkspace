@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    // './specs/logon/logon.e2e-spec.ts',
+     './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -109,7 +109,10 @@ exports.config = {
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
     // './performance/drawingUpload/upload100Drawings.e2e-spec.ts',
     // './performance/drawingUpload/upload200Drawings.e2e-spec.ts',
-     './performance/canvas/launchCanvas500Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas500Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas1000Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas2500Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas5000Annotations.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

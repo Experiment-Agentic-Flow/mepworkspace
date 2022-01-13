@@ -4,7 +4,7 @@ import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand
 import { PerformanceHelper } from '../../helpers/performanceHelper/performance.helper';
 import { PerformanceMetricsUtil } from '../../utils/performanceMetrics.util';
 
-describe('Open Existing Drawing with 500 drawing and measure performance', () => {
+describe('Open Existing Drawing with 500 annotations and measure performance', () => {
   const _performanceMetricsUtil = new PerformanceMetricsUtil();
 
 
@@ -18,17 +18,14 @@ describe('Open Existing Drawing with 500 drawing and measure performance', () =>
     await new LeftHandMenuPage().ClickTakeoffLink();
   });
 
-  it('should verify Estimate Name is present in header', async () => {
-    const xCoord = 150
-    const yCoord = 150
+  it('Open Existing Drawing with 500 annotations and measure performance', async () => {
 
     const maxTimeForTestStepToExecute = 40000; //40 seconds
 
     // get the time the test step started
     let startTimeMillSeconds = await _performanceMetricsUtil.getTimeHelper();
 
-    // 50 Page Drawing file size is 27.4MB
-    await new PerformanceHelper().ClickAtLocationUntilAnnotationSelected(xCoord, yCoord)
+    await new PerformanceHelper().ClickAtLocationUntilAnnotationSelected(367, 50)
 
     // get the time the test step ended
     let endTimeMillSeconds = await _performanceMetricsUtil.getTimeHelper();

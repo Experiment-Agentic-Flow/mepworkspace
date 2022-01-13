@@ -17,7 +17,7 @@ export class SelectJobHelper {
     await this.JobsPage.ClickJobNameSearchField();
     await browser.sleep(500);
     await this.JobsPage.SendKeysJobNameSearchField(jobName);
-    await browser.sleep(500);
+    await browser.sleep(2000);
     await this.JobsPage.DoubleClickJobRow();
   }
 
