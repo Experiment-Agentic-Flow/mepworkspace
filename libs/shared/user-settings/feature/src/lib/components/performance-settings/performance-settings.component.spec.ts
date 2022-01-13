@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTabPanelModule } from 'devextreme-angular';
+import { of } from 'rxjs';
 
 import { PerformanceSettingsComponent } from './performance-settings.component';
 
@@ -86,6 +87,18 @@ describe('PerformanceSettingsComponent', () => {
   });
 
   describe('formValuesChanges()', () => {
+
+    it('should not save form value including disabled fields if performanceSettingsForm is invalid', fakeAsync(() => {
+      spyOn(component.performanceSettingsChanged, 'emit');
+      component.performanceSettingsForm = <any>{
+        valueChanges: of({}),
+        invalid: true
+      }
+
+      component.formValuesChanges();
+     
+      expect(component.performanceSettingsChanged.emit).not.toHaveBeenCalled();
+    }));
     it('should save form value including disabled fields', fakeAsync(() => {
       spyOn(component.performanceSettingsChanged, 'emit');
       component.performanceSettingsForm = component.formBuilder.group({
