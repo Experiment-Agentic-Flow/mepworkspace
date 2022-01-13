@@ -2016,30 +2016,8 @@ describe('CanvasManager', () => {
   });
 
   describe('getExistingCounts', () => {
-    let backgroundImage;
-    beforeEach(() => {
-      backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'left',
-        originY: 'left',
-      } as fabric.Image;
-    });
-    it('should return empty list with counts if backgroundImage is not loaded', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = null;
-
-      const counts = canvasManager.getExistingCounts();
-
-      expect(counts).toBeTruthy();
-      expect(counts.length).toEqual(0);
-    });
-
     it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]); //callFake(() => spyResults.Selector.getAllCountedTakeoffByGroupTypes);
+      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]); 
 
       const counts = canvasManager.getExistingCounts();
 
@@ -2048,8 +2026,6 @@ describe('CanvasManager', () => {
     });
 
     it('should return list with counts ', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
       const countedByType = [
         { width: 100, height: 100 },
         { width: 200, height: 200 },
@@ -2067,7 +2043,7 @@ describe('CanvasManager', () => {
         y: 600,
       };
 
-      spyOn(Calculate, 'getTopLeftWithDpiRatio').and.returnValue(calculatedCoords);
+      spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
 
       const counts = canvasManager.getExistingCounts();
 

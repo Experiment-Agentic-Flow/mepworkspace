@@ -639,6 +639,9 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
 
+      //have to make a callback to update counts because save and delete of hcui linked annotations 
+      //are not applied from the canvas, and are only reflected on reload. This should happend only for this case. 
+      //For all other shoud not have differences between old and enlivened objects 
       const result = this.getDifferenceBetweenOldAndNewCanvasObjects(oldObjects, enlivenedObjects);
 
       if (Array.isArray(result) && result.some((annotation) => this.isPotentialCount(annotation))) {
@@ -1592,8 +1595,16 @@ export class CanvasManager {
 
   endCurrentPageRun(continueRun: boolean) {
     this.changeMode({ name: MODES.select });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, { continueRun: continueRun, runEndedFromCanvas: true, isMultiPageRun: true });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
+      continueRun: continueRun,
+      runEndedFromCanvas: true,
+      isMultiPageRun: true,
+    });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, {
+      continueRun: continueRun,
+      runEndedFromCanvas: true,
+      isMultiPageRun: true,
+    });
   }
 
   undoInRun() {
@@ -1905,21 +1916,19 @@ export class CanvasManager {
 
   public getExistingCounts(): Count[] {
     const counts: Count[] = [];
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    if (img) {
-      const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
-      countedByType.forEach((counted) => {
-        const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
-        const calculatedCoords = Calculate.getTopLeftWithDpiRatio(coords.left, coords.top, img);
-        const count: Count = {
-          centerX: calculatedCoords.x + counted.width / 2,
-          centerY: calculatedCoords.y + counted.height / 2,
-          height: counted.height,
-          width: counted.width,
-        };
-        counts.push(count);
-      });
-    }
+    const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
+    countedByType.forEach((counted) => {
+      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
+      const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
+      const count: Count = {
+        centerX: calculatedCoords.x + counted.width / 2,
+        centerY: calculatedCoords.y + counted.height / 2,
+        height: counted.height,
+        width: counted.width,
+      };
+      counts.push(count);
+    });
+
     return counts;
   }
 
