@@ -26,7 +26,7 @@ import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocoun
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -108,6 +108,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
 
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
 
   autoCountToastContent: string;
@@ -116,7 +117,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -388,6 +389,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (isAutoCountTool) {
         this.isAutoCountPanelOpen = false;
       }
+
+      const isMultiPageRunTool = activeTool === TOOLS.multiPageRun;
+      this.setMultiPageRunToaster(isMultiPageRunTool);
     });
 
     this.activeCanvasService.reviewOnDrawingInProgress$
@@ -432,6 +436,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
     this.isMultiPageRunPanelOpen = isMultiPageRunTool;
+    if(isMultiPageRunTool){
+      this.drawingTab.openDrawingSelector();
+    }
   }
 
   streamActiveScale() {
@@ -1076,6 +1083,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onMultiPageRunCancelled(): void {
     this.setMultiPageRunToaster(false);
     this.cancelRun();
+    this.resetActiveTool();
   }
 
   private toggleAutoCountPanel() {
@@ -1095,8 +1103,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
   
-  activateMultiPageRunTool(): void {    
-    this.setMultiPageRunToaster(true);
+  activateMultiPageRunTool(): void {  
+    const multiPageRunTool = this.toolsProvider.multiPageRunTool;
+    this.setActiveCommand(multiPageRunTool);
   }
 
   onAutoCountToastCancelled(): void {
