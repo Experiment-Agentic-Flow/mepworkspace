@@ -1796,4 +1796,130 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.selectedNodesExtended).toEqual(expectedWbsNodesUpdated);
     expect(component.selectedItems).toEqual([]);
   });
+
+  it('should set isSelected with true if node exists in selectedNodesExtended', () => {
+    const selectedNodesExtended: WbsNodeExtended[] = [
+      {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeId: '123',
+        forestId: 'forestId',
+        color: 'blue',
+        treeName: 'WorkBreakdown2',
+      },
+      <WbsNodeExtended>{
+        id: '2',
+        nodeName: 'node2',
+        isSelected: true,
+        treeId: '456',
+        forestId: 'forestId',
+        color: 'red',
+        treeName: 'WorkBreakdown3',
+      },
+      <WbsNodeExtended>{
+        id: '3',
+        nodeName: 'node3',
+        isSelected: true,
+        treeId: '789',
+        forestId: 'forestId',
+        color: 'green',
+        treeName: 'WorkBreakdown4',
+      },
+    ];
+
+    const activeNodes: WbsNode[] = [
+      {
+        id: '9999',
+        nodeName: 'node1',
+        treeId: '123',
+        forestId: 'forestId',
+      },
+      {
+        id: '2',
+        nodeName: 'node2',
+        treeId: '456',
+        forestId: 'forestId',
+      },
+      {
+        id: '4',
+        nodeName: 'node4',
+        treeId: '123',
+        forestId: 'forestId',
+      },
+      {
+        id: '5',
+        nodeName: 'node5',
+        treeId: '123',
+        forestId: 'forestId',
+      },
+    ];
+
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: '123', name: 'WorkBreakdown2', color: 'blue' },
+      { id: '456', name: 'WorkBreakdown3', color: 'red' },
+      { id: '789', name: 'WorkBreakdown4', color: 'green' },
+    ];
+    const treeIdColors = [
+      { treeId: '123', color: 'blue', },
+      { treeId: '456', color: 'red', },
+      { treeId: '789', color: 'green', },
+    ];
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.customerWbsNodes$ = of(activeNodes);
+    spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
+
+    component.form = new FormBuilder().group({
+      workBreakdowns: new FormBuilder().group({
+      }),
+    });
+    component.selectedNodesExtended = selectedNodesExtended;
+
+    fixture.detectChanges();
+
+    const expectedActiveNodes : WbsNodeExtended[] = [
+      {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeId: '123',
+        forestId: 'forestId',
+        color: 'blue',
+        treeName: 'WorkBreakdown2',
+      },
+      {
+        id: '2',
+        nodeName: 'node2',
+        isSelected: true,
+        treeId: '456',
+        forestId: 'forestId',
+        color: 'red',
+        treeName: 'WorkBreakdown3',
+      },
+      {
+        id: '4',
+        nodeName: 'node4',
+        isSelected: false,
+        treeId: '123',
+        forestId: 'forestId',
+        color: 'blue',
+        treeName: 'WorkBreakdown2',
+      },
+      {
+        id: '5',
+        nodeName: 'node5',
+        isSelected: false,
+        treeId: '123',
+        forestId: 'forestId',
+        color: 'blue',
+        treeName: 'WorkBreakdown2',
+      },
+    ];
+
+    expect(component.activeWbsNodesExtended).toEqual(expectedActiveNodes);
+  });
 });
