@@ -326,7 +326,7 @@ describe('CanvasManager', () => {
     });
 
     it('should set showPointText', () => {
-      canvasManager.init({ showPointText: true });
+      canvasManager.init({ ...initOptions, showPointText: true });
 
       expect(Config.showPointText).toBeTruthy();
     });
@@ -766,12 +766,12 @@ describe('CanvasManager', () => {
             br: { x: 2166, y: 1515 },
           };
         });
-        ActiveCanvas.backgroundCanvas.backgroundImage = ({
+        ActiveCanvas.backgroundCanvas.backgroundImage = {
           calcCoords,
           angle: 0,
           width: 4032,
           height: 2880,
-        } as any) as fabric.Image;
+        } as any as fabric.Image;
         (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
         (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
