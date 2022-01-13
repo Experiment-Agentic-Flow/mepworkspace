@@ -10,10 +10,6 @@ export enum MyDistributorsActionTypes {
   DeleteDistributorsSuccess = '[DistributorManagement] Delete Distributor Success',
   DeleteDistributorsFailure = '[DistributorManagement] Delete Distributor Failure',
 
-  SearchDistributors = '[DistributorManagement] Search Distributors',
-  SearchDistributorsSuccess = '[DistributorManagement] Search Distributors Success',
-  SearchDistributorsFailure = '[DistributorManagement] Search Distributors Failure',
-
   SubmitConnectionRequest = '[DistributorManagement] Submit Connection Request',
   SubmitConnectionRequestSuccess = '[DistributorManagement] Submit Connection Request Success',
   SubmitConnectionRequestFailure = '[DistributorManagement] Submit Connection Request Failure',
@@ -39,18 +35,6 @@ export const deleteDistributorSuccess = createAction(
 );
 
 export const deleteDistributorFailure = createAction(MyDistributorsActionTypes.DeleteDistributorsFailure);
-
-export const searchDistributors = createAction(
-  MyDistributorsActionTypes.SearchDistributors,
-  props<{ payload: { zipCode: string; distance: number; industry: string } }>()
-);
-
-export const searchDistributorsSuccess = createAction(
-  MyDistributorsActionTypes.SearchDistributorsSuccess,
-  props<{ payload: Distributor[] }>()
-);
-
-export const searchDistributorsFailure = createAction(MyDistributorsActionTypes.SearchDistributorsFailure);
 
 export const submitConnectionRequest = createAction(
   MyDistributorsActionTypes.SubmitConnectionRequest,
