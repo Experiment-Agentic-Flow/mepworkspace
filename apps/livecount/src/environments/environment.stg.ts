@@ -67,11 +67,13 @@ export const environment: IEnvironment = {
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextstg',
-  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2'
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
+  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
 };

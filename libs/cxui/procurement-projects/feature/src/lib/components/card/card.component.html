@@ -1,0 +1,18 @@
+<article class="card" fxFlex="none" fxLayout="column" *transloco="let t">
+  <header fxFlex="46px">{{ t(cardModel.title) }}</header>
+
+  <section class="body" fxFlexAlign="stretch">
+    <div class="image">
+      <img src="assets/images/cards/{{ cardModel.image }}.svg" />
+    </div>
+
+    <div class="text">
+      <span class="green-text">{{ cardModel.newsText }}</span>
+      <span>{{ cardModel.totalsText }}</span>
+    </div>
+  </section>
+
+  <footer fxFlex="46px" fxFlexAlign="end end">
+    <img src="assets/images/cards/openCard.svg" />
+  </footer>
+</article>

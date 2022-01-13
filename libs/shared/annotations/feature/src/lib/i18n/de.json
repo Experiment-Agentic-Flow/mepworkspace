@@ -99,12 +99,15 @@
     "title": "Zeichnung vergleichen",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
+    "manualAlignButton": "Manuell ausrichten",
+    "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
     "name": "Name",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
     "noDrawings": "Keine Zeichnungen",
-    "noScaleSet": "Kein Massstab gesetzt"
+    "noScaleSet": "Kein Massstab gesetzt",
+    "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen."
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
@@ -114,6 +117,11 @@
     "quantityRequired": "Die Menge ist erforderlich",
     "save": "Speichern",
     "cancel": "Abbrechen"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Wählen Sie die nächste Zeichnung für die fortgesetzte Messung aus",
+      "cancelButton": "Abbrechen"
+    }
   }
-
 }

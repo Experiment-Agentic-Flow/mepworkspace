@@ -292,6 +292,7 @@
 <mep-annotation-properties
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
+  [showPointText]="showPointText$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
@@ -312,6 +313,12 @@
 >
 </mep-autocount-toast-component>
 
+<mep-multi-page-run-toast
+  [isShown]="isMultiPageRunPanelOpen"
+  (multiPageRunCancelled)="onMultiPageRunCancelled()"
+>
+</mep-multi-page-run-toast>
+
 <mep-annotation-merge-toast-component
   [isShown]="isMergeToastShown"
   (mergeToastCancelled)="onMergeModeCancelled()"
@@ -323,4 +330,3 @@
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
-

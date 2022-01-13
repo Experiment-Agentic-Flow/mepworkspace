@@ -67,11 +67,13 @@ export const environment: IEnvironment = {
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
 };
