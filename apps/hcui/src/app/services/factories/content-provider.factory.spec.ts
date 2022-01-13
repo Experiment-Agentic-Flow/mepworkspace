@@ -11,7 +11,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   AssembliesContentProvider,
-  AssemblyAddItemFavoritesContentProvider,
+  AssemblyFavoritesContentProvider,
   BuildingDataContentProvider,
   DiscoveryNAElectricalContentProvider,
   FavoritesContentProvider,
@@ -50,7 +50,7 @@ describe('ContentProviderFactory ', () => {
       selectedFavorite$: of(<any>{}),
     };
     const favoritesContentProvider = {};
-    const assemblyAddItemFavoritesContentProvider = {};
+    const assemblyFavoritesContentProvider = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -66,7 +66,7 @@ describe('ContentProviderFactory ', () => {
         { provide: TopazCaElectricalContentProvider, useFactory: () => topazCaEleContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
-        { provide: AssemblyAddItemFavoritesContentProvider, useFactory: () => assemblyAddItemFavoritesContentProvider },
+        { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
       ],
@@ -98,17 +98,17 @@ describe('ContentProviderFactory ', () => {
     });
   });
 
-  describe('assemblyAddItemFavoritesContentProviders$', () => {
-    it('should return the assembly add item favorites content providers', () => {
-      const assemblyAddItemFavoritesContentProvider = TestBed.inject(AssemblyAddItemFavoritesContentProvider);
-      assemblyAddItemFavoritesContentProvider.providerKey = 'favorites';
+  describe('assemblyFavoritesContentProviders$', () => {
+    it('should return the assembly favorites content providers', () => {
+      const assemblyFavoritesContentProvider = TestBed.inject(AssemblyFavoritesContentProvider);
+      assemblyFavoritesContentProvider.providerKey = 'favorites';
 
       const subject = TestBed.inject(ContentProviderFactory);
 
       let favoritesProviders;
-      subject.assemblyAddItemFavoritesContentProviders$.subscribe((providers) => (favoritesProviders = providers));
+      subject.assemblyFavoritesContentProviders$.subscribe((providers) => (favoritesProviders = providers));
 
-      expect(favoritesProviders).toEqual([assemblyAddItemFavoritesContentProvider]);
+      expect(favoritesProviders).toEqual([assemblyFavoritesContentProvider]);
     });
   });
 
