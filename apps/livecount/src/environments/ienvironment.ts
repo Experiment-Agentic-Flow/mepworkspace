@@ -41,6 +41,7 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
+  readonly termsURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -70,6 +71,7 @@ interface IEnvironmentFeatures {
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
+  detachedWindows: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -112,4 +114,5 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   logRocketKey = null;
   aptrinsicKey = null;
+  termsURI = null;
 }
