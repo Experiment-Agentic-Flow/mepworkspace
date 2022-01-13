@@ -1,6 +1,4 @@
 import { browser } from 'protractor/built';
-// import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-// import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
@@ -8,7 +6,6 @@ import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 describe('Verify Canvas Annotation Toolbar buttons - en US', () => {
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
   
-  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
