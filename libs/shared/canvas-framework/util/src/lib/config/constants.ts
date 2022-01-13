@@ -100,6 +100,8 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
+    updateCountCallback: 'updateCountCallback',
+    continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 
   static EVENTS = {
@@ -112,6 +114,7 @@ export default class Constants {
     calculateCalibration: 'custom:calculateCalibration',
     cleanupCalibration: 'custom:cleanupCalibration',
     newObjectAdded: 'custom:newObjectAdded',
+    endCurrentPageRun: 'custom:endCurrentPageRun'
   };
 
   static CIRCLE_STYLES = CIRCLE_STYLES;
