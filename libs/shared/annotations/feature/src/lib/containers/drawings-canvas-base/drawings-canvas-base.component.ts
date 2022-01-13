@@ -1095,12 +1095,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAutoCountToastCancelled(): void {
-    if (
-      this.activeCanvasService.isReviewOnDrawingInProgress ||
-      this.activeCanvasService.isSecondarySearchAreaInProgress
-    ) {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);
+    } else if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
+      this.showAutoCountSearchResultPopup(this.selectedSearchId);
     } else {
       this.resetActiveTool();
       this.isAutoCountPanelOpen = true;
