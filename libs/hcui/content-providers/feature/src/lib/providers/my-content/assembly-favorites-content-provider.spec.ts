@@ -1,19 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssemblyAddItemFavoritesSearchAdaper,
-  FavoritesSearchAdapter,
+  AssemblyFavoritesSearchAdaper,
   FavoritesSearchService,
 } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AssemblyAddItemFavoritesContentProvider } from './assembly-add-item-favorites-content-provider';
+import { AssemblyFavoritesContentProvider } from './assembly-favorites-content-provider';
 import { scopeName } from '../../transloco.scope';
 
-describe('AssemblyAddItemFavoritesContentProvider', () => {
+describe('AssemblyFavoritesContentProvider', () => {
   beforeEach(() => {
-    const assemblyAddItemFavoritesSearchAdaperStub = {};
+    const assemblyFavoritesSearchAdaperStub = {};
     const favoritesSearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -34,10 +33,10 @@ describe('AssemblyAddItemFavoritesContentProvider', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        AssemblyAddItemFavoritesContentProvider,
+        AssemblyFavoritesContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AssemblyAddItemFavoritesSearchAdaper, useFactory: () => assemblyAddItemFavoritesSearchAdaperStub },
+        { provide: AssemblyFavoritesSearchAdaper, useFactory: () => assemblyFavoritesSearchAdaperStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
       ],
@@ -45,7 +44,7 @@ describe('AssemblyAddItemFavoritesContentProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyAddItemFavoritesContentProvider);
+    const subject = TestBed.inject(AssemblyFavoritesContentProvider);
     expect(subject).toBeDefined();
   });
 });
