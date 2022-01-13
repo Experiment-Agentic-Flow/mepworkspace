@@ -2067,7 +2067,7 @@ describe('CanvasManager', () => {
         y: 600,
       };
 
-      spyOn(Calculate, 'calculateTopLeftDpiRatio').and.returnValue(calculatedCoords);
+      spyOn(Calculate, 'getTopLeftWithDpiRatio').and.returnValue(calculatedCoords);
 
       const counts = canvasManager.getExistingCounts();
 
