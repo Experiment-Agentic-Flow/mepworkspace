@@ -99,19 +99,15 @@ describe('EstimateCloseoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it(
-    'should set isOnFinalPricing to true if route contains final-pricing ',
-    waitForAsync(() => {
-      const router: Router = TestBed.inject(Router);
-      const fixture = TestBed.createComponent(EstimateCloseoutComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
+  it('should set isOnFinalPricing to true if route contains final-pricing ', async () => {
+    const router: Router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
 
-      router.navigate(['estimate-closeout/final-pricing']).then(() => {
-        expect(subject.isOnFinalPricing).toEqual(true);
-      });
-    })
-  );
+    await router.navigate(['estimate-closeout/final-pricing']);
+    expect(subject.isOnFinalPricing).toEqual(true);
+  });
 
   it('should get finalPricingPayloadModel', () => {
     const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
