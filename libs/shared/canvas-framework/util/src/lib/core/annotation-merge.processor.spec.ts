@@ -11,6 +11,8 @@ import { Subject } from 'rxjs';
 import Selector from './selector';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AttachPoint } from '../models/attach-point';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -18,6 +20,7 @@ describe('AnnotationMergeProcessor', () => {
   let utilities: Utilities;
   let annotationObject: AnnotationObjectInfo;
   let pendingSelectionManager: PendingSelectionManager;
+  let toastService: ToastService;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -27,6 +30,8 @@ describe('AnnotationMergeProcessor', () => {
     spyOnAllFunctions(pendingSelectionManager);
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -34,7 +39,9 @@ describe('AnnotationMergeProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObject },
@@ -122,6 +129,16 @@ describe('AnnotationMergeProcessor', () => {
       expect(mergeValid).toEqual(false);
     });
 
+    it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+
+      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1"}], [{id:"group2",groupId: "test1"}]);
+
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
+    });
+
     it('should return false if the first groups groupType is not the same as the second groups groupType', () => {
       spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
@@ -131,6 +148,16 @@ describe('AnnotationMergeProcessor', () => {
       );
 
       expect(mergeValid).toEqual(false);
+    });
+
+    it('should create warning toast with message if the first groups groupType is not the same as the second groups groupType', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+
+      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1", groupType: "point"}], [{id:"group2",groupId: "test2", groupType: "line"}]);
+
+      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {
