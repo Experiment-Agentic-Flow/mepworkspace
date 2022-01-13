@@ -25,7 +25,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
@@ -35,7 +35,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -279,6 +279,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       selectedSearchId$: of(),
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
       changeMatchSelection: jasmine.createSpy('changeMatchSelection'),
+      updateCounts: jasmine.createSpy('updateCounts'),
+      isCountedUpdated$: of(),
+      activeDrawingSearches$: of([])
     };
 
     scalesService = <any>{
@@ -311,6 +314,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+    canvasManager.loadedDrawingUrl$ = of();
+        
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
@@ -3931,6 +3936,190 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   });
 
+  describe('updateCounted', () => {
+    describe('deleteAnnotationCallBack', () => {
+      it('should not call update counts on deleteAnnotationCallBack for not potential count annotations', () => {
+        const event = {
+          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
+        };
+
+        spyOn<any>(component, 'deleteAnnotationGroup');
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onNotifyUser(event);
+
+        expect(updateCounted).not.toHaveBeenCalled();
+      });
+
+      it('should call update counts on deleteAnnotationCallBack for potential count annotations', () => {
+        const event = {
+          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
+        };
+
+        spyOn<any>(component, 'deleteAnnotationGroup');
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onNotifyUser(event);
+
+        expect(updateCounted).toHaveBeenCalled();
+      });
+    });
+
+    describe('onDataChanged', () => {
+      it('should not call updateCounted if objects to save is not an array', () => {
+        const data = {
+          objects: '_test_',
+          groupCount: {},
+          options: {},
+        };
+        const fakeEvent = {
+          action: 'save',
+          data,
+        };
+
+        spyOn<any>(component, 'saveAnnotationObjects');
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onDataChanged(fakeEvent);
+
+        expect(updateCounted).not.toHaveBeenCalled();
+      });
+
+      it('should not call updateCounted if objects are not potential count', () => {
+        const data = {
+          objects: [{ groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation }],
+          groupCount: {},
+          options: {},
+        };
+        const fakeEvent = {
+          action: 'save',
+          data,
+        };
+
+        spyOn<any>(component, 'saveAnnotationObjects');
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onDataChanged(fakeEvent);
+
+        expect(updateCounted).not.toHaveBeenCalled();
+      });
+
+      it('should call updateCounted if objects are potential count', () => {
+        const data = {
+          objects: [{ groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }],
+          groupCount: {},
+          options: {},
+        };
+        const fakeEvent = {
+          action: 'save',
+          data,
+        };
+
+        spyOn<any>(component, 'saveAnnotationObjects');
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onDataChanged(fakeEvent);
+
+        expect(updateCounted).toHaveBeenCalled();
+      });
+    });
+
+    describe('updateCountCallback', () => {
+      it('should call updateCounted on updateCountCallback', () => {
+        const updateCounted = spyOn<any>(component, 'updateCounted');
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.updateCountCallback,
+        });
+
+        expect(updateCounted).toHaveBeenCalled();
+      });
+    });
+
+    describe('activeDrawingSearches$', () => {
+      it('should not call updateCounted if counts are already updated', () => {
+        const searchResult = {
+          isDone: true,
+        } as SearchResult;
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.isCountedUpdated$ = of(true);
+        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      });
+
+      it('should not call updateCounted if no search result is done', () => {
+        const searchResult = {
+          isDone: false,
+        } as SearchResult;
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.isCountedUpdated$ = of(false);
+        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      });
+
+      it('should not call updateCounted if active drawing is not loaded', () => {
+        const searchResult = {
+          isDone: true,
+        } as SearchResult;
+
+        component.activeDrawing.imagePath = '_imagePath_';
+        const canvasManager = TestBed.inject(CanvasManager);
+        canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.isCountedUpdated$ = of(false);
+        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      });
+
+      it('should call updateCounted if search result is done, backgroud image is loaded and no update count ', () => {
+        const searchResult = {
+          isDone: true,
+        } as SearchResult;
+        const count: Count = {
+          centerX: 20,
+          centerY: 40,
+          height: 100,
+          width: 200,
+        };
+
+        component.activeDrawing.imagePath = '_imagePath_';
+        component.activeDrawing.rasterImagePath = '_rasterImagePath_';
+
+        const canvasManager = TestBed.inject(CanvasManager);
+        (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+        canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.isCountedUpdated$ = of(false);
+        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
+      });
+    });
+  });
+  
   describe('isIsometricDrawingWithAnnotation', () => {
     using
       .cases(

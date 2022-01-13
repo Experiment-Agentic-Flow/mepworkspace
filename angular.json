@@ -6949,6 +6949,44 @@
         "type:model"
       ]
     },
+    "hcui-projects-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/data-access",
+      "sourceRoot": "libs/hcui/projects/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/projects/data-access/tsconfig.lib.json",
+              "libs/hcui/projects/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/shared-projects-data-access"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
     "shared-projects-data-access": {
       "projectType": "library",
       "root": "libs/shared/projects/data-access",

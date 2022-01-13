@@ -131,27 +131,13 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   private calculatePatternArea(object: fabric.Rect) {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
 
-    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
-    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
-
-    let unsetX = object.left - img.left;
-    if (img.originX === 'center') {
-      unsetX += img.width / 2;
-    }
-    const patternX = unsetX * vectorRasterDpiRatio;
-
-    let unsetY = object.top - img.top;
-    if (img.originY === 'center') {
-      unsetY += img.height / 2;
-    }
-    // flip Y coord because for pattern search the origin of an image is bottom left (Y axis is inverted)
-    const patternY = (img.height - unsetY) * vectorRasterDpiRatio;
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
     const patternWidth = object.width * vectorRasterDpiRatio;
     const patternHeight = object.height * vectorRasterDpiRatio;
 
-    return { patternWidth, patternHeight, patternX, patternY };
+    return { patternWidth, patternHeight, patternX: x, patternY: y };
   }
 }

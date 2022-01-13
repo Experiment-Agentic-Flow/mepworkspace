@@ -10,7 +10,6 @@ export class CropImageService {
 
   async getDataUrls(areas: PatternSearchArea[], url: string, padding: number): Promise<string[]> {
     const result: string[] = [];
-    
     let img = this.imageCache[url];
 
     if (!img) {
@@ -46,7 +45,7 @@ export class CropImageService {
     return result;
   }
 
-  private invalidateCache () {
+  private invalidateCache() {
     this.imageCache = {};
     this.dataUrlCache = {};
   }
