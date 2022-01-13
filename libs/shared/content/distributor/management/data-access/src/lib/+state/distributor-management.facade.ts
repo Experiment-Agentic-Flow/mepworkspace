@@ -12,10 +12,6 @@ export class DistributorManagementFacade {
   myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(myDistributorsQuery.getApprovedDistributors);
 
-  searchedDistributors$ = this.store.select(myDistributorsQuery.getSearchedDistributors);
-  isSearchDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsSearchDistributorSuccess);
-  isSearchDistributorFailed$ = this.store.select(myDistributorsQuery.getIsSearchDistributorFailed);
-
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
@@ -34,14 +30,6 @@ export class DistributorManagementFacade {
 
   deleteDistributor(id: string) {
     this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
-  }
-
-  searchDistributors(zipCode: string, distance: number, industryTypes: string[]) {
-    this.store.dispatch(
-      DistributorManagementActions.searchDistributors({
-        payload: { zipCode, distance, industryTypes },
-      })
-    );
   }
 
   submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
