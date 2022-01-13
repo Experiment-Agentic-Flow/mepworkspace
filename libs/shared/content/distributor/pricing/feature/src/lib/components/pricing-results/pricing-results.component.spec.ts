@@ -190,7 +190,7 @@ describe('PriceResultsComponent', () => {
 
     it('should reactivate the grid spinner when status closes with success', () => {
       component.isGridLoadPanelDisabled = true;
-      
+
       pricingStatusComponent.hidden.emit(true);
       fixture.detectChanges();
 
@@ -377,7 +377,7 @@ describe('PriceResultsComponent', () => {
       const selectLowestPriceSpy = spyOn(distributorPricingFacade, 'selectLowestPrice');
       const isSelectLowestPriceSuccess = new Subject();
       distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccess.asObservable();
-      
+
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -388,7 +388,6 @@ describe('PriceResultsComponent', () => {
           },
         },
       };
-      
       component.onSelectLowestPrice();
       fixture.detectChanges();
       component.onSelectLowestPrice();
@@ -515,7 +514,7 @@ describe('PriceResultsComponent', () => {
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       const spanSelectedPriceCount = fixture.debugElement.query(By.css('#selectedPriceCount'));
       expect(spanSelectedPriceCount).toBeNull();
     });
@@ -678,6 +677,18 @@ describe('PriceResultsComponent', () => {
   });
 
   describe('totalItems', () => {
+    it('should customize the text for the totals footer label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('Totals');
+      const fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      expect(mepGrid.gridOptions.summary.totalsLabelText).toEqual('Totals');
+    });
+
     it('should set configuration for "acceptedPriceTotal" and "budgetTotal" columns', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;

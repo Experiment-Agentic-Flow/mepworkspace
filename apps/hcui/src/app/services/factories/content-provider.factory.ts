@@ -12,7 +12,7 @@ import {
   TopazCaElectricalContentProvider,
   ItemLibraryContentProvider,
   FavoritesContentProvider,
-  AssemblyAddItemFavoritesContentProvider,
+  AssemblyFavoritesContentProvider,
   DiscoveryNAElectricalContentProvider,
   AssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -25,7 +25,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
+  assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
@@ -41,12 +41,12 @@ export class ContentProviderFactory {
     private itemLibraryProvider: ItemLibraryContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
-    private assemblyAddItemFavoritesContentProvider: AssemblyAddItemFavoritesContentProvider,
+    private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
     private assembliesProvider: AssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
-    this.assemblyAddItemFavoritesContentProviders$ = of([this.assemblyAddItemFavoritesContentProvider]);
+    this.assemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
 
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,

@@ -7,6 +7,7 @@ import {
   KEY_BINDING_ACTION,
   Scale,
   ScaleType,
+  TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
@@ -32,7 +33,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { filter, map, skip, take, takeWhile } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -106,7 +107,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
+  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
 
+  isMultiPageRunPanelOpen = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -428,8 +431,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
+  private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
+    this.isMultiPageRunPanelOpen = isMultiPageRunTool;
+  }
+
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe((activeScale) => {
+      this.cancelMerge();
       this.isScaleSet = !!activeScale;
       const scaleToSet = this.isScaleSet
         ? activeScale
@@ -440,6 +448,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
+      if (command?.category === TOOL_CATEGORY.annotations){
+        this.cancelMerge();
+      }
+
       if (command?.executeImmediately) {
         this.activeCommandId = command?.id;
         this.activeCommand = command;
@@ -494,6 +506,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.setDefaultAddersValue();
     }
     this.cancelRun();
+    this.cancelMerge();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -543,7 +556,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
     this.activeCommand = command;
-    this.annotationsFacade.setActiveCanvasCommand(command);
+    this.annotationsFacade.setActiveCanvasCommand(command);    
   }
 
   onToolSelected(command: CanvasCommand) {
@@ -722,6 +735,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
         break;
+      case CANVAS_CALLBACK.continueMultiPageRunCallBack:
+        this.activateMultiPageRunTool();
+        this.canvasCallback.emit(event);
+        break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
@@ -763,8 +780,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
         
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject?.id || '');
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data?.targetObject?.id].filter(x => x!== undefined);
+        this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -773,7 +791,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
-        this.annotationsFacade.clearSelectedAnnotationId();
+        this.annotationsFacade.clearSelectedAnnotationIds();
         this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
@@ -822,6 +840,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     switch (event?.action) {
       case 'save': {
+        if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+          this.isAnnotationPropertiesOpen.next(false);
+          this.annotationsFacade.clearSelectedAnnotationIds();
+        }
         if (
           event.data.options.isNew &&
           event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine &&
@@ -1052,10 +1074,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.cancelMerge();
   }
 
   onAutoCountPanelCancelled(): void {
     this.isAutoCountPanelOpen = false;
+  }
+
+  onMultiPageRunCancelled(): void {
+    this.setMultiPageRunToaster(false);
+    this.cancelRun();
   }
 
   private toggleAutoCountPanel() {
@@ -1073,6 +1101,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       autoCountTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.setActiveCommand(autoCountTool);
+  }
+  
+  activateMultiPageRunTool(): void {    
+    this.setMultiPageRunToaster(true);
   }
 
   onAutoCountToastCancelled(): void {
@@ -1095,6 +1127,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeCancelled(): void {
+    this.cancelMerge();
+  }
+
+  cancelMerge(){
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
@@ -1169,6 +1205,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
+    this.cancelMerge();
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
