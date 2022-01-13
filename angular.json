@@ -1099,13 +1099,14 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/hangers",
-            "index": "apps/hangers/src/index.html",
+            "index": "apps/hangers/src/index/index.html",
             "main": "apps/hangers/src/main.ts",
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "assets": [
               "apps/hangers/src/favicon.ico",
-              "apps/hangers/src/assets"
+              "apps/hangers/src/assets",
+              "apps/hangers/src/index"
             ],
             "styles": [
               "apps/hangers/src/styles.scss",
