@@ -44,6 +44,7 @@ import { map } from 'rxjs/operators';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
+import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -348,6 +349,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
+        MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent)
       ],
       imports: [
@@ -1505,6 +1507,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('continueMultiPageRunCallBack', () => {
+      it('should emit canvas callback', () => {
+        spyOn(component.canvasCallback, 'emit');
+        spyOn(component, 'toggleAdderMode');
+        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+    });
+
     describe('cancelRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
         spyOn(component.canvasCallback, 'emit');
@@ -1827,6 +1842,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
+    });
+
+    describe('continueMultiPageRunCallBack', () => {
+      it('should activate multiPageRun by invoking activateMultiPageRunTool()', () => {
+        component.isMultiPageRunPanelOpen = false;
+        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+      });
     });
   });
 
@@ -2392,7 +2419,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },
           crudOperation: "save",
-          actionType: "split"};
+          actionType: "split"
+        };
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(
@@ -2454,7 +2482,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
           },
           crudOperation: "delete",
-          actionType: "merge"};
+          actionType: "merge"
+        };
 
 
         expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(
@@ -3926,6 +3955,18 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.cancelMerge).toHaveBeenCalled();
       expect(component.alive).toEqual(false);
+    });
+  });
+
+  describe('multiPageRun', () => {
+    it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
+      component.activateMultiPageRunTool();
+      expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+    });
+    
+    it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
+      component.onMultiPageRunCancelled();
+      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
     });
   });
 });

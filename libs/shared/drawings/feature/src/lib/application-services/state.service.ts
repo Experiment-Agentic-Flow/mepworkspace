@@ -22,6 +22,7 @@ export abstract class StateService {
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
     abstract useTrimbleConversionService$: Observable<boolean>
+    abstract enableDetachedWindows$: Observable<boolean>;
 
     abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
     abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
