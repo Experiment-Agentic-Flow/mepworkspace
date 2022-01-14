@@ -710,7 +710,7 @@ describe('CanvasComponent', () => {
 
       component.processCommand(mockModeCommand);
 
-      expect(component.canvasManager.setPointText).toHaveBeenCalledWith(!value);
+      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
     });
   });
 
@@ -924,6 +924,6 @@ describe('CanvasComponent', () => {
 
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.options.showPointText).toBeTruthy();
+    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 });

@@ -291,7 +291,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -1551,18 +1550,16 @@ export class CanvasManager {
     ActiveCanvas.polarMode = active;
   }
   
-  showPointText(pointText: boolean) {
-    Config.showPointText = pointText !== false;
-  }
-  
-  setPointText(active: boolean) {
-    this.activeCanvasService.setPointText(active);
-    const objects = ActiveCanvas?.canvas?.getObjects();
+  togglePointText(showPointText: boolean) {
+    Config.showPointText = showPointText !== false;
+    this.activeCanvasService.setPointText(showPointText);
+    const objects = ActiveCanvas.canvas?.getObjects();
     if (objects?.length > 0) {
       this.bindObjectDecorations();
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
