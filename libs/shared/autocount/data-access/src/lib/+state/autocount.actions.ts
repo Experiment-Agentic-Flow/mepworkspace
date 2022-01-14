@@ -23,6 +23,24 @@ export const deletePatternSearchFailure = createAction(
   '[Autocount] Delete Search Failure',
   props<{ searchId: string; error: any }>()
 );
+export const deletePatternSubSearch = createAction(
+  '[Autocount] Delete Sub Search',
+  (searchId: string, subSearchId: string) => ({
+    searchId,
+    subSearchId,
+  })
+);
+export const deletePatternSubSearchSuccess = createAction(
+  '[Autocount] Delete Sub Search Success',
+  (searchId: string, subSearchId: string) => ({
+    searchId,
+    subSearchId,
+  })
+);
+export const deletePatternSubSearchFailure = createAction(
+  '[Autocount] Delete Sub Search Failure',
+  props<{ searchId: string; subSearchId: string; error: any }>()
+);
 
 export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
   searchId,
