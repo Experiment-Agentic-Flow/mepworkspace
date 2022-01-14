@@ -47,8 +47,8 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
   });
 
   afterAll(async () => {
-    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
-    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
+    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0);
     await browser.sleep(3000);
     await new DeleteJobHelper().DeleteAllJobs();
   });
@@ -62,8 +62,8 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
       await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray, true);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 200)
-      await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
+      await browser.sleep(500);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(300, 100);
       await browser.sleep(500);
     });
 
@@ -72,7 +72,6 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(LayerName);
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Line Highlighter');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/8" = 1\'');
     });
   });
 
