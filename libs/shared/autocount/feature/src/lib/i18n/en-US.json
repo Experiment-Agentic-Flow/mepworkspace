@@ -7,9 +7,10 @@
   },
   "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+    "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search within the existing primary search area",
     "cancelButton": "Cancel",
-    "contentReviewOnDrawing" : "Review on drawing in progress",
-    "cancelButtonReviewOnDrawing" : "End Review"
+    "contentReviewOnDrawing": "Review on drawing in progress",
+    "cancelButtonReviewOnDrawing": "End Review"
   },
   "panel": {
     "autoCount": "Auto Count",
@@ -35,8 +36,8 @@
     "customRotationEndLabel": "End",
     "customRotationIntervalLabel": "Interval",
     "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-    "editSelection":"Edit Selection",
-    "graphicalElement":"Graphical element used for this Auto Count:"
+    "editSelection": "Edit Selection",
+    "graphicalElement": "Graphical element used for this Auto Count:"
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
@@ -46,8 +47,8 @@
     "closeButton": "Close",
     "drawResultsButton": "Draw Results",
     "uncountedResults": "uncounted search results",
-    "reviewOnDrawingButton":"Review on Drawing",
-    "selectAllResults": "Select All Results"   
+    "reviewOnDrawingButton": "Review on Drawing",
+    "selectAllResults": "Select All Results"
   },
   "repeatSearch": {
     "cancelButton": "Cancel",

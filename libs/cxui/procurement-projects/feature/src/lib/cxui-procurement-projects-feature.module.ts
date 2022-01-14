@@ -6,6 +6,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CardComponent } from './components/card/card.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
@@ -36,7 +37,13 @@ export const projectRoutes: Route[] = [
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
   ],
-  declarations: [ProjectsComponent, ProjectDetailsComponent, LandingPageComponent, ProjectDistributorsGridComponent],
+  declarations: [
+    ProjectsComponent,
+    ProjectDetailsComponent,
+    LandingPageComponent,
+    ProjectDistributorsGridComponent,
+    CardComponent,
+  ],
   exports: [],
   providers: [
     {
