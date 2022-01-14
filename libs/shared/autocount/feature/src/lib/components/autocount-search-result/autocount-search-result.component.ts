@@ -18,11 +18,12 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   searchId: string;
+  subSearchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
-  private searchResult: SearchResult;
+  searchResult: SearchResult;
   private currentSearchConfidence = 1;
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
@@ -40,16 +41,23 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.close.emit();
   }
 
-  init(searchId: string) {
+  init(searchId: string, subSearchId?: string) {
     this.unsubscribe$.next();
 
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
     this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
       if (searchResult) {
-        this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
         this.searchId = searchResult.searchId;
+        this.subSearchId = subSearchId;
+
+        if (subSearchId) {
+          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+        }
+
+        this.sortAndFilterMatches(this.searchResult);
+
         this.searchResult.matches.forEach((match) => (match.selected = true));
         this.allResultsSelected = true;
 
@@ -60,12 +68,16 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       }
     });
 
-    //TODO: have to be discussed in the team 
+    //TODO: have to be discussed in the team
     this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
       if (searchResult) {
-        this.sortAndFilterMatches(searchResult);
         this.searchResult = searchResult;
-        this.searchId = searchResult.searchId;
+
+        if (subSearchId) {
+          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+        }
+
+        this.sortAndFilterMatches(this.searchResult);
       }
     });
   }
@@ -73,12 +85,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private sortAndFilterMatches(searchResult: SearchResult) {
     searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
-    //TODO:fake counted results. Remove it after implement HON-13688
-    if (searchResult.matches.length > 5) {
-      for (let i = 0; i < 5; i++) {
-        searchResult.matches[i].counted = true;
-      }
-    }
     this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
     this.remainingSelectionCount = this.filteredMatches.length;
   }
@@ -89,7 +95,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     });
   }
 
-  isValidDate(date: string): boolean {
+  isValidDate(date?: string): boolean {
     return date && !isNaN(new Date(date).getDate());
   }
 
@@ -132,7 +138,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
-    });   
+    });
   }
 
   onUpdateMatchesList(updatedMatches: number) {

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule, DxNumberBoxModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -27,7 +27,13 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
+import { MultiPageRunToastComponent } from './components/multi-page-run-toast/multi-page-run-toast.component';
+import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
+import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
+import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { AutoAlignCompleteToastComponent } from './components/auto-align-complete-toast/auto-align-complete-toast.component';
 
 @NgModule({
   imports: [
@@ -44,11 +50,13 @@ import { AnnotationAdderElevationComponent } from './components/annotation-adder
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
+    SharedUserInterfaceMepGridModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
     SharedStylesFeatureModule,
     DxTooltipModule,
-    DxNumberBoxModule
+    DxNumberBoxModule,
+    DxDataGridModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -63,11 +71,17 @@ import { AnnotationAdderElevationComponent } from './components/annotation-adder
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
     AnnotationMergeToastComponent,
+    CompareDrawingsListComponent,
     QuantityPopupComponent,
-    AnnotationAdderElevationComponent
+    CompareDrawingsToolbarComponent,
+    AnnotationAdderElevationComponent,
+    AutoAlignCompleteToastComponent,
+    CompareDrawingsBaseComponent,
+    MultiPageRunToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
+    CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
   ],

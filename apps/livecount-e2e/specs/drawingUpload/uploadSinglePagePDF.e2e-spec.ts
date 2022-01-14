@@ -11,7 +11,7 @@ describe('Upload single page pdf and verify drawing list', () => {
   const drawingName = 'AutoCountDrawingPDF.pdf';
 
   beforeAll(async () => {
-    await new CreateJobHelper().LoginCreateNewLiveCountJobUploadDrawing(drawingName)
+    await new CreateJobHelper().LoginCreateNewLiveCountJobUploadDrawing(drawingName);
     await browser.sleep(8000);
   });
 

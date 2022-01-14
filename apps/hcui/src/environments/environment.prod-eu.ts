@@ -50,7 +50,9 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false,
     drawingCompare: false,
-    keyboardShortcuts: false
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   logRocketKey: 'nrtgow/truest',
 

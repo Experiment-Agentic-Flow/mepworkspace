@@ -17,8 +17,10 @@
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
     "stylesSettings": "Styles",
     "segmentLength": "Longueur de segment",
+    "pointText": "Texte de puce",
     "showWhenSelected": "Afficher lorsque sélectionné",
-    "showNever": "Ne jamais afficher"
+    "showNever": "Ne jamais afficher",
+    "showAlways": "Toujours afficher"
   },
   "polarSettings": {
     "polarSettings": "Paramètres polaires",

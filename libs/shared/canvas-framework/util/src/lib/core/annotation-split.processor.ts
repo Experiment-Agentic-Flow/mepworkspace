@@ -5,6 +5,7 @@ import { Injectable } from "@angular/core";
 import Connection from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
 import { AttachPoint } from "../models/attach-point";
+import { AnnotationAddPointProcessor } from "./annotation-add-point.processor";
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +16,8 @@ export class AnnotationSplitProcessor {
       private dataSerializer: DataSerializer,
       private utilities: Utilities,
       private connection: Connection,
-      private annotationObjectInfo: AnnotationObjectInfo
+      private annotationObjectInfo: AnnotationObjectInfo,
+      private annotationAddPointProcessor: AnnotationAddPointProcessor
   ) { }
 
   splitAnnotationGroup(event: any) {
@@ -35,7 +37,8 @@ export class AnnotationSplitProcessor {
 
     if (selectedObject.groupType === 'connectedLine') {
       if (selectedObject.type === 'line') {
-        //to be implemented when splitting from middle of a line
+        const clickLocation = event.canvasClickPoint;
+        this.splitConnectedLineAtPointOnLine(selectedObject, selectedAnnotationGroup, clickLocation);
       }
       else {
         this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
@@ -81,6 +84,10 @@ export class AnnotationSplitProcessor {
       this.setNewGroupProperties(obj, newGroupId);
     });
 
+    selectedAnnotationGroup.forEach( (obj, index) => {
+      obj.ordinal = index + 1; // Fix ordinals for split groups
+    });
+
     const line = newGroup[newGroup.length - 1];
 
     //Create new circle
@@ -95,7 +102,7 @@ export class AnnotationSplitProcessor {
     const lineAfterSplit = selectedAnnotationGroup[1];
     Connection.disconnect(newCircle,lineAfterSplit.id);
 
-    //disconnect existing cirlce from line
+    //disconnect existing circle from line
     Connection.disconnect(circleToSplitFrom,line.id);
 
     const saveObjects = [{group: selectedAnnotationGroup, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
@@ -139,5 +146,14 @@ export class AnnotationSplitProcessor {
     obj.groupId = newGroupId;
     delete obj.takeoffId;
     this.utilities.setObjectSpecialStyle(obj);
+  }
+
+  splitConnectedLineAtPointOnLine(line, annotationGroup, clickLocation) {
+    const groupWithNewPoint = this.annotationAddPointProcessor.addPointToLine(annotationGroup, line, clickLocation, false);
+
+    const lineIndex = groupWithNewPoint.indexOf(line);
+    const circleToSplitFrom = groupWithNewPoint[lineIndex + 1];
+
+    this.splitConnectedLineAtACirclePoint(circleToSplitFrom, groupWithNewPoint);
   }
 }

@@ -13,7 +13,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
-  abstract assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
+  abstract assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
@@ -32,7 +32,6 @@ export abstract class StateService {
   abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isAttachmentsSliderOpened$: Observable<boolean>;
   abstract featureServerSideCalculations$: Observable<boolean>;
-  abstract isEditCustomItemsEnabled$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;

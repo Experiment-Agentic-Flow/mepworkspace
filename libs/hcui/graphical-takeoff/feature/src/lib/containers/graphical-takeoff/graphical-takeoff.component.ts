@@ -29,6 +29,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = undefined;
   currentAnnotation: AnnotationGroup;
   isBottomPanelOpen = false;
+  isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
   summaryRouterLink = '/summary';
@@ -299,6 +300,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     return undefined;
+  }
+
+  onActivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = true;
+  }
+
+  onDeactivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = false;
   }
 
   ngOnDestroy(): void {

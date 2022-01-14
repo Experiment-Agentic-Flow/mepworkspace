@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "continue": "Fortsetzen",
     "selectSystems": "Weiter: Systeme",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "nextTakeOff": "Weiter: Stückliste erstellen",
+    "noScaleSet": "Kein Massstab gesetzt"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -66,6 +67,7 @@
     "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
     "noScaleSelected": "Kein Massstab ausgewählt",
+    "uniqueNameValidation": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",
