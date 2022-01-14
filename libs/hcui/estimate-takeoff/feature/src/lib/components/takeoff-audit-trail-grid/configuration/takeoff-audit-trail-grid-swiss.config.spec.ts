@@ -21,30 +21,13 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
+      featureLineItemAttachments$: of()
     };
 
-    const columnDefinitionsStub = {
-      catalogNumber: { dataField: 'catalogNumber' },
-      itemDescription: { dataField: 'itemDescription' },
-      size: { dataField: 'sizeString' },
-      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
-      drawing: { dataField: 'drawingName' },
-      quantity: { dataField: 'quantity' },
-      attachments: { dataField: 'attachments' },
-      price: { dataField: 'unitPrice' },
-      discountMultiplier: { dataField: 'discountMultiplier' },
-      netPrice: { dataField: 'netPrice' },
-      labor: { dataField: 'labor' },
-      pricePerUnit: { dataField: 'priceLaborUnit' },
-      totalPrice: { dataField: 'priceTotal' },
-      totalLabor: { dataField: 'laborTotal' },
-      origin: { dataField: 'origin' },
-      source: { dataField: 'source' },
-    };
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridSwissConfig,
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -76,9 +59,20 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'origin',
       'catalog',
     ];
+
+    const stateService = TestBed.inject(StateService);
+    stateService.estimateWbsTrees$ = of([{
+      id: '1',
+      name: 'Work Breakdown',
+      color: 'red'
+    }]);
+
     const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
 
-    dataFields.every(field => config.options.columns.map(c => c.dataField).includes(field));
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
   });
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for Swiss', () => {
