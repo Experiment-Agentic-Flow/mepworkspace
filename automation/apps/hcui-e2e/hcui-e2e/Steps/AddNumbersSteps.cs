@@ -8,7 +8,7 @@ namespace hcui_e2e.Steps
     [Binding]
     public class AddNumbersSteps
     {
-        public AddNumbersPage addNumbersPage;
+        public AddNumbersPage addNumbersPage = new AddNumbersPage();
 
         [Given(@"the first number is (.*)")]
         public void GivenTheFirstNumberIs(int firstNumber)
