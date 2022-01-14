@@ -170,7 +170,7 @@ const reducer = createReducer(
       const index = updatedSearchResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
       if (index > -1) {
         removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));
-        updateTotals(updatedSearch);        
+        updateTotals(updatedSearch);
         updatedSearchResults[index] = updatedSearch;
       }
     });
@@ -185,9 +185,6 @@ const reducer = createReducer(
 );
 
 function getTotalCounted(matches: Match[]) {
-  if (!matches) {
-    return 0;
-  }
   return matches.reduce((total, match) => (match.counted === true ? ++total : total), 0);
 }
 
