@@ -1,5 +1,5 @@
 <div class="summary-grid-container mep-grid mep-grid-compact">
-  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [groupByColumns]="groupByColumns$ | async"></mep-grid>
+  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled" [groupByColumns]="groupByColumns$ | async"></mep-grid>
 
   <div *transloco="let t; read:'summary.distributorPricing'">
     <mep-pricing-status *ngIf="supplierPricingEnabled$ | async" data-test="pricing-status"

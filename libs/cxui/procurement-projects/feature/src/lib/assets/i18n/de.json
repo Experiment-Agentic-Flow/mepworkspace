@@ -1,9 +1,12 @@
 ﻿{
+  "boms":"Stücklisten",
   "projectDetails": {
     "startDate": "Startdatum",
     "completionDate": "Abschlussdatum",
     "createdOn": "Erstellt am",
     "createdBy": "Erstellt von",
     "address":"Adresse"
-  }
+  },
+  "projects":"Projekte",
+  "bomList":"Stückliste"
 }

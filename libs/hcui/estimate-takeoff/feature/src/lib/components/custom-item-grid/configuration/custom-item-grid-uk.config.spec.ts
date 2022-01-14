@@ -10,12 +10,11 @@ import { CustomItemGridUkConfig } from './custom-item-grid-uk.config';
 describe('CustomItemGridUkConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() { },
+      translate() {},
     };
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
-      isEditCustomItemsEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);

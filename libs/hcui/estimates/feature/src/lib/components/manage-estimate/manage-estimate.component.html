@@ -176,13 +176,13 @@
         </div>
 
         <div class="form-group" *ngIf="isProjectSelectionEnabled">
-          <label class="theme-input-label t-input-required-asterisk">{{ t('mepEstimates.selectProject') }} </label>
+          <label class="theme-input-label" [ngClass]="{ 't-input-required-asterisk': isProjectRequired }">{{ t('mepEstimates.selectProject') }} </label>
           <ng-select
             id="estimateProjects"
             class="estimate-project-select"
             [items]="projects"
-            formControlName="selectedProject"
-            placeholder="{{ t('mepEstimates.projectPlaceholder') }}"
+            formControlName="projectSelector"
+            [placeholder]="projectSelectorPlaceholder"
             bindLabel="name"
             [multiple]="false"
             [clearable]="false"
