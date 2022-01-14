@@ -13,7 +13,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
-  abstract assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
+  abstract assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;

@@ -1,61 +1,52 @@
-<div
-  id="projectDetails"
-  fxLayout="row"
-  fxFlexFill
-  fxLayoutAlign="none"
-  *transloco="let t; read: 'procurementProjects.projectDetails'"
->
-  <div id="projectDetailsPanel" fxFlex="25">
-    <div class="projectAtributes">
-      <h2 class="title">{{ projectDetails.projectName }}</h2>
+<div id="projectDetailsPanel" *transloco="let t; read: 'procurementProjects.projectDetails'">
+  <div class="projectAtributes">
+    <h2 class="title">{{ projectDetails.projectName }}</h2>
 
-      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
-        <div fxFlex="38">
-          <label class="label-text">{{ t('startDate') }}</label>
-        </div>
-        <div fxFlex>
-          <label>{{ projectDetails.startDate | date: 'dd/MM/yyyy' }}</label>
-        </div>
+    <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+      <div fxFlex="38">
+        <label class="label-text">{{ t('startDate') }}</label>
       </div>
-      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
-        <div fxFlex="38">
-          <label class="label-text">{{ t('completionDate') }}</label>
-        </div>
-        <div fxFlex>
-          <label>{{ projectDetails.completionDate | date: 'dd/MM/yyyy' }}</label>
-        </div>
-      </div>
-      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
-        <div fxFlex="38">
-          <label class="label-text">{{ t('createdOn') }}</label>
-        </div>
-        <div fxFlex>
-          <label>{{ projectDetails.createdOn | date: 'dd/MM/yyyy' }}</label>
-        </div>
-      </div>
-      <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
-        <div fxFlex="38">
-          <label class="label-text">{{ t('createdBy') }}</label>
-        </div>
-        <div fxFlex>
-          <label>{{ projectDetails.createdBy }}</label>
-        </div>
+      <div fxFlex>
+        <label>{{ projectDetails.startDate | date: 'dd/MM/yyyy' }}</label>
       </div>
     </div>
-    <div class="separator"></div>
-    <div class="label-pair">
-      <div>
-        <label class="label-text-address">{{ t('address') }}</label>
+    <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+      <div fxFlex="38">
+        <label class="label-text">{{ t('completionDate') }}</label>
       </div>
-      <div>
-        <label>{{ projectDetails.address }}</label>
+      <div fxFlex>
+        <label>{{ projectDetails.completionDate | date: 'dd/MM/yyyy' }}</label>
       </div>
     </div>
-    <div class="separator"></div>
-    <div>
-      <div id="distibutorsTitle">{{ t('distributors') }}</div>
-      <mep-cxui-project-distributors-grid></mep-cxui-project-distributors-grid>
+    <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+      <div fxFlex="38">
+        <label class="label-text">{{ t('createdOn') }}</label>
+      </div>
+      <div fxFlex>
+        <label>{{ projectDetails.createdOn | date: 'dd/MM/yyyy' }}</label>
+      </div>
+    </div>
+    <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
+      <div fxFlex="38">
+        <label class="label-text">{{ t('createdBy') }}</label>
+      </div>
+      <div fxFlex>
+        <label>{{ projectDetails.createdBy }}</label>
+      </div>
     </div>
   </div>
-  <div fxFlex></div>
+  <div class="separator"></div>
+  <div class="label-pair">
+    <div>
+      <label class="label-text-address">{{ t('address') }}</label>
+    </div>
+    <div>
+      <label>{{ projectDetails.address }}</label>
+    </div>
+  </div>
+  <div class="separator"></div>
+  <div>
+    <div id="distibutorsTitle">{{ t('distributors') }}</div>
+    <mep-cxui-project-distributors-grid></mep-cxui-project-distributors-grid>
+  </div>
 </div>
