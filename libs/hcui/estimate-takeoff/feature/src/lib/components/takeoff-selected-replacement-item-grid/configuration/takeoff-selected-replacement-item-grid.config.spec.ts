@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
@@ -14,22 +15,13 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       isAutomaticFittingsEnabled$: of(),
     };
-    const columnDefinitionsStub = {
-      catalogNumber: { dataField: 'catalogNumber' },
-      itemDescription: { dataField: 'itemDescription' },
-      size: { dataField: 'sizeString' },
-      itemIs: { dataField: 'measureType' },
-      itemType: { dataField: 'itemType' },
-      manufacturer: { dataField: 'manufacturer' },
-      price: { dataField: 'unitPrice' },
-      labor: { dataField: 'labor' },
-      pricePerUnit: { dataField: 'priceLaborUnit' },
-    };
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         TakeoffSelectedReplacementItemGridConfig,
-        { provide: TakeoffSelectedReplacementItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        TakeoffSelectedReplacementItemGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -56,6 +48,9 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
     ];
     const config = TestBed.inject(TakeoffSelectedReplacementItemGridConfig);
 
-    dataFields.every((field) => config.options.columns.map((c) => c.dataField).includes(field));
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
   });
 });
