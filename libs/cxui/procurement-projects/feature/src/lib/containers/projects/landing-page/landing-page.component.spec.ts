@@ -1,9 +1,9 @@
-import { ProjectDetailsComponent } from './../../../components/project-details/project-details.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { LandingPageComponent } from './landing-page.component';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
+import { CardComponent, ProjectDetailsComponent } from '@hcworkspace/cxui/procurement-projects/feature';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -17,7 +17,7 @@ describe('LandingPageComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [LandingPageComponent, MockComponent(ProjectDetailsComponent)],
+      declarations: [LandingPageComponent, MockComponent(ProjectDetailsComponent), MockComponent(CardComponent)],
       providers: [{ provide: ActivatedRoute, useValue: activatedRouteMock }],
     }).compileComponents();
   });
