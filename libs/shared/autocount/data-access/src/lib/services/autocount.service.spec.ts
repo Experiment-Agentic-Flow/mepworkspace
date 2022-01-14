@@ -115,6 +115,25 @@ describe('AutocountService', () => {
     });
   });
 
+  describe('deletePatternSubSearchResult', () => {
+    it('should delete the subSearch on the server side', (done) => {
+      const searchId = 'search-Id';
+      const subSearchId = 'sub-search-Id';
+
+      autocountService.deletePatternSubSearchResult(searchId, subSearchId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`autocount-uri/pattern/${searchId}/sub/${subSearchId}`);
+
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.url).toEqual(`autocount-uri/pattern/${searchId}/sub/${subSearchId}`);
+      req.flush({ data: true });
+    });
+  });
+
   describe('deletePatternSearchResultMatches', () => {
     it('should delete the pattern match on the server side', (done) => {
       const searchId = 'search-Id';
@@ -156,5 +175,4 @@ describe('AutocountService', () => {
       req.flush({ data: [testSearch] });
     });
   });
-
 });

@@ -1223,21 +1223,7 @@ describe('TakeoffAddItemComponent', () => {
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set isCountMeasureType$ with true when measureType of the selectedItem is count', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Count });
-
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const emits = [];
-    component.isCountMeasureType$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should set isCountMeasureType$ with false when measureType of the selectedItem is not count', () => {
+  it('should set isLengthMeasureType$ with true when measureType of the selectedItem is length', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
 
@@ -1246,13 +1232,41 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     const emits = [];
-    component.isCountMeasureType$.subscribe((result) => emits.push(result));
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set isLengthMeasureType$ with false when measureType of the selectedItem is not length', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Count });
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should set isLengthMeasureType$ with false when measureType of the selectedItem is undefined', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(false);
   });
 
   describe('automatic fittings toggle flags', () => {
-    it('should set isAutoFittingsToggleVisible$ when isAutomaticFittingsEnabled$ and isCountMeasureType$ observables emit', () => {
+    it('should set isAutoFittingsToggleVisible$ when isAutomaticFittingsEnabled$ and isLengthMeasureType$ observables emit', () => {
       const expectedToggleVisibility = true;
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));

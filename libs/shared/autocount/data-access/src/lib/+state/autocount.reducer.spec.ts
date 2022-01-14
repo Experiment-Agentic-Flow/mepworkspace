@@ -4,6 +4,8 @@ import {
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
+  deletePatternSubSearch,
+  deletePatternSubSearchFailure,
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
@@ -248,6 +250,90 @@ describe('Autocount Reducer', () => {
 
       expect(result.deletedSearchIds.includes('search-Id1')).toBeFalsy();
       expect(result.deletedSearchIds.includes('search-Id2')).toBeTruthy();
+    });
+  });
+
+  describe('on deletePatternSubSearch', () => {
+    it('should remove subSearch from primary and insert subSearchId into deletedSubSearchIdsSet collection', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            name: 'new search 1',
+            subSearches: [
+              { searchId: 'sub-search-Id1', name: 'sub search 1' },
+              { searchId: 'sub-search-Id2', name: 'sub search 2' },
+            ],
+          },
+        ],
+        deletedSearchIds: [],
+        deletedSubSearchIds: [],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSubSearch('search-Id1', 'sub-search-Id1'));
+
+      expect(result.activeDrawingSearches).toEqual([
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          subSearches: [{ searchId: 'sub-search-Id2', name: 'sub search 2' }],
+        } as SearchResult,
+      ]);
+      expect(result.deletedSubSearchIds.includes('sub-search-Id1')).toBeTruthy();
+      expect(result.deletedSubSearchIds.includes('sub-search-Id2')).toBeFalsy();
+    });
+
+    it('should NOT remove subSearch from primary if primary search does not exist for parameter = "searchId"', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            name: 'new search 1',
+            subSearches: [
+              { searchId: 'sub-search-Id1', name: 'sub search 1' },
+              { searchId: 'sub-search-Id2', name: 'sub search 2' },
+            ],
+          },
+        ],
+        deletedSearchIds: [],
+        deletedSubSearchIds: [],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSubSearch('search-Id-OTHER', 'sub-search-Id1'));
+
+      expect(result.activeDrawingSearches).toEqual([
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          subSearches: [
+            { searchId: 'sub-search-Id1', name: 'sub search 1' },
+            { searchId: 'sub-search-Id2', name: 'sub search 2' },
+          ],
+        } as SearchResult,
+      ]);
+      expect(result.deletedSubSearchIds.includes('sub-search-Id1')).toBeTruthy();
+      expect(result.deletedSubSearchIds.includes('sub-search-Id2')).toBeFalsy();
+    });
+  });
+
+  describe('on deletePatternSubSearchFailure', () => {
+    it('should remove subSearchId from the "deletedSubSearchIds" collection', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [],
+        deletedSearchIds: ['search-Id1', 'search-Id2'],
+        deletedSubSearchIds: ['sub-search-Id1', 'sub-search-Id2'],
+      } as AutocountState;
+
+      const result = autocountReducer(
+        state,
+        deletePatternSubSearchFailure({ searchId: 'search-Id1', subSearchId: 'sub-search-Id1', error: {} })
+      );
+
+      expect(result.deletedSubSearchIds.includes('sub-search-Id1')).toBeFalsy();
+      expect(result.deletedSubSearchIds.includes('sub-search-Id2')).toBeTruthy();
     });
   });
 
