@@ -1,10 +1,9 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG,TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
@@ -12,13 +11,6 @@ import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-
-
-@Component({ selector: 'mep-file-upload', template: '' })
-class FileUploadStubComponent {
-  @Input() uploadUrl: string;
-  @Input() httpHeaders: { Authorization: string };
-}
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -28,7 +20,7 @@ describe('DrawingTabComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[ TranslocoTestingModule,TranslocoLocaleModule.init(), NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
-      declarations: [ DrawingTabComponent, FileUploadStubComponent, MockComponent(DrawingListComponent)],
+      declarations: [ DrawingTabComponent, MockComponent(DrawingListComponent)],
       providers: [
         {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: StateService, useValue: {
@@ -94,24 +86,6 @@ describe('DrawingTabComponent', () => {
     expect(deleteDrawingSpy).toHaveBeenCalledWith(
       new DrawingListModel({name: "test"} as Drawing)
     );
-  });
-
-  it('handleFileUploadComplete should emit the convertId when called', () => {
-    const uploadSpy = spyOn(component.fileUploadComplete, 'emit');
-    const event = { response: {}, file: {} } as FileUploadedEvent<{ convertId: string }>;
-    component.handleFileUploadComplete(event);
-
-    expect(uploadSpy).toHaveBeenCalledWith(event);
-  });
-
-  it('fileUploadError should emit the error event when called', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const uploadSpy = spyOn(component.fileUploadError, 'emit');
-   // const stateSpy = spyOn(stateService, "clearSession");
-    const event = { httpStatus: 401 } as FileUploadErrorEvent;
-    component.handleFileUploadError(event);
-
-    expect(uploadSpy).toHaveBeenCalledWith(event);
   });
 
   it('handleDrawingSearch() should set and emit the search text', () => {
