@@ -1,16 +1,19 @@
 import { Injectable } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { combineLatest, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
+export const signalR = {
+  HubConnectionBuilder,
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export class TrimbleNotificationsService {
-  connection: HubConnection = null;
+  private connection: HubConnection = null;
 
   private conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
   conversionError$ = this.conversionErrorSubject.asObservable();
@@ -20,11 +23,7 @@ export class TrimbleNotificationsService {
 
   private readonly hubName = 'Notify';
 
-  constructor(
-    private drawingsConfig: DrawingsDataAccessConfig,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private stateService: StateService
-  ) {}
+  constructor(private drawingsConfig: DrawingsDataAccessConfig, private stateService: StateService) {}
 
   startConnection() {
     combineLatest([this.stateService.currentUserId$, this.stateService.authToken$])
@@ -43,7 +42,7 @@ export class TrimbleNotificationsService {
       return;
     }
 
-    this.connection = new HubConnectionBuilder()
+    this.connection = new signalR.HubConnectionBuilder()
       .withUrl(`${this.drawingsConfig.trimbleNotificationsURI}/notification?userId=${userId}&authToken=${authToken}`)
       .configureLogging(LogLevel.Information)
       .build();
@@ -62,19 +61,18 @@ export class TrimbleNotificationsService {
   }
 
   private cleanup() {
-    this.connection?.off(this.hubName);
+    this.connection.off(this.hubName);
   }
 
   private notify(message: { group: string; service: string; command: string; parameters: { [key: string]: string } }) {
     console.debug('SignalR notification message received.', message);
     if (!message) {
-      console.warn('Invalid SignalR notification message.', message);
+      console.warn('Invalid SignalR notification message.');
       return;
     }
 
     switch (message.command) {
       case SIGNALR_COMMANDS.drawingCreated:
-        console.warn('drawingCreated', message.parameters);
         this.drawingCreatedSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['estimateId'],
@@ -82,7 +80,6 @@ export class TrimbleNotificationsService {
         });
         break;
       case SIGNALR_COMMANDS.conversionError:
-        console.warn('conversionFailed', message.parameters);
         this.conversionErrorSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['jobId'],
