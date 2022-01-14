@@ -28,6 +28,7 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
   DrawingsLoadError,
@@ -52,6 +53,7 @@ import {
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
   LoadDrawingScales,
+  LowPriorityRefreshDrawings,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   RefreshDrawings,
@@ -295,6 +297,59 @@ describe('DrawingsEffects', () => {
           a: new BeginConversionError('sad thing', 'drawing-id'),
         })
       );
+    });
+  });
+
+  describe('drawingCreated$', () => {
+    it('should dispatch nothing if estimate is different and file is not converted', () => {
+      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'not-estimate-id', false) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('---|'));
+    });
+
+    it('should only dispatch LowPriorityRefreshDrawings if estimate is the same and file is not converted', () => {
+      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'estimate-id', false) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-a-|', {
+        a: new LowPriorityRefreshDrawings('estimate-id'),
+      }));
+    });
+
+    it('should only dispatch ConvertDrawingSuccess if estimate is different and file is converted', () => {
+      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'not-estimate-id', true) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-a-|', {
+        a: new ConvertDrawingSuccess(null),
+      }));
+    });
+
+    it('should dispatch both LowPriorityRefreshDrawings and ConvertDrawingSuccess if estimate is the same and file is converted', () => {
+      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
+        return of({});
+      });
+      actions$ = hot('-a---|', { a: new DrawingCreated('drawing-id', 'estimate-id', true) });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-(ab)|', {
+        a: new LowPriorityRefreshDrawings('estimate-id'),
+        b: new ConvertDrawingSuccess(null),
+      }));
     });
   });
 

@@ -25,7 +25,6 @@ export class DrawingsService {
     private httpClient: HttpClient) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    console.warn('getDrawingsForEstimate')
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 

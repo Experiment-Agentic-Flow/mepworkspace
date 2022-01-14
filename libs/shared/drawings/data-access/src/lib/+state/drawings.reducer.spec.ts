@@ -135,15 +135,34 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('ConvertDrawingSuccess - should remove the drawing from the conversion list', () => {
-      const state = {
-        convertingList: [
-          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
-        ],
-      };
+    describe('ConvertDrawingSuccess', () => {
+      it('if convertId is null, should remove the first drawing from the conversion list', () => {
+        const state = {
+          convertingList: [
+            <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+            <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+          ],
+        };
 
-      const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
-      expect(result.convertingList).toEqual([]);
+        const result = drawingsReducer(<any>state, new ConvertDrawingSuccess(null));
+        expect(result.convertingList).toEqual([
+          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ]);
+      });
+
+      it('if convertId is not null, should remove the drawing from the conversion list', () => {
+        const state = {
+          convertingList: [
+            <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+            <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+          ],
+        };
+
+        const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
+        expect(result.convertingList).toEqual([
+          <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
+        ]);
+      });
     });
 
     it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {

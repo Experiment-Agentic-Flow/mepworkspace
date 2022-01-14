@@ -4,7 +4,6 @@ import { Drawing } from '../models/drawing-model';
 
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
-import { HttpEvent } from '@angular/common/http';
 import { Page } from '../models/conversion-result';
 import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
@@ -140,7 +139,7 @@ export class ConvertDrawingError implements Action {
 export class ConvertDrawingSuccess implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
 
-  constructor(public convertId?: string) { }
+  constructor(public convertId: string) { }
 }
 
 export class DrawingCreated implements Action {

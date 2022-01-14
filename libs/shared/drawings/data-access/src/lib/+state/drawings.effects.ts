@@ -175,7 +175,6 @@ export class DrawingsEffects {
       mergeMap(([action, selectedEstimateId]) => {
         const result: (LowPriorityRefreshDrawings | ConvertDrawingSuccess)[] = [];
         if (selectedEstimateId === action.estimateId) {
-          console.warn('result.push(new LowPriorityRefreshDrawings(action.estimateId));');
           result.push(new LowPriorityRefreshDrawings(action.estimateId));
         }
         if (action.isFileConverted) {
