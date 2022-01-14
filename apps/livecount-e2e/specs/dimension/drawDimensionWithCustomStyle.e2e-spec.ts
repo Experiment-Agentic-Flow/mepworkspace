@@ -47,8 +47,8 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
   });
 
   afterAll(async () => {
-    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
-    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
+    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0);
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
@@ -61,7 +61,7 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
       await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false,);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 200)
+      await browser.sleep(500);
       await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
       await browser.sleep(500);
     });
@@ -70,9 +70,8 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(LayerName);
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/8" = 1\''); 
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('95.13 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor'); 
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('25 ft');
     });
   });
 
