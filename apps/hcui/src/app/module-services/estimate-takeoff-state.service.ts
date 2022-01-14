@@ -25,7 +25,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  assemblyAddItemFavoritesContentProviders$: Observable<ContentProvider[]>;
+  assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -63,7 +63,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-    this.assemblyAddItemFavoritesContentProviders$ = this.contentProviderFactory.assemblyAddItemFavoritesContentProviders$;
+    this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.assemblyFavoritesContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
