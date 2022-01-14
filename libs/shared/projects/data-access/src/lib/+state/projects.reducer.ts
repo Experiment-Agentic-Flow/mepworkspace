@@ -30,16 +30,17 @@ export const reducer = createReducer(
     ...state,
     projects: action.projects ?? [],
   })),
-  on(
-    ProjectsActions.createProjectSuccess,
-    ProjectsActions.createProjectFromEstimateCreationSuccess,
-    (state, action) => ({
-      ...state,
-      projects: [...(state.projects ?? []), action.payload],
-      projectStatus: ProjectStatus.CreateProjectSuccess,
-      selectedProjectId: action.payload.id,
-    })
-  ),
+  on(ProjectsActions.createProjectSuccess, (state, action) => ({
+    ...state,
+    projects: [...(state.projects ?? []), action.payload],
+    projectStatus: ProjectStatus.CreateProjectSuccess,
+    selectedProjectId: action.payload.id,
+  })),
+  on(ProjectsActions.createProjectFromEstimateCreationSuccess, (state, action) => ({
+    ...state,
+    projects: [...(state.projects ?? []), action.payload],
+    projectStatus: ProjectStatus.CreateProjectSuccess,
+  })),
   on(ProjectsActions.createProject, (state) => ({
     ...state,
     projectStatus: ProjectStatus.CreateProjectPending,
@@ -70,6 +71,10 @@ export const reducer = createReducer(
     ...state,
     projectStatus: ProjectStatus.DeleteProjectPending,
   })),
+  on(ProjectsActions.deleteProjectFinished, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.Undefined,
+  })),
   on(ProjectsActions.deleteProjectError, (state) => ({
     ...state,
     projectStatus: ProjectStatus.DeleteProjectFailed,
@@ -81,7 +86,6 @@ export const reducer = createReducer(
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
-    projectStatus: ProjectStatus.Undefined,
   })),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,

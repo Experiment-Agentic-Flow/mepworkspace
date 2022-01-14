@@ -369,18 +369,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    if (this.getControlValue('projectSelector').isCreateNewProjectOption) {
+    let projectSelectorValue = this.getControlValue('projectSelector');
+    if (projectSelectorValue && projectSelectorValue.isCreateNewProjectOption) {
       this.estimateFacade.manageEstimateWithNewProject(
         this.estimateViewModel,
         this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
       );
-
-      //this.estimateStateService.createProject(this.estimateViewModel.name);
-
       return;
     }
 
     if (this.isNewEstimate) {
+      this.estimateStateService.setProjectId(this.selectedProjectId);
       this.estimateFacade.createEstimate(this.estimateViewModel);
       this.estimateStateService.resetUsedWorkBreakdowns();
     } else {
@@ -447,8 +446,5 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
-    if (this.isNewEstimate) {
-      this.estimateStateService.setProjectId(this.selectedProjectId);
-    }
   }
 }
