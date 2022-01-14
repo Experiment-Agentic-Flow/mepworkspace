@@ -27,7 +27,7 @@ export class AnnotationAddPointProcessor {
   //       v           v       v          v         v
   // ------O-------------------O--------------------O------
 
-  addPointToLine(group, selectedObject, canvasClickPoint) {
+  addPointToLine(group, selectedObject, canvasClickPoint, saveImmediately = true) {
 
     // set everything up
     const clickedPoint = new fabric.Point(canvasClickPoint.x, canvasClickPoint.y);
@@ -39,7 +39,7 @@ export class AnnotationAddPointProcessor {
 
     // remove existing connections
     Connection.disconnect(prevCircle, line.id);
-    Connection.disconnect(nextCircle, line.id);
+    Connection.disconnect(nextCircle, line.id); 
 
     // create the new circle
     const circle = this.utilities.cloneDistinct(prevCircle);
@@ -80,8 +80,12 @@ export class AnnotationAddPointProcessor {
     // make the circle clickable and findable on the canvas
     circle.setCoords();
 
-    // and save
-    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
+    // and save (unless we don't want to quite yet as we are still processing the new object)
+    if(saveImmediately) {
+      this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
+    }
+
+    return group;
   }
 
   /**

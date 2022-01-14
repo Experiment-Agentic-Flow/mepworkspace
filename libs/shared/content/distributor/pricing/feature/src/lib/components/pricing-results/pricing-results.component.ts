@@ -126,7 +126,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   private setupPricingResultsTotals() {
     const summaryConfig = {
-      totalsLabelText: 'Totals',
+      totalsLabelText: this.translocoService.translate('distributorPricing.priceResultsPage.totals'),
       groupItems: [
         {
           column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,

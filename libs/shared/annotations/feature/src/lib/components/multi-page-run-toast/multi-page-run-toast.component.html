@@ -1,0 +1,13 @@
+<div class="multiRunToastContainer" *transloco="let t; read: 'sharedAnnotations.multiPageRun.toast'">
+  <mep-toast-notification id="multiRunToast" [isShown]="isShown">
+    <ng-template #toastContent>
+      <div>{{ t('toastContent') }}</div>
+    </ng-template>
+
+    <ng-template #toastButtons>
+      <button id="cancelSearchButton" type="button" (click)="onToastClosed()">
+        {{ t('cancelButton') }}
+      </button>
+    </ng-template>
+  </mep-toast-notification>
+</div>

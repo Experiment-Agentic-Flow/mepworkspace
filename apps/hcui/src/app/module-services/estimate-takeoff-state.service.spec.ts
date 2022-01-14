@@ -7,13 +7,17 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateTakeoffStateService', () => {
-  const contentProviderFactoryStub = <any>{};
+  const contentProviderFactoryStub = <any>{
+    get assemblyFavoritesContentProviders$() {
+      return EMPTY;
+    },
+  };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
       return EMPTY;
@@ -136,6 +140,21 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(result[0]).toEqual(expectedWbsReferenceData);
     });
+  });
+
+  it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
+    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+    const expectedFavoritesContentProvider = <ContentProvider[]> [ {
+      providerKey: 'noAssembliesFavorites',
+      contentSearchConfig: <any> { providerName: 'favorites' },
+    }];
+    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(of(expectedFavoritesContentProvider));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.assemblyFavoritesContentProviders$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedFavoritesContentProvider);
   });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {

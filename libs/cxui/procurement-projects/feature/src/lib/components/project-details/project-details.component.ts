@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { CxuiProcurementProjectDetails } from '@hcworkspace/cxui/procurement-projects/model';
+import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
-  selector: 'mep-cxui-project-details',
+  selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent implements OnInit {
-  projectDetails: CxuiProcurementProjectDetails;
+  projectDetails: ProjectDetailsModel;
   constructor() {}
 
   ngOnInit(): void {
