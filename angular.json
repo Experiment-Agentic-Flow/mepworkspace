@@ -1134,6 +1134,7 @@
                   "with": "apps/hangers/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1160,6 +1161,7 @@
                   "with": "apps/hangers/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1186,6 +1188,7 @@
                   "with": "apps/hangers/src/environments/environment.stg.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -1212,6 +1215,7 @@
                   "with": "apps/hangers/src/environments/environment.local.ts"
                 }
               ],
+              "index": "apps/hangers/src/index/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4716,7 +4720,7 @@
         }
       },
       "schematics": {
-        "@schematics/angular:component": {
+        "@nrwl/angular:component": {
           "style": "scss"
         }
       },
@@ -6034,7 +6038,7 @@
         }
       },
       "schematics": {
-        "@schematics/angular:component": {
+        "@nrwl/angular:component": {
           "style": "scss"
         }
       },
@@ -6943,6 +6947,44 @@
       "tags": [
         "scope:shared",
         "type:model"
+      ]
+    },
+    "hcui-projects-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/data-access",
+      "sourceRoot": "libs/hcui/projects/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/projects/data-access/tsconfig.lib.json",
+              "libs/hcui/projects/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/hcui-projects-data-access"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
       ]
     },
     "shared-projects-data-access": {

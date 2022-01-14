@@ -11,6 +11,7 @@ import {
   ClearCustomerState,
   ClearLicenseState,
   CustomerActionTypes,
+  CustomerClaimAdded,
   CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
@@ -26,6 +27,7 @@ import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -78,7 +80,7 @@ export class LoginEffects {
     ofType(LicenseActionTypes.SameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
-    
+
   //Note: this actually needed to be navigated to create trial page
   //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(() => this.actions$.pipe(
@@ -86,8 +88,13 @@ export class LoginEffects {
     tap(() => this.navigateToApiError())
   ), { dispatch: false });
 
-  checkoutLicense$ = createEffect(() => this.actions$.pipe(
+  getAcceptanceTermsStatus$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
+    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
+  ));
+
+  checkoutLicense$ = createEffect(() => this.actions$.pipe(
+    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
     withLatestFrom(this.customerFacade.sku$),
     map(([_, sku]) => new CheckoutLicense(sku))
   ));

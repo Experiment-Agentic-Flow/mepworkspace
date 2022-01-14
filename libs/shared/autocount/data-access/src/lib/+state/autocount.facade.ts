@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Match, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -13,6 +13,7 @@ export class AutocountFacade {
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
+  isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
 
   constructor(private store: Store<AutocountPartialState>) {}
 
@@ -39,8 +40,12 @@ export class AutocountFacade {
   setTranslationLoaded(isTranslationLoaded: boolean) {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
-  
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean )  {
-    this.store.dispatch(AutocountActions.changeMatchSelection({searchId, className, isSelected}));
+
+  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
+    this.store.dispatch(AutocountActions.changeMatchSelection({ searchId, className, isSelected }));
+  }
+
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, counts }));
   }
 }
