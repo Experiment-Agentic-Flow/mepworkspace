@@ -1102,12 +1102,12 @@ describe('CanvasManager', () => {
     });
   });
   
-  describe('setPointText', () => {
+  describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => [...objects]);
-      canvasManager.setPointText(true);
+      canvasManager.togglePointText(true);
       spyOn(canvasManager, 'bindObjectDecorations');
 
       canvasManager.bindObjectDecorations();
@@ -1121,7 +1121,7 @@ describe('CanvasManager', () => {
     it('should not call bindObjectDecorations ', () => {
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
-      canvasManager.setPointText(true);
+      canvasManager.togglePointText(true);
       spyOn(canvasManager, 'bindObjectDecorations');
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -1129,14 +1129,6 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
 
-    });
-  });
-
-  describe('showPointText', () => {
-    it('should set showPointText to config', () => {
-      canvasManager.showPointText(true);
-
-      expect(Config.showPointText).toBeTruthy();
     });
   });
 
