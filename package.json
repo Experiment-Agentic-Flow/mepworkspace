@@ -42,7 +42,7 @@
     "@angular/compiler": "12.2.0",
     "@angular/core": "12.2.0",
     "@angular/elements": "12.2.0",
-    "@angular/flex-layout": "11.0.0-beta.33",
+    "@angular/flex-layout": "^13.0.0-beta.36",
     "@angular/forms": "12.2.0",
     "@angular/localize": "10.2.4",
     "@angular/material": "12.2.0",
