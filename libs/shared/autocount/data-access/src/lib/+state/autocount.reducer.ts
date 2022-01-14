@@ -10,6 +10,7 @@ import {
   loadSearchesSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
+  updateCountsSuccess,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -20,6 +21,7 @@ export interface AutocountState {
   deletedSearchIds: Array<string>;
   selectedSearchId: string;
   isTranslationLoaded: boolean;
+  isCountedUpdated: boolean;
 }
 
 export interface AutocountPartialState {
@@ -32,6 +34,7 @@ export const initialState: AutocountState = {
   deletedSearchIds: [],
   selectedSearchId: null,
   isTranslationLoaded: false,
+  isCountedUpdated: false
 };
 
 const reducer = createReducer(
@@ -57,6 +60,7 @@ const reducer = createReducer(
         ...state,
         activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
         deletedSearchIds: [...toDeleteIds],
+        isCountedUpdated: false
       };
     }
     return state;
@@ -122,6 +126,21 @@ const reducer = createReducer(
       activeDrawingSearches: activeSearches,
     };
 
+    return state;
+  }),
+  on(updateCountsSuccess, (state, action) => {
+    let updatedSerachResults = _.cloneDeep(state.activeDrawingSearches);
+    action.searchResults.forEach((updatedSearch) => {
+      const index = updatedSerachResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
+      if (index > -1) {
+        updatedSerachResults[index] = updatedSearch;
+      }
+    });
+    state = {
+      ...state,
+      activeDrawingSearches: updatedSerachResults,
+      isCountedUpdated: true
+    };
     return state;
   })
 );
