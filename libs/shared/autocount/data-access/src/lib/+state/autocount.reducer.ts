@@ -116,7 +116,7 @@ const reducer = createReducer(
     const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
     deletedSubSearchIdsSet.delete(action.subSearchId);
 
-    state = { ...state, deletedSearchIds: [...deletedSubSearchIdsSet] };
+    state = { ...state, deletedSubSearchIds: [...deletedSubSearchIdsSet] };
 
     return state;
   }),
