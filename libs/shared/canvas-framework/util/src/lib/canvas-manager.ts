@@ -64,6 +64,11 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -1926,11 +1931,6 @@ export class CanvasManager {
       data: { reviewAnnotations: reviewAnnotations },
     });
   }
-
-  private potentialCountGroupTypes = [
-    AnnotationsConstants.GROUP_TYPE.pointGroup,
-    AnnotationsConstants.GROUP_TYPE.searchResults,
-  ];
 
   public getExistingCounts(): Count[] {
     const counts: Count[] = [];

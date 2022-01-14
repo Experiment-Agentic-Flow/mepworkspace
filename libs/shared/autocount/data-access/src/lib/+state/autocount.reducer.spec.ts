@@ -82,7 +82,9 @@ describe('Autocount Reducer', () => {
       );
 
       expect(result.activeDrawingUrl).toBe('test-url');
-      expect(result.activeDrawingSearches).toEqual([{ searchId: 'search-Id2', name: 'new search 2' } as SearchResult]);
+      expect(result.activeDrawingSearches).toEqual([
+        { searchId: 'search-Id2', name: 'new search 2', totalCounted: 0 } as SearchResult,
+      ]);
     });
 
     it('should NOT update activeDrawingSearches if url is NOT active', () => {
@@ -124,6 +126,55 @@ describe('Autocount Reducer', () => {
       );
 
       expect(result.isCountedUpdated).toEqual(false);
+    });
+
+    it('should update total counted', () => {
+      const activeDrawingSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [
+            { className: 'match1', counted: true },
+            { className: 'match2' },
+            { className: 'match3', counted: true },
+          ],
+        },
+        {
+          searchId: 'search-Id2',
+          name: 'new search 2',
+          matches: [{ className: 'match1' }, { className: 'match2' }, { className: 'match3' }],
+          subSearches: [
+            {
+              searchId: 'search-Id21',
+              name: 'new search 21',
+              matches: [
+                { className: 'match11', counted: true },
+                { className: 'match21' },
+                { className: 'match31', counted: true },
+              ],
+            },
+          ],
+        },
+      ] as SearchResult[];
+
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [],
+        deletedSearchIds: [],
+        isCountedUpdated: true,
+      } as AutocountState;
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: activeDrawingSearches,
+        })
+      );
+
+      expect(result.activeDrawingSearches[0].totalCounted).toEqual(2);
+      expect(result.activeDrawingSearches[1].totalCounted).toEqual(0);
+      expect(result.activeDrawingSearches[1].subSearches[0].totalCounted).toEqual(2);
     });
   });
 
@@ -399,6 +450,47 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, updateCountsSuccess({ searchResults: updateCountedResult }));
 
       expect(result.isCountedUpdated).toEqual(true);
+    });
+
+    it('should update total counted', () => {
+      const updateCountedResult = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [
+            { className: 'match1', counted: true },
+            { className: 'match2' },
+            { className: 'match3', counted: true },
+          ],
+        },
+        {
+          searchId: 'search-Id2',
+          name: 'new search 2',
+          matches: [{ className: 'match1' }, { className: 'match2' }, { className: 'match3' }],
+          subSearches: [
+            {
+              searchId: 'search-Id21',
+              name: 'new search 21',
+              matches: [
+                { className: 'match11', counted: true },
+                { className: 'match21' },
+                { className: 'match31', counted: true },
+              ],
+            },
+          ],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        updateCountsSuccess({
+          searchResults: updateCountedResult,
+        })
+      );
+
+      expect(result.activeDrawingSearches[0].totalCounted).toEqual(2);
+      expect(result.activeDrawingSearches[1].totalCounted).toEqual(0);
+      expect(result.activeDrawingSearches[1].subSearches[0].totalCounted).toEqual(2);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
@@ -34,7 +34,7 @@ export const initialState: AutocountState = {
   deletedSearchIds: [],
   selectedSearchId: null,
   isTranslationLoaded: false,
-  isCountedUpdated: false
+  isCountedUpdated: false,
 };
 
 const reducer = createReducer(
@@ -56,11 +56,15 @@ const reducer = createReducer(
         .map((s) => s.searchId)
         .filter((id) => state.deletedSearchIds.includes(id));
 
+      const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
+      searchResults.forEach((search) => {
+        updateTotals(search);
+      });
       state = {
         ...state,
-        activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
+        activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
-        isCountedUpdated: false
+        isCountedUpdated: false,
       };
     }
     return state;
@@ -133,17 +137,33 @@ const reducer = createReducer(
     action.searchResults.forEach((updatedSearch) => {
       const index = updatedSerachResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
       if (index > -1) {
+        updateTotals(updatedSearch);
         updatedSerachResults[index] = updatedSearch;
       }
     });
     state = {
       ...state,
       activeDrawingSearches: updatedSerachResults,
-      isCountedUpdated: true
+      isCountedUpdated: true,
     };
     return state;
   })
 );
+
+function getTotalCounted(matches: Match[]) {
+  if (!matches) {
+    return 0;
+  }
+  return matches.reduce((total, match) => (match.counted === true ? ++total : total), 0);
+}
+
+function updateTotals(search: SearchResult) {
+  search.totalCounted = getTotalCounted(search.matches);
+
+  if (Array.isArray(search.subSearches)) {
+    search.subSearches.forEach((subSearch) => (subSearch.totalCounted = getTotalCounted(subSearch.matches)));
+  }
+}
 
 export function autocountReducer(state: AutocountState | undefined, action: Action) {
   return reducer(state, action);

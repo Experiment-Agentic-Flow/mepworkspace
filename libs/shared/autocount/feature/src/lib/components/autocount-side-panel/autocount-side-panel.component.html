@@ -42,7 +42,7 @@
                 *ngIf="searchResult.isDone"
                 (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
               >
-                {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
+                {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
               <i
                 id="searchItemDelete"
@@ -78,7 +78,7 @@
                       *ngIf="subSearchResult.isDone"
                       (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                     >
-                      {{ subSearchResult.matches?.length }}/{{ subSearchResult.matches?.length }}
+                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{ subSearchResult.matches?.length }}
                     </div>
                     <i id="subSearchItemDelete" class="ticons ticons-trash_outline"></i>
                   </div>
