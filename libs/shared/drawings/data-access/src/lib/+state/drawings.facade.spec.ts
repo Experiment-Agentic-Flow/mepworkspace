@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
@@ -36,13 +37,16 @@ import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
+  let trimbleNotificationsService: TrimbleNotificationsService;
 
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
+    stateService.useTrimbleConversionService$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
+    trimbleNotificationsService = MockService(TrimbleNotificationsService);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
@@ -50,6 +54,7 @@ describe('DrawingsFacade', () => {
         provideMockStore(),
         { provide: StateService, useFactory: () => stateService },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
       ],
     });
   });

@@ -20,6 +20,7 @@ export enum DrawingsActionTypes {
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
   ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
+  DrawingCreated = '[Drawings] Convert Page Success',
   DrawingLoaded = '[Drawings] Drawing Loaded',
   DrawingsLoaded = '[Drawings] Drawings Loaded',
   DrawingsLoadError = '[Drawings] Drawings Load Error',
@@ -83,6 +84,7 @@ export enum DrawingsActionTypes {
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
 
   RefreshDrawings = '[Drawings] Refresh Drawings',
+  LowPriorityRefreshDrawings = '[Drawings] Low Priority Refresh Drawings',
   RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success',
 
   GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
@@ -132,13 +134,18 @@ export class ConvertDrawing implements Action {
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public convertId) { }
+  constructor(public error, public convertId, public filename) { }
 }
 
 export class ConvertDrawingSuccess implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
 
-  constructor(public convertId) { }
+  constructor(public convertId?: string) { }
+}
+
+export class DrawingCreated implements Action {
+  readonly type = DrawingsActionTypes.DrawingCreated;
+  constructor(public drawingId: string, public estimateId: string, public isFileConverted: boolean) { }
 }
 
 export class DrawingsLoadError implements Action {
@@ -396,6 +403,11 @@ export class RefreshDrawings implements Action {
   constructor(public estimateId: string) {}
 }
 
+export class LowPriorityRefreshDrawings implements Action {
+  readonly type = DrawingsActionTypes.LowPriorityRefreshDrawings;
+  constructor(public estimateId: string) {}
+}
+
 export class RefreshDrawingsSuccess implements Action {
   readonly type = DrawingsActionTypes.RefreshDrawingsSuccess;
   constructor(public payload: Drawing[]) {}
@@ -404,7 +416,7 @@ export class RefreshDrawingsSuccess implements Action {
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
-  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
+  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess | DrawingCreated
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
@@ -422,7 +434,7 @@ export type DrawingsAction =
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
-  | RefreshDrawings | RefreshDrawingsSuccess;
+  | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -487,5 +499,6 @@ export const fromDrawingsActions = {
   QueryUploadedDrawingsSuccess,
 
   RefreshDrawings,
+  LowPriorityRefreshDrawings,
   RefreshDrawingsSuccess
 };

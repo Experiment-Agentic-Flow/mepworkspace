@@ -13,7 +13,7 @@ describe('TrimbleConversionService', () => {
 
   beforeEach(() => {
     drawingsConfig = {
-      drawingsTrimbleConversionURI: 'trimble-conversion-uri',
+      trimbleConversionURI: 'trimble-conversion-uri',
     } as DrawingsDataAccessConfig;
 
     stateService = {
