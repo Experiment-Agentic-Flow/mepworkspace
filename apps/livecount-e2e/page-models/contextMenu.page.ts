@@ -16,6 +16,7 @@ export class ContextMenuPage {
   splitContextMenu = element(by.id('splitMenuItem'))
   toggleAddersContextMenu = element(by.id('toggleAddersMenuItem'));
   commitContextMenu = element(by.id('commitRunMenuItem'));
+  addPointContextMenu = element(by.id('addPointMenuItem'));
 
   public async ClickContextMenuOption(MenuOption) {
     switch (MenuOption) {
@@ -49,6 +50,10 @@ export class ContextMenuPage {
 
       case 'commitRun':
         await this.EventHandler.Click(this.commitContextMenu);
+        break;
+
+      case 'addPoint':
+        await this.EventHandler.Click(this.addPointContextMenu);
         break;
 
       default:
