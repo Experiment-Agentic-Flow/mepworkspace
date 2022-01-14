@@ -109,6 +109,10 @@ exports.config = {
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
     // './performance/drawingUpload/upload100Drawings.e2e-spec.ts',
     // './performance/drawingUpload/upload200Drawings.e2e-spec.ts',
+    // './performance/canvas/launchCanvas500Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas1000Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas2500Annotations.e2e-spec.ts',
+    // './performance/canvas/launchCanvas5000Annotations.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
