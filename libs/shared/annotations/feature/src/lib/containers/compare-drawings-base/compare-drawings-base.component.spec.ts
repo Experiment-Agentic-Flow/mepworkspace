@@ -56,11 +56,8 @@ describe('CompareDrawingsBaseComponent', () => {
   it('should update the settings for sidebar when updateSideBarSettings is called', fakeAsync(() => {
     spyOn(navigationFacade,'setIsSidebarShown');
     component.updateSideBarSettings(true);
-    tick(100);
-    fixture.detectChanges()
-
-    fixture.whenStable().then(() => {
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalled();
-    })
+    tick(50);
+    
+    expect(navigationFacade.setIsSidebarShown).toHaveBeenCalled();
   }));
 });
