@@ -12,20 +12,29 @@ export class CreateJobHelper {
   constructor() {
     this.Estimate = new Estimate();
     this.JobsPage = new JobsPage();
+    this.NavigationHelper = new NavigationHelper();
   }
   Estimate: Estimate;
   JobsPage: JobsPage;
-
+  NavigationHelper: NavigationHelper;
 
   public async CreateNewJob(estimate: Estimate) {
     await this.JobsPage.ClickCreateJobButton();
     await this.JobsPage.EnterValueInJobNameTextbox(estimate.EstimateName);
     await this.JobsPage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await this.JobsPage.ClickCreateJobButtonModal();
-  }
+  };
+
+  public async LoginCreateNewLiveCountJob() {
+    await this.NavigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
+    await this.CreateNewJob(this.Estimate)
+    await browser.sleep(1500)
+    await this.JobsPage.DoubleClickJobRow();
+    await browser.sleep(1500)
+  };
 
   public async LoginCreateNewLiveCountJobUploadDrawing(drawingName) {
-    await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
+    await this.NavigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await this.CreateNewJob(this.Estimate)
     await browser.sleep(1500)
     await this.JobsPage.DoubleClickJobRow();
