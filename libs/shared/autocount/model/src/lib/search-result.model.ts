@@ -20,4 +20,5 @@ export interface SearchResult {
   rotations: number[];
   styleId: string;
   subSearches: SearchResult[];
+  totalCounted: number ;
 }
