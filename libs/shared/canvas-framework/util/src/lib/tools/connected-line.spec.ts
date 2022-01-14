@@ -180,6 +180,7 @@ describe('ConnectedLineTool', () => {
     (workspaceUtil.getDetailScale as jasmine.Spy).and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
     spyOn(Utilities, 'setObjectsSelectionBehavior');
+    Config.showPointText = true;
   });
 
   afterEach(() => {
@@ -191,6 +192,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
     Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+    Config.showPointText = true;
   });
 
   /**
@@ -709,6 +711,7 @@ describe('ConnectedLineTool', () => {
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
         Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+        Config.showPointText = true;
         const obj = {
           decorations: [{}],
           removeDecorations: jasmine.createSpy('obj.removeDecorations'),
@@ -943,6 +946,82 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.endRun({});
 
       expect(ActiveCanvas.isInAdderMode).toBeFalsy();
+    });
+
+    it('should invoke CallbackHandler with continueMultiPageRunCallBack', () => {
+      const mockRunInfo = {
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',
+        length: 23,
+        count: 15,
+        layer: { id: 'layerId' },
+        layerId: 'layerId',
+        styleId: 'styleId',
+        baseFill: 'baseFill',
+        baseStroke: 'baseStroke',
+        baseVertexStroke: 'baseVertexStroke',
+        strokeWidth: 'strokeWidth',
+        opacity: 1,
+      };
+      ActiveTool.tool.runInfo = mockRunInfo;
+      ActiveTool.tool.continuedRun = true;
+
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      connectedLineTool.endCurrentPageRun({ continueRun: true, isMultiPageRun: true });
+
+      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const allCounts = [
+        {
+          count: 2,
+          drawingName: undefined,
+          groupId: 'newTestGuid',
+          length: 1,
+          linkPointId: 'circle-id-0',
+          revisionId: undefined,
+          segment: 1,
+        },
+        {
+          count: 2,
+          drawingName: undefined,
+          groupId: 'newTestGuid',
+          length: 1,
+          linkPointId: 'circle-id-0',
+          revisionId: undefined,
+          segment: 1,
+        },
+      ];
+      expect(callbackHandlerInvokeArgs[2]).toEqual({
+        name: Constants.CALLBACK.continueMultiPageRunCallBack,
+        type: 'notify',
+        data: {
+          runInfo: {
+            baseFill: undefined,
+            baseStroke: undefined,
+            baseVertexStroke: undefined,
+            count: 2,
+            drawingCount: allCounts,
+            drawingName: undefined,
+            fill: undefined,
+            groupId: undefined,
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            layer: undefined,
+            layerId: undefined,
+            length: 1,
+            linkPointId: 'circle-id-0',
+            revisionId: undefined,
+            stroke: undefined,
+            strokeWidth: undefined,
+            styleId: undefined,
+            takeoffId: undefined,
+            takeoffItem: undefined,
+            vertexStroke: undefined,
+            opacity: undefined,
+          },
+        },
+      });
     });
 
     it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {

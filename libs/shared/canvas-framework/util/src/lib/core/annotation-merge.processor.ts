@@ -1,18 +1,20 @@
-import { Injectable } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { take } from 'rxjs/operators';
+import { Injectable } from "@angular/core";
+import { ActionType } from "@hcworkspace/shared/annotations/model";
+import { AnnotationObjectInfo } from "@hcworkspace/shared/annotations/util";
+import { ToastService } from "@hcworkspace/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
+import DataSerializer from "./data-serializer";
+import { ObjectFactory } from "./object-factory";
+import PendingSelectionManager from "./pending-selection.manager";
+import Selector from "./selector";
+import Utilities from "./utilities";
 import { AttachPoint } from '../models/attach-point';
-import DataSerializer from './data-serializer';
-import { ObjectFactory } from './object-factory';
-import PendingSelectionManager from './pending-selection.manager';
-import Selector from './selector';
-import Utilities from './utilities';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationMergeProcessor {
+  subscription;
   listenerDeregisterers = [];
   pendingSelection;
   private _mergedAnnotationId = '';
@@ -21,6 +23,8 @@ export class AnnotationMergeProcessor {
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
     private pendingSelectionManager: PendingSelectionManager,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities
   ) {}
 
@@ -33,16 +37,16 @@ export class AnnotationMergeProcessor {
   }
 
   startMerge(firstItemSelected) {
-    this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {
+    this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
       this.mergeAnnotationGroups(selections.firstItemSelected, selections.secondItemSelected);
     });
 
     this.pendingSelectionManager.startSelection(firstItemSelected);
   }
 
-  cancelMerge() {
+  endMerge() {
     this.pendingSelectionManager.cancelSelection();
-    this.pendingSelectionManager.annotationsSelected$.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
   isMergeSelectionValid(firstGroupSelected, secondGroupSelected) {
@@ -54,11 +58,13 @@ export class AnnotationMergeProcessor {
       return false;
     }
 
-    if (firstGroupSelected[0].groupId === secondGroupSelected[0].groupId) {
+    if (firstGroupSelected[0].groupId === secondGroupSelected[0].groupId){
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSelf'));
       return false;
     }
 
     if (firstGroupSelected[0].groupType !== secondGroupSelected[0].groupType) {
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.mustBeSameType'));
       return false;
     }
 
@@ -78,6 +84,7 @@ export class AnnotationMergeProcessor {
     }
 
     this.mergeGroups(firstGroupSelected, secondGroupSelected);
+    this.endMerge();
   }
 
   mergeGroups(firstGroupSelected, secondGroupSelected) {
