@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
@@ -59,7 +59,7 @@ describe('DrawingTemplateComponent', () => {
     expect(result).toEqual(drawings[1].name);
   });
 
-  it('getDrawingName() should return undefined if the drawing does not exits', () => {
+  it('getDrawingName() should return undefined if the drawing does not exits and origin is not Model3D', () => {
     const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ drawingId: '2' };
     const drawings: Drawing[] = [
       <any>{
@@ -77,5 +77,20 @@ describe('DrawingTemplateComponent', () => {
     const result = component.getDrawingName(estimateLineItem);
 
     expect(result).toEqual(undefined);
+  });
+
+  it('getDrawingName() should return lineItem.drawingName if origin is Model3D', () => {
+    const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ drawingName: 'Drawing 1', origin: Origin.Model3D };
+
+    const estimateTakeoffFacade = TestBed.inject(StateService);
+    spyOnProperty(estimateTakeoffFacade, 'allDrawings$').and.returnValue(of([]));
+
+    const fixture = TestBed.createComponent(DrawingTemplateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = component.getDrawingName(estimateLineItem);
+
+    expect(result).toEqual(estimateLineItem.drawingName);
   });
 });

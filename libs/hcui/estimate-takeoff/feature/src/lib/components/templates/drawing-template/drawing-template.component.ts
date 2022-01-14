@@ -1,6 +1,6 @@
 import { takeUntil } from 'rxjs/operators';
 import { Component, Input, OnDestroy } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../../application-services/state.service';
 import { Subject } from 'rxjs';
@@ -28,7 +28,7 @@ export class DrawingTemplateComponent extends BaseCellTemplateComponent implemen
 
   getDrawingName(lineItem: EstimateLineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
-    return drawing?.name;
+    return lineItem.origin === Origin.Model3D ? lineItem.drawingName : drawing?.name;
   }
 
   ngOnDestroy(): void {
