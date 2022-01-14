@@ -6,5 +6,7 @@
     "createdOn": "Créé le",
     "createdBy": "Créé par",
     "address":"Adresse"
-  }
+  },
+  "projects":"Projets",
+  "bomList":"Liste BOM"
 }
