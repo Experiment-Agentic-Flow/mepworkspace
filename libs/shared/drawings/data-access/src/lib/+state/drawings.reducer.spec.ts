@@ -300,7 +300,7 @@ describe('Drawings Reducer', () => {
         ],
       };
 
-      const result = drawingsReducer(<any>state, new ConvertDrawingError('error', 'drawing-id'));
+      const result = drawingsReducer(<any>state, new ConvertDrawingError('error', 'drawing-id', 'filename.pdf'));
       expect(result.convertingList).toEqual([]);
     });
 

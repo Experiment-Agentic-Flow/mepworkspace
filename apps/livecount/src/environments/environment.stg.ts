@@ -30,7 +30,8 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
-  drawingTrimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleNotificationsURI: 'https://stg-portal.mepdevelopment.com/signalr',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
