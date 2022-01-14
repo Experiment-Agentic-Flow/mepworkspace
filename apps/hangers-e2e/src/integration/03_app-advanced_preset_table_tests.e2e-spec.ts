@@ -159,7 +159,7 @@ describe('Advanced Preset Table tests: ', () => {
 
     ///// DIN EN 10220
     ///// Diameter & Maximal distance between hangers values
-    await browser.driver.wait(isPresent, 25000, "Check that the values in the Preset table are correct timed out");
+    await browser.driver.wait(isPresent, 60000, "Check that the values in the Preset table are correct timed out");
     let checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
     let checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
     await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['10.20', '17.20', '20.00']);
@@ -181,7 +181,7 @@ describe('Advanced Preset Table tests: ', () => {
   it('Check that the scroll in the Preset table works and that the last values are correct ', async () => {
     const selectSelect = page.getPresetDropDownIcon();
     const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
-    await browser.driver.wait(isPresent,25000,"Check that the values in the Preset table are correct timed out");
+    await browser.driver.wait(isPresent,60000,"Check that the values in the Preset table are correct timed out");
     const checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
     const checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
 
