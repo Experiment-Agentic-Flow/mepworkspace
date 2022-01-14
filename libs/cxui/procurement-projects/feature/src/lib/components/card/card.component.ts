@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CardModel } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
@@ -9,7 +10,11 @@ import { CardModel } from '@hcworkspace/cxui/procurement-projects/model';
 export class CardComponent implements OnInit {
   @Input() cardModel: CardModel;
 
-  constructor() {}
+  constructor(private router: Router) {}
 
   ngOnInit(): void {}
+
+  openCard() {
+    this.router.navigateByUrl(`/bomlist`);
+  }
 }
