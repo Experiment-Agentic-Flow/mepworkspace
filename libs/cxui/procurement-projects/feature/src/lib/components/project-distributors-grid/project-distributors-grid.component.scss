@@ -1,43 +1,9 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #projectDistributorsContainer {
-  height: 265px;
+  height: 226px;
 }
 
 :host ::ng-deep #projectDistributorsContainer mep-grid .dx-sort {
   display: none !important;
-}
-
-:host #projectDistributorsGrid ::ng-deep {
-  .dx-datagrid {
-    tr.dx-row {
-      &.dx-header-row td {
-        height: 32px;
-        min-height: 32px;
-        div.dx-datagrid-text-content {
-          min-height: 32px;
-          height: 32px;
-        }
-      }
-    }
-
-    .dx-datagrid-content {
-      tr.dx-data-row {
-        td {
-          height: 32px;
-          div.dx-template-wrapper {
-            height: 32px;
-            line-height: 32px;
-          }
-        }
-      }
-    }
-
-    &.dx-gridbase-container.dx-datagrid-borders {
-      .dx-datagrid-rowsview {
-        border-top: 1px solid $col_gray_2;
-        border-bottom: 1px solid $col_gray_2;
-      }
-    }
-  }
 }
