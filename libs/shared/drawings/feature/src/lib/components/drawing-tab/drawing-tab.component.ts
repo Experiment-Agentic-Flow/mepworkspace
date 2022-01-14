@@ -13,13 +13,10 @@ import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing
 export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
-  @Input() drawingsAndConversions: any[];
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
-  @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
-  @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   drawingSearchText;
@@ -43,14 +40,6 @@ export class DrawingTabComponent {
     if (this.drawingsAndScales.some(drawing => drawing.id === newSelection.id)) {
       this.selectedDrawingChanged.emit(newSelection);
     }
-  }
-
-  handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.fileUploadComplete.emit(event);
-  }
-
-  handleFileUploadError(event: FileUploadErrorEvent) {
-    this.fileUploadError.emit(event)
   }
 
   handleDrawingSearch(searchText) {

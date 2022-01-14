@@ -65,11 +65,8 @@ describe('DrawingsCanvasBaseComponent', () => {
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
     @Input() selectedDrawing: any;
-    @Input() drawingsAndConversions: [];
     @Input() drawingsAndScales: [];
     @Input() isDisabled;
-    @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
-    @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({ selector: 'mep-canvas-toolbar', template: '' })
@@ -181,7 +178,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     stateService = <any>{
       featureFlagData$: of(),
-      accessToken$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
       currentDrawingScale$: of(),
@@ -243,18 +239,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           order: 200,
         },
       }),
-      convertingDrawings$: of([
-        {
-          id: 'conversionDrawingAbc123',
-          name: 'Mock Conversion Drawing',
-          isConverting: true,
-          isDigitalDrawing: true,
-        },
-      ]),
-      drawingsConvertURI: EMPTY,
       editDrawingScale() { },
-      clearSession() { },
-      convertDrawing() { },
       canDeleteDrawing() { },
       deleteDrawing() { },
       selectDrawing() { },
@@ -456,44 +441,11 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('created with defaults', () => {
-
-    it('should call convertDrawing on drawingUploadComplete', () => {
-      const stateService = TestBed.inject(StateService);
-      const convertDrawingSpy = spyOn(stateService, 'convertDrawing').and.callThrough();
-      component.onDrawingUploadComplete(<any>{ response: { convertId: '123' }, file: { name: 'test-file' } });
-      fixture.detectChanges();
-      expect(convertDrawingSpy).toHaveBeenCalled();
-    });
-
-    it('should call clearSession on drawingUploadFailed when http status is 401', () => {
-      const stateService = TestBed.inject(StateService);
-      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
-      component.onDrawingUploadFailed(<any>{ httpStatus: 401 });
-      fixture.detectChanges();
-      expect(clearSessionSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call clearSession on drawingUploadFailed when http status is NOT 401', () => {
-      const stateService = TestBed.inject(StateService);
-      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
-      component.onDrawingUploadFailed(<any>{ httpStatus: 200 });
-      fixture.detectChanges();
-      expect(clearSessionSpy).not.toHaveBeenCalled();
-    });
-
     it('onDrawingSearchChanged() should update the observable containing the search text', () => {
       const expected = 'search123';
       component.onDrawingSearchChanged(expected);
       component.drawingSearchText$.subscribe((searchText) => {
         expect(searchText).toEqual(expected);
-      });
-    });
-
-    it('should set the list of drawings including "conversion" drawings in ngOnInit', () => {
-      fixture.componentInstance.drawingsAndConversions$.subscribe((combined) => {
-        const found = combined.find((d) => d.isConverting === true);
-        expect(combined.length).toEqual(5);
-        expect(found.id).toEqual('conversionDrawingAbc123');
       });
     });
 

@@ -13,9 +13,6 @@ export abstract class StateService {
     abstract allNewScales$: Observable<Scale[]>;
     abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
-    abstract convertingDrawings$: Observable<Partial<Drawing>[]>;
-    abstract drawingsConvertURI: string;
-    abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract featureFlagData$: Observable<FeatureToggleData>;
@@ -34,8 +31,6 @@ export abstract class StateService {
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
 
-    abstract clearSession();
-    abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract deleteDrawing(drawingId: string);
     abstract selectDrawing(drawing: any): any;

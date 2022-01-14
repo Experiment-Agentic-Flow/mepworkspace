@@ -2,11 +2,8 @@
   <mep-drawing-tab
     *ngFor="let tab of tabs"
     [drawingsAndScales]="drawingAndScale$ | async"
-    [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
-    (fileUploadComplete)="onDrawingUploadComplete($event)"
-    (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     (deleteDrawing)="onDeleteDrawing($event)"
