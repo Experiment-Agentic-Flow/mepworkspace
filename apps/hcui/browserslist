@@ -1,9 +1,19 @@
 # This file is currently used by autoprefixer to adjust CSS to support the below specified browsers
 # For additional information regarding the format and rule options, please see:
 # https://github.com/browserslist/browserslist#queries
-# For IE 9-11 support, please uncomment the last line of the file and adjust as needed
-> 0.5%
-last 2 versions
+
+# According to browserslist docs, we should use something like '> 0.5%' combined with 'last 2 major versions'
+# as best practice. But we need to omit ES5 files so at the moment we can't use a percentage like that.
+
+# However the docs also suggest to respect browser diversity, so the list below seems reasonable
+# https://github.com/browserslist/browserslist#best-practices
+
+last 2 Chrome major versions
+last 2 Firefox major versions
+last 2 Edge major versions
+last 2 Safari major versions
+last 2 Opera major versions
+last 2 iOS major versions
+last 2 ChromeAndroid major versions
 Firefox ESR
-not dead
-# IE 9-11
+not IE 9-11
