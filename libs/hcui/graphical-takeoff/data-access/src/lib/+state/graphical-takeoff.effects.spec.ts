@@ -951,6 +951,48 @@ describe('GraphicalTakeoffEffects', () => {
       );
       expect(afSolverService.generateAutomaticFittings).toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
     });
+
+    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+
+      const errorMessage = { message: 'Server error', status: 500 };
+      const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+      afSolverService.generateAutomaticFittings = jasmine
+        .createSpy('generateAutomaticFittings')
+        .and.returnValue(throwError(errorMessage));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.insertItem.failedInsert')
+        .and.returnValue('Failed insert takeoff.');
+      
+      const estimateLineItem = <EstimateLineItem>{};
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.generateAutomaticFittings({
+          estimateLineItem: estimateLineItem
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.generateAutomaticFittings$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.generateAutomaticFittingsFailure({
+            error: errorMessage,
+          }),
+        })
+      );
+      
+      expect(toastService.success).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
+
+    });
   });
 
   it('should update the current annotation with mapped takeoffId', () => {
