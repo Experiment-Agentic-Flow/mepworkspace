@@ -1,5 +1,5 @@
 ﻿{
-  "boms":"Stücklisten",
+  "boms": "Stücklisten",
   "projectDetails": {
     "startDate": "Startdatum",
     "completionDate": "Abschlussdatum",
@@ -11,5 +11,7 @@
       "name": "Lieferant",
       "accountId": "Konto-ID"
     }
-  }
+  },
+  "projects": "Projekte",
+  "bomList": "Stückliste"
 }
