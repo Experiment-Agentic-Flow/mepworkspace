@@ -45,6 +45,7 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -79,6 +80,11 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
+    };
+
+    const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
+      pendingEstimate$: EMPTY,
+      pendingEstimateMode$: EMPTY,
     };
 
     const priceLaborServiceStub = <any>{
@@ -127,6 +133,7 @@ describe('Orchestration effects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
