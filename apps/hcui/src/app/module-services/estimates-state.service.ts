@@ -1,35 +1,32 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable, of } from 'rxjs';
-import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade
+} from '@hcworkspace/application-settings';
 import {
   CompanySettings,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
   Tier,
-  WbsTreeFilter,
+  WbsTreeFilter
 } from '@hcworkspace/data-models/estimate-models';
-import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { pluck, switchMap, take, takeWhile } from 'rxjs/operators';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { combineLatest, Observable, of } from 'rxjs';
+import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { combineLatest } from 'rxjs';
-import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
-  projectStatus$: Observable<ProjectStatus>;
   allDrawings$: Observable<Drawing[]>;
   applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
@@ -76,7 +73,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
-    this.projectStatus$ = this.projectsFacade.projectStatus$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
@@ -108,23 +104,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
-  }
-
-  createProject(projectName: string) {
-    this.projectsFacade.connectLicenseId$.pipe(take(1)).subscribe((licenseId) => {
-      const config: SaveProjectConfig = {
-        project: {
-          id: null,
-          name: projectName,
-          description: null,
-          startDate: null,
-          endDate: null,
-          licenseId: licenseId,
-        },
-        usersToAdd: [],
-      };
-      this.projectsFacade.createProject(config);
-    });
   }
 
   resetUsedWorkBreakdowns() {
