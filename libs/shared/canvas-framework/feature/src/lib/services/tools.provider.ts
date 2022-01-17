@@ -354,6 +354,22 @@ export class ToolsProvider {
     };
   }
 
+  get pointText(): CanvasCommand {
+    return {
+      id: 'canvasToolPointText',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.togglePointText,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.showPointText'),
+      onName: this.translocoService.translate('canvas.hidePointText'),
+      svgIcon: this.assetPath('pointText.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get autoCountSearchTool() {
     return {
       id: 'canvasToolAutoCount',

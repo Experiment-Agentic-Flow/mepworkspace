@@ -71,6 +71,7 @@ describe('Copy Paste Manual Count Annotation and verify annotation properties', 
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('1 of 1');
     });
   });
+
   describe('Selected entire point group with Double Click option and Copy Paste Manual Count Point Group on the SAME DRAWING via Context Menu and verify properties', () => {
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord350];

@@ -695,6 +695,25 @@ describe('CanvasComponent', () => {
     });
   });
 
+  [true, false].forEach((value) => {
+    it('should process a toggle pointText command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePointText,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
+
+      component.processCommand(mockModeCommand);
+
+      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
+    });
+  });
+
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.state,
@@ -905,6 +924,6 @@ describe('CanvasComponent', () => {
 
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.options.showPointText).toBeTruthy();
+    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 });
