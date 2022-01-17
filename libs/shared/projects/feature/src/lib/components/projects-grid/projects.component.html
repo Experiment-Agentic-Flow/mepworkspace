@@ -8,6 +8,7 @@
     *ngIf="hasProjects; else showNoItems"
     id="projectsListsGrid"
     [gridOptions]="gridOptions"
+    [isLoadPanelDisabled]="true"
     (selectedRowEvent)="onProjectSelected($event)"
   ></mep-grid>
 

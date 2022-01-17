@@ -15,6 +15,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count } from '@hcworkspace/shared/autocount/model';
 
 describe('SharedAnnotationStateService', () => {
 
@@ -86,6 +87,9 @@ describe('SharedAnnotationStateService', () => {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
     changeMatchSelection() {},
+    updateCounts() {},
+    activeDrawingSearches$: of(),
+    isCountedUpdated$: of()
   };
 
   beforeEach(() => {
@@ -408,6 +412,18 @@ describe('SharedAnnotationStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
     });
+
+    it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateCounts');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const counts: Count[] = [];
+
+      subject.updateCounts('_test_', counts);
+
+      expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
+    });
+
   }); 
 
   describe('isometricScale$', () => {

@@ -1,6 +1,6 @@
 <form
   id="updateAdderElevationForm"
-  *ngIf="showAdderElevationForm"
+  *ngIf="showAdderElevationForm && enableAddersElevation$ | async"
   [formGroup]="updateAdderElevationForm"
   class="adder-elevation-form"
 >

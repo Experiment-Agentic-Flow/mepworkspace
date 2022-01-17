@@ -1,0 +1,10 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+
+.bom-list-container {
+  padding: 16px;
+  height: 100%;
+  background-color: $col_white;
+}
+:host ::ng-deep .breadcrumb-inactive {
+  color: $col_blue;
+}
