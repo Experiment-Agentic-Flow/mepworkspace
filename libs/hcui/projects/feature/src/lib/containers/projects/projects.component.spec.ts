@@ -189,7 +189,7 @@ describe('ProjectsComponent', () => {
     it('should not change the value of isDataLoaded if projectId is not truthy', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      const stateService = TestBed.inject(StateService);
+      projectsFacade.selectedProjectId$ = of(null);
       component.isDataLoaded = true;
 
       fixture.detectChanges();
