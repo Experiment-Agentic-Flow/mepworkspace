@@ -26,13 +26,11 @@ describe('DistributorAddressCellTemplateComponent', () => {
     const component = fixture.componentInstance;
 
     const result = component.getDistributorAddress({
-      address: {
-        address1: 'address1',
-        address2: 'address2',
-        city: 'city',
-        stateProvince: 'stateProvince',
-        postalCode: 'postalCode',
-      },
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'stateProvince',
+      postalCode: 'postalCode',
     } as any);
 
     expect(result).toEqual('address1, address2, city, stateProvince postalCode');
@@ -43,7 +41,10 @@ describe('DistributorAddressCellTemplateComponent', () => {
     const component = fixture.componentInstance;
 
     const result = component.getDistributorAddress({
-      address: { address1: 'address1', address2: undefined, city: '', postalCode: 'postalCode' },
+      address1: 'address1',
+      address2: undefined,
+      city: '',
+      postalCode: 'postalCode',
     } as any);
 
     expect(result).toEqual('address1 postalCode');
@@ -54,7 +55,7 @@ describe('DistributorAddressCellTemplateComponent', () => {
     const component = fixture.componentInstance;
 
     const result = component.getDistributorAddress({
-      address: { postalCode: 'postalCode' },
+      postalCode: 'postalCode',
     } as any);
 
     expect(result).toEqual('postalCode');
@@ -64,7 +65,7 @@ describe('DistributorAddressCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(DistributorAddressCellTemplateComponent);
     const component = fixture.componentInstance;
 
-    const result = component.getDistributorAddress({ address: {} } as any);
+    const result = component.getDistributorAddress({} as any);
 
     expect(result).toEqual('');
   });

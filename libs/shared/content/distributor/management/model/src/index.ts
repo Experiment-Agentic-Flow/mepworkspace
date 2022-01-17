@@ -6,3 +6,4 @@ export * from './lib/paginated.model';
 export * from './lib/my-distributor.model';
 export * from './lib/searched-distributor.model';
 export * from './lib/distributor-industry.model';
+export * from './lib/distributor-address.model';
