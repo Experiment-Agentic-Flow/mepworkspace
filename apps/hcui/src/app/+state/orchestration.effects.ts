@@ -22,6 +22,7 @@ import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -99,18 +100,6 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate),
-      switchMap(() => {
-        return of(new CollapseTicksheetPanel(false));
-      }),
-      tap(() => {
-        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
-      })
-    )
-  );
-
   navigateToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -154,14 +143,14 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.manageEstimateWithNewProject),
       map((action) => {
-        return ProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
+        return HcuiProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
       })
     )
   );
 
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProjectsActions.createProjectFromEstimateCreationSuccess),
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
       mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
@@ -177,7 +166,7 @@ export class OrchestrationEffects {
 
   editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProjectsActions.createProjectFromEstimateCreationSuccess),
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
       map(([action, pendingEstimate, pendingEstimateMode]) => {
@@ -220,6 +209,15 @@ export class OrchestrationEffects {
       map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
     )
   );
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(EstimateActions.selectEstimate),
+    switchMap(() => {
+      return of(new CollapseTicksheetPanel(false));
+    }),
+    tap(() => {
+      this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+    })
+  ));
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(

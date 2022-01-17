@@ -30,21 +30,9 @@ export const setCustomersConnectLicenseIdFailure = createAction(
 
 export const createProject = createAction('[Projects] Create Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const createProjectFromEstimateCreation = createAction(
-  '[Projects] Create Project From Estimate Creation',
-  (projectName: string) => ({ projectName })
-);
-
 export const createProjectSuccess = createAction('[Projects] Create Project Success', (payload: ProjectResponse) => ({
   payload,
 }));
-
-export const createProjectFromEstimateCreationSuccess = createAction(
-  '[Projects] Create Project From Estimate Creation Success',
-  (payload: ProjectResponse) => ({
-    payload,
-  })
-);
 
 export const createProjectError = createAction('[Projects] Create Project Error');
 
