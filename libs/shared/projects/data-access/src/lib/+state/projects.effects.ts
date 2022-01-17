@@ -13,11 +13,11 @@ import { ProjectsFacade } from './projects.facade';
 export class ProjectsEffects {
 
   constructor(
-    private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private projectsService: ProjectsService,
-    private projectsFacade: ProjectsFacade
+    protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected projectsService: ProjectsService,
+    protected projectsFacade: ProjectsFacade
   ) { }
 
   loadProjects$ = createEffect(() =>
@@ -148,33 +148,6 @@ export class ProjectsEffects {
         }))
     }),
   ));
-
-  createProjectFromEstimateCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProjectFromEstimateCreation),
-      withLatestFrom(this.projectsFacade.connectLicenseId$),
-      switchMap(([action, licenseId]) => {
-        const project = {
-          id: null,
-          name: action.projectName,
-          description: null,
-          startDate: null,
-          endDate: null,
-          licenseId: licenseId,
-        };
-
-        return this.projectsService.createProject(project).pipe(
-          switchMap((project: ProjectResponse) => {
-            return of(ProjectsActions.createProjectFromEstimateCreationSuccess(project));
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-            return of(ProjectsActions.createProjectError());
-          })
-        );
-      })
-    )
-  );
 
   editProject$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActions.editProject),
