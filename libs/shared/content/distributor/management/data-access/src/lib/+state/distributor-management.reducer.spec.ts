@@ -11,8 +11,6 @@ describe('DistributorManagement Reducer', () => {
       searchedDistributors: undefined,
       isDeleteDistributorFailed: false,
       isDeleteDistributorSuccess: false,
-      isSearchDistributorsSuccess: false,
-      isSearchDistributorsFailed: false,
     };
   });
 
@@ -24,8 +22,6 @@ describe('DistributorManagement Reducer', () => {
           myDistributors: <Distributor[]>[{ distributorId: '1' }],
           isDeleteDistributorSuccess: true,
           isDeleteDistributorFailed: true,
-          isSearchDistributorsSuccess: true,
-          isSearchDistributorsFailed: true,
         },
         DistributorManagementActions.loadMyDistributors()
       );
@@ -145,78 +141,6 @@ describe('DistributorManagement Reducer', () => {
       );
 
       expect(newState.isDeleteDistributorFailed).toBeTruthy();
-    });
-  });
-
-  describe('searchDistributors', () => {
-    it('should reset search success & failure states when starting distributors search', () => {
-      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
-          isSearchDistributorsSuccess: true,
-          isSearchDistributorsFailed: true,
-        },
-        DistributorManagementActions.searchDistributors({ payload: payload })
-      );
-
-      expect(newState.searchedDistributors.length).toEqual(1);
-      expect(newState.isSearchDistributorsSuccess).toBeFalsy();
-      expect(newState.isSearchDistributorsFailed).toBeFalsy();
-    });
-  });
-
-  describe('searchDistributorsSuccess', () => {
-    it('should search for distributors successfully', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.searchDistributorsSuccess({ payload: dummyDistributors })
-      );
-
-      expect(newState.searchedDistributors).toEqual(dummyDistributors);
-    });
-
-    it('should change search success status to true when distributors search was successful', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.searchDistributorsSuccess({ payload: dummyDistributors })
-      );
-
-      expect(newState.isSearchDistributorsSuccess).toBeTruthy();
-    });
-  });
-
-  describe('searchDistributorsFailure', () => {
-    it('should change search failure status to true when distributors search failed', () => {
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.searchDistributorsFailure()
-      );
-
-      expect(newState.isSearchDistributorsFailed).toBeTruthy();
     });
   });
 

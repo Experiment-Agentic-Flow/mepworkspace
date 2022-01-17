@@ -385,7 +385,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
 
       const isAutoCountTool = activeTool === TOOLS.autoCount;
-      this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
+      this.configAutoCountToaster(
+        isAutoCountTool,
+        this.activeCanvasService.isReviewOnDrawingInProgress,
+        this.activeCanvasService.isSecondarySearchAreaInProgress
+      );
       if (isAutoCountTool) {
         this.isAutoCountPanelOpen = false;
       }
@@ -398,7 +402,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.isAutoCountPanelOpen = false;
         }
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
-        this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
+        this.configAutoCountToaster(
+          isAutoCountTool,
+          isReviewOnDrawingInProgress,
+          this.activeCanvasService.isSecondarySearchAreaInProgress
+        );
       });
 
     combineLatest([
@@ -430,7 +438,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     
   }
 
-  private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {
+  private configAutoCountToaster(
+    isAutoCountTool: boolean,
+    isReviewOnDrawingInProgress: boolean,
+    isSecondarySearchAreaInProgress: boolean
+  ) {
     this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
 
     if (isReviewOnDrawingInProgress) {
@@ -438,6 +450,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButtonReviewOnDrawing');
     } else if (isAutoCountTool) {
       this.autoCountToastContent = this.translocoService.translate('autoCount.toast.toastContent');
+
+      if (isSecondarySearchAreaInProgress) {
+        this.autoCountToastContent = this.translocoService.translate(
+          'autoCount.toast.toastContentDefineSecondarySearchArea'
+        );
+      }
+
       this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButton');
     }
   }
@@ -792,7 +811,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         else if(event.data?.group?.length > 0){
           groupId = event.data.group[0].groupId;
         }
-        
+
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
         const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data?.targetObject?.id].filter(x => x!== undefined);
@@ -1131,6 +1150,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);
+    } else if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
+      this.showAutoCountSearchResultPopup(this.selectedSearchId);
     } else {
       this.resetActiveTool();
       this.isAutoCountPanelOpen = true;
