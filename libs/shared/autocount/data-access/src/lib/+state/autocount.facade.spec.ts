@@ -73,6 +73,16 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('deletePatternSubSearch', () => {
+    it('should dispatch delete sub search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSubSearch('searchId', 'subSearchId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSubSearch('searchId', 'subSearchId'));
+    });
+  });
+
   describe('setSelectedSearchId', () => {
     it('should dispatch set selected search id action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);

@@ -1,5 +1,5 @@
 ﻿{
-  "boms":"Nomenclatures",
+  "boms": "Nomenclatures",
   "projectDetails": {
     "startDate": "Date de début",
     "completionDate": "Date de réalisation",
@@ -11,5 +11,7 @@
       "name": "Distributeur",
       "accountId": "ID de compte"
     }
-  }
+  },
+  "projects": "Projets",
+  "bomList": "Liste BOM"
 }

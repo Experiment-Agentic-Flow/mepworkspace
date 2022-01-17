@@ -47,8 +47,8 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
   });
 
   afterAll(async () => {
-    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
-    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
+    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0);
     await browser.sleep(3000);
     await new DeleteJobHelper().DeleteAllJobs();
   });
@@ -62,7 +62,7 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
       await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(400, 400)
+      await browser.sleep(500);
       await _annotationHelper.moveMouseToXYCoordLeftClick(150, 150);
       await browser.sleep(500);
     });
@@ -72,9 +72,8 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(LayerName);
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/8" = 1\''); 
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('12500.00 ft');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('441.42 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('86.81 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('36.79 ft');
     });
   });
 
