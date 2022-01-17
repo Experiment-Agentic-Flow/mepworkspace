@@ -17,7 +17,6 @@ import {
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
@@ -542,10 +541,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-
-        expect(component.takeoffCommitSuccess.emit).toHaveBeenCalled();
-
-        commitButton.nativeElement.click(new Event('click'));
+        
         expect(facade.buildLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             catalog: Catalog.Custom,
