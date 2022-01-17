@@ -18,7 +18,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
   selectedAnnotationAdderElevationString: string;
   hasDifferentAddersOrElevations = false;
   unsubscribe = new Subject();
-  enableAddersElevation$ = this.stateService.enableAddersElevation$;
+
 
   @ViewChild('editAdderElevation') public editAdderElevation: ElementRef;
   @ViewChild('adderLabel') public adderLabel;
