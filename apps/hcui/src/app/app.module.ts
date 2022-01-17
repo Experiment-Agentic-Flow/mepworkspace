@@ -163,7 +163,7 @@ import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from 
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig, ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
 import { HcuiProjectsFeatureModule, StateService as ProjectsHcuiFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -203,7 +203,8 @@ import {
   HcuiAttachmentsFeatureModule,
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
+//import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
+import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
@@ -337,6 +338,10 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -370,7 +375,8 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
-    SharedProjectsDataAccessModule.forRoot(projectsConfig),
+    //SharedProjectsDataAccessModule.forRoot(projectsConfig),
+    HcuiProjectsDataAccessModule,
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),
