@@ -512,10 +512,10 @@ describe('CanvasManager', () => {
         vertexStroke: '#ffa500',
       };
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
-      rectangle.height = 95; 
-      rectangle.width = 120; 
-      rectangle.strokeWidth = 4; 
-      rectangle.aCoords =  {
+      rectangle.height = 95;
+      rectangle.width = 120;
+      rectangle.strokeWidth = 4;
+      rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
         bl: { x: 1, y: 2 },
@@ -568,10 +568,10 @@ describe('CanvasManager', () => {
         vertexStroke: '#ffa500',
       };
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
-      rectangle.height = 95; 
-      rectangle.width = 120; 
-      rectangle.strokeWidth = 4; 
-      rectangle.aCoords =  {
+      rectangle.height = 95;
+      rectangle.width = 120;
+      rectangle.strokeWidth = 4;
+      rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
         bl: { x: 1, y: 2 },
@@ -1183,10 +1183,40 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
-
+        
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
+    });
+  });
+  
+  describe('togglePointText', () => {
+    it('should activate/inactivate pointText mode', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => [...objects]);
+      canvasManager.togglePointText(true);
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      canvasManager.bindObjectDecorations();
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+
+    });
+    it('should not call bindObjectDecorations ', () => {
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
+      canvasManager.togglePointText(true);
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+
     });
   });
 
@@ -2102,7 +2132,7 @@ describe('CanvasManager', () => {
 
   describe('getExistingCounts', () => {
     it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]); 
+      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]);
 
       const counts = canvasManager.getExistingCounts();
 
@@ -2149,24 +2179,27 @@ describe('CanvasManager', () => {
 
   describe('isPotentialCount', () => {
     [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) =>
-      it('should by potential count', () => {
+      it(`should be true if group_type is ${groupType}`, () => {
         const annotation = {
           groupType: groupType,
         };
         expect(canvasManager.isPotentialCount(annotation)).toEqual(true);
       })
     );
-    [
-      AnnotationsConstants.GROUP_TYPE.drawReviewResult,
-      AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-    ].forEach((groupType) =>
-      it('should not by potential count', () => {
-        const annotation = {
-          groupType: groupType,
-        };
-        expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
-      })
-    );
+
+    Object.keys(AnnotationsConstants.GROUP_TYPE).forEach((groupType) => {
+      if (
+        groupType != AnnotationsConstants.GROUP_TYPE.pointGroup &&
+        groupType != AnnotationsConstants.GROUP_TYPE.searchResults
+      ) {
+        it(`should be false if group_type is ${groupType}`, () => {
+          const annotation = {
+            groupType: groupType,
+          };
+          expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
+        });
+      }
+    });
   });
 
   describe('loadAnnotationsWithoutRefresh', () => {

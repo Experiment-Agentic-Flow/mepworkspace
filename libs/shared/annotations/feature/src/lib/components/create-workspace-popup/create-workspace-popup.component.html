@@ -42,6 +42,7 @@
         [searchable]="false"
         formControlName="detailScale"
         appendTo="body"
+        [readonly]="isIsometricScale$ | async "
       >
         <ng-option *ngFor="let scale of scalesData$ | async" [value]="scale">
           {{ scale.name }}

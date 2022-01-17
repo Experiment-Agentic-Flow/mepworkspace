@@ -36,7 +36,7 @@ describe('Copy Paste Non-Disconnected Freehand Highlighter Annotation and verify
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 100, 100, 'copy');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 300, 100, 'paste');
       await browser.sleep(1000);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(300, 100);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(330, 120);
     });
 
     it('should verify annotation side panel properties for Pasted Annotation on Same Drawing', async () => {

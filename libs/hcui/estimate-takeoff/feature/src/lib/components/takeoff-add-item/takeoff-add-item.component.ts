@@ -61,7 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutomaticFittingsEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isCountMeasureType$: Observable<boolean>;
+  isLengthMeasureType$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -204,10 +204,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
-    this.isCountMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+    this.isLengthMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((lineItem) => lineItem != null),
       map((lineItem) => {
-        if (lineItem.measureType === ItemMeasureType.Count) {
+        if (lineItem.measureType != null && lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           return true;
         }
         return false;
@@ -216,11 +216,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
-      this.isCountMeasureType$,
+      this.isLengthMeasureType$,
     ]).pipe(
       map(
-        ([isAutomaticFittingsEnabled, isCountMeasureType]) =>
-          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isCountMeasureType === false
+        ([isAutomaticFittingsEnabled, isLengthMeasureType]) =>
+          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isLengthMeasureType === true
       )
     );
 
