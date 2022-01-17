@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
@@ -966,6 +966,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         'stickyNote',
         'zoomIn',
         'zoomOut',
+        'multiPageRunTool'
       ];
       toolCommandNames.forEach((toolCommandName) => {
         it(`should set active style if command is ${toolCommandName}`, () => {
@@ -1803,11 +1804,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should activate multiPageRun by invoking activateMultiPageRunTool()', () => {
         component.isMultiPageRunPanelOpen = false;
         const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const commandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+        const command = toolsProvider.multiPageRunTool;
+
 
         component.onNotifyUser(event);
+        
         fixture.detectChanges();
 
-        expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+        expect(commandSpy).toHaveBeenCalledWith(command);
+
+        expect(commandSpy).toHaveBeenCalledWith(command);
       });
     });
   });
@@ -3887,8 +3895,28 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('multiPageRun', () => {
 
-    it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
+    it(`should set multiPageRunTool command when activateMultiPageRunTool() is invoked`, () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const commandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+
       component.activateMultiPageRunTool();
+
+      const command = toolsProvider.multiPageRunTool;
+      expect(commandSpy).toHaveBeenCalledWith(command);
+      expect(component.activeCommand).toEqual(command);
+    });
+
+    it(`should set isMultiPageRunPanelOpen as true when multiPageRunTool is activeTool`, () => {
+      component.isMultiPageRunPanelOpen = false;
+
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('Multi Page Run');
+
+      const command= toolsProvider.multiPageRunTool;
+      canvasService.activeTool$.next(command.name);
+
+      expect(component.activeTool).toEqual(command.name);
       expect(component.isMultiPageRunPanelOpen).toBeTruthy();
     });
 
@@ -3896,5 +3924,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onMultiPageRunCancelled();
       expect(component.isMultiPageRunPanelOpen).toBeFalsy();
     });
+
   });
 });
