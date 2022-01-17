@@ -1183,13 +1183,13 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
-        
+
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
     });
   });
-  
+
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -2326,12 +2326,7 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated adder value', () => {
-      const properties = {
-        groupId: 'gid1',
-        selectedAnnotationId: 'go1',
-        adderElevationValue: 12,
-        adderOrElevation: 'adder',
-      };
+      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 12, adderOrElevation: 'adder'  };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2342,12 +2337,7 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated elevation value', () => {
-      const properties = {
-        groupId: 'gid1',
-        selectedAnnotationId: 'go1',
-        adderElevationValue: 13,
-        adderOrElevation: 'elevation',
-      };
+      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 13, adderOrElevation: 'elevation'  };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2358,7 +2348,7 @@ describe('CanvasManager', () => {
     });
 
     it('should not allow to save objects if group id and selected annotation id are undefined', () => {
-      const properties = { groupId: undefined, selectedAnnotationId: undefined };
+      const properties = { groupId: undefined, selectedAnnotationIds: [] };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -2368,7 +2358,7 @@ describe('CanvasManager', () => {
 
     it('should not update adder/elevation object to save if object is undefined', () => {
       spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: 'gid1', selectedAnnotationId: 'go1' };
+      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'] };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       expect(groupObj1.dirty).toBeFalsy();
