@@ -20,6 +20,18 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setPointText()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the setPointText state to ${value}`, () => {
+        activeCanvasService.setPointText(value);
+
+        activeCanvasService.pointText$.subscribe((item) => {
+          expect(item).toBe(value);
+        });
+      });
+    });
+  });
+
   describe('setAnnotationMode()', () => {
     [MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
       it(`should set the annotation mode to ${value}`, () => {
@@ -49,9 +61,18 @@ describe('ActiveCanvasService', () => {
       it(`should set review on drawing in progress to ${value}`, () => {
         activeCanvasService.setReviewOnDrawingInProgress(value);
 
-        expect(activeCanvasService.isReviewOnDrawingInProgress).toEqual(value); 
+        expect(activeCanvasService.isReviewOnDrawingInProgress).toEqual(value);
       });
     });
   });
 
+  describe('reviewOnDrawingInProgress()', () => {
+    [true, false].forEach((value) => {
+      it(`should set secondary search area in progress to ${value}`, () => {
+        activeCanvasService.setSecondarySearchAreaInProgress(value);
+
+        expect(activeCanvasService.isSecondarySearchAreaInProgress).toEqual(value);
+      });
+    });
+  });
 });

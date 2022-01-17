@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsConfig, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
@@ -170,6 +171,12 @@ describe('ContactsComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('grid should have the spinner disabled by default', () => {
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    
+    expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
   it('should load all contacts', () => {

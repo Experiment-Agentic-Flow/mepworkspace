@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationDetailsComponent } from './annotation-details.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ScalesService } from '../../services/scales.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
+import { AnnotationDetailsComponent } from './annotation-details.component';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -17,7 +17,8 @@ describe('AnnotationDetailsComponent', () => {
 
   const stateServiceStub = {
     featureAnnotationProperties$: of(),
-    selectedDrawing$: of()
+    selectedDrawing$: of(),
+    isCurrentDrawingScaleIsometric$: of()
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
@@ -34,7 +35,7 @@ describe('AnnotationDetailsComponent', () => {
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
-    scales$: of([<Scale>{ id: 'test' }])
+    scales$: of([<Scale>{ id: 'test' }, <Scale>{ id: 'noScale', scaleType: ScaleType.NoScale }])
   };
 
   beforeEach(async () => {
@@ -161,7 +162,30 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('should include all state scales + calibrated scale', (done) => {
+  it('should include all state scales + calibrated scale when the drawing scale is ISO', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrentDrawingScaleIsometric$ = of(true);
+    fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
+    component.scales$.subscribe((scales) => {
+      expect(scales).toEqual(<Scale[]>[
+        { id: 'test' },
+        { id: 'noScale', scaleType: ScaleType.NoScale },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+      ]);
+      done();
+    });
+  });
+
+  it('should include all state scales + calibrated scale - iso scale when the drawing scale is not ISO', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrentDrawingScaleIsometric$ = of(false);
+    fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
@@ -243,25 +267,25 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('should call updateNotetextValue to update note text', () => {
+  it('should call updateNoteTextValue to update note text', () => {
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     spyOn(component, 'onChangeNoteText').and.callThrough();
     const text = 'note test';
-    component.previouseNoteTextValue = "test";
-    component.updateNotetextValue$ = of(text)
+    component.previousNoteTextValue = "test";
+    component.updateNoteTextValue$ = of(text)
     component.onChangeNoteText(text);
     fixture.detectChanges();
 
     expect(component.onChangeNoteText).toHaveBeenCalled();
   });
 
-  it('should not call updateNotetextValue when previouseNoteTextValue is same as text ', () => {
+  it('should not call updateNoteTextValue when previousNoteTextValue is same as text ', () => {
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     spyOn(component, 'onChangeNoteText').and.callThrough();
     const text = 'test';
-    component.previouseNoteTextValue = "test";
+    component.previousNoteTextValue = "test";
 
     component.onChangeNoteText(text);
     fixture.detectChanges();

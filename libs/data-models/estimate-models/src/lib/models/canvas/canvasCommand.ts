@@ -79,6 +79,7 @@ export enum COMMAND {
   toggleShadows = 'toggleShadows',
   toggleCrosshair = 'toggleCrosshair',
   togglePolar = 'togglePolar',
+  togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
   endRun = 'endRun',
@@ -169,6 +170,7 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
+  updateCountCallback = 'updateCountCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

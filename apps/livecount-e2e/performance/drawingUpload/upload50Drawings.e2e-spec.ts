@@ -1,38 +1,27 @@
-import { browser } from 'protractor/built';
-import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
-import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/navigation.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { PerformanceHelper } from '../../helpers/performanceHelper/performance.helper'; 
 import { PerformanceMetricsUtil } from '../../utils/performanceMetrics.util';
 
 describe('Upload 50 page PDF and verify time to populate drawing list', () => {
-  const _estimate = new Estimate();
-  const _estimateHelper = new EstimatesHelper();
-  const _headerPage = new HeaderPage();
   const _performanceMetricsUtil = new PerformanceMetricsUtil();
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    };
-    await _estimateHelper.DeleteAllEstimates();
-    await _estimateHelper.CreateFirstEstimate(_estimate);
+    await new CreateJobHelper().LoginCreateNewLiveCountJob();
   });
 
   afterAll(async () => {
-    await _estimateHelper.DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   it('Should verify time to upload 50 page drawing', async () => {
-    // milliseconds
     const maxTimeForTestStepToExecute = 40000; //40 seconds
 
     // get the time the test step started
     let startTimeMillSeconds = await _performanceMetricsUtil.getTimeHelper();
 
     // 50 Page Drawing file size is 27.4MB
-    await new PerformanceHelper().drawingUploadPerformanceTest('50PageDrawing.pdf');   
+    await new PerformanceHelper().drawingUploadPerformanceTest('50PageDrawing.pdf', 50); 
 
     // get the time the test step ended
     let endTimeMillSeconds = await _performanceMetricsUtil.getTimeHelper();            
