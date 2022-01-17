@@ -19,13 +19,11 @@ export const HcuiInitialState: HcuiProjectsState = {
 const projectsReducer = createReducer(
   HcuiInitialState,
   on(
-    ProjectsActions.createProjectSuccess,
     HcuiProjectsActions.createProjectFromEstimateCreationSuccess,
     (state, action) => ({
       ...state,
       projects: [...(state.projects ?? []), action.payload],
       projectStatus: ProjectStatus.CreateProjectSuccess,
-      selectedProjectId: action.payload.id,
     })
   ),
 );

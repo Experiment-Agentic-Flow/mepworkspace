@@ -18,10 +18,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     super(store);
   }
 
-  deleteAllEstimatesForProject(projectId: string) {
-    this.store.dispatch(HcuiEstimateActions.deleteAllEstimatesForProject({ projectId }));
-  }
-
   manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
