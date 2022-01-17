@@ -132,6 +132,7 @@ describe('AutocountSidePanelComponent', () => {
       rotations: [],
       styleId: '_styleId_',
       subSearches: [],
+      totalCounted: 0,
     };
 
     autocountFacade = MockService(AutocountFacade);
