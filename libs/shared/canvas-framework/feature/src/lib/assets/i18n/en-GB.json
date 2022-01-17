@@ -26,6 +26,8 @@
       "disable": "Disable Elevation"
     }
   },
+  "showPointText": "Show Point Text",
+  "hidePointText": "Hide Point Text",
   "toast": {
     "warning": {
       "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",

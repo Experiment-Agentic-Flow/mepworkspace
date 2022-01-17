@@ -170,6 +170,10 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.autocountFacade.deletePatternSearch(searchId);
   }
 
+  deleteSubSearchResult(searchId: string, subSearchId: string): void {
+    this.autocountFacade.deletePatternSubSearch(searchId, subSearchId);
+  }
+
   onRepeatSearchClicked() {
     this.repeatSearchClicked.emit();
   }
