@@ -677,6 +677,8 @@ describe('EstimateTakeoffEffects', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: '1' }, <any>{ id: '2' }];
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createMultipleEstimateLineItems').and.returnValue(of(lineItems));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -686,6 +688,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: lineItems }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createMultipleEstimateLineItems()', () => {

@@ -17,6 +17,7 @@ export class JobsPage {
   //JobRow = element.all(by.css('[class="dx-row dx-data-row dx-column-lines"]')).get(0);
   JobRow = element.all(by.css('[class="dx-row dx-data-row dx-column-lines"]'))
   AreYouSureDeleteButton = element(by.id('modalSubmit'));
+  JobNameSearchField = element(by.css('[class="dx-texteditor-input"]'));
 
   public async ClickCreateJobButton() {
     await this.EventHandler.Click(this.CreateJobButton);
@@ -62,5 +63,14 @@ export class JobsPage {
     await browser.sleep(1000);
     await this.EventHandler.Click(this.AreYouSureDeleteButton);
     await browser.sleep(1000);
+  };
+
+  public async ClickJobNameSearchField() {
+    await this.EventHandler.Click(this.JobNameSearchField);
   }
+
+  public async SendKeysJobNameSearchField(jobName) {
+    await this.EventHandler.sendKeys(jobName, this.JobNameSearchField);
+  }
+
 } // end JobsPage

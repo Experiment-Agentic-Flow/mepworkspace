@@ -1,0 +1,9 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#projectDistributorsContainer {
+  height: 226px;
+}
+
+:host ::ng-deep #projectDistributorsContainer mep-grid .dx-sort {
+  display: none !important;
+}

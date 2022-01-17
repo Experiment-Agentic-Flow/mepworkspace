@@ -13,7 +13,7 @@
 
     <div fxFlexFill id="estimateGridContainer"  *ngIf="hasEstimates; else showNoItems">
       <div class="estimate-grid-container mep-grid mep-grid-list">
-        <mep-grid id="estimateGrid" [gridOptions]="gridOptions"> </mep-grid>
+        <mep-grid id="estimateGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
       </div>
     </div>
 
