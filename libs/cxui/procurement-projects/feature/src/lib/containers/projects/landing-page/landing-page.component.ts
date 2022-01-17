@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CardModel } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-landing-page',
@@ -8,6 +9,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class LandingPageComponent implements OnInit {
   projectId = null;
+  cardModel: CardModel;
 
   constructor(private route: ActivatedRoute) {}
 
@@ -15,5 +17,12 @@ export class LandingPageComponent implements OnInit {
     this.route.paramMap.subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
+
+    this.cardModel = {
+      title: 'procurementProjects.boms',
+      image: 'bom',
+      newsText: '1 New BOM',
+      totalsText: '5 BOM',
+    };
   }
 }
