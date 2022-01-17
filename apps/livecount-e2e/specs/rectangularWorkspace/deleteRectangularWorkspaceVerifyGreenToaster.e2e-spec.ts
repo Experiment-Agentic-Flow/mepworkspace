@@ -68,6 +68,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+      await browser.sleep(1000);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 

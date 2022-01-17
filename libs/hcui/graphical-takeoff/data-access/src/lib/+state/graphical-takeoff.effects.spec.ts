@@ -9,10 +9,7 @@ import { hot } from 'jasmine-marbles';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -55,6 +52,7 @@ describe('GraphicalTakeoffEffects', () => {
       },
       persistAnnotation(item) {},
       updateAnnotationGroup(annotationGroup: any) {},
+      updateCurrentAnnotationGroup(annotationGroup: any) {},
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
@@ -90,8 +88,6 @@ describe('GraphicalTakeoffEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
-
-    effects = TestBed.inject(GraphicalTakeoffEffects);
   });
 
   it('should be created', () => {
@@ -930,7 +926,7 @@ describe('GraphicalTakeoffEffects', () => {
       const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
 
-      const automaticFittings = [<EstimateLineItem>{ id: null, itemDescription: 'Bend 90' }];
+      const automaticFittings = [<EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90' }];
       const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
       afSolverService.generateAutomaticFittings = jasmine
         .createSpy('generateAutomaticFittings')
@@ -955,5 +951,91 @@ describe('GraphicalTakeoffEffects', () => {
       );
       expect(afSolverService.generateAutomaticFittings).toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
     });
+
+    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+
+      const errorMessage = { message: 'Server error', status: 500 };
+      const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+      afSolverService.generateAutomaticFittings = jasmine
+        .createSpy('generateAutomaticFittings')
+        .and.returnValue(throwError(errorMessage));
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.insertItem.failedInsert')
+        .and.returnValue('Failed insert takeoff.');
+      
+      const estimateLineItem = <EstimateLineItem>{};
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.generateAutomaticFittings({
+          estimateLineItem: estimateLineItem
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.generateAutomaticFittings$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.generateAutomaticFittingsFailure({
+            error: errorMessage,
+          }),
+        })
+      );
+      
+      expect(toastService.success).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
+
+    });
+  });
+
+  it('should update the current annotation with mapped takeoffId', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotation1 = <Annotation>{ id: '123', type: 'circle' };
+    const annotation2 = <Annotation>{ id: '124', type: 'circle' };
+    const currentAnnotation = <AnnotationGroup>{
+      id: '1',
+      annotations: [annotation1, annotation2],
+    };
+
+    annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+
+    const automaticFittings = [
+      <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
+      <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '124' },
+    ];
+    const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+    afSolverService.generateAutomaticFittings = jasmine
+      .createSpy('generateAutomaticFittings')
+      .and.returnValue(of(automaticFittings));
+
+    const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+    const estimateLineItem = <EstimateLineItem>{ id: '112' };
+    actions$ = hot('a', {
+      a: GraphicalTakeoffActions.generateAutomaticFittings({
+        estimateLineItem: estimateLineItem,
+      }),
+    });
+
+    expect(effects.generateAutomaticFittings$).toBeObservable(
+      hot('(a)', {
+        a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      })
+    );
+
+    annotation1.takeoffId = automaticFittings[0].id;
+    annotation2.takeoffId = automaticFittings[1].id;
+    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
   });
 });

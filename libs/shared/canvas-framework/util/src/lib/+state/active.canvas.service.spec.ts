@@ -20,6 +20,18 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setPointText()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the setPointText state to ${value}`, () => {
+        activeCanvasService.setPointText(value);
+
+        activeCanvasService.pointText$.subscribe((item) => {
+          expect(item).toBe(value);
+        });
+      });
+    });
+  });
+
   describe('setAnnotationMode()', () => {
     [MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
       it(`should set the annotation mode to ${value}`, () => {

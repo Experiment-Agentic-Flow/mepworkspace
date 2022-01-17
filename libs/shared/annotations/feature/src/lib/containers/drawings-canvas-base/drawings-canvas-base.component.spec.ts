@@ -3546,6 +3546,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
 
       it('should open search result dialog', (done) => {

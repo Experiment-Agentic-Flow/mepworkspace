@@ -28,6 +28,10 @@ export class AutocountFacade {
   deletePatternSearch(searchId: string) {
     this.store.dispatch(AutocountActions.deletePatternSearch(searchId));
   }
+  
+  deletePatternSubSearch(searchId: string, subSearchId: string) {
+    this.store.dispatch(AutocountActions.deletePatternSubSearch(searchId, subSearchId));
+  }
 
   deletePatternSearchMatches(searchId: string, matches: string[]) {
     this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matches));
