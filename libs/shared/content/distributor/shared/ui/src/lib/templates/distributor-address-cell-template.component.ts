@@ -21,10 +21,10 @@ export class DistributorAddressCellTemplateComponent implements OnInit {
 
   getDistributorAddress(distributor: Distributor) {
     const address = [
-      [distributor.address1, distributor.address2, distributor.city, distributor.stateProvince]
+      [distributor.address.address1, distributor.address.address2, distributor.address.city, distributor.address.stateProvince]
         .filter(Boolean)
         .join(', '),
-      distributor.postalCode,
+      distributor.address.postalCode,
     ]
       .filter(Boolean)
       .join(' ');
