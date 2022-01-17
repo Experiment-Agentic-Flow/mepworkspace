@@ -1,4 +1,3 @@
-import { OrchestrationEffects } from './+state/orchestration.effects';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -23,7 +22,14 @@ import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-lice
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
+import {
+  initialState as projectsInitialState,
+  ProjectsConfig,
+  ProjectsEffects,
+  projectsReducer,
+  PROJECTS_FEATURE_KEY,
+  SharedProjectsDataAccessModule,
+} from '@hcworkspace/shared/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -39,6 +45,7 @@ import { DataPersistence } from '@nrwl/angular';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -84,6 +91,10 @@ import { TranslocoRootModule } from './transloco-root.module';
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsStateService,
     },
+    {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
   ],
   imports: [
     BrowserModule,
@@ -119,9 +130,13 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    SharedProjectsDataAccessModule.forRoot(projectsConfig),
+    SharedProjectsDataAccessModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     CxuiProcurementProjectsFeatureModule,
+    StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, {
+      initialState: projectsInitialState,
+    }),
+    EffectsModule.forFeature([ProjectsEffects]),
   ],
 
   bootstrap: [AppComponent],

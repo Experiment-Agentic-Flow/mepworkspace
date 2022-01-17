@@ -3,7 +3,6 @@ import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -25,8 +24,6 @@ export abstract class StateService {
   abstract allUserProjects$: Observable<any>;
   abstract featureCreateJobs$: Observable<boolean>;
   abstract applicationId$: Observable<string>;
-  abstract projectStatus$ : Observable<ProjectStatus>;
   abstract setProjectId(projectId: string);
-  abstract createProject(projectName: string);
   abstract resetUsedWorkBreakdowns();
 }
