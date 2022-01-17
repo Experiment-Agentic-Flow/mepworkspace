@@ -10,7 +10,7 @@ import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 })
 export class ProjectsFacade {
 
-  constructor(private store: Store<ProjectsPartialState>) {}
+  constructor(protected store: Store<ProjectsPartialState>) {}
 
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId)
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
