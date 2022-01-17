@@ -1183,10 +1183,40 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
-
+        
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
+    });
+  });
+  
+  describe('togglePointText', () => {
+    it('should activate/inactivate pointText mode', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => [...objects]);
+      canvasManager.togglePointText(true);
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      canvasManager.bindObjectDecorations();
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+
+    });
+    it('should not call bindObjectDecorations ', () => {
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
+      canvasManager.togglePointText(true);
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+
     });
   });
 
