@@ -228,7 +228,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
-    this.setControlValue('projectSelector', this.createNewProjectOption);
+    if (this.isProjectSelectionEnabled) {
+      this.setControlValue('projectSelector', this.createNewProjectOption);
+    }
   }
 
   onShowing() {

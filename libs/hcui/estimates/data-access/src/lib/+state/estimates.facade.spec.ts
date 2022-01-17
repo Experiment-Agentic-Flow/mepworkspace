@@ -133,16 +133,4 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const subject = new HcuiEstimatesFacade(store);
-    subject.deleteAllEstimatesForProject('proj_123');
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }));
-  });
 });
