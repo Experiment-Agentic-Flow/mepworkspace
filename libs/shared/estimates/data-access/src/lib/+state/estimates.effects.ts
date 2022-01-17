@@ -31,6 +31,24 @@ export class EstimatesEffects {
     )
   );
 
+  loadEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return EstimateActions.loadEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimate');
+            return of(EstimateActions.loadEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   createEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
