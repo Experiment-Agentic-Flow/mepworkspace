@@ -94,4 +94,10 @@ export class DrawingTabComponent {
       this.drawingsSelect.open();
     }
   }
+
+  closeDrawingSelector() {
+    if (!this.isDisabled) {
+      this.drawingsSelect.close();
+    }
+  }
 }
