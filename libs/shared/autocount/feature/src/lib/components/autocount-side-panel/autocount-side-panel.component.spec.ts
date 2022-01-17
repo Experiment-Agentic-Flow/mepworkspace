@@ -576,6 +576,14 @@ describe('AutocountSidePanelComponent', () => {
     });
   });
 
+  describe('deleteSubSearchResult()', () => {
+    it('should call autocountFacade.deletePatternSubSearch', () => {
+      initComponent();
+      component.deleteSubSearchResult('searchId', 'subSearchId');
+      expect(autocountFacade.deletePatternSubSearch).toHaveBeenCalledWith('searchId', 'subSearchId');
+    });
+  });
+
   describe('onRepeatSearchClicked', () => {
     it('should emit repeatSearchClicked', fakeAsync(() => {
       initComponent();

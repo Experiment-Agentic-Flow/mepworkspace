@@ -47,8 +47,8 @@ describe('Draw Freehand Highlighter with Custom Style and verify style propertie
   });
 
   afterAll(async () => {
-    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
-    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
+    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0);
     await browser.sleep(3000);
     await new DeleteJobHelper().DeleteAllJobs();
   });
@@ -62,7 +62,7 @@ describe('Draw Freehand Highlighter with Custom Style and verify style propertie
       await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, true);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(300, 300)
+      await browser.sleep(500);
       await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
       await browser.sleep(500);
     });
@@ -72,7 +72,6 @@ describe('Draw Freehand Highlighter with Custom Style and verify style propertie
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(LayerName);
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Freehand Highlighter');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsWorkspaceScale()).toBe('1/8" = 1\'');
     });
   });
 
