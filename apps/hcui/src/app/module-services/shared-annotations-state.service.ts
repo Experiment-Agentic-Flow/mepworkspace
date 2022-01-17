@@ -17,6 +17,9 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -69,6 +72,11 @@ export class SharedAnnotationStateService extends StateService {
   changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
     this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
   }
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.autocountFacade.updateCounts(drawingUrl, counts);
+  }
+  activeDrawingSearches$: Observable<SearchResult[]>;
+  isCountedUpdated$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -147,7 +155,9 @@ export class SharedAnnotationStateService extends StateService {
               };
             }
         ));
-    this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+  this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$; 
+  this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(

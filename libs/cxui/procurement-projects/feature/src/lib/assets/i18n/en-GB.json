@@ -1,9 +1,12 @@
 ﻿{
+  "boms":"BOMs",
   "projectDetails": {
     "startDate": "Start Date",
     "completionDate": "Completion Date",
     "createdOn": "Created On",
     "createdBy": "Created By",
-    "address":"Address"
-  }
+    "address": "Address"
+  },
+  "projects": "Projects",
+  "bomList": "BOM List"
 }
