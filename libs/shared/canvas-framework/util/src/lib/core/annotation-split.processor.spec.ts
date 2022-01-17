@@ -8,6 +8,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Utilities from './utilities';
 import Connection from './connection';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -15,6 +16,7 @@ describe('AnnotationSplitProcessor', () => {
   let utilities: Utilities;
   let annotationObject: AnnotationObjectInfo;
   let connection: Connection;
+  let annotationAddPointProcessor: AnnotationAddPointProcessor;
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -24,6 +26,7 @@ describe('AnnotationSplitProcessor', () => {
     annotationObject = MockService(AnnotationObjectInfo);
     connection = MockService(Connection);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
 
     annotationSplitProcessor = TestBed.configureTestingModule({
       providers: [
@@ -42,6 +45,10 @@ describe('AnnotationSplitProcessor', () => {
         {
           provide: Connection,
           useValue: connection,
+        },
+        {
+          provide: AnnotationAddPointProcessor,
+          useValue: annotationAddPointProcessor,
         },
       ],
     }).inject(AnnotationSplitProcessor);
@@ -228,6 +235,76 @@ describe('AnnotationSplitProcessor', () => {
         context: null,
         actionType: ActionType.split,
       });
+    });
+  });
+
+  describe('splitConnectedLineAtPointOnLine', () => {
+    it('should be called by splitAnnotationGroup if groupType is connectedLine, selectedObject is not null and selected split location is a line', () => {
+      spyOn(annotationSplitProcessor, 'splitConnectedLineAtPointOnLine').and.returnValue();
+
+        const annotationCircle1 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+        const annotationLine = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
+        const annotationCircle2 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+
+        const event = {
+          objects: [annotationCircle2],
+          group: [{ annotations: [annotationCircle1, annotationLine, annotationCircle2] }],
+          selectedObject: annotationLine,
+          canvasClickPoint: { x: 400, y: 400 }
+        };
+
+        annotationSplitProcessor.splitAnnotationGroup(event);
+
+        expect(annotationSplitProcessor.splitConnectedLineAtPointOnLine).toHaveBeenCalledWith(
+          annotationLine,
+          event.group,
+          event.canvasClickPoint
+        );
+    });
+
+    it('should call annotationAddPointProcessor.addPointToLine with the correct parameters', () => {
+
+      const annotationCircle1 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationLine = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
+      const annotationCircle2 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationLine2 = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
+      const annotationCircle3 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+
+      const group = [annotationCircle1, annotationLine, annotationCircle2];
+      const clickPoint = { x: 400, y: 400 };
+
+      const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
+      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+      spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint');
+
+      annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
+
+      expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(
+        group,
+        annotationLine,
+        clickPoint,
+        false
+      );
+    });
+
+    it('should call splitConnectedLineAtACirclePoint with the results of addPointToLine', () => {
+
+      const annotationCircle1 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationLine = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
+      const annotationCircle2 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationLine2 = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
+      const annotationCircle3 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+
+      const group = [annotationCircle1, annotationLine, annotationCircle2];
+      const clickPoint = { x: 400, y: 400 };
+
+      const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
+      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+      spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint');
+
+      annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
+
+      expect(annotationSplitProcessor.splitConnectedLineAtACirclePoint).toHaveBeenCalledWith(annotationCircle2, newGroup);
     });
   });
 

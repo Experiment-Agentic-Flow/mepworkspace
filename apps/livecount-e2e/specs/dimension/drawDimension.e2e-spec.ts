@@ -19,7 +19,7 @@ describe('Draw Dimension annotation with Default Style and Layer and verify anno
     await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
     await browser.sleep(1000);
-    await _annotationHelper.mouseMoveToXYCoordClick(xArray[1], yArray[1]);
+    await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
   });
 
   afterAll(async () => {
@@ -31,6 +31,6 @@ describe('Draw Dimension annotation with Default Style and Layer and verify anno
     expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
     expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Dimension');
     expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-    expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('95.13 ft');
+    expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('7.93 ft');
   });
 });
