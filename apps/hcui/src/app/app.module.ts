@@ -203,7 +203,6 @@ import {
   HcuiAttachmentsFeatureModule,
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
-//import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -375,7 +374,6 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
-    //SharedProjectsDataAccessModule.forRoot(projectsConfig),
     HcuiProjectsDataAccessModule,
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
