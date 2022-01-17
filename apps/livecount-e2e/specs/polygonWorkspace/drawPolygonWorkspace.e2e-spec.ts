@@ -87,7 +87,7 @@ describe('Draw Polygon Workspace annotation with Default Style and Layer and ver
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Polygon Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customPolyWS');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.07" = 1\'');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.25" = 1\'');
     });
   });
 

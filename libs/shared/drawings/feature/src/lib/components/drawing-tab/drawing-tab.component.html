@@ -42,7 +42,7 @@
                   <div class="drawing-option-scale">
                     {{t('footer.scale')}}:
                     <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
-                  
+
                       {{ item?.scale?.name || t('drawingScale.noScale') }}
                     </span>
                   </div>
@@ -50,7 +50,7 @@
               <div class="drawing-option-selected">
                   <i class="ticons ticons-check"></i>
               </div>
-              <div class="drawing-option-newTab" *ngIf="item.isDigitalDrawing && showLiveCountFeatures">
+              <div class="drawing-option-newTab" *ngIf="item.isDigitalDrawing && enableDetachedWindows$ | async">
                 <a href="/graphical-takeoff" target="_blank">
                   <i class="ticons ticons-launch_new">
                   </i>

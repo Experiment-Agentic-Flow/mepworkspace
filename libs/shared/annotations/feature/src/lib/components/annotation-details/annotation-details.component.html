@@ -29,7 +29,7 @@
       <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount>0"><label>{{ t('totalSegments') }}: </label>
         <span class="annotation-detail-value"> {{annotationSegmentsCount.countedSegments}} {{ t('of') }}
           {{annotationSegmentsCount.totalCount}} </span></div>
-          <form id="updatNoteForm" [formGroup]="updateNoteform" *ngIf="annotationType?.includes('Note')">
+          <form id="updatNoteForm" [formGroup]="updateNoteForm" *ngIf="annotationType?.includes('Note')">
             <div class="form-group">
               <label for="updateNoteTextInput" class="theme-input-label">
                 {{ t('text') }}
@@ -70,6 +70,7 @@
                 (change)="onWorkspaceDetailScaleChanged($event)"
                 [clearable]="false"
                 [searchable]="false"
+                [readonly]="isIsometricDrawingScale$ | async"
               >
                 <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
                   {{ scale.name }}

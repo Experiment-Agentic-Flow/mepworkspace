@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -161,6 +161,60 @@ describe('AutocountEffects', () => {
     });
   });
 
+  describe('deleteSubSearch$', () => {
+    it('should dispatch deletePatternSearchSuccess on success', () => {
+      (autocountService.deletePatternSubSearchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.deletePatternSubSearch('searchId', 'subSearchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSubSearch$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSubSearchSuccess('searchId', 'subSearchId') })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteSearchSuccess');
+    });
+
+    it('should dispatch deletePatternSearchFailure on error', () => {
+      (autocountService.deletePatternSubSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a', { a: AutocountActions.deletePatternSubSearch('searchId', 'subSearchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSubSearch$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSubSearchFailure({
+            searchId: 'searchId',
+            subSearchId: 'subSearchId',
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
+
+  describe('deleteSubSearchFailure$', () => {
+    it('should dispatch loadSearches', () => {
+      actions$ = hot('-a', {
+        a: AutocountActions.deletePatternSubSearchFailure({
+          searchId: 'searchId',
+          subSearchId: 'subSearchId',
+          error: 'error',
+        }),
+      });
+
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: 'drawingUrl' });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSubSearchFailure$).toBeObservable(
+        hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+    });
+  });
+
   describe('deleteMatches$', () => {
     it('should dispatch deletePatternSearchMatchesSuccess on success', () => {
       (autocountService.deletePatternMatchResult as jasmine.Spy).and.callFake(() => {
@@ -191,6 +245,56 @@ describe('AutocountEffects', () => {
           }),
         })
       );
+    });
+  });
+
+  describe('updateCounts$', () => {
+    it('should dispatch updateCountsSuccess on success', () => {
+      const data: SearchResult[] = [{ name: 'test1' } as SearchResult, { name: 'test2' } as SearchResult];
+      (autocountService.getUpdatedCounts as jasmine.Spy).and.callFake(() => {
+        return of({ data });
+      });
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+
+      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', counts: counts });
+      actions$ = hot('-a-|', {
+        a: action,
+      });
+
+      const outcome = AutocountActions.updateCountsSuccess({ searchResults: data });
+      const expected = hot('-a-|', { a: outcome });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.updateCounts$).toBeObservable(expected);
+    });
+
+    it('should dispatch updateCountsFailure on error', () => {
+      (autocountService.getUpdatedCounts as jasmine.Spy).and.returnValue(cold('#|', {}, 'error'));
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+
+      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', counts: counts });
+      actions$ = hot('-a', {
+        a: action,
+      });
+
+      const outcome = AutocountActions.updateCountsFailure({ error: 'error' });
+      const expected = hot('-a', { a: outcome });
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.updateCounts$).toBeObservable(expected);
     });
   });
 });

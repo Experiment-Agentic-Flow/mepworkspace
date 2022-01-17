@@ -88,7 +88,7 @@ describe('Draw Rectangular Workspace annotation with Default Style and Layer and
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangular Workspace');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
       expect(await _annotationSidePanelPage.GetValueAnnotationPropertiesDetailsName()).toBe('customRectWS');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.56" = 1\'');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsScale()).toBe('0.16" = 1\'');
     });
   });
 
