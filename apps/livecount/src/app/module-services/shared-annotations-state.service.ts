@@ -17,6 +17,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -47,6 +48,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedOrDefaultStyle$: Observable<any>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
+  isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -65,8 +67,12 @@ export class SharedAnnotationStateService extends StateService {
   changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
     this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
   }
-
-
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.autocountFacade.updateCounts(drawingUrl, counts);
+  }
+  activeDrawingSearches$: Observable<SearchResult[]>;
+  isCountedUpdated$: Observable<boolean>;
+  
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
@@ -140,8 +146,12 @@ export class SharedAnnotationStateService extends StateService {
         };
       }));
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
-      this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-      this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
+    this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
+        map(scale => scale?.scaleType === ScaleType.NoScale));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

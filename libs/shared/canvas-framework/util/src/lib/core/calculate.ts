@@ -402,4 +402,24 @@ export default class Calculate {
       return curr;
     }
   }
+
+  static getPatternCoordsFromCanvasCoords(left: number, top: number) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    let unsetX = left - img.left;
+    if (img.originX === 'center') {
+      unsetX += img.width / 2;
+    }
+    const x = unsetX * vectorRasterDpiRatio;
+
+    let unsetY = top - img.top;
+    if (img.originY === 'center') {
+      unsetY += img.height / 2;
+    }
+    // flip Y coord because for pattern search the origin of an image is bottom left (Y axis is inverted)
+    const y = (img.height - unsetY) * vectorRasterDpiRatio;
+
+    return { x, y };
+  }
 }

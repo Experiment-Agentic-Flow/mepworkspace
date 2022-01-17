@@ -33,7 +33,7 @@ describe('DrawingTabComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService, useValue: {
-            lcFeatures$: of(false),
+            enableDetachedWindows$: of(false),
             clearSession() { },
           },
         },
@@ -160,27 +160,25 @@ describe('DrawingTabComponent', () => {
     expect(searchSpy).toHaveBeenCalledWith(expected);
   });
 
-  it('should add lcFeatures configuration from the feature flag data', () => {
+  it('should load new tab button if detached window feature flag is turned on', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.lcFeatures$ = of(true);
+    stateService.enableDetachedWindows$ = of(true);
 
     fixture = TestBed.createComponent(DrawingTabComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.showLiveCountFeatures).toBe(true);
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
   });
 
-  it('should not load new tab button if lcFeatures feature flag is turned off', () => {
+  it('should not load new tab button if detached window feature flag is turned off', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.lcFeatures$ = of(false);
+    stateService.enableDetachedWindows$ = of(false);
 
     fixture = TestBed.createComponent(DrawingTabComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.showLiveCountFeatures).toBe(false);
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
 
