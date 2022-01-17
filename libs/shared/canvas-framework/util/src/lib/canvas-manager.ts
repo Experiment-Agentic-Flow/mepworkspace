@@ -64,6 +64,11 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -297,7 +302,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -746,6 +750,8 @@ export class CanvasManager {
       this.drawSecondarySearchArea(tool.secondarySearchArea);
     }
 
+    this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
+
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
@@ -812,6 +818,22 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
+
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
+
+    let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
+    if (scale > 5) scale = 5;
+    if (scale < 0.1) scale = 0.1;
+
+    const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
+    const centerMatchY = ((rectangle.aCoords.tl.y + rectangle.aCoords.br.y) * scale) / 2 - viewport.height / 2;
+
+    const positionSettings: PositionSettings = { x: -centerMatchX, y: -centerMatchY, scale };
+
+    ActiveCanvas.setPosition(positionSettings);
   }
 
   changeMode(mode: CanvasMode) {
@@ -1582,7 +1604,17 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
+  togglePointText(showPointText: boolean) {
+    Config.showPointText = showPointText !== false;
+    this.activeCanvasService.setPointText(showPointText);
+    const objects = ActiveCanvas.canvas?.getObjects();
+    if (objects?.length > 0) {
+      this.bindObjectDecorations();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1908,11 +1940,6 @@ export class CanvasManager {
       data: { reviewAnnotations: reviewAnnotations },
     });
   }
-
-  private potentialCountGroupTypes = [
-    AnnotationsConstants.GROUP_TYPE.pointGroup,
-    AnnotationsConstants.GROUP_TYPE.searchResults,
-  ];
 
   public getExistingCounts(): Count[] {
     const counts: Count[] = [];

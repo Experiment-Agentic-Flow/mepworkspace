@@ -20,6 +20,7 @@ export class AnnotationAdderElevationComponent implements OnInit {
   adderElevationMode = '';
   selectedAnnotationHasAdderOrElevation: string;
   unsubscribe = new Subject();
+  enableAddersElevation$ = this.stateService.enableAddersElevation$;
 
   get adderElevationControl() {
     return this.updateAdderElevationForm.get('adderOrElevationValue');

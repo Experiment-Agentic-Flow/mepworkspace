@@ -1,6 +1,8 @@
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { MockComponent } from 'ng-mocks';
 import { ProjectsComponent } from './projects.component';
 
 describe('ProjectsComponent', () => {
@@ -15,7 +17,7 @@ describe('ProjectsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProjectsComponent],
+      declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent)],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
