@@ -41,7 +41,7 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       await _annotationHelper.moveMouseToXYCoordsLeftClick(xEmptySpace, yEmptySpace);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 500, 200, 'paste');
       await browser.sleep(500);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(525, 220);
     });
 
     it('should verify annotation side panel properties for Pasted Note Annotation on Same Drawing', async () => {
@@ -49,7 +49,7 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Note');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesNoteText()).toBe('Enter Your Note');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesNoteText()).toBe('Enter your note');
     });
   });
 
