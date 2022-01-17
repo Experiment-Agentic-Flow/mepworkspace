@@ -73,6 +73,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
     public openDrawingSelector() { };
+    public closeDrawingSelector() { };
   }
 
   @Component({ selector: 'mep-canvas-toolbar', template: '' })
@@ -1019,7 +1020,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         'stickyNote',
         'zoomIn',
         'zoomOut',
-        'multiPageRunTool'
       ];
       toolCommandNames.forEach((toolCommandName) => {
         it(`should set active style if command is ${toolCommandName}`, () => {
@@ -1526,16 +1526,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('continueMultiPageRunCallBack', () => {
+    describe('continueRunCallBack', () => {
       it('should emit canvas callback', () => {
         spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
-        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+        const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+
+      it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
+        component.isMultiPageRunPanelOpen = false;
+        const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+        const activateMultiPageRunSpy = spyOn(component, 'activateMultiPageRun');
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        expect(activateMultiPageRunSpy).toHaveBeenCalled();
       });
     });
 
@@ -1862,25 +1871,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-    });
-
-    describe('continueMultiPageRunCallBack', () => {
-      it('should activate multiPageRun by invoking activateMultiPageRunTool()', () => {
-        component.isMultiPageRunPanelOpen = false;
-        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const commandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-        const command = toolsProvider.multiPageRunTool;
-
-
-        component.onNotifyUser(event);
-
-        fixture.detectChanges();
-
-        expect(commandSpy).toHaveBeenCalledWith(command);
-
-        expect(commandSpy).toHaveBeenCalledWith(command);
-      });
     });
   });
 
@@ -4181,33 +4171,25 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('multiPageRun', () => {
-    it(`should set multiPageRunTool command when activateMultiPageRunTool() is invoked`, () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const commandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-      component.activateMultiPageRunTool();
+    it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
+      const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
 
-      const command = toolsProvider.multiPageRunTool;
-      expect(commandSpy).toHaveBeenCalledWith(command);
-      expect(component.activeCommand).toEqual(command);
-    });
+      component.activateMultiPageRun();
 
-    it(`should set isMultiPageRunPanelOpen as true when multiPageRunTool is activeTool`, () => {
-      component.isMultiPageRunPanelOpen = false;
-
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('Multi Page Run');
-
-      const command = toolsProvider.multiPageRunTool;
-      canvasService.activeTool$.next(command.name);
-
-      expect(component.activeTool).toEqual(command.name);
       expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+      expect(operationSpy).toHaveBeenCalled();
     });
 
     it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
       component.onMultiPageRunCancelled();
       expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+    });
+
+    it(`should set isMultiPageRunPanelOpen as false & close drawingSelector when onMultiPageRunCancelled() is invoked`, () => {
+      const operationSpy = spyOn(component.drawingTab, 'closeDrawingSelector');
+      component.onMultiPageRunCancelled();
+      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+      expect(operationSpy).toHaveBeenCalled();
     });
   });
 });

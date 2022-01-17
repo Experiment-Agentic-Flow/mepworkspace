@@ -9,7 +9,6 @@ export enum MODES {
 
 export enum TOOLS {
   autoCount = 'Auto Count',
-  multiPageRun = 'Multi Page Run'
 }
 
 export enum CURSORS {
@@ -102,7 +101,6 @@ export default class Constants {
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
     updateCountCallback: 'updateCountCallback',
-    continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 
   static EVENTS = {
