@@ -26,6 +26,8 @@
       "disable": "Höhe deaktivieren"
     }
   },
+  "showPointText": "Punkttext anzeigen",
+  "hidePointText": "Punkttext ausblenden",
   "toast": {
     "warning": {
       "mustBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",
