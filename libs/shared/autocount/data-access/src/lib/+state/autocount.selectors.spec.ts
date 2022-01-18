@@ -4,6 +4,7 @@ import {
   getActiveDrawingSearches,
   getActiveDrawingUrl,
   getSelectedSearchId,
+  isCountedUpdated,
   isTranslationLoaded,
 } from './autocount.selectors';
 
@@ -63,4 +64,15 @@ describe('Autocount Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('isCountedUpdated', () => {
+    it('should return isCountedUpdated', () => {
+      state[AUTOCOUNT_FEATURE_KEY].isCountedUpdated = true;
+
+      const result = isCountedUpdated(state);
+
+      expect(result).toEqual(true);
+    });
+  });
+
 });

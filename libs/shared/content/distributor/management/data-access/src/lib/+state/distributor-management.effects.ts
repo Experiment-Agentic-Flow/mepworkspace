@@ -27,24 +27,6 @@ export class DistributorManagementEffects {
     )
   );
 
-  searchDistributors$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DistributorManagementActions.searchDistributors),
-      switchMap((action) =>
-        this.distributorManagementService
-          .searchDistributors(action.payload.zipCode, action.payload.distance, action.payload.industry)
-          .pipe(
-            map((distributors: Distributor[]) =>
-              DistributorManagementActions.searchDistributorsSuccess({ payload: distributors })
-            ),
-            catchError(() => {
-              return of(DistributorManagementActions.searchDistributorsFailure());
-            })
-          )
-      )
-    )
-  );
-
   deleteDistributor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorManagementActions.deleteDistributor),

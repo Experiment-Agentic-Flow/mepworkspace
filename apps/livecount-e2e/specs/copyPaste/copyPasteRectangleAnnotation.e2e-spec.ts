@@ -44,8 +44,8 @@ describe('Copy Paste Rectangle Annotation and verify annotation side panel prope
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangle');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('17688.33 ft');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('531.99 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('122.84 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('44.33 ft');
     });
   });
 
@@ -60,7 +60,7 @@ describe('Copy Paste Rectangle Annotation and verify annotation side panel prope
       await browser.sleep(500);
       await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 100, 100, 'v');
       await browser.sleep(1000);
-      await _annotationHelper.moveMouseToXYCoordLeftClick(510, 510);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
       
     });
 
@@ -69,8 +69,8 @@ describe('Copy Paste Rectangle Annotation and verify annotation side panel prope
       expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe('Default');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotationType()).toBe('Rectangle');
       expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsUserName()).toBe('LCC Protractor');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('1.00 ft');
-      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('442 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(1)).toBe('958.15 ft');
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelQuantityByIndex(2)).toBe('130.78 ft');
     });
   });
 });
