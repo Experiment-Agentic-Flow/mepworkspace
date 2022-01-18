@@ -155,6 +155,17 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectFailed);
     });
+
+    it('deleteProjectFinished - should set the ProjectStatus to Undefined', () => {
+      initialState.projectStatus = ProjectStatus.DeleteProjectPending
+
+      // Act
+      const action = ProjectsActions.deleteProjectFinished();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.Undefined);
+    });
   });
 
   describe('setCustomersConnectLicenseIdSuccess', () => {
