@@ -200,7 +200,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     if (ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
-      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode ||  ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
       this.decoration.attach(circle, pointText, Config.showPointText);
       circle.updateDecorations(false);
       circle.showDecorations(Config.showPointText);
@@ -300,7 +300,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean, isMultiPageRun?: boolean }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
     if (!args) {
       args = {};
     }
@@ -453,19 +453,11 @@ export default class ConnectedLineTool extends AnnotationTool {
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
         };
 
-        if (args.isMultiPageRun) {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.continueMultiPageRunCallBack,
-            type: 'notify',
-            data: { runInfo: runInfo },
-          });
-        } else {
-          CallbackHandler.invoke({
-            name: Constants.CALLBACK.continueRunCallBack,
-            type: 'notify',
-            data: { runInfo: runInfo },
-          });
-        }
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.continueRunCallBack,
+          type: 'notify',
+          data: { runInfo: runInfo },
+        });
       }
 
       Utilities.setObjectsSelectionBehavior(this.objectsToSave);
@@ -484,10 +476,6 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.cancelRun();
       //cant create a single point in a run
     }
-  }
-
-  endCurrentPageRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean; isMultiPageRun?: boolean }) {
-    this.endRun(args);
   }
 
   cancelRun(external: boolean = false) {
