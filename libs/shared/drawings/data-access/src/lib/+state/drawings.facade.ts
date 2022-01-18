@@ -24,13 +24,16 @@ import {
   DeleteDrawings,
   EditMultipleDrawingsScale,
   SaveDocumentToConvert,
+  DrawingCreated,
+  ConvertDrawingError,
 } from './drawings.actions';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest } from '../models/upload-request';
 import { StatusType } from '../models/status-type';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 
 @Injectable({
   providedIn: 'root'
@@ -39,8 +42,24 @@ export class DrawingsFacade {
   constructor(
     private trimbleConversionService: TrimbleConversionService,
     private store: Store<any>,
-    private stateService: StateService
-  ) {}
+    private stateService: StateService,
+    trimbleNotificationsService: TrimbleNotificationsService,
+  ) {
+    stateService.useTrimbleConversionService$
+      .pipe(
+        filter((use) => use),
+        take(1)
+      )
+      .subscribe(() => {
+        trimbleNotificationsService.startConnection();
+        trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+        });
+        trimbleNotificationsService.conversionError$.subscribe((args) => {
+          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+        });
+      });
+  }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
