@@ -56,7 +56,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 
-describe('CanvasManager', () => {
+fdescribe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -1809,6 +1809,43 @@ describe('CanvasManager', () => {
         expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
         expect(Decoration.drawElevationText).not.toHaveBeenCalled();
         expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject[0].showDecorations).not.toHaveBeenCalledWith(true, false);
+        expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
+      });
+
+      it('should not drawCrossPoint when ordinal is 1', () => {
+        const annotationObject = <any>[
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 1,
+            decorations: true
+          }
+        ]
+
+        canvasManager.bindObjectDecorations(annotationObject);
+
+        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
+      });
+
+      it('should not show or update decorations when decoration is false', () => {
+        const annotationObject = <any>[
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+            updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 3,
+            decorations: false
+          }
+        ]
+
+        canvasManager.bindObjectDecorations(annotationObject);
+
         expect(annotationObject[0].showDecorations).not.toHaveBeenCalledWith(true, false);
         expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
       });
