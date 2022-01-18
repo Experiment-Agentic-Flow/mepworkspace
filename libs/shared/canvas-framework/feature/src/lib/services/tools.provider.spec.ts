@@ -36,13 +36,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('multiPageRunTool', () => {
-    it('should define TOOLS.multiPageRun', () => {
-      const tool = toolsProvider.multiPageRunTool;
-      expect(tool.tool.name).toEqual(TOOLS.multiPageRun);
-    });
-  });
-
   describe('pointText', () => {
     it('should define COMMAND.togglePointText', () => {
       const canvasCommand = toolsProvider.pointText;
