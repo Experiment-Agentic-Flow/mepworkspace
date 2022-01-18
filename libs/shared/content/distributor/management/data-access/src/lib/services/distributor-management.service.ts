@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { filter, map, switchMapTo } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -25,14 +25,6 @@ export class DistributorManagementService {
     private httpClient: HttpClient
   ) {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
-
-    // Look out for change to logged-in customer, then reset the mock database
-    customerFacade.customer$
-      .pipe(
-        filter((customer) => !!customer),
-        switchMapTo(httpClient.post<any>('commands/resetdb', undefined))
-      )
-      .subscribe();
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {

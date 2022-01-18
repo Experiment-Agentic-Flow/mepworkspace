@@ -12,7 +12,6 @@ describe('DistributorManagementService', () => {
   let injector: TestBed;
   const config: DistributorManagementConfig = <any>{};
   const uri = 'http://distributorsUri';
-  const resetDbUri = 'commands/resetdb';
 
   beforeEach(() => {
     const customerFacade = { customer$: of({ accountId: '1' }) };
@@ -57,9 +56,6 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
-
       const req = httpTestingController.expectOne(uri + '/v3/relationships');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
@@ -72,9 +68,6 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       distributorManagementService.getMyDistributors().subscribe();
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(uri + '/v3/relationships');
       expect(req.request.method).toEqual('GET');
@@ -93,9 +86,6 @@ describe('DistributorManagementService', () => {
           errors.push(result);
         },
       });
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(uri + '/v3/relationships');
       const message = 'Server Error';
@@ -136,9 +126,6 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
-
       const req = httpTestingController.expectOne(searchUri);
       req.flush(dummyDistributors);
       expect(emits.items.length).toBe(2);
@@ -151,9 +138,6 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe();
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(searchUri);
       expect(req.request.method).toEqual('GET');
@@ -172,9 +156,6 @@ describe('DistributorManagementService', () => {
           errors.push(result);
         },
       });
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(searchUri);
       const message = 'Server Error';
@@ -202,8 +183,7 @@ describe('DistributorManagementService', () => {
         },
         () => {}
       );
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
+
       const req = httpTestingController.expectOne(`${uri}/v3/1`);
       req.flush({});
 
@@ -230,9 +210,6 @@ describe('DistributorManagementService', () => {
         emits.push(data);
       });
 
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
-
       const req = httpTestingController.expectOne(submitConnectionUri);
       req.flush(dummyDistributor);
       expect(emits.length).toBe(1);
@@ -245,9 +222,6 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe();
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(submitConnectionUri);
       expect(req.request.method).toEqual('POST');
@@ -266,9 +240,6 @@ describe('DistributorManagementService', () => {
           errors.push(result);
         },
       });
-
-      const resetDbreq = httpTestingController.expectOne(resetDbUri);
-      expect(resetDbreq.request.method).toEqual('POST');
 
       const req = httpTestingController.expectOne(submitConnectionUri);
       const message = 'Server Error';
