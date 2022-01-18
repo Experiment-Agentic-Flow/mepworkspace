@@ -98,6 +98,12 @@ describe('Projects Actions', () => {
     );
   });
 
+  it('should return deleteProjectFinished action', () => {
+    expect(fromProjects.deleteProjectFinished().type).toBe(
+      '[Projects] Delete Project Finished'
+    );
+  });
+
   it('should return selectProject action', () => {
     const payload: string = <any>{};
     expect(fromProjects.selectProject(payload).type).toBe(
