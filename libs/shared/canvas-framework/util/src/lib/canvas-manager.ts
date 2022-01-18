@@ -64,6 +64,11 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -297,7 +302,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-    Config.showPointText = options.showPointText !== false;
 
     //callbacks
     CallbackHandler.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
@@ -1086,14 +1090,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any) => {
-      if (obj?.id === properties.selectedAnnotationId) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-    objectsToSave = objectGroup;
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1600,7 +1604,17 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
+  togglePointText(showPointText: boolean) {
+    Config.showPointText = showPointText !== false;
+    this.activeCanvasService.setPointText(showPointText);
+    const objects = ActiveCanvas.canvas?.getObjects();
+    if (objects?.length > 0) {
+      this.bindObjectDecorations();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1926,11 +1940,6 @@ export class CanvasManager {
       data: { reviewAnnotations: reviewAnnotations },
     });
   }
-
-  private potentialCountGroupTypes = [
-    AnnotationsConstants.GROUP_TYPE.pointGroup,
-    AnnotationsConstants.GROUP_TYPE.searchResults,
-  ];
 
   public getExistingCounts(): Count[] {
     const counts: Count[] = [];

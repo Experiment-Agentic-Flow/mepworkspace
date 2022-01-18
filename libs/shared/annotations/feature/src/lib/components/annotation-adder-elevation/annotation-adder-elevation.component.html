@@ -1,21 +1,21 @@
 <form
   id="updateAdderElevationForm"
-  *ngIf="showAdderElevationForm"
   [formGroup]="updateAdderElevationForm"
   class="adder-elevation-form"
 >
   <div class="form-group" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
-    <label for="updateAdderElevationTextInput" class="theme-input-label">
-      {{ isAdderLabel ? t('adderLabel') : t('elevationLabel') }}
+    <label #adderLabel for="editAdderElevation" class="theme-input-label">
+      {{ t('adderLabel') }}
     </label>
-    <dx-number-box
-      id="updateAdderElevationTextInput"
-      class="adder-elevation-input"
-      (onValueChanged)="onChangeAdderElevation($event.value)"
-      valueChangeEvent="keyup"
-      formControlName="adderOrElevationValue"
-      format="{{ adderElevationMode === 'Elevation' && adderOrElevationValue === null ? '#,###.##' : '#,##0.##' }}"
-    >
-    </dx-number-box>
+    <input #editAdderElevation
+           id="editAdderElevation"
+           formControlName="editAdderOrElevationValue"
+           class="theme-input"
+           type="number"
+           min="0"
+           max="9999"
+           step="0.01"
+    />
+
   </div>
 </form>

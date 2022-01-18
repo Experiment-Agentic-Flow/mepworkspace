@@ -175,4 +175,23 @@ describe('AutocountService', () => {
       req.flush({ data: [testSearch] });
     });
   });
+
+  describe('repeatSearches', () => {
+    it('should repeat searches on the server side', (done) => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      autocountService.repeatSearches(searchIds, targets).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`autocount-uri/pattern/repeat`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual(`autocount-uri/pattern/repeat`);
+      req.flush({ data: true });
+    });
+  });
 });
