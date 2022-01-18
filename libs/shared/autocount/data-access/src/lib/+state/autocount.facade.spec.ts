@@ -145,7 +145,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('deletePatternSubSearch', () => {
+  describe('repeatSearches', () => {
     it('should dispatch repeat searches action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
 
