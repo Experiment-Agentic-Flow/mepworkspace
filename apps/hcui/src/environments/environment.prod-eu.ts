@@ -74,7 +74,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
-  drawingTrimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
+  trimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
+  trimbleNotificationsURI: 'https://livecount.trimble.co.uk/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
