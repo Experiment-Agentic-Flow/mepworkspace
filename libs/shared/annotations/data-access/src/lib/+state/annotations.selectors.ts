@@ -79,7 +79,7 @@ const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentA
     currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine ||
     currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
   ) {
-    return parseFloat(getAnnotationTotalLength(currentAnnotation.annotations).toFixed(2));
+    return  currentAnnotation.annotations[1].isIsometric? parseFloat(Number(currentAnnotation.annotations[1].isoLength).toFixed(2)): parseFloat(getAnnotationTotalLength(currentAnnotation.annotations).toFixed(2));
   }
 });
 
