@@ -1,5 +1,4 @@
 using hcui_e2e.Pages;
-using System;
 using TechTalk.SpecFlow;
 using Xunit;
 
