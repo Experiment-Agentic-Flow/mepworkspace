@@ -88,7 +88,7 @@ export class AutocountEffects {
           map(() => {
             const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
             this.toastService.success(message);
-            
+
             return AutocountActions.deletePatternSubSearchSuccess(searchId, subSearchId);
           }),
           catchError((error) => {
@@ -156,6 +156,27 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.updateCountsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  repeatSearches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.repeatSearches),
+      concatMap((action) => {
+        const searchIds = action.searchIds;
+        const targets = action.targets;
+        return this.autocountService.repeatSearches(searchIds, targets).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
+            this.toastService.success(message);
+
+            return AutocountActions.repeatSearchesSuccess(searchIds, targets);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.repeatSearchesFailure({ searchIds, targets, error }));
           })
         );
       })
