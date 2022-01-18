@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT } from '@hcworkspace/shared/estimates/model';
 import { Store } from '@ngrx/store';
@@ -133,4 +133,68 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
+  describe('pendingEstimate$', () => {
+    it('should provide the pending estimate from state', () => {
+      const pendingEstimate = {
+        id: 'test',
+      };
+
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getPendingEstimate) {
+          return of(pendingEstimate);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store);
+
+      const emits = [];
+      subject.pendingEstimate$.subscribe((estimate) => {
+        emits.push(estimate);
+      });
+
+      expect(emits[0]).toEqual(pendingEstimate);
+    });
+  });
+
+  describe('pendingEstimateMode$', () => {
+    it('should provide the pending estimate mode from state', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getPendingEstimateMode) {
+          return of(PendingEstimateMode.Create);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store);
+
+      const emits = [];
+      subject.pendingEstimateMode$.subscribe((estimate) => {
+        emits.push(estimate);
+      });
+
+      expect(emits[0]).toEqual(PendingEstimateMode.Create);
+    });
+  });
+
+  describe('methods', () => {
+    it('should dispatch a manageEstimateWithNewProject action when manageEstimateWithNewProject is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+      const subject = new HcuiEstimatesFacade(store);
+      subject.manageEstimateWithNewProject(<any>{ id: 'test' }, PendingEstimateMode.Create);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.manageEstimateWithNewProject({
+          pendingEstimate: <any>{ id: 'test' },
+          pendingEstimateMode: PendingEstimateMode.Create,
+        })
+      );
+    });
+  });
 });
