@@ -40,7 +40,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: '5 miles', distance: 8047 },
     { description: '10 miles', distance: 16093 },
     { description: '15 miles', distance: 24140 },
-    { description: 'over 15 miles', distance: 100000 },
+    { description: 'over 15 miles', distance: 1000000 },
   ];
 
   get zipCodeControl() {
