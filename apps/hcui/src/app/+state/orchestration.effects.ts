@@ -148,6 +148,13 @@ export class OrchestrationEffects {
     )
   );
 
+  failedCreateProjectFromEstimateCreation$ = createEffect(() => this.actions$.pipe(
+    ofType(ProjectsActions.createProjectError),
+    map((action) => {
+      return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
+    })
+  ))
+
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),

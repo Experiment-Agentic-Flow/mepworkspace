@@ -194,6 +194,22 @@ describe('Orchestration effects', () => {
     });
   });
 
+  describe('failedCreateProjectFromEstimateCreation$', () => {
+    it('should dispatch a failedCreateProjectFromEstimateCreation action when createProjectError is dispatched', () => {
+      actions$ = hot('a', {
+        a: ProjectsActions.createProjectError(),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.failedCreateProjectFromEstimateCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.failedProjectCreationFromManageEstimate(),
+        })
+      );
+    });
+  });
+
   describe('createEstimateWhenNewProjectWasCreated$', () => {
     it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);

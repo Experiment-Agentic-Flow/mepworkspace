@@ -20,3 +20,7 @@ export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
   props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode }>()
 );
+
+export const failedProjectCreationFromManageEstimate = createAction(
+  '[Estimates] Failed Project Creation From Manage Estimate'
+)
