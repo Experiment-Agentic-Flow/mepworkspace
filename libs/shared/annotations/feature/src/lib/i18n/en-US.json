@@ -53,7 +53,8 @@
     "pointText": "Point Text",
     "pointTextPlaceholder": "Enter Point Text",
     "adderLabel": "Adder",
-    "elevationLabel": "Elevation"
+    "elevationLabel": "Elevation",
+    "multipleValues": "Multiple values"
   },
   "sidebar": {
     "annotation": "Annotation",

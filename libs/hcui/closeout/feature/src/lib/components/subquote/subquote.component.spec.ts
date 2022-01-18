@@ -4,7 +4,7 @@ import { SubquoteComponent } from './subquote.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
 describe('SubquoteComponent', () => {
@@ -19,23 +19,25 @@ describe('SubquoteComponent', () => {
     using: false,
     lumpSum: 0,
     deleted: false,
-    active: false
+    active: false,
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [ HcuiSharedUiModule, FormsModule, DxNumberBoxModule, TranslocoTestingModule ],
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [HcuiSharedUiModule, FormsModule, DxNumberBoxModule, TranslocoTestingModule],
 
-      declarations: [SubquoteComponent]
+        declarations: [SubquoteComponent],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
     component.subContractor = foo;
-    component.currencySymbol$ = of("CHF");
+    component.currencySymbol$ = of('CHF');
     fixture.detectChanges();
   });
 
@@ -43,13 +45,13 @@ describe('SubquoteComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('useQuoteForSubContractor() should emit', ()=>{
+  it('useQuoteForSubContractor() should emit', () => {
     const emitSpy = spyOn(component.useQuote, 'emit');
     component.useQuoteForSubContractor(null);
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  it('updateQuoteValue() should emit', ()=>{
+  it('updateQuoteValue() should emit', () => {
     const emitSpy = spyOn(component.updateQuote, 'emit');
     component.updateQuoteValue(null);
     expect(emitSpy).toHaveBeenCalled();
@@ -57,14 +59,14 @@ describe('SubquoteComponent', () => {
 
   it('onFocusInAction() should select all input text', () => {
     // Arrange
-    const mockParentEl = document.createElement("div");
-    const mockEl = document.createElement("input");
-    mockEl.className = "dx-texteditor-input";
-    mockEl.value = "testword";
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
     mockParentEl.appendChild(mockEl);
 
     // Act
-    component.onFocusInAction({element: mockParentEl});
+    component.onFocusInAction({ element: mockParentEl });
 
     // Assert
     expect(mockEl.selectionStart).toEqual(0);
