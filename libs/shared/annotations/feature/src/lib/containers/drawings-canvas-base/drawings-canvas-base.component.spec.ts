@@ -298,7 +298,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
-        
+
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
@@ -894,7 +894,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       flush();
 
-      expect(component.cancelMerge).toHaveBeenCalled();    
+      expect(component.cancelMerge).toHaveBeenCalled();
     }));
 
     it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
@@ -911,7 +911,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       flush();
 
-      expect(component.cancelMerge).not.toHaveBeenCalled();    
+      expect(component.cancelMerge).not.toHaveBeenCalled();
     }));
 
 
@@ -1023,7 +1023,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const scale: Scale = {
         id: 'defaultscale',
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: 'NoScale',
+        scaleType: ScaleType.NoScale,
         screenLength: 1,
         screenUoM: {
           id: 'defaultuom1',
@@ -1045,7 +1045,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should call cancelMerge when the activeDrawingScale emits', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
-      
+
       spyOn(component, 'cancelMerge');
 
       component.streamActiveScale();
@@ -3760,7 +3760,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onMergeModeCancelled', () => {
-    it('should call cancelMerge', () => {     
+    it('should call cancelMerge', () => {
       spyOn(component,"cancelMerge");
 
       component.onMergeModeCancelled();
@@ -4081,7 +4081,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
-  
+
   describe('isIsometricDrawingWithAnnotation', () => {
     using
       .cases(
@@ -4114,7 +4114,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activateMultiPageRunTool();
       expect(component.isMultiPageRunPanelOpen).toBeTruthy();
     });
-    
+
     it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
       component.onMultiPageRunCancelled();
       expect(component.isMultiPageRunPanelOpen).toBeFalsy();

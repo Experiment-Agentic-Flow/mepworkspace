@@ -88,18 +88,11 @@ export class ClipboardRulesService {
     return this.ruleResultFactory.success();
   }
 
-  scaleAllowsObjectsPasted(scale: any, objects: Array<any>): RuleResult {
+  scaleAllowsObjectsPasted(objects: Array<any>): RuleResult {
     let reason: string;
 
     const canPaste = objects.every((obj) => {
-      if (scale.scaleType === 'NoScale') {
-        if (!obj.isIsometric) {
-          reason = this.translocoService.translate(
-            'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale'
-          );
-          return false;
-        }
-      } else if (obj.isIsometric) {
+      if (obj.isIsometric) {
         reason = this.translocoService.translate(
           'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
         );

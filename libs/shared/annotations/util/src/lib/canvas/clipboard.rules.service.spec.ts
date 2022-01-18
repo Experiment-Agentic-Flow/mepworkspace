@@ -197,23 +197,11 @@ describe('ClipboardRulesService', () => {
     });
 
     describe('scaleAllowsObjectsPasted', function () {
-      it('should return "failed" if paste non iso annotations on active drawing with isometric scale', function () {
-        const scale = { scaleType: 'NoScale' };
-        const annotation = AnnotationsHelper.generateAnnotationObject();
-
-        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
-          JSON.stringify(
-            ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale')
-          )
-        );
-      });
-
       it('should return "failed" if paste iso annotations on active drawing with non-isometric scale', function () {
-        const scale = { scaleType: 'Scaled' };
         const annotation: any = AnnotationsHelper.generateAnnotationObject();
         annotation.isIsometric = true;
 
-        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted([annotation]))).toEqual(
           JSON.stringify(
             ruleResultFactory.failed(
               'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
@@ -223,20 +211,9 @@ describe('ClipboardRulesService', () => {
       });
 
       it('should return "passed" if paste annotations on active drawing with non-isometric scale', function () {
-        const scale = { scaleType: 'Scaled' };
         const annotation = AnnotationsHelper.generateAnnotationObject();
 
-        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
-          JSON.stringify(ruleResultFactory.success())
-        );
-      });
-
-      it('should return "passed" if paste iso annotations on active drawing with isometric scale', function () {
-        const scale = { scaleType: 'NoScale' };
-        const annotation: any = AnnotationsHelper.generateAnnotationObject();
-        annotation.isIsometric = true;
-
-        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted([annotation]))).toEqual(
           JSON.stringify(ruleResultFactory.success())
         );
       });
