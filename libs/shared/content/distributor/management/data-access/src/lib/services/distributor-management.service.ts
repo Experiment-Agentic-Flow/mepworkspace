@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { filter, map, switchMapTo } from 'rxjs/operators';
 
-import { DistributorManagementConfig } from './config/distributor-management.config';
+import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
   Distributor,
