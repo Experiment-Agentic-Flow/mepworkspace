@@ -23,7 +23,8 @@ export interface IEnvironment {
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
-  readonly drawingTrimbleConversionURI: string;
+  readonly trimbleConversionURI: string;
+  readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
   readonly autocountURI: string;
@@ -46,7 +47,6 @@ export interface IEnvironment {
 
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
-  drawingList: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
@@ -99,7 +99,8 @@ export class IEnvironmentTest implements IEnvironment {
   estimateURI = null;
   drawingsURI = null;
   drawingConvertURI = null;
-  drawingTrimbleConversionURI = null;
+  trimbleConversionURI = null;
+  trimbleNotificationsURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
   autocountURI = null;

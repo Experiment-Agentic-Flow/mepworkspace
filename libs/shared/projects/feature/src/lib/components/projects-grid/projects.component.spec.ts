@@ -278,6 +278,13 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.dataSource[3].name).toEqual('Project 3');
       expect(component.gridOptions.dataSource[4].name).toEqual('Project 4');
     });
+
+    it('should have the spinner disabled by default', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
+  
   });
 
   describe('Toolbar Item', () => {
