@@ -77,17 +77,6 @@ describe('DrawingTabComponent', () => {
     });
   });
 
-  it('onDeleteClicked should emit the drawing when clicked', () => {
-    const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');
-    component.onDeleteClicked(
-        new DrawingListModel({name: "test"} as Drawing), {stopPropagation: function(){}}
-    );
-
-    expect(deleteDrawingSpy).toHaveBeenCalledWith(
-      new DrawingListModel({name: "test"} as Drawing)
-    );
-  });
-
   it('handleDrawingSearch() should set and emit the search text', () => {
     component.drawingSearchText = "";
     const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
