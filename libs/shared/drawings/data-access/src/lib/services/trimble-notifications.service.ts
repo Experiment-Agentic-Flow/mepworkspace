@@ -5,6 +5,11 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
+enum SIGNALR_COMMANDS {
+  conversionError = 'conversion.error',
+  drawingCreated = 'drawing.created',
+}
+
 export const signalR = {
   HubConnectionBuilder,
 };
@@ -90,9 +95,4 @@ export class TrimbleNotificationsService {
         return;
     }
   }
-}
-
-enum SIGNALR_COMMANDS {
-  conversionError = 'conversion.error',
-  drawingCreated = 'drawing.created',
 }
