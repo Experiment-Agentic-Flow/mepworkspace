@@ -317,7 +317,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -342,6 +341,7 @@ export class CanvasManager {
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities),
+      new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
     //modes

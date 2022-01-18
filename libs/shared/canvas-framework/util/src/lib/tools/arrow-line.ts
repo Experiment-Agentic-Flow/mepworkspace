@@ -1,95 +1,125 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import ActiveCanvas from '../+state/active-canvas';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
+import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
+import { AnnotationTool } from './tool.annotation';
 
-export default class ArrowLineTool {
-  static bindToolArrowLine(_connection: Connection, _dataSerializer: DataSerializer) {
-    var isArrowline = function () {
-      return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
-    };
+export default class ArrowLineTool extends AnnotationTool {
+  private runStarted = false;
+  private line: any;
+  private triangle: any;
+  private circle: any;
+  private objectsToSave: any[] = [];
 
-    var options = {
+  constructor(private _connection: Connection, private _dataSerializer: DataSerializer) {
+    super();
+  }
+
+  isActive(): boolean {
+    return AnnotationsConstants.GROUP_TYPE.arrow === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
+  }
+
+  protected getDefaultOptions() {
+    return {
       groupId: '',
-      groupType: 'arrow',
+      groupType: AnnotationsConstants.GROUP_TYPE.arrow,
     };
+  }
 
-    var runStarted = false;
-    var line: any;
-    var arrow: any;
-    var circle: any;
-    var objectsToSave: any[] = [];
+  onMouseUp(ev: IEvent<Event>): void {
+    if (this.runStarted) {
+      this._dataSerializer.saveObjects(this.objectsToSave, {
+        isNew: true,
+        unCount: false,
+        notify: false,
+        context: null,
+      });
+      this.resetToolState();
 
-    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
-      if (isArrowline() && event.e.button === 0) {
-        if (runStarted) {
-          runStarted = false;
-          options.groupId = '';
-          _dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
-          objectsToSave.length = 0;
-          Utilities.resetActiveTool();
-          return;
-        } else {
-          runStarted = true;
-          var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-          options.groupId = ObjectUtils.generateGuid();
+      return;
+    } else {
+      this.runStarted = true;
+      const pointer = this.canvas.getPointer(ev.e);
+      this.options.groupId = ObjectUtils.generateGuid();
 
-          line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
-          arrow = ObjectFactory.buildTriangle(options, -45, 20, 20);
-          circle = ObjectFactory.buildCircle(options, line.x2, line.y2);
+      this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
+      this.line.ordinal = 2;
+      this.triangle = ObjectFactory.buildTriangle(this.options, -45, 20, 20);
+      this.triangle.ordinal = 3;
+      this.circle = ObjectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
+      this.circle.ordinal = 1;
 
-          const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: arrow }];
-          const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: circle }];
+      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.triangle }];
+      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.circle }];
 
-          _connection.connect(circle, connectionStart);
+      this._connection.connect(this.circle, connectionStart);
 
-          _connection.connect(arrow, connectionEnd);
+      this._connection.connect(this.triangle, connectionEnd);
 
-          ActiveCanvas.foregroundCanvas.add(line);
-          ActiveCanvas.foregroundCanvas.add(circle);
-          ActiveCanvas.foregroundCanvas.add(arrow);
+      this.canvas.add(this.line);
+      this.canvas.add(this.circle);
+      this.canvas.add(this.triangle);
 
-          objectsToSave.push(arrow);
-          objectsToSave.push(circle);
-          objectsToSave.push(line);
-        }
-      }
+      this.objectsToSave.push(this.triangle);
+      this.objectsToSave.push(this.circle);
+      this.objectsToSave.push(this.line);
+    }
+  }
+
+  onMouseMove(ev: IEvent<Event>): void {
+    if (!this.runStarted) {
+      return;
+    }
+
+    const pointer = this.canvas.getPointer(ev.e);
+
+    this.line.set({
+      x2: pointer.x,
+      y2: pointer.y,
+      scaleX: 1,
+      scaleY: 1,
     });
 
-    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event) {
-      if (isArrowline()) {
-        if (!runStarted) {
-          return;
-        }
-
-        var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-
-        line.set({
-          x2: pointer.x,
-          y2: pointer.y,
-          scaleX: 1,
-          scaleY: 1,
-        });
-
-        arrow.set({
-          left: pointer.x,
-          top: pointer.y,
-          scaleX: 1,
-          scaleY: 1,
-        });
-
-        var angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
-        arrow.angle = angle + 90;
-        arrow.setCoords();
-        line.setCoords();
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
-      }
+    this.triangle.set({
+      left: pointer.x,
+      top: pointer.y,
+      scaleX: 1,
+      scaleY: 1,
     });
+
+    const angle = Calculate.lineAngle(this.line.x1, this.line.y1, this.line.x2, this.line.y2);
+    this.triangle.angle = angle + 90;
+    this.triangle.setCoords();
+    this.line.setCoords();
+    this.canvas.requestRenderAll();
+  }
+
+  cancelRun(external?: boolean): void {
+    this.objectsToSave.forEach((objectToSave) => {
+      this.canvas.remove(objectToSave);
+    });
+
+    this.resetToolState();
+    this.canvas.requestRenderAll();
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.cancelRunCallBack,
+      type: 'notify',
+      data: { external },
+    });
+  }
+
+  protected resetToolState(): void {
+    this.runStarted = false;
+
+    this.objectsToSave.length = 0;
+
+    super.resetToolState();
   }
 }
