@@ -74,25 +74,8 @@ describe('ManageEstimateComponent', () => {
   const estimatesFacadeStub = {
     createEstimate() {},
     editEstimate() {},
+    manageEstimateWithNewProject() {},
     isActionResultSuccessfull$: of(true),
-  };
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject(item) {
-      return {};
-    },
-    translate(item) {
-      return item;
-    },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
   };
 
   beforeEach(
@@ -105,7 +88,6 @@ describe('ManageEstimateComponent', () => {
             provide: TRANSLOCO_CONFIG,
             useValue: { missingHandler: { logMissingKey: false } },
           },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         ],
@@ -559,7 +541,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.estimateForm.get('projectSelector').value).toBeUndefined();
+        expect(component.estimateForm.get('projectSelector').value).toBeNull();
       });
     });
 
@@ -1060,6 +1042,10 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(true);
+        stateServiceStub.isCHLicense$ = of(false);
+
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => {});
 
@@ -2469,51 +2455,6 @@ describe('ManageEstimateComponent', () => {
       component.onSelectionChanged(testData);
 
       expect(component.selectedProjectId).toEqual(expectedResult);
-    });
-
-    it('should call setProjectId with selected value for newEstimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      const setProjectIdSpy = spyOn(stateServiceStub, 'setProjectId');
-      const expectedResult = 'testId';
-      const testData = {
-        id: 'testId',
-        name: 'nameTest',
-        description: 'testDescription',
-        startDate: '',
-        endDate: '',
-        licenseId: '17892',
-      };
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.isNewEstimate = true;
-
-      component.onSelectionChanged(testData);
-
-      expect(setProjectIdSpy).toHaveBeenCalledTimes(1);
-      expect(setProjectIdSpy).toHaveBeenCalledWith(expectedResult);
-    });
-
-    it('should not call estimateStateService.setProjectId with selected value for !newEstimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      const setProjectIdSpy = spyOn(stateServiceStub, 'setProjectId');
-      const expectedResult = 'testId';
-      const testData = {
-        id: 'testId',
-        name: 'nameTest',
-        description: 'testDescription',
-        startDate: '',
-        endDate: '',
-        licenseId: '17892',
-      };
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.isNewEstimate = false;
-
-      component.onSelectionChanged(testData);
-
-      expect(setProjectIdSpy).toHaveBeenCalledTimes(0);
     });
   });
 });
