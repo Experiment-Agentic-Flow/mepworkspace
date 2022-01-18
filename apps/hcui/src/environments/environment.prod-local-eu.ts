@@ -1,8 +1,10 @@
 import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
 
 import { IEnvironment } from './ienvironment';
+import { environment as prodEuEnvironment } from './environment.prod-eu';
 
 export const environment: IEnvironment = {
+  ...prodEuEnvironment,
   applicationId: 'mep',
   production: true,
   type: 'prod',
