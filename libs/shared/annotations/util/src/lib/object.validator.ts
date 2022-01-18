@@ -1,4 +1,4 @@
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from './config/annotation-constants';
 const { OBJECT_CONSTANTS } = AnnotationsConstants;
 
@@ -16,12 +16,8 @@ export default class ObjectValidator {
       return false;
     }
 
-    if (typeof scale.scaleType === 'string' && scale.scaleType.trim() !== 'NoScale') {
-      return false;
-    }
-
     switch (scale.scaleType) {
-      case 'NoScale': {
+      case ScaleType.NoScale: {
         return Boolean(
           scale.name && scale.screenLength === 0 && scale.drawingLength === 0 && scale.drawingUoM && scale.screenUoM
         );

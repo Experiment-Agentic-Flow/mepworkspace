@@ -249,7 +249,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.circleLengthText);
     });
 
-    it('should not display area and perimeter for circle if drawing scale = "NoScale"', () => {
+    it(`should not display area and perimeter for circle if drawing scale = ${ScaleType.NoScale}`, () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.circle,
@@ -257,7 +257,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'NoScale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
       Utilities.displayAreaAndPerimeter(circle);
 
@@ -269,7 +269,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
     });
 
-    it('should not display area and perimeter for rectangle if drawing scale = "NoScale"', () => {
+    it(`should not display area and perimeter for rectangle if drawing scale = ${ScaleType.NoScale}`, () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
           groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
@@ -277,7 +277,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'NoScale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
       Utilities.displayAreaAndPerimeter(rectangle);
 
