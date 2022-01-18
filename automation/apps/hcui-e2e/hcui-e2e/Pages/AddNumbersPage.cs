@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace hcui_e2e.Pages
 {
   public class AddNumbersPage
