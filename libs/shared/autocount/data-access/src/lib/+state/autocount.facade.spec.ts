@@ -144,4 +144,17 @@ describe('AutocountFacade', () => {
       );
     });
   });
+
+  describe('deletePatternSubSearch', () => {
+    it('should dispatch repeat searches action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      autocountFacade.repeatSearches(searchIds, targets);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.repeatSearches(searchIds, targets));
+    });
+  });
 });
