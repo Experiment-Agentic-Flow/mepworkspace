@@ -302,27 +302,21 @@ describe('CloseoutFacade', () => {
   /**
    * Use `CloseoutLoaded` to manually submit list for state management
    */
-  it('allCloseout$ should return the loaded list; and loaded flag == true', async (done) => {
-    try {
-      let laborTotals = await readFirst(facade.labor$);
-      let isLoaded = await readFirst(facade.loadedLabor$);
+  it('allCloseout$ should return the loaded list; and loaded flag == true', async () => {
+    let laborTotals = await readFirst(facade.labor$);
+    let isLoaded = await readFirst(facade.loadedLabor$);
 
-      expect(laborTotals).toBeFalsy();
-      expect(isLoaded).toBe(false);
+    expect(laborTotals).toBeFalsy();
+    expect(isLoaded).toBe(false);
 
-      const mock = <any>{ id: 'AAA' };
-      store.dispatch(new CloseoutActions.LaborLoaded(mock));
+    const mock = <any>{ id: 'AAA' };
+    store.dispatch(new CloseoutActions.LaborLoaded(mock));
 
-      laborTotals = await readFirst(facade.labor$);
-      isLoaded = await readFirst(facade.loadedLabor$);
+    laborTotals = await readFirst(facade.labor$);
+    isLoaded = await readFirst(facade.loadedLabor$);
 
-      expect(laborTotals.id).toBe('AAA');
-      expect(isLoaded).toBe(true);
-
-      done();
-    } catch (err) {
-      done.fail(err);
-    }
+    expect(laborTotals.id).toBe('AAA');
+    expect(isLoaded).toBe(true);
   });
 
   it('loadTotalLaborFromLineItem should dispatch an action with the selected id to load the data', () => {

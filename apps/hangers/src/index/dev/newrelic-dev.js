@@ -1,7 +1,7 @@
 window.NREUM || (NREUM = {});
 NREUM.init = {
   distributed_tracing: { enabled: true },
-  privacy: { cookies_enabled: true },
+  privacy: { cookies_enabled: false },
   ajax: { deny_list: ['bam.nr-data.net'] },
 };
 window.NREUM || (NREUM = {}),
@@ -1706,14 +1706,14 @@ window.NREUM || (NREUM = {}),
 NREUM.loader_config = {
   accountID: '3148898',
   trustKey: '2320350',
-  agentID: '1103094977',
+  agentID: '1103097483',
   licenseKey: 'NRJS-45ed904828d6f2c89c3',
-  applicationID: '1103094977',
+  applicationID: '1103097483',
 };
 NREUM.info = {
   beacon: 'bam.nr-data.net',
   errorBeacon: 'bam.nr-data.net',
   licenseKey: 'NRJS-45ed904828d6f2c89c3',
-  applicationID: '1103094977',
+  applicationID: '1103097483',
   sa: 1,
 };
