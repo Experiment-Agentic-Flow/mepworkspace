@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
-  ActionType,
   Annotation,
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
@@ -57,7 +56,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
-  drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
@@ -107,6 +105,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
+
+  selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+  enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -123,13 +124,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
-  get headers$(): Observable<{ Authorization: string }> {
-    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
-  }
-  get uploadUrl() {
-    return `${this.stateService.drawingsConvertURI}/convert`;
-  }
 
   /*Canvas*/
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
@@ -247,17 +241,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           }
         }
         return sortedFiltered;
-      })
-    );
-
-    // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
-    this.drawingsAndConversions$ = combineLatest([
-      this.stateService.allDrawings$,
-      this.stateService.convertingDrawings$,
-    ]).pipe(
-      map(([allDrawings, convertingDrawings]) => {
-        allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
-        return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
       })
     );
 
@@ -495,10 +478,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
-  }
-
   onAdderOrElevationValueSubmitted(value) {
     this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
@@ -506,12 +485,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     if (this.adderElevationMode === 'Elevation') {
       this.setElevation(this.adderOrElevationValue);
-    }
-  }
-
-  onDrawingUploadFailed(event: FileUploadErrorEvent) {
-    if (event.httpStatus === 401) {
-      this.stateService.clearSession();
     }
   }
 
@@ -817,10 +790,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
         }
-
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
-        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data?.targetObject?.id].filter(x => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
@@ -831,7 +802,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
-        this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
