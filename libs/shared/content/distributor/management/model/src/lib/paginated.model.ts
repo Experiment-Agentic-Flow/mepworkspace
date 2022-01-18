@@ -1,5 +1,3 @@
-import { Distributor } from './distributor.model';
-
 export interface Paginated<T> {
   items: T[];
   itemCount: number;

@@ -132,6 +132,7 @@ describe('AutocountSidePanelComponent', () => {
       rotations: [],
       styleId: '_styleId_',
       subSearches: [],
+      totalCounted: 0,
     };
 
     autocountFacade = MockService(AutocountFacade);
@@ -573,6 +574,14 @@ describe('AutocountSidePanelComponent', () => {
       initComponent();
       component.deleteSearchResult('searchId');
       expect(autocountFacade.deletePatternSearch).toHaveBeenCalledWith('searchId');
+    });
+  });
+
+  describe('deleteSubSearchResult()', () => {
+    it('should call autocountFacade.deletePatternSubSearch', () => {
+      initComponent();
+      component.deleteSubSearchResult('searchId', 'subSearchId');
+      expect(autocountFacade.deletePatternSubSearch).toHaveBeenCalledWith('searchId', 'subSearchId');
     });
   });
 

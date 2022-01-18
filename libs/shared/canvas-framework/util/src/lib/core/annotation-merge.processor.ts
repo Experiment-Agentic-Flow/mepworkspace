@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { Injectable } from "@angular/core";
+import { ActionType } from "@hcworkspace/shared/annotations/model";
+import { AnnotationObjectInfo } from "@hcworkspace/shared/annotations/util";
+import { ToastService } from "@hcworkspace/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
+import DataSerializer from "./data-serializer";
+import { ObjectFactory } from "./object-factory";
+import PendingSelectionManager from "./pending-selection.manager";
+import Selector from "./selector";
+import Utilities from "./utilities";
 import { AttachPoint } from '../models/attach-point';
-import DataSerializer from './data-serializer';
-import { ObjectFactory } from './object-factory';
-import PendingSelectionManager from './pending-selection.manager';
-import Selector from './selector';
-import Utilities from './utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +23,8 @@ export class AnnotationMergeProcessor {
     private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
     private pendingSelectionManager: PendingSelectionManager,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities
   ) {}
 
@@ -42,7 +46,7 @@ export class AnnotationMergeProcessor {
 
   endMerge() {
     this.pendingSelectionManager.cancelSelection();
-    this.subscription.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
   isMergeSelectionValid(firstGroupSelected, secondGroupSelected) {
@@ -54,11 +58,13 @@ export class AnnotationMergeProcessor {
       return false;
     }
 
-    if (firstGroupSelected[0].groupId === secondGroupSelected[0].groupId) {
+    if (firstGroupSelected[0].groupId === secondGroupSelected[0].groupId){
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSelf'));
       return false;
     }
 
     if (firstGroupSelected[0].groupType !== secondGroupSelected[0].groupType) {
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.mustBeSameType'));
       return false;
     }
 
