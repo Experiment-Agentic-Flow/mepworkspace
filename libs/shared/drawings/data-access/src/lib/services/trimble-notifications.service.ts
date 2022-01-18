@@ -76,7 +76,7 @@ export class TrimbleNotificationsService {
         this.drawingCreatedSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['estimateId'],
-          isFileConverted: message.parameters['isFileConverted'] === 'True',
+          isFileConverted: message.parameters['isFileConverted'].toLowerCase() === 'true',
         });
         break;
       case SIGNALR_COMMANDS.conversionError:
