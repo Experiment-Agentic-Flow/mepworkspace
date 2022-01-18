@@ -30,7 +30,7 @@ export class TrimbleConversionService {
 
   getNewUploads(count: number) {
     return this.httpClient.get<{ uploadUrl: string; drawingId: string }[]>(
-      `${this.drawingsConfig.drawingsTrimbleConversionURI}/convert/upload?count=${count}`
+      `${this.drawingsConfig.trimbleConversionURI}/convert/upload?count=${count}`
     );
   }
 
@@ -54,7 +54,7 @@ export class TrimbleConversionService {
           userId,
           outputQueue: 1 /* MEP.Drawing */,
         };
-        return this.httpClient.post(`${this.drawingsConfig.drawingsTrimbleConversionURI}/convert/begin`, data);
+        return this.httpClient.post(`${this.drawingsConfig.trimbleConversionURI}/convert/begin`, data);
       })
     );
   }

@@ -2,19 +2,23 @@ import { Directive, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  DistributorManagementFacade,
+  DistributorManagementService,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -41,13 +45,8 @@ describe('AddDistributorComponent', () => {
         },
       });
 
-      const distributorManagementFacadeStub = MockService(DistributorManagementFacade, <any>{
-        searchDistributors() {},
-        submitConnectionRequest() {},
-        resetSubmitConnectionRequestFlags() {},
-        searchedDistributors$: EMPTY,
-        isSubmitConnectionRequestSuccess$: of(false),
-        isSubmitConnectionRequestFailed$: of(false),
+      const distributorManagementServiceStub = MockService(DistributorManagementService, <any>{
+        searchDistributors: () => EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -62,17 +61,14 @@ describe('AddDistributorComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: FormBuilder, useFactory: () => formBuilder },
           { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
-          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
+          { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
         ],
       }).compileComponents();
     })
   );
 
   it('should create', () => {
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    distributorManagementFacade.searchedDistributors$ = <any>of({});
-
     const fixture = TestBed.createComponent(AddDistributorComponent);
     const component = fixture.componentInstance;
     component.mepGrid = <any>{ dxGrid: <any>{} };
@@ -265,47 +261,158 @@ describe('AddDistributorComponent', () => {
   });
 
   describe('Form Submit', () => {
-    it('onFormSubmit() should call the searchDistributors() service method', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      const searchDistributorsSpy = spyOn(distributorManagementFacade, 'searchDistributors');
-
-      component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
-      component.industryControl.setValue({ industryKey: 'electrical', industryValue: 'Electrical' });
-      fixture.detectChanges();
-
-      component.mepGrid = <any>{ dxGrid: <any>{} };
-      component.onFormSubmit();
-
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'electrical');
-    });
-
     it('should show the spinner while submit operation is in progress', () => {
-      const searchedDistributorsSubject = new Subject();
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.searchedDistributors$ = <any>searchedDistributorsSubject.asObservable();
-
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
-      component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
       const spinnerStates = [];
       spinnerStates.push(component.showBusy);
       component.onFormSubmit();
       spinnerStates.push(component.showBusy);
-      searchedDistributorsSubject.next(null);
-      spinnerStates.push(component.showBusy);
 
-      expect(spinnerStates).toEqual([false, true, false]);
+      expect(spinnerStates).toEqual([false, true]);
+    });
+
+    it('should set datasource', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual([]);
+      component.onFormSubmit();
+
+      expect(component.gridOptions.dataSource).not.toEqual([]);
+    });
+  });
+
+  describe('loadDistributors', () => {
+    it('should call the searchDistributors with zip code, distance, industry and pagination', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.zipCodeControl.setValue('12345');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
+      component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
+      fixture.detectChanges();
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        of({} as any)
+      );
+
+      component.loadDistributors({
+        skip: 0,
+        take: 20,
+      } as any);
+      fixture.detectChanges();
+
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, ['E'], 1, 20);
+    });
+
+    it('should return data with status as available and total count', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.zipCodeControl.setValue('12345');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
+      component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
+      fixture.detectChanges();
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        of({
+          items: [
+            {
+              distributorId: '1',
+              name: '1',
+            },
+            {
+              distributorId: '2',
+              name: '2',
+            },
+          ],
+          totalItems: 100,
+        } as any)
+      );
+
+      component
+        .loadDistributors({
+          skip: 0,
+          take: 20,
+        } as any)
+        .then((result) => {
+          expect(result).toEqual({
+            data: [
+              {
+                distributorId: '1',
+                name: '1',
+                status: 'Available',
+              },
+              {
+                distributorId: '2',
+                name: '2',
+                status: 'Available',
+              },
+            ],
+            totalCount: 100,
+          });
+        });
+      fixture.detectChanges();
+    });
+
+    it('should call the searchDistributors with proper page number and page size', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.zipCodeControl.setValue('12345');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
+      component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
+      fixture.detectChanges();
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        of({} as any)
+      );
+
+      component.loadDistributors({
+        skip: 40,
+        take: 20,
+      } as any);
+      fixture.detectChanges();
+
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, ['E'], 3, 20);
+    });
+
+    it('should empty list and set total count to 0 on error', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.zipCodeControl.setValue('12345');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
+      component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
+      fixture.detectChanges();
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        throwError(new HttpErrorResponse({ status: 401 }))
+      );
+
+      component
+        .loadDistributors({
+          skip: 40,
+          take: 20,
+        } as any)
+        .then(function (result) {
+          expect(result).toEqual({
+            data: [],
+            totalCount: 0,
+          } as any);
+        });
     });
   });
 });
