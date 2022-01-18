@@ -209,6 +209,7 @@ export class OrchestrationEffects {
       map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
     )
   );
+
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     switchMap(() => {
