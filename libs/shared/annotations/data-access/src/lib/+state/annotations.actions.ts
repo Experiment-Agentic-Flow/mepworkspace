@@ -160,17 +160,9 @@ export const setSelectedAnnotationIds = createAction(
   '[Annotations] Set Selected Annotation Ids',
   (annotationIds: string[]) => ({ annotationIds })
 );
+
 export const clearSelectedAnnotationIds = createAction(
-  '[Annotations] Clear Selected Annotation Ids'
-);
-
-export const setSelectedCountAnnotations = createAction(
-  '[Annotations] Set Selected Count Annotations',
-  (annotations: Annotation[]) => ({ annotations })
-);
-
-export const clearSelectedCountAnnotations = createAction(
-  '[Annotations] Clear Selected Count Annotations'
+  '[Annotations] Clear Selected Annotation Id'
 );
 
 export const includeInCount = createAction(
@@ -195,6 +187,7 @@ export const annotationPointTextChanged = createAction(
   '[Annotations] Point text Changed',
   (pointText: string) => ({ pointText })
 );
+
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({payload})
@@ -255,8 +248,6 @@ const allAnnotationActions = union({
   annotationStyleChanged,
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
-  setSelectedCountAnnotations,
-  clearSelectedCountAnnotations,
   includeInCount,
   annotationNoteTextChanged,
   annotationPointTextChanged,
