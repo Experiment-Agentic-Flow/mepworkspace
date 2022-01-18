@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import * as ProjectsActions from './projects.actions';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ProjectsConfig, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectsEffects } from './projects.effects';
-import { ProjectsService } from '../services/projects.service';
-import { ToastService } from '@hcworkspace/utils-common';
-import { MockService } from 'ng-mocks';
 import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { of, ReplaySubject, throwError } from 'rxjs';
+import { ProjectsConfig } from '../config/projectsConfig';
+import { ProjectsService } from '../services/projects.service';
+import * as ProjectsActions from './projects.actions';
+import { ProjectsEffects } from './projects.effects';
+import { ProjectsFacade } from './projects.facade';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;

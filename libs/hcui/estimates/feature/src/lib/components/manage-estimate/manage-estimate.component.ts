@@ -368,7 +368,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    let projectSelectorValue = this.getControlValue('projectSelector');
+    const projectSelectorValue = this.getControlValue('projectSelector');
     if (projectSelectorValue && projectSelectorValue.isCreateNewProjectOption) {
       this.estimateFacade.manageEstimateWithNewProject(
         this.estimateViewModel,

@@ -1,12 +1,12 @@
-import { map, switchMap, catchError, concatMap, withLatestFrom } from 'rxjs/operators';
-import { forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as ProjectsActions from './projects.actions';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { ProjectsService } from '../services/projects.service';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
+import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 
 @Injectable()

@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { ProjectsService } from 'libs/shared/projects/data-access/src/lib/services/projects.service';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import * as HcuiProjectsActions from './projects.actions';

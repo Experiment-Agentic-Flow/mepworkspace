@@ -1,4 +1,4 @@
-import { initialState, ProjectsActions, ProjectsState, reducer as sharedProjectsReducer } from '@hcworkspace/shared/projects/data-access';
+import { initialState, ProjectsState, reducer as sharedProjectsReducer } from '@hcworkspace/shared/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiProjectsActions from './projects.actions';

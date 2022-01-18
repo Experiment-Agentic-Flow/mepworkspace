@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ProjectsActions, ProjectsEffects } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { ProjectsService } from 'libs/shared/projects/data-access/src/lib/services/projects.service';
 import { of } from 'rxjs';
 import { catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { HcuiProjectsFacade } from './projects.facade';
