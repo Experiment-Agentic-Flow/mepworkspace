@@ -1,34 +1,48 @@
-import { Action } from '@ngrx/store';
-
-import * as ProjectsActions from './projects.actions';
-import { ProjectsEntity } from './projects.models';
-import { State, initialState, reducer } from './projects.reducer';
+import * as HcuiProjectsActions from './projects.actions';
+import { ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
-  const createProjectsEntity = (id: string, name = ''): ProjectsEntity => ({
-    id,
-    name: name || `name-${id}`,
-  });
+  describe('CreateProjectFromEstimateCreationSuccess ', () => {
+    it('Should add the project to an empty list if projects in state is undefined, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
+      const initialState = {
+        projects: undefined,
+        projectStatus: ProjectStatus.Undefined,
+      };
 
-  describe('valid Projects actions', () => {
-    it('loadProjectsSuccess should return the list of known Projects', () => {
-      const projects = [createProjectsEntity('PRODUCT-AAA'), createProjectsEntity('PRODUCT-zzz')];
-      const action = ProjectsActions.loadProjectsSuccess({ projects });
+      // Act
+      const action = HcuiProjectsActions.createProjectFromEstimateCreationSuccess(<any>{
+        name: 'project2',
+        id: 'project2',
+      });
+      const newState = reducer(<any>initialState, action);
 
-      const result: State = reducer(initialState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      // Assert
+      expect(newState.projects).toEqual(<any>[{ name: 'project2', id: 'project2' }]);
+      expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
     });
-  });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as Action;
+    it('Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
+      const initialState = {
+        projects: [{ name: 'project1', id: 'project1' }],
+        projectStatus: ProjectStatus.Undefined,
+      };
 
-      const result = reducer(initialState, action);
+      // Act
+      const action = HcuiProjectsActions.createProjectFromEstimateCreationSuccess(<any>{
+        name: 'project2',
+        id: 'project2',
+      });
+      const newState = reducer(<any>initialState, action);
 
-      expect(result).toBe(initialState);
+      // Assert
+      expect(newState.projects).toEqual(
+        jasmine.arrayContaining([
+          { name: 'project1', id: 'project1' },
+          { name: 'project2', id: 'project2' },
+        ])
+      );
+      expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
     });
   });
 });
