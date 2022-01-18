@@ -19,7 +19,8 @@ import {
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  PolarSettings, SegmentLengths,
+  PolarSettings, VerticalLengths,
+  PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -44,7 +45,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -88,10 +89,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+    let showVerticalLength;
+    let showPointText;
     this.isCanvasRefreshEnabled = true;
     this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedSegmentLength => {
         this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+      });
+    this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedVerticalLength => {
+        showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
+      });
+
+    this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedPointText => {
+        showPointText = selectedPointText === PointTexts.showAlways;
+        this.canvasManager.togglePointText(showPointText);
       });
 
     this.options = {
@@ -108,15 +121,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: this.adderValue,
-      showAdderAndElevation: true,
+      showAdderAndElevation: showVerticalLength,
       canvasLock: false,
       allowCanvasEdits: false,
       // one callback to rule them all
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
-      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText')
-    };
+      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+      };
 
     this.canvasManager.init(this.options);
 
@@ -216,11 +229,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.canvasManager.changeMode({ name: MODES.select });
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
+              const selectedId = this.canvasManager.getMergedAnnotationId();
+              const clearSelection = !selectedId;
+
+              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
+
+              //Make sure that only selected after a merge
+              this.canvasManager.clearMergedAnnotationId();
+
               setTimeout(() => {
                 this.toggleCanvasRefresh.emit();
               });
@@ -288,6 +308,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
+        break;
+      case COMMAND.togglePointText:
+        this.canvasManager.togglePointText(!canvasCommand.state);
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);

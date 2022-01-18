@@ -7,9 +7,10 @@
   },
   "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+    "toastContentDefineSecondarySearchArea": "Zeichnen Sie ein Rechteck um den grafischen Bereich, den Sie für Ihre Sekundärsuche innerhalb des bestehenden primären Suchbereichs verwenden möchten",
     "cancelButton": "Abbrechen",
-    "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
-    "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
+    "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
+    "cancelButtonReviewOnDrawing": "Überprüfung beenden"
   },
   "panel": {
     "autoCount": "Automatische Zählung",
@@ -35,18 +36,19 @@
     "customRotationEndLabel": "Ende",
     "customRotationIntervalLabel": "Intervall",
     "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-    "editSelection":"Auswahl bearbeiten",
-    "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
+    "editSelection": "Auswahl bearbeiten",
+    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:"
   },
   "searchResult": {
     "autoCountLabel": "Automatische Zählung",
     "primarySearchLabel": "Primärsuche:",
+    "secondarySearchLabel": "Sekundärsuche:",
     "confidenceLabel": "Konfidenz",
     "closeButton": "Schliessen",
     "drawResultsButton": "Ergebnisse zeichnen",
     "uncountedResults": "ungezählte Suchergebnisse",
-    "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
-    "selectAllResults": "Alle Ergebnisse auswählen"      
+    "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
+    "selectAllResults": "Alle Ergebnisse auswählen"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",

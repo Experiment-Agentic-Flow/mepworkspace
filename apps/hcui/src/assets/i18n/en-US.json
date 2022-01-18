@@ -541,6 +541,16 @@
     "library": "Library",
     "customItemText": "Custom Items"
   },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    }
+  },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "drawingScale": {
@@ -738,7 +748,8 @@
     },
     "insertItem": {
       "successInsert": "{{itemDescription}} successfully added to Audit Trail",
-      "failedInsert": "Failed to add to Audit Trail"
+      "failedInsert": "Failed to add to Audit Trail",
+      "automaticFittingsSuccess": "{{itemDescription}} and {{numberOfFittings}} fitting(s) successfully added to Audit Trail"
     },
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",

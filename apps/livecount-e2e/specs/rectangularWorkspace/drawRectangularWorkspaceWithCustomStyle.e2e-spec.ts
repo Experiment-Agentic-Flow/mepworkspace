@@ -49,8 +49,8 @@ describe('Draw Rectangular Workspace with Custom Style and verify style properti
   });
 
   afterAll(async () => {
-    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
-    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
+    await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0);
     await browser.sleep(3000);
     await new DeleteJobHelper().DeleteAllJobs();
   });
@@ -65,7 +65,7 @@ describe('Draw Rectangular Workspace with Custom Style and verify style properti
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await _annotationHelper.moveMouseToXYCoordLeftClick(600, 600)
+      await browser.sleep(500);
       await _annotationHelper.moveMouseToXYCoordLeftClick(150, 150);
       await browser.sleep(500);
     });
