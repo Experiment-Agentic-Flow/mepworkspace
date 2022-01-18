@@ -142,8 +142,13 @@ export const environment: IEnvironment = {
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
   },
-  get drawingTrimbleConversionURI() {
+  get trimbleConversionURI() {
+    // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
+  },
+  get trimbleNotificationsURI() {
+    // return 'http://localhost:57009/signalr';
+    return 'https://dev-portal.mepdevelopment.com/signalr';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';

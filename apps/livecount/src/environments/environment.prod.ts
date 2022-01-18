@@ -30,7 +30,8 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
-  drawingTrimbleConversionURI: 'https://livecount.trimble.com/conversion',
+  trimbleConversionURI: 'https://livecount.trimble.com/conversion',
+  trimbleNotificationsURI: 'https://livecount.trimble.com/signalr',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.com/notifications',
