@@ -153,105 +153,105 @@ describe('Advanced Preset Table tests: ', () => {
     }
   }
 
-  it('Check that the values in the Preset table are correct ', async () => {
-    const selectSelect = page.getPresetDropDownIcon();
-    const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
+  // it('Check that the values in the Preset table are correct ', async () => {
+  //   const selectSelect = page.getPresetDropDownIcon();
+  //   const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
 
-    ///// DIN EN 10220
-    ///// Diameter & Maximal distance between hangers values
-    await browser.driver.wait(isPresent, 60000, "Check that the values in the Preset table are correct timed out");
-    let checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
-    let checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
-    await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['10.20', '17.20', '20.00']);
-    await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.50', '2.25', '2.25']);
+  //   ///// DIN EN 10220
+  //   ///// Diameter & Maximal distance between hangers values
+  //   await browser.driver.wait(isPresent, 60000, "Check that the values in the Preset table are correct timed out");
+  //   let checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
+  //   let checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
+  //   await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['10.20', '17.20', '20.00']);
+  //   await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.50', '2.25', '2.25']);
 
-    ///// DIN EN 1057
-    ///// Diameter & Maximal distance between hangers values
-    await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 1);
-    await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['6.00', '16.00', '28.00']);
-    await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.00', '1.25', '2.25']);
+  //   ///// DIN EN 1057
+  //   ///// Diameter & Maximal distance between hangers values
+  //   await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 1);
+  //   await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['6.00', '16.00', '28.00']);
+  //   await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['1.00', '1.25', '2.25']);
 
-    ///// PVC-U, DIN 8062
-    ///// Diameter & Maximal distance between hangers values
-    await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 2);
-    await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['50.00', '160.00', '225.00']);
-    await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['0.50', '1.80', '2.30']);
-  });
+  //   ///// PVC-U, DIN 8062
+  //   ///// Diameter & Maximal distance between hangers values
+  //   await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 2);
+  //   await checkTableValues(checkPresetTableDiameterValues, [0, 6, 9], ['50.00', '160.00', '225.00']);
+  //   await checkTableValues(checkPresetMaximalDistanceValues, [0, 6, 9], ['0.50', '1.80', '2.30']);
+  // });
 
-  it('Check that the scroll in the Preset table works and that the last values are correct ', async () => {
-    const selectSelect = page.getPresetDropDownIcon();
-    const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
-    await browser.driver.wait(isPresent,60000,"Check that the values in the Preset table are correct timed out");
-    const checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
-    const checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
+  // it('Check that the scroll in the Preset table works and that the last values are correct ', async () => {
+  //   const selectSelect = page.getPresetDropDownIcon();
+  //   const countSelectDropDownMenu_Options = page.getPresetDropDownMenu_Options();
+  //   await browser.driver.wait(isPresent,60000,"Check that the values in the Preset table are correct timed out");
+  //   const checkPresetTableDiameterValues = page.getPresetTableDiameterValues();
+  //   const checkPresetMaximalDistanceValues = page.getPresetTableMaximalDistanceValues();
 
-    ///// DIN EN 10220
-    ///// Diameter & Maximal distance between hangers values
-    const check19thDiameterElement = await checkPresetTableDiameterValues.get(18);
-    const check19thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(18);
-    await scrollAndCheckValue(
-      check19thDiameterElement,
-      sleepTime_500ms,
-      check19thMaximalDistanceElement,
-      '33.70',
-      '3.50'
-    );
+  //   ///// DIN EN 10220
+  //   ///// Diameter & Maximal distance between hangers values
+  //   const check19thDiameterElement = await checkPresetTableDiameterValues.get(18);
+  //   const check19thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(18);
+  //   await scrollAndCheckValue(
+  //     check19thDiameterElement,
+  //     sleepTime_500ms,
+  //     check19thMaximalDistanceElement,
+  //     '33.70',
+  //     '3.50'
+  //   );
 
-    const check39thDiameterElement = await checkPresetTableDiameterValues.get(38);
-    const check39thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(38);
-    await scrollAndCheckValue(
-      check39thDiameterElement,
-      sleepTime_500ms,
-      check39thMaximalDistanceElement,
-      '127.00',
-      '6.00'
-    );
+  //   const check39thDiameterElement = await checkPresetTableDiameterValues.get(38);
+  //   const check39thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(38);
+  //   await scrollAndCheckValue(
+  //     check39thDiameterElement,
+  //     sleepTime_500ms,
+  //     check39thMaximalDistanceElement,
+  //     '127.00',
+  //     '6.00'
+  //   );
 
-    const lastLastDiameterElement = await checkPresetTableDiameterValues.get(56);
-    const lastLastMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(56);
-    await scrollAndCheckValue(
-      lastLastDiameterElement,
-      sleepTime_500ms,
-      lastLastMaximalDistanceElement,
-      '610.00',
-      '6.00'
-    );
+  //   const lastLastDiameterElement = await checkPresetTableDiameterValues.get(56);
+  //   const lastLastMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(56);
+  //   await scrollAndCheckValue(
+  //     lastLastDiameterElement,
+  //     sleepTime_500ms,
+  //     lastLastMaximalDistanceElement,
+  //     '610.00',
+  //     '6.00'
+  //   );
 
-    ///// DIN EN 1057
-    ///// Diameter & Maximal distance between hangers values
-    await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 1);
-    await scrollAndCheckValue(
-      check19thDiameterElement,
-      sleepTime_500ms,
-      check19thMaximalDistanceElement,
-      '108.00',
-      '5.00'
-    );
+  //   ///// DIN EN 1057
+  //   ///// Diameter & Maximal distance between hangers values
+  //   await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 1);
+  //   await scrollAndCheckValue(
+  //     check19thDiameterElement,
+  //     sleepTime_500ms,
+  //     check19thMaximalDistanceElement,
+  //     '108.00',
+  //     '5.00'
+  //   );
 
-    const check23rdDiameterElement = await checkPresetTableDiameterValues.get(22);
-    const check23rdMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(22);
-    await scrollAndCheckValue(
-      check23rdDiameterElement,
-      sleepTime_500ms,
-      check23rdMaximalDistanceElement,
-      '267.00',
-      '5.00'
-    );
+  //   const check23rdDiameterElement = await checkPresetTableDiameterValues.get(22);
+  //   const check23rdMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(22);
+  //   await scrollAndCheckValue(
+  //     check23rdDiameterElement,
+  //     sleepTime_500ms,
+  //     check23rdMaximalDistanceElement,
+  //     '267.00',
+  //     '5.00'
+  //   );
 
-    ///// PVC-U, DIN 8062
-    ///// Diameter & Maximal distance between hangers values
-    await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 2);
+  //   ///// PVC-U, DIN 8062
+  //   ///// Diameter & Maximal distance between hangers values
+  //   await browserWaitHelper.selectTableOptions(selectSelect, sleepTime_500ms, countSelectDropDownMenu_Options, 2);
 
-    const check13thDiameterElement = await checkPresetTableDiameterValues.get(12);
-    const check13thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(12);
-    await scrollAndCheckValue(
-      check13thDiameterElement,
-      sleepTime_500ms,
-      check13thMaximalDistanceElement,
-      '315.00',
-      '2.60'
-    );
-  });
+  //   const check13thDiameterElement = await checkPresetTableDiameterValues.get(12);
+  //   const check13thMaximalDistanceElement = await checkPresetMaximalDistanceValues.get(12);
+  //   await scrollAndCheckValue(
+  //     check13thDiameterElement,
+  //     sleepTime_500ms,
+  //     check13thMaximalDistanceElement,
+  //     '315.00',
+  //     '2.60'
+  //   );
+  // });
 
   afterEach(async () => {
     // Assert that there are no errors emitted from the browser
