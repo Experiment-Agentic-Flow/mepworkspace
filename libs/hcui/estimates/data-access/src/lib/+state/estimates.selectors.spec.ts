@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
@@ -41,7 +41,7 @@ describe('Hcui Estimates Selectors', () => {
     status: DRAFT,
     contentLanguage: 'en',
     workBreakdownTreeList: workBreakdownTreeList,
-    isModelBased: isModelBased
+    isModelBased: isModelBased,
   });
 
   let storeState;
@@ -102,6 +102,8 @@ describe('Hcui Estimates Selectors', () => {
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
         estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
+        pendingEstimate: null,
+        pendingEstimateMode: null,
       },
     };
   });
@@ -152,6 +154,24 @@ describe('Hcui Estimates Selectors', () => {
 
         const result = hcuiEstimatesQuery.getWbsTreeList(updatedState);
         expect(result).toEqual([]);
+      });
+    });
+
+    describe('getPendingEstimate()', () => {
+      it('should return the pending estimate', () => {
+        storeState.estimates.pendingEstimate = { id: 'test' };
+        const result = hcuiEstimatesQuery.getPendingEstimate(storeState);
+
+        expect(result).toEqual(<any>{ id: 'test' });
+      });
+    });
+
+    describe('getPendingEstimateMode()', () => {
+      it('should return the pending estimate mode', () => {
+        storeState.estimates.pendingEstimateMode = PendingEstimateMode.Create;
+        const result = hcuiEstimatesQuery.getPendingEstimateMode(storeState);
+
+        expect(result).toEqual(PendingEstimateMode.Create);
       });
     });
   });

@@ -13,15 +13,15 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
+import * as _ from 'lodash';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from './../../models/estimate-constants';
-import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -29,8 +29,6 @@ import * as _ from 'lodash';
   styleUrls: ['./manage-estimate.component.scss'],
 })
 export class ManageEstimateComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
-
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
   @Input() projectId: string;
@@ -165,7 +163,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
-    this.unsubscribe$.next();
   }
 
   buildForm() {

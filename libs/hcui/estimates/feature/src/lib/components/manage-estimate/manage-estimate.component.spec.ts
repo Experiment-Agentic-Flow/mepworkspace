@@ -8,7 +8,7 @@ import {
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
@@ -77,6 +77,24 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject(item) {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
@@ -87,6 +105,7 @@ describe('ManageEstimateComponent', () => {
             provide: TRANSLOCO_CONFIG,
             useValue: { missingHandler: { logMissingKey: false } },
           },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         ],
@@ -115,6 +134,40 @@ describe('ManageEstimateComponent', () => {
     fixture.detectChanges();
 
     expect(component.isAlive).toBeTruthy();
+  });
+
+  it('should set estimateWbsTreeList when creating the component', () => {
+    const referenceData = [
+      <WbsReferenceData>{
+        color: 'red',
+        treeId: 'treeId',
+        treeName: 'WorkBreakdown',
+      },
+    ];
+
+    const expectedWbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId',
+        name: 'WorkBreakdown',
+      },
+    ];
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
+  });
+
+  it('should set createNewProjectOption', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect((<any>component.createNewProjectOption).isCreateNewProjectOption).toBeTruthy();
   });
 
   describe('Labor Units', () => {
@@ -486,6 +539,28 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.estimateForm.get('measurementUnits').value).toBeUndefined();
       });
+
+      it('should set projectSelector to createNewProject when projectSelection is enabled', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.isProjectSelectionEnabled = true;
+
+        component.setDefaultValues();
+
+        expect(component.estimateForm.get('projectSelector').value).toEqual(component.createNewProjectOption);
+      });
+
+      it('should set projectSelector to undefined when projectSelection is disabled', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.isProjectSelectionEnabled = false;
+
+        component.setDefaultValues();
+
+        expect(component.estimateForm.get('projectSelector').value).toBeUndefined();
+      });
     });
 
     describe('onShowing', () => {
@@ -658,7 +733,10 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.estimates.contentLanguageTypes')
           .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
           .withArgs('mepEstimates.selectProject')
-          .and.returnValue(<any>'Select project');
+          .and.returnValue(<any>'Select project')
+          .withArgs('mepEstimates.createNewProject')
+          .and.returnValue(<any>'Create project');
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -711,7 +789,9 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.estimates.contentLanguageTypes')
           .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
           .withArgs('mepEstimates.selectProject')
-          .and.returnValue(<any>'Select project');
+          .and.returnValue(<any>'Select project')
+          .withArgs('mepEstimates.createNewProject')
+          .and.returnValue(<any>'Create project');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -777,7 +857,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
             .withArgs('mepEstimates.selectProject')
-            .and.returnValue(<any>'Select project');
+            .and.returnValue(<any>'Select project')
+            .withArgs('mepEstimates.createNewProject')
+          .and.returnValue(<any>'Create project');
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
           );
@@ -816,7 +898,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH')
             .and.returnValue(<any>'German (Switzerland)')
             .withArgs('mepEstimates.selectProject')
-            .and.returnValue(<any>'Select project');
+            .and.returnValue(<any>'Select project')
+            .withArgs('mepEstimates.createNewProject')
+          .and.returnValue(<any>'Create project');
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
@@ -973,6 +1057,46 @@ describe('ManageEstimateComponent', () => {
 
         expect(createEstimateSpy).toHaveBeenCalled();
         expect(resetWorkBreakdownsSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
+        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => {});
+
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = true;
+
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+
+        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true })
+
+        component.onSubmit();
+
+        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(component.estimateViewModel, PendingEstimateMode.Create);
+      });
+
+      it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
+        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => {});
+
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = false;
+
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+
+        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true })
+
+        component.onSubmit();
+
+        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(component.estimateViewModel, PendingEstimateMode.Edit);
       });
     });
 
@@ -1486,32 +1610,6 @@ describe('ManageEstimateComponent', () => {
     }));
   });
 
-  it('should set estimateWbsTreeList when creating the component', () => {
-    const referenceData = [
-      <WbsReferenceData>{
-        color: 'red',
-        treeId: 'treeId',
-        treeName: 'WorkBreakdown',
-      },
-    ];
-
-    const expectedWbsTreeList = [
-      <WorkBreakdownTree>{
-        color: 'red',
-        id: 'treeId',
-        name: 'WorkBreakdown',
-      },
-    ];
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
-  });
-
   describe('isEstimateDataFormInvalid', () => {
     it('should return true when MCAA is not valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -1699,7 +1797,7 @@ describe('ManageEstimateComponent', () => {
       expect(result).toBeFalsy();
     });
 
-    it('should return true when selected project is invalid and isProjectRequired is true', () => {
+    it('should return true when selected project is invalid and isProjectRequired is true and isCreateNewProjectOption is false', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -1715,6 +1813,7 @@ describe('ManageEstimateComponent', () => {
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
       component.projectId = null;
       component.isProjectRequired = true;
+      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: false });
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -1745,7 +1844,7 @@ describe('ManageEstimateComponent', () => {
       expect(result).toBeFalsy();
     });
 
-    it('should return false when selected project is valid and isProjectRequired is true', () => {
+    it('should return false when selected project is valid, isProjectRequired is true and isCreateNewProjectOption is true', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
@@ -1763,6 +1862,7 @@ describe('ManageEstimateComponent', () => {
       component.isProjectRequired = true;
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
+      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -2090,6 +2190,9 @@ describe('ManageEstimateComponent', () => {
       const expectedTranslation = 'MCAA Labour';
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
+      spyOn(translateService, 'translateObject')
+      .withArgs('mepEstimates.createNewProject')
+      .and.returnValue(<any>{ createProject: 'CreateProject' });
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2106,6 +2209,9 @@ describe('ManageEstimateComponent', () => {
       const expectedTranslation = 'Trimble Labour';
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
+      spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.createNewProject')
+          .and.returnValue(<any>{ createProject: 'CreateProject' });
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2171,6 +2277,8 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      expectedProjects.unshift(component.createNewProjectOption);
+
       expect(component.projects).not.toBeNull();
       expect(component.projects).toEqual(expectedProjects);
     });
@@ -2213,13 +2321,15 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      expectedProjects.unshift(component.createNewProjectOption);
+
       expect(component.projects).not.toBeNull();
       expect(component.projects).toEqual(expectedProjects);
     });
   });
 
   describe('showWarningForInvalidProject', () => {
-    it('should show warning when project selection is invalid, project selection is required and onSubmit is true', () => {
+    it('should show warning when project selection is invalid, project selection is required, onSubmit is true and create new project options is not selected', () => {
       const expectedResult = true;
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2227,6 +2337,22 @@ describe('ManageEstimateComponent', () => {
       component.projectId = null;
       component.isProjectRequired = true;
       component.isOnSubmit = true;
+      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: false });
+
+      const result = component.showWarningForInvalidProject;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should not show warning when project selection is invalid, project selection is required, onSubmit is true and create new project options is selected', () => {
+      const expectedResult = false;
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.projectId = null;
+      component.isProjectRequired = true;
+      component.isOnSubmit = true;
+      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
       const result = component.showWarningForInvalidProject;
 
