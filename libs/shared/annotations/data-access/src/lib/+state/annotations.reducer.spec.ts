@@ -718,27 +718,11 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('clearSelectedAnnotationIds', () => {
-    it('should clear clearSelectedAnnotationIds', () => {
+  describe('clearSelectedAnnotationId', () => {
+    it('should clear clearSelectedAnnotationId', () => {
       const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationIds).toBeNull();
-    });
-  });
-  describe('setSelectedCountAnnotations', () => {
-    it('should set setSelectedCountAnnotations', () => {
-      const annotation = <any>[{ id: 'test', pointText: 'text' }]
-      const action = annotationsActions.setSelectedCountAnnotations(annotation);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toEqual(annotation);
-    });
-  });
-
-  describe('clearSelectedCountAnnotations', () => {
-    it('should clear clearSelectedCountAnnotations', () => {
-      const action = annotationsActions.clearSelectedCountAnnotations();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toBeNull();
+      expect(result.selectedAnnotationIds).toEqual([]);
     });
   });
 });

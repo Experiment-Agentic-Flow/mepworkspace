@@ -100,28 +100,35 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  navigateToDrawings$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateActions.createEstimateSuccess),
-        switchMapTo(this.licenseFacade.featureDrawingList$),
-        tap((featureDrawingList) => {
-          if (featureDrawingList) {
-            this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-          } else {
-            this.router.navigate(['drawings'], { state: { waitForResolver: false } });
-          }
-        })
-      ),
-    { dispatch: false }
-  );
-
   navigateToProjectEstimates$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(ProjectsActions.createProjectSuccess),
         tap((action: any) => {
           this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
+        })
+      ),
+    { dispatch: false }
+  );
+
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectEstimate),
+      switchMap(() => {
+        return of(new CollapseTicksheetPanel(false));
+      }),
+      tap(() => {
+        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+      })
+    )
+  );
+
+  navigateToDrawings$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.createEstimateSuccess),
+        tap(() => {
+          this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }
@@ -148,12 +155,14 @@ export class OrchestrationEffects {
     )
   );
 
-  failedCreateProjectFromEstimateCreation$ = createEffect(() => this.actions$.pipe(
-    ofType(ProjectsActions.createProjectError),
-    map((action) => {
-      return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
-    })
-  ))
+  failedCreateProjectFromEstimateCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProjectError),
+      map((action) => {
+        return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
+      })
+    )
+  );
 
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
@@ -216,16 +225,6 @@ export class OrchestrationEffects {
       map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
     )
   );
-
-  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.selectEstimate),
-    switchMap(() => {
-      return of(new CollapseTicksheetPanel(false));
-    }),
-    tap(() => {
-      this.router.navigate(['drawings'], { state: { waitForResolver: true } });
-    })
-  ));
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
