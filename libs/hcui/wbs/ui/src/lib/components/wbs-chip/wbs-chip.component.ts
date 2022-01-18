@@ -8,6 +8,7 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 })
 export class WbsChipComponent implements OnInit {
   @Input() selectedItem: WbsNodeExtended;
+  @Input() isSimpleMode = false;
   @Output() chipRemoved = new EventEmitter<WbsNodeExtended>();
 
   constructor() {}

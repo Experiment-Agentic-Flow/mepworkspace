@@ -37,7 +37,7 @@ import {
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
-import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -51,13 +51,14 @@ import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { menuType } from './menu/menu-type';
 
 const estimatesRoutes: Route[] = [
   {
     path: '',
     redirectTo: 'projects',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: ':projectId',
@@ -74,7 +75,6 @@ const estimatesRoutes: Route[] = [
     canActivate: [EstimatesProjectGuard],
   },
 ];
-
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -174,7 +174,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesResolverService },
+    resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
@@ -202,15 +202,12 @@ const appRoutes: Routes = [
       menuItemIds: ['menuMyDistributors'],
     },
   },
-  {
-    path: 'favorites',
+  { path: 'favorites',
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-  },
+        menuItemIds: ['menuEstimateTakeoff'],
+    } },
   {
     path: 'takeoff',
     children: [...takeoffRoutes],
@@ -300,9 +297,8 @@ const appRoutes: Routes = [
   {
     path: 'takeoff-options',
     component: TakeoffOptionsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },
@@ -423,7 +419,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }

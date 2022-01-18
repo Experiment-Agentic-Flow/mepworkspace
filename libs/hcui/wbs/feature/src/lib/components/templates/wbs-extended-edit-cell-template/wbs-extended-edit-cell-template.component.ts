@@ -28,6 +28,9 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
       //selectedTags should contain only one element for cell update
       this.selectedTags[0] = currentTag;
     }
+    else {
+      this.selectedTags = [];
+    }
 
     return this.categoryActiveNodes;
   }

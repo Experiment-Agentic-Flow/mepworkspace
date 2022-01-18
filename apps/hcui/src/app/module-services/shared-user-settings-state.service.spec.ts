@@ -23,7 +23,7 @@ describe('SharedUserSettingsStateService', () => {
 
   const applicationSettingsFacadeStub = {
     companySettings$: of(),
-    setDefaultMeasurementUnits() {}
+    setDefaultMeasurementUnits() { }
   }
 
   beforeEach(() => {
@@ -156,6 +156,17 @@ describe('SharedUserSettingsStateService', () => {
     service.setDefaultMeasurementUnits('UsScale');
 
     expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
+  });
+
+  describe('enableKeyboardShortcutsFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_KeyboardShortcuts: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableKeyboardShortcutsFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 
 });

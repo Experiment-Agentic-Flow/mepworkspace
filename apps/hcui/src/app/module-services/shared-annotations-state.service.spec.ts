@@ -4,7 +4,7 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
@@ -15,11 +15,9 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count } from '@hcworkspace/shared/autocount/model';
 
 describe('SharedAnnotationStateService', () => {
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
 
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
@@ -46,13 +44,11 @@ describe('SharedAnnotationStateService', () => {
     allDrawings$: of(),
     allScales$: of(),
     allLayers$: of(),
-    convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
     loadAll() {},
     loadAllScales() {},
-    convertDrawing() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
     deleteDrawing() {},
@@ -88,6 +84,10 @@ describe('SharedAnnotationStateService', () => {
   const autocountFacadeStub = {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
+    changeMatchSelection() {},
+    updateCounts() {},
+    activeDrawingSearches$: of(),
+    isCountedUpdated$: of()
   };
 
 
@@ -107,7 +107,6 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsFacade, useFactory:() => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
@@ -172,29 +171,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call clearSession on the authFacade when clearSession is called', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.clearSession = () => { };
-
-    const facadeSpy = spyOn(mepAuthenticateFacade, 'clearSession');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.clearSession();
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call convertDrawing on the drawingsFacade when convertDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.convertDrawing = () => { };
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'convertDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.convertDrawing('test', 'test', 'test', 'test');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
 
   it('should call deleteDrawing on the drawingsFacade when deleteDrawing is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
@@ -451,6 +427,28 @@ describe('SharedAnnotationStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
+
+    it('should call the changeMatchSelection on the AutocountFacade when changeMatchSelection is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'changeMatchSelection');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.changeMatchSelection('searchId', 'match', true);
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
+    });
+
+    it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateCounts');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const counts: Count[] = [];
+
+      subject.updateCounts('_test_', counts);
+
+      expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
+    });
+
   }); 
   
   describe('isometricScale$', () => {

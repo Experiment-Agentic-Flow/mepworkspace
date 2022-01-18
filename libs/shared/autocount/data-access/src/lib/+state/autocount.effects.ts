@@ -67,10 +67,32 @@ export class AutocountEffects {
           map(() => {
             const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
             this.toastService.success(message);
+
             return AutocountActions.deletePatternSearchSuccess(searchId);
           }),
           catchError((error) => {
             return of(AutocountActions.deletePatternSearchFailure({ searchId, error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSubSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSubSearch),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const subSearchId = action.subSearchId;
+        return this.autocountService.deletePatternSubSearchResult(searchId, subSearchId).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
+            this.toastService.success(message);
+            
+            return AutocountActions.deletePatternSubSearchSuccess(searchId, subSearchId);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSubSearchFailure({ searchId, subSearchId, error }));
           })
         );
       })
@@ -86,6 +108,56 @@ export class AutocountEffects {
         this.toastService.error(message);
 
         return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+  deleteSubSearchFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSubSearchFailure),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      map(([_, activeDrawingUrl]) => {
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
+        this.toastService.error(message);
+
+        return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+
+  deleteMatches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchMatches),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const matches = action.matches;
+        return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteMatchSuccess');
+            this.toastService.success(message);
+            return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchMatchesFailure({ searchId, matches, error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateCounts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.updateCounts),
+      concatMap((action) => {
+        return this.autocountService.getUpdatedCounts(action.drawingUrl, action.counts).pipe(
+          map((result) => {
+            return AutocountActions.updateCountsSuccess({
+              searchResults: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.updateCountsFailure({ error }));
+          })
+        );
       })
     )
   );

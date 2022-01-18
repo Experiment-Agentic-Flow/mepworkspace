@@ -6,6 +6,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -21,12 +22,17 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   const layersFacadeStub = {
     activeLayerId$: of()
   };
+  const drawingsFacadeStub = {
+    selectedDrawing$: of()
+  }
+
     TestBed.configureTestingModule({
       providers: [SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub}
+        { provide: LayersFacade, useFactory: () => layersFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
       ],
     });
   });
@@ -148,6 +154,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableMultiPageRuns$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

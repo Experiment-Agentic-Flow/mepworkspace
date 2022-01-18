@@ -193,6 +193,7 @@ describe('TakeoffContentService', () => {
           priceLaborUnitMeasure: 'item-price-labor-unit-measure',
           quantity: 1,
           size: 'item-size',
+          sizes: [],
           unitPrice: 3,
           children: [],
         };
@@ -316,6 +317,42 @@ describe('TakeoffContentService', () => {
           })
         );
       });
+
+      [{
+        availableSizes: [{
+          size: '1'
+        },
+        {
+          size: '2'
+        }]
+      }, { availableSizes: [] }].forEach((testcase) => {
+        it('should map sizes content details', () => {
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+
+          const stateService = TestBed.inject(StateService);
+          stateService.contentProviders$ = of(<any>[
+            {
+              providerKey: 'provider-key',
+              getContentDetails() {
+                return of({
+                  ...getMockContentItem(),
+                  availableSizes: testcase.availableSizes
+                });
+              },
+            },
+          ]);
+
+          const subject = TestBed.inject(TakeoffContentService);
+          subject.prepareContentForTakeoff('item-id', 'provider-key');
+
+          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              sizes: testcase.availableSizes.map((availableSize) => availableSize.size),
+            }),
+          );
+        });
+      })
     });
   });
 });

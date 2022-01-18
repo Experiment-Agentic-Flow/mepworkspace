@@ -10,3 +10,4 @@ export * from './lib/components/templates/size-cell-template/size-cell-template.
 export * from './lib/components/templates/size-edit-cell-template/size-edit-cell-template.component';
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.model';
+export * from './lib/components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';

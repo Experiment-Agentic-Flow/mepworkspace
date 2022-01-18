@@ -34,7 +34,7 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
             embed: 'filemgmt',
             rootId: connectProject.rootId,
             env: connectEnvironment,
-            controller: () => {},
+            controller: this.messageController,
           },
           document.getElementById('attachmentsEmbeddedContent')
         )
@@ -47,6 +47,14 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
     destroyListeners();
   }
+
+  messageController = (event) => {
+    if (event && event.data && event.data.action) {
+      if (event.data.action === 'TC_FILE_ITEM_CLICKED') {
+        window.open(event.data.data.link, '_blank');
+      }
+    }
+  };
 }
 
 type ConnectEnvironment = 'internal' | 'testing' | 'stage' | 'prod';

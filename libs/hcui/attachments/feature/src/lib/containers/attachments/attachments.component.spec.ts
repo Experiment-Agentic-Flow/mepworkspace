@@ -62,4 +62,28 @@ describe('AttachmentsComponent', () => {
 
     expect(removeSpy).toHaveBeenCalled();
   });
+
+  [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
+    it('should not open a new tab if fms event is not TC_FILE_ITEM_CLICKED', () => {
+      const fixture = TestBed.createComponent(AttachmentsComponent);
+      const component = fixture.componentInstance;
+      const openSpy = spyOn(window, 'open');
+      fixture.detectChanges();
+
+      component.messageController(event);
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should  open a new tab if fms event is TC_FILE_ITEM_CLICKED', () => {
+    const fixture = TestBed.createComponent(AttachmentsComponent);
+    const component = fixture.componentInstance;
+    const openSpy = spyOn(window, 'open');
+    fixture.detectChanges();
+
+    component.messageController({ data: { action: 'TC_FILE_ITEM_CLICKED', data: { link: 'testUrl' } } });
+
+    expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
+  });
 });

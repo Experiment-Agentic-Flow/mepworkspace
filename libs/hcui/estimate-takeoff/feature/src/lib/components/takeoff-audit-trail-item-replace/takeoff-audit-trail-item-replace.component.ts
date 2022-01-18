@@ -14,6 +14,7 @@ import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -42,13 +43,17 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
 
+  isTooltipVisible = false;
+  scopeRegistrationDelay = 1000;
+
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private changeDetectorRef: ChangeDetectorRef,
     private toastService: ToastService,
     private contentService: TakeoffContentService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private translocoService: TranslocoService
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
@@ -72,12 +77,20 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
-        this.enableReplaceItemButton.next(true);
+        // if the item has the size selected or no size available the replace item button should be enabled
+        if(selectedLineItem.sizeString || selectedLineItem.sizeString === '' || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
+          this.enableReplaceItemButton.next(true);
+        }
+        else {
+          this.enableReplaceItemButton.next(false);
+        }
       }
     });
   }
@@ -140,15 +153,19 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(
         () => {
-          this.toastService.success('Replaced');
+          this.toastService.success(this.translocoService.translate('estimateTakeoff.replaceItem.successReplace'));
           this.closePanel();
           this.replacementSuccess.emit();
         },
         () => {
-          this.toastService.error('Error');
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.replaceItem.failedReplace'));
           this.changeDetectorRef.markForCheck();
         }
       );
+  }
+
+  setTooltipVisibility() {
+    this.isTooltipVisible = !this.isTooltipVisible;
   }
 
   private closePanel() {
@@ -164,7 +181,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentProviders = this.stateService.favoritesContentProviders$;
+              contentProviders = this.stateService.assemblyFavoritesContentProviders$;
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$;

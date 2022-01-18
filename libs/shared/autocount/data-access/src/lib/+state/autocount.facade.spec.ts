@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -73,6 +73,16 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('deletePatternSubSearch', () => {
+    it('should dispatch delete sub search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSubSearch('searchId', 'subSearchId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSubSearch('searchId', 'subSearchId'));
+    });
+  });
+
   describe('setSelectedSearchId', () => {
     it('should dispatch set selected search id action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
@@ -80,6 +90,58 @@ describe('AutocountFacade', () => {
       autocountFacade.setSelectedSearchId('searchId');
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.setSelectedSearchId('searchId'));
+    });
+  });
+
+  describe('setTranslationLoaded', () => {
+    it('should dispatch setTranslationLoaded action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.setTranslationLoaded(true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.setTranslationLoaded(true));
+    });
+  });
+
+  describe('changeMatchSelection', () => {
+    it('should dispatch changeMatchSelection action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.changeMatchSelection('search-Id1', 'match4', true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.changeMatchSelection({ searchId: 'search-Id1', className: 'match4', isSelected: true })
+      );
+    });
+  });
+
+  describe('deletePatternSearchMatches', () => {
+    it('should dispatch delete matches action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSearchMatches('searchId', ['match23']);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearchMatches('searchId', ['match23']));
+    });
+  });
+
+  describe('updateCounts', () => {
+    it('should dispatch update Counts action', () => {
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.updateCounts('test-url', counts);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.updateCounts({ drawingUrl: 'test-url', counts: counts })
+      );
     });
   });
 });

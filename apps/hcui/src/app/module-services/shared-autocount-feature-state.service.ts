@@ -8,10 +8,12 @@ import { Observable } from 'rxjs';
 })
 export class SharedAutocountFeatureStateService extends StateService {
   activeDrawing$: Observable<Drawing>;
+  allDrawings$: Observable<Drawing[]>;
 
   constructor(drawingsFacade: DrawingsFacade) {
     super();
 
     this.activeDrawing$ = drawingsFacade.selectedDrawing$;
+    this.allDrawings$ = drawingsFacade.allDrawings$;
   }
 }

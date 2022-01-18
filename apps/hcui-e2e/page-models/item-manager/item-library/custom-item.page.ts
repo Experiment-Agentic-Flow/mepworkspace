@@ -35,11 +35,7 @@ export class CustomItemPage {
   MaterialDisplayed = element.all(by.css('[data-test-field="material"]')).get(0);
   MaterialTextbox = element(by.id('txtMaterial')).element(by.tagName('input'));
   PriceLaborUnitDisplayed = element.all(by.css('[data-test-field="pricePer"]')).get(0);
-  PriceLaborUnitGraphicalTextbox = element
-    .all(by.css('[aria-rowindex="1"]'))
-    .get(0)
-    .element(by.css('[aria-colindex="2"]'));
-  PriceLaborUnitGraphicalTextbox2 = element(by.css('[class="dx-texteditor-input"]'));
+  PriceLaborUnitGraphicalTextbox = element(by.css('[data-test-field="priceLaborUnit"]'));
   PriceLaborUnitTextbox = element(by.id('txtPricePer'));
   PriceDisplayed = element.all(by.css('[data-test-field="price"]')).get(0);
   PriceGraphicalTextbox = element.all(by.css('[data-test-field="price"]')).get(0);
@@ -144,17 +140,15 @@ export class CustomItemPage {
   }
 
   public async EnterValueInPriceLaborUnitGraphicalTextbox(value) {
+    await this.EventHandler.Click(this.PriceLaborUnitGraphicalTextbox);
     await browser
       .actions()
-      .mouseMove(this.PriceLaborUnitGraphicalTextbox)
+      .click(this.PriceLaborUnitGraphicalTextbox)
       .perform()
-      .then(async function () {
-        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
-      })
-      .then(async function () {
-        await browser.actions().doubleClick(protractor.Button.LEFT).perform();
-      })
-      .then(async function () {
+      .then(async function (x) {
+        await browser.actions().sendKeys(protractor.Key.BACK_SPACE).perform();
+      })      
+      .then(async function (y) {
         await browser.actions().sendKeys(value).perform();
       });
   }

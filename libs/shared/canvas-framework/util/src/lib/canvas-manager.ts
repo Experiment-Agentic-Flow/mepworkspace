@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -53,11 +53,22 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CanvasManager {
+  private loadedDrawingUrl: Subject<string> = new Subject<string>();
+  loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -71,7 +82,9 @@ export class CanvasManager {
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     fabricExtensionsService.initialize();
 
@@ -180,9 +193,9 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      if (object.type === 'circle' && object.pointText) {
+      if (object.type === 'circle' && object.pointText && Config.showPointText) {
         const pointText = Decoration.drawText(object.pointText, <any>{
-          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+          position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -282,11 +295,10 @@ export class CanvasManager {
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
-    Config.showAdderAndElevation = options.showAdderAndElevation;
+    Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
-    Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;
     Config.area = options.area;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
@@ -354,6 +366,10 @@ export class CanvasManager {
     return true;
   }
 
+  setShowSegmentLength(segmentLength: boolean) {
+    Config.showSegmentLength = segmentLength !== false;
+  }
+
   teardown() {
     this.cancelRun(false);
 
@@ -403,6 +419,7 @@ export class CanvasManager {
 
   setElevation(elevationValue: number) {
     ActiveTool.properties.elevation = elevationValue;
+    ActiveCanvas.isElevationMode = true;
     this.sendElevationChange(elevationValue);
   }
 
@@ -417,15 +434,18 @@ export class CanvasManager {
     });
   }
 
-  activateMergeMode() {
+  activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
       type: 'notify',
     });
 
-    // Call the merge processor (to be implemented)
-    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+    this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
+  }
+
+  cancelMerge() {
+    this.annotationMergeProcessor.endMerge();
   }
 
   extractBackground() {
@@ -588,9 +608,19 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
+  //Returns an annotation Id if a merge has just taken place
+  getMergedAnnotationId() {
+    return this.annotationMergeProcessor.getMergedAnnotationId();
+  }
+
+  clearMergedAnnotationId() {
+    this.annotationMergeProcessor.clearMergedAnnotationId();
+  }
+
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
     if (annotations) {
-      ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects());
+      const oldObjects = ActiveCanvas.canvas.getObjects();
+      ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
@@ -612,7 +642,41 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+
+      //have to make a callback to update counts because save and delete of hcui linked annotations 
+      //are not applied from the canvas, and are only reflected on reload. This should happend only for this case. 
+      //For all other shoud not have differences between old and enlivened objects 
+      const result = this.getDifferenceBetweenOldAndNewCanvasObjects(oldObjects, enlivenedObjects);
+
+      if (Array.isArray(result) && result.some((annotation) => this.isPotentialCount(annotation))) {
+        CallbackHandler.invokeNotify(Constants.CALLBACK.updateCountCallback);
+      }
     }
+  }
+
+  private getDifferenceBetweenOldAndNewCanvasObjects(
+    oldObjects: fabric.Object[],
+    newObjects: fabric.Object[]
+  ): fabric.Object[] {
+    // A comparer annotation by position.
+    const isSame = (a, b) => a.left == b.left && a.top == b.top;
+    // Get items that only occur in the left array,
+    // using the compareFunction to determine equality.
+    const onlyInLeft = (left, right, compareFunction) =>
+      left.filter((leftValue) => !right.some((rightValue) => compareFunction(leftValue, rightValue)));
+
+    const onlyInOld = onlyInLeft(oldObjects, newObjects, isSame);
+    const onlyInNew = onlyInLeft(newObjects, oldObjects, isSame);
+
+    return [...onlyInOld, ...onlyInNew];
+  }
+
+  removeAnnotationGroupById(groupId: string) {
+    const group = Selector.getObjectGroup(groupId);
+    group.forEach((obj, i) => {
+      ObjectUtils.destroy(group[i]);
+    });
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   /**
@@ -686,6 +750,8 @@ export class CanvasManager {
       this.drawSecondarySearchArea(tool.secondarySearchArea);
     }
 
+    this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
+
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
@@ -752,6 +818,22 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
+
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
+
+    let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
+    if (scale > 5) scale = 5;
+    if (scale < 0.1) scale = 0.1;
+
+    const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
+    const centerMatchY = ((rectangle.aCoords.tl.y + rectangle.aCoords.br.y) * scale) / 2 - viewport.height / 2;
+
+    const positionSettings: PositionSettings = { x: -centerMatchX, y: -centerMatchY, scale };
+
+    ActiveCanvas.setPosition(positionSettings);
   }
 
   changeMode(mode: CanvasMode) {
@@ -786,6 +868,11 @@ export class CanvasManager {
 
   changeToolProperties(properties: any) {
     ActiveTool.changeProperties(properties);
+  }
+
+  updateAnnotationReviewStyle(annotation: any) {
+    this.utilities.setObjectSpecialStyle(annotation);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   updateAnnotationReview(object: any, properties: any) {
@@ -993,6 +1080,50 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateObjectAdderElevationValue(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
+  updateObjectPointText(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationIds) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
+      if (properties.selectedAnnotationIds?.includes(obj?.id)) {
+        (obj.pointText = properties.pointText), this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
@@ -1473,7 +1604,17 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
+  togglePointText(showPointText: boolean) {
+    Config.showPointText = showPointText !== false;
+    this.activeCanvasService.setPointText(showPointText);
+    const objects = ActiveCanvas.canvas?.getObjects();
+    if (objects?.length > 0) {
+      this.bindObjectDecorations();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1482,6 +1623,20 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+  }
+
+  endCurrentPageRun(continueRun: boolean) {
+    this.changeMode({ name: MODES.select });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
+      continueRun: continueRun,
+      runEndedFromCanvas: true,
+      isMultiPageRun: true,
+    });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, {
+      continueRun: continueRun,
+      runEndedFromCanvas: true,
+      isMultiPageRun: true,
+    });
   }
 
   undoInRun() {
@@ -1616,6 +1771,7 @@ export class CanvasManager {
       () => {
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
         this.fitToViewport();
+        this.loadedDrawingUrl.next(imageUrl);
       },
       {
         top: center.top,
@@ -1725,7 +1881,7 @@ export class CanvasManager {
 
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
-    options.groupType = 'searchResults';
+    options.groupType = AnnotationsConstants.GROUP_TYPE.drawReviewResult;
     options.baseStroke = null;
     options.baseVertexStroke = null;
     options.stroke = 'rgba(0,0,0,0.4)';
@@ -1764,6 +1920,7 @@ export class CanvasManager {
       options.height = match.height;
       options.radius = options.height > options.width ? options.height : options.width;
       options.ordinal += 1;
+      options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
@@ -1782,6 +1939,28 @@ export class CanvasManager {
       type: 'notify',
       data: { reviewAnnotations: reviewAnnotations },
     });
+  }
+
+  public getExistingCounts(): Count[] {
+    const counts: Count[] = [];
+    const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
+    countedByType.forEach((counted) => {
+      const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
+      const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
+      const count: Count = {
+        centerX: calculatedCoords.x + counted.width / 2,
+        centerY: calculatedCoords.y + counted.height / 2,
+        height: counted.height,
+        width: counted.width,
+      };
+      counts.push(count);
+    });
+
+    return counts;
+  }
+
+  public isPotentialCount(annotation: any): boolean {
+    return this.potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   getObjectsByGroupId(groupId: any) {

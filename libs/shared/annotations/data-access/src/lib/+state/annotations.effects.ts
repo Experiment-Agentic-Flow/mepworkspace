@@ -14,7 +14,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -240,13 +240,13 @@ export class AnnotationsEffects {
     })
   ));
 
-  splitAnnotations$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.splitAnnotations),
+  saveAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveAnnotationGroups),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
-      action.payload.forEach((group) => {
-        if (!group.user) {
-          group.user = {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
             id: userId,
             name: userName
           }
@@ -255,12 +255,34 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          this.toastService.success(this.translocoService.translate('graphicalTakeoff.split.success'));
-          return AnnotationActions.splitAnnotationsSuccess(action.payload);
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
+                break;
+          }
+              case ActionType.merge:{
+                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
+                break;
+              }
+            }
+          }
+          return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          this.toastService.error(this.translocoService.translate('graphicalTakeoff.split.failure'));
-          return of(AnnotationActions.splitAnnotationsError());
+          if (action.payload.length > 0){
+            switch(action.payload[0].actionType){
+              case ActionType.split:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
+                break;
+          }
+              case ActionType.merge:{
+                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
+                break;
+              }
+            }
+          }
+          return of(AnnotationActions.saveAnnotationGroupsError());
         })
       )
     })
@@ -298,6 +320,21 @@ export class AnnotationsEffects {
         text: action.text,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationPointTextChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationPointTextChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+    concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation?.id,
+        pointText: action.pointText,
+        selectedAnnotationIds,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
@@ -397,6 +434,24 @@ export class AnnotationsEffects {
         layerId: action.selectedLayerId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationAdderElevationValueChanged),
+    withLatestFrom(
+      this.annotationsFacade.selectedAnnotationGroup$,
+      this.annotationsFacade.selectedAnnotationIds$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationIds]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        selectedAnnotationIds,
+        adderOrElevation:  action.adderOrElevation,
+        adderElevationValue: action.value,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })

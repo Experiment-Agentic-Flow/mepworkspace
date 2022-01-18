@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class TakeoffItemToReplaceGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(public translocoService: TranslocoService) {}
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
