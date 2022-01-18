@@ -47,11 +47,13 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.manageEstimateWithNewProject, (state, action) => ({
     ...state,
+    isSpinnerVisible: true,
     pendingEstimate: action.pendingEstimate,
     pendingEstimateMode: action.pendingEstimateMode,
   })),
   on(EstimateActions.createEstimateSuccess, EstimateActions.editEstimateSuccess, (state, action) => ({
     ...state,
+    isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   }))
