@@ -1,34 +1,77 @@
 import { TestBed } from '@angular/core/testing';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
-import { Observable } from 'rxjs';
+import { hot } from 'jasmine-marbles';
+import { ProjectsService } from 'libs/shared/projects/data-access/src/lib/services/projects.service';
+import { MockService } from 'ng-mocks';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import * as HcuiProjectsActions from './projects.actions';
+import { HcuiProjectsEffects } from './projects.effects';
+import { HcuiProjectsFacade } from './projects.facade';
 
-import * as ProjectsActions from './projects.actions';
-import { ProjectsEffects } from './projects.effects';
-
-describe('ProjectsEffects', () => {
-  let actions: Observable<Action>;
-  let effects: ProjectsEffects;
+describe('HcuiProjectsEffects', () => {
+  let actions$: Observable<any>;
+  let effects: HcuiProjectsEffects;
 
   beforeEach(() => {
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+    const hcuiProjectsFacadeStub = <any>{
+      connectLicenseId$: of('LIC_123456'),
+    };
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
-      providers: [ProjectsEffects, provideMockActions(() => actions), provideMockStore()],
+      imports: [],
+      providers: [
+        HcuiProjectsEffects,
+        { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: HcuiProjectsFacade, useFactory: () => hcuiProjectsFacadeStub },
+        provideMockActions(() => actions$),
+      ],
     });
 
-    effects = TestBed.inject(ProjectsEffects);
+    effects = TestBed.inject(HcuiProjectsEffects);
   });
 
-  describe('init$', () => {
-    it('should work', () => {
-      actions = hot('-a-|', { a: ProjectsActions.init() });
+  it('should be created', () => {
+    const effects = TestBed.inject(HcuiProjectsEffects);
+    expect(effects).toBeTruthy();
+  });
 
-      const expected = hot('-a-|', { a: ProjectsActions.loadProjectsSuccess({ projects: [] }) });
+  describe('createProjectFromEstimateCreation$', () => {
+    it('should call createProject() method and dispatch createProjectFromEstimateCreationSuccess action with the created project when service responds', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
 
-      expect(effects.init$).toBeObservable(expected);
+      actions$ = hot('-a', { a: HcuiProjectsActions.createProjectFromEstimateCreation(projectCreated.name) });
+
+      expect(effects.createProjectFromEstimateCreation$).toBeObservable(
+        hot('-a', { a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(<any>projectCreated) })
+      );
+      expect(service.createProject).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch createProjectError action when error is thrown from service ', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
+
+      actions$ = hot('-a', { a: HcuiProjectsActions.createProjectFromEstimateCreation(projectCreated.name) });
+
+      expect(effects.createProjectFromEstimateCreation$).toBeObservable(
+        hot('-a', { a: ProjectsActions.createProjectError() })
+      );
+      expect(service.createProject).toHaveBeenCalledTimes(1);
     });
   });
 });
