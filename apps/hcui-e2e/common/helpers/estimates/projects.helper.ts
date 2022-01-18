@@ -35,7 +35,7 @@ export class ProjectsHelper {
       await browser.sleep(500);
       await this.ProjectsPage.ClickYesDeleteButton();
       //await browser.sleep(10000);
-      await this.ProjectsPage.WaitForBusySpinnerInSearchToDisappear(60000);
+      await this.ProjectsPage.WaitForBusySpinnerInSearchToDisappear(90000);
       await browser.sleep(500);
     }
   }

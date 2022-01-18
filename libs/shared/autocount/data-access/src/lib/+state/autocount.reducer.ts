@@ -1,4 +1,4 @@
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
@@ -60,9 +60,13 @@ const reducer = createReducer(
         .map((s) => s.searchId)
         .filter((id) => state.deletedSearchIds.includes(id));
 
+      const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
+      searchResults.forEach((search) => {
+        updateTotals(search);
+      });
       state = {
         ...state,
-        activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
+        activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
         isCountedUpdated: false,
       };
@@ -166,6 +170,7 @@ const reducer = createReducer(
       const index = updatedSearchResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
       if (index > -1) {
         removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));
+        updateTotals(updatedSearch);
         updatedSearchResults[index] = updatedSearch;
       }
     });
@@ -178,6 +183,18 @@ const reducer = createReducer(
     return state;
   })
 );
+
+function getTotalCounted(matches: Match[]) {
+  return matches.reduce((total, match) => (match.counted === true ? ++total : total), 0);
+}
+
+function updateTotals(search: SearchResult) {
+  search.totalCounted = getTotalCounted(search.matches);
+
+  if (Array.isArray(search.subSearches)) {
+    search.subSearches.forEach((subSearch) => (subSearch.totalCounted = getTotalCounted(subSearch.matches)));
+  }
+}
 
 function removeSubSearchesFromSearch(search: SearchResult, subSearchIdsToRemove: Set<string>) {
   if (!Array.isArray(search.subSearches) || subSearchIdsToRemove.size < 1) {
