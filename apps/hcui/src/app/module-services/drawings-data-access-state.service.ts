@@ -13,8 +13,10 @@ import { environment } from '../../environments/environment';
 export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   currentUserId$: Observable<string>;
+  authToken$: Observable<string>;
   isometricScale$: Observable<boolean>;
   enableAutoCount$: Observable<boolean>;
+  useTrimbleConversionService$: Observable<boolean>;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -28,10 +30,16 @@ export class DrawingsDataAccessStateService extends StateService {
 
     this.currentUserId$ = this.mepAuthenticateFacade.userId$;
 
+    this.authToken$ = this.mepAuthenticateFacade.token$;
+
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
 
     this.enableAutoCount$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+
+    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_TrimbleConversionService)
     );
   }
 }

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
@@ -32,6 +33,13 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.togglePolar', () => {
       const canvasCommand = toolsProvider.polar;
       expect(canvasCommand.command).toEqual(COMMAND.togglePolar);
+    });
+  });
+
+  describe('pointText', () => {
+    it('should define COMMAND.togglePointText', () => {
+      const canvasCommand = toolsProvider.pointText;
+      expect(canvasCommand.command).toEqual(COMMAND.togglePointText);
     });
   });
 

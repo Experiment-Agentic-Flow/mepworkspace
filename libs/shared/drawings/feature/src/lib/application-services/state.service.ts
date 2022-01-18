@@ -6,7 +6,6 @@ export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract enableMultiSelection$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
-    abstract enableNewDrawingList$: Observable<boolean>;
     abstract userId$: Observable<string>;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
@@ -22,6 +21,7 @@ export abstract class StateService {
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
     abstract useTrimbleConversionService$: Observable<boolean>
+    abstract enableDetachedWindows$: Observable<boolean>;
 
     abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
     abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);

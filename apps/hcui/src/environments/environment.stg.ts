@@ -47,7 +47,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -69,7 +68,9 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false,
     drawingCompare: false,
-    keyboardShortcuts: false
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -92,7 +93,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
-  drawingTrimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleNotificationsURI: 'https://stg-portal.mepdevelopment.com/signalr',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',

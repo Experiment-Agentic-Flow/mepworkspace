@@ -29,6 +29,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = undefined;
   currentAnnotation: AnnotationGroup;
   isBottomPanelOpen = false;
+  isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
   summaryRouterLink = '/summary';
@@ -170,7 +171,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   get isNoDrawing() {
-    return !this.activeDrawing.isDigitalDrawing;
+    return !this.activeDrawing?.isDigitalDrawing;
   }
 
   //Happens when a drawing is changed from within the drawings-canvas-base component.
@@ -179,7 +180,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
-    
+
     this.isScaleSet = isScaleSet;
     this.closeBottomPanel();
 
@@ -299,6 +300,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     return undefined;
+  }
+
+  onActivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = true;
+  }
+
+  onDeactivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = false;
   }
 
   ngOnDestroy(): void {

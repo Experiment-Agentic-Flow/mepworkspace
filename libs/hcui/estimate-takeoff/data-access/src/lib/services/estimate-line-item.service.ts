@@ -93,6 +93,9 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(itemToReplaceId: string, selectedLineItem: EstimateLineItem) {
+    //set the id of the selectedLineItem with null because because its not used for replacement on server
+    selectedLineItem.id = null;
+
     const request = {
       itemToReplaceId: itemToReplaceId,
       substituteItem: selectedLineItem

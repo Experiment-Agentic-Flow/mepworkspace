@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Continuer sans les dessins",
     "continue": "Continuer",
     "selectSystems": "Suivant : Systèmes",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "nextTakeOff": "Suivant : Commencer la saisie",
+    "noScaleSet": "Aucune échelle définie"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -66,6 +67,7 @@
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
+    "uniqueNameValidation": "Veuillez entrer un nom de dessin unique",
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",

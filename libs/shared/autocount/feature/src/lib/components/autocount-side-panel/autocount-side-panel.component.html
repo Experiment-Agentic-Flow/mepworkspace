@@ -23,30 +23,29 @@
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
-        [selectedItems] = "selectedSearches"        
+        [selectedItems]="selectedSearches"
         (onSelectionChanged)="onSelectionChanged($event)"
       >
-        <div *dxTemplate="let searchResult of 'title'">
-          <div id="searchItemContainer">
+        <div *dxTemplate="let searchResult of 'title'; let i = index">
+          <div class="searchItemContainer">
             <div
-              id="searchItemNameContainer"
+              id="searchItemNameContainer_{{ i }}"
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
               {{ searchResult.name }}
             </div>
-            <div id="searchItemActionContainer" class="actionsContainer">
-              <span id="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
+            <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
+              <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
               <div
-                id="searchItemMatches"
+                class="searchItemMatches"
                 *ngIf="searchResult.isDone"
                 (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
               >
-                {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
+                {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
               <i
-                id="searchItemDelete"
-                class="ticons ticons-trash_outline"
+                class="ticons ticons-trash_outline searchItemDelete"
                 (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
               ></i>
             </div>
@@ -58,22 +57,33 @@
           </div>
           <div>
             <ul id="subSearchesList">
-              <li id="subSearchResultItem" *ngFor="let subSearchResult of searchResult.subSearches">
-                <div id="subSearchItemContainer">
-                  <div id="subSearchItemNameContainer" class="nameContainer">
+              <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
+                <div class="searchItemContainer">
+                  <div
+                    id="subSearchItemNameContainer_{{ subIndex }}"
+                    class="nameContainer"
+                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                  >
                     {{ subSearchResult.name }}
                   </div>
-                  <div id="subSearchItemActionContainer" class="actionsContainer">
-                    <span id="subSearchItemSpinner" [mepSpinner]="!subSearchResult.isDone" [mepSpinnerSize]="small"></span>
+                  <div class="actionsContainer">
+                    <span
+                      class="searchItemSpinner"
+                      [mepSpinner]="!subSearchResult.isDone"
+                      [mepSpinnerSize]="small"
+                    ></span>
                     <div
-                      id="subSearchItemMatches"
-                      *ngIf="subSearchResult.isDone"                      
+                      class="searchItemMatches"
+                      *ngIf="subSearchResult.isDone"
+                      (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                     >
-                      {{ subSearchResult.matches?.length }}/{{ subSearchResult.matches?.length }}
+                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{ subSearchResult.matches?.length }}
                     </div>
                     <i
-                      id="subSearchItemDelete"
-                      class="ticons ticons-trash_outline"                      
+                      class="ticons ticons-trash_outline searchItemDelete"
+                      (click)="
+                        deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
+                      "
                     ></i>
                   </div>
                 </div>

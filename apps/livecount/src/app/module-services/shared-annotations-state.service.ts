@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -17,6 +17,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -28,13 +29,10 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   lcFeatures$: Observable<boolean>;
-  convertingDrawings$: Observable<Partial<Drawing>[]>;
-  accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   addCanvasCommand$: Observable<any>
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  drawingsConvertURI = this.config.drawingsConvertURI;
   featureFlagData$: Observable<FeatureToggleData>;
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
@@ -47,9 +45,8 @@ export class SharedAnnotationStateService extends StateService {
   selectedOrDefaultStyle$: Observable<any>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
+  isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
-  clearSession = () => this.mepAuthenticationFacade.clearSession();
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
@@ -65,13 +62,16 @@ export class SharedAnnotationStateService extends StateService {
   changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
     this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
   }
-
-
+  updateCounts(drawingUrl: string, counts: Count[]) {
+    this.autocountFacade.updateCounts(drawingUrl, counts);
+  }
+  activeDrawingSearches$: Observable<SearchResult[]>;
+  isCountedUpdated$: Observable<boolean>;
+  
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private config: DrawingsDataAccessConfig,
     private sharedDrawingsStateService: SharedDrawingsStateService,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
@@ -95,9 +95,7 @@ export class SharedAnnotationStateService extends StateService {
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     const environmentFeatures = environment.features;
@@ -140,8 +138,12 @@ export class SharedAnnotationStateService extends StateService {
         };
       }));
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
-      this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-      this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
+    this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
+        map(scale => scale?.scaleType === ScaleType.NoScale));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

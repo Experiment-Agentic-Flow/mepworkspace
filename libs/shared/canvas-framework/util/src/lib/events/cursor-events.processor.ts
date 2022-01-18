@@ -36,7 +36,7 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {      
-      //TODO: check if here is the proper place to handle colors 
+      //TODO: create annotation-review.processor 
       if (!target || target.counted) {
         return;
       }

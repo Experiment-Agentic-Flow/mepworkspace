@@ -6,7 +6,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor, PaginatedDistributors } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, MyDistributor, Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -36,7 +36,7 @@ describe('DistributorManagementService', () => {
 
   describe('Get MyDistributors', () => {
     it('should return an observable list of distributors', () => {
-      const dummyDistributors: PaginatedDistributors = <any>{
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
         items: [
           {
             distributorId: '1',
@@ -112,10 +112,10 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '/v3?zipCode=12345&distance=5&industry=Electrical';
+    const searchUri = uri + '/v3/locations?PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
 
     it('should search for and return an observable list of distributors', () => {
-      const dummyDistributors: PaginatedDistributors = <any>{
+      const dummyDistributors: Paginated<SearchedDistributor> = <any>{
         items: [
           {
             distributorId: '1',
@@ -131,8 +131,8 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      let emits = [];
-      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe((data) => {
+      let emits = {} as any;
+      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe((data) => {
         emits = data;
       });
 
@@ -141,8 +141,8 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(searchUri);
       req.flush(dummyDistributors);
-      expect(emits.length).toBe(2);
-      expect(emits).toEqual(dummyDistributors.items);
+      expect(emits.items.length).toBe(2);
+      expect(emits).toEqual(dummyDistributors);
       httpTestingController.verify();
     });
 
@@ -150,7 +150,7 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe();
+      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe();
 
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
@@ -167,7 +167,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
-      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe({
+      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe({
         error: (result) => {
           errors.push(result);
         },

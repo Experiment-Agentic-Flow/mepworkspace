@@ -4,7 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
@@ -64,7 +64,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
     this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
       //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
-      if (this.selectedItems == null) {
+      if (this.selectedItems == null && !this.isSimpleMode) {
         this.selectedItems = items;
       }
     });
@@ -87,8 +87,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
-          ? this.mapExtendedNodes(wbsTreeList, this.items)
-          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+          ? this.mapToExtendedNodes(wbsTreeList, this.items)
+          : this.mapToExtendedNodes(wbsTreeList, customerWbsNodes);
         this.setSelectedNodes(this.activeWbsNodesExtended);
         this.updateDataSource();
         if (!this.isSimpleMode) {
@@ -131,7 +131,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+  private mapToExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
     return nodes.map((node) => {
       const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
       const nodeExtended: WbsNodeExtended = {
@@ -141,10 +141,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         forestId: node.forestId,
         treeName: treeInfo?.name,
         color: treeInfo?.color,
-        isSelected: false,
+        isSelected: this.selectedNodesExtended.some((selectedItem) => selectedItem.id === node.id),
       };
-
-      nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
 
       return nodeExtended;
     });
@@ -249,6 +247,18 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   //set selected nodes from active nodes list
   private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
+    // set isSelected = true for the selectedItems input
+    if (this.selectedItems?.length > 0) {
+      nodesExtended.forEach((node) => {
+        const isSelectedTag = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+        if (isSelectedTag) {
+          node.isSelected = true;
+        }
+      });
+      // reset list because we have to mark the selectedItems as selected just the first time this method is called
+      this.selectedItems = [];
+    }
+
     this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
     this.selectedNodesExtended = this.sortSelectedNodesExtended();
     this.selectedNodesKeys = this.getSelectedNodeKeys();
