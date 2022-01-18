@@ -33,6 +33,6 @@ In addition to default dependencies, following NuGet packages needs to be instal
 
 ## Running Tests
 In order to run the tests for this project, after opening the solution in Visual Studio, follow either of the steps below:
-	1. Right click on the project and click on the **Run Tests** option 
-	2. Right click on the steps folder and click on **Run Tests** option
-	3. Click on **Test** menu option in Visual Studio and click on **Run All Tests**
+1. Right click on the project and click on the **Run Tests** option 
+2. Right click on the steps folder and click on **Run Tests** option
+3. Click on **Test** menu option in Visual Studio and click on **Run All Tests**
