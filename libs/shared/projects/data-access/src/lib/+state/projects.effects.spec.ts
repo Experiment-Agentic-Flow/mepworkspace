@@ -4,7 +4,7 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as ProjectsActions from './projects.actions';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsService } from '../services/projects.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -30,6 +30,7 @@ describe('ProjectsEffects', () => {
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: ProjectsFacade, useFactory: () => {} },
         provideMockActions(() => actions$),
         {
           provide: TRANSLOCO_CONFIG,
