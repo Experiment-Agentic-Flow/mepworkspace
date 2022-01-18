@@ -17,7 +17,7 @@
 
   <div fxFlexFill id="contactsComponent" *ngIf="hasContacts; else showNoItems">
     <div class="contacts-container mep-grid mep-grid-list">
-      <mep-grid id="gridContacts" [gridOptions]="gridOptions"></mep-grid>
+      <mep-grid id="gridContacts" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
     </div>
   </div>
 

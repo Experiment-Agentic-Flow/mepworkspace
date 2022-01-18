@@ -40,8 +40,7 @@
       border-left: 1px solid $col_gray_2;
     }
 
-    #searchItemContainer,
-    #subSearchItemContainer {
+    .searchItemContainer {
       display: flex;
       flex-flow: row nowrap;
       cursor: pointer;
@@ -67,25 +66,20 @@
           visibility: hidden;
         }
 
-        #searchItemSpinner,
-        #subSearchItemSpinner {
+        .searchItemSpinner {
           > .mep-spinner {
             position: relative;
             left: 0 !important;
             top: 0 !important;
             transform: translate(0, 0) !important;
+
+            div {
+              border-width: 3px;
+            }
           }
         }
 
-        #searchItemSpinner,
-        #subSearchItemSpinner {
-          .mep-spinner div {
-            border-width: 3px;
-          }
-        }
-
-        #searchItemMatches,
-        #subSearchItemMatches {
+        .searchItemMatches {
           font-family: Open Sans;
           font-style: normal;
           font-weight: 600;
@@ -95,8 +89,7 @@
           margin-left: 4px;
         }
 
-        #searchItemDelete,
-        #subSearchItemDelete {
+        .searchItemDelete {
           margin-left: 10px;
         }
       }
