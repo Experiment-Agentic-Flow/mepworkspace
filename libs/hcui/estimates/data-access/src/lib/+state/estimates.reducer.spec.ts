@@ -88,6 +88,21 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
 
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on failedProjectCreationFromManageEstimate', () => {
+    const state = {
+      estimateList: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(<any>state, HcuiEstimateActions.failedProjectCreationFromManageEstimate());
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+  });
+
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
     const state = {
       estimateList: [],
