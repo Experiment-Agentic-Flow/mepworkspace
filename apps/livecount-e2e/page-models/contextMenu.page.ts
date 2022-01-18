@@ -17,6 +17,7 @@ export class ContextMenuPage {
   toggleAddersContextMenu = element(by.id('toggleAddersMenuItem'));
   commitContextMenu = element(by.id('commitRunMenuItem'));
   addPointContextMenu = element(by.id('addPointMenuItem'));
+  mergeContextMenu = element(by.id('mergeMenuItem'));
 
   public async ClickContextMenuOption(MenuOption) {
     switch (MenuOption) {
@@ -54,6 +55,10 @@ export class ContextMenuPage {
 
       case 'addPoint':
         await this.EventHandler.Click(this.addPointContextMenu);
+        break;
+
+      case 'merge':
+        await this.EventHandler.Click(this.mergeContextMenu);
         break;
 
       default:
