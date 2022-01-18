@@ -171,6 +171,7 @@ describe('AutoCountSearchResultComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
     });
 
@@ -570,6 +571,7 @@ describe('AutoCountSearchResultComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
     });
 
@@ -655,6 +657,7 @@ describe('AutoCountSearchResultComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
 
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
@@ -743,6 +746,7 @@ describe('AutoCountSearchResultComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
     });
 
@@ -849,6 +853,7 @@ describe('AutoCountSearchResultComponent', () => {
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
+        totalCounted: 0,
       };
     });
 
