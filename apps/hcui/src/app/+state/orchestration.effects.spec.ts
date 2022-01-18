@@ -38,7 +38,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
-import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
@@ -75,7 +75,6 @@ describe('Orchestration effects', () => {
       },
       license$: EMPTY,
       loaded$: EMPTY,
-      featureDrawingList$: of(false),
       get featureAutomaticFittings$() {
         return EMPTY;
       },
@@ -141,7 +140,7 @@ describe('Orchestration effects', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
-      const projectCreated: any = createProjectSuccess;
+      const projectCreated: any = ProjectsActions.createProjectSuccess;
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
 
@@ -159,7 +158,6 @@ describe('Orchestration effects', () => {
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDrawingList$ = of(true);
 
       actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
@@ -168,22 +166,6 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to drawings when the createEstimateSuccess action is dispatched and the drawingList feature flag is false', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDrawingList$ = of(false);
-
-      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToDrawings$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
   });
 

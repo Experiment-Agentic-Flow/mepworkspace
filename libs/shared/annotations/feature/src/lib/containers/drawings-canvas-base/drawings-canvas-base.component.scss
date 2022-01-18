@@ -51,6 +51,12 @@
   }
 }
 
+::ng-deep .drawing-compare-dialog {
+  & .dx-popup-content {
+    max-width: none;
+  }
+}
+
 ::ng-deep .canvas-calibrate {
   cursor: crosshair !important;
 }
@@ -85,7 +91,4 @@
     background-color: $col_gray_light;
     height: 38px;
   }
-
- 
-
 }

@@ -17,7 +17,7 @@ export class TakeoffSelectedReplacementItemGridConfig {
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      editing: { allowUpdating: false },
+      editing: { allowUpdating: true },
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;

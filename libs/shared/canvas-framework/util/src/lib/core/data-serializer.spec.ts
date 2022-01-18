@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { util } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
-import DataSerializer, { SaveType } from "./data-serializer";
+import DataSerializer from "./data-serializer";
 import Utilities from './utilities';
 
 describe('DataSerializer', () => {
@@ -274,18 +275,33 @@ describe('DataSerializer', () => {
     });
   });
 
-  describe('saveObjectsAsTransaction', () => {
+  describe('saveAnnotationGroups', () => {
     it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
       spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{objects:[{id:"12345"}], options: {test: "test123"} });
 
-      dataSerializer.saveObjectsAsTransaction([{groupId: "test1"}, {groupId: "test1"}],
-      { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      const annotationGroupSaveObjects = [
+        {
+          group: [{groupId: "test1"}, {groupId: "test1"}],
+          crudOperation: "save"
+        }
+      ]
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects,saveOptions);
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
-      expect(callbackArgs.data.objects).toEqual([{objects:[{id:"12345"}], options: {test: "test123"} }]);
-      expect(callbackArgs.data.options).toEqual({saveType: SaveType.split});
+      expect(callbackArgs.data.objects).toEqual([
+        {
+          command:{
+            objects:[{id:"12345"}], 
+            options: {test: "test123"} 
+          },
+          crudOperation: "save"
+        }
+      ]);
+      expect(callbackArgs.data.options).toEqual({actionType: ActionType.split});
     
     });
   });

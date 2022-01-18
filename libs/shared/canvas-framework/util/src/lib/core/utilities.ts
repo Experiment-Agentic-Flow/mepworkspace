@@ -701,4 +701,18 @@ export default class Utilities {
   setObjectSpecialStyle(obj) {
     this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
   }
+
+  cloneDistinct(obj) {
+    let result;
+    obj.clone(cloned => {
+      result = cloned;
+      result.id = ObjectUtils.generateGuid();
+    });
+    return result;
+  }
+
+  connectLineToCircle(line, circle, attachPoint) {
+    const connection1: ObjectConnection = { attach: attachPoint, line: line };
+    this.connection.connect(circle, [connection1]);
+  }
 }

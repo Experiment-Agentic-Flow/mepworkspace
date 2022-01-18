@@ -21,7 +21,7 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     BrowserModule,
     StoreModule.forRoot([]),
     EffectsModule.forRoot([]),
-    RouterModule.forRoot([]),
+    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     HangersDataAccessModule.forRoot(),
     TranslocoModule,
   ],

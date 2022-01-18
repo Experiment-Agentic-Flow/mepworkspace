@@ -1,0 +1,47 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#autoCountRepeatSearchHeader {
+  font-family: Open Sans;
+  font-style: normal;
+  color: $col_black;
+}
+
+#autoCountRepeatSearchAutoCountLabel {
+  font-weight: normal;
+  margin-bottom: 4px;
+}
+
+#autoCountRepeatSearchLabel {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+#autoCountRepeatSearchCommentLabel {
+  font-weight: normal;
+  color: $col_black;
+}
+
+#autoCountRepeatSearchContainer {
+  .autoCountRepeatSearchList {
+    border: 1px solid;
+  }
+
+  label {
+    font-weight: 600;
+    color: $col_black;
+  }
+
+  .dialog-buttons {
+    margin-top: $spacing-03;
+    gap: $spacing-02;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+:host ::ng-deep #autoCountRepeatSearchListContainer {
+  .dx-checkbox-icon {
+    width: 15px;
+    height: 15px;
+  }
+}

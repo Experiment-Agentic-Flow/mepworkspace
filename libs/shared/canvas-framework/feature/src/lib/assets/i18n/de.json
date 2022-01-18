@@ -16,6 +16,7 @@
     "deleteAnnotation": "Löschen",
     "copy": "Kopieren",
     "paste": "Einfügen",
+    "multiPageRun": "Mehrseitige Lauf",
     "adder": {
       "enable": "Addierer aktivieren",
       "disable": "Addierer deaktivieren"
@@ -23,6 +24,15 @@
     "elevation": {
       "enable": "Höhe aktivieren",
       "disable": "Höhe deaktivieren"
+    }
+  },
+  "showPointText": "Punkttext anzeigen",
+  "hidePointText": "Punkttext ausblenden",
+  "toast": {
+    "warning": {
+      "mustBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",
+      "cannotBothBeLinked": "Die Zusammenführung kann nicht abgeschlossen werden. Bitte wählen Sie eine nicht verknüpfte Anmerkung desselben Typs aus, um die Zusammenführung abzuschliessen.",
+      "cannotBeSelf": "Anmerkungen können nicht mit sich selbst zusammengeführt werden. Bitte wählen Sie eine andere Anmerkung, um die Zusammenführung abzuschliessen."
     }
   }
 }

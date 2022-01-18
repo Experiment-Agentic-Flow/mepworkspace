@@ -48,7 +48,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -70,7 +69,10 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -83,7 +85,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
-    // return "http://localhost:12485/annotations";
+    //return "http://localhost:12485/annotations";
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
@@ -125,15 +127,15 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/contacts/contact";
   },
   get contentPricingSignalrURI() {
-    //return 'http://localhost:50015/contentpricingmanager/contentpricingsignalrhub';
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
-    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
+    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
@@ -141,8 +143,13 @@ export const environment: IEnvironment = {
   get drawingConvertURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversions';
   },
-  get drawingTrimbleConversionURI() {
+  get trimbleConversionURI() {
+    // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
+  },
+  get trimbleNotificationsURI() {
+    // return 'http://localhost:57009/signalr';
+    return 'https://dev-portal.mepdevelopment.com/signalr';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';

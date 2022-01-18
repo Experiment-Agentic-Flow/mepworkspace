@@ -30,7 +30,7 @@ describe('PricingResultsGridColumnDefinition', () => {
       {
         propertyName: 'priceLaborUnit',
         expected: {
-          dataField: 'priceLaborUnit',
+          dataField: 'uom',
           alignment: 'right',
         },
       },
@@ -46,6 +46,8 @@ describe('PricingResultsGridColumnDefinition', () => {
         propertyName: 'acceptedPrice',
         expected: {
           dataField: 'acceptedPrice',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {

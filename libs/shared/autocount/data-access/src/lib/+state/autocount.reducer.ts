@@ -1,11 +1,18 @@
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
+import * as _ from 'lodash';
 import {
+  changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
+  deletePatternSearchMatches,
+  deletePatternSubSearch,
+  deletePatternSubSearchFailure,
   loadSearches,
   loadSearchesSuccess,
   setSelectedSearchId,
+  setTranslationLoaded,
+  updateCountsSuccess,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -14,7 +21,10 @@ export interface AutocountState {
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
+  deletedSubSearchIds: Array<string>;
   selectedSearchId: string;
+  isTranslationLoaded: boolean;
+  isCountedUpdated: boolean;
 }
 
 export interface AutocountPartialState {
@@ -25,7 +35,10 @@ export const initialState: AutocountState = {
   activeDrawingUrl: null,
   activeDrawingSearches: null,
   deletedSearchIds: [],
+  deletedSubSearchIds: [],
   selectedSearchId: null,
+  isTranslationLoaded: false,
+  isCountedUpdated: false,
 };
 
 const reducer = createReducer(
@@ -47,10 +60,15 @@ const reducer = createReducer(
         .map((s) => s.searchId)
         .filter((id) => state.deletedSearchIds.includes(id));
 
+      const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
+      searchResults.forEach((search) => {
+        updateTotals(search);
+      });
       state = {
         ...state,
-        activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
+        activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
+        isCountedUpdated: false,
       };
     }
     return state;
@@ -79,11 +97,112 @@ const reducer = createReducer(
 
     return state;
   }),
+  on(deletePatternSubSearch, (state, action) => {
+    const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
+    deletedSubSearchIdsSet.add(action.subSearchId);
+
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const parentSearch = activeSearches.find((search) => search.searchId === action.searchId);
+
+    if (parentSearch) {
+      removeSubSearchesFromSearch(parentSearch, new Set([action.subSearchId]));
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+      deletedSubSearchIds: [...deletedSubSearchIdsSet],
+    };
+
+    return state;
+  }),
+  on(deletePatternSubSearchFailure, (state, action) => {
+    const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
+    deletedSubSearchIdsSet.delete(action.subSearchId);
+
+    state = { ...state, deletedSubSearchIds: [...deletedSubSearchIdsSet] };
+
+    return state;
+  }),
   on(setSelectedSearchId, (state, action) => {
     state = { ...state, selectedSearchId: action.searchId };
     return state;
+  }),
+  on(setTranslationLoaded, (state, action) => {
+    state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
+    return state;
+  }),
+  on(changeMatchSelection, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
+    if (activeSearch) {
+      const match = activeSearch.matches.find((match) => match.className === action.className);
+      if (match) {
+        match.selected = action.isSelected;
+      }
+    }
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+    return state;
+  }),
+  on(deletePatternSearchMatches, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+
+    const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
+
+    if (activeSearch) {
+      activeSearch.matches = activeSearch.matches.filter((m) => !action.matches.includes(m.className));
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+
+    return state;
+  }),
+  on(updateCountsSuccess, (state, action) => {
+    let updatedSearchResults = _.cloneDeep(state.activeDrawingSearches);
+
+    action.searchResults.forEach((updatedSearch) => {
+      const index = updatedSearchResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
+      if (index > -1) {
+        removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));
+        updateTotals(updatedSearch);
+        updatedSearchResults[index] = updatedSearch;
+      }
+    });
+
+    state = {
+      ...state,
+      activeDrawingSearches: updatedSearchResults,
+      isCountedUpdated: true,
+    };
+    return state;
   })
 );
+
+function getTotalCounted(matches: Match[]) {
+  return matches.reduce((total, match) => (match.counted === true ? ++total : total), 0);
+}
+
+function updateTotals(search: SearchResult) {
+  search.totalCounted = getTotalCounted(search.matches);
+
+  if (Array.isArray(search.subSearches)) {
+    search.subSearches.forEach((subSearch) => (subSearch.totalCounted = getTotalCounted(subSearch.matches)));
+  }
+}
+
+function removeSubSearchesFromSearch(search: SearchResult, subSearchIdsToRemove: Set<string>) {
+  if (!Array.isArray(search.subSearches) || subSearchIdsToRemove.size < 1) {
+    return;
+  }
+
+  search.subSearches = search.subSearches.filter((subSearch) => !subSearchIdsToRemove.has(subSearch.searchId));
+}
 
 export function autocountReducer(state: AutocountState | undefined, action: Action) {
   return reducer(state, action);

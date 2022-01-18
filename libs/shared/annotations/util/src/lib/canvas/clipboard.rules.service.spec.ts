@@ -65,7 +65,6 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
         AnnotationsConstants.GROUP_TYPE.searchBox,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
       ].forEach((groupType) => {
         it(`should return "failed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
@@ -96,6 +95,7 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
         AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });

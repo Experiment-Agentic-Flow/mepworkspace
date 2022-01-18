@@ -1,5 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { DxPopupModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 
 import { CalibrateDrawingPaneComponent } from './calibrate-drawing-pane.component';
 
@@ -10,6 +12,7 @@ describe('CalibrateDrawingPaneComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
+      imports: [MockModule(DxPopupModule)],
       declarations: [ CalibrateDrawingPaneComponent ],
       providers: [FormBuilder]
     })

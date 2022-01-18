@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { Router, Routes } from '@angular/router';
+import { NavigationStart, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Component } from '@angular/core';
@@ -9,7 +9,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DistributorPricingComponent } from './distributor-pricing.component';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -31,22 +32,25 @@ describe('DistributorPricingComponent', () => {
         },
       ];
 
+      const mockStateService = MockService(StateService, {
+        startingBreadcrumb$: of([
+          { name: 'estimate-name', path: '/summary' },
+          { name: 'Summary', path: '/summary' },
+        ]),
+        pricingRoute: '/summary/pricing',
+        priceResultsRoute: '/summary/pricing/pricing-results',
+      });
+
+      const mockPricingFacade = MockService(DistributorPricingFacade, {
+        isApplyingPrices$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [DistributorPricingComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
         providers: [
-          {
-            provide: StateService,
-            useFactory: () =>
-              MockService(StateService, {
-                startingBreadcrumb$: of([
-                  { name: 'estimate-name', path: '/summary' },
-                  { name: 'Summary', path: '/summary' },
-                ]),
-                pricingRoute: '/summary/pricing',
-                priceResultsRoute: '/summary/pricing/pricing-results',
-              }),
-          },
+          { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
+          { provide: StateService, useFactory: () => mockStateService },
         ],
       }).compileComponents();
 
@@ -146,6 +150,58 @@ describe('DistributorPricingComponent', () => {
           path: '/summary/pricing/pricing-results',
         },
       ]);
+    });
+  });
+
+  describe('Navigation during pricing request', () => {
+    let pricingFacade: DistributorPricingFacade;
+    let routerNavigateSubject: Subject<NavigationStart>;
+    const startPath = '/start-path'
+
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([{ name: 'name', path: startPath }]);
+      routerNavigateSubject = new Subject<NavigationStart>();
+      (<any>router).events = routerNavigateSubject.asObservable();
+
+      pricingFacade = TestBed.inject(DistributorPricingFacade);
+      pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
+    });
+
+    it('should cancel the current pricing request when the user navigates to a starting path and has not yet requested to apply any prices', () => {
+      pricingFacade.isApplyingPrices$ = of(false);
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      // act
+      routerNavigateSubject.next(new NavigationStart(1, startPath));
+
+      // assert
+      expect(pricingFacade.pricingRequestCancelled).toHaveBeenCalled();
+    });
+
+    it('should NOT cancel the current pricing request when the user navigates and we are in the proccess of applying prices', () => {
+      pricingFacade.isApplyingPrices$ = of(true);
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      // act
+      routerNavigateSubject.next(new NavigationStart(1, startPath));
+
+      // assert
+      expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should NOT cancel the current pricing request when the user navigates to an internal feature path and we are in the proccess of applying prices', () => {
+      pricingFacade.isApplyingPrices$ = of(true);
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      // act
+      routerNavigateSubject.next(new NavigationStart(1, '/pricing-feature-path'));
+
+      // assert
+      expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
     });
   });
 });

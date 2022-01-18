@@ -9,7 +9,7 @@ import {
   StateService,
 } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -89,7 +89,7 @@ describe('ProjectsResolverService', () => {
 
     service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
     // Act
-    actions$.next(loadProjectsSuccess({ projects: [] }));
+    actions$.next(ProjectsActions.loadProjectsSuccess({ projects: [] }));
 
     // Assert
     expect(emits[0]).toEqual(true);
@@ -104,7 +104,7 @@ describe('ProjectsResolverService', () => {
 
     service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
     // Act
-    actions$.next(loadProjectsFailure({ errorMessage: '' }));
+    actions$.next(ProjectsActions.loadProjectsFailure({ errorMessage: '' }));
 
     // Assert
     expect(emits[0]).toEqual(false);
