@@ -13,29 +13,6 @@ describe('DistributorManagement Selectors', () => {
     };
   });
 
-  it('getMyDistributors() should return the currently loaded myDistributors', () => {
-    const distributors = <Distributor[]>[
-      {
-        distributorId: '1',
-        name: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
-
-    const result = myDistributorsQuery.getMyDistributors({
-      ...storeState,
-      distributorManagement: {
-        ...storeState.distributorManagement,
-        myDistributors: [...distributors],
-      },
-    });
-
-    expect(result).toEqual(distributors);
-  });
-
   it('getApprovedDistributors() should return the approved distributors', () => {
     const distributors = <Distributor[]>[
       {
@@ -64,57 +41,6 @@ describe('DistributorManagement Selectors', () => {
     });
 
     expect(result).toEqual([distributors[2]]);
-  });
-
-  it('getSearchedDistributors() should return the searched for distributors', () => {
-    const distributors = <Distributor[]>[
-      {
-        distributorId: '1',
-        name: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
-
-    const result = myDistributorsQuery.getSearchedDistributors({
-      ...storeState,
-      distributorManagement: {
-        ...storeState.distributorManagement,
-        searchedDistributors: [...distributors],
-      },
-    });
-
-    expect(result).toEqual(distributors);
-  });
-
-  describe('getIsSearchDistributorSuccess', () => {
-    it('should return status of search distributor success', () => {
-      const result = myDistributorsQuery.getIsSearchDistributorSuccess({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isSearchDistributorsSuccess: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('getIsSearchDistributorFailed', () => {
-    it('should return status of search distributor failure', () => {
-      const result = myDistributorsQuery.getIsSearchDistributorFailed({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isSearchDistributorsFailed: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
   });
 
   describe('getIsDeleteDistributorSuccess', () => {
