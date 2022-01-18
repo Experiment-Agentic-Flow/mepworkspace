@@ -13,18 +13,23 @@ import {
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
-import { DrawingTemplateComponent } from '../../templates/drawing-template/drawing-template.component';
+import { Subject } from 'rxjs';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+
+  private readonly unsubscribe$ = new Subject<void>();
+
+  drawings: Drawing[];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     this.stateService.estimateWbsTrees$
@@ -55,11 +60,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     // display the Origin column when isAutomaticFittingsEnabled is enabled
     this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
       this.origin.visible = isAutomaticFittings;
-    })
+    });
 
-    this.stateService.featureLineItemAttachments$.subscribe(isAttachmentsEnabled => {
+    this.stateService.featureLineItemAttachments$.subscribe((isAttachmentsEnabled) => {
       this.attachments.visible = isAttachmentsEnabled;
     });
+
+    this.stateService.allDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((allDrawings: Drawing[]) => (this.drawings = allDrawings));
   }
 
   source = createColumnOptions({
@@ -88,7 +97,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowSorting: false,
     allowFiltering: true,
   });
-
 
   size = createColumnOptions({
     dataField: 'sizeString',
@@ -198,9 +206,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   });
 
   drawing = createColumnOptions({
-    dataField: 'drawingName',
+    dataField: 'drawingId',
+    calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
+    calculateFilterExpression: this.drawingFilterExpression.bind(this),
     caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
-    customCellTemplate: { templateName: 'drawingTemplate', component: DrawingTemplateComponent },
     allowSorting: true,
     allowFiltering: true,
   });
@@ -242,11 +251,48 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   originFilterExpression(value) {
     return value === Origin.Manual
-    ? [['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]
-    : ['Origin', '=', value];
+      ? [['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]
+      : ['Origin', '=', value];
+  }
+
+  drawingCalculateDisplayValue(lineItem) {
+    const drawing: Drawing = this.drawings?.find((drawing) => drawing.id === lineItem.drawingId);
+    return lineItem.origin === Origin.Model3D
+      ? lineItem.drawingName
+      : drawing == null
+      ? this.translocoService.translate('estimateTakeoff.grid.noDrawing')
+      : drawing.name;
+  }
+
+  drawingFilterExpression(value) {
+    const ids = this.drawings?.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
+    const noIds = ids.length;
+    const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId).id;
+    let query = [];
+    let queryNoDrawing = [];
+    // if No Drawing fits in the search, the line items for which the drawing was deleted should be displayed
+    if (ids.includes(noDrawingId)) {
+      const noDrawings = this.drawings.length;
+      for (let index = 0; index < noDrawings - 1; index++) {
+        if (this.drawings[index].id != noDrawingId) {
+          queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
+          queryNoDrawing.push('and');
+        }
+      }
+      queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[noDrawings - 1].id]]);
+      query.push(queryNoDrawing);
+      query.push('or');
+    }
+    for (let index = 0; index < noIds - 1; index++) {
+      query.push(['drawingId', '=', ids[index]]);
+      query.push('or');
+    }
+    query.push(['drawingId', '=', ids[noIds - 1]]);
+    return query;
   }
 }
