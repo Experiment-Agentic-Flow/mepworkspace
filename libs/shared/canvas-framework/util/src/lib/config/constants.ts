@@ -101,7 +101,6 @@ export default class Constants {
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
     updateCountCallback: 'updateCountCallback',
-    continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 
   static EVENTS = {
