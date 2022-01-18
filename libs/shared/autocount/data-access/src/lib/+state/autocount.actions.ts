@@ -1,4 +1,4 @@
-import { Match, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
@@ -22,6 +22,24 @@ export const deletePatternSearchSuccess = createAction('[Autocount] Delete Searc
 export const deletePatternSearchFailure = createAction(
   '[Autocount] Delete Search Failure',
   props<{ searchId: string; error: any }>()
+);
+export const deletePatternSubSearch = createAction(
+  '[Autocount] Delete Sub Search',
+  (searchId: string, subSearchId: string) => ({
+    searchId,
+    subSearchId,
+  })
+);
+export const deletePatternSubSearchSuccess = createAction(
+  '[Autocount] Delete Sub Search Success',
+  (searchId: string, subSearchId: string) => ({
+    searchId,
+    subSearchId,
+  })
+);
+export const deletePatternSubSearchFailure = createAction(
+  '[Autocount] Delete Sub Search Failure',
+  props<{ searchId: string; subSearchId: string; error: any }>()
 );
 
 export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
@@ -59,3 +77,15 @@ export const deletePatternSearchMatchesFailure = createAction(
   '[Autocount] Delete Matches Failure',
   props<{ searchId: string; matches: string[]; error: any }>()
 );
+
+export const updateCounts = createAction(
+  '[Autocount] Update Counts',
+  (payload: { drawingUrl: string; counts: Count[] }) => payload
+);
+
+export const updateCountsSuccess = createAction(
+  '[Autocount] Update Counts Success',
+  props<{ searchResults: SearchResult[] }>()
+);
+
+export const updateCountsFailure = createAction('[Autocount] Update Counts Failure', props<{ error: any }>());

@@ -60,6 +60,14 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     });
+
+    this.activeCanvasService.pointText$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.tools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePointText) {
+          tool.state = value;
+        }
+      });
+    });
   }
 
   ngOnChanges() {

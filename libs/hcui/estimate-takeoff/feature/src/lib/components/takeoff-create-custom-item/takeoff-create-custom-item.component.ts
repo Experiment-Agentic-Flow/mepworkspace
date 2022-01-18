@@ -139,7 +139,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         ([isAutomaticFittingsEnabled, measureTypeValue]) =>
           this.showAutomaticFittings === true &&
           isAutomaticFittingsEnabled === true &&
-          measureTypeValue !== ItemMeasureType.Count
+          measureTypeValue && measureTypeValue.toLowerCase() === ItemMeasureType.Length
       )
     );
 

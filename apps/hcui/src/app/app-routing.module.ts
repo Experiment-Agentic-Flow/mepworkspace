@@ -297,9 +297,8 @@ const appRoutes: Routes = [
   {
     path: 'takeoff-options',
     component: TakeoffOptionsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },

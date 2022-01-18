@@ -1099,13 +1099,14 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/hangers",
-            "index": "apps/hangers/src/index.html",
+            "index": "apps/hangers/src/index/index.html",
             "main": "apps/hangers/src/main.ts",
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "assets": [
               "apps/hangers/src/favicon.ico",
-              "apps/hangers/src/assets"
+              "apps/hangers/src/assets",
+              "apps/hangers/src/index"
             ],
             "styles": [
               "apps/hangers/src/styles.scss",
@@ -6947,6 +6948,44 @@
       "tags": [
         "scope:shared",
         "type:model"
+      ]
+    },
+    "hcui-projects-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/projects/data-access",
+      "sourceRoot": "libs/hcui/projects/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/projects/data-access/tsconfig.lib.json",
+              "libs/hcui/projects/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/projects/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
+          },
+          "outputs": [
+            "testreports/hcui-projects-data-access"
+          ]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
       ]
     },
     "shared-projects-data-access": {

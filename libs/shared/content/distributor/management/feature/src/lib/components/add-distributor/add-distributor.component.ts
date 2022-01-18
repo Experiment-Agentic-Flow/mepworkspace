@@ -12,6 +12,7 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
 import {
   Distributor,
   DistributorDistance,
+  DistributorIndustry,
   DistributorStatus,
   Paginated,
   SearchedDistributor,
@@ -39,7 +40,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: '5 miles', distance: 8047 },
     { description: '10 miles', distance: 16093 },
     { description: '15 miles', distance: 24140 },
-    { description: 'over 20 miles', distance: 100000 },
+    { description: 'over 15 miles', distance: 100000 },
   ];
 
   get zipCodeControl() {
@@ -67,7 +68,10 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.loadIndustries();
+    this.industries = Object.entries(DistributorIndustry).map(([key, value]) => ({
+      industryKey: key,
+      industryValue: this.translocoService.translateObject(`distributorManagement.addDistributors.industries.${value}`),
+    }));
     this.gridOptions = this.setupGridOptions();
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required, Validators.minLength(5)]),
@@ -78,8 +82,47 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.showBusy = true;
-    this.setUpDatasource();
+    this.setupDatasource();
   }
+
+  loadDistributors = (loadOptions): Promise<any> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : loadOptions['skip'] / loadOptions['take'] + 1;
+    const pageSize = loadOptions['take'];
+    return this.distributorManagementService
+      .searchDistributors(
+        this.zipCodeControl.value,
+        this.distanceControl.value.distance,
+        [this.industryControl.value.industryKey],
+        pageNumber,
+        pageSize
+      )
+      .pipe(
+        tap(() => (this.showBusy = false)),
+        map(
+          (pageResult) =>
+            <Paginated<SearchedDistributor>>{
+              ...pageResult,
+              items: [...pageResult.items].map(
+                (distributor) => <SearchedDistributor>{ ...distributor, status: 'Available' }
+              ),
+            }
+        )
+      )
+      .toPromise()
+      .then((response: any) => {
+        return {
+          data: response.items,
+          totalCount: response.totalItems,
+        };
+      })
+      .catch(() => {
+        this.showBusy = false;
+        return {
+          data: [],
+          totalCount: 0,
+        };
+      });
+  };
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
@@ -139,78 +182,17 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.remoteOperations = true;
     options.scrolling.rowRenderingMode = 'virtual';
     options.scrolling.mode = 'virtual';
-    options.paging.pageSize = 20;
+    options.paging.pageSize = 100;
     return options;
   }
 
-  private loadIndustries() {
-    this.industries = [
-      {
-        industryKey: 'M',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Mechanical'
-        ),
-      },
-      {
-        industryKey: 'P',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Plumbing'
-        ),
-      },
-      {
-        industryKey: 'E',
-        industryValue: this.translocoService.translateObject(
-          'distributorManagement.addDistributors.industries.Electrical'
-        ),
-      },
-    ];
-  }
-
-  private setUpDatasource() {
+  private setupDatasource() {
     const customStore = new CustomStore({
       load: this.loadDistributors,
     });
     this.gridOptions.dataSource = customStore as any;
   }
 
-  loadDistributors = (loadOptions): Promise<any> => {
-    const pageNumber = loadOptions['skip'] === 0 ? 1 : loadOptions['skip'] / loadOptions['take'] + 1;
-    const pageSize = loadOptions['take'];
-    return this.distributorManagementService
-      .searchDistributors(
-        this.zipCodeControl.value,
-        this.distanceControl.value.distance,
-        [this.industryControl.value.industryKey],
-        pageNumber,
-        pageSize
-      )
-      .pipe(
-        tap(() => (this.showBusy = false)),
-        map(
-          (pageResult) =>
-            <Paginated<SearchedDistributor>>{
-              ...pageResult,
-              items: [...pageResult.items].map(
-                (distributor) => <SearchedDistributor>{ ...distributor, status: 'Available' }
-              ),
-            }
-        )
-      )
-      .toPromise()
-      .then((response: any) => {
-        return {
-          data: response.items,
-          totalCount: response.totalItems,
-        };
-      })
-      .catch((error) => {
-        this.showBusy = false;
-        return {
-          data: [],
-          totalCount: 0,
-        };
-      });
-  };
   ngOnDestroy() {
     this.unsubscribe$.next();
   }

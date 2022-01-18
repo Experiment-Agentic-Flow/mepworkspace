@@ -925,7 +925,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeNull();
       });
 
-      it('should show when the customStire finishes loading and has NO data', () => {
+      it('should show when the custom store finishes loading and has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore({}) as any;
         let dataSourceDataChangedCallBack;
@@ -941,7 +941,6 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
         };
-        fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
@@ -973,7 +972,6 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
         };
-        fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
