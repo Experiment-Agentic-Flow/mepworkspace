@@ -20,8 +20,7 @@ module.exports = function (config) {
         emitWarning: false,
         global: {
           statements: 100,
-          //Lower threshold for mock data. it will change when connect to distributor real api
-          branches: 87,
+          branches: 100,
           functions: 100,
           lines: 100,
         }
