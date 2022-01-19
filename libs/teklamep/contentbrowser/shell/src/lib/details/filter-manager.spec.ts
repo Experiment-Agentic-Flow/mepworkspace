@@ -14,12 +14,11 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
 import { CbDropdownFilter } from '../models/content-browser-filters';
-import { ServiceHelper } from 'libs/teklamep/shared/content-service/src/lib/util/service-helpers';
 
 describe('FilterManager', () => {
-  let dataSource: FilterData;
-  let dataService: ContentDataService = new ContentDataService(new ContentService(new ServiceHelper(null, '')));
-  let contentBrowserFacade: ContentBrowserFacade = new ContentBrowserFacade(
+  const dataSource: FilterData = new FilterData();
+  const dataService: ContentDataService = new ContentDataService(new ContentService(null));
+  const contentBrowserFacade: ContentBrowserFacade = new ContentBrowserFacade(
     { select: () => {} } as any,
     { select: () => {} } as any,
     { select: () => {} } as any
@@ -137,13 +136,10 @@ describe('FilterManager', () => {
     contentBrowserFacade.isViewCreated$ = new BehaviorSubject(true);
     const spy = spyOn(manager as any, 'disableFieldsForDropdownFilter').and.callFake(() => {});
 
-    const filter = (manager as any).subscribeDropdownFilter(dropdownFilter, getDataFunction);
+    (manager as any).subscribeDropdownFilter(dropdownFilter, getDataFunction);
 
-    expect(filter).toBeDefined();
-    expect(filter.filterType).toEqual(filterType);
-    expect(filter.label).toEqual(filterLabel);
-    expect(filter.data[0].displayName).toEqual('1');
-    expect(filter.data[1].displayName).toEqual('2');
+    expect(dropdownFilter.data[0].displayName).toEqual('1');
+    expect(dropdownFilter.data[1].displayName).toEqual('2');
     expect(spy).toHaveBeenCalledTimes(1);
   });
 

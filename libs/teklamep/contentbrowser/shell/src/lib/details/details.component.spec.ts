@@ -82,7 +82,7 @@ describe('DetailsComponent', () => {
       isStabiProperty: true,
     },
   ];
-  let filterManager = new FilterManager(new FilterData(), service, mockedFilterProperties, contentBrowserFacade);
+  const filterManager = new FilterManager(new FilterData(), service, mockedFilterProperties, contentBrowserFacade);
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [DetailsComponent],
