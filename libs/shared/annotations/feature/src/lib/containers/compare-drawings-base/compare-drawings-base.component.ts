@@ -1,8 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { DrawingCompareConfig } from 'libs/shared/annotations/model/src/lib/drawing-compare-config';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { TransformValues } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-compare-drawings-base',
