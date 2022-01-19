@@ -57,7 +57,8 @@
     "repeatSearchLabel": "Repeat Search",
     "commentLabel": "Choose the search(s) you wish to repeat, then select the drawing(s) you wish to search on",
     "previousSearchesLabel": "Previous Searches",
-    "drawingsLabel": "Drawings"
+    "drawingsLabel": "Drawings",
+    "repeatSearchesToaster": "Auto Count initiated, results can be found in the side panel when the search is complete"
   },
   "deleteConfirmation": {
     "title": "Confirm changes",

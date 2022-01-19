@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ActionType, Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
@@ -67,6 +67,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() selectedDrawing: any;
     @Input() drawingsAndScales: [];
     @Input() isDisabled;
+    public openDrawingSelector() { };
+    public closeDrawingSelector() { };
   }
 
   @Component({ selector: 'mep-canvas-toolbar', template: '' })
@@ -296,7 +298,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
-        
+
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
@@ -803,14 +805,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeCommand = null;
       component.activeCommandId = null;
 
-      spyOn(component,"cancelMerge");
+      spyOn(component, "cancelMerge");
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
 
       flush();
 
-      expect(component.cancelMerge).toHaveBeenCalled();    
+      expect(component.cancelMerge).toHaveBeenCalled();
     }));
 
     it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
@@ -820,14 +822,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeCommand = null;
       component.activeCommandId = null;
 
-      spyOn(component,"cancelMerge");
+      spyOn(component, "cancelMerge");
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
 
       flush();
 
-      expect(component.cancelMerge).not.toHaveBeenCalled();    
+      expect(component.cancelMerge).not.toHaveBeenCalled();
     }));
 
 
@@ -961,7 +963,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should call cancelMerge when the activeDrawingScale emits', () => {
       const stateService = TestBed.inject(StateService);
       stateService.activeDrawingScale$ = of(undefined);
-      
+
       spyOn(component, 'cancelMerge');
 
       component.streamActiveScale();
@@ -1024,7 +1026,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should start comparison of drawings', fakeAsync(() => {
       spyOn(component, 'compareDrawings');
-      component.drawingCompareList$ = of(<any>[{id: '1', name: 'dummy'}])
+      component.drawingCompareList$ = of(<any>[{ id: '1', name: 'dummy' }])
       component.isDrawingSelectedToCompare = true;
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
@@ -1377,16 +1379,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('continueMultiPageRunCallBack', () => {
+    describe('continueRunCallBack', () => {
       it('should emit canvas callback', () => {
         spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
-        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+        const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
         component.onNotifyUser(event);
         fixture.detectChanges();
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+
+      it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
+        component.isMultiPageRunPanelOpen = false;
+        const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
+        const activateMultiPageRunSpy = spyOn(component, 'activateMultiPageRun');
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        expect(activateMultiPageRunSpy).toHaveBeenCalled();
       });
     });
 
@@ -1469,7 +1480,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('objectsSelectedCallBack', () => {
       it('should set isAnnotationPropertiesOpen to true', () => {
-        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack,
+        const event = {
+          name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
             targetObject: { groupId: 'id-123' }, takeoffId: '123456'
           }
@@ -1484,14 +1496,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(annotationsFacade,"setSelectedAnnotationGroup");
-        spyOn(annotationsFacade,"setSelectedAnnotationIds");
-
+        spyOn(annotationsFacade, "setSelectedAnnotationGroup");
+        spyOn(annotationsFacade, "setSelectedAnnotationIds");
 
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: {
-            targetObject: { groupId: 'id-123', id: "id_5678", _objects: [{id:"1245"}] }, takeoffId: '123456',
+            targetObject: { groupId: 'id-123', id: "id_5678", _objects: [{ id: "1245" }] }, takeoffId: '123456',
             group: [{
               groupId: "12345"
             }]
@@ -1561,7 +1572,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(annotationsFacade,"setSelectedAnnotationGroup");
         spyOn(annotationsFacade,"setSelectedAnnotationIds");
 
-
         const event = {
           name: CANVAS_CALLBACK.objectsSelectedCallBack,
           data: { targetObject: {}}
@@ -1577,7 +1587,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
-        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{id: 1}]} } };
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { _objects: [{ id: 1 }] } } };
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(annotationsFacade, 'setSelectedAnnotationIds');
         component.onNotifyUser(event);
@@ -1713,18 +1723,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-    });
-
-    describe('continueMultiPageRunCallBack', () => {
-      it('should activate multiPageRun by invoking activateMultiPageRunTool()', () => {
-        component.isMultiPageRunPanelOpen = false;
-        const event = { name: CANVAS_CALLBACK.continueMultiPageRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.isMultiPageRunPanelOpen).toBeTruthy();
-      });
     });
   });
 
@@ -2699,7 +2697,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should call cancel run command and cancel merge', () => {
       const selectedDrawing = {};
 
-      spyOn(component,"cancelMerge");
+      spyOn(component, "cancelMerge");
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
@@ -3009,7 +3007,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
-        spyOn(component,"cancelMerge");
+        spyOn(component, "cancelMerge");
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
@@ -3676,8 +3674,8 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onMergeModeCancelled', () => {
-    it('should call cancelMerge', () => {     
-      spyOn(component,"cancelMerge");
+    it('should call cancelMerge', () => {
+      spyOn(component, "cancelMerge");
 
       component.onMergeModeCancelled();
 
@@ -3997,7 +3995,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
-  
+
   describe('isIsometricDrawingWithAnnotation', () => {
     using
       .cases(
@@ -4016,8 +4014,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('ngOnDestroy', () => {
     it('should set alive to false and cancel any pending Merges', () => {
       component.alive = true;
-      spyOn(component,"cancelMerge");
-
+      spyOn(component, "cancelMerge");
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
@@ -4027,13 +4024,24 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('multiPageRun', () => {
     it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
-      component.activateMultiPageRunTool();
+      const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
+
+      component.activateMultiPageRun();
+
       expect(component.isMultiPageRunPanelOpen).toBeTruthy();
+      expect(operationSpy).toHaveBeenCalled();
     });
-    
+
     it(`should set isMultiPageRunPanelOpen as false when onMultiPageRunCancelled() is invoked`, () => {
       component.onMultiPageRunCancelled();
       expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+    });
+
+    it(`should set isMultiPageRunPanelOpen as false & close drawingSelector when onMultiPageRunCancelled() is invoked`, () => {
+      const operationSpy = spyOn(component.drawingTab, 'closeDrawingSelector');
+      component.onMultiPageRunCancelled();
+      expect(component.isMultiPageRunPanelOpen).toBeFalsy();
+      expect(operationSpy).toHaveBeenCalled();
     });
   });
 });
