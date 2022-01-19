@@ -2650,6 +2650,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       annotationsFacade.annotationGroups$ = of(groups);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
+      spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
 
@@ -3961,109 +3962,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('updateCounted', () => {
-    describe('deleteAnnotationCallBack', () => {
-      it('should not call update counts on deleteAnnotationCallBack for not potential count annotations', () => {
-        const event = {
-          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
-        };
-
-        spyOn<any>(component, 'deleteAnnotationGroup');
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onNotifyUser(event);
-
-        expect(updateCounted).not.toHaveBeenCalled();
-      });
-
-      it('should call update counts on deleteAnnotationCallBack for potential count annotations', () => {
-        const event = {
-          name: CANVAS_CALLBACK.deleteAnnotationCallBack,
-        };
-
-        spyOn<any>(component, 'deleteAnnotationGroup');
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onNotifyUser(event);
-
-        expect(updateCounted).toHaveBeenCalled();
-      });
-    });
-
-    describe('onDataChanged', () => {
-      it('should not call updateCounted if objects to save is not an array', () => {
-        const data = {
-          objects: '_test_',
-          groupCount: {},
-          options: {},
-        };
-        const fakeEvent = {
-          action: 'save',
-          data,
-        };
-
-        spyOn<any>(component, 'saveAnnotationObjects');
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onDataChanged(fakeEvent);
-
-        expect(updateCounted).not.toHaveBeenCalled();
-      });
-
-      it('should not call updateCounted if objects are not potential count', () => {
-        const data = {
-          objects: [{ groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation }],
-          groupCount: {},
-          options: {},
-        };
-        const fakeEvent = {
-          action: 'save',
-          data,
-        };
-
-        spyOn<any>(component, 'saveAnnotationObjects');
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onDataChanged(fakeEvent);
-
-        expect(updateCounted).not.toHaveBeenCalled();
-      });
-
-      it('should call updateCounted if objects are potential count', () => {
-        const data = {
-          objects: [{ groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }],
-          groupCount: {},
-          options: {},
-        };
-        const fakeEvent = {
-          action: 'save',
-          data,
-        };
-
-        spyOn<any>(component, 'saveAnnotationObjects');
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onDataChanged(fakeEvent);
-
-        expect(updateCounted).toHaveBeenCalled();
-      });
-    });
-
-    describe('updateCountCallback', () => {
-      it('should call updateCounted on updateCountCallback', () => {
-        const updateCounted = spyOn<any>(component, 'updateCounted');
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK.updateCountCallback,
-        });
-
-        expect(updateCounted).toHaveBeenCalled();
-      });
-    });
-
     describe('activeDrawingSearches$', () => {
       it('should not call updateCounted if counts are already updated', () => {
         const searchResult = {
@@ -4140,6 +4038,100 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
+      });
+    });
+
+    describe('annotationGroups$', () => {
+      it('should call update count if there are difference between old and new counted annotations ', () => {
+        const oldGroups = <any>[
+          {
+            id: '1',
+            annotations: <any>[
+              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
+            ],
+          },
+        ];
+        const newGroups = <any>[
+          {
+            id: '1',
+            annotations: <any>[
+              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+            ],
+          },
+          {
+            id: '2',
+            annotations: <any>[
+              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+            ],
+          },
+        ];
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        annotationsFacade.annotationGroups$ = of(newGroups);
+        component.annotationGroups = oldGroups;
+        spyOn(component, 'updateAnnotationFilterCategories');
+        spyOn(component, 'onAnnotationFilterChange');
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
+        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
+        component.annotationFilterState = new AnnotationFilterState();
+
+        component.ngOnInit();
+
+        expect(spyUpdateCounted).toHaveBeenCalledWith(newGroups);
+      });
+
+      it('should not call update count if there are no changes for counted ', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const groups = <any>[
+          {
+            id: '1',
+            annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.arrow, left: 100, top: 100 }],
+          },
+          {
+            id: '2',
+            annotations: <any>[
+              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 200, top: 200 },
+            ],
+          },
+        ];
+        annotationsFacade.annotationGroups$ = of(groups);
+        component.annotationGroups = groups;
+        spyOn(component, 'updateAnnotationFilterCategories');
+        spyOn(component, 'onAnnotationFilterChange');
+
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
+        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
+        component.annotationFilterState = new AnnotationFilterState();
+
+        component.ngOnInit();
+
+        expect(spyUpdateCounted).not.toHaveBeenCalled();
+      });
+      
+      it('should not call update count if annotations are not potential count', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const groups = <any>[
+          {
+            id: '1',
+            annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.arrow, left: 100, top: 100 }],
+          },
+          {
+            id: '2',
+            annotations: <any>[
+              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 200, top: 200 },
+            ],
+          },
+        ];
+        annotationsFacade.annotationGroups$ = of(groups);
+        spyOn(component, 'updateAnnotationFilterCategories');
+        spyOn(component, 'onAnnotationFilterChange');
+
+        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
+        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
+        component.annotationFilterState = new AnnotationFilterState();
+
+        component.ngOnInit();
+
+        expect(spyUpdateCounted).not.toHaveBeenCalled();
       });
     });
   });

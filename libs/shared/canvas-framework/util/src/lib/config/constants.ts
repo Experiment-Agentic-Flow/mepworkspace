@@ -89,7 +89,6 @@ export default class Constants {
     displayVerticalInputCallback: 'displayVerticalInputCallback',
     linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
     linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
-    reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
     updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
@@ -100,7 +99,6 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
-    updateCountCallback: 'updateCountCallback',
     continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 

@@ -642,33 +642,7 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
-
-      //have to make a callback to update counts because save and delete of hcui linked annotations 
-      //are not applied from the canvas, and are only reflected on reload. This should happend only for this case. 
-      //For all other shoud not have differences between old and enlivened objects 
-      const result = this.getDifferenceBetweenOldAndNewCanvasObjects(oldObjects, enlivenedObjects);
-
-      if (Array.isArray(result) && result.some((annotation) => this.isPotentialCount(annotation))) {
-        CallbackHandler.invokeNotify(Constants.CALLBACK.updateCountCallback);
-      }
     }
-  }
-
-  private getDifferenceBetweenOldAndNewCanvasObjects(
-    oldObjects: fabric.Object[],
-    newObjects: fabric.Object[]
-  ): fabric.Object[] {
-    // A comparer annotation by position.
-    const isSame = (a, b) => a.left == b.left && a.top == b.top;
-    // Get items that only occur in the left array,
-    // using the compareFunction to determine equality.
-    const onlyInLeft = (left, right, compareFunction) =>
-      left.filter((leftValue) => !right.some((rightValue) => compareFunction(leftValue, rightValue)));
-
-    const onlyInOld = onlyInLeft(oldObjects, newObjects, isSame);
-    const onlyInNew = onlyInLeft(newObjects, oldObjects, isSame);
-
-    return [...onlyInOld, ...onlyInNew];
   }
 
   removeAnnotationGroupById(groupId: string) {
@@ -1604,7 +1578,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-  
+
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1614,7 +1588,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1925,7 +1899,7 @@ export class CanvasManager {
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
       this.utilities.setObjectSpecialStyle(newShape);
-      Utilities.setObjectSelectionBehavior(newShape);
+      //Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
@@ -1934,16 +1908,11 @@ export class CanvasManager {
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.reviewAnnotationsDrawnCallback,
-      type: 'notify',
-      data: { reviewAnnotations: reviewAnnotations },
-    });
   }
 
-  public getExistingCounts(): Count[] {
+  public getExistingCounts(annotations: any[]): Count[] {
     const counts: Count[] = [];
-    const countedByType = this.getAllCountedTakeoffByGroupType(this.potentialCountGroupTypes);
+    const countedByType = this.getAllCountedAnnotationByGroupTypes(annotations);
     countedByType.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
       const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
@@ -1957,6 +1926,18 @@ export class CanvasManager {
     });
 
     return counts;
+  }
+
+  private getAllCountedAnnotationByGroupTypes(annotations: any[]): any[] {
+    const countedAnnoations = [];
+
+    annotations.forEach((annoation) => {
+      if (annoation.type !== 'circleReview' && this.potentialCountGroupTypes.includes(annoation.groupType)) {
+        countedAnnoations.push(annoation);
+      }
+    });
+
+    return countedAnnoations;
   }
 
   public isPotentialCount(annotation: any): boolean {
