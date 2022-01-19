@@ -23,6 +23,7 @@ describe('ToolbarComponent', () => {
   let annotationTool;
   let autoCountTool;
   let polarModeTool;
+  let pointTextTool;
 
   beforeEach(
     waitForAsync(() => {
@@ -30,6 +31,7 @@ describe('ToolbarComponent', () => {
       activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
       activeCanvasService.activeTool$ = new BehaviorSubject('');
       activeCanvasService.polarMode$ = of(false);
+      activeCanvasService.pointText$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
@@ -131,6 +133,17 @@ describe('ToolbarComponent', () => {
         enabled: true,
         active: false,
       },
+      {
+        id: '6',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePointText,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'pointText',
+        state: false,
+        enabled: true,
+        active: false,
+      },
     ];
 
     component.isAutoCountResultsEnabled = false;
@@ -139,6 +152,7 @@ describe('ToolbarComponent', () => {
     annotationTool = component.tools[2];
     autoCountTool = component.tools[3];
     polarModeTool = component.tools[4];
+    pointTextTool = component.tools[5];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -214,6 +228,16 @@ describe('ToolbarComponent', () => {
 
       polarModeSubject.next(true);
       expect(polarModeTool.state).toEqual(true);
+    });
+    
+    it('should change the state for poinTextTool', () => {
+      const poinTextSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.pointText$ = poinTextSubject.asObservable();
+      component.ngOnInit();
+      expect(pointTextTool.state).toEqual(false);
+
+      poinTextSubject.next(true);
+      expect(pointTextTool.state).toEqual(true);
     });
   });
 

@@ -36,7 +36,7 @@ describe('DistributorsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'statusDate',
+        propertyName: 'statusUtc',
         expected: {
           dataType: 'datetime',
         },

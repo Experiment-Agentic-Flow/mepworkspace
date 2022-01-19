@@ -1,6 +1,7 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
@@ -15,7 +16,11 @@ export default class PatternSearchTool extends AnnotationTool {
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(private utilities: Utilities) {
+  constructor(
+    private utilities: Utilities,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {
     super();
   }
 
@@ -113,6 +118,31 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternX) &&
       this.isValidCoordinate(patternY)
     ) {
+      if (ActiveTool.tool.secondarySearchArea) {
+        const patternMinX = patternX - patternWidth / 2;
+        const patternMaxX = patternX + patternWidth / 2;
+        const patternMinY = patternY - patternHeight / 2;
+        const patternMaxY = patternY + patternHeight / 2;
+
+        const secondarySearchArea = ActiveTool.tool.secondarySearchArea;
+
+        const searchAreaMinX = secondarySearchArea.centerX - secondarySearchArea.width / 2;
+        const searchAreaMaxX = secondarySearchArea.centerX + secondarySearchArea.width / 2;
+        const searchAreaMinY = secondarySearchArea.centerY - secondarySearchArea.height / 2;
+        const searchAreaMaxY = secondarySearchArea.centerY + secondarySearchArea.height / 2;
+
+        if (
+          !this.isInside(patternMinX, searchAreaMinX, searchAreaMaxX) ||
+          !this.isInside(patternMaxX, searchAreaMinX, searchAreaMaxX) ||
+          !this.isInside(patternMinY, searchAreaMinY, searchAreaMaxY) ||
+          !this.isInside(patternMaxY, searchAreaMinY, searchAreaMaxY)
+        ) {
+          this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
+          this.canvas.clear();
+          return;
+        }
+      }
+
       CallbackHandler.invokePatternSearchArea({
         patternWidth,
         patternHeight,
@@ -123,6 +153,7 @@ export default class PatternSearchTool extends AnnotationTool {
 
       this.resetToolState();
     }
+
     this.canvas.clear();
   }
 
@@ -131,27 +162,17 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   private calculatePatternArea(object: fabric.Rect) {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
 
-    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
-    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
-
-    let unsetX = object.left - img.left;
-    if (img.originX === 'center') {
-      unsetX += img.width / 2;
-    }
-    const patternX = unsetX * vectorRasterDpiRatio;
-
-    let unsetY = object.top - img.top;
-    if (img.originY === 'center') {
-      unsetY += img.height / 2;
-    }
-    // flip Y coord because for pattern search the origin of an image is bottom left (Y axis is inverted)
-    const patternY = (img.height - unsetY) * vectorRasterDpiRatio;
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
     const patternWidth = object.width * vectorRasterDpiRatio;
     const patternHeight = object.height * vectorRasterDpiRatio;
 
-    return { patternWidth, patternHeight, patternX, patternY };
+    return { patternWidth, patternHeight, patternX: x, patternY: y };
+  }
+
+  private isInside(value: number, min: number, max: number) {
+    return min <= value && value <= max;
   }
 }
