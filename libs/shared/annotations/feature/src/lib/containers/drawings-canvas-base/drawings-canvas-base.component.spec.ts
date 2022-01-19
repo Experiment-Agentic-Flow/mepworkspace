@@ -25,7 +25,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
@@ -2651,6 +2651,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
+      spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
 
@@ -4070,7 +4071,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = oldGroups;
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(true);
+        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(true);
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
 
@@ -4097,8 +4098,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = groups;
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
-
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
+        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
 
@@ -4124,8 +4124,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationsFacade.annotationGroups$ = of(groups);
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
+        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
 
-        (canvasManager.isPotentialCount as jasmine.Spy).and.returnValue(false);
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
 
