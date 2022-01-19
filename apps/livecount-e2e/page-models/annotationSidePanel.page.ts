@@ -23,6 +23,7 @@ export class AnnotationSidePanelPage {
   annotationSidePanelLayerDropdown = element(by.id('layer-section')).element(by.id('layer-selector'));
   checkboxIncludeInCount = element(by.id('annotation-content')).element(by.css('div.row > div.annotation-details.col > input'));
   annotationPropertiesNoteText = element(by.id('updatNoteForm')).element(by.id('updateNoteTextInput'));
+  annotationPropertiesPointText = element(by.id('updatePointTextform')).element(by.id('updatePointTextInput'));
 
   public async GetTextAnnotationSidePanelHeader() {
     return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
@@ -89,6 +90,14 @@ export class AnnotationSidePanelPage {
 
   public async GetTextAnnotationPropertiesNoteText() {
     return await this.EventHandler.GetElementValue(this.annotationPropertiesNoteText);
+  };
+  
+  public async SendKeysAnnotationPropertiesPointText(pointText) {
+    await this.EventHandler.sendKeys(pointText, this.annotationPropertiesPointText);
+  };
+
+  public async GetTextAnnotationPropertiesPointText() {
+    return await this.EventHandler.GetElementValue(this.annotationPropertiesPointText);
   };
   
 } // end AnnotationSidePanelPage

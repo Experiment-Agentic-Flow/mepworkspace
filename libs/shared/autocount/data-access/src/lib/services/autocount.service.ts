@@ -68,4 +68,15 @@ export class AutocountService {
     };
     return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.autocountURI}/count/list`, countRequest);
   }
+
+  repeatSearches(searchIds: string[], targets: Array<{ fileUrl: string }>) {
+    const requestData = {
+      sources: searchIds.map((id) => {
+        return { searchId: id };
+      }),
+      targets: targets,
+    };
+
+    return this.httpClient.post(`${this.config.autocountURI}/pattern/repeat`, requestData);
+  }
 }
