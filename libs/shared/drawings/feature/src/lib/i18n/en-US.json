@@ -15,7 +15,8 @@
     "takeOffWithoutDrawings": "Takeoff without drawings",
     "continue": "Continue",
     "selectSystems": "Next: Systems",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "noScaleSet": "No Scale Set"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -66,6 +67,7 @@
     "search": "Search",
     "drawingNameRequired": "Drawing name is required",
     "noScaleSelected": "No Scale Selected",
+    "uniqueNameValidation": "Please enter a unique drawing name",
     "drawingStatus": {
       "none": "None",
       "inProgress": "In Progress",

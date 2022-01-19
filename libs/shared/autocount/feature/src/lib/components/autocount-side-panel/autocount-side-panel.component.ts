@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 
@@ -17,9 +18,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
-  @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
+  @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
-
+  @Output() repeatSearchClicked = new EventEmitter();
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
@@ -27,6 +28,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
 
   searchResults$: Observable<SearchResult[]>;
+  doneAndRepeatableSearches$: Observable<SearchResult[]>;
+  targetDrawings$: Observable<Drawing[]>;
+  selectedSearches: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -34,6 +38,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private cropImageService: CropImageService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
+    this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
+      map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
+    );
+
+    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+      map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
+    );
   }
 
   ngOnDestroy(): void {
@@ -57,6 +68,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.reloadPendingSearches(searches);
+      this.restoreSelectedItems(searches);
     });
   }
 
@@ -93,11 +105,18 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     }, AUTOCOUNT_POLL_INTERVAL_MS);
   }
 
-  onPanelClosed() {
-    this.cancelForm();
+  private restoreSelectedItems(searches: SearchResult[]) {
+    const selectedItemsClone = [...this.selectedSearches];
+    this.selectedSearches = [];
+    selectedItemsClone.forEach((item) => {
+      const searchResult = searches.find((result) => result.searchId === item.searchId);
+      if (searchResult) {
+        this.selectedSearches.push(searchResult);
+      }
+    });
   }
 
-  private cancelForm() {
+  onPanelClosed() {
     this.autoCountPanelCancelled.emit();
   }
 
@@ -106,25 +125,57 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
-    searchResult.matches.forEach((match) => {
-      const patternSearchAreaArray = [
-        {
-          patternHeight: match.height,
-          patternWidth: match.width,
-          patternX: match.centerX,
-          patternY: match.centerY,
-        },
-      ] as PatternSearchArea[];
-      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
-        match.imgDataURL = item[0];
+    if (searchResult.isDone) {
+      searchResult.matches.forEach((match) => {
+        const patternSearchAreaArray = [
+          {
+            patternHeight: match.height,
+            patternWidth: match.width,
+            patternX: match.centerX,
+            patternY: match.centerY,
+          },
+        ] as PatternSearchArea[];
+        this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+          match.imgDataURL = item[0];
+        });
       });
-    });
 
-    this.showAutoCountSearchResult.emit(searchResult);
+      this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
+    }
+  }
+
+  onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
+    if (subSearchResult.isDone) {
+      subSearchResult.matches.forEach((match) => {
+        if (!match.imgDataURL) {
+          const patternSearchAreaArray = [
+            {
+              patternHeight: match.height,
+              patternWidth: match.width,
+              patternX: match.centerX,
+              patternY: match.centerY,
+            },
+          ] as PatternSearchArea[];
+          this.cropImageService.getDataUrls(patternSearchAreaArray, subSearchResult.url, 100).then((item) => {
+            match.imgDataURL = item[0];
+          });
+        }
+      });
+
+      this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
+    }
   }
 
   deleteSearchResult(searchId: string) {
     this.autocountFacade.deletePatternSearch(searchId);
+  }
+
+  deleteSubSearchResult(searchId: string, subSearchId: string): void {
+    this.autocountFacade.deletePatternSubSearch(searchId, subSearchId);
+  }
+
+  onRepeatSearchClicked() {
+    this.repeatSearchClicked.emit();
   }
 
   private generatePatternDataUrl(search: SearchResult): void {
@@ -146,5 +197,19 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.cropImageService.getDataUrls([area], search.url, 0).then((imageUrls) => {
       this.patternDataUrls[search.searchId] = imageUrls[0];
     });
+  }
+
+  onSelectionChanged(e) {
+    if (e.addedItems.length > 0) {
+      if (this.selectedSearches.findIndex((item) => item.searchId === e.addedItems[0].searchId) === -1) {
+        this.selectedSearches.push(e.addedItems[0]);
+      }
+    } else if (e.removedItems.length > 0) {
+      this.selectedSearches.forEach((item, index) => {
+        if (item.searchId === e.removedItems[0].searchId) {
+          this.selectedSearches.splice(index, 1);
+        }
+      });
+    }
   }
 }

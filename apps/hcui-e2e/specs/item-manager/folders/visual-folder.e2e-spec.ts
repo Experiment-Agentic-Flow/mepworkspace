@@ -4,6 +4,8 @@ import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-man
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
+import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Visual Elements: Add New Folder Modal', () => {
   const _customerHelper = new CustomerHelper();
@@ -14,8 +16,8 @@ describe('Visual Elements: Add New Folder Modal', () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
       await _navigationHelper.ItemManager();
     } else {
-      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
+      await new LeftHandMenuPage().ClickMyContentLink();
     }
     await _itemManagerHelper.DisplayAddNewFolderModal();
   });
@@ -26,5 +28,6 @@ describe('Visual Elements: Add New Folder Modal', () => {
 
   it('Test01 Modal window contains all visual elements', async () => {
     await new ModalValidation().IsAddNewFolderModalComplete();
+    await new ModalPage().ClickCancelButton();
   });
 });

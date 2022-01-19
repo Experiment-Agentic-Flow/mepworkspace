@@ -8,12 +8,12 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const drawingsKeys = ["deleteDrawing","cannotDeleteMessage","cannotDeleteHeader","sureToDelete","dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded", "takeOffWithDrawings", "takeOffWithoutDrawings", "continue", "selectSystems", "nextTakeOff"];
+    const drawingsKeys = ["deleteDrawing","cannotDeleteMessage","cannotDeleteHeader","sureToDelete","dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded", "takeOffWithDrawings", "takeOffWithoutDrawings", "continue", "selectSystems", "nextTakeOff", "noScaleSet"];
     const takeoffKeys =  ["uploadNewDrawing", "drawingScaleMessage", "canBeginTakeoff", "manageDrawingList", "annotateOnDrawingMessage", "customDrawingNotification", "footer", "drawingPopup", "drawingScale"];
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing", "uniqueDrawingName", "removeDrawing", "removeInUseDrawing", "removeSavedDrawingFirstPart", "removeSavedDrawingSecondPart"];
     const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement", "isometricScaleName", "meters", "feet"];
-    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
+    const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "uniqueNameValidation", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
     const graphicalTakeoffKeys = ["filterList", "footer", "drawingScale", "upload", "uploadYourDrawingsModalTitle"];
     const drawingScalesKeys = ["isometricScaleName", "meters", "feet"];
 

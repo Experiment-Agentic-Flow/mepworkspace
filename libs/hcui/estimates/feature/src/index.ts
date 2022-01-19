@@ -10,3 +10,4 @@ export * from './lib/services/estimates-project.guard';
 
 export * from './lib/models/estimate-constants';
 export * from './lib/containers/estimates/estimates.component';
+export * from './lib/components/manage-estimate/manage-estimate.component'

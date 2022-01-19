@@ -42,7 +42,7 @@ describe('HttpinterceptService', () => {
     expect(subject).toBeTruthy();
   }));
 
-  it('should should set skipIntercept based on header values and handle the case of skipIntercept', () => {
+  it('should set skipIntercept based on header values and handle the case of skipIntercept', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 

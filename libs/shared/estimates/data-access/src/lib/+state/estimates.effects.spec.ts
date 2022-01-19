@@ -254,7 +254,7 @@ describe('EstimatesEffects', () => {
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimates.saveEstimateError')
+        .withArgs('mepEstimates.estimates.saveEstimateError')
         .and.returnValue('Failed to save estimate');
 
       actions$ = hot('-a', {
@@ -347,7 +347,7 @@ describe('EstimatesEffects', () => {
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
+        .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -400,7 +400,7 @@ describe('EstimatesEffects', () => {
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
+        .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -450,7 +450,7 @@ describe('EstimatesEffects', () => {
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
+        .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -500,7 +500,7 @@ describe('EstimatesEffects', () => {
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
+        .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);

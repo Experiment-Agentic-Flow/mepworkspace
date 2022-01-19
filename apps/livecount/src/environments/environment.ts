@@ -42,8 +42,13 @@ export const environment: IEnvironment = {
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
-  get drawingTrimbleConversionURI() {
+  get trimbleConversionURI() {
+    // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
+  },
+  get trimbleNotificationsURI() {
+    // return 'http://localhost:57009/signalr';
+    return 'https://dev-portal.mepdevelopment.com/signalr';
   },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
@@ -56,7 +61,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -79,12 +83,16 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false,
     createJobs: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextdev',
-  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2'
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
+  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices',
 };

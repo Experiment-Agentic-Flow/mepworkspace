@@ -6,15 +6,15 @@ import { of } from 'rxjs';
 import { ProjectsSharedFeatureStateService } from './shared-projects-state.service';
 
 describe('Service: ProjectsSharedStateService', () => {
-  const LicenseFacadeStub = <any>{
-    license$: of({
-      accountId: '123456',
-      sku: 'TEST_SKU',
-      uuid: '111',
-    }),
-  };
-
   beforeEach(() => {
+    const LicenseFacadeStub = <any>{
+      license$: of({
+        accountId: '123456',
+        sku: 'TEST_SKU',
+        uuid: '111',
+      }),
+    };
+
     TestBed.configureTestingModule({
       providers: [ProjectsSharedFeatureStateService, { provide: LicenseFacade, useFactory: () => LicenseFacadeStub }],
     });
@@ -37,13 +37,23 @@ describe('Service: ProjectsSharedStateService', () => {
       });
     });
   });
-  
+
   describe('userId$', () => {
     it('should provide the userId$', () => {
       const subject = TestBed.inject(ProjectsSharedFeatureStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('111');
+    });
+
+    it('should provide undefined userId$ when license is undefined', () => {
+      const lFacadeStub = TestBed.inject(LicenseFacade);
+      lFacadeStub.license$ = of(null);
+
+      const subject = TestBed.inject(ProjectsSharedFeatureStateService);
+      const emits = [];
+      subject.userId$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBeUndefined();
     });
   });
 });

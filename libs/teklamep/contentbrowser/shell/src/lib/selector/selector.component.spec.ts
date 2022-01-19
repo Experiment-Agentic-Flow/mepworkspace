@@ -148,10 +148,28 @@ describe('SelectorComponent', () => {
         selectedFilterKeys: [filtersMock[1].id, filtersMock[1].children[0].id],
       },
     });
+    const spy = spyOn(contentBrowserFacade, 'loadManufacturersAndDisciplines').and.callFake(() => {});
 
     component.ngOnInit();
 
     expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
+  it('initialize without selection', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: [],
+        selectedFilterKeys: [],
+      },
+    });
+    const spy = spyOn(contentBrowserFacade, 'loadManufacturersAndDisciplines').and.callFake(() => {});
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('should expand', () => {

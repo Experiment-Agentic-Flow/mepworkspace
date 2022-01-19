@@ -35,7 +35,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   @Input() userId: string = undefined;
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
-  @Input() isCustomizeAssemblyEnabled: boolean;
   @Input() isAddAssemblyItemEnabled: boolean;
   @Input() deselectRow: Observable<boolean>;
 
@@ -64,10 +63,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
     this.assemblyDetailsHeading = this.translocoService.translate('estimateTakeoff.addItem.assemblyDetails');
-
-    this.gridOptions.columns.find((column) => {
-      return column.dataField === this.columnDefinitions.quantity.dataField;
-    }).allowEditing = this.isCustomizeAssemblyEnabled;
     
     if (this.deselectRow) {
       this.deselectRow
@@ -121,7 +116,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    if (this.isCustomizeAssemblyEnabled) {
       this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' });
       this.gridOptions.toolbarOptions.visible = true;
       this.gridOptions.toolbarOptions.items = [
@@ -158,7 +152,6 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
           },
         },
       ];
-    }
 
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);

@@ -22,6 +22,7 @@ import { LeftNavigationComponent } from './../../components/left-navigation/left
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
 
+const originalLoadMessages = specLocalization.loadMessages;
 @Component({ template: '' })
 class StubComponent { }
 
@@ -30,6 +31,7 @@ describe('LayoutComponent', () => {
   let fixture: ComponentFixture<LayoutComponent>;
 
   beforeEach(async () => {
+    (specLocalization as any).loadMessages = originalLoadMessages;
     const routes = [
       {
         path: 'custom_route',
@@ -223,7 +225,7 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    const loadMessagesSpy = (specLocalization as any).loadMessages = jasmine.createSpy('loadMessages')
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
@@ -231,16 +233,16 @@ describe('LayoutComponent', () => {
     subject.loadDxMessages();
     const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
+    expect(loadMessagesSpy).toHaveBeenCalledWith(result);
 
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
+    expect(loadMessagesSpy).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
 
     activeLangSpyOn.and.returnValue(' ');
     subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
+    expect(loadMessagesSpy).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   });
 
   describe('busy spinner', () => {

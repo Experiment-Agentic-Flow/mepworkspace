@@ -51,7 +51,6 @@ export class UserSettingsHelper {
       };
     await browser.sleep(2000);
     await this.NavigationHelper.DirectlyTo(PagesResources.NewGraphicalTakeoff);
-    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();  
   };
 
 } // end UserSettingsHelper

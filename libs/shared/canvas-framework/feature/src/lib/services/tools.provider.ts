@@ -302,6 +302,22 @@ export class ToolsProvider {
     };
   }
 
+  get searchResults(): CanvasCommand {
+    return {
+      id: 'canvasToolSearchResults',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: false,
+      name: this.translocoService.translate('takeoff.footer.searchResults'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        isAddition: false,
+        groupId: '',
+      },
+    };
+  }
+
   get connectedLine() {
     return {
       id: 'canvasToolLength',
@@ -347,6 +363,22 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
       onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),
       svgIcon: this.assetPath('polar.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
+  get pointText(): CanvasCommand {
+    return {
+      id: 'canvasToolPointText',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.togglePointText,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.showPointText'),
+      onName: this.translocoService.translate('canvas.hidePointText'),
+      svgIcon: this.assetPath('pointText.svg'),
       enabled: true,
       active: false,
       state: false,

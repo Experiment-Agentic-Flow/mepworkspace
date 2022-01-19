@@ -97,5 +97,8 @@
     "lost": "Lost",
     "pending": "Submitted",
     "won": "Won"
-  }
+  },
+  "selectProject": "Select project",
+  "requiredProject": "Project is required",
+  "projectPlaceholder": "Create Project"
 }

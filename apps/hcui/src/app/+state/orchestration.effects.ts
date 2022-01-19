@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access'
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -108,24 +108,15 @@ export class OrchestrationEffects {
     })
   ));
 
-
   navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
-    switchMapTo(this.licenseFacade.featureDrawingList$),
-    tap((featureDrawingList) => {
-      if (featureDrawingList) {
-        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-      } else {
-        this.router.navigate(['drawings'], { state: { waitForResolver: false } });
-      }
+    tap(() => {
+      this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
     })
   ), { dispatch: false });
 
-
   navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
-    filter(
-      (action) => action.type === createProjectSuccess.type
-    ),
+    ofType(ProjectsActions.createProjectSuccess),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
