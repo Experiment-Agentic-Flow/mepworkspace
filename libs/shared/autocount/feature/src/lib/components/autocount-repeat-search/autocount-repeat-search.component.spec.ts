@@ -112,7 +112,32 @@ describe('AutocountRepeatSearchComponent', () => {
   });
 
   describe('onSearch', () => {
+    it('should repeat selected searches on multiple drawings', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.searchesList.selectedItemKeys = [...searchIds];
+      component.drawingsList.selectedItemKeys = [...targets];
+
+      spyOn(component.close, 'emit');
+
+      component.onSearch();
+
+      expect(autocountFacade.repeatSearches).toHaveBeenCalledWith(searchIds, [
+        { fileUrl: 'fileUrl1' },
+        { fileUrl: 'fileUrl2' },
+      ]);
+      expect(component.searchesList.selectedItemKeys).toEqual([]);
+      expect(component.drawingsList.selectedItemKeys).toEqual([]);
+    });
+
     it('should emit close', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.searchesList.selectedItemKeys = searchIds;
+      component.drawingsList.selectedItemKeys = targets;
+
       const cancelSpy = spyOn(component.close, 'emit');
 
       component.onSearch();
@@ -120,9 +145,12 @@ describe('AutocountRepeatSearchComponent', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
 
-    it('should reset selected items for searches and drawings', () => {
-      component.searchesList.selectedItemKeys = ['searchId1', 'searchId2'];
-      component.drawingsList.selectedItemKeys = ['drawingsId1', 'drawingId2'];
+    it('should reset selected searches and drawings', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.searchesList.selectedItemKeys = searchIds;
+      component.drawingsList.selectedItemKeys = targets;
 
       component.onCancel();
 
