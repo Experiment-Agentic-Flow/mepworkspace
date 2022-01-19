@@ -99,7 +99,6 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
-    continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 
   static EVENTS = {
