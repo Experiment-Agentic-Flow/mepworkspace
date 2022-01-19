@@ -297,4 +297,50 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.updateCounts$).toBeObservable(expected);
     });
   });
+
+  describe('repeatSearches$', () => {
+    it('should dispatch repeatSearchesSuccess on success', () => {
+      (autocountService.repeatSearches as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.repeatSearches(searchIds, targets),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.repeatSearches$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.repeatSearchesSuccess(searchIds, targets),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.repeatSearch.repeatSearchesToaster');
+    });
+
+    it('should dispatch repeatSearchesFailure on error', () => {
+      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      actions$ = hot('-a', {
+        a: AutocountActions.repeatSearches(searchIds, targets),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.repeatSearches$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.repeatSearchesFailure({
+            searchIds,
+            targets,
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
 });
