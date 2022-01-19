@@ -81,7 +81,7 @@ interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
-  arrow: boolean;
+  arrowTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
