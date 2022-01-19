@@ -4,18 +4,20 @@
 This is a project for E2E automation tests for TruEst application. The tests are written in Gherkin language using specflow BDD framwework and selenium webdriver with c#.
 
 ## Project Structure:
- > meporkspace
-  	> automation
-   		> apps
-			> hcui-e2e
-				> hcui-e2e
-					> Pages					(As the framework is page object model based, this folder contains pages. Each page can contain list of elements on that page and functions to manipulate those elements)
-						> AddNumbersPage.cs (Each page file will have page suffixed to its end)
-					> Features       		(This folder contains specflow feature files which will be closely linked to the steps files in the steps folder)  
-						> AddNumbers.feature
-					> Steps          		(This folder contains steps definitions generated from the feature file and then customised to run the tests. Basically this is the folder where tests reside)
-						> AddNumbersSteps.cs
-		> shared
+```
+- meporkspace 
+  	- automation 
+   		- apps 
+			- hcui-e2e
+				- hcui-e2e
+					- Pages					(As the framework is page object model based, this folder contains pages. Each page can contain list of elements on that page and functions to manipulate those elements)
+						- AddNumbersPage.cs (Each page file will have page suffixed to its end)
+					- Features       		(This folder contains specflow feature files which will be closely linked to the steps files in the steps folder)  
+						- AddNumbers.feature
+					- Steps          		(This folder contains steps definitions generated from the feature file and then customised to run the tests. Basically this is the folder where tests reside)
+						- AddNumbersSteps.cs
+		- shared
+```
 
 ## Project Dependencies:
 In addition to the default dependencies, following NuGet packages are installed:
