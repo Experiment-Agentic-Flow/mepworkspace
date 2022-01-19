@@ -11,10 +11,6 @@ import { AnnotationsConstants } from '../config/annotation-constants';
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {  
-  private potentialCountGroupTypes = [
-    AnnotationsConstants.GROUP_TYPE.pointGroup,
-    AnnotationsConstants.GROUP_TYPE.searchResults,
-  ];
 
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
@@ -37,7 +33,11 @@ export class AnnotationObjectInfo {
   }
   
   isPotentialCount(annotation: any): boolean {
-    return this.potentialCountGroupTypes.includes(annotation.groupType);
+    const potentialCountGroupTypes = [
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+    ];  
+    return potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   static isWorkspace(obj: { groupType: string }) {

@@ -319,8 +319,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((scale) => (this.currentScale = scale));
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      const result = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
-      if (result.some((annotation) =>  AnnotationObjectInfo.prototype.isPotentialCount(annotation))) {
+      const differences = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
+      if (differences.some((annotation) =>  AnnotationObjectInfo.prototype.isPotentialCount(annotation))) {
         this.updateCounted(annotationGroups);
       }
       this.annotationGroups = annotationGroups;
