@@ -1,6 +1,4 @@
 import { Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
-import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
@@ -16,19 +14,12 @@ export class DrawingTabComponent {
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   drawingSearchText;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
   constructor(private stateService: StateService){
-  }
-
-    onDeleteClicked(item, $event){
-    const drawing : DrawingListModel = item;
-    this.deleteDrawing.emit(drawing);
-    $event.stopPropagation();
   }
 
   onSelectedDrawingChanged(newSelection) {
