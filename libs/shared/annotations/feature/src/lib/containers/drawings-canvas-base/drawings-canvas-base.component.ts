@@ -26,7 +26,7 @@ import { Count, ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcwork
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -105,10 +105,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
+
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
-  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
+  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
 
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
 
   autoCountToastContent: string;
@@ -118,7 +120,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -412,7 +414,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl]) => {
         const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
-        if (!isCountedUpdated && isActiveDrawingLoaded ) {
+        if (!isCountedUpdated && isActiveDrawingLoaded) {
           this.activeDrawingSearches = activeDrawingSearches;
           this.updateCounted();
         }
@@ -443,8 +445,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
-    this.isMultiPageRunPanelOpen = isMultiPageRunTool;
+  private setMultiPageRun(isMultiPageRun: boolean) {
+    this.isMultiPageRunPanelOpen = isMultiPageRun;
+    if (isMultiPageRun) {
+      this.drawingTab.openDrawingSelector();
+    } else {
+      this.drawingTab.closeDrawingSelector();
+    }
   }
 
   streamActiveScale() {
@@ -460,7 +467,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
-      if (command?.category === TOOL_CATEGORY.annotations){
+      if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
       }
 
@@ -737,8 +744,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
         break;
-      case CANVAS_CALLBACK.continueMultiPageRunCallBack:
-        this.activateMultiPageRunTool();
+      case CANVAS_CALLBACK.continueRunCallBack:
+        this.activateMultiPageRun();
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
@@ -757,7 +764,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack: {
         this.deleteAnnotationGroup(event.data);
-        if (this.canvasManager.isPotentialCount(event.data)){
+        if (this.canvasManager.isPotentialCount(event.data)) {
           this.updateCounted();
         }
         break;
@@ -777,13 +784,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         let groupId = "";
 
-        if (event.data?.targetObject?.groupId){
+        if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
         }
-        else if(event.data?.group?.length > 0){
+        else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
         }
-        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x!== undefined);
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
@@ -1089,11 +1096,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  onMultiPageRunCancelled(): void {
-    this.setMultiPageRunToaster(false);
-    this.cancelRun();
-  }
-
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
@@ -1111,8 +1113,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  activateMultiPageRunTool(): void {
-    this.setMultiPageRunToaster(true);
+  activateMultiPageRun(): void {
+    this.setMultiPageRun(true);
+  }
+
+  onMultiPageRunCancelled(): void {
+    this.setMultiPageRun(false);
+    this.cancelRun();
   }
 
   onAutoCountToastCancelled(): void {
@@ -1140,7 +1147,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
   }
 
-  cancelMerge(){
+  cancelMerge() {
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
@@ -1349,8 +1356,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
-   const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
-   this.setActiveCommand(command);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
+    this.setActiveCommand(command);
   }
 
 

@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
-import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
+import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
@@ -10,6 +10,7 @@ import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
+
 export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
@@ -22,11 +23,11 @@ export class DrawingTabComponent {
   drawingSearchText;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
-  constructor(private stateService: StateService){
+  constructor(private stateService: StateService) {
   }
 
-    onDeleteClicked(item, $event){
-    const drawing : DrawingListModel = item;
+  onDeleteClicked(item, $event) {
+    const drawing: DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
     $event.stopPropagation();
   }
@@ -53,8 +54,20 @@ export class DrawingTabComponent {
   }
 
   onCloseDrawingSelect() {
-      if ( this.drawingSearchText !== "" ) {
-        this.clearDrawingSearch();
-      }
+    if (this.drawingSearchText !== "") {
+      this.clearDrawingSearch();
+    }
+  }
+
+  openDrawingSelector() {
+    if (!this.isDisabled) {
+      this.drawingsSelect.open();
+    }
+  }
+
+  closeDrawingSelector() {
+    if (!this.isDisabled) {
+      this.drawingsSelect.close();
+    }
   }
 }
