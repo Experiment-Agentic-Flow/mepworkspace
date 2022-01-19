@@ -139,7 +139,6 @@ export enum CANVAS_CALLBACK {
   objectsSelectedCallBack = 'objectsSelectedCallBack',
   selectionClearedCallBack = 'selectionClearedCallBack',
   continueRunCallBack = 'continueRunCallBack',
-  continueMultiPageRunCallBack = 'continueMultiPageRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',

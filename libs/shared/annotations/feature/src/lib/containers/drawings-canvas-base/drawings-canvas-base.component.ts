@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
-  ActionType,
   Annotation,
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
@@ -33,7 +32,7 @@ import {
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -63,7 +62,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
-  drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
@@ -113,11 +111,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
-    map((value) => value.length !== 0),
-    distinctUntilChanged()
-  );
 
+  selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+  enableAddersElevation$ = this.stateService.enableAddersElevation$;
+  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length !== 0), distinctUntilChanged());
+
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
 
   autoCountToastContent: string;
@@ -127,17 +126,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
-  get headers$(): Observable<{ Authorization: string }> {
-    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
-  }
-  get uploadUrl() {
-    return `${this.stateService.drawingsConvertURI}/convert`;
-  }
 
   /*Canvas*/
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
@@ -255,17 +247,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           }
         }
         return sortedFiltered;
-      })
-    );
-
-    // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
-    this.drawingsAndConversions$ = combineLatest([
-      this.stateService.allDrawings$,
-      this.stateService.convertingDrawings$,
-    ]).pipe(
-      map(([allDrawings, convertingDrawings]) => {
-        allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
-        return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
       })
     );
 
@@ -503,8 +484,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setMultiPageRunToaster(isMultiPageRunTool: boolean) {
-    this.isMultiPageRunPanelOpen = isMultiPageRunTool;
+  private setMultiPageRun(isMultiPageRun: boolean) {
+    this.isMultiPageRunPanelOpen = isMultiPageRun;
+    if (isMultiPageRun) {
+      this.drawingTab.openDrawingSelector();
+    } else {
+      this.drawingTab.closeDrawingSelector();
+    }
   }
 
   streamActiveScale() {
@@ -531,10 +517,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
-  }
-
   onAdderOrElevationValueSubmitted(value) {
     this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
@@ -542,12 +524,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     if (this.adderElevationMode === 'Elevation') {
       this.setElevation(this.adderOrElevationValue);
-    }
-  }
-
-  onDrawingUploadFailed(event: FileUploadErrorEvent) {
-    if (event.httpStatus === 401) {
-      this.stateService.clearSession();
     }
   }
 
@@ -810,8 +786,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
         break;
-      case CANVAS_CALLBACK.continueMultiPageRunCallBack:
-        this.activateMultiPageRunTool();
+      case CANVAS_CALLBACK.continueRunCallBack:
+        this.activateMultiPageRun();
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
@@ -849,16 +825,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
-        } else if (event.data?.group?.length > 0) {
+        }
+        else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
         }
-
+        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data.targetObject.id].filter(x => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
-        const selectedAnnotationIds = [
-          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
-          event.data?.targetObject?.id,
-        ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
@@ -869,7 +841,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
-        this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
@@ -1161,11 +1132,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  onMultiPageRunCancelled(): void {
-    this.setMultiPageRunToaster(false);
-    this.cancelRun();
-  }
-
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
@@ -1182,9 +1148,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.setActiveCommand(autoCountTool);
   }
+  
+  activateMultiPageRun(): void {
+    this.setMultiPageRun(true);
+  }
 
-  activateMultiPageRunTool(): void {
-    this.setMultiPageRunToaster(true);
+  onMultiPageRunCancelled(): void {
+    this.setMultiPageRun(false);
+    this.cancelRun();
   }
 
   onAutoCountToastCancelled(): void {

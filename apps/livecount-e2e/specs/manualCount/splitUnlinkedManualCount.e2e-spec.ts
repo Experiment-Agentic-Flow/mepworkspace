@@ -7,7 +7,7 @@ import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
-describe('Multiple select and move Manual Count points then verify annotation properties', () => {
+describe('Split Manual Count points then verify annotation properties', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _annotationHelper = new AnnotationHelper();
   const _annotationSidePanelPage = new AnnotationSidePanelPage()

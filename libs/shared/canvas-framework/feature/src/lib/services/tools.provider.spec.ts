@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
