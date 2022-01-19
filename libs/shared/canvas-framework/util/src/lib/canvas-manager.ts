@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, DrawingCompareConfig, ImageConfig, ImageNames, ImageOptions, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -367,6 +367,9 @@ export class CanvasManager {
     this.endRun(false);
     this.setPolarMode(false);
 
+    // reset texture size to default value in case was modified during drawing compare, etc
+    this.setTextureSize(2048);
+
     return true;
   }
 
@@ -477,9 +480,9 @@ export class CanvasManager {
     });
   }
 
-  fitToViewport(centerDrawing = true, absoluteOffsetX = 0) {
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    if (!backgroundImage) {
+  fitToViewport(customImage = null, centerDrawing = true, absoluteOffsetX = 0) {
+    const image = customImage as fabric.Image ?? ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    if (!image) {
       return;
     }
 
@@ -492,17 +495,17 @@ export class CanvasManager {
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     ActiveCanvas.setZoom(1);
 
-    const imgRotation = backgroundImage.angle;
+    const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
 
     // use derived values for img width and height in case image has rotation value
-    let derivedImgWidth = backgroundImage.width;
-    let derivedImgHeight = backgroundImage.height;
+    let derivedImgWidth = image.width;
+    let derivedImgHeight = image.height;
     // looking for values like 90, 270, 450, 630, etc
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
       // transpose width and height
-      derivedImgWidth = backgroundImage.height;
-      derivedImgHeight = backgroundImage.width;
+      derivedImgWidth = image.height;
+      derivedImgHeight = image.width;
     }
     const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
@@ -511,13 +514,13 @@ export class CanvasManager {
       // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
 
       // passing true argument returns absolute coordinates (aCoords)
-      const imgCoordinates = backgroundImage.calcCoords(true);
+      const imgCoordinates = image.calcCoords(true);
 
       // top-left of the drawing is actually found in different location names depending on rotation
       const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
 
       const zoomedViewPortWidth = viewport.width / zoom;
-      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
+      const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff
       const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth) / 2 + zoomedTakeoffListWidth;
       let panToLocationX = imgTopLeftPosition.x - offsetX;
       let panToLocationY = imgTopLeftPosition.y;
@@ -584,6 +587,104 @@ export class CanvasManager {
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
     }
+  }
+
+  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+    const center = ActiveCanvas.backgroundCanvas.getCenter();
+
+    const baseOptions = {
+      top: center.top,
+      left: center.left,
+      originX: 'center',
+      originY: 'center',
+    }
+
+    const originalImageConfig : ImageConfig = {
+      url: drawings.originalDrawing.imagePath,
+      color: '#A10000',
+      options: {
+        ...baseOptions,
+        opacity: 1,
+        name: ImageNames.original
+      }
+    }
+
+    const revisedImageConfig : ImageConfig = {
+      url: drawings.revisedDrawing.imagePath,
+      color: '#012394',
+      transformValues: transformValues,
+      options: {
+        ...baseOptions,
+        opacity: .65,
+        name: ImageNames.revised
+      }
+    }
+
+    const originalImage = await this.loadImageForCompare(originalImageConfig);
+    const revisedImage = await this.loadImageForCompare(revisedImageConfig);
+
+    // Ensure we set the viewport dimensions before fit to viewport
+    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+    this.fitToViewport(originalImage);
+
+    // By default, fabric filters only process images up to 2048px (and will crop larger images)
+    // Set textureSize to override: http://fabricjs.com/fabric-filters (see 'Common errors and problems')
+
+    // Tech debt spike to look into safer/better ways of setting fabric.textureSize
+    // https://jira.trimble.tools/browse/HON-14161
+    const dimensionToUse = originalImage.width > originalImage.height ? originalImage.width : originalImage.height;
+    if (dimensionToUse > fabric.textureSize) {
+      this.setTextureSize(dimensionToUse);
+    }
+
+    this.addImageToCanvasForCompare(originalImage, originalImageConfig.color);
+    this.addImageToCanvasForCompare(revisedImage, revisedImageConfig.color);
+  }
+
+  loadImageForCompare(imageConfig: ImageConfig): Promise<fabric.Image> {
+    const image = new fabric.Image();
+
+    // Apply transform values to revised image. Do this before setting image options because:
+    // The transformation from eCog leaves us with incorrect offset (values in top and left)
+    // In setOptions() we set the "normal" values for left and top which corrects for this
+    if (imageConfig.options.name === ImageNames.revised) {
+      const {a,b,c,d,tx,ty} = imageConfig.transformValues;
+      (fabric.util as any).applyTransformToObject(image, [a,b,c,d,tx,ty]);
+    }
+    image.setOptions(imageConfig.options);
+
+    const result = new Promise<fabric.Image>((resolve) => {
+      image.setSrc(
+        imageConfig.url, 
+        () => resolve(image),
+        { crossOrigin: 'anonymous' }
+      );
+    });
+
+    // Lock image in place
+    ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach(attr => {
+      image[attr] = true;
+    });
+    image.hasControls = false;
+    image.selectable = false;
+
+    return result;
+  }
+
+  addImageToCanvasForCompare(image: fabric.Image, color: string) {
+    const f = fabric.Image.filters;
+    const blend = new f.BlendColor({
+      color: color,
+      mode: 'screen',
+      alpha: 1,
+    });
+    image.filters.push(blend);
+    image.applyFilters();
+    ActiveCanvas.backgroundCanvas.add(image);
+  }
+
+  setTextureSize(size: number) {
+    fabric.textureSize = size;
   }
 
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
