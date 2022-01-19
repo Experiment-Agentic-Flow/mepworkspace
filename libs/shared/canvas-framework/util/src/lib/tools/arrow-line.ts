@@ -32,7 +32,7 @@ export default class ArrowLineTool extends AnnotationTool {
     };
   }
 
-  onMouseUp(ev: IEvent<Event>): void {
+  onMouseUp(ev: IEvent): void {
     if (this.runStarted) {
       this._dataSerializer.saveObjects(this.objectsToSave, {
         isNew: true,
@@ -72,7 +72,7 @@ export default class ArrowLineTool extends AnnotationTool {
     }
   }
 
-  onMouseMove(ev: IEvent<Event>): void {
+  onMouseMove(ev: IEvent): void {
     if (!this.runStarted) {
       return;
     }

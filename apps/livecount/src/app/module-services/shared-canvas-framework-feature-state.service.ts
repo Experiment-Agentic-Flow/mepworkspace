@@ -62,7 +62,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
     this.enableArrowTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrow)
+      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableHighlighterTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
