@@ -364,5 +364,20 @@ export class AnnotationHelper {
   public async SendDeleteKey() {
     await browser.actions().sendKeys(protractor.Key.DELETE).perform();
   }
+
+  public async MoveToLocationShiftClick(xCoord, yCoord) {
+    await browser
+      .actions()
+      .mouseMove(this.annotationCanvas, {
+        x: xCoord,
+        y: yCoord,
+      })
+      .perform().then(() => browser.actions()
+      .keyDown(protractor.Key.SHIFT)
+      .click()
+      .perform());
+
+    await browser.actions().keyUp(protractor.Key.SHIFT).perform();
+  }
   
 } // end AnnotationHelper

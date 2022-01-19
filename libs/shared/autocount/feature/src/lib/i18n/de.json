@@ -57,7 +57,8 @@
     "repeatSearchLabel": "Suche wiederholen",
     "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
     "previousSearchesLabel": "Frühere Suchanfragen",
-    "drawingsLabel": "Zeichnungen"
+    "drawingsLabel": "Zeichnungen",
+    "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
   "deleteConfirmation": {
     "title": "Änderungen bestätigen",
