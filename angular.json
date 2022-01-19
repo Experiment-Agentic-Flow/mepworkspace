@@ -5374,7 +5374,6 @@
             "tsConfig": "libs/shared/content/distributor/management/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content/distributor/management/data-access/karma.conf.js",
             "codeCoverageExclude": [
-              "libs/shared/content/distributor/management/data-access/src/lib/services/mock-data-interceptor.service.ts"
             ]
           },
           "outputs": [
