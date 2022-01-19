@@ -56,6 +56,8 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { Subject } from 'rxjs';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -72,6 +74,8 @@ export class CanvasManager {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -83,8 +87,8 @@ export class CanvasManager {
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) {
     fabricExtensionsService.initialize();
 
@@ -353,7 +357,7 @@ export class CanvasManager {
       ),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.utilities),
+      new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
     ]);
 
     //modes
@@ -643,9 +647,9 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
 
-      //have to make a callback to update counts because save and delete of hcui linked annotations 
-      //are not applied from the canvas, and are only reflected on reload. This should happend only for this case. 
-      //For all other shoud not have differences between old and enlivened objects 
+      //have to make a callback to update counts because save and delete of hcui linked annotations
+      //are not applied from the canvas, and are only reflected on reload. This should happend only for this case.
+      //For all other shoud not have differences between old and enlivened objects
       const result = this.getDifferenceBetweenOldAndNewCanvasObjects(oldObjects, enlivenedObjects);
 
       if (Array.isArray(result) && result.some((annotation) => this.isPotentialCount(annotation))) {
@@ -809,8 +813,8 @@ export class CanvasManager {
       options,
       coords.y,
       coords.x,
-      secondarySearchArea.width,
-      secondarySearchArea.height
+      secondarySearchArea.width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
+      secondarySearchArea.height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
 
     this.utilities.setObjectSpecialStyle(rectangle);
@@ -1090,14 +1094,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-      objectGroup.forEach((obj: any) => {
-        if (properties.selectedAnnotationIds.includes(obj?.id)) {
-          obj[properties.adderOrElevation] = properties.adderElevationValue;
-          this.utilities.setObjectSpecialStyle(obj);
-          obj.dirty = true;
-        }
-      });
-      objectsToSave = objectGroup;
+    objectGroup.forEach((obj: any) => {
+      if (properties.selectedAnnotationIds.includes(obj?.id)) {
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1604,7 +1608,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-  
+
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1614,7 +1618,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
