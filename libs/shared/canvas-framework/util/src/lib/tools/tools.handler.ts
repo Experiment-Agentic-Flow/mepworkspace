@@ -28,9 +28,6 @@ export class AnnotationToolsHandler {
     if (tool.endRun) {
       canvas.on(Constants.EVENTS.endRun, this.createHandler(tool, 'endRun'));
     }
-    if (tool.endCurrentPageRun) {
-      canvas.on(Constants.EVENTS.endCurrentPageRun, this.createHandler(tool, 'endCurrentPageRun'));
-    }
     if (tool.cancelRun) {
       canvas.on(Constants.EVENTS.cancelRun, this.createHandler(tool, 'cancelRun'));
     }
