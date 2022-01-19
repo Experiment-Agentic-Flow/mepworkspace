@@ -5,7 +5,7 @@ import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
