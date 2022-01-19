@@ -5,6 +5,11 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
+enum SIGNALR_COMMANDS {
+  conversionError = 'conversion.error',
+  drawingCreated = 'drawing.created',
+}
+
 export const signalR = {
   HubConnectionBuilder,
 };
@@ -76,7 +81,7 @@ export class TrimbleNotificationsService {
         this.drawingCreatedSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['estimateId'],
-          isFileConverted: message.parameters['isFileConverted'] === 'True',
+          isFileConverted: message.parameters['isFileConverted'].toLowerCase() === 'true',
         });
         break;
       case SIGNALR_COMMANDS.conversionError:
@@ -90,9 +95,4 @@ export class TrimbleNotificationsService {
         return;
     }
   }
-}
-
-enum SIGNALR_COMMANDS {
-  conversionError = 'conversion.error',
-  drawingCreated = 'drawing.created',
 }
