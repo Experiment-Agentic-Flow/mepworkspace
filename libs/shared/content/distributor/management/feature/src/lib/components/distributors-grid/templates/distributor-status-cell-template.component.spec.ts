@@ -40,6 +40,14 @@ describe('DistributorStatusCellTemplateComponent', () => {
         expectedTranslation: 'available',
       },
       {
+        status: DistributorStatus.ContractorRequested,
+        expectedTranslation: 'requested',
+      },
+      {
+        status: DistributorStatus.AuthorizedForApproval,
+        expectedTranslation: 'authorized',
+      },
+      {
         status: 'Unknown',
         expectedTranslation: 'unknownStatus',
       },
@@ -75,6 +83,14 @@ describe('DistributorStatusCellTemplateComponent', () => {
         status: DistributorStatus.Available,
         expectedBackgroundColor: '#E2E2E7',
       },
+      {
+        status: DistributorStatus.ContractorRequested,
+        expectedBackgroundColor: undefined,
+      },
+      {
+        status: DistributorStatus.AuthorizedForApproval,
+        expectedBackgroundColor: undefined,
+      },
     ];
 
     cases.forEach((testData) => {
@@ -105,6 +121,14 @@ describe('DistributorStatusCellTemplateComponent', () => {
       },
       {
         status: DistributorStatus.Available,
+        expectedColor: 'black',
+      },
+      {
+        status: DistributorStatus.ContractorRequested,
+        expectedColor: 'black',
+      },
+      {
+        status: DistributorStatus.AuthorizedForApproval,
         expectedColor: 'black',
       },
     ];

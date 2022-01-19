@@ -59,6 +59,8 @@
     "submitted": "Anstehend",
     "approved": "Angenommen",
     "rejected": "Abgelehnt",
-    "available": "Erhältlich"
+    "available": "Erhältlich",
+    "requested": "Requested",
+    "authorized": "Authorized"
   }
 }
