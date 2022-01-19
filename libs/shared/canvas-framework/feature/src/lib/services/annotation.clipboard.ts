@@ -96,7 +96,7 @@ export class AnnotationClipboard {
       }
       if (
         !this.clipboardRulesService
-          .scaleAllowsObjectsPasted(clonedObjects)
+          .scaleAllowsObjectsPasted(this.canvasManager.getActiveDrawingScale(), clonedObjects)
           .warn()
       ) {
         return;
