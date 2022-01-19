@@ -1,4 +1,4 @@
-import { by, element } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 
 export class LeftHandMenuPage {
@@ -40,6 +40,7 @@ export class LeftHandMenuPage {
   
   public async ClickProjectsLink() {
     await this.EventHandler.Click(this.ProjectsLink);
+    await browser.sleep(2000);
   }
 
   public async ClickSummaryLink() {
