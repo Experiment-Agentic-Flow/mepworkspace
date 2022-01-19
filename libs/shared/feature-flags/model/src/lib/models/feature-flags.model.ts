@@ -43,6 +43,7 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
+  TruEst_CX_Procurement: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -98,6 +99,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_KeyboardShortcuts: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
+  TruEst_CX_Procurement: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -153,4 +155,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_KeyboardShortcuts: false,
   TruEst_LC_MultiPageRuns: false,
   TruEst_LC_DetachedWindows: false,
+  TruEst_CX_Procurement: false,
 };
