@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CropImageService } from './crop-image.service';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 
 describe('CropImageService', () => {
   let service: CropImageService;
@@ -48,6 +48,97 @@ describe('CropImageService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('generatePatternDataUrl()', () => {
+    let searchResult;
+    
+    beforeEach(() => {
+      searchResult = {
+        searchId: 'searchId:1',
+        url: 'test-Url',
+        width: 10,
+        height: 11,
+        matches: [
+          { centerX: 1, centerY: 2, confidence: 1 },
+          { centerX: 3, centerY: 4, confidence: 2 },
+          { centerX: 5, centerY: 6, confidence: 1 },
+        ],
+      } as SearchResult;
+
+      spyOn(service, 'getDataUrls').and.returnValue(Promise.resolve([dataUrl]));
+    });
+
+    it('should not generate pattern data URL for undefined search ', async () => {
+      searchResult = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(service.getDataUrls).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should not generate pattern data URL for undefined search url ', async () => {
+      searchResult.url = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(service.getDataUrls).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should not generate pattern data URL for undefined matches ', async () => {
+      searchResult.matches = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(service.getDataUrls).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should generate pattern data url', async () => {
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+
+      expect(service.getDataUrls).toHaveBeenCalledWith(
+        [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+        searchResult.url,
+        0
+      );
+      expect(patternDataURL).toEqual(dataUrl);
+    });
+
+    it('should generate pattern data url for search with subsearches', async () => {
+      searchResult.subSearches = [
+        {
+          searchId: 'subSearchId:1',
+          url: 'test-Url-subsearch1',
+          width: 20,
+          height: 31,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        },
+        {
+          searchId: 'subSearchId:2',
+          url: 'test-Url-subsearch2',
+          width: 20,
+          height: 31,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        },
+      ];
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:2');
+
+      expect(service.getDataUrls).toHaveBeenCalledWith(
+        [{ patternWidth: 20, patternHeight: 31, patternX: 3, patternY: 4 }],
+        searchResult.subSearches[1].url,
+        0
+      );
+      expect(patternDataURL).toEqual(dataUrl);
+    });
   });
 
   describe('getDataUrls()', () => {
