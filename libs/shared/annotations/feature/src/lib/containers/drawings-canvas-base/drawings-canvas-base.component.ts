@@ -171,7 +171,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -320,7 +321,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       const differences = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
-      if (differences.some((annotation) =>  AnnotationObjectInfo.prototype.isPotentialCount(annotation))) {
+      if (differences.some((annotation) =>  this.annotationObjectInfo.isPotentialCount(annotation))) {
         this.updateCounted(annotationGroups);
       }
       this.annotationGroups = annotationGroups;

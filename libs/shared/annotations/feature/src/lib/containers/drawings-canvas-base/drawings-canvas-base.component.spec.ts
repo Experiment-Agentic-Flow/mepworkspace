@@ -91,6 +91,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     public resetPreviousScale() { };
   }
   let annotationSerializer: AnnotationSerializer;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   @Component({ selector: 'mep-calbrate-drawing-pane', template: '' })
   class MockMepCalibrateDrawingPaneComponent {
@@ -131,6 +132,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
     spyOn(annotationSerializer, 'groupObjects');
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOn(annotationObjectInfo, 'isPotentialCount');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
@@ -355,7 +359,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
-        { provide: CanvasManager, useValue: canvasManager }
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
       ]
     }).compileComponents();
 
@@ -2587,7 +2592,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
-      spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
+      (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
 
@@ -4007,7 +4012,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = oldGroups;
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
-        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(true);
+        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(true);
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
 
@@ -4034,7 +4039,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = groups;
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
-        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
+        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
 
@@ -4060,7 +4065,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationsFacade.annotationGroups$ = of(groups);
         spyOn(component, 'updateAnnotationFilterCategories');
         spyOn(component, 'onAnnotationFilterChange');
-        spyOn(AnnotationObjectInfo.prototype, 'isPotentialCount').and.returnValue(false);
+        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
 
         const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
         component.annotationFilterState = new AnnotationFilterState();
