@@ -480,8 +480,12 @@ export class CanvasManager {
     });
   }
 
-  fitToViewport(customImage = null, centerDrawing = true, absoluteOffsetX = 0) {
-    const image = customImage as fabric.Image ?? ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+  fitToViewport() {
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.fitImageToViewport(backgroundImage);
+  }
+
+  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
     if (!image) {
       return;
     }
@@ -625,7 +629,7 @@ export class CanvasManager {
 
     // Ensure we set the viewport dimensions before fit to viewport
     CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-    this.fitToViewport(originalImage);
+    this.fitImageToViewport(originalImage);
 
     // By default, fabric filters only process images up to 2048px (and will crop larger images)
     // Set textureSize to override: http://fabricjs.com/fabric-filters (see 'Common errors and problems')
