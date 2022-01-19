@@ -17,8 +17,10 @@
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
     "stylesSettings": "Styles",
     "segmentLength": "Longueur de segment",
+    "pointText": "Texte de puce",
     "showWhenSelected": "Afficher lorsque sélectionné",
-    "showNever": "Ne jamais afficher"
+    "showNever": "Ne jamais afficher",
+    "showAlways": "Toujours afficher"
   },
   "polarSettings": {
     "polarSettings": "Paramètres polaires",
@@ -56,5 +58,8 @@
     "cacheMs": "Cache (ms)",
     "cacheMsDescription": "Personnalisez le temps (en millisecondes) pendant lequel les annotations ignorées (cachées) sont replacées sur l'écran (dans la vue). Des valeurs plus élevées peuvent augmenter les performances",
     "cacheMsError": "Le cache doit être compris entre 100 ms et 5000 ms"
+  },
+  "keyboardShortcutsSettings": {
+    "keyboardShortcuts": "Raccourcis clavier"
   }
 }

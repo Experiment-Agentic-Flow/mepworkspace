@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -35,13 +36,17 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
-  showSegmentLength$: Observable<string>;
+  showSegmentLength$: Observable<boolean>;
+  showVerticalLength$: Observable<string>;
+  enableMultiPageRuns$: Observable<boolean>;
+  showPointText$: Observable<string>;
 
   constructor(
       private licenseFacade: LicenseFacade,
       private sharedUserSettingsFacade: SharedUserSettingsFacade,
       private stylesFacade: StylesFacade,
-      private layersFacade: LayersFacade) {
+      private layersFacade: LayersFacade,
+      private drawingsFacade: DrawingsFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -95,10 +100,19 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
-    this.showSegmentLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('showSegmentLength')
-    );
+    this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
+        pluck('scale', 'scaleType')
+      )])
+      .pipe(map(([selectedSegmentLength, scaleType]) => {
+        return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
+      }));
+    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showVerticalLength'));
+    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {

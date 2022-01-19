@@ -203,7 +203,6 @@ export class ElementSelectorEffects {
             : fittingCategories[0],
         });
       }),
-      catchError((err) => of(actions.displayError({ newError: err })))
     )
   );
 

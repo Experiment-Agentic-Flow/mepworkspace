@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-
+import { Store } from '@ngrx/store';
 import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
 import { licenseQuery } from './license.selectors';
+
+
 
 @Injectable()
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
   licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
+  license$ = this.store.select(licenseQuery.getLicense);
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

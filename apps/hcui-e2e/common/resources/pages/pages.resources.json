@@ -14,5 +14,6 @@
   "Takeoff": "/ticksheet",
   "EstimateTakeoff": "/estimate-takeoff",
   "Settings": "/settings",
-  "Drawings": "/drawings"
+  "Drawings": "/drawings",
+  "Jobs": "/jobs"
 }

@@ -168,7 +168,7 @@ describe('ItemManagerListComponent', () => {
         DxTreeViewModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        RouterModule.forRoot([])
+        RouterModule.forRoot([], { relativeLinkResolution: 'legacy' })
       ],
       declarations: [
         ItemManagerListComponent,

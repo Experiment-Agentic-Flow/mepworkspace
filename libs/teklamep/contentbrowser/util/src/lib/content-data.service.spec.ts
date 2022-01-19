@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { FilterProperties } from './models/filter-properties';
+import { AdditionalFilter, FilterProperties } from './models/filter-properties';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -63,6 +63,25 @@ describe('ContentDataService', () => {
 
     expect((service as any).contentService.getFiles).toHaveBeenCalledTimes(1);
     expect((service as any).contentService.getFiles).toHaveBeenCalledWith(fileIds);
+  });
+
+  it('createView', async () => {
+    const testFilterProperties: FilterProperties = {
+      manufacturers: [],
+      componentGroup: 'componentGroup',
+      discipline: 'discipline',
+      productType: 'productType',
+      additionalFilters: [],
+    };
+    spyOn((service as any).contentService, 'getView').and.callFake(() => {});
+    spyOn(service as any, 'createViewFilters').and.returnValue([]);
+
+    service.createView(testFilterProperties);
+
+    expect((service as any).contentService.getView).toHaveBeenCalledTimes(1);
+    expect((service as any).contentService.getView).toHaveBeenCalledWith([]);
+    expect((service as any).createViewFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).createViewFilters).toHaveBeenCalledWith(testFilterProperties);
   });
 
   it('getAllDisciplines', async () => {
@@ -300,7 +319,7 @@ describe('ContentDataService', () => {
     expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(2);
   });
 
-  it('getPaginatedDataByFiltersNoFiles', async () => {
+  it('getPaginatedDataByFilters - NoFiles', async () => {
     const testData = {
       items: [
         {
@@ -340,7 +359,7 @@ describe('ContentDataService', () => {
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
   });
 
-  it('getPaginatedDataByFiltersWithCache', async () => {
+  it('getPaginatedDataByFilters - WithCache', async () => {
     const testData = {
       items: [
         {
@@ -394,6 +413,21 @@ describe('ContentDataService', () => {
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('getPaginatedDataByFilters - NoResults', async () => {
+    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(null);
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(null));
+    spyOn(service as any, 'getComponentFiles').and.callFake(() => {});
+
+    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
+
+    expect(result.data.length).toEqual(0);
+    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
   });
 
   it('setImageAndTrimbim', () => {
@@ -453,11 +487,10 @@ describe('ContentDataService', () => {
   it('getAllManufacturersForFilters', async () => {
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: [],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
     const expectedBodyFilters: ViewBodyFilter[] = [];
     const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
@@ -541,11 +574,10 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: [],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
 
     spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
@@ -628,11 +660,10 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: [],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
 
     spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
@@ -715,11 +746,10 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: [],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
 
     const expectedBodyFilters: ViewBodyFilter[] = [];
@@ -758,11 +788,10 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: [],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
 
     const expectedBodyFilters: ViewBodyFilter[] = [];
@@ -839,11 +868,10 @@ describe('ContentDataService', () => {
   it('createViewFilters', async () => {
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: ['manufacturer'],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [],
     };
 
     const result = await (service as any).createViewFilters(filters);
@@ -865,11 +893,10 @@ describe('ContentDataService', () => {
   it('createViewFiltersWithEmptyFilters', async () => {
     const filters: FilterProperties = {
       componentGroup: '',
-      diameter: '',
       discipline: '',
       manufacturers: [],
-      productSeries: '',
       productType: '',
+      additionalFilters: [],
     };
 
     const result = await (service as any).createViewFilters(filters);
@@ -877,29 +904,42 @@ describe('ContentDataService', () => {
     expect(result.length).toEqual(0);
   });
 
-  it('createComponentFilters', async () => {
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      diameter: 'diameter',
-      discipline: 'discipline',
-      manufacturers: ['manufacturer'],
-      productSeries: 'productSeries',
-      productType: 'type',
-    };
+  [
+    {
+      filters: [
+        new AdditionalFilter(PropertyConstants.productSeries, 'path', true, 'Series1'),
+        new AdditionalFilter(PropertyConstants.diameter1Description, 'path', true, ['diameter1', 'diameter2']),
+      ],
+    },
+    {
+      filters: [
+        new AdditionalFilter(PropertyConstants.productSeries, 'path', true, ['Series1']),
+        new AdditionalFilter(PropertyConstants.diameter1Description, 'path', true, 'diameter1'),
+      ],
+    },
+  ].forEach((args) =>
+    it('createComponentFilters', async () => {
+      const filters: FilterProperties = {
+        componentGroup: 'componentGroup',
+        discipline: 'discipline',
+        manufacturers: ['manufacturer'],
+        productType: 'type',
+        additionalFilters: args.filters,
+      };
 
-    const result = await (service as any).createComponentFilters(filters);
+      const result = await (service as any).createComponentFilters(filters);
 
-    expect(result.length).toEqual(0);
-  });
+      expect(result.length).toEqual(2);
+    })
+  );
 
   it('createComponentFiltersWithEmptyFilters', async () => {
     const filters: FilterProperties = {
       componentGroup: '',
-      diameter: '',
       discipline: '',
       manufacturers: [],
-      productSeries: '',
       productType: '',
+      additionalFilters: [],
     };
 
     const result = await (service as any).createComponentFilters(filters);
@@ -913,22 +953,23 @@ describe('ContentDataService', () => {
         undefined,
         {
           componentGroup: '',
-          diameter: '',
           discipline: '',
           manufacturers: [],
-          productSeries: '',
+
           productType: '',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: '',
-          diameter: '',
+
           discipline: '',
           manufacturers: [],
-          productSeries: '',
+
           productType: '',
+          additionalFilters: [],
         },
         undefined,
         false,
@@ -936,171 +977,237 @@ describe('ContentDataService', () => {
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [
+            { name: 'diameter', value: '20' },
+            { name: 'productSeries', value: ['R20', 'R60'] },
+          ],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [
+            { name: 'diameter', value: '20' },
+            { name: 'productSeries', value: ['R20', 'R60'] },
+          ],
         },
         true,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo', 'Belimo2'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         {
           componentGroup: '',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [{ name: 'diameter', value: '20' }],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [{ name: 'diameter', value: '30' }],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: '',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: [],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: [],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
-        },
-        false,
-      ],
-      [
-        {
-          componentGroup: 'componentGroup',
-          diameter: '10',
-          discipline: 'Piping',
-          manufacturers: ['Belimo'],
-          productSeries: 'Series1',
-          productType: 'Valve',
-        },
-        {
-          componentGroup: 'componentGroup',
-          diameter: '10',
-          discipline: 'Piping',
-          manufacturers: ['Belimo'],
-          productSeries: '',
-          productType: 'Valve',
+          additionalFilters: [],
         },
         false,
       ],
       [
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
           productType: 'Valve',
+          additionalFilters: [{ name: 'diameter', value: '30' }],
         },
         {
           componentGroup: 'componentGroup',
-          diameter: '10',
+
           discipline: 'Piping',
           manufacturers: ['Belimo'],
-          productSeries: 'Series1',
+
+          productType: 'Valve',
+          additionalFilters: [],
+        },
+        false,
+      ],
+      [
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [],
+        },
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [{ name: 'diameter', value: '30' }],
+        },
+        false,
+      ],
+      [
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [],
+        },
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
           productType: '',
+          additionalFilters: [],
+        },
+        false,
+      ],
+      [
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [{ name: 'diameter2', value: '31' }],
+        },
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [{ name: 'diameter', value: '30' }],
         },
         false,
       ]
@@ -1164,11 +1271,24 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: 'diameter',
       discipline: 'discipline',
       manufacturers: ['manufacturer'],
-      productSeries: 'productSeries',
       productType: 'type',
+      additionalFilters: [
+        new AdditionalFilter(
+          PropertyConstants.productSeries,
+          ComponentPropertyPathConstants.productSeriesPath,
+          true,
+          'productSeries'
+        ),
+        new AdditionalFilter(
+          PropertyConstants.diameter1Description,
+          ComponentPropertyPathConstants.diameter1DescriptionPath,
+          true,
+          ['diameter']
+        ),
+        new AdditionalFilter(PropertyConstants.pressureStage, ComponentPropertyPathConstants.pressureStagePath, true),
+      ],
     };
 
     ContentDataService.components.haveloaded = true;
@@ -1206,11 +1326,10 @@ describe('ContentDataService', () => {
 
     const filters: FilterProperties = {
       componentGroup: 'componentGroup',
-      diameter: '',
       discipline: '',
       manufacturers: [],
-      productSeries: '',
       productType: 'type',
+      additionalFilters: [],
     };
 
     ContentDataService.components.haveloaded = true;

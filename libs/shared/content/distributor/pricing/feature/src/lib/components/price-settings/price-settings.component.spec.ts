@@ -12,6 +12,7 @@ import { Router, Routes } from '@angular/router';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { DxTooltipModule } from 'devextreme-angular';
 import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 class StubComponent {}
 
@@ -49,6 +50,7 @@ describe('PriceSettingsComponent', () => {
           PriceSettingsComponent,
           MockComponent(DistributorsSelectComponent),
           MockDirective(BusyDirective),
+          MockComponent(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -156,8 +158,8 @@ describe('PriceSettingsComponent', () => {
       btnGetPrices.click();
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeTruthy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeTruthy();
     });
 
     it('should navigate to the pricing results when publish distribuors success', () => {
@@ -189,8 +191,8 @@ describe('PriceSettingsComponent', () => {
       publishDistributorsSuccessSubject.next({});
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeFalsy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
 
     it('should not show busy spinner when publish distributors failure', () => {
@@ -206,8 +208,8 @@ describe('PriceSettingsComponent', () => {
       publishDistributorsFailueSubject.next({});
       fixture.detectChanges();
 
-      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-      expect(mepBusyComponent.mepBusy).toBeFalsy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
   });
 

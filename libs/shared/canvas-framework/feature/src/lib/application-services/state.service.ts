@@ -1,4 +1,4 @@
-import { CanvasStyleProperties } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
@@ -21,7 +21,10 @@ export abstract class StateService {
   abstract enablePolarModeTool$: Observable<boolean>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyleProperties>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableInsertPoint$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract showSegmentLength$: Observable<string>;
+  abstract showSegmentLength$: Observable<boolean>;
+  abstract showVerticalLength$: Observable<string>;
+  abstract showPointText$: Observable<string>;
 }

@@ -23,7 +23,7 @@ export const valvesDetailsMap: DetailProperty[] = [
   },
   {
     labelName: 'Diameter',
-    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Port-to-port length',
@@ -81,7 +81,7 @@ export const valvesListMap: DetailProperty[] = [
   },
   {
     labelName: 'Diameter',
-    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Control Type',
@@ -108,7 +108,7 @@ export const pumpsDetailsMap: DetailProperty[] = [
   },
   {
     labelName: 'Diameter',
-    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Port-to-port length',
@@ -166,7 +166,7 @@ export const pumpsListMap: DetailProperty[] = [
   },
   {
     labelName: 'Diameter',
-    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
   },
   {
     labelName: 'Control Type',

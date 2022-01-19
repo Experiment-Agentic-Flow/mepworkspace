@@ -13,7 +13,6 @@ describe('PicklistStateService', () => {
     get isUkLicenseFlag$() {
       return EMPTY;
     },
-
   };
 
   beforeEach(() => {
@@ -39,8 +38,12 @@ describe('PicklistStateService', () => {
     spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(true));
     const subject = TestBed.inject(PickListStateService);
 
-    subject.isUkLicenseFlag$.subscribe((res) => expect(res).toBeTruthy);
-    subject.isCHLicenseFlag$.subscribe((res) => expect(res).toBeFalsy);
+    let isUkLicenseFlag, isCHLicenseFlag;
+    subject.isUkLicenseFlag$.subscribe((res) => (isUkLicenseFlag = res));
+    subject.isCHLicenseFlag$.subscribe((res) => (isCHLicenseFlag = res));
+
+    expect(isUkLicenseFlag).toBeTruthy();
+    expect(isCHLicenseFlag).toBeFalsy();
   });
 
   it('should return CH License flag as true & UK License flag as false', () => {
@@ -49,7 +52,11 @@ describe('PicklistStateService', () => {
     spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
     const subject = TestBed.inject(PickListStateService);
 
-    subject.isCHLicenseFlag$.subscribe((res) => expect(res).toBeTruthy);
-    subject.isUkLicenseFlag$.subscribe((res) => expect(res).toBeFalsy);
+    let isUkLicenseFlag, isCHLicenseFlag;
+    subject.isUkLicenseFlag$.subscribe((res) => (isUkLicenseFlag = res));
+    subject.isCHLicenseFlag$.subscribe((res) => (isCHLicenseFlag = res));
+
+    expect(isUkLicenseFlag).toBeFalsy();
+    expect(isCHLicenseFlag).toBeTruthy();
   });
 });

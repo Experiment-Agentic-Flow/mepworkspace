@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -15,7 +16,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       return {
         editing: {
           mode: undefined,
-          allowUpdating: false,
+          allowUpdating: true,
         },
         columns: [
           {
@@ -24,6 +25,10 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
           {
             dataField: 'itemDescription',
           },
+          {
+            dataField: 'sizeString',
+            allowEditing: true
+          }
         ],
       };
     };
@@ -37,6 +42,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         TakeoffSelectedReplacementItemGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
+        MockDirective(SpinnerDirective)
       ],
       providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }],
     })
@@ -71,7 +77,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions).toBeDefined();
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
     });
   });
 
@@ -84,7 +90,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
   it('updateDataSource() should set gridOptions.dataSource and store with the defined selectedReplacementItem input', () => {
     const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
     const component = fixture.componentInstance;
-    const selectedReplacementItem = <any>{ id: '1' };
+    const selectedReplacementItem = <any>{ id: '1', sizes: [] };
     component.selectedReplacementItem = selectedReplacementItem;
     fixture.detectChanges();
 
@@ -102,5 +108,44 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
     component.updateDataSource();
 
     expect(component.dataSource.store()).toBeDefined();
+  });
+
+  it('updateDataSource() should set allowEditing on false for size column when selectedReplacementItem input is undefined', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedReplacementItem = undefined;
+    fixture.detectChanges();
+
+    const sizeColumn = component.gridOptions.columns.find((column) => column.dataField === 'sizeString');
+    component.updateDataSource();
+
+    expect(sizeColumn.allowEditing).toBe(false);
+  });
+
+  it('updateDataSource() should set allowEditing on true for size column when selectedReplacementItem is defined and there are sizes', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    const selectedReplacementItem = <any>{ id: '1', sizes: ['2','3'] };
+    component.selectedReplacementItem = selectedReplacementItem;
+    fixture.detectChanges();
+
+    const sizeColumn = component.gridOptions.columns.find((column) => column.dataField === 'sizeString');
+    component.updateDataSource();
+
+    expect(sizeColumn.allowEditing).toBe(true);
+  });
+
+  it('loadCellLookupData() should return the selectedReplacementItem if the dataField is sizeString', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    const selectedReplacementItem = <any>{ id: '1', sizes: ['2', '3'] };
+    component.selectedReplacementItem = selectedReplacementItem;
+    const cell = { column: { dataField: 'sizeString' } };
+
+    fixture.detectChanges();
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual(selectedReplacementItem);
   });
 });

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { StateService } from '../../application-services/state.service';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -18,7 +19,7 @@ describe('CreateWorkspacePopupComponent', () => {
 
   let sessionStorageService: Partial<SessionStorageService>;
   let scalesServiceStub: Partial<ScalesService>;
-
+  let stateServiceStub;
   beforeEach(async () => {
 
     sessionStorageService = {
@@ -28,6 +29,10 @@ describe('CreateWorkspacePopupComponent', () => {
     scalesServiceStub = {
       scales$: of(<Scale[]>[{ id: 'test' }])
     };
+
+    stateServiceStub = {
+      isCurrentDrawingScaleIsometric$: of()
+    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
@@ -36,6 +41,7 @@ describe('CreateWorkspacePopupComponent', () => {
         { provide: ScalesService, useFactory:() => scalesServiceStub},
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {provide: StateService, useFactory: () => stateServiceStub}
       ],
     }).compileComponents();
   });
@@ -55,16 +61,7 @@ describe('CreateWorkspacePopupComponent', () => {
       done();
     });
   });
-  it('should disable scale input when selected scale isNot To Scale / Isometric ', () => {
-    const scalesService = TestBed.inject(ScalesService);
-    scalesService.scales$ = of(<any>[{ id: "1244", name: "Not To Scale / Isometric", scaleType: 4 }])
-    component.display({
-      workspace: { detailScale: { id: "1244", name: "Not To Scale / Isometric" , scaleType: 4} },
-    } as SaveWorkspaceCallbackData);
-    const scale = <any>{ id: "1244", name: "Not To Scale / Isometric" , scaleType: 4}
-    component.disableDetailScale(scale);
-    expect(component.form.controls['detailScale'].disabled).toBeTruthy();
-  })
+
 
   it('should not be visible initially', () => {
     const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;

@@ -23,14 +23,9 @@
         <div class="takeoff-item-detail" id="itemDescription">
           <div class="takeoff-item-detail-title">
             {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
-            <span *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled" class="dx-field-item-required-mark"
-              >&nbsp;*</span
-            >
+            <span *ngIf="estimateLineItem?.isAssembly" class="dx-field-item-required-mark">&nbsp;*</span>
           </div>
-          <div
-            *ngIf="estimateLineItem?.isAssembly && isCustomizeAssemblyEnabled; else notAssembly"
-            class="takeoff-item-detail-edit"
-          >
+          <div *ngIf="estimateLineItem?.isAssembly; else notAssembly" class="takeoff-item-detail-edit">
             <textarea
               id="assemblyDescription"
               class="theme-input input-with-clear"
@@ -44,16 +39,10 @@
               (focusout)="onAssemblyDescriptionEndEdit()"
             >
             </textarea>
-            <div
-              class="theme-input-error-message"
-              *ngIf="assemblyDescriptionControl?.errors?.required"
-            >
+            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
               {{ t('descriptionRequired') }}
             </div>
-            <div
-              class="theme-input-error-message"
-              *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription"
-            >
+            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
@@ -127,7 +116,8 @@
               [isDisabled]="estimateLineItem?.measureType === 'count'"
               [value]="isAutoFittingsToggled$ | async"
               [labelValue]="tr('automaticFittingsLabel')"
-              (toggleClicked)="setIsAutoFittingsToggled($event)">
+              (toggleClicked)="setIsAutoFittingsToggled($event)"
+            >
             </mep-toggle-button>
           </div>
         </div>
@@ -144,7 +134,6 @@
             [userId]="userId"
             [deselectRow]="shouldDeselectRow"
             (assemblyItemChanged)="onAssemblyItemChanged($event)"
-            [isCustomizeAssemblyEnabled]="isCustomizeAssemblyEnabled"
             (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
             (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
           ></mep-assembly-details>

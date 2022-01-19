@@ -42,7 +42,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           dataField: 'quantity',
           alignment: 'right',
-          allowEditing: false,
+          allowEditing: true,
           allowResizing: false,
           customCellTemplate: {
             templateName: 'assemblyquantitycelltemplate',

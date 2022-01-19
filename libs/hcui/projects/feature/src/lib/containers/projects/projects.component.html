@@ -1,7 +1,20 @@
-<div class="projects-hcui-view-container" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div
+  class="projects-hcui-view-container"
+  [mepSpinner]="!isDataLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
   <mep-projects
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     [additionalEmptyGridToolbarItems]="toolbarItems"
     [additionalGridToolbarItems]="toolbarItems"
   ></mep-projects>
 </div>
+
+<mep-manage-estimate
+  (close)="onClosePopup()"
+  [isPopUpVisible]="isCreateEstimatePopUpVisible"
+  [estimateViewModel]="estimateViewModel"
+  [isNewEstimate]="true"
+  [isProjectSelectionEnabled]="true"
+></mep-manage-estimate>

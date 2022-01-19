@@ -1,23 +1,26 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
+  ApplicationType,
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { NO_PROJECT } from './../../models/estimate-constants';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -29,6 +32,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isNewEstimate: boolean;
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
+  @Input() isProjectSelectionEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -57,6 +61,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isMCAAValid: boolean;
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
+  projects: ProjectModel[];
+  isProjectRequired: boolean;
+  projectSelectorPlaceholder: string;
+  selectedProjectId: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -112,20 +120,35 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.projectSelectorPlaceholder = this.isNewEstimate
+      ? this.translocoService.translateObject('mepEstimates.projectPlaceholder')
+      : this.translocoService.translateObject('mepEstimates.selectProject');
     this.buildForm();
-    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe(applicationId => {
+
+    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
-    this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(([key, value]) => ({
-      type: key,
-      name: value,
-    }));
-    this.contentLanguages = Object.entries(this.translocoService.translateObject('mepEstimates.estimates.contentLanguageTypes')).map(
+
+    // this condition will be removed when estimates feature is part of the shared module
+    if (this.applicationId === ApplicationType.Mep) {
+      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+        this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
+      });
+    }
+
+    this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({
         type: key,
         name: value,
       })
     );
+
+    this.contentLanguages = Object.entries(
+      this.translocoService.translateObject('mepEstimates.estimates.contentLanguageTypes')
+    ).map(([key, value]) => ({
+      type: key,
+      name: value,
+    }));
 
     this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
 
@@ -146,11 +169,19 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       laborUnits: [],
       measurementUnits: [null, Validators.required],
       contentLanguageSelector: [null],
+      projectSelector: [null],
     });
     if (this.isCHLicense) {
       const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
       contentLanguageControl.setValidators([Validators.required]);
       contentLanguageControl.updateValueAndValidity();
+    }
+    if (this.isProjectSelectionEnabled) {
+      const projectSelectionControl = this.estimateForm.get('projectSelector');
+      if (this.isProjectRequired) {
+        projectSelectionControl.setValidators([Validators.required]);
+        projectSelectionControl.updateValueAndValidity();
+      }
     }
   }
 
@@ -168,13 +199,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(defaultMeasurementUnits => this.defaultMeasurementUnits = defaultMeasurementUnits);
-
+    this.estimateStateService.defaultMeasurementUnits$
+      .pipe(take(1))
+      .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
-    }
-    else {
+    } else {
       this.currentMeasuringUnit = this.defaultMeasurementUnits;
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
@@ -188,10 +219,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
-
+    this.setControlValue('projectSelector', null);
   }
 
   onShowing() {
+    this.selectedProjectId = this.projectId;
+    this.isProjectRequired =
+      this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
+
     if (this.isNewEstimate) {
       this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForCreate();
       this.setDefaultValues();
@@ -223,9 +258,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
   }
 
+  public get showWarningForInvalidProject() {
+    return this.isOnSubmit && this.isProjectRequired && this.selectedProjectId == null;
+  }
+
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
-
     return isWhitespace ? { whitespace: true } : null;
   }
 
@@ -239,9 +277,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
-
+    if (this.selectedProjectId && this.selectedProjectId !== NO_PROJECT) {
+      this.estimateViewModel.projectId = this.selectedProjectId;
+    }
     if (this.isNewEstimate) {
-      this.estimateViewModel.projectId = this.projectId;
       this.setAppSettingsRequiredDataForNewEstimate();
       if (this.isCHLicense) {
         this.estimateViewModel.contentLanguage = ContentLanguage[this.getControlValue('contentLanguageSelector').type];
@@ -280,6 +319,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         name: this.currentContentLanguageName,
       });
     }
+    if (this.isProjectSelectionEnabled) {
+      const selectedProject = this.selectedProjectId ? this.projects.find((item) => item.id === this.selectedProjectId) : null;
+      this.setControlValue('projectSelector', selectedProject);
+    }
   }
 
   getCurrencyBasedOnLabor(labor: LaborUnits) {
@@ -317,6 +360,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
+    if (this.isProjectRequired && !this.selectedProjectId) {
+      return true;
+    }
     if (this.isNewEstimate) {
       if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
         return true;
@@ -363,6 +409,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         return this.translocoService.translate('mepEstimates.estimates.mcaaLaborTranslationKey');
       case LaborUnits.TrimbleLabor:
         return this.translocoService.translate('mepEstimates.estimates.trimbleLaborTranslationKey');
+    }
+  }
+
+  onSelectionChanged(event) {
+    this.selectedProjectId = event.id;
+    if (this.isNewEstimate) {
+      this.estimateStateService.setProjectId(this.selectedProjectId);
     }
   }
 }

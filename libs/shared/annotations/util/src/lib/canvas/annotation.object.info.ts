@@ -105,6 +105,11 @@ export class AnnotationObjectInfo {
       return false;
     }
 
+    // Prevent user from merging linked annotations until that functionality is implemented
+    if (AnnotationObjectInfo.prototype.isLinked(group[0])) {
+      return false;
+    }
+
     const isMultipage = this.haveMultipageLink(group);
     if (isMultipage) {
       return false;

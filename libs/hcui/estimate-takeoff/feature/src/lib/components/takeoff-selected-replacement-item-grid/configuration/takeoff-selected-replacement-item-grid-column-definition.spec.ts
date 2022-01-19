@@ -2,16 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import {
   MeasureTypeCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  ReplaceSizeHeaderCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
 
 describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [TakeoffSelectedReplacementItemGridColumnDefinition],
+      providers: [
+        TakeoffSelectedReplacementItemGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
@@ -42,6 +46,15 @@ describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          allowEditing: true,
+          customHeaderCellTemplate: {
+            templateName: 'replaceSizeHeaderCellTemplate',
+            component: ReplaceSizeHeaderCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'replaceSizeEditCellTemplate',
+            component: ReplaceSizeEditCellTemplateComponent,
+          },
         },
       },
       {

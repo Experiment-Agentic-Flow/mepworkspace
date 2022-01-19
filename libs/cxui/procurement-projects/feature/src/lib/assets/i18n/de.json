@@ -1,0 +1,17 @@
+﻿{
+  "boms": "Stücklisten",
+  "projectDetails": {
+    "startDate": "Startdatum",
+    "completionDate": "Abschlussdatum",
+    "createdOn": "Erstellt am",
+    "createdBy": "Erstellt von",
+    "address": "Adresse",
+    "distributors": "Lieferanten",
+    "distributorsGrid": {
+      "name": "Lieferant",
+      "accountId": "Konto-ID"
+    }
+  },
+  "projects": "Projekte",
+  "bomList": "Stückliste"
+}

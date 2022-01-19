@@ -1,9 +1,23 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .price-results-container {
   height: 100%;
   .title {
     padding: 14px 14px 0 14px;
     display: flex;
     align-items: flex-start;
+    .items {
+      flex-basis: 100%;
+    }
+    .action-items {
+      display: flex;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .action-item {
+      min-width: 100px;
+      margin-left: 6px;
+    }
   }
 }
 
@@ -11,9 +25,41 @@
   height: 100%;
   margin: 0 14px 20px 14px;
 }
+
+:host::ng-deep #select-lowest-price-button {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 6px 0 6px;
+}
+
+:host::ng-deep .dx-toolbar-items-container {
+  height: 44px !important;
+}
+
+:host::ng-deep .dx-toolbar-item-content {
+  display: flex;
+}
+
+:host::ng-deep .dx-datagrid-header-panel {
+  margin-top: 4px !important;
+}
+
 :host ::ng-deep .price-results-container td.distributorColumn {
   background-color: white !important;
-  .text-truncate.dx-template-wrapper {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+
+  .dx-template-wrapper.distributor-cell {
     background-color: white !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .distributor-cell.clickable:hover {
+    cursor: pointer;
+  }
+
+  .distributor-cell.selected {
+    border: 1px solid #009ad9 !important;
   }
 }
