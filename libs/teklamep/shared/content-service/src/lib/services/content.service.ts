@@ -256,7 +256,7 @@ export class ContentService implements IContentService {
     }
 
     if (source !== undefined && source !== null && source !== this.stringEmpty) {
-      return (type = EType.String ? source.toString() : source);
+      return type === EType.String ? source.toString() : source;
     } else {
       return this.getNoPropertyValue(type);
     }

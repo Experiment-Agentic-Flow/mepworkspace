@@ -328,30 +328,50 @@ describe('ContentService', () => {
 
   using
     .cases(
-      ['attributeSets.item.category', 'BEND'],
-      ['attributeSets.item.catalog', '-'],
-      ['attributeSets.nullProperty', '-'],
-      ['attributeSets.undefinedProperty', '-'],
-      ['attributeSets.emptyProperty', '-'],
-      ['', '-'],
-      [undefined, '-']
+      ['attributeSets.item.category', 'BEND', EType.String],
+      ['attributeSets.item.diameter', 10, EType.Number],
+      ['attributeSets.item.catalog', '-', EType.String],
+      ['attributeSets.nullProperty', '-', EType.String],
+      ['attributeSets.undefinedProperty', '-', EType.String],
+      ['attributeSets.emptyProperty', '-', EType.String],
+      ['', '-', EType.String],
+      [undefined, '-', EType.String]
     )
-    .it('getJsonProperty', (toRead, read) => {
+    .it('getJsonProperty', (toRead, read, eType) => {
       const data = {
         attributeSets: {
           item: {
             category: 'BEND',
+            diameter: 10,
           },
           nullProperty: null,
           undefinedProperty: undefined,
           emptyProperty: '',
         },
       };
-      const result = service.getJsonProperty(data, toRead);
+      const result = service.getJsonProperty(data, toRead, eType);
 
       expect(result).toBeDefined();
       expect(result).toBe(read);
     });
+
+  it('getJsonProperty - defaultEType', () => {
+    const data = {
+      attributeSets: {
+        item: {
+          category: 'BEND',
+          diameter: 10,
+        },
+        nullProperty: null,
+        undefinedProperty: undefined,
+        emptyProperty: '',
+      },
+    };
+    const result = service.getJsonProperty(data, 'attributeSets.emptyProperty');
+
+    expect(result).toBeDefined();
+    expect(result).toBe('-');
+  });
 
   using.cases([EType.String, '-'], [EType.Number, NaN]).it('getNoPropertyValue', (type, expectedResult) => {
     expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
