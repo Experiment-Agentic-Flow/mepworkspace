@@ -145,6 +145,7 @@ describe('AutocountSidePanelComponent', () => {
 
     cropImageService = MockService(CropImageService);
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
+    spyOn(cropImageService, 'generatePatternDataUrl');
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -437,41 +438,15 @@ describe('AutocountSidePanelComponent', () => {
 
     describe('generatePatternDataUrl', () => {
       it(`should not generate image url for undefined search result`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([null]);
+        autocountFacade.activeDrawingSearches$ = of(undefined);
 
         initComponent();
         flush();
 
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+        expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
 
-      it(`should not generate image url if the search has no url`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{} as SearchResult]);
-
-        initComponent();
-        flush();
-
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-      }));
-
-      it(`should not generate image url if the search has not matches`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url' } as SearchResult]);
-        initComponent();
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-
-        flush();
-      }));
-
-      it(`should not generate image url if the search has empty matches`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url', matches: [] } as SearchResult]);
-
-        initComponent();
-        flush();
-
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-      }));
-
-      it(`should generate image url for search result`, fakeAsync(() => {
+      it(`should call cropImageService for pattern data URL generation`, fakeAsync(() => {
         const searchResult = {
           searchId: 'searchId:1',
           url: 'test-Url',
@@ -488,11 +463,7 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(
-          [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
-          searchResult.url,
-          0
-        );
+        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined);
       }));
     });
   });

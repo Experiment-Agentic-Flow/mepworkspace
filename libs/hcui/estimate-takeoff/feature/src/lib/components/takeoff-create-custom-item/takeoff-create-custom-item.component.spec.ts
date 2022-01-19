@@ -6,11 +6,14 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
   ItemCatalogDescriptionComponent,
+  ItemDetailsComponent,
   ItemQuantityComponent,
   PricingLaborComponent,
-  ItemDetailsComponent,
 } from '@hcworkspace/hcui/shared/ui';
-import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import {
+  ManageExtendedWbsComponent,
+  WbsExtendedSelectionComponent,
+} from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -538,7 +541,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-
+        
         expect(facade.buildLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             catalog: Catalog.Custom,

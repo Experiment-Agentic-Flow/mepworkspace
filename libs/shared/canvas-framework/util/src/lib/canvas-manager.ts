@@ -1059,14 +1059,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any) => {
-      if (obj?.id === properties.selectedAnnotationId) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-    objectsToSave = objectGroup;
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });

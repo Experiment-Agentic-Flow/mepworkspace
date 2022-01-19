@@ -1706,14 +1706,14 @@ window.NREUM || (NREUM = {}),
 NREUM.loader_config = {
   accountID: '3062819',
   trustKey: '2320350',
-  agentID: '1103094989',
+  agentID: '1103097478',
   licenseKey: 'NRJS-120241fa22cc750a731',
-  applicationID: '1103094989',
+  applicationID: '1103097478',
 };
 NREUM.info = {
   beacon: 'bam.nr-data.net',
   errorBeacon: 'bam.nr-data.net',
   licenseKey: 'NRJS-120241fa22cc750a731',
-  applicationID: '1103094989',
+  applicationID: '1103097478',
   sa: 1,
 };

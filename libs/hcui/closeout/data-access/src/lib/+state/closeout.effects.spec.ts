@@ -23,13 +23,14 @@ import {
   MaterialPricingModel,
   RentalEquipmentPricingModel,
 } from '../models';
-
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
 
   let closeoutServiceStub: CloseoutService;
+  let spyApiErrorRaise: any;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -213,6 +214,8 @@ describe('CloseoutEffects', () => {
     });
 
     effects = TestBed.inject(CloseoutEffects);
+    spyApiErrorRaise = spyOn<any>(effects, 'apiErrorRaise');
+    spyOn<any>(console, 'error');
   });
 
   describe('Load Closeout', () => {
@@ -230,6 +233,7 @@ describe('CloseoutEffects', () => {
     it('should handle load labour error', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getLabor = () => throwError('error');
+
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadLabor() });
 
@@ -1040,14 +1044,13 @@ describe('CloseoutEffects', () => {
 
     it('should emit loadFinalPricingUsingLineItemFailure action on error received from server', () => {
       const closeoutService = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
 
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'getBreakdownUsingLineItemData').and.returnValue(responseStub);
 
       actions = hot('-a', { a: CloseoutActions.loadBreakdownUsingLineItem });
 
-      expect(subject.loadBreakdownFactoringUsingLineItemData$).toBeObservable(
+      expect(effects.loadBreakdownFactoringUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.loadFinalPricingUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1083,8 +1086,6 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
-
       actions = hot('-a', {
         a: CloseoutActions.createBreakdownPayloadModelUsingLineItem({
           data: <any>{ selectedBreakdown: <any>{} },
@@ -1092,7 +1093,7 @@ describe('CloseoutEffects', () => {
         }),
       });
 
-      expect(subject.createBreakdownsUsingLineItemData$).toBeObservable(
+      expect(effects.createBreakdownsUsingLineItemData$).toBeObservable(
         hot('-a', {
           a: CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' }),
         })
@@ -1121,8 +1122,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createLaborPayloadModelUsingLineItemFailure action on error received from server', () => {
       const closeoutService = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
 
@@ -1130,7 +1129,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.createLaborPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.saveLaborUsingLineItemData$).toBeObservable(
+      expect(effects.saveLaborUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createLaborPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1157,8 +1156,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createEquipmentPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveEquipment').and.returnValue(responseStub);
 
@@ -1166,7 +1163,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.createEquipmentPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.saveEquipmentUsingLineItemData$).toBeObservable(
+      expect(effects.saveEquipmentUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1189,7 +1186,9 @@ describe('CloseoutEffects', () => {
 
       expect(subject.saveSubUsingLineItemData$).toBeObservable(
         hot('--(ab)', {
-          a: CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data: <any>{ id: '123', estimateId: 'estId' } }),
+          a: CloseoutActions.createSubPayloadModelUsingLineItemSuccess({
+            data: <any>{ id: '123', estimateId: 'estId' },
+          }),
           b: CloseoutActions.createLineItemPayload({ estimateId: 'estId' }),
         })
       );
@@ -1201,12 +1200,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.saveSubPayloadModelUsingLineItem({ data: <any>{ id: 1 } }),
       });
 
-      expect(subject.saveSubUsingLineItemData$).toBeObservable(
+      expect(effects.saveSubUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1246,12 +1244,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateSubPayloadModelUsingLineItem({ data: <any>{ id: 1 }, estimateId: 'estId' }),
       });
 
-      expect(subject.updateSubUsingLineItemData$).toBeObservable(
+      expect(effects.updateSubUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1286,12 +1283,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateQuoteSubPayloadModelUsingLineItem({ data: <any>{ id: 11 }, estimateId: 'estId' }),
       });
 
-      expect(subject.updateQuoteUsingLineItemData$).toBeObservable(
+      expect(effects.updateQuoteUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1318,8 +1314,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createLaborPayloadModelUsingLineItemFailure action on error received from server', () => {
       const closeoutService = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(closeoutService, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
 
@@ -1327,7 +1321,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.createLaborPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.saveLaborUsingLineItemData$).toBeObservable(
+      expect(effects.saveLaborUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createLaborPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1354,8 +1348,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createEquipmentPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveEquipment').and.returnValue(responseStub);
 
@@ -1363,7 +1355,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.createEquipmentPayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.saveEquipmentUsingLineItemData$).toBeObservable(
+      expect(effects.saveEquipmentUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1403,12 +1395,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateSubPayloadModelUsingLineItem({ data: <any>{ id: 1 }, estimateId: 'estId' }),
       });
 
-      expect(subject.updateSubUsingLineItemData$).toBeObservable(
+      expect(effects.updateSubUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1439,12 +1430,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'updateMaterialPricingUsingLineItemData').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateMaterialPricingModelUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateMaterialFinalPricingUsingLineItemData$).toBeObservable(
+      expect(effects.updateMaterialFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1475,12 +1465,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'updateLaborPricingUsingLineItemData').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateLaborPricingModelUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateLaborFinalPricingUsingLineItemData$).toBeObservable(
+      expect(effects.updateLaborFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1511,12 +1500,11 @@ describe('CloseoutEffects', () => {
       spyOn(closeoutService, 'adjustRentalEquipmentUsingLineItemData').and.returnValue(responseStub);
 
       TestBed.inject(CloseoutFacade);
-      const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
         a: CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateRentalEquipmentFinalPricingUsingLineItemData$).toBeObservable(
+      expect(effects.updateRentalEquipmentFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1543,8 +1531,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createBreakdownPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
 
@@ -1552,7 +1538,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateGlobalFactorsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.updateGlobalFactorBreakdownsUsingLineItemData$).toBeObservable(
+      expect(effects.updateGlobalFactorBreakdownsUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1579,8 +1565,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createBreakdownPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
 
@@ -1588,7 +1572,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.updateDrawingBreakdownsUsingLineItemData$).toBeObservable(
+      expect(effects.updateDrawingBreakdownsUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1615,8 +1599,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createBreakdownPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveBreakdownUsingLineItemData').and.returnValue(responseStub);
 
@@ -1624,7 +1606,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateWbsBreakdownsModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.updateWbsBreakdownsUsingLineItemData$).toBeObservable(
+      expect(effects.updateWbsBreakdownsUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1653,8 +1635,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createGeneralExpensePayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveGeneralExpense').and.returnValue(responseStub);
 
@@ -1662,7 +1642,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.createGeneralExpensePayloadModelUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.saveGeneralExpenseUsingLineItemData$).toBeObservable(
+      expect(effects.saveGeneralExpenseUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1690,8 +1670,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createFinalPricingPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'adjustSubContractorUsingLineItemData').and.returnValue(responseStub);
 
@@ -1699,7 +1677,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateSubContractorsFinalPricingUsingLineItemData$).toBeObservable(
+      expect(effects.updateSubContractorsFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1727,8 +1705,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createFinalPricingPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'updateFinalPricingTotalsUsingLineItemData').and.returnValue(responseStub);
 
@@ -1736,7 +1712,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateTotalsUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateFinalPricingTotalsUsingLineItemData$).toBeObservable(
+      expect(effects.updateFinalPricingTotalsUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1800,8 +1776,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit startLaborUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'saveLaborUsingLineItemData').and.returnValue(responseStub);
 
@@ -1809,7 +1783,7 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.startLaborUsingLineItem({ data: <any>{}, estimateId: 'estId' }),
       });
 
-      expect(subject.startReviewUsingLineItemData$).toBeObservable(
+      expect(effects.startReviewUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.startLaborUsingLineItemFailure({ error: 'error' }) })
       );
     });
@@ -1837,8 +1811,6 @@ describe('CloseoutEffects', () => {
 
     it('should emit createFinalPricingPayloadModelUsingLineItemFailure action on error received from server', () => {
       const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
       const responseStub = cold('#', null, 'error');
       spyOn(serviceStub, 'adjustGeneralExpenseUsingLineItemData').and.returnValue(responseStub);
 
@@ -1846,9 +1818,43 @@ describe('CloseoutEffects', () => {
         a: CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({ data: <any>{} }),
       });
 
-      expect(subject.updateGeneralExpenseFinalPricingUsingLineItemData$).toBeObservable(
+      expect(effects.updateGeneralExpenseFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
+  });
+
+  it('should log error in apiErrorRaise method for HttpErrorResponse instance', () => {
+    const closeoutService = TestBed.inject(CloseoutService);
+    const errorResponse = new HttpErrorResponse({
+      error: '404 error',
+      status: 404,
+      statusText: 'Not Found',
+    });
+    closeoutService.saveLabor = () => throwError(errorResponse);
+    spyApiErrorRaise.and.callThrough();
+
+    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+    expect(effects.startReview$).toBeObservable(
+      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+    );
+    expect(effects.errorMessage.error).toBe('"Http failure response for (unknown url): 404 Not Found"');
+    expect(effects.errorMessage.customText).toBe('Backend returned error message in action: StartLabor.');
+  });
+
+  it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
+    const closeoutService = TestBed.inject(CloseoutService);
+    const errorResponse = new ErrorEvent('ERROR', { error: 400, message: 'error message' });
+    closeoutService.saveLabor = () => throwError(errorResponse);
+    spyApiErrorRaise.and.callThrough();
+
+    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+    expect(effects.startReview$).toBeObservable(
+      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+    );
+    expect(effects.errorMessage.error).toBe('"error message"');
+    expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
   });
 });
