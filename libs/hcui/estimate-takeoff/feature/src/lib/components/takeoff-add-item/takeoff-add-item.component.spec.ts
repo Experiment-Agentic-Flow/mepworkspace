@@ -462,6 +462,40 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(spyOnBuildLineItemWithAF).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
     });
+
+    it('should set showBusy on true when the addTakeoffForm is valid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(true);
+    });
+
+    it('should set showBusy on false when the addTakeoffForm is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+      
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(false);
+    });
   });
 
   describe('Sizes', () => {
