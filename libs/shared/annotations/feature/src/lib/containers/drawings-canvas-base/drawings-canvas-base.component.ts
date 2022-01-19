@@ -339,7 +339,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       const result = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
-      if (result.some((annotation) => this.canvasManager.isPotentialCount(annotation))) {
+      if (result.some((annotation) =>  AnnotationObjectInfo.prototype.isPotentialCount(annotation))) {
         this.updateCounted(annotationGroups);
       }
       this.annotationGroups = annotationGroups;

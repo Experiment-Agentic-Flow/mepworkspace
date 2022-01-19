@@ -10,7 +10,12 @@ import { AnnotationsConstants } from '../config/annotation-constants';
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationObjectInfo {
+export class AnnotationObjectInfo {  
+  private potentialCountGroupTypes = [
+    AnnotationsConstants.GROUP_TYPE.pointGroup,
+    AnnotationsConstants.GROUP_TYPE.searchResults,
+  ];
+
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
       return false;
@@ -29,6 +34,10 @@ export class AnnotationObjectInfo {
 
   isLinked(obj: Annotation) {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
+  }
+  
+  isPotentialCount(annotation: any): boolean {
+    return this.potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   static isWorkspace(obj: { groupType: string }) {

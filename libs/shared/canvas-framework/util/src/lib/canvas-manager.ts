@@ -64,11 +64,6 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
-  private potentialCountGroupTypes = [
-    AnnotationsConstants.GROUP_TYPE.pointGroup,
-    AnnotationsConstants.GROUP_TYPE.searchResults,
-  ];
-
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -1899,7 +1894,6 @@ export class CanvasManager {
       const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
       newShape.reviewCircle = true;
       this.utilities.setObjectSpecialStyle(newShape);
-      //Utilities.setObjectSelectionBehavior(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
@@ -1932,16 +1926,12 @@ export class CanvasManager {
     const countedAnnoations = [];
 
     annotations.forEach((annoation) => {
-      if (annoation.type !== 'circleReview' && this.potentialCountGroupTypes.includes(annoation.groupType)) {
+      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.annotationObjectInfo.isPotentialCount(annoation)) {
         countedAnnoations.push(annoation);
       }
     });
 
     return countedAnnoations;
-  }
-
-  public isPotentialCount(annotation: any): boolean {
-    return this.potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   getObjectsByGroupId(groupId: any) {

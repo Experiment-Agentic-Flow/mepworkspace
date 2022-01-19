@@ -437,4 +437,30 @@ describe('AnnotationObjectInfo', () => {
       expect(result.top).toBe(36);
     });
   });
+
+  describe('isPotentialCount', () => {
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) =>
+      it(`should be true if group_type is ${groupType}`, () => {
+        const annotation = {
+          groupType: groupType,
+        };
+        expect(annotationObjectInfo.isPotentialCount(annotation)).toEqual(true);
+      })
+    );
+
+    Object.keys(AnnotationsConstants.GROUP_TYPE).forEach((groupType) => {
+      if (
+        groupType != AnnotationsConstants.GROUP_TYPE.pointGroup &&
+        groupType != AnnotationsConstants.GROUP_TYPE.searchResults
+      ) {
+        it(`should be false if group_type is ${groupType}`, () => {
+          const annotation = {
+            groupType: groupType,
+          };
+          expect(annotationObjectInfo.isPotentialCount(annotation)).toEqual(false);
+        });
+      }
+    });
+  });
+
 });

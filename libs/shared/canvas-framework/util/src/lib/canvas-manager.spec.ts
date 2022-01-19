@@ -1964,26 +1964,6 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should invoke CallbackHandler with reviewAnnotationsDrawnCallback', () => {
-        const reviewAnnotations = [];
-        fabricCircle.reviewCircle = true;
-        resultsToDraw.matches.forEach((result) => {
-          fabricCircle.className = result.className;
-          reviewAnnotations.push(fabricCircle);
-        });
-
-        const invocation = {
-          name: Constants.CALLBACK.reviewAnnotationsDrawnCallback,
-          type: 'notify',
-          data: { reviewAnnotations: reviewAnnotations },
-        };
-
-        const invokeSpy = spyOn(CallbackHandler, 'invoke');
-
-        canvasManager.drawReviewResults(resultsToDraw);
-
-        expect(invokeSpy).toHaveBeenCalledWith(invocation);
-      });
     });
   });
 
@@ -2173,31 +2153,6 @@ describe('CanvasManager', () => {
         };
         expect(value).toEqual(count);
       });
-    });
-  });
-
-  describe('isPotentialCount', () => {
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) =>
-      it(`should be true if group_type is ${groupType}`, () => {
-        const annotation = {
-          groupType: groupType,
-        };
-        expect(canvasManager.isPotentialCount(annotation)).toEqual(true);
-      })
-    );
-
-    Object.keys(AnnotationsConstants.GROUP_TYPE).forEach((groupType) => {
-      if (
-        groupType != AnnotationsConstants.GROUP_TYPE.pointGroup &&
-        groupType != AnnotationsConstants.GROUP_TYPE.searchResults
-      ) {
-        it(`should be false if group_type is ${groupType}`, () => {
-          const annotation = {
-            groupType: groupType,
-          };
-          expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
-        });
-      }
     });
   });
 
