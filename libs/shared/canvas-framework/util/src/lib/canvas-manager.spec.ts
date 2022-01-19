@@ -214,6 +214,15 @@ describe('CanvasManager', () => {
       ],
     }).inject(CanvasManager);
   });
+  
+  let initOptions;
+  beforeEach(() => {
+    initOptions = {
+      keybindings: Config.keybindings,
+      snapAngles: Config.snapAngles,
+      callback: CallbackHandler.invoke,
+    };
+  });
 
   function buildDocs(length) {
     const annotationDocuments = [
@@ -260,15 +269,6 @@ describe('CanvasManager', () => {
   });
 
   describe('init', () => {
-    let initOptions;
-    beforeEach(() => {
-      initOptions = {
-        keybindings: Config.keybindings,
-        snapAngles: Config.snapAngles,
-        callback: CallbackHandler.invoke,
-      };
-    });
-
     it('should bind event handlers', () => {
       canvasManager.init(initOptions);
 
@@ -1656,7 +1656,7 @@ describe('CanvasManager', () => {
           }
         }
 
-        canvasManager.init({ showPointText: true });
+        canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
 
         expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
@@ -1677,7 +1677,7 @@ describe('CanvasManager', () => {
           }
         }
 
-        canvasManager.init({ showPointText: true });
+        canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
 
         expect(Decoration.drawText).not.toHaveBeenCalled();
