@@ -28,7 +28,7 @@ export class AutocountFacade {
   deletePatternSearch(searchId: string) {
     this.store.dispatch(AutocountActions.deletePatternSearch(searchId));
   }
-  
+
   deletePatternSubSearch(searchId: string, subSearchId: string) {
     this.store.dispatch(AutocountActions.deletePatternSubSearch(searchId, subSearchId));
   }
@@ -51,5 +51,9 @@ export class AutocountFacade {
 
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, counts }));
+  }
+
+  repeatSearches(searchIds: string[], targets: { fileUrl: string }[]) {
+    this.store.dispatch(AutocountActions.repeatSearches(searchIds, targets));
   }
 }

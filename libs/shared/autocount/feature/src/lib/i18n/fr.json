@@ -57,7 +57,8 @@
     "repeatSearchLabel": "Répéter la recherche",
     "commentLabel": "Choisissez les recherches que vous souhaitez répéter, puis sélectionnez les dessins sur lesquels vous souhaitez effectuer une recherche",
     "previousSearchesLabel": "Recherches précédentes",
-    "drawingsLabel": "Dessins"
+    "drawingsLabel": "Dessins",
+    "repeatSearchesToaster": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
   "deleteConfirmation": {
     "title": "Confirmer les modifications",
