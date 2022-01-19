@@ -23,9 +23,15 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { Count, ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  DeletePreventedCallbackData,
+  SaveWorkspaceCallbackData,
+  TOOLS,
+} from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -107,7 +113,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
-  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(map(value => value.length!==0), distinctUntilChanged());
+  showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
+    map((value) => value.length !== 0),
+    distinctUntilChanged()
+  );
 
   isMultiPageRunPanelOpen = false;
 
@@ -115,7 +124,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
-  
+
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -329,6 +338,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((scale) => (this.currentScale = scale));
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      const result = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
+      if (result.some((annotation) => this.canvasManager.isPotentialCount(annotation))) {
+        this.updateCounted(annotationGroups);
+      }
       this.annotationGroups = annotationGroups;
       this.isMergeToastShown = false;
       this.updateAnnotationFilterCategories();
@@ -409,13 +422,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         );
       });
 
-    combineLatest([
-      this.isAutoCountSearchPatternVisible$,
-      this.isAutoCountSearchResultVisible$,
-    ])
-      .pipe(takeWhile(() => this.alive), skip(1))
+    combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
+      .pipe(
+        takeWhile(() => this.alive),
+        skip(1)
+      )
       .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
-        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible)
+        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
       });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
@@ -426,16 +439,45 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.selectedSearchId = selectedSearchId;
     });
 
-    combineLatest([this.stateService.activeDrawingSearches$, this.stateService.isCountedUpdated$, this.canvasManager.loadedDrawingUrl$])
+    combineLatest([
+      this.stateService.activeDrawingSearches$,
+      this.stateService.isCountedUpdated$,
+      this.canvasManager.loadedDrawingUrl$,
+    ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl]) => {
         const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
-        if (!isCountedUpdated && isActiveDrawingLoaded ) {
+        if (!isCountedUpdated && isActiveDrawingLoaded) {
           this.activeDrawingSearches = activeDrawingSearches;
-          this.updateCounted();
+          this.updateCounted(this.annotationGroups);
         }
       });
-    
+  }
+
+  private getDifferenceBetweenOldAndNewAnnotationsByPosition(
+    oldAnnotationGroups: AnnotationGroup[],
+    newAnnotationGroups: AnnotationGroup[]
+  ): Annotation[] {
+    const oldAnnotations: Annotation[] = [];
+    const newAnnotations: Annotation[] = [];
+    oldAnnotationGroups?.forEach((annotationGroup) => {
+      oldAnnotations.push(...annotationGroup.annotations);
+    });
+    newAnnotationGroups.forEach((annotationGroup) => {
+      newAnnotations.push(...annotationGroup.annotations);
+    });
+
+    // A comparer annotation by position.
+    const isSame = (a, b) => a.left == b.left && a.top == b.top;
+    // Get items that only occur in the left array,
+    // using the compareFunction to determine equality.
+    const onlyInLeft = (left, right, compareFunction) =>
+      left.filter((leftValue) => !right.some((rightValue) => compareFunction(leftValue, rightValue)));
+
+    const onlyInOld = onlyInLeft(oldAnnotations, newAnnotations, isSame);
+    const onlyInNew = onlyInLeft(newAnnotations, oldAnnotations, isSame);
+
+    return [...onlyInOld, ...onlyInNew];
   }
 
   private configAutoCountToaster(
@@ -478,7 +520,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   streamActiveCanvasCommand() {
     this.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe((command) => {
-      if (command?.category === TOOL_CATEGORY.annotations){
+      if (command?.category === TOOL_CATEGORY.annotations) {
         this.cancelMerge();
       }
 
@@ -586,7 +628,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
     this.activeCommand = command;
-    this.annotationsFacade.setActiveCanvasCommand(command);    
+    this.annotationsFacade.setActiveCanvasCommand(command);
   }
 
   onToolSelected(command: CanvasCommand) {
@@ -596,8 +638,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.setActiveCommand(command);
 
-    if (command.id === "canvasDrawingCompare") {
-      this.showDrawingComparePopup()
+    if (command.id === 'canvasDrawingCompare') {
+      this.showDrawingComparePopup();
     }
   }
 
@@ -616,7 +658,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
     this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    if (scaleData.newScale?.scaleType !== ScaleType.NoScale && scaleData.previousScale?.scaleType !== ScaleType.NoScale) {
+    if (
+      scaleData.newScale?.scaleType !== ScaleType.NoScale &&
+      scaleData.previousScale?.scaleType !== ScaleType.NoScale
+    ) {
       const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
       this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
     }
@@ -785,9 +830,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.deleteAnnotationCallBack: {
         this.deleteAnnotationGroup(event.data);
-        if (this.canvasManager.isPotentialCount(event.data)){
-          this.updateCounted();
-        }   
         break;
       }
       case CANVAS_CALLBACK.deletePreventedCallBack: {
@@ -803,18 +845,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        let groupId = "";
+        let groupId = '';
 
-        if (event.data?.targetObject?.groupId){
+        if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
-        }
-        else if(event.data?.group?.length > 0){
+        } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
         }
 
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects || []);
-        const selectedAnnotationIds = [...event.data?.targetObject?._objects?.map(x => x.id) || [], event.data?.targetObject?.id].filter(x => x!== undefined);
+        const selectedAnnotationIds = [
+          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
+          event.data?.targetObject?.id,
+        ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
         this.isAnnotationPropertiesOpen.next(true);
         break;
@@ -838,9 +882,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
-      case CANVAS_CALLBACK.updateCountCallback:        
-        this.updateCounted();
-        break;  
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
         break;
@@ -876,7 +917,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     switch (event?.action) {
       case 'save': {
-        if (!event.data.options.isNew && event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+        if (
+          (!event.data.options.isNew &&
+            event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) ||
+          event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup
+        ) {
           this.isAnnotationPropertiesOpen.next(false);
           this.annotationsFacade.clearSelectedAnnotationIds();
         }
@@ -890,9 +935,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
-          if (Array.isArray(objects) && objects.some(annotation => this.canvasManager.isPotentialCount(annotation))) {
-            this.updateCounted();
-          }   
         }
         break;
       }
@@ -955,7 +997,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private saveAnnotationGroups(saveObjects, actionType) {
     const annotationGroupSaveObjects = [];
 
-    saveObjects.forEach(saveObject => {
+    saveObjects.forEach((saveObject) => {
       const objects = saveObject.command.objects;
       if (objects?.length < 1) {
         return;
@@ -964,12 +1006,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const isLinked = Boolean(objects[0].takeoffId);
 
       if (!isLinked) {
-        annotationGroupSaveObjects.push(
-          {
-            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
-            crudOperation: saveObject.crudOperation,
-            actionType: actionType
-          });
+        annotationGroupSaveObjects.push({
+          annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
+          crudOperation: saveObject.crudOperation,
+          actionType: actionType,
+        });
       }
     });
 
@@ -1141,8 +1182,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.setActiveCommand(autoCountTool);
   }
-  
-  activateMultiPageRunTool(): void {    
+
+  activateMultiPageRunTool(): void {
     this.setMultiPageRunToaster(true);
   }
 
@@ -1171,7 +1212,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
   }
 
-  cancelMerge(){
+  cancelMerge() {
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
@@ -1380,21 +1421,30 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
-   const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
-   this.setActiveCommand(command);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
+    this.setActiveCommand(command);
   }
 
-
-  private updateCounted() { 
-    if (!this.activeDrawingSearches?.some(search => search.isDone)) {
+  private updateCounted(annotationGroups: AnnotationGroup[]) {
+    if (!annotationGroups || !this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
-    }   
-    this.stateService.updateCounts(this.activeDrawing?.rasterImagePath, this.canvasManager.getExistingCounts()) 
+    }
+    const annotations: Annotation[] = [];
+    annotationGroups.forEach((annotationGroup) => {
+      annotations.push(...annotationGroup.annotations);
+    });
+
+    this.stateService.updateCounts(
+      this.activeDrawing?.rasterImagePath,
+      this.canvasManager.getExistingCounts(annotations)
+    );
   }
 
   showDrawingComparePopup() {
     this.isDrawingCompareListDialogVisible = true;
-    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings?.filter(drawing => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id)));
+    this.drawingCompareList$ = this.drawingsFacade.allDrawings$.pipe(
+      map((drawings) => drawings?.filter((drawing) => drawing.isDigitalDrawing && drawing.id !== this.activeDrawing.id))
+    );
   }
 
   onDrawingSelectedToCompare(e: Drawing) {

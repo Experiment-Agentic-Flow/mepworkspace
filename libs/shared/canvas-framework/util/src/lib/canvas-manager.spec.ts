@@ -1183,13 +1183,13 @@ describe('CanvasManager', () => {
     [true, false].forEach((value) => {
       it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
-        
+
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
     });
   });
-  
+
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -1204,10 +1204,8 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
-
     });
     it('should not call bindObjectDecorations ', () => {
-
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
       canvasManager.togglePointText(true);
       spyOn(canvasManager, 'bindObjectDecorations');
@@ -1216,7 +1214,6 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
-
     });
   });
 
@@ -2132,20 +2129,22 @@ describe('CanvasManager', () => {
 
   describe('getExistingCounts', () => {
     it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]);
+      const annotations = [
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation, left: 100, top: 100 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 150, top: 150 },
+      ];
 
-      const counts = canvasManager.getExistingCounts();
+      const counts = canvasManager.getExistingCounts(annotations);
 
       expect(counts).toBeTruthy();
       expect(counts.length).toEqual(0);
     });
 
     it('should return list with counts ', () => {
-      const countedByType = [
-        { width: 100, height: 100 },
-        { width: 200, height: 200 },
+      const annotations = [
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100, height: 100 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150, height: 150 },
       ];
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue(countedByType);
 
       const coords = {
         left: 20,
@@ -2160,17 +2159,17 @@ describe('CanvasManager', () => {
 
       spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
 
-      const counts = canvasManager.getExistingCounts();
+      const counts = canvasManager.getExistingCounts(annotations);
 
       expect(counts).toBeTruthy();
       expect(counts.length).toEqual(2);
 
       counts.forEach((value, index) => {
         const count: Count = {
-          centerX: calculatedCoords.x + countedByType[index].width / 2,
-          centerY: calculatedCoords.y + countedByType[index].height / 2,
-          height: countedByType[index].height,
-          width: countedByType[index].width,
+          centerX: calculatedCoords.x + annotations[index].width / 2,
+          centerY: calculatedCoords.y + annotations[index].height / 2,
+          height: annotations[index].height,
+          width: annotations[index].width,
         };
         expect(value).toEqual(count);
       });
@@ -2199,44 +2198,6 @@ describe('CanvasManager', () => {
           expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
         });
       }
-    });
-  });
-
-  describe('loadAnnotationsWithoutRefresh', () => {
-    [null, undefined].forEach((annotations) =>
-      it('should not call updateCountCallback without annotation', () => {
-        canvasManager.loadAnnotationsWithoutRefresh(annotations, '_defaultSelectedId_');
-        expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
-      const objects = [
-        { left: 100, top: 100 },
-        { left: 200, top: 200 },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
-      spyOn(canvasManager, 'enlivenObjects').and.returnValue(objects);
-
-      canvasManager.loadAnnotationsWithoutRefresh(objects, null);
-      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
-    });
-
-    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
-      const objects = [
-        { left: 100, top: 100 },
-        { left: 200, top: 200 },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
-
-      const enlivenedObjects = [
-        { left: 150, top: 150, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-        { left: 250, top: 250, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
-      ];
-      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
-
-      canvasManager.loadAnnotationsWithoutRefresh(enlivenedObjects, null);
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.updateCountCallback);
     });
   });
 
