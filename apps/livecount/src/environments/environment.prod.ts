@@ -30,7 +30,8 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
-  drawingTrimbleConversionURI: 'https://livecount.trimble.com/conversion',
+  trimbleConversionURI: 'https://livecount.trimble.com/conversion',
+  trimbleNotificationsURI: 'https://livecount.trimble.com/signalr',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.com/notifications',
@@ -43,7 +44,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
