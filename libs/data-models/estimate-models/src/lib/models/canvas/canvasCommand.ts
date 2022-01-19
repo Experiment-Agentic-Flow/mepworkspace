@@ -79,12 +79,15 @@ export enum COMMAND {
   toggleShadows = 'toggleShadows',
   toggleCrosshair = 'toggleCrosshair',
   togglePolar = 'togglePolar',
+  togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
   endRun = 'endRun',
+  endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
+  updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
@@ -143,7 +146,7 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
-  endRunCallBack = 'endRunCallBack',
+  endRunCallBack = 'endRunCallBack',  
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',
@@ -166,6 +169,7 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
+  updateCountCallback = 'updateCountCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

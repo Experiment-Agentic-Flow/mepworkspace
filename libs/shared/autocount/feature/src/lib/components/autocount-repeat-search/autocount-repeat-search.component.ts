@@ -37,6 +37,14 @@ export class AutocountRepeatSearchComponent {
   }
 
   onSearch() {
+    const searchIds = this.searchesList.selectedItemKeys.map((id) => id);
+    const targets: { fileUrl: string }[] = this.drawingsList.selectedItemKeys.map((url) => {
+      return {
+        fileUrl: url,
+      };
+    });
+    this.autocountFacade.repeatSearches(searchIds, targets);
+
     this.reset();
   }
 

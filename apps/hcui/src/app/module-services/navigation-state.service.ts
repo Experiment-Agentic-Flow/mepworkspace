@@ -56,6 +56,6 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/blueMidBkg_logoOnly.svg';
+    return '../assets/images/trimble-estimation-mep-logo.svg';
   }
 }

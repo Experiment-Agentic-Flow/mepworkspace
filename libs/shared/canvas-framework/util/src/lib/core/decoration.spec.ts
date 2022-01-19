@@ -4,6 +4,7 @@ import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotatio
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import Calculate from './calculate';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -110,7 +111,7 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = true;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'adderDecoration';
+            decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
 
             objWithDecorations.showDecorations(true);
 
@@ -127,7 +128,7 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'adderDecoration';
+            decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
 
             objWithDecorations.showDecorations(true);
 
@@ -144,7 +145,24 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = true;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'elevationDecoration';
+            decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
+
+            objWithDecorations.showDecorations(true);
+
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+          });
+
+          it('show text decoration', function () {
+            objWithDecorations.elevation = 1;
+            Config.showPointText = true;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = 'textDecoration';
 
             objWithDecorations.showDecorations(true);
 
@@ -161,7 +179,7 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'elevationDecoration';
+            decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
 
             objWithDecorations.showDecorations(true);
 
@@ -178,7 +196,7 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'crossPoint';
+            decorations[0].specialType = DecorationSpecialTypes.crossPoint;
 
             objWithDecorations.showDecorations(true);
 
@@ -197,7 +215,7 @@ describe('Decoration', () => {
             Config.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
-            decorations[0].specialType = 'crossPoint';
+            decorations[0].specialType = DecorationSpecialTypes.crossPoint;
 
             objWithDecorations.showDecorations(true, true);
 
@@ -232,7 +250,7 @@ describe('Decoration', () => {
         });
 
         it('if decoration is cross point, should do nothing', function () {
-          decorations[0].specialType = 'crossPoint';
+          decorations[0].specialType = DecorationSpecialTypes.crossPoint;
 
           objWithDecorations.showDecorations(false);
 
@@ -248,6 +266,7 @@ describe('Decoration', () => {
           describe('if showing adder and elevation', function () {
             beforeEach(function () {
               Config.showAdderAndElevation = true;
+              decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
             });
 
             it('should show decoration if it is NOT visible', function () {
@@ -410,13 +429,13 @@ describe('Decoration', () => {
 
   describe('updateDecorationText', () => {
     [
-      {specialType: 'lengthDecoration', isChanged: true},
-      {specialType: 'areaDecoration', isChanged: true},
-      {specialType: 'perimeterDecoration', isChanged: true},
-      {specialType: 'adderDecoration', isChanged: true},
-      {specialType: 'elevationDecoration', isChanged: false},
-      {specialType: 'textDecoration', isChanged: false},
-      {specialType: 'linkDecoration', isChanged: false},
+      {specialType: DecorationSpecialTypes.lengthDecoration, isChanged: true},
+      {specialType: DecorationSpecialTypes.areaDecoration, isChanged: true},
+      {specialType: DecorationSpecialTypes.perimeterDecoration, isChanged: true},
+      {specialType: DecorationSpecialTypes.adderDecoration, isChanged: true},
+      {specialType: DecorationSpecialTypes.elevationDecoration, isChanged: false},
+      {specialType: DecorationSpecialTypes.textDecoration, isChanged: false},
+      {specialType: DecorationSpecialTypes.linkDecoration, isChanged: false},
       {specialType: 'default', isChanged: false}
     ].forEach(({specialType, isChanged}) => {
       it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {

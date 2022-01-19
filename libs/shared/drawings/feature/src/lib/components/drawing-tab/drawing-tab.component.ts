@@ -1,9 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
+import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs/operators';
 import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
 
 @Component({
@@ -11,36 +10,24 @@ import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
-export class DrawingTabComponent implements OnInit{
+
+export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
-  @Input() drawingsAndConversions: any[];
-  @Input() uploadHeaders;
-  @Input() uploadUrl;
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
-  @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
-  @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   drawingSearchText;
-  isUploadDrawingModalVisible = false;
-  showLiveCountFeatures = false;
-  enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
+  enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
-  constructor(private stateService: StateService){
+  constructor(private stateService: StateService) {
   }
 
-  ngOnInit() {
-    this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
-      this.showLiveCountFeatures = lcFeatures;
-    });
-  }
-
-    onDeleteClicked(item, $event){
-    const drawing : DrawingListModel = item;
+  onDeleteClicked(item, $event) {
+    const drawing: DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
     $event.stopPropagation();
   }
@@ -56,22 +43,6 @@ export class DrawingTabComponent implements OnInit{
     }
   }
 
-  handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.fileUploadComplete.emit(event);
-  }
-
-  handleFileUploadError(event: FileUploadErrorEvent) {
-    this.fileUploadError.emit(event)
-  }
-
-  openUploadModal = () => {
-    this.isUploadDrawingModalVisible = true;
-  }
-
-  closeUploadModal(e) {
-    this.isUploadDrawingModalVisible = false;
-  }
-
   handleDrawingSearch(searchText) {
     this.drawingSearchText = searchText;
     this.drawingSearchChanged.emit(searchText);
@@ -83,15 +54,20 @@ export class DrawingTabComponent implements OnInit{
   }
 
   onCloseDrawingSelect() {
-    if ( this.isUploadDrawingModalVisible ) {
-      // Don't close the drawing dropdown after upload dialog closes (this also avoids resetting search text)
-      // This is a total hack but the upload dialog should be going away and replaced with a new upload solution
+    if (this.drawingSearchText !== "") {
+      this.clearDrawingSearch();
+    }
+  }
+
+  openDrawingSelector() {
+    if (!this.isDisabled) {
       this.drawingsSelect.open();
     }
-    else {
-      if ( this.drawingSearchText !== "" ) {
-        this.clearDrawingSearch();
-      }
+  }
+
+  closeDrawingSelector() {
+    if (!this.isDisabled) {
+      this.drawingsSelect.close();
     }
   }
 }

@@ -3,16 +3,19 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   ConvertDrawing,
+  ConvertDrawingError,
   DeleteDrawing,
   DeleteDrawings,
+  DrawingCreated,
   EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
@@ -36,13 +39,21 @@ import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
+  let trimbleNotificationsService: TrimbleNotificationsService;
+  let stateService: StateService;
 
   beforeEach(() => {
-    const stateService = MockService(StateService);
+    stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
+    stateService.useTrimbleConversionService$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
+
+    trimbleNotificationsService = MockService(TrimbleNotificationsService);
+    trimbleNotificationsService.drawingCreated$ = NEVER;
+    trimbleNotificationsService.conversionError$ = NEVER;
+    spyOnAllFunctions(trimbleNotificationsService);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
@@ -50,7 +61,51 @@ describe('DrawingsFacade', () => {
         provideMockStore(),
         { provide: StateService, useFactory: () => stateService },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
       ],
+    });
+  });
+
+  describe('if using trimble conversion service', () => {
+    beforeEach(() => {
+      stateService.useTrimbleConversionService$ = of(true);
+    });
+
+    it('should start notifications connection', () => {
+      TestBed.inject(DrawingsFacade);
+      expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+    });
+
+    it('should dispatch DrawingCreated on drawingCreated$ notifications', () => {
+      const drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+      trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      TestBed.inject(DrawingsFacade);
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did1', 'eid1', false));
+
+      drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did2', 'eid2', true));
+    });
+
+    it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
+      const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string; }>()
+      trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      TestBed.inject(DrawingsFacade);
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did1', ''));
+
+      conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did2', ''));
     });
   });
 

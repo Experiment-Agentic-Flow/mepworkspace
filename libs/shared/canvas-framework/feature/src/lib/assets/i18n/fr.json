@@ -16,6 +16,7 @@
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
     "paste": "Coller",
+    "multiPageRun": "Multipage exécution",
     "adder": {
       "enable": "Activer les additionneurs",
       "disable": "Désactiver les additionneurs"
@@ -23,6 +24,15 @@
     "elevation": {
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
+    }
+  },
+  "showPointText": "Afficher le texte de puce",
+  "hidePointText": "Masquer le texte de puce",
+  "toast": {
+    "warning": {
+      "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",
+      "cannotBothBeLinked": "Impossible de terminer la fusion. Veuillez sélectionner une annotation dissociée du même type pour terminer la fusion.",
+      "cannotBeSelf": "Impossible de fusionner l'annotation avec elle-même. Veuillez sélectionner une annotation différente pour terminer la fusion."
     }
   }
 }

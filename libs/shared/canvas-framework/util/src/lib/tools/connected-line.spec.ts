@@ -180,6 +180,7 @@ describe('ConnectedLineTool', () => {
     (workspaceUtil.getDetailScale as jasmine.Spy).and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
     spyOn(Utilities, 'setObjectsSelectionBehavior');
+    Config.showPointText = true;
   });
 
   afterEach(() => {
@@ -191,6 +192,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
     Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+    Config.showPointText = true;
   });
 
   /**
@@ -709,6 +711,7 @@ describe('ConnectedLineTool', () => {
 
       it('should build a circle with new elevation and display crossPoint lines ', () => {
         Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+        Config.showPointText = true;
         const obj = {
           decorations: [{}],
           removeDecorations: jasmine.createSpy('obj.removeDecorations'),

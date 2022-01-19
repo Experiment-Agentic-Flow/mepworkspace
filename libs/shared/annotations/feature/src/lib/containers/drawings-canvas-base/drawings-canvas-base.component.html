@@ -1,14 +1,10 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
+    #drawingTab
     *ngFor="let tab of tabs"
     [drawingsAndScales]="drawingAndScale$ | async"
-    [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
-    [uploadHeaders]="headers$ | async"
-    [uploadUrl]="uploadUrl"
     [isDisabled]="isActiveTakeoff"
-    (fileUploadComplete)="onDrawingUploadComplete($event)"
-    (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     (deleteDrawing)="onDeleteDrawing($event)"
@@ -24,7 +20,7 @@
     [selectedScale]="selectedScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
+    [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
@@ -254,7 +250,7 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
-  
+
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
       id="drawingCompareItemDialog"
@@ -272,7 +268,7 @@
       (onHidden)="cancelDrawingsComparison()"
     >
       <div *dxTemplate="let data of 'content'">
-        <mep-compare-drawings-list 
+        <mep-compare-drawings-list
           [drawingsList]="drawingCompareList$ | async"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
@@ -290,8 +286,10 @@
 </div>
 
 <mep-annotation-properties
-  *ngIf="isAnnotationPanelEnabled$ | async"
+  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block': 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
+  [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async) "
+  [showPointText]="showPointText$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
@@ -312,6 +310,12 @@
 >
 </mep-autocount-toast-component>
 
+<mep-multi-page-run-toast
+  [isShown]="isMultiPageRunPanelOpen"
+  (multiPageRunCancelled)="onMultiPageRunCancelled()"
+>
+</mep-multi-page-run-toast>
+
 <mep-annotation-merge-toast-component
   [isShown]="isMergeToastShown"
   (mergeToastCancelled)="onMergeModeCancelled()"
@@ -323,4 +327,3 @@
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
-
