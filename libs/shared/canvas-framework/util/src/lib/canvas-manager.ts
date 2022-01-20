@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { Annotation, CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -1904,10 +1904,9 @@ export class CanvasManager {
 
   }
 
-  public getExistingCounts(annotations: any[]): Count[] {
+  public getExistingCounts(countableAnnotations: Annotation[]): Count[] {
     const counts: Count[] = [];
-    const countedByType = this.getAllCountedAnnotationByGroupTypes(annotations);
-    countedByType.forEach((counted) => {
+      countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
       const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
       const count: Count = {
@@ -1920,18 +1919,6 @@ export class CanvasManager {
     });
 
     return counts;
-  }
-
-  private getAllCountedAnnotationByGroupTypes(annotations: any[]): any[] {
-    const countedAnnoations = [];
-
-    annotations.forEach((annoation) => {
-      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.annotationObjectInfo.isPotentialCount(annoation)) {
-        countedAnnoations.push(annoation);
-      }
-    });
-
-    return countedAnnoations;
   }
 
   getObjectsByGroupId(groupId: any) {
