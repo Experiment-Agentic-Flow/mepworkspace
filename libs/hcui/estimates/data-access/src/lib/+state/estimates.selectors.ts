@@ -21,8 +21,14 @@ const getWbsTreeList = createSelector(
   }
 );
 
+const getPendingEstimate = createSelector(getEstimatesState, (state) => state.pendingEstimate);
+
+const getPendingEstimateMode = createSelector(getEstimatesState, (state) => state.pendingEstimateMode);
+
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getHasEstimatesWithoutAProject,
   getWbsTreeList,
+  getPendingEstimate,
+  getPendingEstimateMode,
 };

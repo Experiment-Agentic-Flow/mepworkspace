@@ -27,7 +27,7 @@ describe('ProjectsComponent', () => {
     const router: Router = <any>{
       navigateByUrl() {},
     };
-    
+
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
         return {};
@@ -45,7 +45,7 @@ describe('ProjectsComponent', () => {
       },
       langChanges$: of(),
     };
-  
+
     const activatedRouteStub: ActivatedRoute = <any>{
       snapshot: {
         data: {
@@ -57,7 +57,6 @@ describe('ProjectsComponent', () => {
     };
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
-      deleteAllEstimatesForProject(projectId) {},
       clearSelectedEstimate() {},
       hasEstimatesWithoutAProject$: of(true),
     };
@@ -174,34 +173,29 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('delete project is successful', () => {
-    it('should call deleteAllEstimatesForProject if selectedProjectId is truthy', () => {
+  describe('ngOnInit - ProjectStatus.DeleteProjectSuccess', () => {
+    it('should set isDataLoaded=false if projectId is truthy', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
       projectsFacade.selectedProjectId$ = of('56789');
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.isDataLoaded = false;
 
-      fixture.detectChanges();
+      component.isDataLoaded = true;
+
       component.ngOnInit();
 
-      expect(deletAllEstimatesSpy).toHaveBeenCalledWith('56789');
+      expect(component.isDataLoaded).toBeFalsy();
     });
 
-    it('should not call deleteAllEstimatesForProject if selectedProjectId is falsy', () => {
+    it('should not change the value of isDataLoaded if projectId is not truthy', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      projectsFacade.selectedProjectId$ = of(undefined);
-      const stateService = TestBed.inject(StateService);
-      const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.isDataLoaded = false;
+      projectsFacade.selectedProjectId$ = of(null);
+      component.isDataLoaded = true;
 
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
-      expect(component.isDataLoaded).toBe(false);
+      expect(component.isDataLoaded).toBeTruthy();
     });
   });
 
