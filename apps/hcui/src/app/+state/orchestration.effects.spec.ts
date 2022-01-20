@@ -1004,4 +1004,29 @@ describe('Orchestration effects', () => {
       );
     });
   });
+
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Items Success', () => {
+    const estimateLineItem: EstimateLineItem = <any>{
+      estimateId: '123',
+      wbsMetadata: {
+        workBreakdown1: {
+          nodeId: 'nodeId',
+          forestId: 'forestId',
+          treeId: 'treeId',
+        },
+      },
+    };
+
+    actions$ = hot('a', {
+      a: EstimateTakeoffActions.createLineItemsSuccess({
+        lineItems: [estimateLineItem, <any>{}],
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.createLineItemsSuccess$).toBeObservable(
+      hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
+    );
+  });
 });
