@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
 
 describe('CompareDrawingsToolbarComponent', () => {
@@ -30,18 +29,24 @@ describe('CompareDrawingsToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  /* To be uncommented on ticket HON-13260
-  it('should contain the names of the active drawings and the selected drawing that is to be compared', () => {
-    component.activeDrawing = <any>{id: '1', name: 'dummy'};
-    component.selectedDrawingToCompare = <any>{id: '2', name: 'dummy1'};
-    const drawings = fixture.debugElement.nativeElement.querySelector('p');
-    fixture.detectChanges();
-    expect(drawings.textContent).toContain('dummy vs. dummy1');
-  }); */
+  describe('ngOnInit', () => {
+    it('should populate the names of the drawings to be compared', () => {
+      component.originalDrawingName = 'original';
+      component.revisedDrawingName = 'revised';
+      const expected = 'original vs. revised';
+  
+      component.ngOnInit();
+      fixture.detectChanges();
+      const drawings = fixture.debugElement.nativeElement.querySelector('p');
+      
+      expect(drawings.textContent).toContain(expected);
+      expect(component.drawingNamesText).toBe(expected);
+    });
+  });
 
   it('should deactivate the drawing compare mode on click of cancel button', () => {
     spyOn(component.deactivateDrawingCompareMode, 'emit');
     component.cancelDrawingCompare();
-    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled()
+    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
   });
 });
