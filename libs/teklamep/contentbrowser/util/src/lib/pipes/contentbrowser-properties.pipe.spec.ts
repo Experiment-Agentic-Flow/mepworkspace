@@ -4,7 +4,11 @@
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import {
+  ComponentPropertyPathConstants,
+  PropertyConstants,
+  PropertyPath,
+} from '@hcworkspace/teklamep/shared/content-service';
 import { using } from 'jasmine-test-cases';
 import { ContentDataService } from '../content-data.service';
 import { ConnectionType } from '../models/connectionType';
@@ -18,7 +22,7 @@ describe('ContentbrowserPropertiesPipe', () => {
   const noPropValue = '-';
 
   const contentDataServiceStub = {
-    getProperty(source: any, propertyPath: string, isStabiProperty: boolean = false): string {
+    getProperty(source: any, propertyPath: PropertyPath): string {
       return '';
     },
   };
@@ -74,9 +78,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.controlTypePath;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -88,9 +92,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.maximumMediumTemperaturePath;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -102,9 +106,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.connectionType1Path;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -112,13 +116,13 @@ describe('ContentbrowserPropertiesPipe', () => {
     .cases([{}, unknown], [mockedProduct, '6 mm'])
     .it('should return the correct port to port length value', (product, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length1Path, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length1Path)
         .and.returnValue(product['length1'])
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length2Path, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length2Path)
         .and.returnValue(product['length2'])
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength1Path, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength1Path)
         .and.returnValue(product['externalLength1'])
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength2Path, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength2Path)
         .and.returnValue(product['externalLength2']);
 
       const path = PropertyConstants.portToPortLength;
@@ -136,9 +140,9 @@ describe('ContentbrowserPropertiesPipe', () => {
     )
     .it('should return the correct temperature range values', (product, expectedReturnValue) => {
       const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.minimumMediumTemperaturePath, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.minimumMediumTemperaturePath)
         .and.returnValue(product['minimumMediumTemperature'])
-        .withArgs(mockedCatalog, ComponentPropertyPathConstants.maximumMediumTemperaturePath, true)
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.maximumMediumTemperaturePath)
         .and.returnValue(product['maximumMediumTemperature']);
 
       const path = PropertyConstants.temperatureRange;
@@ -157,9 +161,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.pressureStagePath;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -176,9 +180,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.diameter2DescriptionPath;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
@@ -190,9 +194,9 @@ describe('ContentbrowserPropertiesPipe', () => {
       );
       const path = ComponentPropertyPathConstants.maximumPressureDifferencePath;
 
-      const result = pipe.transform(mockedCatalog, path);
+      const result = pipe.transform(mockedCatalog, path.path);
 
-      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path);
       expect(result).toEqual(expectedReturnValue);
     });
 
