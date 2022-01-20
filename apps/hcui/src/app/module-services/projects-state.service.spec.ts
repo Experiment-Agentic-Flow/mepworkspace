@@ -43,19 +43,6 @@ describe('ProjectsFeatureStateService', () => {
     });
   });
 
-  describe('deleteAllEstimatesForProject', () => {
-    it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-
-      const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
-      const subject = TestBed.inject(ProjectsFeatureStateService);
-
-      subject.deleteAllEstimatesForProject('PROJECT_123');
-
-      expect(deleteAllEstimatesSpy).toHaveBeenCalledWith('PROJECT_123');
-    });
-  });
-
   describe('estimatesForProjectStatus$', () => {
     it('should return the status of deleting all estimates for a project', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
