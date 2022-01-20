@@ -10,7 +10,8 @@
     "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search within the existing primary search area",
     "cancelButton": "Cancel",
     "contentReviewOnDrawing": "Review on drawing in progress",
-    "cancelButtonReviewOnDrawing": "End Review"
+    "cancelButtonReviewOnDrawing": "End Review",
+    "secondarySearchAreaOutside": "The secondary search area cannot be outside the defined primary search area. Please draw a rectangle within the area that you have used for your existing primary search."
   },
   "panel": {
     "autoCount": "Auto Count",
