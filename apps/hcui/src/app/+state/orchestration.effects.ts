@@ -322,7 +322,6 @@ export class OrchestrationEffects {
         //get the first item in the list, but all the items should have the wbs populated with the same values
         const estimateLineItem = action.lineItems[0];
         return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem });
-
       })
     )
   );

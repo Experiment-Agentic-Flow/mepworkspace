@@ -1008,6 +1008,7 @@ describe('Orchestration effects', () => {
   it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Items Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
+      workBreakdown1: 'Level x',
       wbsMetadata: {
         workBreakdown1: {
           nodeId: 'nodeId',
