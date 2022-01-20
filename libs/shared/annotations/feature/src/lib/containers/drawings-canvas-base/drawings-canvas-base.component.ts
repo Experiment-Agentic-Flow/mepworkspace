@@ -453,7 +453,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     newAnnotations: Annotation[]
   ): Annotation[] {
     // A comparer annotation by position.
-    const isSame = (a, b) => a.left == b.left && a.top == b.top;
+    const isSame = (a, b) => a.left === b.left && a.top === b.top;
     // Get items that only occur in the left array,
     // using the compareFunction to determine equality.
     const onlyInLeft = (left, right, compareFunction) =>
