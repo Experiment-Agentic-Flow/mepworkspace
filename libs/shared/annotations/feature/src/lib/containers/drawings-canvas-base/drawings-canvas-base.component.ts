@@ -18,6 +18,7 @@ import {
   AnnotationUser,
   defaultKnownLength,
   DEFAULT_LAYER,
+  DrawingCompareConfig,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -150,10 +151,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
 
-  @Output() activateDrawingCompareMode: EventEmitter<boolean> = new EventEmitter<any>();
+  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   isDrawingCompareListDialogVisible = false;
   drawingCompareList$: Observable<Drawing[]>;
-  isDrawingSelectedToCompare = false;
+  revisedDrawingForCompare: Drawing;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -1375,17 +1376,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onDrawingSelectedToCompare(e: Drawing) {
     if (e.id) {
-      this.isDrawingSelectedToCompare = true;
+      this.revisedDrawingForCompare = e;
     }
   }
 
-  cancelDrawingsComparison() {
+  cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
-    this.isDrawingSelectedToCompare = false;
+    this.revisedDrawingForCompare = undefined;
   }
+
   compareDrawings() {
     this.isDrawingCompareListDialogVisible = false;
-    this.activateDrawingCompareMode.emit();
+
+    // Emit to switch to drawing compare canvas view with drawings to compare
+    if (this.activeDrawing && this.revisedDrawingForCompare) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: this.activeDrawing,
+        revisedDrawing: this.revisedDrawingForCompare
+      }
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
   }
 
   onShowRepeatSearch(): void {
