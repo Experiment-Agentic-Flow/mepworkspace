@@ -450,8 +450,8 @@ describe('AnnotationObjectInfo', () => {
 
     Object.keys(AnnotationsConstants.GROUP_TYPE).forEach((groupType) => {
       if (
-        groupType != AnnotationsConstants.GROUP_TYPE.pointGroup &&
-        groupType != AnnotationsConstants.GROUP_TYPE.searchResults
+        groupType !== AnnotationsConstants.GROUP_TYPE.pointGroup &&
+        groupType !== AnnotationsConstants.GROUP_TYPE.searchResults
       ) {
         it(`should be false if group_type is ${groupType}`, () => {
           const annotation = {

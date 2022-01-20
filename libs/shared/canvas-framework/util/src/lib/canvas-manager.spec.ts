@@ -2383,20 +2383,9 @@ describe('CanvasManager', () => {
   });
 
   describe('getExistingCounts', () => {
-    it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
-      const annotations = [
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation, left: 100, top: 100 },
-        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 150, top: 150 },
-      ];
-
-      const counts = canvasManager.getExistingCounts(annotations);
-
-      expect(counts).toBeTruthy();
-      expect(counts.length).toEqual(0);
-    });
 
     it('should return list with counts ', () => {
-      const annotations = [
+      const annotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100, height: 100 },
         { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150, height: 150 },
       ];

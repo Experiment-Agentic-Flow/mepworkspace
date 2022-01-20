@@ -134,7 +134,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(annotationSerializer, 'groupObjects');
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOn(annotationObjectInfo, 'isPotentialCount');
+    spyOn(annotationObjectInfo, 'getCountableAnnotationsForGroups');
 
     const toolsServiceStub = <any>{
       buildSimpleCommand: () => { },
@@ -2592,7 +2592,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
-      (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
 
@@ -3904,176 +3903,165 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('updateCounted', () => {
-    describe('activeDrawingSearches$', () => {
-      it('should not call updateCounted if counts are already updated', () => {
-        const searchResult = {
-          isDone: true,
-        } as SearchResult;
+    it('should not to be called if active drawing is not loaded', () => {
+      const searchResult = {
+        isDone: true,
+      } as SearchResult;
 
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.isCountedUpdated$ = of(true);
-        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+      component.activeDrawing.imagePath = '_imagePath_';
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
 
-        component.ngOnInit();
-        fixture.detectChanges();
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(false);
+      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
 
-        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
-      });
+      component.ngOnInit();
+      fixture.detectChanges();
 
-      it('should not call updateCounted if no search result is done', () => {
-        const searchResult = {
-          isDone: false,
-        } as SearchResult;
-
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.isCountedUpdated$ = of(false);
-        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
-      });
-
-      it('should not call updateCounted if active drawing is not loaded', () => {
-        const searchResult = {
-          isDone: true,
-        } as SearchResult;
-
-        component.activeDrawing.imagePath = '_imagePath_';
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.loadedDrawingUrl$ = of('_imagePathTest_');
-
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.isCountedUpdated$ = of(false);
-        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
-      });
-
-      it('should call updateCounted if search result is done, backgroud image is loaded and no update count ', () => {
-        const searchResult = {
-          isDone: true,
-        } as SearchResult;
-        const count: Count = {
-          centerX: 20,
-          centerY: 40,
-          height: 100,
-          width: 200,
-        };
-
-        component.activeDrawing.imagePath = '_imagePath_';
-        component.activeDrawing.rasterImagePath = '_rasterImagePath_';
-
-        const canvasManager = TestBed.inject(CanvasManager);
-        (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-        canvasManager.loadedDrawingUrl$ = of('_imagePath_');
-
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.isCountedUpdated$ = of(false);
-        stateServiceStub.activeDrawingSearches$ = of([searchResult]);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
-      });
+      expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    describe('annotationGroups$', () => {
-      it('should call update count if there are difference between old and new counted annotations ', () => {
-        const oldGroups = <any>[
-          {
-            id: '1',
-            annotations: <any>[
-              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
-            ],
-          },
-        ];
-        const newGroups = <any>[
-          {
-            id: '1',
-            annotations: <any>[
-              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-            ],
-          },
-          {
-            id: '2',
-            annotations: <any>[
-              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-            ],
-          },
-        ];
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        annotationsFacade.annotationGroups$ = of(newGroups);
-        component.annotationGroups = oldGroups;
-        spyOn(component, 'updateAnnotationFilterCategories');
-        spyOn(component, 'onAnnotationFilterChange');
-        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(true);
-        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
-        component.annotationFilterState = new AnnotationFilterState();
+    it('should not to be called if there are difference between old and new counted annotations ', () => {
+      const oldAnnoations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
+      ];
+      const newGroups = <any>[
+        {
+          id: '1',
+          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+        },
+        {
+          id: '2',
+          annotations: <any>[
+            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+          ],
+        },
+      ];
+      const expected = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+      ];
 
-        component.ngOnInit();
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of(newGroups);
+      component.allCountableAnnotations = oldAnnoations;
 
-        expect(spyUpdateCounted).toHaveBeenCalledWith(newGroups);
-      });
+      component.activeDrawing.imagePath = '_imagePath_';
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(true);
 
-      it('should not call update count if there are no changes for counted ', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const groups = <any>[
-          {
-            id: '1',
-            annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.arrow, left: 100, top: 100 }],
-          },
-          {
-            id: '2',
-            annotations: <any>[
-              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 200, top: 200 },
-            ],
-          },
-        ];
-        annotationsFacade.annotationGroups$ = of(groups);
-        component.annotationGroups = groups;
-        spyOn(component, 'updateAnnotationFilterCategories');
-        spyOn(component, 'onAnnotationFilterChange');
-        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
-        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
-        component.annotationFilterState = new AnnotationFilterState();
+      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
+      const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
 
-        component.ngOnInit();
+      component.ngOnInit();
+      fixture.detectChanges();
 
-        expect(spyUpdateCounted).not.toHaveBeenCalled();
-      });
-      
-      it('should not call update count if annotations are not potential count', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const groups = <any>[
-          {
-            id: '1',
-            annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.arrow, left: 100, top: 100 }],
-          },
-          {
-            id: '2',
-            annotations: <any>[
-              { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine, left: 200, top: 200 },
-            ],
-          },
-        ];
-        annotationsFacade.annotationGroups$ = of(groups);
-        spyOn(component, 'updateAnnotationFilterCategories');
-        spyOn(component, 'onAnnotationFilterChange');
-        (annotationObjectInfo.isPotentialCount as jasmine.Spy).and.returnValue(false);
+      expect(spyUpdateCounted).toHaveBeenCalledWith(expected);
+    });
 
-        const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
-        component.annotationFilterState = new AnnotationFilterState();
+    it('should not to be called if no search result is done', () => {
+      const searchResult = {
+        isDone: false,
+        url: '_url_',
+      } as SearchResult;
 
-        component.ngOnInit();
+      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.imagePath = '_imagePath_';
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(false);
+      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
 
-        expect(spyUpdateCounted).not.toHaveBeenCalled();
-      });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    it('should not to be called if no search result does not belong to active drawing', () => {
+      const searchResult = {
+        isDone: true,
+        url: '_other_url_',
+      } as SearchResult;
+
+      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.imagePath = '_imagePath_';
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(false);
+      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+    });
+
+    it('should not to be called if search result is done, drawing is loaded and no update count ', () => {
+      const searchResult = {
+        isDone: true,
+        url: '_rasterImagePath_',
+      } as SearchResult;
+      const count: Count = {
+        centerX: 20,
+        centerY: 40,
+        height: 100,
+        width: 200,
+      };
+
+      component.activeDrawing.imagePath = '_imagePath_';
+      component.activeDrawing.rasterImagePath = '_rasterImagePath_';
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(false);
+      stateServiceStub.activeDrawingSearches$ = of([searchResult]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
+    });
+
+    it('should not to be called if there are no changes for counted ', () => {
+      const oldAnnoations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+      ];
+
+      const groups = <any>[
+        {
+          id: '1',
+          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+        },
+        {
+          id: '2',
+          annotations: <any>[
+            { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+          ],
+        },
+      ];
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of(groups);
+      component.allCountableAnnotations = oldAnnoations;
+
+      component.activeDrawing.imagePath = '_imagePath_';
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isCountedUpdated$ = of(true);
+
+      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnoations);
+      const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(spyUpdateCounted).not.toHaveBeenCalled();
     });
   });
 

@@ -150,6 +150,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   isAutoCountRepeatSearchVisible = false;
+  allCountableAnnotations: Annotation[] = []; 
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -320,10 +321,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((scale) => (this.currentScale = scale));
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      const differences = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(this.annotationGroups, annotationGroups);
-      if (differences.some((annotation) =>  this.annotationObjectInfo.isPotentialCount(annotation))) {
-        this.updateCounted(annotationGroups);
-      }
       this.annotationGroups = annotationGroups;
       this.isMergeToastShown = false;
       this.updateAnnotationFilterCategories();
@@ -425,30 +422,36 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.activeDrawingSearches$,
       this.stateService.isCountedUpdated$,
       this.canvasManager.loadedDrawingUrl$,
+      this.annotationsFacade.annotationGroups$,
     ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl]) => {
+      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
         const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
-        if (!isCountedUpdated && isActiveDrawingLoaded) {
-          this.activeDrawingSearches = activeDrawingSearches;
-          this.updateCounted(this.annotationGroups);
+        if (isActiveDrawingLoaded) {
+          const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
+          if (isCountedUpdated) {
+            const differences = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(
+              this.allCountableAnnotations,
+              allCountableAnnotations
+            );
+            if (differences.length > 0) {
+              this.updateCounted(allCountableAnnotations);
+            }
+          } else {
+            this.activeDrawingSearches = activeDrawingSearches;
+            this.updateCounted(allCountableAnnotations);
+          }
+          this.allCountableAnnotations = allCountableAnnotations;
+        } else {
+          this.allCountableAnnotations = [];
         }
       });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
-    oldAnnotationGroups: AnnotationGroup[],
-    newAnnotationGroups: AnnotationGroup[]
+    oldAnnotations: Annotation[],
+    newAnnotations: Annotation[]
   ): Annotation[] {
-    const oldAnnotations: Annotation[] = [];
-    const newAnnotations: Annotation[] = [];
-    oldAnnotationGroups?.forEach((annotationGroup) => {
-      oldAnnotations.push(...annotationGroup.annotations);
-    });
-    newAnnotationGroups.forEach((annotationGroup) => {
-      newAnnotations.push(...annotationGroup.annotations);
-    });
-
     // A comparer annotation by position.
     const isSame = (a, b) => a.left == b.left && a.top == b.top;
     // Get items that only occur in the left array,
@@ -1149,7 +1152,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.setActiveCommand(autoCountTool);
   }
-  
+
   activateMultiPageRun(): void {
     this.setMultiPageRun(true);
   }
@@ -1397,18 +1400,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  private updateCounted(annotationGroups: AnnotationGroup[]) {
-    if (!annotationGroups || !this.activeDrawingSearches?.some((search) => search.isDone)) {
+  private updateCounted(countableAnnotations: Annotation[]) {
+    if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
-    const annotations: Annotation[] = [];
-    annotationGroups.forEach((annotationGroup) => {
-      annotations.push(...annotationGroup.annotations);
-    });
-
+    //check if search results belong to the active drawing. It is enough to check the first one    
+    if (this.activeDrawing?.rasterImagePath !== this.activeDrawingSearches[0].url) {
+      return;
+    }
+    
     this.stateService.updateCounts(
       this.activeDrawing?.rasterImagePath,
-      this.canvasManager.getExistingCounts(annotations)
+      this.canvasManager.getExistingCounts(countableAnnotations)
     );
   }
 
