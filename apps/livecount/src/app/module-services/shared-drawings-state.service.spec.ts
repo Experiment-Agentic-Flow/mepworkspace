@@ -217,17 +217,6 @@ describe('SharedDrawingsStateService', () => {
     expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
   });
 
-  describe('enableNewDrawingList$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -246,6 +235,17 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_TrimbleConversionService: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.useTrimbleConversionService$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDetachedWindows$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

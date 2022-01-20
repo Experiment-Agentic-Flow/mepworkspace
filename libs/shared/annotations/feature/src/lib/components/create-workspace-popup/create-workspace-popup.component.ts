@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
@@ -17,8 +18,11 @@ import { ScalesService } from '../../services/scales.service';
 export class CreateWorkspacePopupComponent implements OnInit {
   workspace: any;
   scales$: Observable<Scale[]>;
+  scalesData$: Observable<Scale[]>;
   private saveCallback: () => void;
   private cancelCallback: () => void;
+
+  isIsometricScale$: Observable<boolean>;
 
   isFormSubmitted: boolean;
   form: FormGroup;
@@ -37,7 +41,8 @@ export class CreateWorkspacePopupComponent implements OnInit {
     formBuilder: FormBuilder,
     private sessionStorage: SessionStorageService,
     translocoService: TranslocoService,
-    scalesService: ScalesService
+    scalesService: ScalesService,
+    stateService: StateService
   ) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
@@ -52,6 +57,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     } as Scale;
 
     this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
+    this.isIsometricScale$ = stateService.isCurrentDrawingScaleIsometric$;
   }
 
   ngOnInit(): void {
@@ -134,14 +140,12 @@ export class CreateWorkspacePopupComponent implements OnInit {
 
   disableDetailScale(detailScale: Scale){
     if (detailScale?.scaleType === ScaleType.NoScale) {
-      this.form.controls['detailScale'].disable();
+      this.scalesData$ = this.scales$
     }
     else {
-      this.scales$ = this.scales$.pipe(map((scales) => {
-        const scaleslist = scales.filter((x) => x.scaleType !== ScaleType.NoScale);
-        return scaleslist
-      }
-      ));
+      this.scalesData$ = this.scales$.pipe(map((scales) => {
+        return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+      }));
     }
   }
 }

@@ -42,13 +42,16 @@ export class EstimatesHelper {
     estimate: Estimate,
     resultType: ResultType,
     field?: string,
-    value?: any
+    value?: any,
+    emptyStringTest?: string
   ) {
     isFirst ? await this.CreateFirstEstimate(estimate) : await this.CreateSubsequentEstimate(estimate);
     await browser.sleep(1000);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
     await browser.sleep(1000);
-    await this.ProjectsHelper.DeleteAllProjects();
+    if (emptyStringTest !== 'empty string test') {
+      await this.ProjectsHelper.DeleteAllProjects();
+    }
     await browser.sleep(5000);
   }
 

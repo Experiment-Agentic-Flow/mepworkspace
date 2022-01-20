@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockModule } from 'ng-mocks';
 
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 
@@ -8,6 +12,11 @@ describe('AnnotationPropertiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [
+        TranslocoLocaleModule,
+        TranslocoTestingModule,
+        MockModule(SharedUserInterfaceMepSliderPanelModule)
+      ],
       declarations: [AnnotationPropertiesComponent]
     })
       .compileComponents();

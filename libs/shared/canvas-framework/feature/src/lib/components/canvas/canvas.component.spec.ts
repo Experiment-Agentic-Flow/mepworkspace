@@ -10,7 +10,8 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  PolarSettings,
+  PolarSettings, VerticalLengths,
+  PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -28,7 +29,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let calcCanvasSizeSpy: any;
-  let canvasResizedSpy: any;
+  let setCanvasViewPortSpy: any;
   let clearAnnotationsSpy: any;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
@@ -56,7 +57,9 @@ describe('CanvasComponent', () => {
       return of(polarSettings);
     },
     selectedOrDefaultStyle$: of(),
-    showSegmentLength$: of()
+    showSegmentLength$: of(),
+    showVerticalLength$: of(),
+    showPointText$: of()
   };
 
   let spyResult: any;
@@ -158,7 +161,7 @@ describe('CanvasComponent', () => {
     component.activeAnnotations = {};
     component.masterContainerElement = {};
 
-    canvasResizedSpy = spyOn(component, 'canvasResized');
+    setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
@@ -234,6 +237,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
@@ -241,7 +245,7 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
 
@@ -249,6 +253,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("");
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -256,10 +261,30 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "");
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
       expect(component.canvasManager.clearSelection).toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
+
+    it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
+      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      component.isCanvasRefreshEnabled = false;
+      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue("123456");
+
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
+      });
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, "123456");
+      expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+      expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
+    }));
+
 
     it('should handle rotationChange changes', () => {
       component.rotationChange = 90;
@@ -450,23 +475,23 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.width).toEqual(4242);
   });
 
-  it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync(() => {
+  it('onCanvasResize() should respond to window resize events and call the setCanvasViewport method', fakeAsync(() => {
     component.onCanvasResize(null);
 
     flush();
     fixture.detectChanges();
 
-    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
   }));
 
-  it('handleResize() should respond to canvas resize events and call the canvasResized() method', fakeAsync(() => {
+  it('handleResize() should respond to canvas resize events and call the setCanvasViewport() method', fakeAsync(() => {
     component.handleResize();
 
     flush();
     fixture.detectChanges();
 
-    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
   }));
 
@@ -481,12 +506,12 @@ describe('CanvasComponent', () => {
     expect(result.width).toEqual(4242);
   });
 
-  it('canvasResized() should get a viewport value and call setViewport()', () => {
+  it('setCanvasViewPort() should set a viewport value and call setViewport()', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
 
-    component.canvasResized();
+    component.setCanvasViewPort();
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
@@ -546,17 +571,14 @@ describe('CanvasComponent', () => {
   });
 
   it('should set the viewport on drawingLoadedCallback', () => {
-    component.currentViewport = { width: 235, height: 576 };
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
       name: CANVAS_CALLBACK.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
-
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 235, height: 576 });
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 
   it('should log to console if callback is not handled', () => {
@@ -667,6 +689,25 @@ describe('CanvasComponent', () => {
       component.processCommand(mockModeCommand);
 
       expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('should process a toggle pointText command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePointText,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
+
+      component.processCommand(mockModeCommand);
+
+      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
     });
   });
 
@@ -863,5 +904,23 @@ describe('CanvasComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
+  });
+
+  it('should get showVerticalLength from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.options.showAdderAndElevation).toBeTruthy();
+  });
+  
+  it('should get showPointText from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showPointText$ = of(PointTexts.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 });

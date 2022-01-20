@@ -1,7 +1,7 @@
-import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { createAction, props } from '@ngrx/store';
 
-export const setMenuType = createAction('[Navigation] Set Menu Type', props<{ menuType: MenuType }>());
+export const setMenuType = createAction('[Navigation] Set Menu Type', props<{ menuType: string }>());
 
 export const setTopbarElements = createAction(
   '[Navigation] Set Topbar Elements',

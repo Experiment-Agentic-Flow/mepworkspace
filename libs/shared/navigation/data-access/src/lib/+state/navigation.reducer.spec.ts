@@ -1,15 +1,15 @@
-import { HcuiMenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import * as NavigationActions from './navigation.actions';
 import { initialState, NavigationState, reducer } from './navigation.reducer';
 
 describe('Navigation Reducer', () => {
   describe('valid Navigation actions', () => {
     it('setMenuType should set menuType and isMenuTypeLoaded', () => {
-      const action = NavigationActions.setMenuType({ menuType: HcuiMenuType.Home });
+      const action = NavigationActions.setMenuType({ menuType: "Home" });
       const result: NavigationState = reducer(initialState, action);
 
       expect(result.isMenuTypeLoaded).toBe(true);
-      expect(result.menuType).toBe(HcuiMenuType.Home);
+      expect(result.menuType).toBe("Home");
     });
 
     it('setTopbarElements should set topbarElements and isTopbarElementsLoaded', () => {

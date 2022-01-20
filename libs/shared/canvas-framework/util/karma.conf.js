@@ -18,10 +18,10 @@ module.exports = function(config) {
       dir: join(__dirname, '../../../../testreports/shared-canvas-framework-util/coverage'),
       thresholds: {
         global: {
-          statements: 65,
-          branches: 60,
-          functions: 70,
-          lines: 65,
+          statements: 71,
+          branches: 66,
+          functions: 75,
+          lines: 71,
         }
       }
     }

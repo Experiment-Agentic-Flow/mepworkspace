@@ -93,7 +93,7 @@
                   displayFormat="{{ t('projects.dateDisplayFormat') }}"
                   pickerType="calendar"
                   applyValueMode="useButtons"
-                  cancelButtonText="{{ t('cancel') }}"
+                  cancelButtonText="{{ t('projects.cancel') }}"
                   [showClearButton]="true"
                 >
                 </dx-date-box>
@@ -111,7 +111,7 @@
                   displayFormat="{{ t('projects.dateDisplayFormat') }}"
                   pickerType="calendar"
                   applyValueMode="useButtons"
-                  cancelButtonText="{{ t('cancel') }}"
+                  cancelButtonText="{{ t('projects.cancel') }}"
                   [showClearButton]="true"
                 >
                 </dx-date-box>
@@ -124,13 +124,13 @@
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp()">
-        {{ t('cancel') }}
+        {{ t('projects.cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateProject" form="projectForm" type="submit">
-        {{ isNewProject ? t('create') : t('save') }}
+        {{ isNewProject ? t('projects.create') : t('projects.save') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

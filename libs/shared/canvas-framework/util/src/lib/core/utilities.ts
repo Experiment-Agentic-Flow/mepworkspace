@@ -547,37 +547,45 @@ export default class Utilities {
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
       if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        ActiveCanvas.circleAreaText.set({
-          left: object.left,
-          top: object.top,
-          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
-
-        ActiveCanvas.circleLengthText.set({
-          left: object.left,
-          top: object.top + 25,
-          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
+        if (!!object.area) {
+          ActiveCanvas.circleAreaText.set({
+            left: object.left,
+            top: object.top,
+            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
+        }
+        
+        if (!!object.length) {
+          ActiveCanvas.circleLengthText.set({
+            left: object.left,
+            top: object.top + 25,
+            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
+        }
       }
     }
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
       if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        ActiveCanvas.rectangleAreaText.set({
-          left: object.left,
-          top: object.top,
-          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+        if (!!object.area) {
+          ActiveCanvas.rectangleAreaText.set({
+            left: object.left,
+            top: object.top,
+            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+        }
 
-        ActiveCanvas.rectangleLengthText.set({
-          left: object.left,
-          top: object.top + 25,
-          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+        if (!!object.length) {
+          ActiveCanvas.rectangleLengthText.set({
+            left: object.left,
+            top: object.top + 25,
+            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+        }
       }
     }
   }
@@ -700,5 +708,19 @@ export default class Utilities {
 
   setObjectSpecialStyle(obj) {
     this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
+  }
+
+  cloneDistinct(obj) {
+    let result;
+    obj.clone(cloned => {
+      result = cloned;
+      result.id = ObjectUtils.generateGuid();
+    });
+    return result;
+  }
+
+  connectLineToCircle(line, circle, attachPoint) {
+    const connection1: ObjectConnection = { attach: attachPoint, line: line };
+    this.connection.connect(circle, [connection1]);
   }
 }

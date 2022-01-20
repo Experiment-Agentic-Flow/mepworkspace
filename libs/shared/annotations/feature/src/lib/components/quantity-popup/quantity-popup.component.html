@@ -1,0 +1,34 @@
+<dx-popup id="quantityPopupId"
+  [(visible)]="showQuantityPopup"
+  [width]="'300px'" [height]="'250px'"
+  title="{{'sharedAnnotations.quantityPopup.lengthMeasurement' | transloco }}"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="false"
+  (onHiding)="quantityCanceled.emit()"
+  (onShown)="onShown($event)"
+>
+
+<form [formGroup]="quantityForm" id="quantityForm" (ngSubmit)="onSave()">
+  <div id="quantityPopup" [class.open]="showQuantityPopup" *transloco="let t; read: 'sharedAnnotations.quantityPopup'">
+    <div class="form-group">
+      <h4 id="header">{{t('enterTotalLength')}}</h4>
+      <label class="theme-input-label theme-input-required-asterisk">{{t('quantity')}}</label>
+      <input type="number" class="theme-input" step="0.1" formControlName="quantity" min="0.25" maxLength="9999999999"
+        onKeyPress="if(this.value.length==10) return false;" placeholder="{{t('enterQuantity')}}">
+      <div *ngIf="submitted && quantityForm.get('quantity').errors" class="invalid">
+        {{ t('quantityRequired') }}
+      </div>
+    </div>
+    <div class="buttons-section">
+      <button type="button" class="btn btn-secondary" (click)="cancel()">
+        {{t('cancel')}}
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        {{t('save')}}
+      </button>
+    </div>
+  </div>
+</form>
+
+</dx-popup>

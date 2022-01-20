@@ -1,5 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  EstimateLineItem,
+  ItemMeasureType,
+  Origin,
+  WbsNode,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -43,7 +50,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isServerSideCalculationsEnabled: boolean;
   sizes: string[] = [];
   isFormSubmitted = false;
-  isCustomizeAssemblyEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
   isAssemblyItemSearchVisible = false;
@@ -55,7 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutomaticFittingsEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isCountMeasureType$: Observable<boolean>;
+  isLengthMeasureType$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -102,15 +108,13 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.stateService.featureServerSideCalculations$,
-      this.stateService.isCustomizeAssemblyEnabled$,
       this.stateService.contentViewType$,
       this.stateService.currencySymbol$,
       this.stateService.userId$,
     ])
       .pipe(take(1))
-      .subscribe(([serverCalcsEnabled, customizeAssembliesEnabled, viewType, currencySymbol, userId]) => {
+      .subscribe(([serverCalcsEnabled, viewType, currencySymbol, userId]) => {
         this.isServerSideCalculationsEnabled = serverCalcsEnabled;
-        this.isCustomizeAssemblyEnabled = customizeAssembliesEnabled;
         this.viewType = viewType;
         this.currencySymbol = currencySymbol;
         this.userId = userId;
@@ -126,16 +130,14 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
     });
 
-    if (this.isCustomizeAssemblyEnabled) {
-      this.addTakeoffForm.addControl(
-        'assemblyDescriptionFormControl',
-        new FormControl(
-          { value: undefined, disabled: true },
-          [Validators.required, Validators.maxLength(100)],
-          this.uniqueAssemblyDescriptionValidatorFn.bind(this)
-        )
-      );
-    }
+    this.addTakeoffForm.addControl(
+      'assemblyDescriptionFormControl',
+      new FormControl(
+        { value: undefined, disabled: true },
+        [Validators.required, Validators.maxLength(100)],
+        this.uniqueAssemblyDescriptionValidatorFn.bind(this)
+      )
+    );
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
@@ -156,7 +158,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.showBusy = false;
         this.estimateLineItem = lineItem;
-        if (this.isCustomizeAssemblyEnabled && lineItem.isAssembly) {
+        if (lineItem.isAssembly) {
           this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
           this.showAutomaticFittings = false;
@@ -202,10 +204,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
-    this.isCountMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+    this.isLengthMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((lineItem) => lineItem != null),
       map((lineItem) => {
-        if (lineItem.measureType === ItemMeasureType.Count) {
+        if (lineItem.measureType != null && lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           return true;
         }
         return false;
@@ -214,11 +216,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
-      this.isCountMeasureType$,
+      this.isLengthMeasureType$,
     ]).pipe(
       map(
-        ([isAutomaticFittingsEnabled, isCountMeasureType]) =>
-          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isCountMeasureType === false
+        ([isAutomaticFittingsEnabled, isLengthMeasureType]) =>
+          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isLengthMeasureType === true
       )
     );
 
@@ -276,12 +278,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
-    this.showBusy = true;
 
     if (this.addTakeoffForm?.invalid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
+    this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 

@@ -85,6 +85,9 @@ export default class PanZoomEventsProcessor {
 
   onMouseWheel(e: WheelEvent) {
     const delta = e['wheelDelta'] ? e['wheelDelta'] / 10 : e.detail ? -e.detail : 0;
+    if (!delta) {
+      return;
+    }
 
     let zoom = ActiveCanvas.backgroundCanvas.getZoom() + delta / 100;
 

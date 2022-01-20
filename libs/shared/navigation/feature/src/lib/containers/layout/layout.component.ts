@@ -14,7 +14,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { loadMessages } from 'devextreme/localization';
 
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
@@ -69,7 +68,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((data: any) => {
-        this.navigationFacade.setMenuType(data?.menuType as HcuiMenuType);
+        this.navigationFacade.setMenuType(data?.menuType);
         this.navigationFacade.setTopbarElements(data?.topBarElements);
         this.navigationFacade.setActiveMenu(data?.activeMenu);
         this.navigationFacade.setShouldChangeExpanded(data?.shouldChangeExpanded);

@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { HubConnection } from '@aspnet/signalr';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-pricing-status',
@@ -13,60 +14,77 @@ import { take } from 'rxjs/operators';
   styleUrls: ['./pricing-status.component.scss'],
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
-  @Input() methodName = '';
   @Input() statusHeading = '';
   @Input() statusMessage = '';
-  @Output() close = new EventEmitter<boolean>();
+  @Output() hidden = new EventEmitter<boolean>();
 
-  private correlationId: string;
+  isVisible$: Observable<boolean>;
+  correlationId: string;
   private hubConnection: HubConnection;
+
+  // Messages displayed for a status can also be configured internally
+  private pricingStatuses = [
+    { methodName: 'DistributorPricesRequested'},
+    { methodName: 'DistributorPricesReceived', isSuccess: true, isHide: true},
+    { methodName: 'AcceptedItemPricesPublished' },
+    { methodName: 'ItemPriceUpdatesApplied', isFinal: true, isSuccess: true, isHide: true },
+  ];
+  private isVisibleSubject = new BehaviorSubject(false);
 
   constructor(
     private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService,
     private distributorPricingFacade: DistributorPricingFacade,
     private distributorPricingService: DistributorPricingService
   ) {
-    this.distributorPricingFacade.correlationId$
-      .pipe(take(1))
-      .subscribe((correlationId) => (this.correlationId = correlationId));
+    this.distributorPricingFacade.correlationId$.pipe(take(1)).subscribe((correlationId) => {
+      this.correlationId = correlationId;
+      if (this.correlationId) {
+        this.isVisibleSubject.next(true);
+        this.initializeHubConnection();
+      }
+    });
   }
 
-  ngOnInit(): void {
-    try {
-      this.initializeHubConnection();
-    } catch (error) {
-      this.close.emit(false);
-      throw error;
+  ngOnDestroy() {
+    if (this.hubConnection) {
+      this.pricingStatuses.forEach((status) => {
+        this.hubConnection.off(status.methodName);
+      });
+
+      this.hubConnection.stop();
     }
+  }
+
+  ngOnInit() {
+    this.isVisible$ = this.isVisibleSubject.asObservable();
   }
 
   private initializeHubConnection() {
-    if (!this.correlationId?.trim()) {
-      throw 'Correlation id should not empty.';
-    }
-
-    if (!this.methodName?.trim()) {
-      throw 'Method name should not empty.';
-    }
-
     this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(this.correlationId);
     this.hubConnection
       .start()
       .then(() => {
         this.distributorPricingService.notifyDistributorPricingStatus(this.correlationId).subscribe();
-        this.hubConnection.on(this.methodName, () => {
-          this.close.emit(true);
+
+        this.pricingStatuses.forEach((status) => {
+          this.hubConnection.on(status.methodName, () => {
+            this.isVisibleSubject.next(true);
+            if (status.isFinal) {
+              this.distributorPricingFacade.pricingRequestCompleted();
+            }
+            if(status.isHide){
+              this.hideStatus(status.isSuccess);
+            }
+          });
         });
       })
       .catch(() => {
-        this.close.emit(false);
+        this.hideStatus(false);
       });
   }
 
-  ngOnDestroy() {
-    if (this.hubConnection) {
-      this.hubConnection.off(this.methodName);
-      this.hubConnection.stop();
-    }
+  private hideStatus(isSuccess: boolean) {
+    this.isVisibleSubject.next(false);
+    this.hidden.emit(isSuccess);
   }
 }

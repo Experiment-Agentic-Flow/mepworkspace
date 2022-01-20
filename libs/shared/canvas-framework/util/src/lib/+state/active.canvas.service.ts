@@ -12,10 +12,17 @@ export class ActiveCanvasService {
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
+  private pointTextSubject = new BehaviorSubject<boolean>(false);
+  pointText$ = this.pointTextSubject.asObservable();
+  
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
   public get isReviewOnDrawingInProgress(): boolean {
     return this.reviewOnDrawingInProgressSubject.getValue();
+  }
+  private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
+  public get isSecondarySearchAreaInProgress(): boolean {
+    return this.secondarySearchAreaInProgressSubject.getValue();
   }
 
   setAnnotationMode(mode: MODES) {
@@ -30,7 +37,15 @@ export class ActiveCanvasService {
     this.polarModeSubject.next(state);
   }
 
+  setPointText(state:boolean){
+    this.pointTextSubject.next(state);
+  }
+
   setReviewOnDrawingInProgress(state: boolean) {
     this.reviewOnDrawingInProgressSubject.next(state);
+  }
+
+  setSecondarySearchAreaInProgress(state: boolean) {
+    this.secondarySearchAreaInProgressSubject.next(state);
   }
 }

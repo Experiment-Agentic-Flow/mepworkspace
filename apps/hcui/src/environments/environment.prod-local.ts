@@ -1,8 +1,10 @@
 import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
 
 import { IEnvironment } from './ienvironment';
+import { environment as prodEnvironment } from './environment.prod';
 
 export const environment: IEnvironment = {
+  ...prodEnvironment,
   applicationId: 'mep',
   production: true,
   type: 'prod',
@@ -40,7 +42,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -61,7 +62,10 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    drawingCompare: false
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
   },
   logRocketKey: 'nrtgow/truest',
 

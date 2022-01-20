@@ -9,7 +9,7 @@ import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
-import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -22,14 +22,16 @@ import { LeftNavigationComponent } from './../../components/left-navigation/left
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
 
+const originalLoadMessages = specLocalization.loadMessages;
 @Component({ template: '' })
-class StubComponent {}
+class StubComponent { }
 
 describe('LayoutComponent', () => {
   let subject: LayoutComponent;
   let fixture: ComponentFixture<LayoutComponent>;
 
   beforeEach(async () => {
+    (specLocalization as any).loadMessages = originalLoadMessages;
     const routes = [
       {
         path: 'custom_route',
@@ -60,7 +62,7 @@ describe('LayoutComponent', () => {
                 };
               },
               get menuType() {
-                return HcuiMenuType.Home;
+                return "Home";
               },
               get isSidebarShown() {
                 return false;
@@ -92,7 +94,7 @@ describe('LayoutComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: Store,
-          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }),
+          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => { }, pipe: () => of() }),
         },
         {
           provide: MepAuthenticateFacade,
@@ -223,7 +225,7 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    const loadMessagesSpy = (specLocalization as any).loadMessages = jasmine.createSpy('loadMessages')
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
@@ -231,16 +233,16 @@ describe('LayoutComponent', () => {
     subject.loadDxMessages();
     const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
+    expect(loadMessagesSpy).toHaveBeenCalledWith(result);
 
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
+    expect(loadMessagesSpy).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
 
     activeLangSpyOn.and.returnValue(' ');
     subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
+    expect(loadMessagesSpy).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   });
 
   describe('busy spinner', () => {

@@ -7,7 +7,7 @@ export default class CallbackHandler {
   static invoke = function (args: {
     type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data';
     name: string;
-    action?: 'save';
+    action?: 'save' | 'saveGroups';
     data?: any;
   }) {
     console.log('callback handler not set.', args);

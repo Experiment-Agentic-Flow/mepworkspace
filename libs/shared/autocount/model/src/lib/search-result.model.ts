@@ -1,4 +1,4 @@
-import { Match } from "./match.model";
+import { Match } from './match.model';
 
 export interface SearchResult {
   searchId: string;
@@ -20,4 +20,5 @@ export interface SearchResult {
   rotations: number[];
   styleId: string;
   subSearches: SearchResult[];
+  totalCounted: number;
 }

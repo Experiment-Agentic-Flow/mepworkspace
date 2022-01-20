@@ -23,8 +23,10 @@ describe('Shared settings feature transloco scope', () => {
       'saveUserAppSettingsError',
       'stylesSettings',
       'segmentLength',
+      'pointText',
       'showWhenSelected',
-      'showNever'
+      'showNever',
+      'showAlways'
     ];
     const polarSettingsKeys = [
       'polarSettings',
@@ -62,7 +64,10 @@ describe('Shared settings feature transloco scope', () => {
       'cacheMs',
       'cacheMsDescription',
       'cacheMsError'
-    ]
+    ];
+    const keyboardShortcutsSettingsKeys = [
+      'keyboardShortcuts'
+    ];
 
     it('should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
@@ -71,6 +76,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
       expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
+      expect(Object.keys(result.keyboardShortcutsSettings)).toEqual(keyboardShortcutsSettingsKeys);
     });
 
     it('should check translation strings for UK', async () => {
@@ -80,6 +86,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
       expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
+      expect(Object.keys(result.keyboardShortcutsSettings)).toEqual(keyboardShortcutsSettingsKeys);
     });
 
     it('should check translation strings for Swiss German', async () => {
@@ -89,6 +96,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
       expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
+      expect(Object.keys(result.keyboardShortcutsSettings)).toEqual(keyboardShortcutsSettingsKeys);
     });
 
     it('should check translation strings for Swiss French', async () => {
@@ -98,6 +106,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
       expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
+      expect(Object.keys(result.keyboardShortcutsSettings)).toEqual(keyboardShortcutsSettingsKeys);
     });
 
   })

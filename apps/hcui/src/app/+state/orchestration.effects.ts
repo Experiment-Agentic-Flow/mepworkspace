@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access'
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -60,9 +60,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -80,7 +82,8 @@ export class OrchestrationEffects {
     private translocoService: TranslocoService,
     private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
-    private layersStateService: SharedLayerStateService
+    private layersStateService: SharedLayerStateService,
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(
@@ -108,24 +111,15 @@ export class OrchestrationEffects {
     })
   ));
 
-
   navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
-    switchMapTo(this.licenseFacade.featureDrawingList$),
-    tap((featureDrawingList) => {
-      if (featureDrawingList) {
-        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-      } else {
-        this.router.navigate(['drawings'], { state: { waitForResolver: false } });
-      }
+    tap(() => {
+      this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
     })
   ), { dispatch: false });
 
-
   navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
-    filter(
-      (action) => action.type === createProjectSuccess.type
-    ),
+    ofType(ProjectsActions.createProjectSuccess),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
@@ -324,6 +318,67 @@ export class OrchestrationEffects {
       })
     )
   );
+
+  deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteProjectSuccess),
+      mergeMap((action) => {
+        return [
+          HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: action.payload }),
+          ProjectsActions.deleteProjectFinished(),
+        ];
+      })
+    )
+  );
+
+   createProjectFromEstimateCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.manageEstimateWithNewProject),
+      map((action) => {
+        return HcuiProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
+      })
+    )
+  );
+
+  failedCreateProjectFromEstimateCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProjectError),
+      map((action) => {
+        return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
+      })
+    )
+  );
+
+  createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
+      mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
+        pendingEstimate.projectId = action.payload.id;
+        return [
+          ProjectsActions.selectProject(action.payload.id),
+          EstimateActions.createEstimate({ estimate: pendingEstimate }),
+          WbsActions.resetUsedWorkBreakdowns(),
+        ];
+      })
+    )
+  );
+
+  editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
+      map(([action, pendingEstimate, pendingEstimateMode]) => {
+        pendingEstimate.projectId = action.payload.id;
+
+        return EstimateActions.editEstimate({ estimate: pendingEstimate });
+      })
+    )
+  );
+
+
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

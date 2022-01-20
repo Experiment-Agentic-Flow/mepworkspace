@@ -25,3 +25,23 @@ export const diametersSortingFunction = (array: any[]): any[] => {
     }
   });
 };
+
+export const sortAlphabeticallyWithNumbersFunction = (array: string[]): string[] => {
+  return array.sort((a, b) => {
+    for (let index = 0; index <= a.length; index++) {
+      if (a[index] !== b[index]) {
+        if (Number(a[index]) && Number(b[index])) {
+          return parseFloat(a.slice(index)) - parseFloat(b.slice(index));
+        } else {
+          if (a[index] === undefined) {
+            return -1;
+          } else if (b[index] === undefined) {
+            return 1;
+          }
+          return a[index].localeCompare(b[index]);
+        }
+      }
+    }
+    return 0;
+  });
+};

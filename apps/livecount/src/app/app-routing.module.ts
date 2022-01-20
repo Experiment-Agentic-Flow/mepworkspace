@@ -7,10 +7,11 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
 import { EstimatesComponent, EstimatesResolverService, UserResolverService } from '@hcworkspace/hcui/estimates/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
-import { CustomerGuard } from './services/guards/customer.guard';
 import { JobsGuard } from './services/guards/jobs.guard'
 import { ROUTE_PATHS } from './app.constants';
-import { LiveCountMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+
+import { menuType } from './menu/menu-type';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { AccessGuard } from './services/guards/access.guard';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -28,6 +29,20 @@ const jobsRoutes: Route[] = [
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
+  {
+    path: ROUTE_PATHS.EULA,
+    loadChildren: () =>
+      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
@@ -47,7 +62,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.JOBS, children: [...jobsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: LiveCountMenuType.Home,
+      menuType: menuType.home,
       menuItemIds: ['menuJobs']
     }
   },
@@ -58,7 +73,7 @@ const routes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
-      menuType: LiveCountMenuType.Jobs,
+      menuType: menuType.jobs,
       menuItemIds: ['menuDrawings'],
     },
   },
@@ -69,7 +84,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
-      menuType: LiveCountMenuType.Jobs,
+      menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
   },
@@ -88,12 +103,9 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  {
-    path: ROUTE_PATHS.TAKEOFF,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+  { path: ROUTE_PATHS.TAKEOFF,
     redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
-    pathMatch: 'full'
-  },
+    pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -137,13 +149,13 @@ const routes: Routes = [
       },
       isSidebarShown: false,
     },
-  },  
+  },
   { path: '**', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
 ];
 
 @NgModule({
   declarations: [],
-  imports: [BrowserModule, RouterModule.forRoot(routes)],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }

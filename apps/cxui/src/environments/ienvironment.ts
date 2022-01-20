@@ -24,6 +24,8 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly distributorManagementURI: string;
   readonly logRocketKey: string;
+  readonly connectURI: string;
+  readonly connectLicensesURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -51,4 +53,6 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   distributorManagementURI = null;
   logRocketKey = null;
+  connectURI = null;
+  connectLicensesURI = null;
 }
