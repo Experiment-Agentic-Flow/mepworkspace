@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import {
   tap,
   filter,
-  switchMapTo,
   map,
   switchMap,
   withLatestFrom,
