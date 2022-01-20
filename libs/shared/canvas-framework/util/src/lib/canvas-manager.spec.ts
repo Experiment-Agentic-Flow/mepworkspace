@@ -55,6 +55,8 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -73,6 +75,8 @@ describe('CanvasManager', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let toastService: ToastService;
+  let translocoService: TranslocoService;
 
   let spyResults;
   let spies;
@@ -122,6 +126,12 @@ describe('CanvasManager', () => {
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -211,6 +221,8 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+        { provide: ToastService, useValue: toastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     }).inject(CanvasManager);
   });
@@ -249,6 +261,8 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
+        annotationMergeProcessor,
+        annotationObjectInfo,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
@@ -260,8 +274,8 @@ describe('CanvasManager', () => {
         panZoomEventsHandler,
         utilities,
         workspaceUtil,
-        annotationMergeProcessor,
-        annotationObjectInfo
+        toastService,
+        translocoService
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();

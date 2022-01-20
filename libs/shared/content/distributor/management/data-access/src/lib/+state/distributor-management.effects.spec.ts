@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorManagementService } from '../distributor-management.service';
+import { DistributorManagementService } from '../services/distributor-management.service';
 import { Distributor, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementEffects', () => {
