@@ -46,7 +46,6 @@ describe('TakeoffAddItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         isManageWbsSliderOpened$: of(false),
         featureServerSideCalculations$: of(undefined),
-        isCustomizeAssemblyEnabled$: of(false),
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
@@ -463,6 +462,40 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(spyOnBuildLineItemWithAF).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
     });
+
+    it('should set showBusy on true when the addTakeoffForm is valid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(true);
+    });
+
+    it('should set showBusy on false when the addTakeoffForm is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+      
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(false);
+    });
   });
 
   describe('Sizes', () => {
@@ -875,9 +908,6 @@ describe('TakeoffAddItemComponent', () => {
 
   describe('Assemblies', () => {
     beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isCustomizeAssemblyEnabled$ = of(true);
-
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
     });
@@ -986,35 +1016,21 @@ describe('TakeoffAddItemComponent', () => {
     });
 
     describe('Assembly description', () => {
-      it('should add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is true', () => {
+      it('should add assemblyDescriptionFormControl control on form', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
 
         fixture.detectChanges();
 
         expect(component.assemblyDescriptionControl).toBeTruthy();
       });
 
-      it('should not add assemblyDescriptionFormControl control on form when isCustomizeAssemblyEnabled is false', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isCustomizeAssemblyEnabled$ = of(false);
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = false;
-
-        fixture.detectChanges();
-
-        expect(component.assemblyDescriptionControl).toBeFalsy();
-      });
-
       it('should fail validation when a description is not specified', () => {
         const fixture = TestBed.createComponent(TakeoffAddItemComponent);
         const component = fixture.componentInstance;
-        component.isCustomizeAssemblyEnabled = true;
         fixture.detectChanges();
 
         const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
@@ -1241,21 +1257,7 @@ describe('TakeoffAddItemComponent', () => {
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set isCountMeasureType$ with true when measureType of the selectedItem is count', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Count });
-
-    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const emits = [];
-    component.isCountMeasureType$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should set isCountMeasureType$ with false when measureType of the selectedItem is not count', () => {
+  it('should set isLengthMeasureType$ with true when measureType of the selectedItem is length', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
 
@@ -1264,13 +1266,41 @@ describe('TakeoffAddItemComponent', () => {
     fixture.detectChanges();
 
     const emits = [];
-    component.isCountMeasureType$.subscribe((result) => emits.push(result));
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set isLengthMeasureType$ with false when measureType of the selectedItem is not length', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Count });
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should set isLengthMeasureType$ with false when measureType of the selectedItem is undefined', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isLengthMeasureType$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(false);
   });
 
   describe('automatic fittings toggle flags', () => {
-    it('should set isAutoFittingsToggleVisible$ when isAutomaticFittingsEnabled$ and isCountMeasureType$ observables emit', () => {
+    it('should set isAutoFittingsToggleVisible$ when isAutomaticFittingsEnabled$ and isLengthMeasureType$ observables emit', () => {
       const expectedToggleVisibility = true;
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));

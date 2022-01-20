@@ -19,12 +19,12 @@ import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworksp
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { menuType } from './menu/menu-type';
 
 
 @Component({ selector: 'mep-layout', template: '' })
@@ -123,7 +123,7 @@ describe('AppComponent', () => {
       const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
       navigationFacade.isMenuTypeLoaded$ = of(true);
-      navigationFacade.menuType$ = of(HcuiMenuType.Projects);
+      navigationFacade.menuType$ = of(menuType.projects);
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
@@ -143,7 +143,7 @@ describe('AppComponent', () => {
       const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
       navigationFacade.isMenuTypeLoaded$ = of(true);
-      navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+      navigationFacade.menuType$ = of(menuType.estimates);
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProject$ = of(<ProjectResponse>{});
@@ -158,9 +158,9 @@ describe('AppComponent', () => {
 
     using
       .cases(
-        [true, HcuiMenuType.Estimates,],
-        [true, HcuiMenuType.Projects],
-        [true, HcuiMenuType.Home]
+        [true, menuType.estimates,],
+        [true, menuType.projects],
+        [true, menuType.home]
       )
       .it('it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
         (isMenuTypeLoaded, menuType) => {

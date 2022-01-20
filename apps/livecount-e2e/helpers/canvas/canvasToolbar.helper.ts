@@ -15,7 +15,6 @@ export class CanvasToolbarHelper {
     if (drawingScale) {
       await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(drawingScale);
     }
-    await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
   }
 
   public async SelectNewStyleByName(styleName) {

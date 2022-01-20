@@ -2,7 +2,7 @@ import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-mod
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

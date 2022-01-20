@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorManagementService } from '../distributor-management.service';
+import { DistributorManagementService } from '../services/distributor-management.service';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
@@ -23,24 +23,6 @@ export class DistributorManagementEffects {
             return of(DistributorManagementActions.loadMyDistributorsFailure());
           })
         )
-      )
-    )
-  );
-
-  searchDistributors$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DistributorManagementActions.searchDistributors),
-      switchMap((action) =>
-        this.distributorManagementService
-          .searchDistributors(action.payload.zipCode, action.payload.distance, action.payload.industry)
-          .pipe(
-            map((distributors: Distributor[]) =>
-              DistributorManagementActions.searchDistributorsSuccess({ payload: distributors })
-            ),
-            catchError(() => {
-              return of(DistributorManagementActions.searchDistributorsFailure());
-            })
-          )
       )
     )
   );

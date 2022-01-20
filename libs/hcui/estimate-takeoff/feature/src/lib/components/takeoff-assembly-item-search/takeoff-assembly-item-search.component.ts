@@ -16,7 +16,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as _ from 'lodash';
@@ -94,7 +94,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentProviders = this.stateService.assemblyAddItemFavoritesContentProviders$;
+              contentProviders = this.stateService.assemblyFavoritesContentProviders$;
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$.pipe(

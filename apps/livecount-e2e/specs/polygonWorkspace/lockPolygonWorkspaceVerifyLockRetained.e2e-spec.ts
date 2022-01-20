@@ -1,7 +1,7 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { WorkspaceHelper } from '../../helpers/workspace/workspace.helper';
 import { WorkspacePage } from '../../page-models/workspace.page';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
@@ -11,16 +11,15 @@ describe('Lock polygon workspace then navigate to Drawings Page and verify lock 
   const _workspaceHelper = new WorkspaceHelper();
   const _workspacePage = new WorkspacePage();
 
-  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Lock polygon workspace then navigate to Drawings Page and verify lock reatined on return to canvas', () => {

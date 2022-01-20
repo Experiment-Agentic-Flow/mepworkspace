@@ -439,17 +439,6 @@ describe('ElementSelectorEffects', () => {
       );
     });
 
-  it('loadSelectablePropertiesHeader$ -throw error', () => {
-    actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
-
-    // Can't be done with marble because it doesn't return a Observable
-    spyOn(pipeFittingsCategories, 'get').and.throwError('err');
-
-    esEffects.loadSelectablePropertiesHeader$.subscribe((expectedResult) => {
-      expect((expectedResult as any).newError.message).toEqual('err');
-    });
-  });
-
   it('loadEditComponent$ - throw error', () => {
     actions$ = hot('-a', {
       a: actions.loadToBeEditedComponent({ id: 'test' }),

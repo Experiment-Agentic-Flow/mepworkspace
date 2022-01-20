@@ -1,11 +1,15 @@
 <div id="wbsContainer" *ngIf="selectedItem">
-  <div class="tree-name" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
-    {{ t(selectedItem.treeName) }}
+  <div *ngIf="!isSimpleMode">
+    <div class="tree-name" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+      {{ t(selectedItem.treeName) }}
+    </div>
   </div>
   <div class="wbs-tag-wrapper" [style.color]="selectedItem.color">
     <div class="wbs-display-value text-truncate">
       {{ selectedItem.nodeName }}
     </div>
-    <span id="wbsChip" (click)="onChipRemoval()"><i class="ticons ticons-cancel"></i></span>
+    <span *ngIf="!isSimpleMode" id="wbsChip" (click)="onChipRemoval()">
+      <i class="ticons ticons-cancel"></i>
+    </span>
   </div>
 </div>

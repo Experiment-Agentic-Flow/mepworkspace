@@ -15,6 +15,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
+import PendingSelectionManager from '../core/pending-selection.manager';
 
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
@@ -23,6 +24,8 @@ describe('ObjectEventsProcessor', () => {
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let pendingSelectionManager: PendingSelectionManager;
+
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -53,6 +56,12 @@ describe('ObjectEventsProcessor', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
+
+    pendingSelectionManager = <any>{
+      anyPendingSelection(){return false},
+      verifySelection(object){return false},
+      completeSelection(object){return}
+    }
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -93,6 +102,10 @@ describe('ObjectEventsProcessor', () => {
           provide: WorkspaceUtil,
           useValue: workspaceUtil,
         },
+        {
+          provide: PendingSelectionManager,
+          useValue: pendingSelectionManager
+        }
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -555,4 +568,97 @@ describe('ObjectEventsProcessor', () => {
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
     });
   });
+
+  describe('onObjectSelected', () => {
+    it('should call the pendingSelectionManager to see if there is any pending selection and if so verify that selection and if valid call completeSelection', () => {
+      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(true);
+      spyOn(pendingSelectionManager,"verifySelection").and.returnValue(true);
+      spyOn(pendingSelectionManager,"completeSelection").and.returnValue();
+      
+      const object = {
+        groupType: "pointGroup",
+        type: "point",
+        groupId: 'testGroupId',
+        length: 10.596,
+        area: 45.785,
+      };
+
+      const event = {
+        target: object,
+        e: {
+          offsetX: 10,
+          offsetY: 10,
+        },
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
+      expect(pendingSelectionManager.completeSelection).toHaveBeenCalledWith(object);
+    });
+
+    it('should not call verify or complete on the pendingSelectionManager if no selection is pending', () => {
+      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(false);
+      spyOn(pendingSelectionManager,"verifySelection")
+      spyOn(pendingSelectionManager,"completeSelection")
+      
+      const object = {
+        groupType: "pointGroup",
+        type: "point",
+        groupId: 'testGroupId',
+        length: 10.596,
+        area: 45.785,
+      };
+
+      const event = {
+        target: object,
+        e: {
+          offsetX: 10,
+          offsetY: 10,
+        },
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
+      expect(pendingSelectionManager.verifySelection).not.toHaveBeenCalled();
+      expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
+    });
+
+    it('should call discardActiveObject on teh canvas if there is a selection pending but verifySelection returned false', () => {
+      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(true);
+      spyOn(pendingSelectionManager,"verifySelection").and.returnValue(false);
+      spyOn(pendingSelectionManager,"completeSelection");
+      
+      const object = {
+        groupType: "pointGroup",
+        type: "point",
+        groupId: 'testGroupId',
+        length: 10.596,
+        area: 45.785,
+        canvas: {
+          discardActiveObject(){}
+        }
+      };
+
+      spyOn(object.canvas,"discardActiveObject");
+
+      const event = {
+        target: object,
+        e: {
+          offsetX: 10,
+          offsetY: 10,
+        },
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object)
+      expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
+      expect(object.canvas.discardActiveObject).toHaveBeenCalled();
+    });
+  });
+
 });

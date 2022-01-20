@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
 import { AutocountService } from './autocount.service';
@@ -111,6 +111,86 @@ describe('AutocountService', () => {
 
       expect(req.request.method).toBe('DELETE');
       expect(req.request.url).toEqual('autocount-uri/pattern/' + searchId);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('deletePatternSubSearchResult', () => {
+    it('should delete the subSearch on the server side', (done) => {
+      const searchId = 'search-Id';
+      const subSearchId = 'sub-search-Id';
+
+      autocountService.deletePatternSubSearchResult(searchId, subSearchId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`autocount-uri/pattern/${searchId}/sub/${subSearchId}`);
+
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.url).toEqual(`autocount-uri/pattern/${searchId}/sub/${subSearchId}`);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('deletePatternSearchResultMatches', () => {
+    it('should delete the pattern match on the server side', (done) => {
+      const searchId = 'search-Id';
+      const matches = ['match23'];
+
+      autocountService.deletePatternMatchResult(searchId, matches).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/pattern/matches/' + searchId);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual('autocount-uri/pattern/matches/' + searchId);
+      expect(req.request.body).toEqual(matches);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('getUpdatedCounts', () => {
+    it('should return result of POST with encoded url to /count/list', (done) => {
+      const testSearch = { name: 'test' } as SearchResult;
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+      autocountService.getUpdatedCounts('test-url', counts).subscribe((result) => {
+        expect(result).toEqual({ data: [testSearch] });
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/count/list');
+      expect(req.request.method).toBe('POST');
+      req.flush({ data: [testSearch] });
+    });
+  });
+
+  describe('repeatSearches', () => {
+    it('should repeat searches on the server side', (done) => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      autocountService.repeatSearches(searchIds, targets).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`autocount-uri/pattern/repeat`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual(`autocount-uri/pattern/repeat`);
       req.flush({ data: true });
     });
   });

@@ -23,26 +23,31 @@
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
+        [selectedItems]="selectedSearches"
+        (onSelectionChanged)="onSelectionChanged($event)"
       >
-        <div *dxTemplate="let searchResult of 'title'">
-          <div id="searchItemContainer">
+        <div *dxTemplate="let searchResult of 'title'; let i = index">
+          <div class="searchItemContainer">
             <div
-              id="searchItemNameContainer"
+              id="searchItemNameContainer_{{ i }}"
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
               {{ searchResult.name }}
             </div>
-            <div id="searchItemActionContainer" class="actionsContainer">
-              <span id="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
+            <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
+              <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
               <div
-                id="searchItemMatches"
+                class="searchItemMatches"
                 *ngIf="searchResult.isDone"
                 (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
               >
-                {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
+                {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
-              <i id="searchItemDelete" class="ticons ticons-trash_outline" (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"></i>
+              <i
+                class="ticons ticons-trash_outline searchItemDelete"
+                (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+              ></i>
             </div>
           </div>
         </div>
@@ -50,12 +55,59 @@
           <div *ngIf="searchResult.isDone" class="search-pattern-image">
             <img src="{{ patternDataUrls[searchResult.searchId] }}" />
           </div>
+          <div>
+            <ul id="subSearchesList">
+              <li
+                *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
+                (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
+                (mouseout)="generatePatternDataUrl(searchResult)"
+              >
+                <div class="searchItemContainer">
+                  <div
+                    id="subSearchItemNameContainer_{{ subIndex }}"
+                    class="nameContainer"
+                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                  >
+                    {{ subSearchResult.name }}
+                  </div>
+                  <div class="actionsContainer">
+                    <span
+                      class="searchItemSpinner"
+                      [mepSpinner]="!subSearchResult.isDone"
+                      [mepSpinnerSize]="small"
+                    ></span>
+                    <div
+                      class="searchItemMatches"
+                      *ngIf="subSearchResult.isDone"
+                      (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                    >
+                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{
+                        subSearchResult.matches?.length
+                      }}
+                    </div>
+                    <i
+                      class="ticons ticons-trash_outline searchItemDelete"
+                      (click)="
+                        deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
+                      "
+                    ></i>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
         </div>
       </dx-accordion>
     </ng-template>
 
     <ng-template #panelFooter>
-      <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button" disabled>
+      <button
+        id="repeatSearchButton"
+        type="button"
+        class="theme-button-primary"
+        [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
+        (click)="onRepeatSearchClicked()"
+      >
         {{ t('repeatSearch') }}
       </button>
       <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">

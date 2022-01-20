@@ -4,12 +4,12 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { NavigationStateService } from './navigation-state.service';
+import { menuType } from '../menu/menu-type';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -117,7 +117,7 @@ describe('NavigationStateService', () => {
     const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.menuType$ = of(LiveCountMenuType.Home);
+    navigationFacade.menuType$ = of(menuType.home);
     navigationFacade.isMenuTypeLoaded$ = of(true);
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);

@@ -54,4 +54,32 @@ export class DistributorPricingEffects {
       )
     )
   );
+
+  applyPricingSelections$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.applyPricingSelections),
+      withLatestFrom(this.distributorPriceFacade.correlationId$),
+      switchMap(([_, correlationId]) =>
+        this.distributorPricingService.applyPricingSelections(correlationId).pipe(
+          map(() => {
+            return DistributorPricingActions.applyPricingSelectionsSuccess();
+          })
+        )
+      )
+    )
+  );
+
+  selectLowestPrice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.selectLowestPrice),
+      withLatestFrom(this.distributorPriceFacade.correlationId$),
+      switchMap(([_, correlationId]) =>
+        this.distributorPricingService.selectLowestPrice(correlationId).pipe(
+          map((selectedPricesCount) => {
+            return DistributorPricingActions.selectLowestPriceSuccess({ payload: selectedPricesCount });
+          })
+        )
+      )
+    )
+  );
 }

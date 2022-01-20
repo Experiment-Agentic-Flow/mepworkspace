@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -131,6 +132,18 @@ describe('EstimateGridComponent', () => {
     const component = fixture.componentInstance;
     //component.appName = 'mep';
     expect(component).toBeTruthy();
+  });
+
+  it('should have the spinner disabled by default', () => {
+    const fixture = TestBed.createComponent(EstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.estimates = <any>[{},{},{}];
+    component.hasEstimates = true;
+    
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    
+    expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
   describe('Delete estimate', () => {
@@ -399,6 +412,20 @@ describe('EstimateGridComponent', () => {
       expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
       expect(component.isNewEstimate).toBeFalsy();
       expect(component.estimateViewModel).toEqual(expectedViewModel);
+    });
+
+    it('should show the edit button when the application id is Mep', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applicationId = ApplicationType.Mep;
+      const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "editEstimate")
+
+      let expected: boolean;
+      editButton.hideItem$.subscribe((hidden) => (expected = hidden));
+
+      expect(expected).toEqual(false);
     });
   });
 

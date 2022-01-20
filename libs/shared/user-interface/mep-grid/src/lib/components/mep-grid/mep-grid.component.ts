@@ -28,6 +28,7 @@ import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/sha
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-grid',
@@ -40,7 +41,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
-
+  @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
   @Input() set groupByColumns(groupByColumns: string[]) {
     this._groupByColumns = groupByColumns;
@@ -266,6 +267,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
       if (dataSource instanceof Array) {
         isDataGridEmpty$.next(dataSource.length === 0);
+      }
+      if (dataSource instanceof CustomStore) {
+        dataSource.on('loaded', () => {
+          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        });
       }
     };
     setupDataGridEmpty(this.gridOptions.dataSource);

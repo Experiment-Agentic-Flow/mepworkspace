@@ -12,6 +12,7 @@ import {
 import { StateService } from '../application-services/state.service';
 
 import { ToolsProvider } from './tools.provider';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -31,6 +32,7 @@ describe('ToolsService', () => {
     enableLengthTool$: of(true),
     enableAutoCountTool$: of(true),
     enableAddersElevation$: of(true),
+    enableMultiPageRuns$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
@@ -38,7 +40,9 @@ describe('ToolsService', () => {
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
     enableInsertPoint$: of(),
-    showSegmentLength$: of()
+    showSegmentLength$: of(),
+    showVerticalLength$: of(),
+    showPointText$: of()
   };
 
   let toolsProvider: ToolsProvider;
@@ -174,7 +178,7 @@ describe('ToolsService', () => {
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
-      style: {}
+      style: {},
     };
 
     const expected = {
@@ -183,7 +187,7 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
-      style: {}
+      style: {},
     };
 
     const result = toolsService.createTakeoffArgs(fakeData);
@@ -324,7 +328,6 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
     });
-
   });
 
   describe('getAdditionTool()', () => {
@@ -335,9 +338,9 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
         fill: 'fill',
-        stroke:'stroke',
+        stroke: 'stroke',
         strokeWidth: 2,
-        linePattern:'linePattern',
+        linePattern: 'linePattern',
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -352,8 +355,18 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0},
-
+          style: {
+            fill: 'fill',
+            stroke: 'stroke',
+            strokeWidth: 2,
+            linePattern: 'linePattern',
+            circleStyle: 'circle',
+            radius: 2,
+            layerId: 'default',
+            styleId: 'default',
+            pointText: 'point-text',
+            opacity: 0,
+          },
         },
       });
     });
@@ -365,9 +378,9 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
         fill: 'fill',
-        stroke:'stroke',
+        stroke: 'stroke',
         strokeWidth: 2,
-        linePattern:'linePattern',
+        linePattern: 'linePattern',
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -382,10 +395,65 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0}
+          style: {
+            fill: 'fill',
+            stroke: 'stroke',
+            strokeWidth: 2,
+            linePattern: 'linePattern',
+            circleStyle: 'circle',
+            radius: 2,
+            layerId: 'default',
+            styleId: 'default',
+            pointText: 'point-text',
+            opacity: 0,
+          },
         },
       });
     });
+
+    it(
+      'should return searchResults tool if the object has the groupType ="' +
+        AnnotationsConstants.GROUP_TYPE.searchResults +
+        '"',
+      () => {
+
+        const tool = TestBed.inject(ToolsService).getAdditionTool({
+          groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+          groupId: 'gid',
+          fill: 'fill',
+          stroke: 'stroke',
+          strokeWidth: 2,
+          linePattern: 'linePattern',
+          circleStyle: 'circle',
+          radius: 2,
+          pointText: 'point-text',
+          layerId: 'default',
+          styleId: 'default',
+          opacity: 0,
+        });
+
+        expect(tool).toEqual({
+          ...toolsProvider.searchResults,
+          tool: {
+            ...toolsProvider.searchResults.tool,
+            isAddition: true,
+            groupId: 'gid',
+            style: {
+              fill: 'fill',
+              stroke: 'stroke',
+              strokeWidth: 2,
+              linePattern: 'linePattern',
+              circleStyle: 'circle',
+              radius: 2,
+              layerId: 'default',
+              styleId: 'default',
+              pointText: 'point-text',
+              opacity: 0,
+            },
+          },
+        });
+      }
+    );
   });
 
   describe('getModeTools()', () => {

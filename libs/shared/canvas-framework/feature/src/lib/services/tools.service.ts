@@ -605,6 +605,10 @@ export class ToolsService implements OnDestroy {
         tool = this.toolsProvider.pointGroup;
         break;
       }
+      case CANVAS_OBJECT_GROUP_TYPE.searchResults: {
+        tool = this.toolsProvider.searchResults;
+        break;
+      }
     }
     if (tool) {
       tool.tool.isAddition = true;
@@ -628,6 +632,7 @@ export class ToolsService implements OnDestroy {
 
   getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+    tools.push(this.toolsProvider.pointText);
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
     }

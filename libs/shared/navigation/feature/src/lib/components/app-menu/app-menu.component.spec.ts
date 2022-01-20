@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -29,7 +29,7 @@ describe('AppMenuComponent', () => {
             MockService(NavigationFacade, {
               shouldChangeExpanded$: of(true),
               isSidebarExpanded$: of(true),
-              menuType$: of(HcuiMenuType.Estimates),
+              menuType$: of("Estimates"),
               activeMenu$: of(<any>'menuCloseout'),
               isMenuTypeLoaded$: EMPTY,
             }),
@@ -54,7 +54,7 @@ describe('AppMenuComponent', () => {
 
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement').and.callFake(() => {});
+    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement').and.callFake(() => { });
 
     fixture.detectChanges();
 
@@ -347,7 +347,7 @@ describe('AppMenuComponent', () => {
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    component.isSidebarExpanded  =false;
+    component.isSidebarExpanded = false;
     component.subMenuNavigateTo(url);
 
     expect(router.navigate).toHaveBeenCalledWith([url]);

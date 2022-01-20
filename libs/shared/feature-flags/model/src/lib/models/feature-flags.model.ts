@@ -7,17 +7,13 @@ export interface IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_Dev_EditCustomItems: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_CustomizeAssembly: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
-  TruEst_LC_DrawingList: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
@@ -44,6 +40,9 @@ export interface IFeatureToggle {
   TruEst_ReplaceItem: boolean;
   TruEst_LC_InsertPoint: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
+  TruEst_LC_DetachedWindows: boolean;
+  TruEst_CX_Procurement: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -58,17 +57,13 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_ServerlessConversion: boolean;
-  TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_Dev_EditCustomItems: boolean;
   TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_CustomizeAssembly: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
-  TruEst_LC_DrawingList: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
@@ -99,6 +94,10 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_CreateJobs: boolean;
   TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
+  TruEst_LC_KeyboardShortcuts: boolean;
+  TruEst_LC_MultiPageRuns: boolean;
+  TruEst_LC_DetachedWindows: boolean;
+  TruEst_CX_Procurement: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -113,17 +112,13 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_ServerlessConversion: false,
-  TruEst_Assemblies: false,
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
-  TruEst_Dev_EditCustomItems: false,
   TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
-  TruEst_CustomizeAssembly: false,
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
-  TruEst_LC_DrawingList: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
@@ -153,5 +148,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
   TruEst_LC_TrimbleConversionService: false,
-  TruEst_LC_DrawingCompare: false
+  TruEst_LC_DrawingCompare: false,
+  TruEst_LC_KeyboardShortcuts: false,
+  TruEst_LC_MultiPageRuns: false,
+  TruEst_LC_DetachedWindows: false,
+  TruEst_CX_Procurement: false,
 };

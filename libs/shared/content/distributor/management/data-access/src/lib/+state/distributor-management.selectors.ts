@@ -6,17 +6,7 @@ const getMyDistributorsState = createFeatureSelector<MyDistributorsState>(DISTRI
 
 const getMyDistributors = createSelector(getMyDistributorsState, (state) => state.myDistributors);
 const getApprovedDistributors = createSelector(getMyDistributors, (distributors) =>
-  distributors.filter(distributor => distributor.status === DistributorStatus.Approved)
-);
-
-const getSearchedDistributors = createSelector(getMyDistributorsState, (state) => state.searchedDistributors);
-const getIsSearchDistributorSuccess = createSelector(
-  getMyDistributorsState,
-  (state) => state.isSearchDistributorsSuccess
-);
-const getIsSearchDistributorFailed = createSelector(
-  getMyDistributorsState,
-  (state) => state.isSearchDistributorsFailed
+  distributors.filter((distributor) => distributor.status === DistributorStatus.Approved)
 );
 
 const getIsDeleteDistributorSuccess = createSelector(
@@ -28,9 +18,6 @@ const getIsDeleteDistributorFailed = createSelector(getMyDistributorsState, (sta
 export const myDistributorsQuery = {
   getMyDistributors,
   getApprovedDistributors,
-  getSearchedDistributors,
-  getIsSearchDistributorSuccess,
-  getIsSearchDistributorFailed,
   getIsDeleteDistributorSuccess,
   getIsDeleteDistributorFailed,
 };

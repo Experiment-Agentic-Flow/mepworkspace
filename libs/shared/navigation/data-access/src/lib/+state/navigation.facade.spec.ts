@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiMenuType, MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -241,7 +241,7 @@ describe('NavigationFacade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const facade = new NavigationFacade(store);
-    const menuType: MenuType = HcuiMenuType.Home;
+    const menuType = "Home";
 
     facade.setMenuType(menuType);
     const action = dispatchSpy.calls.first().args[0];

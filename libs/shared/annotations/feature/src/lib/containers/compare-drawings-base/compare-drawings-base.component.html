@@ -1,0 +1,15 @@
+<mep-compare-drawings-toolbar 
+  [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
+  [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
+  (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
+>
+</mep-compare-drawings-toolbar>
+
+<mep-auto-align-complete-toast></mep-auto-align-complete-toast>
+
+<div id="takeoffMasterContainer" class="takeoff-master-container">
+  <mep-canvas 
+    id="drawingCompareCanvas"
+    [isInDrawingCompareMode]="true" 
+  > </mep-canvas>
+</div>

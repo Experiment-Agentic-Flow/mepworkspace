@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuJobsConfig } from './menu-jobs-config';
+import { menuType } from './menu-type';
 
 @Injectable({
   providedIn: 'root',
@@ -9,11 +9,11 @@ import { MenuJobsConfig } from './menu-jobs-config';
 export class MenuConfigFactory {
   constructor(private menuHomeConfig: MenuHomeConfig, private menuJobsConfig: MenuJobsConfig,) { }
 
-  getMenuOptions(viewType: LiveCountMenuType) {
+  getMenuOptions(viewType: string) {
     switch (viewType) {
-      case LiveCountMenuType.Home:
+      case menuType.home:
         return this.menuHomeConfig.menuOptions$;
-      case LiveCountMenuType.Jobs:
+      case menuType.jobs:
         return this.menuJobsConfig.menuOptions$;
     }
   }

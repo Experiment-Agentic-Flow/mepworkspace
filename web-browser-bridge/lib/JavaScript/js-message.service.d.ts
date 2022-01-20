@@ -17,7 +17,7 @@ export declare class JsMessageService {
      * @internal
      */
     handleRequest(request: JsonRequest): any;
-    static ɵfac: ɵngcc0.ɵɵFactoryDef<JsMessageService, never>;
+    static ɵfac: ɵngcc0.ɵɵFactoryDeclaration<JsMessageService, never>;
 }
 
 //# sourceMappingURL=js-message.service.d.ts.map

@@ -14,6 +14,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -48,6 +49,7 @@ describe('GraphicalTakeoffComponent', () => {
         declarations: [
           GraphicalTakeoffComponent,
           MockComponent(DrawingsCanvasBaseComponent),
+          MockComponent(CompareDrawingsBaseComponent),
           MockComponent(TakeoffToolbarComponent),
           MockComponent(TakeoffBottomPanelComponent),
         ],
@@ -837,6 +839,31 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(DrawingsCanvasBaseComponent);
         expect(drawingsCanvasBaseComponent.selectedItemId).toBeUndefined();
       }));
+    });
+  });
+
+  describe('onActivateDrawingCompareMode()', () => {
+    it('should activate drawing compare mode and set the configuration of drawings to use', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
+
+      component.onActivateDrawingCompareMode(drawings);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawings);
+    });
+  });
+
+  describe('onDeactivateDrawingCompareMode()', () => {
+    it('should deactivate drawing compare mode and reset the configuration of drawings', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode();
+
+      expect(component.isDrawingCompareMode).toBe(false);
+      expect(component.drawingCompareConfig).toBeFalsy();
     });
   });
 });

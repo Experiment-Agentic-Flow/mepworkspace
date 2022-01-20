@@ -1,9 +1,10 @@
 import { CustomerHelper } from '../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
-import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 
 describe('Visual Elements: Add New Item List Modal', () => {
   const _customerHelper = new CustomerHelper();
@@ -14,7 +15,7 @@ describe('Visual Elements: Add New Item List Modal', () => {
       await _navigationHelper.ItemManager();
     } else {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.USMech);
-      await _navigationHelper.DirectlyTo(PagesResources.ItemManager);
+      await new LeftHandMenuPage().ClickMyContentLink();
     }
     await new ItemManagerHelper().DisplayAddNewItemListModal();
   });

@@ -7,13 +7,17 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateTakeoffStateService', () => {
-  const contentProviderFactoryStub = <any>{};
+  const contentProviderFactoryStub = <any>{
+    get assemblyFavoritesContentProviders$() {
+      return EMPTY;
+    },
+  };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
       return EMPTY;
@@ -61,16 +65,14 @@ describe('EstimateTakeoffStateService', () => {
     get customerWbsNodes$() {
       return EMPTY;
     },
-    get deletedWbsNodes$() {
-      return EMPTY;
-    },
     get allWbsReferenceData$() {
       return EMPTY;
     },
     getWbsReferenceData() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
-    loadNodes() {}
+    loadNodes() {},
+    getTreeIdColors() {},
   };
 
   beforeEach(() =>
@@ -124,7 +126,10 @@ describe('EstimateTakeoffStateService', () => {
         { treeId: 'treeId 2', treeName: 'WorkBreakdown 2', forestId: 'forestId' },
       ];
 
-      const wbsReferenceData = [...expectedWbsReferenceData, { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' }];
+      const wbsReferenceData = [
+        ...expectedWbsReferenceData,
+        { treeId: 'treeId 3', treeName: 'WorkBreakdown 3', forestId: 'forestId' },
+      ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData));
@@ -135,6 +140,21 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(result[0]).toEqual(expectedWbsReferenceData);
     });
+  });
+
+  it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
+    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+    const expectedFavoritesContentProvider = <ContentProvider[]> [ {
+      providerKey: 'noAssembliesFavorites',
+      contentSearchConfig: <any> { providerName: 'favorites' },
+    }];
+    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(of(expectedFavoritesContentProvider));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.assemblyFavoritesContentProviders$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedFavoritesContentProvider);
   });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
@@ -173,18 +193,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set deletedWbsNodes$ with the deletedWbsNodes$ from WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = 'testWbsTestNode';
-    spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of(expected));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.deletedWbsNodes$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expected);
-  });
-
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const expected = 'user-id-1';
@@ -199,7 +207,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const expected: Currency = "narrow";
+    const expected: Currency = 'narrow';
     spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -226,10 +234,10 @@ describe('EstimateTakeoffStateService', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
 
-    const treesInformation = <any> {
+    const treesInformation = <any>{
       forestId: 'forestId',
       treeId: 'treeId',
-      deletedNodes: false
+      deletedNodes: false,
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -282,18 +290,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return featureCustomizeAssembly$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureCustomizeAssembly$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isCustomizeAssemblyEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
@@ -326,7 +322,7 @@ describe('EstimateTakeoffStateService', () => {
       scaleId: 'scaleId',
       thumbnailPath: 'thumbnailPath',
       userId: 'userId',
-      status: 1
+      status: 1,
     };
     spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
 
@@ -348,16 +344,18 @@ describe('EstimateTakeoffStateService', () => {
 
   it('estimateWbsTrees$ should return the estimate workBreakdown tree list from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
-      id: '1232-1312-3123-4587',
-      name: 'Work Breakdown',
-    }];
+    const wbsTreeList: WorkBreakdownTree[] = [
+      <WorkBreakdownTree>{
+        id: '1232-1312-3123-4587',
+        name: 'Work Breakdown',
+      },
+    ];
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     let treesResult = [];
-    subject.estimateWbsTrees$.subscribe(result => treesResult = result);
+    subject.estimateWbsTrees$.subscribe((result) => (treesResult = result));
 
     expect(treesResult).toBeDefined();
     expect(treesResult.length).toEqual(wbsTreeList.length);
@@ -370,7 +368,7 @@ describe('EstimateTakeoffStateService', () => {
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
-    service.featureReplaceLineItem$.subscribe((res) => result = res);
+    service.featureReplaceLineItem$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
   });
@@ -391,5 +389,16 @@ describe('EstimateTakeoffStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
+  });
+
+  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
+    const treeIds = ['treeId1', 'treeId2'];
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.getWorkBreakdownTreeIdColors(treeIds);
+
+    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 });

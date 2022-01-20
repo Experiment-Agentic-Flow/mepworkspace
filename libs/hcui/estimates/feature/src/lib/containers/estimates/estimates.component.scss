@@ -1,5 +1,8 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
 #estimatesContainer {
-   height: calc(100% - 1px);
+  height: calc(100% - 1px);
+   background-color: $col_white;
+   padding: 16px 16px 0;
 }
 
 .logout-container {

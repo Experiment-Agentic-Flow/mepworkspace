@@ -21,6 +21,7 @@ export class AnnotationsConstants {
     polygonWorkspace: 'polygonWorkspace',
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
     secondarySearchAreaRectangle: 'secondarySearchAreaRectangle',
+    drawReviewResult: 'drawReviewResult'
   };
 
   static TYPE = {

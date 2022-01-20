@@ -1,7 +1,7 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { ToastMessagePage } from '../../page-models/toastMessage.page';
 import { ContextMenuHelper } from '../../helpers/contextMenu/contextMenu.helper';
@@ -17,16 +17,15 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
   const distance = 15;
 
   beforeAll(async () => {
-    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
 
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'fitToWindow');
     await browser.sleep(1500);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   describe('Draw Rectangular Workspace annotation with DEFAULT settings and Delete with Shift Delete keys - verify green toaster', () => {
@@ -69,6 +68,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+      await browser.sleep(1000);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 

@@ -31,6 +31,7 @@
     "polygonWorkspace": "Polygon Workspace",
     "dimensionLine": "Dimension",
     "pointGroup": "Count",
+    "searchResults": "Count",
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
     "rectangle": "Rectangle",
@@ -50,7 +51,10 @@
     "nameRequired": "Name is required",
     "scaleLabel": "Scale",
     "pointText": "Point Text",
-    "pointTextPlaceholder": "Enter Point Text"
+    "pointTextPlaceholder": "Enter Point Text",
+    "adderLabel": "Adder",
+    "elevationLabel": "Elevation",
+    "multipleValues": "Multiple values"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -91,5 +95,34 @@
     "deleteButton": "Delete",
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+  },
+  "drawingCompare" : {
+    "title": "Drawing Compare",
+    "compareButton": "Compare",
+    "cancelButton": "Cancel",
+    "manualAlignButton": "Manual Align",
+    "copyAllAnnotationsButton": "Copy All Annotations",
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
+    "name": "Name",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "noDrawings": "No Drawings",
+    "noScaleSet": "No Scale Set",
+    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment."
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Length Measurement",
+    "enterTotalLength": "Please enter the total length",
+    "quantity": "Quantity",
+    "enterQuantity": "Enter Quantity",
+    "quantityRequired": "Quantity is required",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Select the next drawing for the continued measurement",
+      "cancelButton": "Cancel"
+    }
   }
 }

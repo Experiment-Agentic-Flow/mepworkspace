@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
-import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockProvider, MockService } from 'ng-mocks';
@@ -26,7 +26,7 @@ describe('TopNavigationComponent', () => {
                 };
               },
               get menuType() {
-                return HcuiMenuType.Home;
+                return 'Home';
               },
               get isSidebarShown() {
                 return false;
@@ -64,9 +64,8 @@ describe('TopNavigationComponent', () => {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
-              title$: EMPTY,
               isTopbarElementsLoaded$: EMPTY,
-              menuType$: of(HcuiMenuType.Estimates),
+              menuType$: of('Estimates'),
               homeRoute$: of('/estimates'),
               isSidebarExpanded$: of(true),
               topbarElements$: of({
