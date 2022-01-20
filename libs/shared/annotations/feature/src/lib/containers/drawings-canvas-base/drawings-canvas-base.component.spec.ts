@@ -115,6 +115,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showBusy;
     @Input() showPointText;
     @Input() showAddersElevation;
+    @Input() isIsometric;
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }

@@ -290,6 +290,7 @@
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async) "
   [showPointText]="showPointText$ | async"
+  [isIsometric] = "isIsometric"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
