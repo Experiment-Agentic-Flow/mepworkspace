@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
@@ -343,6 +343,14 @@ describe('CanvasManager', () => {
       canvasManager.init({ ...initOptions, showPointText: true });
 
       expect(Config.showPointText).toBeTruthy();
+    });
+
+    it('should call setTextureSize to (re)set the default fabric texture size', () => {
+      spyOn(canvasManager, 'setTextureSize');
+
+      canvasManager.init(initOptions);
+
+      expect(canvasManager.setTextureSize).toHaveBeenCalledWith(2048);
     });
   });
 
@@ -845,48 +853,54 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('fitToViewport', () => {
-    it('if no background image is set, should do nothing', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+  describe('fitToViewport()', () => {
+    it('should call fitImageToViewport() with the background image', () => {
+      const expected = { angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = expected;
+      spyOn(canvasManager, 'fitImageToViewport');
+
       canvasManager.fitToViewport();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+
+      expect(canvasManager.fitImageToViewport).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('fitImageToViewport()', () => {
+    it('should do nothing if there is no image to use', () => {
+      canvasManager.fitImageToViewport(null);
+
+      expect(ActiveCanvas.setZoom).not.toHaveBeenCalled();
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
 
-    describe('if background image is set', () => {
-      it('if centering drawing, should pan and zoom so that the background image fits the viewport', () => {
-        const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-          (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-
-          return {
-            tl: { x: -1866, y: -1365 },
-            tr: { x: 2166, y: -1365 },
-            bl: { x: -1866, y: 1515 },
-            br: { x: 2166, y: 1515 },
-          };
-        });
-        ActiveCanvas.backgroundCanvas.backgroundImage = {
-          calcCoords,
-          angle: 0,
-          width: 4032,
-          height: 2880,
-        } as any as fabric.Image;
-        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-
-        canvasManager.fitToViewport();
-
-        const expectedZoom = 0.31145833333333334;
-        const expectedPanX = -2693.076923076923;
-        const expectedPanY = -1365;
-
-        const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-        expect(zoom).toBeCloseTo(expectedZoom);
-
-        const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-        expect(pan.x).toBeCloseTo(expectedPanX);
-        expect(pan.y).toBeCloseTo(expectedPanY);
+    it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
+      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+        return {
+          tl: { x: -1866, y: -1365 },
+          tr: { x: 2166, y: -1365 },
+          bl: { x: -1866, y: 1515 },
+          br: { x: 2166, y: 1515 },
+        };
       });
+
+      const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+
+      canvasManager.fitImageToViewport(mockImage);
+
+      const expectedZoom = 0.31145833333333334;
+      const expectedPanX = -2693.076923076923;
+      const expectedPanY = -1365;
+
+      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+      expect(zoom).toBeCloseTo(expectedZoom);
+
+      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+      expect(pan.x).toBeCloseTo(expectedPanX);
+      expect(pan.y).toBeCloseTo(expectedPanY);
     });
   });
 
@@ -2465,4 +2479,162 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
   });
+
+  describe('loadDrawingsForCompare', () => {
+    it('should use drawing info to make calls to fetch images and configure the canvas', fakeAsync(() => {
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' }
+      };
+
+      const baseImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800
+      };
+      const originalImg =  {
+        ...baseImg,
+        opacity: 1,
+        name: 'original'
+      };
+      const revisedImg =  {
+        ...baseImg,
+        opacity: .65,
+        name: 'revised'
+      };
+
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const loadImageSpy = spyOn(canvasManager, 'loadImageForCompare').and.returnValues(
+        Promise.resolve(<any>originalImg), 
+        Promise.resolve(<any>revisedImg)
+      );
+      const addImgSpy = spyOn(canvasManager, 'addImageToCanvasForCompare');
+      const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformValues);
+      flush();
+
+      expect(ActiveCanvas.backgroundCanvas.getCenter).toHaveBeenCalled();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingLoadedCallback);
+      expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
+      expect(textureSpy).toHaveBeenCalledWith(2300);
+
+      expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
+      expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
+      expect(loadImageSpy.calls.all()[0].args[0].options.opacity).toEqual(1);
+
+      expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
+      expect(loadImageSpy.calls.all()[1].args[0].transformValues).toEqual(transformValues);
+      expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(.65);
+
+      expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
+      expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
+
+    }));
+  });
+
+  describe('loadImageForCompare', () => {
+    it('should fetch images and apply image settings', async () => {
+      const imageConfig = <any>{
+        url: 'blah://location/of/image1.svg',
+        color: '#A10000',
+        options: {
+          name: 'original'
+        }
+      }
+      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
+      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake((src: any, callback: any, options:any) => {
+        callback();
+        return;
+      });
+
+      const resultImage = await canvasManager.loadImageForCompare(imageConfig);
+
+      expect(optionsSpy).toHaveBeenCalledWith({ name: 'original'});
+      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image1.svg');
+      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+      ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach(attr => {
+        expect(resultImage[attr]).toBe(true);
+      });
+      expect(resultImage.hasControls).toBe(false);
+      expect(resultImage.selectable).toBe(false);
+      expect(resultImage.name).toBe('original');
+    });
+
+    it('should fetch images and apply image settings, and apply transform values to the revised image', async () => {
+      const transforms = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const imageConfig = <any>{
+        url: 'blah://location/of/image2.svg',
+        color: '#012394',
+        transformValues: transforms,
+        options: {
+          name: 'revised'
+        }
+      }
+      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
+      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake((src: any, callback: any, options:any) => {
+        callback();
+        return;
+      });
+      const transformSpy = spyOn((fabric.util as any), 'applyTransformToObject');
+
+      const resultImage = await canvasManager.loadImageForCompare(imageConfig);
+
+      expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised'});
+      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
+      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+
+      const {a,b,c,d,tx,ty} = imageConfig.transformValues;
+      expect(transformSpy.calls.all()[0].args[1]).toEqual([a,b,c,d,tx,ty]);
+
+      ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach(attr => {
+        expect(resultImage[attr]).toBe(true);
+      });
+      expect(resultImage.hasControls).toBe(false);
+      expect(resultImage.selectable).toBe(false);
+      expect(resultImage.name).toBe('revised');
+    });
+  });
+
+  describe('addImageToCanvasForCompare', () => {
+    it('should apply image filters and add image to the canvas', () => {
+      const image = new fabric.Image();
+      image.setOptions({
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 1,
+        name: 'original'
+      });
+      const filtersSpy = spyOn(fabric.Image.prototype, 'applyFilters');
+
+      canvasManager.addImageToCanvasForCompare(image, '#A10000');
+
+      expect(filtersSpy).toHaveBeenCalled();
+      expect(ActiveCanvas.backgroundCanvas.add).toHaveBeenCalledWith(image);
+      expect((image.filters[0] as any).color).toBe('#A10000');
+      expect(image.filters.length).toBe(1);
+    });
+  });
+
+
+  describe('setTextureSize', () => {
+    it('should set the provided fabric texture size', () => {
+      fabric.textureSize = 0;
+
+      canvasManager.setTextureSize(42);
+
+      expect(fabric.textureSize).toBe(42);
+    });
+  });
+
 });

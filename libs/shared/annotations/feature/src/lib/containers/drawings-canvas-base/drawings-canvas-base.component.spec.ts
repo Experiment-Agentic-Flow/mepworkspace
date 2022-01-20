@@ -1103,20 +1103,21 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should enable the "Compare" button', () => {
-      component.onDrawingSelectedToCompare(<any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true });
-      expect(component.isDrawingSelectedToCompare).toBeTruthy();
+      const expected = <any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true };
+      component.onDrawingSelectedToCompare(expected);
+      expect(component.revisedDrawingForCompare).toEqual(expected);
     });
 
     it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
-      component.cancelDrawingsComparison();
+      component.cancelDrawingCompareDialog();
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
-      expect(component.isDrawingSelectedToCompare).toBeFalsy();
+      expect(component.revisedDrawingForCompare).toBeFalsy();
     });
 
     it('should start comparison of drawings', fakeAsync(() => {
       spyOn(component, 'compareDrawings');
-      component.drawingCompareList$ = of(<any>[{ id: '1', name: 'dummy' }])
-      component.isDrawingSelectedToCompare = true;
+      component.drawingCompareList$ = of(<any>[{id: '1', name: 'dummy'}]);
+      component.revisedDrawingForCompare = <any>{id: '2', name: 'revised'};
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
       const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
@@ -3857,16 +3858,41 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('On Drawing Compare', () => {
+  describe('compareDrawings()', () => {
     it('should close the drawing list modal', () => {
       component.compareDrawings();
-      expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
+      expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });
 
-    it('should emit the activate drawing compare event to parent component', () => {
+    it('should emit the drawings config if original and revised drawing are selected', () => {
       spyOn(component.activateDrawingCompareMode, 'emit');
+      component.activeDrawing = <any>{id: 'abc'};
+      component.revisedDrawingForCompare = <any>{id: 'def'};
+      const expected = {
+        originalDrawing: component.activeDrawing,
+        revisedDrawing: component.revisedDrawingForCompare
+      };
+
       component.compareDrawings();
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
+
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
+    });
+
+    [ 
+      { activeDrawing: null, revisedDrawing: <any>{id: 'def'}, expected: false },
+      { activeDrawing: <any>{id: 'abc'}, revisedDrawing: null, expected: false },
+      { activeDrawing: null, revisedDrawing: null, expected: false }
+    ]
+    .forEach(({activeDrawing, revisedDrawing, expected})=>{
+      it(`should NOT emit the drawings config when activeDrawing is ${JSON.stringify(activeDrawing)} and reviseDrawing is ${JSON.stringify(revisedDrawing)}`, () => {
+        spyOn(component.activateDrawingCompareMode, 'emit');
+        component.activeDrawing = activeDrawing;
+        component.revisedDrawingForCompare = revisedDrawing;
+  
+        component.compareDrawings();
+  
+        expect(component.activateDrawingCompareMode.emit).not.toHaveBeenCalled();
+      });
     });
   });
 
