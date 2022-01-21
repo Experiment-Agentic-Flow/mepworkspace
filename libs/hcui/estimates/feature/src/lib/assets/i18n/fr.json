@@ -98,7 +98,7 @@
     "pending": "En attente",
     "won": "Gagné"
   },
-  "selectProject": "Sélectionner un projet",
+  "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
-  "projectPlaceholder": "Créer un projet"
+  "createNewProject": "Créer un nouveau projet"
 }

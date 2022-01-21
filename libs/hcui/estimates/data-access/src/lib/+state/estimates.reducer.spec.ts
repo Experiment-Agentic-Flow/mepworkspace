@@ -1,4 +1,6 @@
+import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
 import { reducer } from './estimates.reducer';
@@ -11,7 +13,9 @@ describe('HcuiEstimatesReducer', () => {
 
     const result = reducer(<any>state, HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }));
 
-    expect(result.estimatesForProjectStatus).toEqual(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectPending);
+    expect(result.estimatesForProjectStatus).toEqual(
+      DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectPending
+    );
   });
 
   it('should set estimatesForProjectStatus to success and remove all estimates where the project id is the same as passed in on deleteAllEstimatesForProjectSuccess', () => {
@@ -34,7 +38,9 @@ describe('HcuiEstimatesReducer', () => {
       { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
       { id: 'id2', name: 'estimate2', projectId: 'Proj_2', laborUnits: LaborUnits.CHLabour },
     ]);
-    expect(result.estimatesForProjectStatus).toEqual(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
+    expect(result.estimatesForProjectStatus).toEqual(
+      DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
+    );
   });
 
   it('should set estimatesForProjectStatus to fail on deleteAllEstimatesForProjectFailure', () => {
@@ -45,5 +51,70 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(<any>state, HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error: null }));
 
     expect(result.estimatesForProjectStatus).toEqual(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed);
+  });
+
+  it('should set pendingEstimate and pendingEstimateMode on manageEstimateWithNewProject', () => {
+    const state = {
+      pendingEstimate: undefined,
+      pendingEstimateMode: undefined,
+      isSpinnerVisible: false,
+    };
+
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.manageEstimateWithNewProject({
+        pendingEstimate: <any>{ id: 'test' },
+        pendingEstimateMode: PendingEstimateMode.Create,
+      })
+    );
+
+    expect(result.isSpinnerVisible).toEqual(true);
+    expect(result.pendingEstimate).toEqual(<any>{ id: 'test' });
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.Create);
+  });
+
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
+    const state = {
+      estimateList: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(<any>state, EstimateActions.createEstimateSuccess({ estimate: <any>{ id: 'test' } }));
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+  });
+
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on failedProjectCreationFromManageEstimate', () => {
+    const state = {
+      estimateList: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(<any>state, HcuiEstimateActions.failedProjectCreationFromManageEstimate());
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+  });
+
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
+    const state = {
+      estimateList: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test' } }));
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
 });
