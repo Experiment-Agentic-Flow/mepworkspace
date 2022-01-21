@@ -29,7 +29,6 @@ import {
   Tier,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
-import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import { MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -43,8 +42,10 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -78,6 +79,11 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
+    };
+
+    const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
+      pendingEstimate$: EMPTY,
+      pendingEstimateMode$: EMPTY,
     };
 
     const priceLaborServiceStub = <any>{
@@ -126,6 +132,7 @@ describe('Orchestration effects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -149,6 +156,102 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['./estimates/test'], { state: { waitForResolver: false } });
+    });
+  });
+
+  describe('deleteAllEstimatesFromJustDeletedProject$', () => {
+    it('should dispatch actions to deleteAllEstimatesForProject and deleteProjectFinished when deleteProjectSuccess is dispatched', () => {
+      actions$ = hot('a', { a: ProjectsActions.deleteProjectSuccess('test') });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.deleteAllEstimatesFromJustDeletedProject$).toBeObservable(
+        hot('(ab)', {
+          a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'test' }),
+          b: ProjectsActions.deleteProjectFinished(),
+        })
+      );
+    });
+  });
+
+  describe('createProjectFromEstimateCreation$', () => {
+    it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.manageEstimateWithNewProject({
+          pendingEstimate: <any>{ name: 'test' },
+          pendingEstimateMode: PendingEstimateMode.None,
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createProjectFromEstimateCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiProjectsActions.createProjectFromEstimateCreation('test'),
+        })
+      );
+    });
+  });
+
+  describe('failedCreateProjectFromEstimateCreation$', () => {
+    it('should dispatch a failedCreateProjectFromEstimateCreation action when createProjectError is dispatched', () => {
+      actions$ = hot('a', {
+        a: ProjectsActions.createProjectError(),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.failedCreateProjectFromEstimateCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.failedProjectCreationFromManageEstimate(),
+        })
+      );
+    });
+  });
+
+  describe('createEstimateWhenNewProjectWasCreated$', () => {
+    it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
+          {id: 'test', name: 'test', rootId: 'test'}
+        ),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('(abc)', {
+          a: ProjectsActions.selectProject('test'),
+          b: EstimateActions.createEstimate({ estimate: <any>{projectId: 'test'} }),
+          c: WbsActions.resetUsedWorkBreakdowns()
+        })
+      );
+    });
+  });
+
+  describe('editEstimateWhenNewProjectWasCreated$', () => {
+    it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
+          {id: 'test', name: 'test', rootId: 'test'}
+        ),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('a', {
+          a: EstimateActions.editEstimate({estimate: <any>{projectId: 'test'}})
+        })
+      );
     });
   });
 
