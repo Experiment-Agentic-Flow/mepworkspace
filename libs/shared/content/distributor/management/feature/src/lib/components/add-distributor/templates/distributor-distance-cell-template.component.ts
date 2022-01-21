@@ -18,6 +18,9 @@ import { Component } from '@angular/core';
 })
 export class DistributorDistanceCellTemplateComponent {
   public convertMetresToMiles(metres: number) {
-    return metres ? Math.round(metres / 1609.34) : undefined;
+    if (metres) {
+      return Math.round((metres / 1609.34) * 100 + 0.5) / 100;
+    }
+    return undefined;
   }
 }
