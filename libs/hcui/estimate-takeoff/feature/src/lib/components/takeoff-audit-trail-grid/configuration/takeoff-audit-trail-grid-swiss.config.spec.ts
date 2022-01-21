@@ -21,7 +21,9 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of()
+      featureLineItemAttachments$: of(),
+      allDrawings$: of(),
+      selectedEstimate$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -46,7 +48,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'catalogNumber',
       'itemDescription',
       'workBreakdown1',
-      'drawingName',
+      'drawingId',
       'quantity',
       'attachments',
       'unitPrice',

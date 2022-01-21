@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -10,9 +10,11 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -26,7 +28,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: of(),
       isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of()
+      featureLineItemAttachments$: of(),
+      allDrawings$: of(),
+      selectedEstimate$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -398,6 +402,144 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const result = definitions.originFilterExpression(Origin.Model3D);
 
       expect(result).toEqual(['Origin', '=', '3D Model']);
+    });
+  });
+
+  describe('drawingCalculateDisplayValue', () => {
+    it('should display the drawingName from physicalDrawings for a line item with origin = Model3D', () => {
+      const selectedEstimate: Estimate = <any>{
+        physicalDrawings :[
+          <any>{
+            id: '10',
+            name: 'Physical Drawing 1',
+          },
+          {
+            id: '20',
+            name: 'Physical Drawing 2',
+          },
+        ]
+      }
+      const lineItem = {
+        origin : Origin.Model3D,
+        drawingId: '20'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of([]);
+      stateService.selectedEstimate$ = of(selectedEstimate);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(selectedEstimate.physicalDrawings[1].name);
+    });
+
+    it('should display the drawingName from drawings state if it exists', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+        {
+          id: '2',
+          name: 'Drawing2',
+        },
+        {
+          id: '3',
+          name: 'Drawing3',
+        },
+      ];
+      const lineItem = {
+        origin : Origin.Manual,
+        drawingId: '2'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of(drawings);
+      stateService.selectedEstimate$ = of(<any>{});
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(drawings[1].name);
+    });
+
+    it('should display No drawing if drawing was deleted', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+      ];
+      const lineItem = {
+        origin : Origin.Manual,
+        drawingId: '20'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of(drawings);
+      stateService.selectedEstimate$ = of(<any>{});
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('No drawing');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('No drawing');
+    });
+  });
+
+  describe('drawingFilterExpression', () => {
+    [
+      { value: 't', expectedQuery: [['drawingId', '=', '2'], 'or', ['drawingId', '=', '3']] },
+      {
+        value: 'rawing',
+        expectedQuery: [
+          [
+            ['!', ['drawingId', '=', '1']],
+            'and',
+            ['!', ['drawingId', '=', '2']],
+            'and',
+            ['!', ['drawingId', '=', '3']],
+            'and',
+            ['!', ['drawingId', '=', '4']],
+          ],
+          'or',
+          ['drawingId', '=', '1'],
+          'or',
+          ['drawingId', '=', '4'],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return a query with all drawing ids which contain in name the searched value', () => {
+        const drawings: Drawing[] = [
+          <any>{
+            id: '1',
+            name: 'Drawing 1',
+            estimateId: '4',
+          },
+          {
+            id: '2',
+            name: 'Auto',
+            estimateId: '4',
+          },
+          {
+            id: '3',
+            name: 'Note',
+            estimateId: '4',
+          },
+          {
+            id: '4',
+            name: 'No drawing',
+            estimateId: '4',
+          },
+        ];
+        const stateService = TestBed.inject(StateService);
+        stateService.allDrawings$ = of(drawings);
+        stateService.selectedEstimate$ = of(<any>{});
+
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.drawingFilterExpression(testCase.value);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
     });
   });
 });
