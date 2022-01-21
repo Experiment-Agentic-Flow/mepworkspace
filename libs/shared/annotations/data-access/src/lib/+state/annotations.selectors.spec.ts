@@ -1025,6 +1025,37 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
       expect(result).toEqual([pointGroupAnnotation]);
     });
+
+    it('should return selectedAnnotation if it is having selected annotationid when grouptype is searchResults', () => {
+      const searchResultAnnotation = <Annotation>{
+        id: 'test-1',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+      };
+      const circleAnnotation = <Annotation>{
+        id: 'test-2',
+        type: AnnotationsConstants.TYPE.circle,
+        pointText: 'text',
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+      };
+
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [searchResultAnnotation, circleAnnotation],
+            },
+          ],
+        },
+      };
+      const result = annotationsQuery.getSelectedCircleAnnotations(storeState);
+      expect(result).toEqual([searchResultAnnotation]);
+    });
    
     it('should return empty array when group is other than pointgroup and connectedline , ', () => {
       const annotation = <Annotation>{

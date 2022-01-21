@@ -2061,7 +2061,10 @@ describe('CanvasManager', () => {
     describe('drawSearchResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);        
+      });
+      afterEach(() => {
+        ActiveTool.properties.pointText = null;
       });
 
       it('drawSearchResults: should draw search results for the given matches', () => {
@@ -2134,6 +2137,14 @@ describe('CanvasManager', () => {
 
         expect(result).toEqual({ x: 156.4, y: 2948.6 });
       });
+
+      it('should take pointText from ActiveTool', () => {
+        ActiveTool.properties.pointText = '_test_PointText_';
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        expect(fabricCircle.pointText).toEqual('_test_PointText_');
+      });
+
     });
 
     describe('drawReviewResults', () => {
