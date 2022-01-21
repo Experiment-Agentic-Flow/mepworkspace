@@ -122,6 +122,7 @@
   "multiPageRun": {
     "toast": {
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
+      "multiPageRunInprogress" : "Multipage exécution en cours",
       "cancelButton": "Annuler"
     }
   }

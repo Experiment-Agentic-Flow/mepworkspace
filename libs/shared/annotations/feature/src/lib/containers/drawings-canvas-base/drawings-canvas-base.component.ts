@@ -119,6 +119,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
+  isDrawingChanged = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -298,6 +299,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
+        }
+
+        if (this.activeCanvasService.isMultiPageRunInprogress) {
+          //todo: dispatch line tool
+          this.isDrawingChanged = true;
+          const connectedLineTool = this.toolsProvider.connectedLine;
+          connectedLineTool.tool['continuedRun'] = true;
+          connectedLineTool.tool['runInfo'] = this.activeCanvasService.previousRunInfo;
+          console.log('continue multipage run', connectedLineTool);
+          this.setActiveCommand(connectedLineTool);
         }
 
         this.canvasDrawingChanged.emit({
@@ -489,12 +500,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setMultiPageRun(isMultiPageRun: boolean) {
+  private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
     this.isMultiPageRunPanelOpen = isMultiPageRun;
+    this.activeCanvasService.setMultiPageRun(isMultiPageRun, runInfo);
     if (isMultiPageRun) {
       this.drawingTab.openDrawingSelector();
+      this.drawingChanged = false;
     } else {
       this.drawingTab.closeDrawingSelector();
+      this.drawingChanged = false;
     }
   }
 
@@ -616,6 +630,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
+      console.log(command);
+      if (command.id === "canvasToolLength" && this.activeCanvasService.isMultiPageRunInprogress) {
+        command.tool.continuedRun = true;
+        command.tool.runInfo = this.activeCanvasService.previousRunInfo;
+        console.log('Previous Run Info', this.activeCanvasService.previousRunInfo);
+      }
     }
     this.setActiveCommand(command);
 
@@ -786,16 +806,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onNotifyUser(event: any) {
     if (!event) return;
+    console.log(event.name);
     switch (event.name) {
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.continueRunCallBack:
-        this.activateMultiPageRun();
+        this.activateMultiPageRun(event.data.runInfo);
+        console.log("current run info:", event.data.runInfo);
+        this.canvasCallback.emit(event);
+        break;      
+      case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
+        console.log("cancel multi page run");
+        this.onMultiPageRunCancelled();
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK.endRunCallBack:        
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
@@ -1154,12 +1181,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  activateMultiPageRun(): void {
-    this.setMultiPageRun(true);
+  activateMultiPageRun(runInfo: any): void {
+    this.setMultiPageRun(true, runInfo);
   }
 
   onMultiPageRunCancelled(): void {
-    this.setMultiPageRun(false);
+    this.setMultiPageRun(false, null);
     this.cancelRun();
   }
 

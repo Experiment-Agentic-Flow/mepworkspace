@@ -208,7 +208,10 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
+      //if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
+      if (object.type === 'circle' && object.multiDrawingLink) {
+        console.log('multipage link decoration');
+        
         var character = object.ordinal === 1 ? '3' : '4';
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
@@ -216,7 +219,7 @@ export class CanvasManager {
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
-        object.showDecorations(false);
+        object.showDecorations(true);
       }
     }
   }
