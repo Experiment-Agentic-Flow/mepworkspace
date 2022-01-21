@@ -265,7 +265,7 @@
       [closeOnOutsideClick]="false"
       [showCloseButton]="false"
       [(visible)]="isDrawingCompareListDialogVisible"
-      (onHidden)="cancelDrawingsComparison()"
+      (onHidden)="cancelDrawingCompareDialog()"
     >
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list
@@ -273,10 +273,10 @@
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
-          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
+          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingCompareDialog()">
             {{ 'cancelButton' | transloco }}
           </button>
-          <button id="compareDrawingButton" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">
+          <button id="compareDrawingButton" [disabled]="!revisedDrawingForCompare" class="t-button primary-button" (click)="compareDrawings()">
             {{ d('compareButton') }}
           </button>
         </div>

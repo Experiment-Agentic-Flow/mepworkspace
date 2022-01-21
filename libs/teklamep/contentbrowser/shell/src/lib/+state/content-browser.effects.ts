@@ -145,29 +145,4 @@ export class ContentBrowserEffects {
     }
     return headingsList;
   }
-
-  loadFilterSubCategoriesSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(contentBrowserActions.loadFilterSubCategoriesSuccess),
-      withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      switchMap(([_, selectedFilters]) => {
-        if (selectedFilters.length === 0) {
-          return EMPTY;
-        }
-
-        // Auto-select single child
-        const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
-        if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length === 1) {
-          const selectedIds = selectedFilters.map((sfc) => sfc.id);
-          selectedIds.push(lastSelectedFilter.children[0].id);
-          return [
-            contentBrowserActions.updateSelectedFilters({
-              selection: selectedIds,
-            }),
-          ];
-        }
-        return EMPTY;
-      })
-    )
-  );
 }

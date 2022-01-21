@@ -130,7 +130,7 @@ describe('DropdownComponent', () => {
     });
 
   using
-    .cases([[{ name: 'test1' }, { name: 'test2' }], 1, 0], [[], 0, 1])
+    .cases([[{ displayName: 'test1' }, { displayName: 'test2' }], 1, 0], [[], 0, 1])
     .it('inputValueChange', (testItems, removeMarginsCallTimes, addMarginsCallTimes) => {
       const targetValue = 't';
       const elementValue = 'testElement';
