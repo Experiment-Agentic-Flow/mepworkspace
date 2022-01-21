@@ -4,7 +4,7 @@ import { SharedProjectsDataAccessModule } from './shared-projects-data-access.mo
 describe('SharedProjectsDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedProjectsDataAccessModule.forRoot(<any>{})]
+      imports: [SharedProjectsDataAccessModule]
     }).compileComponents();
   }));
 

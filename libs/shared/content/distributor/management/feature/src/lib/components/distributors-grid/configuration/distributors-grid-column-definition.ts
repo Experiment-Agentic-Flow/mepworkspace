@@ -28,9 +28,9 @@ export class DistributorsGridColumnDefinition {
     });
   }
 
-  get statusDate(): MEPColumnOptions {
+  get statusUtc(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'statusDate',
+      dataField: 'statusUtc',
       dataType: 'datetime',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
       format: this.translocoService.translate('dateTimeFormat'),

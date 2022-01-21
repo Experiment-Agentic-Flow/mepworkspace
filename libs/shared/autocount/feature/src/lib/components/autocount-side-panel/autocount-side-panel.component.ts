@@ -178,25 +178,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.repeatSearchClicked.emit();
   }
 
-  private generatePatternDataUrl(search: SearchResult): void {
-    if (!search || !search.url || !search.matches || search.matches.length < 1) {
-      return;
-    }
-
-    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
-      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
-    });
-
-    const area = <PatternSearchArea>{
-      patternWidth: search.width,
-      patternHeight: search.height,
-      patternX: match.centerX,
-      patternY: match.centerY,
-    };
-
-    this.cropImageService.getDataUrls([area], search.url, 0).then((imageUrls) => {
-      this.patternDataUrls[search.searchId] = imageUrls[0];
-    });
+  async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
+    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(search, subSearchId);
   }
 
   onSelectionChanged(e) {

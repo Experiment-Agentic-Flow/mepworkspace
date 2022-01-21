@@ -6,10 +6,10 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
   projects: ProjectResponse[];
-  projectStatus: ProjectStatus,
-  selectedProjectId: string,
-  connectLicenseId: string,
-  selectedProjectUsers: UserDetailsResponse[]
+  projectStatus: ProjectStatus;
+  selectedProjectId: string;
+  connectLicenseId: string;
+  selectedProjectUsers: UserDetailsResponse[];
 }
 
 export interface ProjectsPartialState {
@@ -20,72 +20,75 @@ export const initialState: ProjectsState = {
   projects: [],
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
-  connectLicenseId: "",
-  selectedProjectUsers: undefined
+  connectLicenseId: '',
+  selectedProjectUsers: undefined,
 };
 
 export const reducer = createReducer(
   initialState,
   on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
-    projects: action.projects ?? []
+    projects: action.projects ?? [],
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
-    projects: [...state.projects ?? [], action.payload],
+    projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
-    selectedProjectId: action.payload.id
+    selectedProjectId: action.payload.id,
   })),
   on(ProjectsActions.createProject, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.CreateProjectPending
+    projectStatus: ProjectStatus.CreateProjectPending,
   })),
   on(ProjectsActions.createProjectError, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.CreateProjectFailed
+    projectStatus: ProjectStatus.CreateProjectFailed,
   })),
   on(ProjectsActions.editProjectSuccess, (state, action) => ({
     ...state,
-    projects: [...state.projects.filter(p => p.id !== action.payload.id), action.payload],
-    projectStatus: ProjectStatus.EditProjectSuccess
+    projects: [...state.projects.filter((p) => p.id !== action.payload.id), action.payload],
+    projectStatus: ProjectStatus.EditProjectSuccess,
   })),
   on(ProjectsActions.editProject, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.EditProjectPending
+    projectStatus: ProjectStatus.EditProjectPending,
   })),
   on(ProjectsActions.editProjectError, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.EditProjectFailed
+    projectStatus: ProjectStatus.EditProjectFailed,
   })),
   on(ProjectsActions.deleteProjectSuccess, (state, action) => ({
     ...state,
-    projects: [...state.projects.filter(p => p.id !== action.payload)],
-    projectStatus: ProjectStatus.DeleteProjectSuccess
+    projects: [...state.projects.filter((p) => p.id !== action.payload)],
+    projectStatus: ProjectStatus.DeleteProjectSuccess,
   })),
   on(ProjectsActions.deleteProject, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.DeleteProjectPending
+    projectStatus: ProjectStatus.DeleteProjectPending,
+  })),
+  on(ProjectsActions.deleteProjectFinished, (state) => ({
+    ...state,
+    projectStatus: ProjectStatus.Undefined,
   })),
   on(ProjectsActions.deleteProjectError, (state) => ({
     ...state,
-    projectStatus: ProjectStatus.DeleteProjectFailed
+    projectStatus: ProjectStatus.DeleteProjectFailed,
   })),
   on(ProjectsActions.setCustomersConnectLicenseIdSuccess, (state, action) => ({
     ...state,
-    connectLicenseId: action.licenseId
+    connectLicenseId: action.licenseId,
   })),
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
-    projectStatus: ProjectStatus.Undefined,
   })),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,
-    selectedProjectUsers: action.users
+    selectedProjectUsers: action.users,
   })),
   on(ProjectsActions.clearSelectedProjectUsers, (state) => ({
     ...state,
-    selectedProjectUsers: undefined
+    selectedProjectUsers: undefined,
   }))
 );
 
