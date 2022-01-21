@@ -21,7 +21,9 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
-      featureLineItemAttachments$: of()
+      featureLineItemAttachments$: of(),
+      allDrawings$: of(),
+      selectedEstimate$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -47,7 +49,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'itemDescription',
       'sizeString',
       'workBreakdown1',
-      'drawingName',
+      'drawingId',
       'quantity',
       'attachments',
       'unitPrice',

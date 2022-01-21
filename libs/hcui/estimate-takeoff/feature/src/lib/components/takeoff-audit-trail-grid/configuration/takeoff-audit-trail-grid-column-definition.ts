@@ -1,3 +1,4 @@
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -30,6 +31,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   drawings: Drawing[];
+  selectedEstimate: Estimate;
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     this.stateService.estimateWbsTrees$
@@ -69,6 +71,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     this.stateService.allDrawings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allDrawings: Drawing[]) => (this.drawings = allDrawings));
+
+    this.stateService.selectedEstimate$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedEstimate: Estimate) => (this.selectedEstimate = selectedEstimate));
   }
 
   source = createColumnOptions({
@@ -207,6 +213,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   drawing = createColumnOptions({
     dataField: 'drawingId',
+    filterOperations: ['contains'],
     calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
     calculateFilterExpression: this.drawingFilterExpression.bind(this),
     caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
@@ -261,28 +268,26 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   drawingCalculateDisplayValue(lineItem) {
-    const drawing: Drawing = this.drawings?.find((drawing) => drawing.id === lineItem.drawingId);
+    const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? lineItem.drawingName
+      ? this.selectedEstimate.physicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId).name
       : drawing == null
       ? this.translocoService.translate('estimateTakeoff.grid.noDrawing')
       : drawing.name;
   }
 
   drawingFilterExpression(value) {
-    const ids = this.drawings?.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
+    const ids = this.drawings.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
     const noIds = ids.length;
     const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId).id;
-    let query = [];
-    let queryNoDrawing = [];
+    const query = [];
+    const queryNoDrawing = [];
     // if No Drawing fits in the search, the line items for which the drawing was deleted should be displayed
     if (ids.includes(noDrawingId)) {
       const noDrawings = this.drawings.length;
       for (let index = 0; index < noDrawings - 1; index++) {
-        if (this.drawings[index].id != noDrawingId) {
-          queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
-          queryNoDrawing.push('and');
-        }
+        queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
+        queryNoDrawing.push('and');
       }
       queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[noDrawings - 1].id]]);
       query.push(queryNoDrawing);
