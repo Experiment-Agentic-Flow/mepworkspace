@@ -1,9 +1,17 @@
 import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import {
+  Match,
+  MatchWithImage,
+  SearchResult,
+  ResultsToDraw,
+  SecondarySearchArea,
+  PatternSearchArea,
+} from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, skip, take, takeUntil } from 'rxjs/operators';
+import { CropImageService } from '../../application-services/crop-image.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -16,7 +24,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
-  filteredMatches: Match[] = [];
+  filteredMatches: MatchWithImage[] = [];
   searchId: string;
   subSearchId: string;
   dateTimeFormat: string;
@@ -28,7 +36,11 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private translocoService: TranslocoService,
+    private cropImageService: CropImageService
+  ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -46,7 +58,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
-    this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
+    let initialSelectionApplied = false;
+
+    this.searchResult$.pipe(takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
       if (searchResult) {
         this.searchResult = searchResult;
         this.searchId = searchResult.searchId;
@@ -58,28 +72,46 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
         this.sortAndFilterMatches(this.searchResult);
 
-        this.searchResult.matches.forEach((match) => (match.selected = true));
-        this.allResultsSelected = true;
+        this.filteredMatches.forEach((match) => {
+          const patternSearchAreaArray = [
+            {
+              patternHeight: match.height,
+              patternWidth: match.width,
+              patternX: match.centerX,
+              patternY: match.centerY,
+            },
+          ] as PatternSearchArea[];
+          this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+            match.imgDataURL = item[0] ;
+          });
+        });
 
-        this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
-        if (this.currentSearchConfidence !== this.currentConfidence) {
-          this.onChangedSearchConfidence(this.currentConfidence);
+        if (!initialSelectionApplied) {
+          this.searchResult.matches.forEach((match) => (match.selected = true));
+          this.allResultsSelected = true;
+
+          this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
+          if (this.currentSearchConfidence !== this.currentConfidence) {
+            this.onChangedSearchConfidence(this.currentConfidence);
+          }
+
+          initialSelectionApplied = true;
         }
       }
     });
 
-    //TODO: have to be discussed in the team
-    this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
-      if (searchResult) {
-        this.searchResult = searchResult;
+    // //TODO: have to be discussed in the team
+    // this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
+    //   if (searchResult) {
+    //     this.searchResult = searchResult;
 
-        if (subSearchId) {
-          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
-        }
+    //     if (subSearchId) {
+    //       this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+    //     }
 
-        this.sortAndFilterMatches(this.searchResult);
-      }
-    });
+    //     this.sortAndFilterMatches(this.searchResult);
+    //   }
+    // });
   }
 
   private sortAndFilterMatches(searchResult: SearchResult) {

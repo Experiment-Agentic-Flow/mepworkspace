@@ -80,6 +80,7 @@ export class AutocountResultMatchesComponent {
 
   private removeMatches(classNamesToDelete: string[]) {
     classNamesToDelete.forEach((className) => {
+      //this.matches.findIndex
       const matchToDelete = this.matches.find((match) => match.className === className);
       const indexToDelete = this.matches.indexOf(matchToDelete);
       this.matches.splice(indexToDelete, 1);
