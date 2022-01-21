@@ -47,14 +47,12 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     combineLatest([this.projectsFacade.projectStatus$, this.projectsFacade.selectedProjectId$])
       .pipe(
-        filter(([status, projectId]) => status === ProjectStatus.DeleteProjectSuccess),
+        filter(([status, _]) => status === ProjectStatus.DeleteProjectSuccess),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([status, projectId]) => {
-        //delete all estimates associated with the project
+      .subscribe(([_, projectId]) => {
         if (projectId) {
           this.isDataLoaded = false;
-          this.stateService.deleteAllEstimatesForProject(projectId);
         }
       });
 
