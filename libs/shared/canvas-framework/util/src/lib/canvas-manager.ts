@@ -1836,9 +1836,9 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        const newShape = ObjectFactory.buildCircle(options, options.left, options.top);
+        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;        
+        newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
-        Utilities.setObjectSelectionBehavior(newShape);
 
         ActiveCanvas.canvas.add(newShape);
         resultsToSave.push(newShape);
