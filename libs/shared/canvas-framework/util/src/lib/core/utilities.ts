@@ -218,10 +218,6 @@ export default class Utilities {
       if (object.decorations) {
         object.showDecorations(true);
       }
-
-      if (object.groupType === AnnotationsConstants.GROUP_TYPE.searchBox) {
-        ActiveCanvas.canvas.remove(object);
-      }
     });
 
     ActiveCanvas.canvas.requestRenderAll();
