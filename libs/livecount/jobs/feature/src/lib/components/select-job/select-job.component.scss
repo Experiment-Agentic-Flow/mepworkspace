@@ -1,0 +1,17 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+::ng-deep #selectJobPopup {
+  .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    font-style: $font-style-italic;
+    color: $col_gray_5;
+    font-size: 13px;
+  }
+
+  .ng-select .ng-select-container .ng-value-container .ng-value {
+    font-size: 13px;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items .ng-value-container .ng-option {
+    font-size: 13px;
+  }
+}
