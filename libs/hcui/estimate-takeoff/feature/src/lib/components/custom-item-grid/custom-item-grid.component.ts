@@ -4,6 +4,8 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import {
   defaultCreateToolbarItem,
   defaultSecondaryButtonToolbarItem,
+  defaultReplaceToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
@@ -21,6 +23,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
+  isLineItemReplaceEnabled: boolean;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
@@ -30,6 +33,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
+  @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -58,6 +62,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
+    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
+      this.isLineItemReplaceEnabled = enabled;
+    });
   }
 
   setUpGridOptions() {
@@ -82,6 +89,27 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     };
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultReplaceToolbarItem,
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => rows == null || !(rows.length > 0) || rows[0].isAssembly)),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? rows[0].isAssembly
+                  ? this.translocoService.translate('estimateTakeoff.disabledReplaceAssemblyTooltip')
+                  : this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
+        visible: this.isLineItemReplaceEnabled,
+      },
+      {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
         itemClicked: (_) => this.createCustomItem.emit(),
@@ -103,5 +131,17 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  replaceSelectedRow() {
+    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  clearRowSelection() {
+    this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid() {
+    this.mepGrid.dxGrid?.instance.refresh();
   }
 }
