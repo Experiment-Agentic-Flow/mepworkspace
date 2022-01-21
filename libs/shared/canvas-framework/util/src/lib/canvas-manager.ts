@@ -859,6 +859,7 @@ export class CanvasManager {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
         ]);
       } else {
         ActiveCanvas.canvas.isDrawingMode = false;
