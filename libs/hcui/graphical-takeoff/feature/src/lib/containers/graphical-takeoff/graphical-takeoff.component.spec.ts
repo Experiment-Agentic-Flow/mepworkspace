@@ -842,24 +842,28 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('Activate Drawing Compare Mode', () => {
-
-    it('should activate the drawing compare mode', () => {
+  describe('onActivateDrawingCompareMode()', () => {
+    it('should activate drawing compare mode and set the configuration of drawings to use', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onActivateDrawingCompareMode();
-      expect(component.isDrawingCompareMode).toBeTruthy();
+      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
+
+      component.onActivateDrawingCompareMode(drawings);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawings);
     });
   });
 
-  describe('Deactivate Drawing Compare Mode', () => {
-    it('should not activate the drawing compare mode', () => {
+  describe('onDeactivateDrawingCompareMode()', () => {
+    it('should deactivate drawing compare mode and reset the configuration of drawings', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
+
       component.onDeactivateDrawingCompareMode();
-      expect(component.isDrawingCompareMode).toBeFalsy();
+
+      expect(component.isDrawingCompareMode).toBe(false);
+      expect(component.drawingCompareConfig).toBeFalsy();
     });
   });
 });

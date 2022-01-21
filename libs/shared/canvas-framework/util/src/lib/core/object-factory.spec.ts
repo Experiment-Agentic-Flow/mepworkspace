@@ -13,7 +13,7 @@ describe('ObjectFactory', () => {
     it('should not define left and top options', function () {
       ObjectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
 
-      const options = ((fabric.Polygon as any) as jasmine.Spy).calls.mostRecent().args[1];
+      const options = (fabric.Polygon as any as jasmine.Spy).calls.mostRecent().args[1];
       expect(options.left).not.toBeDefined();
       expect(options.top).not.toBeDefined();
     });
@@ -164,8 +164,8 @@ describe('ObjectFactory', () => {
         const groupType = 'testGroupType';
         ActiveCanvas.canvas = {
           getObjects: () => [
-            { id:'id_1', groupType, label: 'Test Label 1' },
-            { id:'id_2', groupType, label: 'Test Label 2' },
+            { id: 'id_1', groupType, label: 'Test Label 1' },
+            { id: 'id_2', groupType, label: 'Test Label 2' },
           ],
         } as any;
 
@@ -195,6 +195,17 @@ describe('ObjectFactory', () => {
 
         expect(result).toBe('Active Label 3');
       });
+    });
+  });
+
+  describe('buildCircleForReview', () => {
+    it('should set strokeWidth = 4 when it is > 4 in options', () => {
+      const options = {
+        strokeWidth: 5,
+      };
+      const result = ObjectFactory.buildCircleForReview(options, 10, 10, 10);
+
+      expect(result.strokeWidth).toEqual(4);
     });
   });
 });
