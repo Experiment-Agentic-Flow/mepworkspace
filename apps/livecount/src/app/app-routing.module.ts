@@ -15,16 +15,18 @@ import { menuType } from './menu/menu-type';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { AccessGuard } from './services/guards/access.guard';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { JobsComponent, subJobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 
 const jobsRoutes: Route[] = [
   {
     path: '',
-    component: EstimatesComponent,
+    component: JobsComponent,
+    children: [...subJobsRoutes],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
     }
-  }
+  },
 ];
 
 const routes: Routes = [
@@ -155,7 +157,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [],
-  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }

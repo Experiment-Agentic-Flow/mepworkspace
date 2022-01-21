@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
@@ -53,6 +53,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private estimatesFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
+    private router: Router,
     private stateService: StateService,
     private confirmationDialog: ConfirmationDialog
   ) {
@@ -113,6 +114,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick = (e) => {
+    if (this.applicationId === ApplicationType.LiveCount) {
+      this.router.navigate(['subjobs'], { relativeTo: this.route});
+      return;
+    }
     this.estimatesFacade.selectEstimate(e.data.id);
     this.stateService.resetUsedWorkBreakdowns();
   };
