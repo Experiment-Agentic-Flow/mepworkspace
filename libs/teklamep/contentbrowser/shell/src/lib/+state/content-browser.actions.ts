@@ -40,11 +40,6 @@ export const loadFilterSubCategories = createAction(
   }>()
 );
 
-export const loadFilterSubCategoriesSuccess = createAction(
-  '[TreeView] LOAD_FILTER_SUB_CATEGORIES_SUCCESS',
-  props<{ parentFilterId: string; filters: SearchFilterCategory[] }>()
-);
-
 export const loadFilterCategoriesSuccess = createAction(
   '[Content Search] LOAD_FILTER_CATEGORIES_SUCCESS',
   props<{ selectionElementChildren: SearchFilterCategory[] }>()
