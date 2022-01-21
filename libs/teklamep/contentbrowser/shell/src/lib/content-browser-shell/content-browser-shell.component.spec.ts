@@ -147,9 +147,6 @@ describe('ContentBrowserShellComponent', () => {
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(ContentBrowserShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

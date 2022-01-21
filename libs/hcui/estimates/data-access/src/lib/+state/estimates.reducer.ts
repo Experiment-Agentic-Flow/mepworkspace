@@ -1,9 +1,10 @@
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
-  reducer as sharedEstimatesReducer,
+  EstimateActions,
   EstimatesState,
   initialState,
+  reducer as sharedEstimatesReducer,
 } from '@hcworkspace/shared/estimates/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -12,6 +13,8 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
+  pendingEstimate?: HcuiEstimate;
+  pendingEstimateMode?: PendingEstimateMode;
 }
 
 export interface EstimatesPartialState {
@@ -21,6 +24,8 @@ export interface EstimatesPartialState {
 export const hcuiInitialState: HcuiEstimatesState = {
   ...initialState,
   estimatesForProjectStatus: null,
+  pendingEstimate: null,
+  pendingEstimateMode: PendingEstimateMode.None,
 };
 
 const estimatesReducer = createReducer(
@@ -39,6 +44,24 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
     ...state,
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed,
+  })),
+  on(HcuiEstimateActions.manageEstimateWithNewProject, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+    pendingEstimate: action.pendingEstimate,
+    pendingEstimateMode: action.pendingEstimateMode,
+  })),
+  on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+    pendingEstimate: null,
+    pendingEstimateMode: PendingEstimateMode.None,
+  })),
+  on(EstimateActions.createEstimateSuccess, EstimateActions.editEstimateSuccess, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+    pendingEstimate: null,
+    pendingEstimateMode: PendingEstimateMode.None,
   }))
 );
 

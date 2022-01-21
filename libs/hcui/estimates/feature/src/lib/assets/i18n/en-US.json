@@ -98,7 +98,7 @@
     "pending": "Submitted",
     "won": "Won"
   },
-  "selectProject": "Select project",
+  "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
-  "projectPlaceholder": "Create Project"
+  "createNewProject": "Create New Project"
 }
