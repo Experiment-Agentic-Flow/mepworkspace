@@ -25,6 +25,23 @@ export class ActiveCanvasService {
     return this.secondarySearchAreaInProgressSubject.getValue();
   }
 
+  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
+  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
+  public get isMultiPageRunInprogress(): boolean {
+    return this.multiPageRunInProgressSubject.getValue();
+  }
+
+  private previousRunInfoSubject = new BehaviorSubject<any>(null);
+  previousRunInfo$ = this.previousRunInfoSubject.asObservable();
+  public get previousRunInfo(): any {
+    return this.previousRunInfoSubject.getValue();
+  }
+  
+  setMultiPageRun(state: boolean, runInfo: any) {
+    this.multiPageRunInProgressSubject.next(state);
+    this.previousRunInfoSubject.next(runInfo);
+  }
+
   setAnnotationMode(mode: MODES) {
     this.annotationMode.next(mode);
   }

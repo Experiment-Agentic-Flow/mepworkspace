@@ -85,6 +85,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     if (ActiveTool.tool.groupId) {
+
       this.options.groupId = ActiveTool.tool.groupId;
     }
 
@@ -152,6 +153,8 @@ export default class ConnectedLineTool extends AnnotationTool {
 
         const linkText = Decoration.drawLink('3', { position: 'left' });
         this.decoration.attach(circle, linkText, true);
+        circle.showDecorations(true);
+
       }
     } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
       const connections: ObjectConnection[] = [
