@@ -5,7 +5,11 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  DistributorStatus,
+  MyDistributor,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementEffects {
@@ -16,7 +20,13 @@ export class DistributorManagementEffects {
       ofType(DistributorManagementActions.loadMyDistributors),
       switchMap((_) =>
         this.distributorManagementService.getMyDistributors().pipe(
-          map((myDistributors: Distributor[]) =>
+          map((myDistributors: MyDistributor[]) =>
+            myDistributors.map(
+              (myDistributor) =>
+                <MyDistributor>{ ...myDistributor, status: this.mapStatus(myDistributor.status.replace(/\s/g, '')) }
+            )
+          ),
+          map((myDistributors: MyDistributor[]) =>
             DistributorManagementActions.loadMyDistributorsSuccess({ payload: myDistributors })
           ),
           catchError(() => {
@@ -64,4 +74,11 @@ export class DistributorManagementEffects {
       )
     )
   );
+
+  mapStatus(status: string): string {
+    if (status == DistributorStatus.AuthorizedForApproval || status == DistributorStatus.ContractorRequested) {
+      return DistributorStatus.Submitted;
+    }
+    return status;
+  }
 }
