@@ -50,9 +50,10 @@
 </div>
 
 <div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
-  <button *ngIf="!(action.hideItem$ | async)"
+  <button
+    *ngIf="!(action.hideItem$ | async)"
     id="replaceButton"
-    class="icon-replace"    
+    class="icon-replace"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     type="button"
     [disabled]="action.disableItem$ | async"
@@ -139,7 +140,7 @@
 </div>
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
-    <button
+  <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'createButton' }}"
     [disabled]="action.disableItem$ | async"
@@ -178,7 +179,12 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}" data-test="customAction">
+<div
+  *dxTemplate="let action of 'customAction'"
+  id="{{ action.id + 'Container' }}"
+  #customButtonActionContainer
+  data-test="customAction"
+>
   <button
     #customButtonActionElement
     *ngIf="!(action.hideItem$ | async)"
@@ -187,7 +193,7 @@
     [ngClass]="{
       'btn-disabled': (action.disableItem$ | async),
       'btn image-button': action.imageSrc,
-      active: !!activeItemId && (activeItemId === action.id && action.showPopupOnClick)
+      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
     }"
     type="button"
     [disabled]="action.disableItem$ | async"
@@ -195,7 +201,7 @@
   >
     <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : btnTextContent"></ng-container>
     <ng-container
-      *ngTemplateOutlet="tooltipContent; context: { action: action, target: customButtonActionElement }"
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: customButtonActionContainer }"
     ></ng-container>
   </button>
 
@@ -207,7 +213,7 @@
   </ng-template>
 
   <dx-popup
-    id="actionPopup_{{action.id}}"
+    id="actionPopup_{{ action.id }}"
     *ngIf="action.showPopupOnClick && activeItemId === action.id"
     [elementAttr]="{ id: 'mep-toolbar-popup' }"
     class="toolbar-popup"
@@ -262,14 +268,14 @@
 <!-- HON-12952: Update all actions to use template -->
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip
-    id="tooltip_{{action.id}}"
+    id="tooltip_{{ action.id }}"
     *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
     [target]="tooltipTarget"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
   >
-  <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     <div *dxTemplate="let data of 'content'">
       <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     </div>
