@@ -35,7 +35,7 @@ export class GraphicalTakeoffHelper {
     await this.GraphicalTakeoffPage.EnterValueInSearchTrimbleDatabaseTextbox(itemToSearch);
     await this.GraphicalTakeoffPage.ClickSearchButton();
     await this.GraphicalTakeoffPage.ClickPageNumber(pageNumber);
-    await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(10000);
+    await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(60000);
     await this.GraphicalTakeoffPage.ClickItemDescriptionReturned(itemToSelect);
     await this.GraphicalTakeoffPage.ClickTakeoffItemButton();
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
