@@ -3,6 +3,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { EstimateStatus } from './estimate-status';
 import { LaborUnits } from './labor-units';
 import { MeasurementSystem } from './measurement-system';
+import { SubJob } from './sub-job.model';
 
 export interface Estimate {
   id: string; //unique id
@@ -27,4 +28,5 @@ export interface Estimate {
   contentLanguage: string;
   version?: number;
   isModelBased: boolean;
+  subJobs?: SubJob[];
 }
