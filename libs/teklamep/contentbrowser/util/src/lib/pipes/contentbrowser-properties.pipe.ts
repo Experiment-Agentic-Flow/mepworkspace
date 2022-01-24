@@ -32,19 +32,14 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
 
   transform(value: any, path: string): any {
     if (path.includes(PropertyConstants.controlType)) {
-      const controlType = this.contentDataService.getProperty(
-        value,
-        ComponentPropertyPathConstants.controlTypePath,
-        true
-      );
+      const controlType = this.contentDataService.getProperty(value, ComponentPropertyPathConstants.controlTypePath);
       return controlType !== this.noPropValue ? ControlType[Number(controlType)] : this.unknown;
     }
 
     if (path.includes(PropertyConstants.maximumMediumTemperature)) {
       const maximumMediumTemperature = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.maximumMediumTemperaturePath,
-        true
+        ComponentPropertyPathConstants.maximumMediumTemperaturePath
       );
       return maximumMediumTemperature !== this.noPropValue ? `${maximumMediumTemperature} bar` : this.unknown;
     }
@@ -52,24 +47,19 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (path.includes(PropertyConstants.connectionType1)) {
       const connectionType = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.connectionType1Path,
-        true
+        ComponentPropertyPathConstants.connectionType1Path
       );
       return connectionType !== this.noPropValue ? ConnectionType[Number(connectionType)] : this.unknown;
     }
 
     if (path.includes(PropertyConstants.portToPortLength)) {
-      const length1 = Number(
-        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.length1Path, true)
-      );
-      const length2 = Number(
-        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.length2Path, true)
-      );
+      const length1 = Number(this.contentDataService.getProperty(value, ComponentPropertyPathConstants.length1Path));
+      const length2 = Number(this.contentDataService.getProperty(value, ComponentPropertyPathConstants.length2Path));
       const externalLength1 = Number(
-        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.externalLength1Path, true)
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.externalLength1Path)
       );
       const externalLength2 = Number(
-        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.externalLength2Path, true)
+        this.contentDataService.getProperty(value, ComponentPropertyPathConstants.externalLength2Path)
       );
       const portToPortLength = length1 + length2 + externalLength1 + externalLength2;
       return isNaN(portToPortLength) ? this.unknown : `${portToPortLength.toString()} mm`;
@@ -78,13 +68,11 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (path.includes(PropertyConstants.temperatureRange)) {
       const minimumMediumTemperature = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.minimumMediumTemperaturePath,
-        true
+        ComponentPropertyPathConstants.minimumMediumTemperaturePath
       );
       const maximumMediumTemperature = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.maximumMediumTemperaturePath,
-        true
+        ComponentPropertyPathConstants.maximumMediumTemperaturePath
       );
       return minimumMediumTemperature !== this.noPropValue && maximumMediumTemperature !== this.noPropValue
         ? `${minimumMediumTemperature} °C - ${maximumMediumTemperature} °C`
@@ -94,8 +82,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (path.includes(PropertyConstants.pressureStage)) {
       const pressureStage = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.pressureStagePath,
-        true
+        ComponentPropertyPathConstants.pressureStagePath
       );
       return pressureStage !== this.noPropValue ? `PN ${pressureStage}` : this.unknown;
     }
@@ -103,8 +90,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (path.includes(PropertyConstants.diameter2Description)) {
       const diameterDescription = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.diameter2DescriptionPath,
-        true
+        ComponentPropertyPathConstants.diameter2DescriptionPath
       );
       return diameterDescription !== this.noPropValue ? this.setDisplayDiameter(diameterDescription) : this.unknown;
     }
@@ -112,8 +98,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (path.includes(PropertyConstants.maximumPressureDifference)) {
       const maximumDifferentialPressure = this.contentDataService.getProperty(
         value,
-        ComponentPropertyPathConstants.maximumPressureDifferencePath,
-        true
+        ComponentPropertyPathConstants.maximumPressureDifferencePath
       );
       return maximumDifferentialPressure !== this.noPropValue ? `${maximumDifferentialPressure} bar` : this.unknown;
     }

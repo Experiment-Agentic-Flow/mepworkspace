@@ -27,6 +27,7 @@ export class AnnotationsConstants {
   static TYPE = {
     circle: 'circle',
     line: 'line',
+    circleReview: 'circleReview'
   };
 
   static OBJECT_CONSTANTS = {

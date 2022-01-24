@@ -8,6 +8,7 @@
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     (deleteDrawing)="onDeleteDrawing($event)"
+    [isMultiPageRunPanelOpen]= "isMultiPageRunPanelOpen"
   >
   </mep-drawing-tab>
 </div>
@@ -293,6 +294,7 @@
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async) "
   [showPointText]="showPointText$ | async"
+  [isIsometric] = "isIsometric"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 

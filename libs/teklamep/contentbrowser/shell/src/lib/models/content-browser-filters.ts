@@ -2,14 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { DropdownFilter, SliderFilter } from '@hcworkspace/teklamep/shared/filters';
+import { PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
+import { DropdownFilter, FilterType, SliderFilter } from '@hcworkspace/teklamep/shared/filters';
 
 export class CbDropdownFilter extends DropdownFilter {
-  propertyPath: string;
-  isStabiProperty: boolean;
+  constructor(
+    filterType: FilterType,
+    filterLabel: string,
+    propertyPath: PropertyPath,
+    itemsAreGrouped = false,
+    sortGroupsDescending = false
+  ) {
+    super();
+    this.filterType = filterType;
+    this.label = filterLabel;
+    this.propertyPath = propertyPath;
+    this.isGrouped = itemsAreGrouped;
+    this.sortGroupsDescending = sortGroupsDescending;
+  }
+  propertyPath: PropertyPath;
 }
 
 export class CbSliderFilter extends SliderFilter {
-  propertyPath: string;
-  isStabiProperty: boolean;
+  propertyPath: PropertyPath;
 }
