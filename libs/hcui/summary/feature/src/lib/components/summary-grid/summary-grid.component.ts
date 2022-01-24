@@ -524,7 +524,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         itemDescription: item.itemDescription,
         quantity: item.quantity,
         size: item.sizeString,
-        uom: parseInt(item.priceLaborUnitDisplayValue.trim()),
+        uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
         source: this.mapDistributorPricingItemSource(item.catalog),
         budget: item.priceTotal,
       }))
