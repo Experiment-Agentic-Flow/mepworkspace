@@ -17,7 +17,7 @@ export class DistributorManagementEffects {
 
   loadMyDistributors$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributorManagementActions.loadMyDistributors),
+      ofType(DistributorManagementActions.loadMyDistributors, DistributorManagementActions.reloadMyDistributors),
       switchMap((_) =>
         this.distributorManagementService.getMyDistributors().pipe(
           map((myDistributors: MyDistributor[]) =>

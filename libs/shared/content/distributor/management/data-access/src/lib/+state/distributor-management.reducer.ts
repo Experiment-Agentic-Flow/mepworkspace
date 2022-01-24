@@ -44,7 +44,6 @@ const reducer = createReducer(
   })),
   on(DistributorManagementActions.deleteDistributorSuccess, (state, action) => ({
     ...state,
-    myDistributors: state.myDistributors.filter((distributor) => distributor.distributorId !== action.payload),
     isDeleteDistributorSuccess: true,
   })),
   on(DistributorManagementActions.deleteDistributorFailure, (state, action) => ({

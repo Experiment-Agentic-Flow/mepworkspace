@@ -1,6 +1,11 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor, DistributorStatus, MyDistributor, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  DistributorStatus,
+  MyDistributor,
+  SearchedDistributor,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -79,34 +84,6 @@ describe('DistributorManagement Reducer', () => {
   });
 
   describe('deleteDistributorSuccess', () => {
-    it('should remove distributor when delete distributor got success', () => {
-      const distributors = <MyDistributor[]>[
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          myDistributors: distributors,
-        },
-        DistributorManagementActions.deleteDistributorSuccess({ payload: '1' })
-      );
-
-      expect(newState.myDistributors).toEqual(<MyDistributor[]>[
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ]);
-    });
-
     it('should change delete distributor success status to true when distributor deleted successfully', () => {
       const distributors = <MyDistributor[]>[
         {
