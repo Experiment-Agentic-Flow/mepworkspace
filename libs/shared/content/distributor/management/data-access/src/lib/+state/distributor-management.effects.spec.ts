@@ -154,6 +154,37 @@ describe('DistributorManagementEffects', () => {
       expect(mapSpy).toHaveBeenCalledWith('AuthorizedforApproval');
       expect(mapSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should call loadMyDistributors on reload distributors action', () => {
+      const dummyDistributors: MyDistributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+          status: 'xyz',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+          status: 'abc',
+        },
+      ];
+
+      actions$.next(DistributorManagementActions.reloadMyDistributors());
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+
+      const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
+        of(dummyDistributors)
+      );
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('deleteDistributor$', () => {

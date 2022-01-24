@@ -95,6 +95,17 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('reloadMyDistributors', () => {
+    it('should dispatch an action to reload my distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.reloadMyDistributors();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.reloadMyDistributors());
+    });
+  });
+
   describe('deleteDistributor', () => {
     it('should dispatch an action to delete distributor', () => {
       const storeMock = TestBed.inject(Store);

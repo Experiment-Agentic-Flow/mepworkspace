@@ -6,7 +6,12 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor, MyDistributor, Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  MyDistributor,
+  Paginated,
+  SearchedDistributor,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -56,7 +61,7 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
@@ -69,7 +74,7 @@ describe('DistributorManagementService', () => {
 
       distributorManagementService.getMyDistributors().subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(req.request.method).toEqual('GET');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
@@ -87,13 +92,13 @@ describe('DistributorManagementService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3/relationships');
+      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -184,7 +189,7 @@ describe('DistributorManagementService', () => {
         () => {}
       );
 
-      const req = httpTestingController.expectOne(`${uri}/v3/1`);
+      const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);
       req.flush({});
 
       httpTestingController.verify();

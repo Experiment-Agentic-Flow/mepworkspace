@@ -6,7 +6,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -20,7 +20,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  private selectedRows = new BehaviorSubject<Distributor[]>([]);
+  private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
   private unsubscribe = new Subject();
 
   constructor(
@@ -40,7 +40,7 @@ export class DistributorsGridComponent implements OnInit {
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
-    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+    options.onSelectionChanged = (e: { selectedRowsData: MyDistributor[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
     options.toolbarOptions.visible = true;
@@ -70,7 +70,7 @@ export class DistributorsGridComponent implements OnInit {
           })
         ),
         itemClicked: (_) => {
-          this.distributorManagementFacade.deleteDistributor(this.selectedRows.value[0].distributorId);
+          this.distributorManagementFacade.deleteDistributor(this.selectedRows.value[0].relationshipId);
         },
       },
       {
@@ -108,6 +108,7 @@ export class DistributorsGridComponent implements OnInit {
         takeUntil(this.unsubscribe)
       )
       .subscribe((_) => {
+        this.distributorManagementFacade.reloadMyDistributors();
         this.toastService.success(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
         );
@@ -119,8 +120,7 @@ export class DistributorsGridComponent implements OnInit {
         takeUntil(this.unsubscribe)
       )
       .subscribe((_) => {
-        //HON-11722 as per task on failing need to refresh grid
-        //As we using mock data clearing selection of grid instead of reloading
+        this.distributorManagementFacade.reloadMyDistributors();
         this.mepGrid.dxGrid?.instance.clearSelection();
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')

@@ -47,10 +47,7 @@ describe('DistributorsGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [
-          DistributorsGridComponent,
-          MockComponent(MEPGridComponent),
-        ],
+        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
@@ -209,12 +206,12 @@ describe('DistributorsGridComponent', () => {
       spyOn(distributorManagementFacade, 'deleteDistributor');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ distributorId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '1', relationshipId: '123', status: DistributorStatus.Approved }],
       });
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(distributorManagementFacade.deleteDistributor).toHaveBeenCalledWith('1');
+      expect(distributorManagementFacade.deleteDistributor).toHaveBeenCalledWith('123');
     });
 
     it('should show success information when distributor successfully deleted', () => {
@@ -235,6 +232,17 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       expect(toastService.success).toHaveBeenCalledWith('Successfully removed distributor');
+    });
+
+    it('should reload when distributor successfully deleted', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.isDeleteDistributorSuccess$ = of(true);
+      spyOn(distributorManagementFacade, 'reloadMyDistributors');
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      expect(distributorManagementFacade.reloadMyDistributors).toHaveBeenCalledTimes(1);
     });
 
     it('should show failure information when delete distributor fails', () => {
@@ -274,6 +282,21 @@ describe('DistributorsGridComponent', () => {
       deleteFailureSubject.next(true);
 
       expect(fixture.componentInstance.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
+    });
+
+    it('should reload when delete distributor fails', () => {
+      
+      const deleteFailureSubject = new Subject<boolean>();
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.isDeleteDistributorFailed$ = deleteFailureSubject.asObservable();
+      spyOn(distributorManagementFacade, 'reloadMyDistributors');
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      deleteFailureSubject.next(true);
+
+      expect(distributorManagementFacade.reloadMyDistributors).toHaveBeenCalledTimes(1);
     });
   });
 });

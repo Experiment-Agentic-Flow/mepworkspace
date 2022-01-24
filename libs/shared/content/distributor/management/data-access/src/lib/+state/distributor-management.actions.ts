@@ -6,6 +6,8 @@ export enum MyDistributorsActionTypes {
   LoadMyDistributorsSuccess = '[DistributorManagement] Load MyDistributors Success',
   LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure',
 
+  ReloadMyDistributors = '[DistributorManagement] Reload MyDistributors',
+
   DeleteDistributor = '[DistributorManagement] Delete Distributor',
   DeleteDistributorsSuccess = '[DistributorManagement] Delete Distributor Success',
   DeleteDistributorsFailure = '[DistributorManagement] Delete Distributor Failure',
@@ -23,6 +25,8 @@ export const loadMyDistributorsSuccess = createAction(
 );
 
 export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
+
+export const reloadMyDistributors = createAction(MyDistributorsActionTypes.ReloadMyDistributors);
 
 export const deleteDistributor = createAction(
   MyDistributorsActionTypes.DeleteDistributor,

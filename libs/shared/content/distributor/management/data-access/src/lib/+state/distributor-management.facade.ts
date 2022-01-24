@@ -28,8 +28,12 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.loadMyDistributors());
   }
 
-  deleteDistributor(id: string) {
-    this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
+  reloadMyDistributors() {
+    this.store.dispatch(DistributorManagementActions.reloadMyDistributors());
+  }
+
+  deleteDistributor(relationshipId: string) {
+    this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: relationshipId }));
   }
 
   submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
