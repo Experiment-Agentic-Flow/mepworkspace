@@ -1,6 +1,6 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import {
   tap,
   filter,
-  switchMapTo,
   map,
   switchMap,
   withLatestFrom,
@@ -150,7 +149,7 @@ export class OrchestrationEffects {
 
   priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
+    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
   ));
 
   loadContacts$ = createEffect(() =>
@@ -257,7 +256,7 @@ export class OrchestrationEffects {
             return of(estimate);
           }
         });
-        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+        return EstimateActions.updateEstimates({ updatedEstimates: allEstimates });
       })
     ));
 
@@ -273,12 +272,12 @@ export class OrchestrationEffects {
   );
 
   clearDrawings$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateActions.clearSelectedEstimate),
-    map((action) => {
-      return new DrawingsActions.ClearDrawings();
-    })
-  ));
+    this.actions$.pipe(
+      ofType(EstimateActions.clearSelectedEstimate),
+      map((action) => {
+        return new DrawingsActions.ClearDrawings();
+      })
+    ));
 
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -319,6 +318,17 @@ export class OrchestrationEffects {
     )
   );
 
+  createLineItemsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItemsSuccess),
+      map((action) => {
+        //get the first item in the list, but all the items should have the wbs populated with the same values
+        const estimateLineItem = action.lineItems[0];
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
   deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProjectSuccess),
@@ -331,7 +341,7 @@ export class OrchestrationEffects {
     )
   );
 
-   createProjectFromEstimateCreation$ = createEffect(() =>
+  createProjectFromEstimateCreation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.manageEstimateWithNewProject),
       map((action) => {
@@ -377,8 +387,6 @@ export class OrchestrationEffects {
       })
     )
   );
-
-
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
