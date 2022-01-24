@@ -3,21 +3,19 @@
  */
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
-import { HttpHeaders } from '@angular/common/http';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { SearchFilterCategory } from './models/search-filter-category';
 import { FilterProperties } from './models/filter-properties';
 import {
   ComponentBodyFilter,
-  ComponentPropertyPathConstants,
   ContentService,
   FileResponse,
   PropertyConstants,
+  PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { from, Observable, of } from 'rxjs';
 import { first, map } from 'rxjs/operators';
-import { stringEmpty } from './util-data';
+import { stringEmpty, stabiContributorName } from './util-data';
 
 @Injectable()
 export class ContentDataService {
@@ -28,12 +26,7 @@ export class ContentDataService {
   };
   readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
-  readonly httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: UserConfig.AccessToken,
-    }),
-  };
+
   readonly defaultComponentGroups = ['Valves', 'Mechanical Equipment'];
 
   constructor(private readonly contentService: ContentService) {}
@@ -174,7 +167,7 @@ export class ContentDataService {
     results.items
       .filter((item) => !item.image || !item.trimbimUrl)
       .forEach((element) => {
-        const stabiContributors = this.getStabiContributors(element);
+        const stabiContributors = this.getComponentContributors(element, stabiContributorName);
         const fileIds = stabiContributors.files.map((item) => item.fileId);
         if (fileIds.length) {
           this.getComponentFiles(fileIds)
@@ -212,49 +205,34 @@ export class ContentDataService {
   }
 
   /**
-   * Get all diameters based on filters
+   * Get all values of the specified property
    * @param filters
    */
-  getAllDiameters(filters: FilterProperties): Observable<any> {
+  getAllPropertyValues(filters: FilterProperties, propertyPath: PropertyPath): Observable<any> {
     return this.getAllComponents(filters).pipe(
       map((result) =>
         result
-          .filter(
-            (item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true) !== '-'
-          )
-          .map((item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true))
+          .filter((item) => this.getProperty(item, propertyPath) !== '-')
+          .map((item) => this.getProperty(item, propertyPath))
       )
     );
   }
 
-  /**
-   * Get all product series based on filters
-   * @param filters
-   */
-  getAllProductSeries(filters: FilterProperties): Observable<any> {
-    return this.getAllComponents(filters).pipe(
-      map((result) =>
-        result
-          .filter((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true) !== '-')
-          .map((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
-      )
-    );
-  }
-
-  getProperty(source: any, propertyPath: string, isStabiProperty: boolean = false): string {
-    if (isStabiProperty) {
-      return this.contentService.getJsonProperty(this.getStabiContributors(source), propertyPath);
+  getProperty(source: any, propertyPath: PropertyPath): string {
+    if (propertyPath.contributorName) {
+      return this.contentService.getJsonProperty(
+        this.getComponentContributors(source, propertyPath.contributorName),
+        propertyPath.path
+      );
     }
-    return this.contentService.getJsonProperty(source, propertyPath);
+    return this.contentService.getJsonProperty(source, propertyPath.path);
   }
 
-  getStabiContributors(source: any) {
-    const stabiContributorName = 'stabi';
-    return source.contributors.find((contributor) => contributor.provider === stabiContributorName);
+  getComponentContributors(source: any, contributorName: string) {
+    return source.contributors.find((contributor) => contributor.provider === contributorName);
   }
 
   private getAllComponents(filters: FilterProperties): Observable<any> {
-    const bodyFilters = this.createViewFilters(filters);
     if (
       ContentDataService.components.items &&
       this.areFilterPropertiesEqual(filters, ContentDataService.components.filters)
@@ -262,11 +240,12 @@ export class ContentDataService {
       ContentDataService.components.haveloaded = true;
       return of(ContentDataService.components.items);
     }
+    const bodyFilters = this.createViewFilters(filters);
     return this.contentService.getAllComponents(bodyFilters).pipe(
       map((results) => {
-        results = results.filter((item) => !!this.getStabiContributors(item));
-        ContentDataService.components.items = results;
+        results = results.filter((item) => !!this.getComponentContributors(item, stabiContributorName));
         ContentDataService.components.filters = filters;
+        ContentDataService.components.items = results;
         ContentDataService.components.haveloaded = true;
         return results;
       })
@@ -347,26 +326,15 @@ export class ContentDataService {
 
   private createComponentFilters(filterProperties: FilterProperties): ComponentBodyFilter[] {
     const filters: ComponentBodyFilter[] = [];
-    const productSeriesFilter = filterProperties.additionalFilters.find(
-      (item) => item.name === PropertyConstants.productSeries
-    );
-    if (productSeriesFilter && productSeriesFilter.hasValue()) {
-      filters.push({
-        field: PropertyConstants.stabiFilterProductSeries,
-        value: !Array.isArray(productSeriesFilter.value) ? productSeriesFilter.value : stringEmpty,
-        operand: 'eq',
-      });
-    }
-    const diameterFilter = filterProperties.additionalFilters.find(
-      (item) => item.name === PropertyConstants.diameter1Description
-    );
-    if (diameterFilter && diameterFilter.hasValue()) {
-      filters.push({
-        field: PropertyConstants.stabiFilterDiameter1Description,
-        value: !Array.isArray(diameterFilter.value) ? diameterFilter.value : stringEmpty,
-        operand: 'eq',
-      });
-    }
+    filterProperties.additionalFilters.forEach((additionalFilter) => {
+      if (additionalFilter.hasValue()) {
+        filters.push({
+          field: additionalFilter.stabiFilterProperty,
+          value: !Array.isArray(additionalFilter.value) ? additionalFilter.value : stringEmpty,
+          operand: 'eq',
+        });
+      }
+    });
     return filters;
   }
 
@@ -417,15 +385,12 @@ export class ContentDataService {
                 (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
-                this.getStabiContributors(item) &&
+                this.getComponentContributors(item, stabiContributorName) &&
                 filterProperties.additionalFilters.every((additionalFilter) =>
                   additionalFilter.hasValue()
                     ? Array.isArray(additionalFilter.value)
-                      ? additionalFilter.value.includes(
-                          this.getProperty(item, additionalFilter.propertyPath, additionalFilter.isStabiProperty)
-                        )
-                      : additionalFilter.value ===
-                        this.getProperty(item, additionalFilter.propertyPath, additionalFilter.isStabiProperty)
+                      ? additionalFilter.value.includes(this.getProperty(item, additionalFilter.propertyPath))
+                      : additionalFilter.value === this.getProperty(item, additionalFilter.propertyPath)
                     : true
                 )
             )

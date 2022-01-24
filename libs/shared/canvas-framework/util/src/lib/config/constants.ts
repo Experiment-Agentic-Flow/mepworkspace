@@ -89,7 +89,6 @@ export default class Constants {
     displayVerticalInputCallback: 'displayVerticalInputCallback',
     linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
     linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
-    reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
     updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',

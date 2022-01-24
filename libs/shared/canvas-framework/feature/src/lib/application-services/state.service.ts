@@ -1,4 +1,5 @@
 import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
@@ -28,4 +29,5 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract applicationId$: Observable<string>;
+  abstract selectedDrawing$: Observable<Drawing>;
 }

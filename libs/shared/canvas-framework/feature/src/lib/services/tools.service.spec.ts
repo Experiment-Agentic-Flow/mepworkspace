@@ -45,7 +45,8 @@ describe('ToolsService', () => {
     showVerticalLength$: of(),
     showPointText$: of(),
     enableDebugTool$: of(),
-    applicationId$: of()
+    applicationId$: of(),
+    selectedDrawing$: of(),
   };
 
   let toolsProvider: ToolsProvider;
