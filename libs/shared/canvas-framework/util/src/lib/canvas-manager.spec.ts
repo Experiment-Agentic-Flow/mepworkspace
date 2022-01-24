@@ -1248,6 +1248,13 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('toggleDebugTools', () => {
+    it('should invoke CallbackHandler with toggleDebugTools', () => {
+      canvasManager.toggleDebugTools();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleDebugToolsCallback);
+    });
+  });
+
   describe('activateMergeMode', () => {
     it('should invoke CallbackHandler with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
       const invocation = {

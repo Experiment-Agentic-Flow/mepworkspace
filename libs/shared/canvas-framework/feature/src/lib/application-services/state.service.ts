@@ -26,4 +26,6 @@ export abstract class StateService {
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
   abstract showPointText$: Observable<string>;
+  abstract enableDebugTool$: Observable<boolean>;
+  abstract applicationId$: Observable<string>;
 }

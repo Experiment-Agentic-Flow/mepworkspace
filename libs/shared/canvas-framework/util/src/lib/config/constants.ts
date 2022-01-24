@@ -101,6 +101,7 @@ export default class Constants {
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
     updateCountCallback: 'updateCountCallback',
+    toggleDebugToolsCallback: 'toggleDebugToolsCallback'
   };
 
   static EVENTS = {
