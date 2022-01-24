@@ -105,24 +105,4 @@ describe('DistributorManagementFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteDistributor({ payload: '1' }));
     });
   });
-
-  describe('submitConnectionRequest', () => {
-    it('should dispatch an action to submit a connection request', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorManagementFacade);
-      const dummyDistributor: Distributor = <any>{
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      };
-      subject.submitConnectionRequest(dummyDistributor, '123', 'Test');
-
-      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.submitConnectionRequest({
-          payload: { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' },
-        })
-      );
-    });
-  });
 });

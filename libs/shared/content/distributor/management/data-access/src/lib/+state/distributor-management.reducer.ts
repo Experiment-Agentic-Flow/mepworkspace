@@ -51,23 +51,6 @@ const reducer = createReducer(
     ...state,
     isDeleteDistributorFailed: true,
   })),
-
-  on(DistributorManagementActions.submitConnectionRequestSuccess, (state, action) => {
-    const newSearchedDistributors = [...state.searchedDistributors];
-    const index = state.searchedDistributors.findIndex(
-      (distributor) => distributor.distributorId === action.payload.distributor.distributorId
-    );
-    if (index >= 0) {
-      // Preserve row selection by using the existing distributor in searchedDistributors[]
-      const selectedDistributor = state.searchedDistributors[index];
-      selectedDistributor.status = DistributorStatus.Submitted;
-      newSearchedDistributors[index] = selectedDistributor;
-    }
-    return {
-      ...state,
-      searchedDistributors: newSearchedDistributors,
-    };
-  })
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {
