@@ -90,36 +90,20 @@ describe('Annotations Selectors', () => {
           expect(result).toEqual(1001);
         });
 
-        it('should return the isoLength for the current length based item if isIsometric is true', () => {
+        it('should return undefined if currentAnnotation.annotations is not defined', () => {
           storeState = {
             annotations: {
               ...storeState.annotations,
               currentAnnotation: {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
-                annotations: [{ id: 'test', type: 'line' }, { id: 'test', type: 'line', isoLength: 1, isIsometric: true }]
+                annotations: undefined
               }
             },
           };
           const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
 
-          expect(result).toBe(1);
-        });
-
-        it('should not return the isoLength for the current length based item do not have isIsometric', () => {
-          storeState = {
-            annotations: {
-              ...storeState.annotations,
-              currentAnnotation: {
-                estimateLineItemId: 'takeoff-id',
-                measureType: 'length',
-                annotations: [{ id: 'test', type: 'line' }]
-              }
-            },
-          };
-          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-
-          expect(result).toBe(0);
+          expect(result).toBeUndefined();
         });
 
         it('should return the quantity for the current count based item', () => {
@@ -427,30 +411,6 @@ describe('Annotations Selectors', () => {
 
     const result = annotationsQuery.getAnnotationLength(storeState);
     expect(result).toEqual(25);
-  })
-  it('should return selected annotation length when isometric scale selected', () => {
-    storeState = {
-      annotations: {
-        ...storeState.annotations,
-        selectedAnnotationGroupId: 'id-2',
-        annotationGroups: <AnnotationGroup[]>[{
-          id: 'id-1',
-          annotations: [
-            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 10, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine, counted: true},
-            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 15, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine, counted: true }
-          ]
-        }, {
-          id: 'id-2',
-          annotations: [
-            <Annotation>{ type: AnnotationsConstants.TYPE.circle,length: 0, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine, counted: true },
-            <Annotation>{ type: AnnotationsConstants.TYPE.line,  isoLength: '10', isIsometric:true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine, counted: true }
-          ]
-        }]
-      }
-    }
-
-    const result = annotationsQuery.getAnnotationLength(storeState);
-    expect(result).toEqual(10);
   })
 
   it('should return null when no groupType available', () => {
