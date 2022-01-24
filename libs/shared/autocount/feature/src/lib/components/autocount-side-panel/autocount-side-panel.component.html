@@ -57,7 +57,11 @@
           </div>
           <div>
             <ul id="subSearchesList">
-              <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
+              <li
+                *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
+                (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
+                (mouseout)="generatePatternDataUrl(searchResult)"
+              >
                 <div class="searchItemContainer">
                   <div
                     id="subSearchItemNameContainer_{{ subIndex }}"
@@ -77,7 +81,9 @@
                       *ngIf="subSearchResult.isDone"
                       (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                     >
-                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{ subSearchResult.matches?.length }}
+                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{
+                        subSearchResult.matches?.length
+                      }}
                     </div>
                     <i
                       class="ticons ticons-trash_outline searchItemDelete"
