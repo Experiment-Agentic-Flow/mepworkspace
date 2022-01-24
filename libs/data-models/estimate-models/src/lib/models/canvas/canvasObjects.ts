@@ -71,6 +71,7 @@ export interface CanvasObject {
   x2?: number;
   y1?: number;
   y2?: number;
+  multiPageRunGroupId?: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {

@@ -72,6 +72,7 @@ export class AnnotationSerializer {
       searchId: obj.searchId,
       opacity: obj.opacity,
       pointText: obj.pointText,
+      multiPageRunGroupId: obj.multiPageRunGroupId,
     };
   }
 
