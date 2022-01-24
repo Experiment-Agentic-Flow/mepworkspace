@@ -1,10 +1,10 @@
-<div *transloco="let t">
+<div *transloco="let t; read: 'subJob'">
   <dx-popup
     [width]="515"
     [height]="'auto'"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
-    title="Select Sub Job"
+    title="{{ t('selectSubJob') }}"
     [tabIndex]="-1"
     id="selectJobPopup"
     [showCloseButton]="false"
@@ -12,20 +12,25 @@
   >
     <ng-select
       id="subJob"
-      placeholder="Select Sub Job"
+      placeholder="{{ t('selectSubJob') }}"
       [items]="subJobs"
       bindLabel="name"
       [multiple]="false"
       [clearable]="false"
       [searchable]="false"
+      (change)="subJobChange($event)"
     >
     </ng-select>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnContinueMasterJob">Continue with Master Job</button>
+      <button class="theme-button-secondary" id="btnContinueMasterJob" (click)="continueWithMasterJob()">
+        {{ t('continueWithMasterJob') }}
+      </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnSelectSubJob" type="submit">Select Sub Job</button>
+      <button class="theme-button-primary" id="btnSelectSubJob" type="submit" [disabled]="!subJobSelected">
+        {{ t('selectSubJob') }}
+      </button>
     </dxi-toolbar-item>
   </dx-popup>
 </div>
