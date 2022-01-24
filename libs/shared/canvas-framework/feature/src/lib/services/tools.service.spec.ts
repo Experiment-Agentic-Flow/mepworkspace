@@ -8,6 +8,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   TOOL_TYPE,
   TOOL_CATEGORY,
+  ApplicationType
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
@@ -42,7 +43,9 @@ describe('ToolsService', () => {
     enableInsertPoint$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
-    showPointText$: of()
+    showPointText$: of(),
+    enableDebugTool$: of(),
+    applicationId$: of()
   };
 
   let toolsProvider: ToolsProvider;
@@ -515,6 +518,21 @@ describe('ToolsService', () => {
       const result = subject.getStyleEditableObjectTypes();
 
       expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getDebugTools()', () => {
+    it('should include debug tool', () => {
+      stateService.enableDebugTool$ = of(true);
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.debugTool);
+    });
+
+    it('should not include debug tool', () => {
+      stateService.enableDebugTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.debugTool);
     });
   });
 });

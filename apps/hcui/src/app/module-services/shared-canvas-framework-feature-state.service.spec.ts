@@ -194,4 +194,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
+  describe('enableDebugTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableDebugTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

@@ -11,6 +11,7 @@ import {
   TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE,
   KEY_BINDING_ACTION,
+  ApplicationType,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -28,7 +29,9 @@ export class ToolsService implements OnDestroy {
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enablePolarMode = false;
+  private enableDebugTool = false;
   alive = true;
+  applicationType: string;
 
   constructor(
     private toolsProvider: ToolsProvider,
@@ -65,6 +68,13 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
+    });
+    
+    stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
+      this.enableDebugTool = enableDebugTool;
+    });
+    stateService.applicationId$.pipe(takeWhile(() => this.alive)).subscribe(applicationType => {
+      this.applicationType = applicationType;
     });
   }
 
@@ -643,6 +653,14 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
+    }
+    return tools;
+  }
+
+  getDebugTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enableDebugTool && this.applicationType === ApplicationType.LiveCount) {
+      tools.push(this.toolsProvider.debugTool);
     }
     return tools;
   }

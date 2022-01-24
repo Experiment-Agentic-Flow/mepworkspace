@@ -127,6 +127,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
   }
 
+  @Component({ selector: 'mep-debug-tool-panel', template: '' })
+  class MockDebugToolsPanelComponent {
+    @Input() isDebugToolsPanelOpen;
+  }
+
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
@@ -326,6 +331,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
         MockQuantityPopupComponent,
+        MockDebugToolsPanelComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
@@ -1763,6 +1769,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
+    });
+
+    describe('toggleAutoCountResults', () => {
+      it('should toggle isDebugToolsPanelOpen on toggleAutoCountResults', fakeAsync(() => {
+        const event = { name: CANVAS_CALLBACK.toggleDebugToolsCallback };
+        component.isDebugToolsPanelOpen = false;
+
+        component.onNotifyUser(event);
+        flush();
+
+        expect(component.isDebugToolsPanelOpen).toBeTruthy();
+      }));
     });
 
     describe('patternSearchAreaCallBack', () => {
