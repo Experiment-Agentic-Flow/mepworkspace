@@ -29,7 +29,7 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<MyDistributor[]> {
     return this.httpClient
-      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships', this.headers)
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100', this.headers)
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
@@ -61,6 +61,6 @@ export class DistributorManagementService {
       accountNumber: accountNumber,
       distributorMessage: distributorMessage,
     };
-    return this.httpClient.post<Distributor>(this.distributorManagementURI + '/newConnection', body, this.headers);
+    return this.httpClient.post<Distributor>(this.distributorManagementURI + '/relationships', body, this.headers);
   }
 }

@@ -15,13 +15,6 @@ export class DistributorManagementFacade {
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
-  isSubmitConnectionRequestSuccess$ = this.actions$.pipe(
-    ofType(DistributorManagementActions.submitConnectionRequestSuccess)
-  );
-  isSubmitConnectionRequestFailed$ = this.actions$.pipe(
-    ofType(DistributorManagementActions.submitConnectionRequestFailure)
-  );
-
   constructor(private store: Store<DistributorManagementPartialState>, private actions$: Actions) {}
 
   loadMyDistributors() {
@@ -30,13 +23,5 @@ export class DistributorManagementFacade {
 
   deleteDistributor(id: string) {
     this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
-  }
-
-  submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
-    this.store.dispatch(
-      DistributorManagementActions.submitConnectionRequest({
-        payload: { distributor: distributor, accountNumber: accountNumber, distributorMessage: distributorMessage },
-      })
-    );
   }
 }
