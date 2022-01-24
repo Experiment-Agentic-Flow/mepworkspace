@@ -85,7 +85,6 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     if (ActiveTool.tool.groupId) {
-
       this.options.groupId = ActiveTool.tool.groupId;
     }
 
@@ -180,6 +179,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.lineInProgress.counted = !DisconnectUtils.isDisconnectActive();
     //set style of uncounted circle
     circle.counted = !UncountUtils.isUncountActive();
+    circle.multiPageRunGroupId = this.options.multiPageRunGroupId;
 
     this.objectsToSave.push(circle);
     this.lines.push(this.lineInProgress);
@@ -406,17 +406,24 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.objectsToSave[0].multiDrawingLink.thisCount = groupCount.countedCount;
         this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
         this.objectsToSave[0].supportHover = true;
-
         //if more than one drawing in the continued run group we need the counts
-
         //if not continuing the run further consume the continued run localstorage info.
-        if (!args.continueRun)
+        if (!args.continueRun) {
           CallbackHandler.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
+        }
       }
 
       if (args.continueRun) {
-        //add multiDrawingLink to last circle in the run
+        //define multipagerungroup id
+        let multiPageGroupId = this.objectsToSave[this.objectsToSave.length - 1].multiPageRunGroupId ?? this.objectsToSave[this.objectsToSave.length - 1].groupId;
+        
+        for (let i = 0; i < this.objectsToSave.length; i++) {
+          if (this.objectsToSave[i].type === 'line' || this.objectsToSave[i].type === 'circle') {
+            this.objectsToSave[i].multiPageRunGroupId = multiPageGroupId;
+          }
+        }
 
+        //add multiDrawingLink to last circle in the run
         this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
           linkRevisionId: 'PENDING',
           linkDrawingName: 'PENDING',
@@ -454,6 +461,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
+          multiPageRunGroupId: multiPageGroupId,
         };
 
         CallbackHandler.invoke({
@@ -602,6 +610,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.additionStarts = group.length;
         this.checkedDetailScale = true;
         this.options.counted = true;
+        this.options.multiPageRunGroupId = lastCircle.multiPageRunGroupId;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
@@ -709,7 +718,8 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   private setContinuedRunValues(runInfo: any) {
     const continuedRunOptions = {
-      groupId: runInfo.groupId,
+      //decided to keep new annotation groups for each run across multiple page
+      //groupId: runInfo.groupId,
       groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
       layer: runInfo.layer,
       layerId: runInfo.layerId,
@@ -724,6 +734,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       workspaceId: '',
       elevation: 0,
       opacity: runInfo.opacity,
+      multiPageRunGroupId: runInfo.multiPageRunGroupId,
     };
     return continuedRunOptions;
   }
