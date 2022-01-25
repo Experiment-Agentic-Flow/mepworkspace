@@ -1,6 +1,5 @@
-import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -31,7 +30,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   drawings: Drawing[];
-  selectedEstimate: Estimate;
+  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     this.stateService.estimateWbsTrees$
@@ -72,9 +71,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allDrawings: Drawing[]) => (this.drawings = allDrawings));
 
-    this.stateService.selectedEstimate$
+    this.stateService.selectedEstimatePhysicalDrawings$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedEstimate: Estimate) => (this.selectedEstimate = selectedEstimate));
+      .subscribe((selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings));
   }
 
   source = createColumnOptions({
@@ -270,20 +269,19 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? this.selectedEstimate.physicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId).name
+      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
       ? this.translocoService.translate('estimateTakeoff.grid.noDrawing')
       : drawing.name;
   }
 
   drawingFilterExpression(value) {
-    const ids = this.drawings.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
-    const noIds = ids.length;
-    const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId).id;
+    const matchingDrawingIds = this.drawings.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
+    const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId)?.id;
     const query = [];
     const queryNoDrawing = [];
     // if No Drawing fits in the search, the line items for which the drawing was deleted should be displayed
-    if (ids.includes(noDrawingId)) {
+    if (matchingDrawingIds.includes(noDrawingId)) {
       const noDrawings = this.drawings.length;
       for (let index = 0; index < noDrawings - 1; index++) {
         queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
@@ -293,11 +291,11 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       query.push(queryNoDrawing);
       query.push('or');
     }
-    for (let index = 0; index < noIds - 1; index++) {
-      query.push(['drawingId', '=', ids[index]]);
+    for (let index = 0; index < matchingDrawingIds.length - 1; index++) {
+      query.push(['drawingId', '=', matchingDrawingIds[index]]);
       query.push('or');
     }
-    query.push(['drawingId', '=', ids[noIds - 1]]);
+    query.push(['drawingId', '=', matchingDrawingIds[matchingDrawingIds.length - 1]]);
     return query;
   }
 }

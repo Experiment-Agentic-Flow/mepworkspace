@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree, EstimateLineItem, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -30,7 +30,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       isAutomaticFittingsEnabled$: of(),
       featureLineItemAttachments$: of(),
       allDrawings$: of(),
-      selectedEstimate$: of(),
+      selectedEstimatePhysicalDrawings$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -189,6 +189,15 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'drawing',
+        expected: {
+          dataField: 'drawingId',
+          filterOperations: ['contains'],
+          allowSorting: true,
           allowFiltering: true,
         },
       },
@@ -407,30 +416,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
   describe('drawingCalculateDisplayValue', () => {
     it('should display the drawingName from physicalDrawings for a line item with origin = Model3D', () => {
-      const selectedEstimate: Estimate = <any>{
-        physicalDrawings :[
-          <any>{
-            id: '10',
-            name: 'Physical Drawing 1',
-          },
-          {
-            id: '20',
-            name: 'Physical Drawing 2',
-          },
-        ]
-      }
+      const selectedEstimatePhysicalDrawings: PhysicalDrawing[] = [
+        {
+          id: '10',
+          name: 'Physical Drawing 1',
+        },
+        {
+          id: '20',
+          name: 'Physical Drawing 2',
+        },
+      ];
       const lineItem = {
         origin : Origin.Model3D,
         drawingId: '20'
       }
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
-      stateService.selectedEstimate$ = of(selectedEstimate);
+      stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
 
-      expect(result).toEqual(selectedEstimate.physicalDrawings[1].name);
+      expect(result).toEqual(selectedEstimatePhysicalDrawings[1].name);
     });
 
     it('should display the drawingName from drawings state if it exists', () => {
@@ -454,7 +461,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       }
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of(drawings);
-      stateService.selectedEstimate$ = of(<any>{});
+      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
@@ -475,7 +482,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       }
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of(drawings);
-      stateService.selectedEstimate$ = of(<any>{});
+      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue('No drawing');
 
@@ -533,7 +540,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         ];
         const stateService = TestBed.inject(StateService);
         stateService.allDrawings$ = of(drawings);
-        stateService.selectedEstimate$ = of(<any>{});
+        stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
         const result = definitions.drawingFilterExpression(testCase.value);
