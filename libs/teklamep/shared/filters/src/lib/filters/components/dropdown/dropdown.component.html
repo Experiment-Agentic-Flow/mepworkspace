@@ -1,5 +1,5 @@
 <div class="dx-field" *transloco="let t">
-  <div class="filter-label">{{ label }}</div>
+  <div class="filter-label">{{ t(label) }}</div>
   <div *ngIf="isCheckboxDropdown">
     <dx-tag-box
       *ngIf="!showLoadingScreen"

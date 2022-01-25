@@ -71,4 +71,19 @@ describe('LicenseService', () => {
       expect(testRequest.request.body).toEqual(license);
     });
   });
+
+  describe('renewLicense', () => {
+    it('should renew license', () => {
+      const service: LicenseService = TestBed.inject(LicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const licenseId = 'test';
+
+      service.renewLicense(licenseId).subscribe();
+
+      const testRequest = httpTestingController.expectOne(configStub.licenseURI + `/license/renew`);
+      expect(testRequest.request.method).toEqual('PUT');
+      expect(testRequest.request.url).toEqual(configStub.licenseURI + `/license/renew`);
+      expect(testRequest.request.body).toEqual(licenseId);
+    });
+  });
 });
