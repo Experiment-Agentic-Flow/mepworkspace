@@ -1,37 +1,9 @@
-<div class="summary-container" [mepBusy]="isBusy" mepBusySize="large" mepBusyPosition="centre">
-  <mep-summary-header
-    [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"
-    [showDownloadBomButton]="!isQuotePanelVisible"
-    (downloadBomTriggered)="onDownloadBom()"
-    [sendQuoteButtonText]="'newSummary.sendQuote.sendForQuote' | transloco"
-    [showSendQuoteButton]="selectedItems.length > 0 && !isQuotePanelVisible"
-    [disableSendQuoteButton]="false"
-    (sendQuoteTriggered)="onHeaderSendQuoteClicked($event)"
-    [disableGetPriceButton]="!(selectedItems.length > 0)"
-    [showGetPriceButton]="isSupplierPricingEnabled$ | async"
-    [getPriceButtonText]="'newSummary.pricing.getPrice' | transloco"
-    [getPriceButtonDisabledTooltip]="'newSummary.pricing.selectToGetPrice' | transloco"
-    (getPricesTriggered)="onGetPricesClicked()"
-  >
-  </mep-summary-header>
-
+<div class="summary-container">
   <mep-summary-toolbar></mep-summary-toolbar>
 
   <mep-summary-grid
     (emptyValueChanged)="onEmptyValueChanged($event)"
-    (selectedItems)="onSelectionChanges($event)"
-    (recordsCountChanged)="onRecordsCountChanged($event)"
+    (quoteContactFormChanged)="onQuoteContactFormChanged($event)"
   >
   </mep-summary-grid>
-
-  <mep-send-quote
-    *ngIf="isQuotePanelVisible"
-    [showSendQuotePanel]="isQuotePanelVisible"
-    [sendQuoteModel]="newQuoteModel"
-    [numSelected]="selectedItems.length"
-    (closeSendQuotePanel)="onQuotePanelCloseClicked()"
-    (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"
-    (contactsPanelFormChanged)="onCanDeactivateChanged($event)"
-  >
-  </mep-send-quote>
 </div>

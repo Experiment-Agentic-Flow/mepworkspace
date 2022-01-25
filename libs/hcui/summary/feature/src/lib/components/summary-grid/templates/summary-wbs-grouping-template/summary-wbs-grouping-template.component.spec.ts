@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DxTemplateModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 import { SummaryWbsGroupingTemplateComponent } from './summary-wbs-grouping-template.component';
 
 describe('SummaryWbsGroupingTemplateComponent', () => {
@@ -8,6 +10,7 @@ describe('SummaryWbsGroupingTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [MockModule(DxTemplateModule)],
       declarations: [SummaryWbsGroupingTemplateComponent],
     }).compileComponents();
   });
