@@ -1031,7 +1031,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const scale: Scale = {
         id: 'defaultscale',
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: 'NoScale',
+        scaleType: ScaleType.NoScale,
         screenLength: 1,
         screenUoM: {
           id: 'defaultuom1',

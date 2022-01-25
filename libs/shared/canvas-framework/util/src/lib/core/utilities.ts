@@ -20,6 +20,7 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Calculate from './calculate';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -546,7 +547,7 @@ export default class Utilities {
     this.clearCanvasTextObjects();
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           ActiveCanvas.circleAreaText.set({
             left: object.left,
@@ -555,7 +556,7 @@ export default class Utilities {
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
         }
-        
+
         if (!!object.length) {
           ActiveCanvas.circleLengthText.set({
             left: object.left,
@@ -568,7 +569,7 @@ export default class Utilities {
     }
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
