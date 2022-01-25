@@ -4,6 +4,7 @@ import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResult, RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -92,14 +93,7 @@ export class ClipboardRulesService {
     let reason: string;
 
     const canPaste = objects.every((obj) => {
-      if (scale.scaleType === 'NoScale') {
-        if (!obj.isIsometric) {
-          reason = this.translocoService.translate(
-            'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithIsometricScale'
-          );
-          return false;
-        }
-      } else if (obj.isIsometric) {
+      if (obj.isIsometric && scale.scaleType !== ScaleType.NoScale) {
         reason = this.translocoService.translate(
           'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
         );
