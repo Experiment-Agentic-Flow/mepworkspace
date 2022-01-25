@@ -21,16 +21,31 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of(),
-      allDrawings$: of(),
-      selectedEstimate$: of(),
+    };
+
+    const columnDefinitionsStub = {
+      catalogNumber: { dataField: 'catalogNumber' },
+      itemDescription: { dataField: 'itemDescription' },
+      size: { dataField: 'sizeString' },
+      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
+      drawing: { dataField: 'drawingId' },
+      quantity: { dataField: 'quantity' },
+      attachments: { dataField: 'attachments' },
+      price: { dataField: 'unitPrice' },
+      discountMultiplier: { dataField: 'discountMultiplier' },
+      netPrice: { dataField: 'netPrice' },
+      labor: { dataField: 'labor' },
+      pricePerUnit: { dataField: 'priceLaborUnit' },
+      totalPrice: { dataField: 'priceTotal' },
+      totalLabor: { dataField: 'laborTotal' },
+      origin: { dataField: 'origin' },
+      source: { dataField: 'catalog' },
     };
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridUkConfig,
-        TakeoffAuditTrailGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -48,7 +63,8 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
-      'workBreakdown1',
+      'wbs-extended-1',
+      'wbs-extended-2',
       'drawingId',
       'quantity',
       'attachments',
@@ -62,13 +78,6 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'origin',
       'catalog',
     ];
-
-    const stateService = TestBed.inject(StateService);
-    stateService.estimateWbsTrees$ = of([{
-      id: '1',
-      name: 'Work Breakdown',
-      color: 'red'
-    }]);
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
 
