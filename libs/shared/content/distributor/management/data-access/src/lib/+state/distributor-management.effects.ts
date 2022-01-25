@@ -51,7 +51,7 @@ export class DistributorManagementEffects {
   );
 
   mapStatus(status: string): string {
-    if (status == DistributorStatus.AuthorizedForApproval || status == DistributorStatus.ContractorRequested) {
+    if (status === DistributorStatus.AuthorizedForApproval || status === DistributorStatus.ContractorRequested) {
       return DistributorStatus.Submitted;
     }
     return status;
