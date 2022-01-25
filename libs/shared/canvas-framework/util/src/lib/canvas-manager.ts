@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageConfig, ImageNames, ImageOptions, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, CalibrationKnownLength, DrawingCompareConfig, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -58,6 +58,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { Subject } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -76,6 +77,7 @@ export class CanvasManager {
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
+    private drawingCompareProcessor: DrawingCompareProcessor,
     fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
@@ -328,7 +330,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -353,6 +354,7 @@ export class CanvasManager {
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
+      new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
     //modes
@@ -589,97 +591,29 @@ export class CanvasManager {
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
-    const center = ActiveCanvas.backgroundCanvas.getCenter();
 
-    const baseOptions = {
-      top: center.top,
-      left: center.left,
-      originX: 'center',
-      originY: 'center',
-    }
+    const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(drawings, transformValues);
 
-    const originalImageConfig : ImageConfig = {
-      url: drawings.originalDrawing.imagePath,
-      color: '#A10000',
-      options: {
-        ...baseOptions,
-        opacity: 1,
-        name: ImageNames.original
-      }
-    }
-
-    const revisedImageConfig : ImageConfig = {
-      url: drawings.revisedDrawing.imagePath,
-      color: '#012394',
-      transformValues: transformValues,
-      options: {
-        ...baseOptions,
-        opacity: .65,
-        name: ImageNames.revised
-      }
-    }
-
-    const originalImage = await this.loadImageForCompare(originalImageConfig);
-    const revisedImage = await this.loadImageForCompare(revisedImageConfig);
+    originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
+    revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
 
     // Ensure we set the viewport dimensions before fit to viewport
     CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-    this.fitImageToViewport(originalImage);
+    this.fitImageToViewport(originalImageConfig.image);
 
-    // By default, fabric filters only process images up to 2048px (and will crop larger images)
-    // Set textureSize to override: http://fabricjs.com/fabric-filters (see 'Common errors and problems')
-
-    // Tech debt spike to look into safer/better ways of setting fabric.textureSize
-    // https://jira.trimble.tools/browse/HON-14161
-    const dimensionToUse = originalImage.width > originalImage.height ? originalImage.width : originalImage.height;
+    // By default fabric filters only process images up to 2048px (and will crop larger images)
+    // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
+    // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
+    const image = originalImageConfig.image;
+    const dimensionToUse = image.width > image.height ? image.width : image.height;
     if (dimensionToUse > fabric.textureSize) {
       this.setTextureSize(dimensionToUse);
     }
 
-    this.addImageToCanvasForCompare(originalImage, originalImageConfig.color);
-    this.addImageToCanvasForCompare(revisedImage, revisedImageConfig.color);
-  }
-
-  loadImageForCompare(imageConfig: ImageConfig): Promise<fabric.Image> {
-    const image = new fabric.Image();
-
-    // Apply transform values to revised image. Do this before setting image options because:
-    // The transformation from eCog leaves us with incorrect offset (values in top and left)
-    // In setOptions() we set the "normal" values for left and top which corrects for this
-    if (imageConfig.options.name === ImageNames.revised) {
-      const {a,b,c,d,tx,ty} = imageConfig.transformValues;
-      (fabric.util as any).applyTransformToObject(image, [a,b,c,d,tx,ty]);
-    }
-    image.setOptions(imageConfig.options);
-
-    const result = new Promise<fabric.Image>((resolve) => {
-      image.setSrc(
-        imageConfig.url, 
-        () => resolve(image),
-        { crossOrigin: 'anonymous' }
-      );
+    [originalImageConfig, revisedImageConfig].forEach(config => {
+      this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
+      this.drawingCompareProcessor.addImageToCanvas(config.image);
     });
-
-    // Lock image in place
-    ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach(attr => {
-      image[attr] = true;
-    });
-    image.hasControls = false;
-    image.selectable = false;
-
-    return result;
-  }
-
-  addImageToCanvasForCompare(image: fabric.Image, color: string) {
-    const f = fabric.Image.filters;
-    const blend = new f.BlendColor({
-      color: color,
-      mode: 'screen',
-      alpha: 1,
-    });
-    image.filters.push(blend);
-    image.applyFilters();
-    ActiveCanvas.backgroundCanvas.add(image);
   }
 
   setTextureSize(size: number) {
@@ -746,8 +680,8 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+      }
     }
-  }
 
   removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
@@ -862,9 +796,9 @@ export class CanvasManager {
           AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
         ]);
       } else {
-        ActiveCanvas.canvas.isDrawingMode = false;
-        ActiveRun.inProgress = true;
-        this.disableAll();
+      ActiveCanvas.canvas.isDrawingMode = false;
+      ActiveRun.inProgress = true;
+      this.disableAll();
       }
     } else {
       ActiveRun.inProgress = false;
@@ -1178,14 +1112,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any) => {
-      if (properties.selectedAnnotationIds.includes(obj?.id)) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-    objectsToSave = objectGroup;
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1664,7 +1598,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1674,7 +1608,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
-
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
