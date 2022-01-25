@@ -3,7 +3,12 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { Customer } from '../models/customer.model';
 import {
-  CheckoutLicense, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial, SameCustomerSelection, ValidateLicense
+  CheckoutLicense,
+  NewCustomerSelection,
+  RequestInitialFeatureFlags,
+  RequestTrial,
+  SameCustomerSelection,
+  ValidateLicense,
 } from './license.actions';
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
@@ -40,6 +45,8 @@ export class LicenseFacade {
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
   featureReplaceLineItem$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ReplaceItem));
+  featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
+  featureDevPriceLabourUnit$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

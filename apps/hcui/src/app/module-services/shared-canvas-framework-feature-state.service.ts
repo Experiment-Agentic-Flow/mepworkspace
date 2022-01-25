@@ -9,7 +9,7 @@ import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -39,6 +39,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
   showPointText$: Observable<string>;
+  selectedDrawing$: Observable<Drawing>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -49,6 +50,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
@@ -10,7 +10,8 @@ import { AnnotationsConstants } from '../config/annotation-constants';
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationObjectInfo {
+export class AnnotationObjectInfo {  
+
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
       return false;
@@ -29,6 +30,34 @@ export class AnnotationObjectInfo {
 
   isLinked(obj: Annotation) {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
+  }
+  
+  private isPotentialCount(annotation: Annotation): boolean {
+    const potentialCountGroupTypes = [
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+    ];  
+    return potentialCountGroupTypes.includes(annotation.groupType);
+  }
+
+  private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
+    const potentialCountedAnnoations = [];
+
+    annotations.forEach((annoation) => {
+      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annoation)) {
+        potentialCountedAnnoations.push(annoation);
+      }
+    });
+
+    return potentialCountedAnnoations;
+  }
+
+  public getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {
+    const annotations: Annotation[] = [];
+    annotationGroups.forEach((annotationGroup) => {
+      annotations.push(...annotationGroup.annotations);
+    });
+    return this.getCountableAnnotationsByGroupTypes(annotations);
   }
 
   static isWorkspace(obj: { groupType: string }) {
