@@ -59,7 +59,7 @@ describe('Calculate', () => {
 
     describe('if drawing does NOT have scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'NoScale';
+        Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
       });
 
       it('should not set area text', () => {
@@ -109,7 +109,7 @@ describe('Calculate', () => {
 
     describe('if drawing does NOT have scale', () => {
       beforeEach(() => {
-        Config.DRAWINGSCALE.scaleType = 'NoScale';
+        Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
       });
 
       it('should not set area text', () => {

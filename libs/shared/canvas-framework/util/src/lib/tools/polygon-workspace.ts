@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -88,7 +89,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
 
     this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
 
-    if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+    if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
       const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
       let calcLength = 0;
       if (this.options.detailScaleMultiplier) {
