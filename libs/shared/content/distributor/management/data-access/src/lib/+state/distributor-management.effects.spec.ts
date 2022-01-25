@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
-import { Distributor, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -14,9 +14,7 @@ describe('DistributorManagementEffects', () => {
   beforeEach(() => {
     const distributorManagementServiceStub = MockService(DistributorManagementService, {
       getMyDistributors: () => EMPTY,
-      searchDistributors: () => EMPTY,
       deleteDistributor: () => EMPTY,
-      submitConnectionRequest: () => EMPTY,
     });
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -99,9 +97,7 @@ describe('DistributorManagementEffects', () => {
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
 
-      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
-        of(dummyDistributors)
-      );
+      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
@@ -143,9 +139,7 @@ describe('DistributorManagementEffects', () => {
       actions$.next(DistributorManagementActions.loadMyDistributors());
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
-        of(dummyDistributors)
-      );
+      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
       const effects = TestBed.inject(DistributorManagementEffects);
       const mapSpy = spyOn(effects, 'mapStatus');
 
