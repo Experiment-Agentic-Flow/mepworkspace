@@ -189,12 +189,12 @@ describe('LicenseEffects', () => {
       );
     });
 
-    it('should return renewLicenseFailure when an error occurs', () => {
-      actions$ = hot('a', { a: LicenseActions.renewLicense({ licenseId: 'test' }) });
-
+    it('should return renewLicenseFailure when an error occurs in licenseService', () => {
       const licenseService = TestBed.inject(LicenseService);
       const error = 'error';
       spyOn(licenseService, 'renewLicense').and.returnValue(cold('#', {}, { error }));
+
+      actions$ = hot('a', { a: LicenseActions.renewLicense({ licenseId: 'test' }) });
 
       expect(effects.renewLicense$).toBeObservable(
         hot('a', { a: LicenseActions.renewLicenseFailure({ error: error }) })
