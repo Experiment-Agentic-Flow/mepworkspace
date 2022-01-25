@@ -45,6 +45,9 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   scopeRegistrationDelay = 1000;
+  isReplaceAllEnabled = false;
+  numberOfLineItems$: Observable<number>;
+  filter: FilterOptions;
 
   constructor(
     private stateService: StateService,
@@ -61,13 +64,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        const filter: FilterOptions = {
+        this.filter = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
           authorizationToken: accessToken,
-          filterOptions: filter,
+          filterOptions: this.filter,
         };
         this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
           this.itemsDataSource,
@@ -93,6 +96,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         }
       }
     });
+
+    this.numberOfLineItems$ = this.estimateItemService
+      .getItemsCount(this.filter.estimateId, this.itemToReplace.itemId)
+      .pipe(takeUntil(this.unsubscribe$));
   }
 
   get toolbarOptions() {
@@ -102,6 +109,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   clickOnOutsideOfSliderPanel(event: MouseEvent) {
     if (event.currentTarget === event.target) {
       this.onClose();
+    }
+  }
+
+  onReplaceCheckboxChange(event) {
+    if(event.element.ariaChecked) {
+      this.isReplaceAllEnabled = true;
     }
   }
 
@@ -148,8 +161,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceItemClicked() {
+    const requestData = {
+      id: this.itemToReplace.id,
+      itemId: this.itemToReplace.itemId,
+      selectedLineItem: this.selectedReplacementItem,
+      isReplaceAllEnabled: this.isReplaceAllEnabled
+    };
+
     this.estimateItemService
-      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedReplacementItem)
+      .replaceEstimateLineItem(requestData)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(
         () => {

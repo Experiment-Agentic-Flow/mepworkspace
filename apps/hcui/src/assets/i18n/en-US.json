@@ -763,7 +763,8 @@
       "replaceItemTooltip": "To replace an item, select a size of an item first",
       "selectSizePlaceholder": "Select size",
       "successReplace": "Successfully replaced item(s)",
-      "failedReplace": "Failed to replace item(s)"
+      "failedReplace": "Failed to replace item(s)",
+      "replaceIdenticalItems": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail"
     },
     "footer": {
       "nextSummary": "Next: Summary"

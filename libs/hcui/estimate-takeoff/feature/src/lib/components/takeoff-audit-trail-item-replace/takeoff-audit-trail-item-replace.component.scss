@@ -44,8 +44,27 @@
         height: calc(100% - 42px);
       }
 
-      .item-to-replace-grid{
+      .item-to-replace-grid {
         padding: 12px;
+      }
+
+      .identical-items-checkbox {
+        padding-left: 12px;
+
+        .replace-checkbox-text {
+          left: 23px;
+          top: 0;
+          font-family: $primary-font;
+          font-size: 12px;
+          line-height: 18px;
+          letter-spacing: 0.0025em;
+          margin: 0 5px;
+          color: $col_black;
+        }
+
+        .dx-checkbox-container {
+          display: block;
+        }
       }
 
       .audittrail-item-replace-panel {
@@ -80,4 +99,24 @@
       min-width: 100px;
     }
   }
+}
+
+::ng-deep .dx-checkbox-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  border-color: $col_gray_5;
+  background-color: $col_white;
+} 
+
+::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
+  font-weight: 400;
+  font-size: 10px;
+  color: $col_white;
+  background-color: $col_trimble_blue_mid;
+  border-color: $col_trimble_blue_mid;
+}
+
+::ng-deep .dx-checkbox.dx-state-hover .dx-checkbox-icon {
+  border-color: $col_trimble_blue_light;
 }
