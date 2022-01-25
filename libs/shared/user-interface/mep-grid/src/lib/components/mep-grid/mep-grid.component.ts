@@ -120,7 +120,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   /**
    * This event is called multiple times during initialization by the dxGrid.
-   * Consumers of mep-grid will handle the this event callback after all here are handled
+   * Consumers of mep-grid will handle this event callback after all here are handled.
    * **/
   onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
     if (this.gridOptions.toolbarOptions?.visible) {

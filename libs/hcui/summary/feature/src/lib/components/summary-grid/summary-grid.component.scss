@@ -1,12 +1,30 @@
 @import 'theme.scss';
+
 .summary-grid-container {
   height: calc(100% - 34px) !important;
+}
+
+.notifications-filter-applied {
+  font-family: Open Sans;
+  font-weight: 600;
+  font-size: 11px;
+  color: $col_gray_8;
+  font-style: normal;
+  letter-spacing: 0.0025em;
+  line-height: 15px;
+
+  a {
+    color: $col_trimble_blue_light;
+    font-weight: bold;
+    text-decoration: underline;
+    line-height: 18px;
+  }
 }
 
 :host ::ng-deep .summary-grid-container .dx-datagrid .dx-datagrid-content {
   tr.dx-data-row {
     td.dx-editor-cell {
-      padding: 0px;
+      padding: 0;
 
       div.dx-texteditor {
         width: 100%;
