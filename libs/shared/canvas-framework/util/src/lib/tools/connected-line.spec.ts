@@ -1074,6 +1074,30 @@ describe('ConnectedLineTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
+    
+    it('should runContinuedSuccessfullyCallBack property on ActiveTool.tool.continuedRun = true and commit', () => {
+      const mockRunInfo = {
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',        
+      };
+      ActiveTool.tool.runInfo = mockRunInfo;
+      ActiveTool.tool.continuedRun = true;
+
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      connectedLineTool.endRun({ continueRun: false });
+
+      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      expect(callbackHandlerInvokeArgs[2]).toEqual({
+        name: Constants.CALLBACK.runContinuedSuccessfullyCallBack,
+        type: 'notify',
+        data: { },
+      });
+    });
+    
 
     it('should call cancelRun() if are annotations to save', () => {
       spyOn(connectedLineTool, 'cancelRun');
