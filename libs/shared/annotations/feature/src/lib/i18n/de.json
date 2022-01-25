@@ -108,7 +108,9 @@
     "uploaded": "Hochgeladen",
     "noDrawings": "Keine Zeichnungen",
     "noScaleSet": "Kein Massstab gesetzt",
-    "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen."
+    "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
+    "beginManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienent",
+    "next": "Weiter"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
