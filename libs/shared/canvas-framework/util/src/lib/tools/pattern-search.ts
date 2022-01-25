@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -31,7 +31,7 @@ export default class PatternSearchTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: 'searchBox',
+      groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
       detailScaleMultiplier: null,
       workspaceId: '',
       baseStrokeDashArray: [4, 4],

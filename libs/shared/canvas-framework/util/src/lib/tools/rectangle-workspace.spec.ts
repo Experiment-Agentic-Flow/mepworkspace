@@ -6,6 +6,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('RectangleWorkspaceTool', () => {
   let subject: RectangleWorkspaceTool;
@@ -90,10 +91,10 @@ describe('RectangleWorkspaceTool', () => {
 
       it('if the pointer did move, should end workspace run with the rectangle scaled', () => {
         Config.DRAWINGSCALE = {
-          id: 'defaultscale',   
+          id: 'defaultscale',
           name: 'noScaleText',
-          scaleType: 'NoScale',
-          screenLength: 1,  
+          scaleType: ScaleType.NoScale,
+          screenLength: 1,
           screenUoM: {
             id: 'defaultuom1',
             name: 'Inches',
