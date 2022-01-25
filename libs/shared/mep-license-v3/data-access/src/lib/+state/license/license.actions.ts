@@ -25,3 +25,9 @@ export const loadFeatureFlagsByGroupSuccess = createAction(
   props<{ flags: FeatureToggleData }>()
 );
 export const loadFeatureFlagsFailure = createAction('[License] Load Feature Flags Failure', props<{ error: any }>());
+export const renewLicense = createAction('[License] Renew License', props<{ licenseId: string }>());
+export const renewLicenseSuccess = createAction(
+  '[License] Renew License Success',
+  props<{ license: TrimbleLicense }>()
+);
+export const renewLicenseFailure = createAction('[License] Renew License Failure', props<{ error: any }>());

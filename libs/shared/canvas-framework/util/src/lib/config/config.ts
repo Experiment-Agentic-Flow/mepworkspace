@@ -1,4 +1,4 @@
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class Config {
   /**
@@ -47,7 +47,7 @@ export default class Config {
     return {
       id: 'defaultscale',
       name: 'noScaleText',
-      scaleType: 'NoScale',
+      scaleType: ScaleType.NoScale,
       screenLength: 1,
       screenUoM: {
         id: 'defaultuom1',

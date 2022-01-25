@@ -98,6 +98,7 @@
       "noScale": "Aucune échelle"
     },
     "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
+    "isometricMultiPageWarningToast": "Vous ne pouvez pas continuer l'exécution sur un dessin à l'échelle isométrique. Veuillez sélectionner un autre dessin."
   }
 }

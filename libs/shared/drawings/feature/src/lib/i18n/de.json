@@ -98,6 +98,7 @@
       "noScale": "Kein Masstab"
     },
     "upload": "Hochladen",
-    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
+    "isometricMultiPageWarningToast": "Sie können den Lauf nicht auf einer isometrischen Massstabszeichnung fortsetzen. Bitte wählen Sie eine andere Zeichnung."
   }
 }

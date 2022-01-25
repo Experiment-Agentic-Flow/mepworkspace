@@ -1,4 +1,6 @@
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -13,11 +15,15 @@ import PatternSearchTool from './pattern-search';
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
   let utilities: Utilities;
+  let toastService: ToastService;
+  let translocoService: TranslocoService;
 
   let canvas: AnnotationCanvas;
+
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
 
     spyOn(CallbackHandler, 'invokePatternSearchArea');
@@ -26,15 +32,22 @@ describe('PatternSearchTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    spyOn(Utilities, 'resetActiveTool');
 
-    patternSearchTool = new PatternSearchTool(utilities);
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
+    translocoService = MockService(TranslocoService);
+    spyOn(translocoService, 'translate').and.callFake((key) => `en.${key}` as any);
+
+    patternSearchTool = new PatternSearchTool(utilities, toastService, translocoService);
     patternSearchTool.initialize(canvas);
   });
 
   describe('onMouseUp', () => {
     let object;
     beforeEach(() => {
+      ActiveTool.tool.secondarySearchArea = undefined;
+
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -86,6 +99,30 @@ describe('PatternSearchTool', () => {
 
     it('should include secondary area in callback pattern area', () => {
       const secondarySearchArea = {
+        centerX: 906.89,
+        centerY: 4027.37,
+        height: 149.16,
+        searchId: 'sid',
+        width: 54.14,
+      };
+      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+
+      patternSearchTool.onMouseUp({
+        button: 1,
+        e: {
+          offsetX: 0,
+          offsetY: 0,
+        },
+      });
+
+      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
+    });
+
+    it('should inform user when pattern search area is outside of primary search area', () => {
+      const secondarySearchArea = {
         centerX: 1,
         centerY: 2,
         height: 3,
@@ -102,10 +139,9 @@ describe('PatternSearchTool', () => {
         },
       });
 
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
-        .args[0];
-      expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
+      expect(CallbackHandler.invokePatternSearchArea).not.toHaveBeenCalled();
+      expect(toastService.warning).toHaveBeenCalledWith('en.autoCount.toast.secondarySearchAreaOutside');
+      expect(canvas.clear).toHaveBeenCalled();
     });
 
     [NaN, 0].forEach((value) =>

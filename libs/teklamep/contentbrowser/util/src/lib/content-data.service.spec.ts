@@ -34,10 +34,6 @@ describe('ContentDataService', () => {
     service = TestBed.inject(ContentDataService);
   });
 
-  afterEach(() => {
-    TestBed.resetTestingModule();
-  });
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
@@ -503,7 +499,7 @@ describe('ContentDataService', () => {
     expect(prodcutClassificationSpy).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, expectedBodyFilters);
   });
 
-  it('getAllDiameters', async () => {
+  it('getAllPropertyValues - diameter', async () => {
     const testData = [
       {
         id: 'test_1',
@@ -582,14 +578,16 @@ describe('ContentDataService', () => {
 
     spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
 
-    const result = await service.getAllDiameters(filters).toPromise();
+    const result = await service
+      .getAllPropertyValues(filters, ComponentPropertyPathConstants.diameter1DescriptionPath)
+      .toPromise();
 
     expect(result.length).toEqual(2);
     expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
     expect((service as any).getAllComponents).toHaveBeenCalledWith(filters);
   });
 
-  it('getAllProductSeries', async () => {
+  it('getAllPropertyValues - productSeries', async () => {
     const testData = [
       {
         id: 'test_1',
@@ -668,7 +666,9 @@ describe('ContentDataService', () => {
 
     spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
 
-    const result = await service.getAllProductSeries(filters).toPromise();
+    const result = await service
+      .getAllPropertyValues(filters, ComponentPropertyPathConstants.productSeriesPath)
+      .toPromise();
 
     expect(result.length).toEqual(2);
     expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
@@ -907,14 +907,40 @@ describe('ContentDataService', () => {
   [
     {
       filters: [
-        new AdditionalFilter(PropertyConstants.productSeries, 'path', true, 'Series1'),
-        new AdditionalFilter(PropertyConstants.diameter1Description, 'path', true, ['diameter1', 'diameter2']),
+        new AdditionalFilter(
+          PropertyConstants.productSeries,
+          PropertyConstants.stabiFilterProductSeries,
+          { path: 'path', contributorName: 'stabi' },
+          'Series1'
+        ),
+        new AdditionalFilter(
+          PropertyConstants.diameter1Description,
+          PropertyConstants.stabiFilterDiameter1Description,
+          { path: 'path', contributorName: 'stabi' },
+          ['diameter1', 'diameter2']
+        ),
       ],
     },
     {
       filters: [
-        new AdditionalFilter(PropertyConstants.productSeries, 'path', true, ['Series1']),
-        new AdditionalFilter(PropertyConstants.diameter1Description, 'path', true, 'diameter1'),
+        new AdditionalFilter(
+          PropertyConstants.productSeries,
+          PropertyConstants.stabiFilterProductSeries,
+          { path: 'path', contributorName: 'stabi' },
+          ['Series1']
+        ),
+        new AdditionalFilter(
+          PropertyConstants.diameter1Description,
+          PropertyConstants.stabiFilterDiameter1Description,
+          { path: 'path', contributorName: 'stabi' },
+          'diameter1'
+        ),
+        new AdditionalFilter(
+          PropertyConstants.productSeries,
+          PropertyConstants.stabiFilterProductSeries,
+          { path: 'path', contributorName: 'stabi' },
+          []
+        ),
       ],
     },
   ].forEach((args) =>
@@ -1277,17 +1303,21 @@ describe('ContentDataService', () => {
       additionalFilters: [
         new AdditionalFilter(
           PropertyConstants.productSeries,
+          PropertyConstants.productSeries,
           ComponentPropertyPathConstants.productSeriesPath,
-          true,
           'productSeries'
         ),
         new AdditionalFilter(
           PropertyConstants.diameter1Description,
+          PropertyConstants.stabiFilterDiameter1Description,
           ComponentPropertyPathConstants.diameter1DescriptionPath,
-          true,
           ['diameter']
         ),
-        new AdditionalFilter(PropertyConstants.pressureStage, ComponentPropertyPathConstants.pressureStagePath, true),
+        new AdditionalFilter(
+          PropertyConstants.pressureStage,
+          'pressureStageFilter',
+          ComponentPropertyPathConstants.pressureStagePath
+        ),
       ],
     };
 
@@ -1360,7 +1390,7 @@ describe('ContentDataService', () => {
     };
 
     const result1 = service.getProperty(testData, ComponentPropertyPathConstants.ManufacturerNamePath);
-    const result2 = service.getProperty(testData, ComponentPropertyPathConstants.productSeriesPath, true);
+    const result2 = service.getProperty(testData, ComponentPropertyPathConstants.productSeriesPath);
 
     expect(result1).toEqual('manufacturer');
     expect(result2).toEqual('series');

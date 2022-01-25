@@ -278,12 +278,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
-    this.showBusy = true;
 
     if (this.addTakeoffForm?.invalid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
+    this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 
