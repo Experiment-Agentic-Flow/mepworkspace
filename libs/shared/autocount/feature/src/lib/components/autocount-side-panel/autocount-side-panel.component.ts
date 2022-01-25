@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
@@ -35,7 +36,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
-    private cropImageService: CropImageService
+    private cropImageService: CropImageService,
+    private translocoService: TranslocoService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
@@ -194,5 +196,34 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  getSearchTitle(searchResult: SearchResult): string {
+    if (!searchResult) {
+      return '';
+    }
+
+    if (searchResult.name && searchResult.name.length > 0) {
+      let searchName = searchResult.name;
+
+      return searchName;
+    }
+
+    return this.formatDate(searchResult.startDate);
+  }
+
+  private formatDate(date: string): string {
+    const dateOptions = {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    } as Intl.DateTimeFormatOptions;
+
+    const activeLang = this.translocoService.getActiveLang();
+    const value = new Intl.DateTimeFormat(activeLang, dateOptions).format(new Date(date + 'Z'));
+    return value;
   }
 }
