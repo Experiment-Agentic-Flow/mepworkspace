@@ -29,6 +29,7 @@ export class BomListGridColumnDefinition {
     dataField: 'sourceType',
     cssClass: 'read-only-cell',
   });
+
   createDate = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createDate'),
@@ -37,6 +38,7 @@ export class BomListGridColumnDefinition {
     dataType: 'date',
     format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),
   });
+
   createdBy = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createdBy'),
