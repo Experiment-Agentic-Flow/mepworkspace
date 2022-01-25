@@ -40,7 +40,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMultiPageRuns$: Observable<boolean>;
   enableDebugTool$: Observable<boolean>;
   showPointText$: Observable<string>;
-  applicationId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
 
   constructor(
@@ -101,9 +100,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
-    this.enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.LC_DebugTools || environmentFeatures.debugTools));
-    this.applicationId$ = of(environment.applicationId);
-
+    this.enableDebugTool$ = of(environmentFeatures.debugTools);
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(

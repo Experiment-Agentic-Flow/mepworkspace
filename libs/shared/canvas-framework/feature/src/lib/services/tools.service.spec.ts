@@ -7,8 +7,7 @@ import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   TOOL_TYPE,
-  TOOL_CATEGORY,
-  ApplicationType
+  TOOL_CATEGORY
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
@@ -45,7 +44,6 @@ describe('ToolsService', () => {
     showVerticalLength$: of(),
     showPointText$: of(),
     enableDebugTool$: of(),
-    applicationId$: of(),
     selectedDrawing$: of(),
   };
 
@@ -525,7 +523,6 @@ describe('ToolsService', () => {
   describe('getDebugTools()', () => {
     it('should include debug tool', () => {
       stateService.enableDebugTool$ = of(true);
-      stateService.applicationId$ = of(ApplicationType.LiveCount);
       const tools = TestBed.inject(ToolsService).getDebugTools();
       expect(tools).toContain(toolsProvider.debugTool);
     });
