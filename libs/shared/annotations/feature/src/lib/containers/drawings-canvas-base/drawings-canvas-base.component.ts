@@ -181,7 +181,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
-    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
+    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled && !this.isIsometric) {
       this.handleAddersAndElevations();
     }
   }
@@ -930,7 +930,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.isoLength = quantity;
+    shape.length = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
