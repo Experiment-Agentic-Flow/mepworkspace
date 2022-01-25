@@ -157,7 +157,6 @@ describe('CanvasManager', () => {
     spyOn(ActiveTool, 'changeProperties');
 
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
-    spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     CallbackHandler.invoke = () => {};
@@ -234,7 +233,7 @@ describe('CanvasManager', () => {
       ],
     }).inject(CanvasManager);
   });
-  
+
   let initOptions;
   beforeEach(() => {
     initOptions = {
@@ -313,6 +312,7 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
+        jasmine.any(ArrowLineTool),
       ]);
     });
 
@@ -881,7 +881,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.fitImageToViewport).toHaveBeenCalledWith(expected);
     });
-  });
+    });
 
   describe('fitImageToViewport()', () => {
     it('should do nothing if there is no image to use', () => {
@@ -892,35 +892,35 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
-      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-        return {
-          tl: { x: -1866, y: -1365 },
-          tr: { x: 2166, y: -1365 },
-          bl: { x: -1866, y: 1515 },
-          br: { x: 2166, y: 1515 },
-        };
-      });
+        const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+          (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+          return {
+            tl: { x: -1866, y: -1365 },
+            tr: { x: 2166, y: -1365 },
+            bl: { x: -1866, y: 1515 },
+            br: { x: 2166, y: 1515 },
+          };
+        });
 
       const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
-      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
       canvasManager.fitImageToViewport(mockImage);
 
-      const expectedZoom = 0.31145833333333334;
-      const expectedPanX = -2693.076923076923;
-      const expectedPanY = -1365;
+        const expectedZoom = 0.31145833333333334;
+        const expectedPanX = -2693.076923076923;
+        const expectedPanY = -1365;
 
-      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-      expect(zoom).toBeCloseTo(expectedZoom);
+        const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+        expect(zoom).toBeCloseTo(expectedZoom);
 
-      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-      expect(pan.x).toBeCloseTo(expectedPanX);
-      expect(pan.y).toBeCloseTo(expectedPanY);
+        const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+        expect(pan.x).toBeCloseTo(expectedPanX);
+        expect(pan.y).toBeCloseTo(expectedPanY);
+      });
     });
-  });
 
   describe('setActualSize', () => {
     it('if background image is set, it should position to top left', () => {
@@ -2089,7 +2089,7 @@ describe('CanvasManager', () => {
     describe('drawSearchResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);        
+        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
       });
       afterEach(() => {
         ActiveTool.properties.pointText = null;
