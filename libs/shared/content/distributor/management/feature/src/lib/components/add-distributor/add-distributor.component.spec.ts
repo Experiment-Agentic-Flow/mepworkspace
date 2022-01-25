@@ -29,7 +29,9 @@ describe('AddDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const dialogServiceStub = <any>{
-    open() {},
+    open() {
+      return { afterClosed$: of(undefined) };
+    },
   };
 
   beforeEach(
@@ -192,13 +194,54 @@ describe('AddDistributorComponent', () => {
 
       const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       component.gridOptions.toolbarOptions.items[0].itemClicked(null);
-
       expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent, {
         width: 353,
         closeButton: false,
         enableClose: false,
         data: { distributor: undefined },
       });
+    });
+
+    it('should refresh grid on add connection success', async () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
+          },
+        },
+      };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(true) });
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      await fixture.whenStable();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should not refresh grid on add connection failed', async () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
+          },
+        },
+      };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(false) });
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].itemClicked(null);
+      await fixture.whenStable();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
   });
 

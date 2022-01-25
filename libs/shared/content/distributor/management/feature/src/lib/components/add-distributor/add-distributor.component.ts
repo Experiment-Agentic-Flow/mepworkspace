@@ -160,8 +160,8 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
               enableClose: false,
               data: { distributor: distributor[0] },
             });
-            requestDialogue.afterClosed$.pipe(filter((res) => res)).subscribe((res) => {
-              this.relaodGrid();
+            requestDialogue.afterClosed$.pipe(filter((res) => res)).subscribe((_) => {
+              this.mepGrid.dxGrid?.instance.refresh();
             });
           });
         },
@@ -194,10 +194,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       load: this.loadDistributors,
     });
     this.gridOptions.dataSource = customStore as any;
-  }
-
-  relaodGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
   }
 
   ngOnDestroy() {

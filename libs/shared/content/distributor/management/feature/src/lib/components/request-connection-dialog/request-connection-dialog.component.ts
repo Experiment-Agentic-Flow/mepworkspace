@@ -75,22 +75,20 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   onSubmitForm() {
     this.showBusy = true;
-    this.distributorManagementService
-      .submitConnectionRequest(this.distributor, this.accountNumberControl.value, this.distributorMessageControl.value)
-      .subscribe(
-        (res) => {
-          this.dialogRef.close(true);
-          this.toastService.success(
-            this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
-          );
-        },
-        (err) => {
-          this.showBusy = false;
-          this.toastService.error(
-            this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
-          );
-        }
-      );
+    this.distributorManagementService.submitConnectionRequest(this.distributor.distributorId).subscribe(
+      (_) => {
+        this.dialogRef.close(true);
+        this.toastService.success(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
+        );
+      },
+      (_) => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
+        );
+      }
+    );
   }
 
   onCancelForm() {
