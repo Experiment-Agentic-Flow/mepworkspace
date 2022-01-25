@@ -219,11 +219,20 @@ const getSelectedAnnotationHasAdderOrElevation = createSelector(
     return null;
   }
 );
-const getSelectedCircleAnnotations = createSelector(getAnnotationsState, getSelectedAnnotationGroup, getSelectedAnnotationIds,
+const getSelectedCircleAnnotations = createSelector(
+  getAnnotationsState,
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationIds,
   (state, selectedAnnotation, selectedAnnotationIds) => {
-    if (selectedAnnotationIds?.length>0 && (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup)) {
-      return  selectedAnnotation.annotations
-      .filter(x => selectedAnnotationIds.includes(x.id) && x.type === AnnotationsConstants.TYPE.circle);
+    if (
+      selectedAnnotationIds?.length > 0 &&
+      (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
+        selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
+        selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.searchResults)
+    ) {
+      return selectedAnnotation.annotations.filter(
+        (x) => selectedAnnotationIds.includes(x.id) && x.type === AnnotationsConstants.TYPE.circle
+      );
     }
     return [];
   }
