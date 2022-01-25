@@ -4,9 +4,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
-  Distributor,
   MyDistributor,
   Paginated,
   SearchedDistributor,
@@ -21,7 +19,6 @@ export class DistributorManagementService {
 
   constructor(
     @Inject(DistributorManagementConfig) env: DistributorManagementConfig,
-    customerFacade: CustomerFacade,
     private httpClient: HttpClient
   ) {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
@@ -59,6 +56,6 @@ export class DistributorManagementService {
     const body = {
       distributorId,
     };
-    return this.httpClient.post<Distributor>(this.distributorManagementURI + '/relationships', body, this.headers);
+    return this.httpClient.post<MyDistributor>(this.distributorManagementURI + '/relationships', body, this.headers);
   }
 }

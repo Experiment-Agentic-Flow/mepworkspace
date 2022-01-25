@@ -11,13 +11,11 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
-  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [DistributorManagementFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [DistributorManagementFacade, provideMockStore({ initialState })],
     });
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
@@ -42,7 +40,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 
@@ -59,7 +57,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let emit;
       facade.isDeleteDistributorSuccess$.subscribe((result) => (emit = result));
 
@@ -76,7 +74,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let emit;
       facade.isDeleteDistributorFailed$.subscribe((result) => (emit = result));
 

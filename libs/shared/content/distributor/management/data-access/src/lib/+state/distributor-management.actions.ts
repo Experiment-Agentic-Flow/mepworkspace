@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Distributor, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',

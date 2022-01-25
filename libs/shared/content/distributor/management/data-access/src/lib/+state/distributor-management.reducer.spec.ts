@@ -1,10 +1,7 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
 import {
-  Distributor,
-  DistributorStatus,
   MyDistributor,
-  SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
@@ -13,7 +10,6 @@ describe('DistributorManagement Reducer', () => {
   beforeEach(() => {
     initialState = {
       myDistributors: [],
-      searchedDistributors: undefined,
       isDeleteDistributorFailed: false,
       isDeleteDistributorSuccess: false,
     };

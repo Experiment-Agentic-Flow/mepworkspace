@@ -5,7 +5,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-request-connection-dialog',
@@ -14,7 +14,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
-  distributor: Distributor;
+  distributor: SearchedDistributor;
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];
   currentActiveAccountOption: string;
