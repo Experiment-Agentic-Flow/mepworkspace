@@ -201,6 +201,47 @@ describe('License Reducer', () => {
     });
   });
 
+  describe('Renew License', () => {
+    it('renewLicense should set loaded to false', () => {
+      storeState.loaded = true;
+      const action = LicenseActions.renewLicense({ licenseId: 'test' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
+    });
+
+    it('renewLicenseSuccess should set license to action payload and loaded to true', () => {
+      storeState.license = null;
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const action = LicenseActions.renewLicenseSuccess({ license: testLicense });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.license).toEqual(testLicense);
+      expect(newState.loaded).toBeTruthy();
+    });
+
+    it('renewLicenseFailure should set loaded to false', () => {
+      storeState.loaded = true;
+      const action = LicenseActions.renewLicenseFailure({ error: 'error' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
+    });
+  });
+
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;

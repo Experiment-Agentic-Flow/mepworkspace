@@ -23,8 +23,8 @@ describe('ObjectValidator', () => {
       });
     });
 
-    it("should valid scale for scaleTyle = 'NoScale'", function () {
-      scale.scaleType = 'NoScale';
+    it(`should valid scale for scaleType = ${ScaleType.NoScale}`, function () {
+      scale.scaleType = ScaleType.NoScale;
       scale.screenLength = 0;
       scale.drawingLength = 0;
       expect(ObjectValidator.isValidScale(scale)).toEqual(true);
@@ -36,14 +36,14 @@ describe('ObjectValidator', () => {
       });
     });
 
-    [null, undefined, '', 'Architectural', 'NoScale'].forEach(function (value) {
+    [null, undefined, ScaleType.NoScale].forEach(function (value) {
       it(`should invalid scale for scaleTyle = ${value}`, function () {
         scale.scaleType = value;
         expect(ObjectValidator.isValidScale(scale)).toEqual(false);
       });
     });
 
-    ['NoScale', ScaleType.Metric].forEach(function (scaleType) {
+    [ScaleType.NoScale, ScaleType.Metric].forEach(function (scaleType) {
       ['name', 'scaleType', 'screenLength', 'drawingLength', 'drawingUoM', 'screenUoM'].forEach(function (propName) {
         it(`should invalid scale with scaleTyle = '${scaleType}' and invalid property ='${propName}'`, function () {
           scale.scaleType = scaleType;
