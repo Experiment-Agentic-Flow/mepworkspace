@@ -283,6 +283,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     // if No Drawing fits in the search, the line items for which the drawing was deleted should be displayed
     if (matchingDrawingIds.includes(noDrawingId)) {
       const noDrawings = this.drawings.length;
+      // if a drawing was deleted, we need to include the items with ids different from what it is in drawing state
       for (let index = 0; index < noDrawings - 1; index++) {
         queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
         queryNoDrawing.push('and');
@@ -291,6 +292,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       query.push(queryNoDrawing);
       query.push('or');
     }
+    // get the id for the drawings which include the searched value in name
     for (let index = 0; index < matchingDrawingIds.length - 1; index++) {
       query.push(['drawingId', '=', matchingDrawingIds[index]]);
       query.push('or');

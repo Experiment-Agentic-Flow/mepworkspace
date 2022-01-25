@@ -16,11 +16,23 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       isAutomaticFittingsEnabled$: of(),
     };
 
+    const columnDefinitionsStub = {
+      catalogNumber: { dataField: 'catalogNumber' },
+      itemDescription: { dataField: 'itemDescription' },
+      size: { dataField: 'sizeString' },
+      itemIs: { dataField: 'measureType' },
+      itemType: { dataField: 'itemType' },
+      manufacturer: { dataField: 'manufacturer' },
+      price: { dataField: 'unitPrice' },
+      labor: { dataField: 'labor' },
+      pricePerUnit: { dataField: 'priceLaborUnit' },
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         TakeoffSelectedReplacementItemGridConfig,
-        TakeoffSelectedReplacementItemGridColumnDefinition,
+        { provide: TakeoffSelectedReplacementItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
