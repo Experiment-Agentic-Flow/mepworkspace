@@ -208,10 +208,7 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-      //if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
-      if (object.type === 'circle' && object.multiDrawingLink) {
-        console.log('multipage link decoration');
-        
+      if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
         var character = object.ordinal === 1 ? '3' : '4';
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {

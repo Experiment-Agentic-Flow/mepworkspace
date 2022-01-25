@@ -119,7 +119,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
-  isDrawingChanged = false;
+  isMultiPageRunDrawingChanged = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -462,7 +462,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
+        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
       });
   }
 
@@ -1031,7 +1031,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateId: this.selectedEstimateId,
         measureType: null,
         estimateLineItemId: null,
-        multiPageRunGroupId: objects[0].multiPageRunGroupId,
+        multiPageRunGroupId: objects[0].multiPageRunGroupId || null,
         ...partialGroup,
       } as AnnotationGroup;
     }

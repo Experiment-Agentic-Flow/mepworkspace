@@ -664,6 +664,7 @@ describe('ConnectedLineTool', () => {
           baseVertexStroke: 'baseVertexStroke',
           strokeWidth: 'strokeWidth',
           opacity: 1,
+          multiPageRunGroupId: 'multipagerunId'
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -690,6 +691,7 @@ describe('ConnectedLineTool', () => {
           workspaceId: '',
           elevation: 0,
           opacity: mockRunInfo.opacity,
+          multiPageRunGroupId: mockRunInfo.multiPageRunGroupId,
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -706,6 +708,8 @@ describe('ConnectedLineTool', () => {
           thisDrawingName: undefined,
           allCounts: mockDrawingCounts,
         });
+
+        expect(addedCircle.multiPageRunGroupId).toEqual(mockRunInfo.multiPageRunGroupId);
       });
 
 
@@ -1021,6 +1025,7 @@ describe('ConnectedLineTool', () => {
             takeoffItem: undefined,
             vertexStroke: undefined,
             opacity: undefined,
+            multiPageRunGroupId: undefined,
           },
         },
       });
