@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Actions, ofType } from '@ngrx/effects';
 
 import { DistributorManagementPartialState } from './distributor-management.reducer';
 import { myDistributorsQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
@@ -15,7 +13,7 @@ export class DistributorManagementFacade {
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
-  constructor(private store: Store<DistributorManagementPartialState>, private actions$: Actions) {}
+  constructor(private store: Store<DistributorManagementPartialState>) {}
 
   loadMyDistributors() {
     this.store.dispatch(DistributorManagementActions.loadMyDistributors());

@@ -2,16 +2,13 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
 import {
-  DistributorStatus,
   MyDistributor,
-  SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
   myDistributors: MyDistributor[];
-  searchedDistributors: SearchedDistributor[];
   isDeleteDistributorSuccess: boolean;
   isDeleteDistributorFailed: boolean;
 }
@@ -22,7 +19,6 @@ export interface DistributorManagementPartialState {
 
 export const initialState: MyDistributorsState = {
   myDistributors: [],
-  searchedDistributors: undefined,
   isDeleteDistributorSuccess: false,
   isDeleteDistributorFailed: false,
 };

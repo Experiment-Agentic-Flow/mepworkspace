@@ -10,7 +10,6 @@ import { AddDistributorGridConfig } from './configuration/add-distributor-grid.c
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import {
-  Distributor,
   DistributorDistance,
   DistributorIndustry,
   DistributorStatus,
@@ -30,7 +29,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private unsubscribe$ = new Subject();
-  private selectedRows$ = new BehaviorSubject<Distributor[]>([]);
+  private selectedRows$ = new BehaviorSubject<SearchedDistributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;
   searchCriteriaForm: FormGroup;
@@ -127,7 +126,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
-    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+    options.onSelectionChanged = (e: { selectedRowsData: SearchedDistributor[] }) => {
       this.selectedRows$.next(e.selectedRowsData);
     };
     options.onToolbarPreparing = (e) =>
