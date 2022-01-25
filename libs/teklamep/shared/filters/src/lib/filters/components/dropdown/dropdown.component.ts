@@ -39,7 +39,7 @@ export class DropdownComponent implements OnInit {
   isCheckboxDropdown: boolean;
 
   searchModeOption = 'contains';
-  searchExprOption = 'name';
+  searchExprOption = 'displayName';
   readonly searchTimeoutOption = 200;
   readonly minSearchLengthOption = 0;
 
@@ -104,7 +104,9 @@ export class DropdownComponent implements OnInit {
     event.component.open();
     this.currentHtmlElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    this.inputContains = items.some((a) => a.name.toUpperCase().includes(event.event.target.value.toUpperCase()));
+    this.inputContains = items.some((a) =>
+      a.displayName.toUpperCase().includes(event.event.target.value.toUpperCase())
+    );
     if (this.inputContains) {
       this.removeMarginDropdown();
     } else {
