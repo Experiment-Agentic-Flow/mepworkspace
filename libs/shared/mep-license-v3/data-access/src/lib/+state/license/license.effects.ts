@@ -74,6 +74,23 @@ export class LicenseEffects {
       )
     )
   );
+
+  renewLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.renewLicense),
+      concatMap((action) => {
+        return this.licenseService.renewLicense(action.licenseId).pipe(
+          map((license) => {
+            return LicenseActions.renewLicenseSuccess({ license });
+          }),
+          catchError((error) => {
+            return of(LicenseActions.renewLicenseFailure(error));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
     private actions$: Actions,

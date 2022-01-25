@@ -1,9 +1,11 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -16,15 +18,16 @@ export class DrawingTabComponent {
   @Input() drawingsAndScales: Drawing[];
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
+  @Input() isMultiPageRunPanelOpen: boolean;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
   drawingSearchText;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
-  constructor(private stateService: StateService) {
-  }
+  constructor(private stateService: StateService,
+    private translocoService: TranslocoService,
+    private toastService: ToastService) { }
 
   onDeleteClicked(item, $event) {
     const drawing: DrawingListModel = item;
@@ -54,9 +57,22 @@ export class DrawingTabComponent {
   }
 
   onCloseDrawingSelect() {
+    setTimeout(() => { //  Delay to get isMultiPageRunPanelOpen when click on cancel of MultiPageRunPanel
+      if (this.isMultiPageRunPanelOpen && this.selectedDrawing?.scale?.scaleType === ScaleType.NoScale) {
+        this.showIsometricWarningToast();
+      } else {
+        this.drawingsSelect.close();
+      }
+    }, 500);
+    
     if (this.drawingSearchText !== "") {
       this.clearDrawingSearch();
     }
+  }
+
+  showIsometricWarningToast() {
+    this.toastService.warning(this.translocoService.translate('drawingsFeature.graphicalTakeoff.isometricMultiPageWarningToast'));
+    this.drawingsSelect.open();
   }
 
   openDrawingSelector() {
