@@ -108,7 +108,9 @@
     "uploaded": "Uploaded",
     "noDrawings": "No Drawings",
     "noScaleSet": "No Scale Set",
-    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment."
+    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
+    "beginManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
+    "next": "Next"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
