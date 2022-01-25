@@ -228,7 +228,7 @@ export default class Utilities {
    * @param exceptGroupTypes except group types
    */
   hideAnnotations(exceptGroupTypes: string[]) {
-    var objects = ActiveCanvas.canvas.getObjects() as any[];
+    const objects = ActiveCanvas.canvas.getObjects() as any[];
 
     objects.forEach((object) => {
       if (!exceptGroupTypes.includes(object.groupType)) {
