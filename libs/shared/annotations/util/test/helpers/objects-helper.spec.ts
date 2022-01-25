@@ -13,12 +13,12 @@ export default class ObjectsHelper {
   }
 
   static getIsoScale() {
-    let isoScale = this.createScaleObject('iso', 'NoScale', false);
+    let isoScale = this.createScaleObject('iso', ScaleType.NoScale, false);
 
     return isoScale;
   }
 
-  private static createScaleObject(prefixName: string, scaleType: ScaleType | 'NoScale', isMetric: boolean) {
+  private static createScaleObject(prefixName: string, scaleType: ScaleType, isMetric: boolean) {
     const scale: Scale = {
       id: prefixName + 'ScaleId',
       name: prefixName + 'ScaleName',

@@ -14,7 +14,7 @@ import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
@@ -330,7 +330,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -355,6 +354,7 @@ export class CanvasManager {
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
+      new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
     //modes
@@ -685,8 +685,8 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+      }
     }
-  }
 
   removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
@@ -794,12 +794,20 @@ export class CanvasManager {
       ActiveRun.inProgress = true;
     }
     if (ActiveTool.tool.name !== '') {
+      if (ActiveTool.tool?.name === TOOLS.autoCount) {
+        this.utilities.hideAnnotations([
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        ]);
+      } else {
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
       this.disableAll();
+      }
     } else {
       ActiveRun.inProgress = false;
-      this.enableAll();
+      Utilities.enableAll();
     }
 
     Utilities.resetCursorForActiveMode();
@@ -867,13 +875,15 @@ export class CanvasManager {
     if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
-      this.showAnnotations();
+      if (ActiveTool.tool?.name !== TOOLS.autoCount) {
+        Utilities.showAnnotations();
+      }
     }
 
     if (ActiveMode.mode.name === MODES.pan) {
       this.disableAll();
     } else {
-      this.enableAll();
+      Utilities.enableAll();
     }
 
     Utilities.resetCursorForActiveMode();
@@ -1107,14 +1117,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any) => {
-      if (properties.selectedAnnotationIds.includes(obj?.id)) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-    objectsToSave = objectGroup;
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1363,14 +1373,7 @@ export class CanvasManager {
   }
 
   hideAnnotations() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].set({ visible: false });
-        if (objects[obj].decorations) objects[obj].showDecorations(false);
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
+    this.utilities.hideAnnotations([]);
   }
 
   hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
@@ -1436,15 +1439,10 @@ export class CanvasManager {
   }
 
   filterSearchResults() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupType !== 'searchResults' && objects[obj].type !== 'rectangleWorkspace') {
-          objects[obj].set({ visible: false });
-        }
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
+    this.utilities.hideAnnotations([
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+    ]);
   }
 
   hideTakeoff() {
@@ -1462,19 +1460,7 @@ export class CanvasManager {
 
   showAnnotations() {
     if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
-      var objects = ActiveCanvas.canvas.getObjects() as any;
-      for (var obj in objects) {
-        if (objects.hasOwnProperty(obj)) {
-          if (objects[obj].hidden !== true) {
-            objects[obj].set({ visible: true });
-            if (objects[obj].decorations) objects[obj].showDecorations(true);
-          }
-          if (objects[obj].groupType === 'searchBox') {
-            ActiveCanvas.canvas.remove(objects[obj]);
-          }
-        }
-      }
-      ActiveCanvas.canvas.requestRenderAll();
+      Utilities.showAnnotations();
     }
   }
 
@@ -1559,10 +1545,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAll() {
-    Utilities.enableAll();
-  }
-
   clearSelection() {
     this.utilities.clearSelection();
   }
@@ -1621,7 +1603,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1631,7 +1613,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
-
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1709,7 +1691,7 @@ export class CanvasManager {
   cleanupCalibration() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
 
-    this.enableAll();
+    Utilities.enableAll();
   }
 
   setDrawingScale(scale: any) {
@@ -1849,9 +1831,9 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        const newShape = ObjectFactory.buildCircle(options, options.left, options.top);
+        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;        
+        newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
-        Utilities.setObjectSelectionBehavior(newShape);
 
         ActiveCanvas.canvas.add(newShape);
         resultsToSave.push(newShape);
