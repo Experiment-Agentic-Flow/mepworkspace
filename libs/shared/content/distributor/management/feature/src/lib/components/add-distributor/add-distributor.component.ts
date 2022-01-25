@@ -154,7 +154,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ),
         itemClicked: (e) => {
           this.selectedRows$.pipe(take(1)).subscribe((distributor) => {
-            var requestDialogue = this.dialog.open(RequestConnectionDialogComponent, {
+            const requestDialogue = this.dialog.open(RequestConnectionDialogComponent, {
               width: 353,
               closeButton: false,
               enableClose: false,
