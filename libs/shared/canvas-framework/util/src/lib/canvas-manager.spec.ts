@@ -393,7 +393,6 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
-      spyOn(canvasManager, 'filterSearchResults');
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -1971,7 +1970,7 @@ describe('CanvasManager', () => {
     let fabricCircle;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -2075,7 +2074,7 @@ describe('CanvasManager', () => {
 
       resultsToDraw = {
         matches,
-        searchId: 'aaa',
+        searchId: 'searchId',
       };
     });
 
@@ -2298,6 +2297,14 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
+      it('should hide annotations on canvas except workspaces and review results', () => {
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(utilities.hideAnnotations).toHaveBeenCalledWith([
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+        ]);
+      });
     });
   });
 
@@ -2343,6 +2350,20 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
       })
     );
+
+    it('should not show annotations on canvas if ActiveCanvas.canvas is undefined', () => {
+      ActiveCanvas.canvas = undefined;
+
+      canvasManager.removeReviewAnnotations('');
+
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
+    });
+
+    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
+      canvasManager.removeReviewAnnotations('reviewgroupId');
+
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+    });
   });
 
   it('removeAnnotationGroupById should remove objects of group from canvas', () => {
