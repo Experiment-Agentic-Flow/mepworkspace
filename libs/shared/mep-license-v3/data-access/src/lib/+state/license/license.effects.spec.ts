@@ -38,6 +38,9 @@ describe('LicenseEffects', () => {
       checkoutLicense() {
         return of();
       },
+      renewLicense() {
+        return of();
+      },
     };
 
     configStub = <any>{
@@ -162,6 +165,39 @@ describe('LicenseEffects', () => {
 
       expect(licenseEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: LicenseActions.loadFeatureFlagsFailure({ error: error }) })
+      );
+    });
+  });
+
+  describe('renewLicense$', () => {
+    it('should return renewLicenseSuccess when the service returns results', () => {
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const licenseService = TestBed.inject(LicenseService);
+      spyOn(licenseService, 'renewLicense').and.returnValue(of(testLicense));
+
+      actions$ = hot('a', { a: LicenseActions.renewLicense({ licenseId: 'test' }) });
+
+      expect(effects.renewLicense$).toBeObservable(
+        hot('a', { a: LicenseActions.renewLicenseSuccess({ license: testLicense }) })
+      );
+    });
+
+    it('should return renewLicenseFailure when an error occurs', () => {
+      actions$ = hot('a', { a: LicenseActions.renewLicense({ licenseId: 'test' }) });
+
+      const licenseService = TestBed.inject(LicenseService);
+      const error = 'error';
+      spyOn(licenseService, 'renewLicense').and.returnValue(cold('#', {}, { error }));
+
+      expect(effects.renewLicense$).toBeObservable(
+        hot('a', { a: LicenseActions.renewLicenseFailure({ error: error }) })
       );
     });
   });
