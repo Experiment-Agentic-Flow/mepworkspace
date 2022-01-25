@@ -40,7 +40,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMultiPageRuns$: Observable<boolean>;
   enableDebugTool$: Observable<boolean>;
   showPointText$: Observable<string>;
-  applicationId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
