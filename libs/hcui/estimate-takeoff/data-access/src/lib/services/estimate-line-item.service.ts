@@ -24,6 +24,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
+import { request } from 'http';
 
 @Injectable({
   providedIn: 'root',
@@ -92,13 +93,15 @@ export class EstimateLineItemService {
     );
   }
 
-  replaceEstimateLineItem(itemToReplaceId: string, selectedLineItem: EstimateLineItem) {
+  replaceEstimateLineItem(requestData) {
     //set the id of the selectedLineItem with null because because its not used for replacement on server
-    selectedLineItem.id = null;
+    requestData.selectedLineItem.id = null;
 
     const request = {
-      itemToReplaceId: itemToReplaceId,
-      substituteItem: selectedLineItem
+      itemToReplaceId: requestData.id,
+      itemId: requestData.itemId,
+      substituteItem: requestData.selectedLineItem,
+      isReplaceAllEnabled: requestData.isReplaceAllEnabled
     };
 
     return this.httpClient.put(
@@ -106,6 +109,13 @@ export class EstimateLineItemService {
       request,
       this.headers
     );
+  }
+
+  getItemsCount(estimateId: string, lineItemId: string) {
+    return this.httpClient.get<number>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`,
+      this.headers
+    )
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
