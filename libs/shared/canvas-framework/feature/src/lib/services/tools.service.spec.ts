@@ -42,7 +42,8 @@ describe('ToolsService', () => {
     enableInsertPoint$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
-    showPointText$: of()
+    showPointText$: of(),
+    selectedDrawing$: of(),
   };
 
   let toolsProvider: ToolsProvider;

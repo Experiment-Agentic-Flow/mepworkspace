@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -76,6 +77,36 @@ describe('DrawingTabComponent', () => {
 
       expect(clearSpy).toHaveBeenCalled();
     });
+
+    it('should call showIsometricWarningToast when isMultiPageRunPanelOpen is true and Selected scale type is NoScale', fakeAsync(() => {
+      component.isMultiPageRunPanelOpen = true;
+      component.selectedDrawing = {
+        scale: {
+          id: '10',
+          scaleType: ScaleType.NoScale
+        }
+      }
+      spyOn(component, 'showIsometricWarningToast');
+
+      component.onCloseDrawingSelect();
+      flush();
+      expect(component.showIsometricWarningToast).toHaveBeenCalled();
+    }));
+
+    it('should Close DrawingSelect when isMultiPageRunPanelOpen is false', fakeAsync(() => {
+      component.isMultiPageRunPanelOpen = false;
+      component.selectedDrawing = {
+        scale: {
+          id: '10',
+          scaleType: ScaleType.NoScale
+        }
+      }
+      spyOn(component.drawingsSelect, 'close');
+
+      component.onCloseDrawingSelect();
+      flush();
+      expect(component.drawingsSelect.close).toHaveBeenCalled();
+    }));
   });
 
   it('onDeleteClicked should emit the drawing when clicked', () => {
@@ -132,4 +163,28 @@ describe('DrawingTabComponent', () => {
 
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
+
+  it('should call showIsometricWarningToast and open drawing dropdown', () => {
+    spyOn(component.drawingsSelect, 'open');
+    component.showIsometricWarningToast();
+
+    expect(component.drawingsSelect.open).toHaveBeenCalled();
+  });
+
+  it('should call openDrawingSelector', () => {
+    spyOn(component.drawingsSelect, 'open');
+    component.isDisabled = false;
+    component.openDrawingSelector();
+
+    expect(component.drawingsSelect.open).toHaveBeenCalled();
+  });
+
+  it('should call closeDrawingSelector', () => {
+    spyOn(component.drawingsSelect, 'close');
+    component.isDisabled = false;
+    component.closeDrawingSelector();
+
+    expect(component.drawingsSelect.close).toHaveBeenCalled();
+  });
+
 });

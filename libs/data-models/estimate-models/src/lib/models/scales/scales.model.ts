@@ -14,7 +14,7 @@ export interface Scale {
   category?: string;
   createdOn?: Date;
   createdBy?: string;
-  scaleType?: ScaleType | 'NoScale';
+  scaleType?: ScaleType;
   drawingId?: string;
 }
 export interface Platformidentifier {

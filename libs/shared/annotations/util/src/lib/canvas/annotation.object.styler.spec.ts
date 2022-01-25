@@ -207,7 +207,7 @@ describe('AnnotationObjectStyler', () => {
         },
         {
           type: 'rect',
-          groupType: 'searchBox',
+          groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
         },
       ].forEach((testCase) =>
         it(`should set fill when type = '${testCase.type}' and groupType='${testCase.groupType}'`, () => {
@@ -228,9 +228,9 @@ describe('AnnotationObjectStyler', () => {
         })
       );
 
-      it(`should convert fill from hex to rgba when groupType = 'searchBox'`, () => {
+      it(`should convert fill from hex to rgba when groupType = ${AnnotationsConstants.GROUP_TYPE.searchBox}`, () => {
         const obj = {
-          groupType: 'searchBox',
+          groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
           fill: '#CEFF33',
           set: jasmine.createSpy('set'),
         };
