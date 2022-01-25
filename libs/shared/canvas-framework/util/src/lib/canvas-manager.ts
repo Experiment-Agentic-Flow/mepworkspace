@@ -854,6 +854,7 @@ export class CanvasManager {
     ) {
       ActiveRun.inProgress = true;
     }
+
     if (ActiveTool.tool.name !== '') {
       if (ActiveTool.tool?.name === TOOLS.autoCount) {
         this.utilities.hideAnnotations([
@@ -933,12 +934,8 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
-      this.filterSearchResults();
-    } else {
-      if (ActiveTool.tool?.name !== TOOLS.autoCount) {
-        Utilities.showAnnotations();
-      }
+    if (ActiveTool.tool?.name !== TOOLS.autoCount) {
+      Utilities.showAnnotations();
     }
 
     if (ActiveMode.mode.name === MODES.pan) {
@@ -1499,26 +1496,6 @@ export class CanvasManager {
     }
   }
 
-  filterSearchResults() {
-    this.utilities.hideAnnotations([
-      AnnotationsConstants.GROUP_TYPE.searchResults,
-      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-    ]);
-  }
-
-  hideTakeoff() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].type !== 'rectangleWorkspace') {
-          objects[obj].set({ visible: false });
-          if (objects[obj].decorations) objects[obj].showDecorations(false);
-        }
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   showAnnotations() {
     if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       Utilities.showAnnotations();
@@ -1715,6 +1692,12 @@ export class CanvasManager {
 
   removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
+
+    const canvas = ActiveCanvas.canvas;
+    if (canvas) {
+      Utilities.showAnnotations();
+    }
+
     const isValid = !(reviewGroupId === null || reviewGroupId === undefined || reviewGroupId.toString().trim() === '');
     if (isValid) {
       DataSerializer.deleteTemporaryObjects(reviewGroupId);
@@ -1989,6 +1972,12 @@ export class CanvasManager {
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
     });
+
+    this.utilities.hideAnnotations([
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+      AnnotationsConstants.GROUP_TYPE.drawReviewResult
+    ]);
 
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
