@@ -7,6 +7,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -302,6 +303,26 @@ export class ToolsProvider {
     };
   }
 
+  get linkedPointGroup() {
+    return {
+      id: 'canvasToolLinkedManualCount',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.linkedCount'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        isAddition: false,
+        groupId: '',
+        takeoffId: ObjectUtils.generateGuid(),
+      },
+      svgIcon: this.assetPath('pointGroup.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
   get searchResults(): CanvasCommand {
     return {
       id: 'canvasToolSearchResults',
@@ -338,6 +359,28 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.length,
     };
   }
+
+  //  For spoofed connected line (HON-14064)
+  //  get linkedConnectedLine() {
+  //   return {
+  //     id: 'canvasToolLinkedLength',
+  //     type: TOOL_TYPE.annotation,
+  //     command: COMMAND.drawAnnotation,
+  //     category: TOOL_CATEGORY.annotations,
+  //     executeImmediately: true,
+  //     name: this.translocoService.translate('takeoff.footer.length'),
+  //     tool: {
+  //       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+  //       isAddition: false,
+  //       groupId: '',
+  //       hoverCursor: 'default',
+  //       spoofLinkedAnnotationGroup: true
+  //     },
+  //     svgIcon: this.assetPath('length.svg'),
+  //     enabled: true,
+  //     active: false
+  //   };
+  // }
 
   get autoCount() {
     return {
