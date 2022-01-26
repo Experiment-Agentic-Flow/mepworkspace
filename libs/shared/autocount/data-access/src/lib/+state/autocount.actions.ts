@@ -60,9 +60,10 @@ export const repeatSearchesFailure = createAction(
   props<{ searchIds: string[]; targets: { fileUrl: string }[]; error: any }>()
 );
 
-export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
-  searchId,
-}));
+export const setSelectedSearchId = createAction(
+  '[Autocount] Set Selected Search Id',
+  (payload: { searchId: string; subSearchId?: string }) => payload
+);
 
 export const setTranslationLoaded = createAction(
   '[Autocount] Set Translation Loaded',
@@ -72,8 +73,13 @@ export const setTranslationLoaded = createAction(
 );
 
 export const changeMatchSelection = createAction(
-  '[Autocount] Change Serach Match Selection',
-  (payload: { searchId: string; className: string; isSelected: boolean }) => payload
+  '[Autocount] Change Match Selection',
+  (payload: { className: string; isSelected: boolean; searchId: string; subSearchId?: string }) => payload
+);
+
+export const changeMatchSelectionByConfidence = createAction(
+  '[Autocount] Change Match Selection by confidence',
+  (payload: { confidence: number; searchId: string; subSearchId?: string }) => payload
 );
 
 export const deletePatternSearchMatches = createAction(
