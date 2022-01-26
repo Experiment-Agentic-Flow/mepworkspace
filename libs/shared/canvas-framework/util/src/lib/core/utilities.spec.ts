@@ -417,7 +417,7 @@ describe('Utilities', () => {
       });
     });
 
-    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+    [MODES.crosshair, MODES.select].forEach((mode) => {
       it('should set activeTool cursors when active run is in progress', () => {
         ActiveMode.mode.name = mode;
         ActiveRun.inProgress = true;
@@ -427,7 +427,7 @@ describe('Utilities', () => {
       });
     });
 
-    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+    [MODES.crosshair, MODES.select].forEach((mode) => {
       it('should set default cursors when no active run in progress ', () => {
         ActiveMode.mode.name = mode;
         ActiveRun.inProgress = false;
