@@ -18,7 +18,7 @@ import {
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
 import { GroupingService } from '../../services/grouping.service';
@@ -34,6 +34,8 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { NotificationService } from '../../services/notification.service';
+import { SummaryNotificationModel } from '../../models/summary-notification.model';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -50,6 +52,13 @@ describe('SummaryGridComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
+      const notificationServiceStub = {
+        priceUpdateNotification$: new Subject().asObservable(),
+        missingPriceNotification$: new Subject().asObservable(),
+        missingLaborNotification$: new Subject().asObservable(),
+        notifications$: new Subject().asObservable(),
+      };
+
       const stateServiceStub = MockService(StateService, {
         contentViewType$: of(ContentViewType.NAMechanical),
         selectedCustomer$: EMPTY,
@@ -75,6 +84,11 @@ describe('SummaryGridComponent', () => {
         priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
         summaryGridLoaded$: of(),
+
+        areMissingLaborItemsFiltered$: EMPTY,
+        areMissingPriceItemsFiltered$: EMPTY,
+        arePricingUpdateItemsFiltered$: EMPTY,
+        clearNotificationsFilter() {},
       });
 
       const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
@@ -129,6 +143,7 @@ describe('SummaryGridComponent', () => {
           { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
+          { provide: NotificationService, useFactory: () => notificationServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -412,7 +427,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Download Bom', () => {
+  describe('Download BOM', () => {
     it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1920,6 +1935,121 @@ describe('SummaryGridComponent', () => {
           expect(toastService.error).toHaveBeenCalledWith('error');
         });
       });
+    });
+  });
+
+  describe('Notifications', () => {
+    it('should not show the notifications toolbar button if there are no notifications', () => {
+      const notificationChangeSubject = new BehaviorSubject([]);
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should show the notifications toolbar button if there are any notifications', () => {
+      const notificationChangeSubject = new BehaviorSubject([]);
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      notificationChangeSubject.next([{}]);
+      fixture.detectChanges();
+
+      const notificationsToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should not show the clear notifications filter toolbar button if there are no notification filtered applied', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered missing labor items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered missing price items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered price update items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('clearNotificationsFilter should clear the notifications', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const clearNotificationsFilterSpy = spyOn(summaryFacade, 'clearNotificationsFilter');
+
+      component.clearNotificationsFilter();
+      expect(clearNotificationsFilterSpy).toHaveBeenCalled();
     });
   });
 });

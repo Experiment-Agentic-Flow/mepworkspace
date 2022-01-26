@@ -33,7 +33,7 @@ import { concatMap, filter, map, switchMap, take, takeUntil, tap, withLatestFrom
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import {
   Catalog,
@@ -154,6 +154,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
+    this.hideNotifications$ = this.notificationService.notifications$.pipe(
+      map((notifications) => notifications.length === 0)
+    );
+
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
@@ -250,10 +254,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe((wbsTreeList) => {
         this.workBreakdownTrees = wbsTreeList;
       });
-
-    this.hideNotifications$ = this.notificationService.notifications$.pipe(
-      map((notifications) => notifications.length === 0)
-    );
   }
 
   loadCellLookupData = (cell) => {
@@ -555,6 +555,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         location: 'before',
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
+        tooltipText: this.translocoService.translate('newSummary.notifications.notificationsHeading'),
       },
       {
         ...defaultCustomHtmlToolbarItem,
