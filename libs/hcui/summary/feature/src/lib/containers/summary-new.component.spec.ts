@@ -73,13 +73,13 @@ describe('SummaryNewComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  it('should display the summary toolbar component', () => {
-    const fixture = TestBed.createComponent(SummaryNewComponent);
-    fixture.detectChanges();
+  // it('should display the summary toolbar component', () => {
+  //   const fixture = TestBed.createComponent(SummaryNewComponent);
+  //   fixture.detectChanges();
 
-    const toolbar = fixture.debugElement.query(By.directive(SummaryToolbarComponent));
-    expect(toolbar).toBeTruthy();
-  });
+  //   const toolbar = fixture.debugElement.query(By.directive(SummaryToolbarComponent));
+  //   expect(toolbar).toBeTruthy();
+  // });
 
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
@@ -197,6 +197,6 @@ describe('SummaryNewComponent', () => {
       contentViewTypeSubject.next(ContentViewType.Swiss);
 
       expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledTimes(1);
-    })
+    });
   });
 });
