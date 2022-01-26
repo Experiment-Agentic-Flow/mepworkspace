@@ -1,10 +1,9 @@
-import { Component, Input } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
 import { FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG,TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingListModel, DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DrawingTabComponent } from './drawing-tab.component';
@@ -12,13 +11,7 @@ import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-
-
-@Component({ selector: 'mep-file-upload', template: '' })
-class FileUploadStubComponent {
-  @Input() uploadUrl: string;
-  @Input() httpHeaders: { Authorization: string };
-}
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -27,18 +20,19 @@ describe('DrawingTabComponent', () => {
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports:[ TranslocoTestingModule,TranslocoLocaleModule.init(), NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
-      declarations: [ DrawingTabComponent, FileUploadStubComponent, MockComponent(DrawingListComponent)],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), NgSelectModule, DevextremeTestDoublesModule, FormsModule],
+      declarations: [DrawingTabComponent, MockComponent(DrawingListComponent)],
       providers: [
-        {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        {provide: StateService, useValue: {
-              enableDetachedWindows$: of(false),
-              clearSession() {},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: StateService, useValue: {
+            enableDetachedWindows$: of(false),
+            clearSession() { },
           },
         },
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -52,9 +46,9 @@ describe('DrawingTabComponent', () => {
   });
 
 
-  describe('onSelectedDrawingChanged()', ()=>{
+  describe('onSelectedDrawingChanged()', () => {
     it('should emit the selectedDrawing if it is in the filtered list of drawings', () => {
-      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[{ id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' }];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "id2", name: "abc" };
@@ -64,7 +58,7 @@ describe('DrawingTabComponent', () => {
     });
 
     it('should NOT emit the selectedDrawing if it is not in the filtered list of drawings', () => {
-      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[{ id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' }];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "notadrawing", name: "not a drawing" };
@@ -74,67 +68,56 @@ describe('DrawingTabComponent', () => {
     });
   });
 
-  describe('onCloseDrawingSelect()', ()=>{
-    it('should detect if the drawing upload modal is open and prevent being closed', () => {
-      const openSpy = spyOn(component.drawingsSelect, 'open');
-      component.isUploadDrawingModalVisible = true;
-
-      component.onCloseDrawingSelect();
-
-      expect(openSpy).toHaveBeenCalled();
-    });
-
+  describe('onCloseDrawingSelect()', () => {
     it('should detect if the drawing list is being filtered and clear the search text', () => {
       const clearSpy = spyOn(component, 'clearDrawingSearch');
-      component.isUploadDrawingModalVisible = false;
       component.drawingSearchText = "hamburger";
 
       component.onCloseDrawingSelect();
 
       expect(clearSpy).toHaveBeenCalled();
     });
+
+    it('should call showIsometricWarningToast when isMultiPageRunPanelOpen is true and Selected scale type is NoScale', fakeAsync(() => {
+      component.isMultiPageRunPanelOpen = true;
+      component.selectedDrawing = {
+        scale: {
+          id: '10',
+          scaleType: ScaleType.NoScale
+        }
+      }
+      spyOn(component, 'showIsometricWarningToast');
+
+      component.onCloseDrawingSelect();
+      flush();
+      expect(component.showIsometricWarningToast).toHaveBeenCalled();
+    }));
+
+    it('should Close DrawingSelect when isMultiPageRunPanelOpen is false', fakeAsync(() => {
+      component.isMultiPageRunPanelOpen = false;
+      component.selectedDrawing = {
+        scale: {
+          id: '10',
+          scaleType: ScaleType.NoScale
+        }
+      }
+      spyOn(component.drawingsSelect, 'close');
+
+      component.onCloseDrawingSelect();
+      flush();
+      expect(component.drawingsSelect.close).toHaveBeenCalled();
+    }));
   });
-
-  it('openUploadModal opens the modal', () => {
-    component.isUploadDrawingModalVisible = false;
-    component.openUploadModal();
-    expect(component.isUploadDrawingModalVisible).toBe(true);
-  })
-
-  it('closeUploadModal should close the upload drawings modal', () => {
-    const fakeEvent = {};
-    component.isUploadDrawingModalVisible = true;
-    component.closeUploadModal(fakeEvent);
-    expect(component.isUploadDrawingModalVisible).toEqual(false);
-  })
 
   it('onDeleteClicked should emit the drawing when clicked', () => {
     const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');
     component.onDeleteClicked(
-        new DrawingListModel({name: "test"} as Drawing), {stopPropagation: function(){}}
+      new DrawingListModel({ name: "test" } as Drawing), { stopPropagation: function () { } }
     );
 
     expect(deleteDrawingSpy).toHaveBeenCalledWith(
-      new DrawingListModel({name: "test"} as Drawing)
+      new DrawingListModel({ name: "test" } as Drawing)
     );
-  });
-
-  it('handleFileUploadComplete should emit the convertId when called', () => {
-    const uploadSpy = spyOn(component.fileUploadComplete, 'emit');
-    const event = { response: {}, file: {} } as FileUploadedEvent<{ convertId: string }>;
-    component.handleFileUploadComplete(event);
-
-    expect(uploadSpy).toHaveBeenCalledWith(event);
-  });
-
-  it('fileUploadError should emit the error event when called', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const uploadSpy = spyOn(component.fileUploadError, 'emit');
-   // const stateSpy = spyOn(stateService, "clearSession");
-    const event = { httpStatus: 401 } as FileUploadErrorEvent;
-    component.handleFileUploadError(event);
-
-    expect(uploadSpy).toHaveBeenCalledWith(event);
   });
 
   it('handleDrawingSearch() should set and emit the search text', () => {
@@ -181,33 +164,27 @@ describe('DrawingTabComponent', () => {
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
 
-  it('should show option to upload drawings if enableNewDrawingList feature flag is turned on', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableNewDrawingList$ = of(true);
+  it('should call showIsometricWarningToast and open drawing dropdown', () => {
+    spyOn(component.drawingsSelect, 'open');
+    component.showIsometricWarningToast();
 
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = [];
-    component.enableNewDrawingList$.subscribe(res => result.push(res));
-
-    expect(result[0]).toBe(true);
-    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeDefined();
+    expect(component.drawingsSelect.open).toHaveBeenCalled();
   });
 
-  it('should not show option to upload drawings if enableNewDrawingList feature flag is turned off', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableNewDrawingList$ = of(false);
+  it('should call openDrawingSelector', () => {
+    spyOn(component.drawingsSelect, 'open');
+    component.isDisabled = false;
+    component.openDrawingSelector();
 
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = [];
-    component.enableNewDrawingList$.subscribe(res => result.push(res));
-
-    expect(result[0]).toBe(false);
-    expect(fixture.debugElement.query(By.css('.drawing-select-footer'))).toBeFalsy();
+    expect(component.drawingsSelect.open).toHaveBeenCalled();
   });
- });
+
+  it('should call closeDrawingSelector', () => {
+    spyOn(component.drawingsSelect, 'close');
+    component.isDisabled = false;
+    component.closeDrawingSelector();
+
+    expect(component.drawingsSelect.close).toHaveBeenCalled();
+  });
+
+});

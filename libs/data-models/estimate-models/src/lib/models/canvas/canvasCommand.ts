@@ -139,7 +139,6 @@ export enum CANVAS_CALLBACK {
   objectsSelectedCallBack = 'objectsSelectedCallBack',
   selectionClearedCallBack = 'selectionClearedCallBack',
   continueRunCallBack = 'continueRunCallBack',
-  continueMultiPageRunCallBack = 'continueMultiPageRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
@@ -170,7 +169,6 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  updateCountCallback = 'updateCountCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

@@ -3,7 +3,6 @@ import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 export enum MODES {
   crosshair = 'crosshair',
   pan = 'pan',
-  reviewOnDrawing = 'reviewondrawing',
   select = 'select',
 }
 
@@ -89,7 +88,6 @@ export default class Constants {
     displayVerticalInputCallback: 'displayVerticalInputCallback',
     linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
     linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
-    reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
     updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
     svgExportedCallback: 'svgExportedCallback',
     annotationsExtracted: 'annotationsExtracted',
@@ -100,8 +98,6 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
-    updateCountCallback: 'updateCountCallback',
-    continueMultiPageRunCallBack: 'continueMultiPageRunCallBack',
   };
 
   static EVENTS = {
