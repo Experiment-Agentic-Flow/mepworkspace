@@ -3,6 +3,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
   changeMatchSelection,
+  changeMatchSelectionByConfidence,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -23,6 +24,7 @@ export interface AutocountState {
   deletedSearchIds: Array<string>;
   deletedSubSearchIds: Array<string>;
   selectedSearchId: string;
+  selectedSubSearchId: string;
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
 }
@@ -37,6 +39,7 @@ export const initialState: AutocountState = {
   deletedSearchIds: [],
   deletedSubSearchIds: [],
   selectedSearchId: null,
+  selectedSubSearchId: null,
   isTranslationLoaded: false,
   isCountedUpdated: false,
 };
@@ -61,6 +64,16 @@ const reducer = createReducer(
         .filter((id) => state.deletedSearchIds.includes(id));
 
       const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
+      const selectedSearch = getActiveSerach(
+        state.activeDrawingSearches,
+        state.selectedSearchId,
+        state.selectedSubSearchId
+      );
+      const currentSelectedSearch = getActiveSerach(searchResults, state.selectedSearchId, state.selectedSubSearchId);
+      if (selectedSearch && currentSelectedSearch) {
+        keepSelection(currentSelectedSearch, selectedSearch);
+      }
+
       searchResults.forEach((search) => {
         updateTotals(search);
       });
@@ -125,7 +138,7 @@ const reducer = createReducer(
     return state;
   }),
   on(setSelectedSearchId, (state, action) => {
-    state = { ...state, selectedSearchId: action.searchId };
+    state = { ...state, selectedSearchId: action.searchId, selectedSubSearchId: action.subSearchId };
     return state;
   }),
   on(setTranslationLoaded, (state, action) => {
@@ -134,12 +147,27 @@ const reducer = createReducer(
   }),
   on(changeMatchSelection, (state, action) => {
     const activeSearches = _.cloneDeep(state.activeDrawingSearches);
-    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
+    const activeSearch = getActiveSerach(activeSearches, action.searchId, action.subSearchId);
     if (activeSearch) {
       const match = activeSearch.matches.find((match) => match.className === action.className);
       if (match) {
         match.selected = action.isSelected;
       }
+    }
+    state = {
+      ...state,
+      activeDrawingSearches: activeSearches,
+    };
+    return state;
+  }),
+  on(changeMatchSelectionByConfidence, (state, action) => {
+    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
+    const activeSearch = getActiveSerach(activeSearches, action.searchId, action.subSearchId);
+    if (activeSearch) {
+      activeSearch.matches.forEach((match) => {
+        const matchConfidence = match.confidence * 100;
+        match.selected = matchConfidence >= action.confidence;
+      });
     }
     state = {
       ...state,
@@ -171,6 +199,17 @@ const reducer = createReducer(
       if (index > -1) {
         removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));
         updateTotals(updatedSearch);
+        if (updatedSearch.searchId === state.selectedSearchId) {
+          if (state.selectedSubSearchId) {
+            const subSearch = updatedSearch.subSearches.find((item) => item.searchId === state.selectedSubSearchId);
+            const oldSubSearch = updatedSearchResults[index].subSearches.find((item) => item.searchId === state.selectedSubSearchId);
+            if (subSearch && oldSubSearch) {
+              keepSelection(subSearch, oldSubSearch);  
+            }
+          } else {
+            keepSelection(updatedSearch, updatedSearchResults[index]);
+          }
+        }
         updatedSearchResults[index] = updatedSearch;
       }
     });
@@ -183,6 +222,25 @@ const reducer = createReducer(
     return state;
   })
 );
+
+function getActiveSerach(activeSearches: SearchResult[], searchId: string, subSearchId?: string): SearchResult {
+  let activeSearch = activeSearches.find((search) => search.searchId === searchId);
+  if (activeSearch) {
+    if (subSearchId) {
+      activeSearch = activeSearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+    }
+  }
+  return activeSearch;
+}
+
+function keepSelection(newSearchResult: SearchResult, oldSearchResult: SearchResult) {
+  newSearchResult.matches.forEach((newMatch) => {
+    const oldMatch = oldSearchResult.matches.find((match) => match.className === newMatch.className);
+    if (oldMatch) {
+      newMatch.selected = oldMatch.selected;
+    }
+  });
+}
 
 function getTotalCounted(matches: Match[]) {
   return matches.reduce((total, match) => (match.counted === true ? ++total : total), 0);

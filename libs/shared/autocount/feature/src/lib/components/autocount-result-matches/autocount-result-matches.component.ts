@@ -38,16 +38,31 @@ export class AutocountResultMatchesComponent {
       //if shift is held iterate up or down the matches array and set them to the next state
       if (index > this.lastClicked) {
         for (var i = this.lastClicked; i <= index; i++) {
-          this.matches[i].selected = !this.lastState;
+          this.autocountFacade.changeMatchSelection(
+            this.matches[i].className,
+            !this.lastState,
+            this.searchId,
+            this.subSearchId
+          );
         }
       } else {
         for (var j = this.lastClicked; j >= index; j--) {
-          this.matches[j].selected = !this.lastState;
+          this.autocountFacade.changeMatchSelection(
+            this.matches[j].className,
+            !this.lastState,
+            this.searchId,
+            this.subSearchId
+          );
         }
       }
     } else {
       //just toggle the one match
-      this.matches[index].selected = !this.matches[index].selected;
+      this.autocountFacade.changeMatchSelection(
+        this.matches[index].className,
+        !this.matches[index].selected,
+        this.searchId,
+        this.subSearchId
+      );
     }
 
     this.lastClicked = index;

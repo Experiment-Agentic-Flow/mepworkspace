@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Count, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -37,16 +37,20 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matches));
   }
 
-  setSelectedSearchId(searchId: string) {
-    this.store.dispatch(AutocountActions.setSelectedSearchId(searchId));
+  setSelectedSearchId(searchId: string, subSearchId?: string) {
+    this.store.dispatch(AutocountActions.setSelectedSearchId({ searchId, subSearchId }));
   }
 
   setTranslationLoaded(isTranslationLoaded: boolean) {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
 
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.store.dispatch(AutocountActions.changeMatchSelection({ searchId, className, isSelected }));
+  changeMatchSelection(className: string, isSelected: boolean, searchId: string, subSearchId?: string) {
+    this.store.dispatch(AutocountActions.changeMatchSelection({ className, isSelected, searchId, subSearchId }));
+  }
+
+  changeMatchSelectionByConfidence(confidence: number, searchId: string, subSearchId?: string) {
+    this.store.dispatch(AutocountActions.changeMatchSelectionByConfidence({ confidence, searchId, subSearchId }));
   }
 
   updateCounts(drawingUrl: string, counts: Count[]) {
