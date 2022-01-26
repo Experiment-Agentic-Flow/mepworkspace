@@ -288,11 +288,20 @@ describe('Estimates Selectors', () => {
 
       expect(result).toBe(false);
     });
-    it('getIsMetric() should return the true if selected estimate is metric scale', () => {
-      storeState.estimates.selectedId = 'PRODUCT-AAA';
-      const result = estimatesQuery.getIsMetric(storeState);
 
-      expect(result).toBeTruthy();
+    describe('getIsMetric()', () => {
+      it('should return the true if selected estimate is metric scale', () => {
+        storeState.estimates.selectedId = 'PRODUCT-AAA';
+        const result = estimatesQuery.getIsMetric(storeState);
+
+        expect(result).toBeTruthy();
+      });
+      it('should return the false if selected estimate is not metric scale', () => {
+        storeState.estimates.selectedId = 'PRODUCT-Test';
+        const result = estimatesQuery.getIsMetric(storeState);
+
+        expect(result).toBeFalsy();
+      });
     });
   });
 });
