@@ -25,6 +25,7 @@ import {
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -631,6 +632,67 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
 
         expect(estimateTakeoffFacade.generateAutoFittingsWithLineItems).toHaveBeenCalled();
+      });
+
+      it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
+        const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+        takeoffWbsService.setWbsPropertiesForLineItem = jasmine.createSpy('setWbsPropertiesForLineItem');
+
+        setupFixture();
+
+        const firstNode = {
+          id: 'node-id2',
+          treeId: 'tree-id2',
+          nodeName: 'node-name2',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown2',
+        };
+        const secondNode = {
+          id: 'node-id3',
+          treeId: 'tree-id3',
+          nodeName: 'node-name3',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown3',
+        };
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: {
+              WorkBreakdown2: firstNode,
+              WorkBreakdown3: secondNode,
+            },
+          },
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        const expectedWbsNodes = [firstNode, secondNode];
+
+        expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.objectContaining(expectedWbsNodes)
+        );
+      });
+
+      it('should call setWbsPropertiesForLineItem with empty wbs node list when wbs nodes are not selected', () => {
+        const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+        takeoffWbsService.setWbsPropertiesForLineItem = jasmine.createSpy('setWbsPropertiesForLineItem');
+
+        setupFixture();
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: null,
+          },
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
       });
 
       describe('Success', () => {
