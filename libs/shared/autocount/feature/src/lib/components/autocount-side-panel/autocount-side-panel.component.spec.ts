@@ -3,7 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
@@ -13,6 +13,7 @@ import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autoc
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
+import { formatDate } from '@angular/common';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -157,7 +158,10 @@ describe('AutocountSidePanelComponent', () => {
         MockComponent(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -779,5 +783,42 @@ describe('AutocountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+  });
+
+  describe('getSearchTitle()', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should return string empty when search result is undefined or null', () => {
+      expect(component.getSearchTitle(undefined)).toEqual('');
+      expect(component.getSearchTitle(null)).toEqual('');
+    });
+
+    it('should return the name of search result', () => {
+      const searchName = 'searchName';
+      const searchResult = {
+        name: searchName,
+      } as SearchResult;
+
+      expect(component.getSearchTitle(searchResult)).toEqual(searchName);
+    });
+
+    it('should return formated search result start date when the name is not set', () => {
+      const startDate = '1/25/2022 13:25';
+      const searchResult = {
+        startDate,
+      } as SearchResult;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const getActiveLangSpy = spyOn(translocoService, 'getActiveLang').and.returnValue('en-US');
+
+      const result = component.getSearchTitle(searchResult);
+      const dateTimeUTC = new Date(startDate + 'Z');
+      const expected = formatDate(dateTimeUTC, 'MM/dd/yyyy, HH:mm', 'en-US');
+
+      expect(result).toEqual(expected);
+      expect(getActiveLangSpy).toHaveBeenCalled();
+    });
   });
 });

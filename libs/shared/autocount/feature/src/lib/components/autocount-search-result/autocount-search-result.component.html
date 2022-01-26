@@ -4,10 +4,10 @@
     <h3 id="autoCountSearchResultName">
       {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }}
       {{
-        searchResult
+        searchResult?.name
           ? searchResult.name
-            ? searchResult.name
-            : (searchResult?.startDate + 'Z' | date: dateTimeFormat)
+          : isValidDate(searchResult?.startDate)
+          ? (searchResult.startDate + 'Z' | date: dateTimeFormat)
           : ''
       }}
     </h3>

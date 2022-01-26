@@ -204,12 +204,14 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     }
 
     if (searchResult.name && searchResult.name.length > 0) {
-      let searchName = searchResult.name;
-
-      return searchName;
+      return searchResult.name;
     }
 
-    return this.formatDate(searchResult.startDate);
+    if (!searchResult.startDate) {
+      return '';
+    }
+
+    return this.formatDate(searchResult.startDate + 'Z');
   }
 
   private formatDate(date: string): string {
@@ -223,7 +225,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     } as Intl.DateTimeFormatOptions;
 
     const activeLang = this.translocoService.getActiveLang();
-    const value = new Intl.DateTimeFormat(activeLang, dateOptions).format(new Date(date + 'Z'));
+    const value = new Intl.DateTimeFormat(activeLang, dateOptions).format(new Date(date));
     return value;
   }
 }
