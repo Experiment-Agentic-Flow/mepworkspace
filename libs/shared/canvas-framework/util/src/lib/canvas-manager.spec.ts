@@ -400,7 +400,6 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
-      spyOn(canvasManager, 'filterSearchResults');
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -1978,7 +1977,7 @@ describe('CanvasManager', () => {
     let fabricCircle;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -2082,7 +2081,7 @@ describe('CanvasManager', () => {
 
       resultsToDraw = {
         matches,
-        searchId: 'aaa',
+        searchId: 'searchId',
       };
     });
 
@@ -2305,6 +2304,14 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
+      it('should hide annotations on canvas except workspaces and review results', () => {
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(utilities.hideAnnotations).toHaveBeenCalledWith([
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+        ]);
+      });
     });
   });
 
@@ -2327,7 +2334,7 @@ describe('CanvasManager', () => {
     });
 
     [undefined, null, '', '  '].forEach((value) =>
-      it('should not call deleteTemporaryObjects for invalid review group id', () => {
+      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
         const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
 
         canvasManager.removeReviewAnnotations(value);
@@ -2336,20 +2343,17 @@ describe('CanvasManager', () => {
       })
     );
 
-    it('should call requestRenderAll for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      canvasManager.removeReviewAnnotations(reviewGroupId);
+    it('should not show annotations on canvas if review groupId is not defined', () => {
+      canvasManager.removeReviewAnnotations(null);
 
-      expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
     });
 
-    [undefined, null, '', '  '].forEach((value) =>
-      it('should not call requestRenderAll for invalid review group id', () => {
-        canvasManager.removeReviewAnnotations(value);
+    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
+      canvasManager.removeReviewAnnotations('reviewGroupId');
 
-        expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
-      })
-    );
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+    });
   });
 
   it('removeAnnotationGroupById should remove objects of group from canvas', () => {
