@@ -86,7 +86,7 @@ export class AnnotationObjectStyler {
       obj.type === 'polygonWorkspace' ||
       obj.type === 'rect' ||
       obj.type === 'polygon' ||
-      obj.groupType === 'searchBox'
+      obj.groupType === AnnotationsConstants.GROUP_TYPE.searchBox
     ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }

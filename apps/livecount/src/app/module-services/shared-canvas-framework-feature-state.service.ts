@@ -19,6 +19,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
+  enableArrowTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
@@ -38,9 +39,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
-  enableDebugTool$: Observable<boolean>;
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
+  enableDebugTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
     super();
@@ -62,6 +63,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
+    );
+    this.enableArrowTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableHighlighterTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
@@ -91,9 +95,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
+    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.LC_DebugTools || environmentFeatures.debugTools));
     
-    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
         pluck('scale', 'scaleType')
