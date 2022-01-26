@@ -1693,16 +1693,14 @@ export class CanvasManager {
   removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
 
-    const canvas = ActiveCanvas.canvas;
-    if (canvas) {
-      Utilities.showAnnotations();
+    const isValid = reviewGroupId && reviewGroupId.trim() !== '';
+
+    if (!isValid) {
+      return;
     }
 
-    const isValid = !(reviewGroupId === null || reviewGroupId === undefined || reviewGroupId.toString().trim() === '');
-    if (isValid) {
-      DataSerializer.deleteTemporaryObjects(reviewGroupId);
-      ActiveCanvas.canvas.requestRenderAll();
-    }
+    DataSerializer.deleteTemporaryObjects(reviewGroupId);
+    Utilities.showAnnotations();
   }
 
   deleteAnnotationById(annotationId: string) {
@@ -1875,7 +1873,7 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;        
+        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;
         newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
 
@@ -1976,17 +1974,16 @@ export class CanvasManager {
     this.utilities.hideAnnotations([
       AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-      AnnotationsConstants.GROUP_TYPE.drawReviewResult
+      AnnotationsConstants.GROUP_TYPE.drawReviewResult,
     ]);
 
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
-
   }
 
   public getExistingCounts(countableAnnotations: Annotation[]): Count[] {
     const counts: Count[] = [];
-      countableAnnotations.forEach((counted) => {
+    countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
       const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
       const count: Count = {
