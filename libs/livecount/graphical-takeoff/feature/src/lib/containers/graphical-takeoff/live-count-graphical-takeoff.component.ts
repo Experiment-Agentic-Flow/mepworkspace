@@ -22,10 +22,10 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit {
         console.log("Saving fake linked annotations: ");
         console.log(e.objects);
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
       // TODO: Implement cancelRun in LiveCount graphical takeoff  
-      //this.cancelRun();
-        break;
+      // case CANVAS_CALLBACK.cancelRunCallBack:
+      //   this.cancelRun();
+      //   break;
     }
   }
 }

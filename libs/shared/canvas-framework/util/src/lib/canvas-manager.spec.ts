@@ -655,14 +655,6 @@ describe('CanvasManager', () => {
         AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
       ]);
     });
-
-    it('should generate a new guid if tool.spoofLinkedAnnotationGroup is TRUE', () => {
-      spyOn(ObjectUtils, 'generateGuid');
-
-      const command = { tool: { name: 'pointGroup', spoofLinkedAnnotationGroup: true }, command: COMMAND.drawAnnotation };
-      canvasManager.changeTool(command as CanvasCommand);
-      expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-    });
   });
 
   describe('changeToolProperties', () => {
