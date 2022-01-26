@@ -197,6 +197,21 @@ export class ToolsProvider {
     };
   }
 
+  get arrow() {
+    return {
+      id: 'canvasToolArrow',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.arrow'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.arrowLine },
+      cssIcon: 'ticons ticons-arrow_forward',
+      enabled: true,
+      active: false,
+    };
+  }
+
   get highlighterLine() {
     return {
       id: 'canvasHighlighterLine',
@@ -338,20 +353,6 @@ export class ToolsProvider {
     };
   }
 
-  get debugTool() {
-    return {
-      id: 'canvasToolDebugTool',
-      type: TOOL_TYPE.debug,
-      command: COMMAND.toggleDebugTools,
-      category: TOOL_CATEGORY.debug,
-      executeImmediately: true,
-      name: 'Debug Tools',
-      svgIcon: this.assetPath('build.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get polar(): CanvasCommand {
     return {
       id: 'canvasToolPolar',
@@ -414,6 +415,20 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
       svgIcon: this.assetPath('drawing_compare.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get debugTool() {
+    return {
+      id: 'canvasToolDebugTool',
+      type: TOOL_TYPE.debug,
+      command: COMMAND.toggleDebugTools,
+      category: TOOL_CATEGORY.debug,
+      executeImmediately: true,
+      name: 'Debug Tools',
+      svgIcon: this.assetPath('build.svg'),
       enabled: true,
       active: false,
     };

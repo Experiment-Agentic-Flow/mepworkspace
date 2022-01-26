@@ -12,8 +12,8 @@ export class ImageOptions {
   opacity: number;
   top: number;
   left: number;
-  originX: string;
-  originY: string;
+  originX = 'center';
+  originY = 'center';
   name: ImageNames;
 }
 
@@ -31,4 +31,34 @@ export class TransformValues {
   d: number;
   tx: number;
   ty: number;
+}
+
+export class OriginalImageConfig implements ImageConfig {
+  url?: string;
+  color = '#A10000';
+  options = new ImageOptions();
+
+  constructor(top: number, left: number, url: string) {
+    this.url = url;
+    this.options.top = top;
+    this.options.left = left;
+    this.options.name = ImageNames.original;
+    this.options.opacity = 1;
+  }
+}
+
+export class RevisedImageConfig implements ImageConfig {
+  url?: string;
+  color = '#012394';
+  transformValues?: TransformValues;
+  options = new ImageOptions();
+
+  constructor(top: number, left: number, url: string, transformValues: TransformValues) {
+    this.transformValues = transformValues;
+    this.url = url;
+    this.options.top = top;
+    this.options.left = left;
+    this.options.name = ImageNames.revised;
+    this.options.opacity = 0.65;
+  }
 }
