@@ -100,6 +100,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
+  LC_DebugTools: boolean;
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
 }
@@ -157,6 +158,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_MultiPageRuns: false,
   TruEst_LC_DetachedWindows: false,
   TruEst_CX_Procurement: false,
+  LC_DebugTools: false,
   TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
 };

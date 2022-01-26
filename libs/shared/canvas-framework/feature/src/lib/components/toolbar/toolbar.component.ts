@@ -18,6 +18,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() readOnly: boolean;
   @Input() stackVertical: boolean;
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isDebugToolsEnabled: boolean;
   @Input() isIsometric: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
@@ -78,6 +79,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     const autoCountTool = this.tools.find((tool) => tool.command === COMMAND.toggleAutoCountResults);
     if (autoCountTool) {
       autoCountTool.state = this.isAutoCountResultsEnabled;
+    }
+    
+    const debugTool = this.tools.find((tool) => tool.command === COMMAND.toggleDebugTools);
+    if (debugTool) {
+      debugTool.state = this.isDebugToolsEnabled;
     }
   }
 

@@ -2079,4 +2079,8 @@ export class CanvasManager {
   toggleAutoCountResults() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
   }
+  
+  toggleDebugTools() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+  }
 }

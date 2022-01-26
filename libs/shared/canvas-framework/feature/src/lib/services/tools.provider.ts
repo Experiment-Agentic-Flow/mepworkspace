@@ -338,6 +338,20 @@ export class ToolsProvider {
     };
   }
 
+  get debugTool() {
+    return {
+      id: 'canvasToolDebugTool',
+      type: TOOL_TYPE.debug,
+      command: COMMAND.toggleDebugTools,
+      category: TOOL_CATEGORY.debug,
+      executeImmediately: true,
+      name: 'Debug Tools',
+      svgIcon: this.assetPath('build.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
   get polar(): CanvasCommand {
     return {
       id: 'canvasToolPolar',

@@ -66,6 +66,7 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    debugTools: false
   },
   logRocketKey: 'nrtgow/truest',
 
