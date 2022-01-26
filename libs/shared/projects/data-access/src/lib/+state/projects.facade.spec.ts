@@ -1,20 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as ProjectsActions from './projects.actions';
-import { ProjectsPartialState, ProjectsState } from './projects.reducer';
-import { ProjectsFacade } from './projects.facade';
-import { projectsQuery } from './projects.selectors';
 import { of } from 'rxjs';
-import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
+import * as ProjectsActions from './projects.actions';
+import { ProjectsFacade } from './projects.facade';
+import { ProjectsPartialState, ProjectsState } from './projects.reducer';
+import { projectsQuery } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
     projects: [],
+    isLoaded: false,
     projectStatus: ProjectStatus.Undefined,
     selectedProjectId: undefined,
     connectLicenseId: '',
-    selectedProjectUsers: undefined
+    selectedProjectUsers: undefined,
   };
 
   let store: MockStore<ProjectsPartialState>;
@@ -69,7 +70,11 @@ describe('ProjectsFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
-    const mockPayload: SaveProjectConfig = { project: <any>{ name: 'Edit Project' }, usersToAdd: null, usersToRemove: null };
+    const mockPayload: SaveProjectConfig = {
+      project: <any>{ name: 'Edit Project' },
+      usersToAdd: null,
+      usersToRemove: null,
+    };
 
     subject.editProject(mockPayload);
 
@@ -101,9 +106,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.loadUsersForProject("123456");
+    subject.loadUsersForProject('123456');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({ projectId: "123456" }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({ projectId: '123456' }));
   });
 
   it('clearSelectedProjectUsers should dispatch a clearSelectedProjectUsers action', () => {
@@ -131,6 +136,19 @@ describe('ProjectsFacade', () => {
       subject.selectedProject$.subscribe((project) => emits.push(project));
       expect(emits[0]).toEqual(expectedProject);
     });
-  });
 
+    it('isLoaded$ should return true', () => {
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getIsLoaded) {
+          return of(true);
+        }
+      });
+      const subject = TestBed.inject(ProjectsFacade);
+
+      const emits = [];
+      subject.isLoaded$.subscribe((loaded) => emits.push(loaded));
+      expect(emits[0]).toBeTruthy();
+    });
+  });
 });

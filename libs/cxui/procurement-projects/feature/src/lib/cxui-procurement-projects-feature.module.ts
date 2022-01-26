@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CardComponent } from './components/card/card.component';
@@ -21,7 +21,6 @@ export const projectRoutes: Route[] = [
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
-    resolve: { ProjectsResolverService },
   },
   {
     path: 'bomlist',
