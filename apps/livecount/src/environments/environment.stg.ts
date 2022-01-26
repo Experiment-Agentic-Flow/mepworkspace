@@ -30,7 +30,8 @@ export const environment: IEnvironment = {
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
   drawingConvertURI: '',
-  drawingTrimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
+  trimbleNotificationsURI: 'https://stg-portal.mepdevelopment.com/signalr',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
@@ -43,10 +44,10 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
+    arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
@@ -69,6 +70,7 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    fakeLinked: false,
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

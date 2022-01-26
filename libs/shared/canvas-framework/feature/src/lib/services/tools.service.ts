@@ -20,6 +20,7 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableDimensionTool = false;
+  private enableArrowTool = false;
   private enableDrawingCompare = false;
   private enableHighlighterTool = false;
   private enableRectangularWorkspaceTool = false;
@@ -37,6 +38,9 @@ export class ToolsService implements OnDestroy {
   ) {
     stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
       this.enableDimensionTool = enableDimensionTool;
+    });
+    stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
+      this.enableArrowTool = enableArrowTool;
     });
     stateService.enableHighlighterTool$.pipe(takeWhile(() => this.alive)).subscribe((enableHighlighterTool) => {
       this.enableHighlighterTool = enableHighlighterTool;
@@ -553,6 +557,9 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.rectangle);
     tools.push(this.toolsProvider.circle);
     tools.push(this.toolsProvider.stickyNote);
+    if (this.enableArrowTool) {
+      tools.push(this.toolsProvider.arrow);
+    }
     if (this.enableHighlighterTool) {
       tools.push(this.toolsProvider.highlighterLine);
       tools.push(this.toolsProvider.highlighter);

@@ -10,7 +10,8 @@
     "toastContentDefineSecondarySearchArea": "Zeichnen Sie ein Rechteck um den grafischen Bereich, den Sie für Ihre Sekundärsuche innerhalb des bestehenden primären Suchbereichs verwenden möchten",
     "cancelButton": "Abbrechen",
     "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
-    "cancelButtonReviewOnDrawing": "Überprüfung beenden"
+    "cancelButtonReviewOnDrawing": "Überprüfung beenden",
+    "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
   },
   "panel": {
     "autoCount": "Automatische Zählung",
@@ -57,7 +58,8 @@
     "repeatSearchLabel": "Suche wiederholen",
     "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
     "previousSearchesLabel": "Frühere Suchanfragen",
-    "drawingsLabel": "Zeichnungen"
+    "drawingsLabel": "Zeichnungen",
+    "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
   "deleteConfirmation": {
     "title": "Änderungen bestätigen",

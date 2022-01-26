@@ -27,6 +27,7 @@
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "stickyNote": "Note",
+    "arrow": "Flèche",
     "rectangleWorkspace": "Espace de travail rectangulaire",
     "polygonWorkspace": "Espace de travail polygone",
     "dimensionLine": "Dimension",
@@ -53,7 +54,8 @@
     "pointText": "Texte de puce",
     "pointTextPlaceholder": "Entrer le texte de puce",
     "adderLabel": "Additionneur",
-    "elevationLabel": "Élévation"
+    "elevationLabel": "Élévation",
+    "multipleValues": "Valeurs multiples"
   },
   "sidebar": {
     "annotation": "Annotation",

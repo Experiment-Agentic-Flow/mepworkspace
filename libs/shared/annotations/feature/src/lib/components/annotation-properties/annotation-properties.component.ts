@@ -11,6 +11,9 @@ export class AnnotationPropertiesComponent {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showPointText = false;
+  @Input() showAddersElevation  = false;
+  @Input() isIsometric = false;
+
   @Output() annotationPropertiesCancelled = new EventEmitter();
 
   constructor() { }

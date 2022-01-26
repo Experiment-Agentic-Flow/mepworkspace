@@ -1,39 +1,36 @@
-import { Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
-import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
-import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss']
 })
+
 export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
-  @Input() drawingsAndConversions: any[];
-  @Input() uploadHeaders;
-  @Input() uploadUrl;
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
+  @Input() isMultiPageRunPanelOpen: boolean;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
-  @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
-  @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
   drawingSearchText;
-  isUploadDrawingModalVisible = false;
-  enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
-  constructor(private stateService: StateService){
-  }
+  constructor(private stateService: StateService,
+    private translocoService: TranslocoService,
+    private toastService: ToastService) { }
 
-    onDeleteClicked(item, $event){
-    const drawing : DrawingListModel = item;
+  onDeleteClicked(item, $event) {
+    const drawing: DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
     $event.stopPropagation();
   }
@@ -49,22 +46,6 @@ export class DrawingTabComponent {
     }
   }
 
-  handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.fileUploadComplete.emit(event);
-  }
-
-  handleFileUploadError(event: FileUploadErrorEvent) {
-    this.fileUploadError.emit(event)
-  }
-
-  openUploadModal = () => {
-    this.isUploadDrawingModalVisible = true;
-  }
-
-  closeUploadModal(e) {
-    this.isUploadDrawingModalVisible = false;
-  }
-
   handleDrawingSearch(searchText) {
     this.drawingSearchText = searchText;
     this.drawingSearchChanged.emit(searchText);
@@ -76,15 +57,33 @@ export class DrawingTabComponent {
   }
 
   onCloseDrawingSelect() {
-    if ( this.isUploadDrawingModalVisible ) {
-      // Don't close the drawing dropdown after upload dialog closes (this also avoids resetting search text)
-      // This is a total hack but the upload dialog should be going away and replaced with a new upload solution
+    setTimeout(() => { //  Delay to get isMultiPageRunPanelOpen when click on cancel of MultiPageRunPanel
+      if (this.isMultiPageRunPanelOpen && this.selectedDrawing?.scale?.scaleType === ScaleType.NoScale) {
+        this.showIsometricWarningToast();
+      } else {
+        this.drawingsSelect.close();
+      }
+    }, 500);
+    
+    if (this.drawingSearchText !== "") {
+      this.clearDrawingSearch();
+    }
+  }
+
+  showIsometricWarningToast() {
+    this.toastService.warning(this.translocoService.translate('drawingsFeature.graphicalTakeoff.isometricMultiPageWarningToast'));
+    this.drawingsSelect.open();
+  }
+
+  openDrawingSelector() {
+    if (!this.isDisabled) {
       this.drawingsSelect.open();
     }
-    else {
-      if ( this.drawingSearchText !== "" ) {
-        this.clearDrawingSearch();
-      }
+  }
+
+  closeDrawingSelector() {
+    if (!this.isDisabled) {
+      this.drawingsSelect.close();
     }
   }
 }

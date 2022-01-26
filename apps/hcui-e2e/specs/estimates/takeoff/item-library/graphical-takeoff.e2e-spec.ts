@@ -11,6 +11,7 @@ import * as DrawingsResources from '../../../../common/resources/estimates/estim
 import * as CustomItemListsResources from '../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as BranchWiringResources from '../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
+import { LeftHandMenuPage } from '../../../../page-models/common/left-hand-menu.page';
 import { AuditTrailPage } from '../../../../page-models/estimates/takeoff/audit-trail.page';
 
 describe('Custom item in graphical takeoff', () => {
@@ -18,6 +19,7 @@ describe('Custom item in graphical takeoff', () => {
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _itemManagerHelper = new ItemManagerHelper();
+  const _leftHandMenuPage = new LeftHandMenuPage();
   const _navigationHelper = new NavigationHelper();
   const _newGraphicalTakeoffHelper = new NewGraphicalTakeoffHelper();
   const _screenshotHandler = new ScreenshotHandler();
@@ -50,7 +52,6 @@ describe('Custom item in graphical takeoff', () => {
 
   afterAll(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
-    
   });
 
   describe('Create custom item in graphical takeoff for United States companies', () => {
@@ -58,7 +59,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -93,7 +95,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -130,7 +133,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -165,7 +169,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -202,7 +207,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -237,7 +243,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -274,7 +281,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -308,7 +316,8 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Projects);
+      await _leftHandMenuPage.ClickProjectsLink();
+
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,

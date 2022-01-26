@@ -38,7 +38,8 @@ export interface IEnvironment {
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly drawingConvertURI: string;
-  readonly drawingTrimbleConversionURI: string
+  readonly trimbleConversionURI: string;
+  readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
   readonly estimateDataURI: string;
@@ -77,10 +78,10 @@ export interface IEnvironment {
 
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
-  drawingList: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
+  arrowTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
@@ -142,7 +143,8 @@ export class IEnvironmentTest implements IEnvironment {
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   drawingConvertURI = null;
-  drawingTrimbleConversionURI = null;
+  trimbleConversionURI = null;
+  trimbleNotificationsURI = null;
   drawingScalesURI = null;
   drawingsURI = null;
   estimateDataURI = null;
