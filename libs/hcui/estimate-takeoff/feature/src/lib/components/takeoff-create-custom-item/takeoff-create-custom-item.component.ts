@@ -16,6 +16,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -90,7 +91,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private stateService: StateService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private takeoffWbsService: TakeoffWbsBuilderService
   ) {}
 
   ngOnInit() {
@@ -214,10 +216,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
     }
 
+    //set any wbs tags on estimate line item
+    this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
+
     if (this.generateAutomaticFittings) {
-      this.estimateTakeoffFacade.buildLineItemWithAutomaticFittings(customLineItem, wbsNodes);
+      this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
-      this.estimateTakeoffFacade.buildLineItem(customLineItem, wbsNodes);
+      this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
 
     this.startTakeoffCommitSuccessStream();

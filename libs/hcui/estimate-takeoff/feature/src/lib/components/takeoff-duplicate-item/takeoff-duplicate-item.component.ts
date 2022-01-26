@@ -1,4 +1,3 @@
-import { combineLatest } from 'rxjs';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
@@ -11,6 +10,7 @@ import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-duplicate-item',
@@ -54,7 +54,8 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     private estimateLineItemService: EstimateLineItemService,
     private cd: ChangeDetectorRef,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private takeoffWbsService: TakeoffWbsBuilderService
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
@@ -255,48 +256,23 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
     estimateLineItem.origin = Origin.Manual;
+
+    //reset wbs values for the duplicated item
+    estimateLineItem.workBreakdown1 = estimateLineItem.workBreakdown2 = estimateLineItem.workBreakdown3 = estimateLineItem.workBreakdown4 = null;
+
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
       wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);
     }
-    this.buildWbsMetadataForItems(estimateLineItem, wbsNodes);
-    this.buildWbsMetadataForAssemblyItem(estimateLineItem, wbsNodes);
-  }
-
-  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (estimateLineItem.isAssembly) {
       estimateLineItem.children?.forEach((item) => {
         item.id = Guid.create().toString();
         item.annotationGroupId = null;
-        this.buildWbsMetadataForItems(item, nodes);
+        item.workBreakdown1 = item.workBreakdown2 = item.workBreakdown3 = item.workBreakdown4 = null;
       });
     }
-  }
-
-  private buildWbsMetadataForItems(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    this.initializeWbsFields(estimateLineItem);
-    nodes.forEach((node) => {
-      this.buildWbsMetadata(estimateLineItem, node);
-    });
-  }
-
-  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty =
-      node.treeName === undefined || node.treeName === 'Work Breakdown'
-        ? 'workBreakdown1'
-        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
-    estimateLineItem[wbsProperty] = node.nodeName;
-    estimateLineItem.wbsMetadata[wbsProperty] = {
-      nodeId: node.id,
-      forestId: node.forestId,
-      treeId: node.treeId,
-    };
-  }
-
-  //reset the metdatada and workbreakdowns properties
-  private initializeWbsFields(lineItem: EstimateLineItem) {
-    lineItem.wbsMetadata = {};
-    lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
+    //set any wbs tags on estimate line item
+    this.takeoffWbsService.setWbsPropertiesForLineItem(estimateLineItem, wbsNodes);
   }
 
   ngOnDestroy() {

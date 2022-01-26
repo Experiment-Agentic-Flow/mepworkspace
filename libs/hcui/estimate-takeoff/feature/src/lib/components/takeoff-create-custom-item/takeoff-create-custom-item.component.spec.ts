@@ -512,7 +512,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       it('should commit takeoff using the current form values and catalog "Custom"', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+        facade.createLineItem = jasmine.createSpy('createLineItem');
 
         setupFixture();
 
@@ -542,7 +542,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
         
-        expect(facade.buildLineItem).toHaveBeenCalledWith(
+        expect(facade.createLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             catalog: Catalog.Custom,
             sizeString: '1x2x3',
@@ -562,8 +562,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
             quantity: 100,
             priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1',
-          }),
-          jasmine.anything()
+          })
         );
       });
 
@@ -571,19 +570,18 @@ describe('TakeoffCreateCustomItemComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
         const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+        facade.createLineItem = jasmine.createSpy('createLineItem');
         setupFixture();
 
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(facade.buildLineItem).toHaveBeenCalledWith(
+        expect(facade.createLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             drawingId: 'drawing-id',
             drawingName: 'drawing-name',
-          }),
-          jasmine.anything()
+          })
         );
       });
 
@@ -591,7 +589,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('estimate-id');
         const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+        facade.createLineItem = jasmine.createSpy('createLineItem');
 
         setupFixture();
 
@@ -599,82 +597,18 @@ describe('TakeoffCreateCustomItemComponent', () => {
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(facade.buildLineItem).toHaveBeenCalledWith(
+        expect(facade.createLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             estimateId: 'estimate-id',
             drawingId: 'estimate-id',
-          }),
-          jasmine.anything()
+          })
         );
       });
 
-      it('should commit takeoff with the selected wbs nodes when generateAutomaticFittings is false', () => {
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        spyOnProperty(facade, 'isAutoFittingsToggled$').and.returnValue(of(false));
-        facade.buildLineItem = jasmine.createSpy('buildLineItem');
-
-        setupFixture();
-
-        const firstNode = {
-          id: 'node-id2',
-          treeId: 'tree-id2',
-          nodeName: 'node-name2',
-          forestId: 'forest-id',
-          treeName: 'workBreakdown2',
-        };
-        const secondNode = {
-          id: 'node-id3',
-          treeId: 'tree-id3',
-          nodeName: 'node-name3',
-          forestId: 'forest-id',
-          treeName: 'workBreakdown3',
-        };
-
-        component.itemForm = <any>{
-          value: {
-            workBreakdowns: {
-              WorkBreakdown2: firstNode,
-              WorkBreakdown3: secondNode,
-            },
-          },
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        const expectedWbsNodes = [firstNode, secondNode];
-
-        expect(facade.buildLineItem).toHaveBeenCalledWith(
-          jasmine.anything(),
-          jasmine.objectContaining(expectedWbsNodes)
-        );
-      });
-
-      it('should commit takeoff with empty wbs node list when wbs nodes are not selected and generateAutomaticFittings is false', () => {
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        spyOnProperty(facade, 'isAutoFittingsToggled$').and.returnValue(of(false));
-        facade.buildLineItem = jasmine.createSpy('buildLineItem');
-
-        setupFixture();
-
-        component.itemForm = <any>{
-          value: {
-            workBreakdowns: null,
-          },
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.buildLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
-      });
-
-      it('should call buildLineItemWithAutomaticFittings with the wbs node list when generateAutomaticFittings is true', () => {
+      it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.buildLineItemWithAutomaticFittings = jasmine.createSpy(
-          'buildLineItemWithAutomaticFittings'
+        estimateTakeoffFacade.generateAutoFittingsWithLineItems = jasmine.createSpy(
+          'generateAutoFittingsWithLineItems'
         );
         spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
 
@@ -692,39 +626,11 @@ describe('TakeoffCreateCustomItemComponent', () => {
         component.measureType = ItemMeasureType.Length;
         fixture.detectChanges();
 
-        const firstNode = {
-          id: 'node-id2',
-          treeId: 'tree-id2',
-          nodeName: 'node-name2',
-          forestId: 'forest-id',
-          treeName: 'workBreakdown2',
-        };
-        const secondNode = {
-          id: 'node-id3',
-          treeId: 'tree-id3',
-          nodeName: 'node-name3',
-          forestId: 'forest-id',
-          treeName: 'workBreakdown3',
-        };
-
-        component.itemForm = <any>{
-          value: {
-            workBreakdowns: {
-              WorkBreakdown2: firstNode,
-              WorkBreakdown3: secondNode,
-            },
-          },
-        };
-
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        const expectedWbsNodes = [firstNode, secondNode];
 
-        expect(estimateTakeoffFacade.buildLineItemWithAutomaticFittings).toHaveBeenCalledWith(
-          jasmine.anything(),
-          jasmine.objectContaining(expectedWbsNodes)
-        );
+        expect(estimateTakeoffFacade.generateAutoFittingsWithLineItems).toHaveBeenCalled();
       });
 
       describe('Success', () => {
