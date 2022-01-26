@@ -9,6 +9,8 @@ export const inchUnit = 'Inch';
 export const mmUnit = 'Milimeter';
 export const dnUnit = 'DN';
 
+export const stabiContributorName = 'stabi';
+
 export const inchesDataBaseExtension = "''";
 export const mmExtension = ' mm';
 

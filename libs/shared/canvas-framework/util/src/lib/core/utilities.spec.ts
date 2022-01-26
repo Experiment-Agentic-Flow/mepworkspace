@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
+import ActiveTool, { CanvasTool } from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { CURSORS, MODES } from '../config/constants';
+import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
 import CallbackHandler from './callback-handler';
 import Connection from './connection';
@@ -20,10 +20,18 @@ import Selector from './selector';
 import Utilities from './utilities';
 
 describe('Utilities', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
+  let connection: Connection;
   let utilities: Utilities;
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
@@ -48,10 +56,9 @@ describe('Utilities', () => {
 
     utilities = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: Decoration,
-          useValue: decoration,
-        },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: Connection, useValue: connection },
+        { provide: Decoration, useValue: decoration },
       ],
     }).inject(Utilities);
   });
@@ -249,7 +256,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalledWith(ActiveCanvas.circleLengthText);
     });
 
-    it('should not display area and perimeter for circle if drawing scale = "NoScale"', () => {
+    it(`should not display area and perimeter for circle if drawing scale = ${ScaleType.NoScale}`, () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.circle,
@@ -257,7 +264,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'NoScale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
       Utilities.displayAreaAndPerimeter(circle);
 
@@ -269,7 +276,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
     });
 
-    it('should not display area and perimeter for rectangle if drawing scale = "NoScale"', () => {
+    it(`should not display area and perimeter for rectangle if drawing scale = ${ScaleType.NoScale}`, () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
           groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
@@ -277,7 +284,7 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = 'NoScale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
       Utilities.displayAreaAndPerimeter(rectangle);
 
@@ -331,7 +338,7 @@ describe('Utilities', () => {
     });
   });
 
-  describe('reset active tool', () => {
+  describe('resetActiveTool()', () => {
     it('should disable foreground canvas when tool is reset', () => {
       Utilities.resetActiveTool();
 
@@ -351,6 +358,15 @@ describe('Utilities', () => {
       Utilities.resetActiveTool();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
+    });
+
+    it('should show annotations on canvas if the actual tool is AutoCount', () => {
+      ActiveTool.tool.name = TOOLS.autoCount;
+      const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
+
+      Utilities.resetActiveTool();
+
+      expect(spyOnShowAnnotations).toHaveBeenCalled();
     });
   });
 
@@ -401,7 +417,7 @@ describe('Utilities', () => {
       });
     });
 
-    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+    [MODES.crosshair, MODES.select].forEach((mode) => {
       it('should set activeTool cursors when active run is in progress', () => {
         ActiveMode.mode.name = mode;
         ActiveRun.inProgress = true;
@@ -411,7 +427,7 @@ describe('Utilities', () => {
       });
     });
 
-    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+    [MODES.crosshair, MODES.select].forEach((mode) => {
       it('should set default cursors when no active run in progress ', () => {
         ActiveMode.mode.name = mode;
         ActiveRun.inProgress = false;
@@ -664,15 +680,126 @@ describe('Utilities', () => {
 
   describe('connectLineToCircle', () => {
     it('should set the connection properties on the circle to be the line', () => {
-      const connection = TestBed.inject(Connection);
-      spyOn(connection,"connect");
-
-      const line = {id: "LINE_123"};
-      const newCircle =  {id: "NEW_CIRCLE"}
+      const line = { id: 'LINE_123' };
+      const newCircle = { id: 'NEW_CIRCLE' };
 
       utilities.connectLineToCircle(line, newCircle,'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle,[{attach: 'end', line: line}]);
+    });
+  });
+
+  describe('showAnnotations()', () => {
+    it('should show annotations on canvas', () => {
+      const annotations = [
+        {
+          decorations: [],
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+        {
+          decorations: [],
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      Utilities.showAnnotations();
+
+      annotations.forEach(annotation=>{
+        expect(annotation.set).toHaveBeenCalledWith({ visible: true, hidden: false });
+        expect(annotation.showDecorations).toHaveBeenCalledWith(true);
+      })
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should show annotations on canvas without decorations if it are not set', () => {
+      const annotations = [
+        {
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+        {
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      Utilities.showAnnotations();
+
+      annotations.forEach(annotation=>{
+        expect(annotation.set).toHaveBeenCalledWith({ visible: true, hidden: false });
+        expect(annotation.showDecorations).not.toHaveBeenCalled();
+      })
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('hideAnnotations()', () => {
+    it('should hide annotations on canvas except the provided group types', () => {
+      const exceptGroupType = 'except';
+      const annotations = [
+        {
+          groupType: 'not_except',
+          decorations: [],
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+        {
+          groupType: exceptGroupType,
+          decorations: [],
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      utilities.hideAnnotations([exceptGroupType]);
+
+      annotations.forEach((annotation) => {
+        if (annotation.groupType !== exceptGroupType) {
+          expect(annotation.set).toHaveBeenCalledWith({ visible: false, hidden: true });
+          expect(annotation.showDecorations).toHaveBeenCalledWith(false);
+        } else {
+          expect(annotation.set).not.toHaveBeenCalled();
+          expect(annotation.showDecorations).not.toHaveBeenCalled();
+        }
+      });
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should not hide decorations if are not set', () => {
+      const annotations = [
+        {
+          groupType: 'groupType',
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+        {
+          groupType: 'groupType',
+          set: jasmine.createSpy('annotation.set'),
+          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      utilities.hideAnnotations([]);
+
+      annotations.forEach((annotation) => {
+        expect(annotation.set).toHaveBeenCalledWith({ visible: false, hidden: true });
+        expect(annotation.showDecorations).not.toHaveBeenCalled();
+      });
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 });
