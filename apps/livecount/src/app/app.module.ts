@@ -16,6 +16,7 @@ import { estimatesConfig } from './module-configs/estimates.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 
 import { EstimatesStateService } from './module-services/estimates-state.service';
+import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -50,6 +51,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-licens
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingsNavigationService,
@@ -185,6 +187,7 @@ import { termsConfig } from './module-configs/terms.config';
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
