@@ -86,6 +86,7 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    debugTools: false,
     fakeLinked: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',

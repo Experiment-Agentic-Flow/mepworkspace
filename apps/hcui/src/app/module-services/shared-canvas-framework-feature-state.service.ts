@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
@@ -38,6 +38,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
+  enableDebugTool$: Observable<boolean>;
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
 
@@ -99,6 +100,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
+    this.enableDebugTool$ = of(environmentFeatures.debugTools);
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(

@@ -61,4 +61,11 @@ describe('ToolsProvider', () => {
       });
     });
   });
+
+  describe('debugTool', () => {
+    it('should define COMMAND.toggleDebugTools', () => {
+      const canvasCommand = toolsProvider.debugTool;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleDebugTools);
+    });
+  });
 });
