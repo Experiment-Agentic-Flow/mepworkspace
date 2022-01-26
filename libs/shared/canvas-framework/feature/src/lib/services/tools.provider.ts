@@ -374,7 +374,7 @@ export class ToolsProvider {
   //       isAddition: false,
   //       groupId: '',
   //       hoverCursor: 'default',
-  //       spoofLinkedAnnotationGroup: true
+  //       takeoffId: ObjectUtils.generateGuid(),
   //     },
   //     svgIcon: this.assetPath('length.svg'),
   //     enabled: true,
