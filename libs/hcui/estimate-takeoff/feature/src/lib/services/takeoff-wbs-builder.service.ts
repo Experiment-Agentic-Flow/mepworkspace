@@ -8,7 +8,7 @@ export class TakeoffWbsBuilderService {
   constructor() {}
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (nodes == null && nodes.length <= 0) {
+    if (nodes == null || nodes.length <= 0) {
       return;
     }
     this.buildWbsForLineItem(estimateLineItem, nodes);

@@ -19,6 +19,7 @@ import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data
 import { ToastService } from '@hcworkspace/utils-common';
 import { Guid } from 'guid-typescript';
 import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
@@ -963,7 +964,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         })
       );
     });
-
   });
 
   describe('Cancel button', () => {
@@ -1683,6 +1683,123 @@ describe('TakeoffDuplicateItemComponent', () => {
             },
           },
         })
+      );
+    });
+
+    it('should call setWbsPropertiesForLineItem with selected wbs before duplicating', () => {
+      const workBreakdown2 = <any>{
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+        forestId: 'forest_test',
+      };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
+      const wbsMockData = <any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        },
+        {
+          id: '13',
+          nodeName: 'node13_test',
+          treeId: 'tr13',
+          treeName: 'WorkBreakdown3',
+        },
+        {
+          id: '14',
+          nodeName: 'level 2',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown4',
+        },
+      ];
+
+      const stateService = TestBed.inject(StateService);
+      stateService.customerWbsNodes$ = of(wbsMockData);
+      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
+
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        origin: Origin.Model3D,
+        workBreakdown2: workBreakdown2.nodeName,
+        workBreakdown3: workBreakdown3.nodeName,
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: workBreakdown2.id,
+            forestId: workBreakdown2.forestId,
+            treeId: workBreakdown2.treeId,
+          },
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
+        },
+      };
+      fixture.detectChanges();
+
+      //initially the original line item has only one tag set
+      const formGroup: FormGroup = component.duplicateAuditTrailForm.controls['workBreakdowns'] as FormGroup;
+      formGroup.setControl('WorkBreakdown3', new FormControl(workBreakdown3));
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      estimateItemService.duplicateEstimateLineItem = jasmine
+        .createSpy('duplicateEstimateLineItem')
+        .and.returnValue(of({}));
+      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      formGroup.addControl('WorkBreakdown2', new FormControl(workBreakdown2));
+
+      component.onDuplicateButtonClicked();
+      fixture.detectChanges();
+
+      const expectedWbsNodes = [workBreakdown3, workBreakdown2];
+
+      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          annotationGroupId: null,
+          id: 'new id',
+          origin: Origin.Manual,
+          workBreakdown2: null,
+          workBreakdown3: null,
+          wbsMetadata: {
+            workBreakdown2: {
+              nodeId: workBreakdown2.id,
+              forestId: workBreakdown2.forestId,
+              treeId: workBreakdown2.treeId,
+            },
+            workBreakdown3: {
+              nodeId: workBreakdown3.id,
+              forestId: workBreakdown3.forestId,
+              treeId: workBreakdown3.treeId,
+            },
+          },
+          workBreakdown4: null,
+          workBreakdown1: null,
+        }), 
+        jasmine.objectContaining(expectedWbsNodes)
       );
     });
   });

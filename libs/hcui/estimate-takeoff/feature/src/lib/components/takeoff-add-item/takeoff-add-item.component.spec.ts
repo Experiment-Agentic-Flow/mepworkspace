@@ -478,7 +478,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(component.showBusy).toEqual(false);
     });
 
-    it('should call setWbsPropertiesForLineItem', () => {
+    it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
       const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
       const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
 
@@ -520,6 +520,29 @@ describe('TakeoffAddItemComponent', () => {
       component.onCommitButtonClicked();
 
       expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+    });
+
+    it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: null,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
   });
 
