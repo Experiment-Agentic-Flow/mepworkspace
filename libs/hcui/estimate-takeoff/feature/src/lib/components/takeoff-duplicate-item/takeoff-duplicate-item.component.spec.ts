@@ -1538,21 +1538,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         },
       ];
 
-      const expectedSelectedItems = <any>[
-        {
-          id: '12',
-          nodeName: 'node12_test',
-          treeId: 'tr12',
-          treeName: 'WorkBreakdown2',
-        },
-        {
-          id: '13',
-          nodeName: 'node13_test',
-          treeId: 'tr13',
-          treeName: 'WorkBreakdown3',
-        },
-      ];
-
       const stateService = TestBed.inject(StateService);
       stateService.customerWbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
