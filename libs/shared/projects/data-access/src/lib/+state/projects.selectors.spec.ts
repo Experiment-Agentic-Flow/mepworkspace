@@ -16,11 +16,12 @@ describe('Projects Selectors', () => {
     storeState = {
       projects: {
         projects: projectsArray,
+        isLoaded: false,
         projectStatus: ProjectStatus.Undefined,
         selectedProjectId: undefined,
         connectLicenseId: '',
-        selectedProjectUsers: undefined
-      }
+        selectedProjectUsers: undefined,
+      },
     };
   });
 
@@ -72,4 +73,9 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(<any>['asdf']);
   });
 
+  it('getIsLoaded should return true', () => {
+    storeState.projects.isLoaded = true;
+    const result = projectsQuery.getIsLoaded(storeState);
+    expect(result).toBeTruthy();
+  });
 });

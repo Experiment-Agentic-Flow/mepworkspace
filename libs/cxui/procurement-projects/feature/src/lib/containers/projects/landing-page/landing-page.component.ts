@@ -42,6 +42,9 @@ export class LandingPageComponent implements OnInit {
   }
 
   mapToProjectDetails(currentProjectDetails: ProjectResponse) {
+    if (!currentProjectDetails) {
+      return;
+    }
     this.projectDetails = {
       id: currentProjectDetails.id,
       name: currentProjectDetails.name,
