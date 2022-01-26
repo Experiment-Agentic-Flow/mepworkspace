@@ -16,6 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest } from 'rxjs';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -36,6 +37,7 @@ export class ContextMenuComponent implements OnDestroy {
   private isAddersAndElevationsEnabled = false;
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
+  isIsometric = false;
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
@@ -57,7 +59,7 @@ export class ContextMenuComponent implements OnDestroy {
       this.stateService.enableInsertPoint$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
-      this.stateService.canvasSettings$,
+      this.stateService.canvasSettings$
     ])
     .pipe(takeWhile(() => this.isAlive))
     .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
@@ -68,6 +70,9 @@ export class ContextMenuComponent implements OnDestroy {
       this.isMultiPageRunsEnabled = enableMultiPageRuns;
       this.canvasSettings = canvasSettings;
     });
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe(activeDrawing => {
+      this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
+    })
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -219,6 +224,7 @@ export class ContextMenuComponent implements OnDestroy {
           id: 'toggleAddersMenuItem',
           text: this.getAdderMenuItemText(),
           cssStyle: '',
+          disabled: this.isIsometric,
           callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
         });
       }
@@ -227,6 +233,7 @@ export class ContextMenuComponent implements OnDestroy {
           id: 'toggleElevationMenuItem',
           text: this.getElevationMenuItemText(),
           cssStyle: '',
+          disabled: this.isIsometric,
           callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
         });
       }

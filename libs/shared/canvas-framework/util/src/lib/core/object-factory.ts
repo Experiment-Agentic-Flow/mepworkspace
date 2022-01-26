@@ -101,6 +101,7 @@ export class ObjectFactory {
     properties.radius = radius / 2;
     properties.stroke = properties.vertexStroke;
     properties.baseVertexStroke = properties.vertexStroke;
+    properties.circleStyle = 'circle';
 
     var circle = new fabric.Circle(properties);
     Utilities.setObjectSelectionBehavior(circle);
