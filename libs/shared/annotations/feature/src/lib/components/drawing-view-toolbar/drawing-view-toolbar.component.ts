@@ -33,8 +33,6 @@ export class DrawingViewToolbarComponent implements OnInit {
     if (this.isInDrawingCompareMode) {
       const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut']
       this.navigationTools = this.navigationTools.filter(el => tools.includes(el?.id));
-      console.log('this.navigationTools', this.navigationTools);
-      
     }
   }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, CalibrationKnownLength, DrawingCompareConfig, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -330,7 +330,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -355,6 +354,7 @@ export class CanvasManager {
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
+      new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
     //modes
@@ -590,6 +590,12 @@ export class CanvasManager {
     }
   }
 
+  activateManualAlignmentMode() {
+    this.drawingCompareProcessor.hideImage(ImageName.revised);
+    const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
+    this.fitImageToViewport(originalImage);
+  }
+
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(drawings, transformValues);
@@ -598,7 +604,6 @@ export class CanvasManager {
     revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
 
     // Ensure we set the viewport dimensions before fit to viewport
-    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
     this.fitImageToViewport(originalImageConfig.image);
 
     // By default fabric filters only process images up to 2048px (and will crop larger images)
@@ -680,8 +685,8 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
+      }
     }
-  }
 
   removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
@@ -788,6 +793,7 @@ export class CanvasManager {
     ) {
       ActiveRun.inProgress = true;
     }
+
     if (ActiveTool.tool.name !== '') {
       if (ActiveTool.tool?.name === TOOLS.autoCount) {
         this.utilities.hideAnnotations([
@@ -796,9 +802,9 @@ export class CanvasManager {
           AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
         ]);
       } else {
-        ActiveCanvas.canvas.isDrawingMode = false;
-        ActiveRun.inProgress = true;
-        this.disableAll();
+      ActiveCanvas.canvas.isDrawingMode = false;
+      ActiveRun.inProgress = true;
+      this.disableAll();
       }
     } else {
       ActiveRun.inProgress = false;
@@ -867,12 +873,8 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
-      this.filterSearchResults();
-    } else {
-      if (ActiveTool.tool?.name !== TOOLS.autoCount) {
-        Utilities.showAnnotations();
-      }
+    if (ActiveTool.tool?.name !== TOOLS.autoCount) {
+      Utilities.showAnnotations();
     }
 
     if (ActiveMode.mode.name === MODES.pan) {
@@ -1112,14 +1114,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any) => {
-      if (properties.selectedAnnotationIds.includes(obj?.id)) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-    objectsToSave = objectGroup;
+      objectGroup.forEach((obj: any) => {
+        if (properties.selectedAnnotationIds.includes(obj?.id)) {
+          obj[properties.adderOrElevation] = properties.adderElevationValue;
+          this.utilities.setObjectSpecialStyle(obj);
+          obj.dirty = true;
+        }
+      });
+      objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1433,26 +1435,6 @@ export class CanvasManager {
     }
   }
 
-  filterSearchResults() {
-    this.utilities.hideAnnotations([
-      AnnotationsConstants.GROUP_TYPE.searchResults,
-      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-    ]);
-  }
-
-  hideTakeoff() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].type !== 'rectangleWorkspace') {
-          objects[obj].set({ visible: false });
-          if (objects[obj].decorations) objects[obj].showDecorations(false);
-        }
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   showAnnotations() {
     if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       Utilities.showAnnotations();
@@ -1598,7 +1580,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1608,7 +1590,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
-
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1649,11 +1631,15 @@ export class CanvasManager {
 
   removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
-    const isValid = !(reviewGroupId === null || reviewGroupId === undefined || reviewGroupId.toString().trim() === '');
-    if (isValid) {
-      DataSerializer.deleteTemporaryObjects(reviewGroupId);
-      ActiveCanvas.canvas.requestRenderAll();
+
+    const isValid = reviewGroupId && reviewGroupId.trim() !== '';
+
+    if (!isValid) {
+      return;
     }
+
+    DataSerializer.deleteTemporaryObjects(reviewGroupId);
+    Utilities.showAnnotations();
   }
 
   deleteAnnotationById(annotationId: string) {
@@ -1826,7 +1812,7 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;        
+        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;
         newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
 
@@ -1924,14 +1910,19 @@ export class CanvasManager {
       reviewAnnotations.push(newShape);
     });
 
+    this.utilities.hideAnnotations([
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+      AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+    ]);
+
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
-
   }
 
   public getExistingCounts(countableAnnotations: Annotation[]): Count[] {
     const counts: Count[] = [];
-      countableAnnotations.forEach((counted) => {
+    countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
       const calculatedCoords = Calculate.getPatternCoordsFromCanvasCoords(coords.left, coords.top);
       const count: Count = {
@@ -1994,5 +1985,9 @@ export class CanvasManager {
 
   toggleAutoCountResults() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
+  }
+  
+  toggleDebugTools() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
   }
 }
