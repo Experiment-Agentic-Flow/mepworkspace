@@ -1777,8 +1777,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('toggleAutoCountResults', () => {
-      it('should toggle isDebugToolsPanelOpen on toggleAutoCountResults', fakeAsync(() => {
+    describe('toggleDebugTools', () => {
+      it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
         const event = { name: CANVAS_CALLBACK.toggleDebugToolsCallback };
         component.isDebugToolsPanelOpen = false;
 
@@ -2128,7 +2128,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, objects: fakeEvent.data.objects });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
 
         })

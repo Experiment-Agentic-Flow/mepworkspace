@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, OriginalImageConfig, RevisedImageConfig, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, ImageName, OriginalImageConfig, RevisedImageConfig, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -400,7 +400,6 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
-      spyOn(canvasManager, 'filterSearchResults');
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -1985,7 +1984,7 @@ describe('CanvasManager', () => {
     let fabricCircle;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -2089,7 +2088,7 @@ describe('CanvasManager', () => {
 
       resultsToDraw = {
         matches,
-        searchId: 'aaa',
+        searchId: 'searchId',
       };
     });
 
@@ -2312,6 +2311,14 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
+      it('should hide annotations on canvas except workspaces and review results', () => {
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(utilities.hideAnnotations).toHaveBeenCalledWith([
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+        ]);
+      });
     });
   });
 
@@ -2334,7 +2341,7 @@ describe('CanvasManager', () => {
     });
 
     [undefined, null, '', '  '].forEach((value) =>
-      it('should not call deleteTemporaryObjects for invalid review group id', () => {
+      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
         const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
 
         canvasManager.removeReviewAnnotations(value);
@@ -2343,20 +2350,17 @@ describe('CanvasManager', () => {
       })
     );
 
-    it('should call requestRenderAll for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      canvasManager.removeReviewAnnotations(reviewGroupId);
+    it('should not show annotations on canvas if review groupId is not defined', () => {
+      canvasManager.removeReviewAnnotations(null);
 
-      expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
     });
 
-    [undefined, null, '', '  '].forEach((value) =>
-      it('should not call requestRenderAll for invalid review group id', () => {
-        canvasManager.removeReviewAnnotations(value);
+    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
+      canvasManager.removeReviewAnnotations('reviewGroupId');
 
-        expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
-      })
-    );
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+    });
   });
 
   it('removeAnnotationGroupById should remove objects of group from canvas', () => {
@@ -2561,7 +2565,6 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformValues);
       flush();
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingLoadedCallback);
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformValues);
@@ -2582,7 +2585,7 @@ describe('CanvasManager', () => {
     }));
   });
 
-  describe('setTextureSize', () => {
+  describe('setTextureSize()', () => {
     it('should set the provided fabric texture size', () => {
       fabric.textureSize = 0;
 
@@ -2591,4 +2594,21 @@ describe('CanvasManager', () => {
       expect(fabric.textureSize).toBe(42);
     });
   });
+
+  describe('activateManualAlignmentMode()', () => {
+    it('should hide the revised image and adjust the viewport using the original image', () => {
+      const mockImage = <any>{ opacity: 1, name: ImageName.original };
+      const hideImageSpy = drawingCompareProcessor.hideImage as jasmine.Spy;
+      const getImageSpy = drawingCompareProcessor.getImageObject as jasmine.Spy;
+      getImageSpy.and.returnValue(mockImage);
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+
+      canvasManager.activateManualAlignmentMode();
+
+      expect(hideImageSpy).toHaveBeenCalledWith(ImageName.revised);
+      expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
+      expect(fitImageSpy).toHaveBeenCalledWith(mockImage);
+    });
+  });
+
 });
