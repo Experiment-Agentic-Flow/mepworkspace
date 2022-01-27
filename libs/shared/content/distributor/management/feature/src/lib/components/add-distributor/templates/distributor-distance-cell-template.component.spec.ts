@@ -18,7 +18,7 @@ describe('DistributorDistanceCellTemplateComponent', () => {
       },
       {
         distance: 1234.56,
-        expectedMiles: 1,
+        expectedMiles: 0.77,
       },
       {
         distance: 1609,
@@ -26,7 +26,7 @@ describe('DistributorDistanceCellTemplateComponent', () => {
       },
       {
         distance: 3219,
-        expectedMiles: 2,
+        expectedMiles: 2.01,
       },
     ];
 

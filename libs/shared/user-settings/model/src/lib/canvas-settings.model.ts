@@ -1,5 +1,5 @@
 export interface CanvasSettings {
-  verticalLength: string;
+  verticalLength: verticalLength;
   adderValue: number;
   showOnCanvas: boolean;
   showSegmentLength: SegmentLengths;
@@ -26,4 +26,9 @@ export enum VerticalLengths {
 export enum PointTexts {
   showAlways = 'Show always',
   showNever = 'Show never',
+} 
+
+export enum verticalLength {
+  adder = 'Adder',
+  elevation = 'Elevation'
 }
