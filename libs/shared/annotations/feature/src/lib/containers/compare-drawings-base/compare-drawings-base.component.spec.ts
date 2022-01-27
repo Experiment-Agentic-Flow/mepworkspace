@@ -1,5 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -13,14 +12,12 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
-  let navigationFacade: NavigationFacade;
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
 
   beforeEach(waitForAsync(() => {
-    navigationFacade = MockService(NavigationFacade);
     canvasManager = MockService(CanvasManager);
-    annotationsFacade = MockService(AnnotationsFacade)
+    annotationsFacade = MockService(AnnotationsFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -34,7 +31,6 @@ describe('CompareDrawingsBaseComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: NavigationFacade, useFactory: () => navigationFacade },
         { provide: CanvasManager, useValue: canvasManager }
       ]
     })
@@ -70,50 +66,61 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  it('should close left navigation panel', () => {
-    spyOn(component,'updateSideBarSettings');
-    component.ngOnInit();
-    expect(component.updateSideBarSettings).toHaveBeenCalledWith(false);
+  describe('onDeactivateDrawingCompareMode()', () => {
+    it('should emit deactivate drawing compare mode event to graphical takeoff', () => {
+      spyOn(component.deactivateDrawingCompareMode, 'emit');
+
+      component.onDeactivateDrawingCompareMode();
+      
+      expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
+    });
   });
 
-  it('should emit deactivate drawing compare mode event to graphical takeoff', () => {
-    spyOn(component.deactivateDrawingCompareMode, 'emit');
-    component.onDeactivateDrawingCompareMode();
-    expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
+  describe('onActivateManualAlignMode()', () => {
+    it('should set isInManualAlignMode to true and activate manual align mode', fakeAsync(() => {
+      component.isInManualAlignMode = false;
+      spyOn(canvasManager, 'activateManualAlignmentMode');
+
+      component.onActivateManualAlignMode();
+      flush();
+
+      expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
+      expect(component.isInManualAlignMode).toBe(true);
+    }));
   });
 
-  it('should open left navigation panel', () => {
-    spyOn(component,'updateSideBarSettings');
-    component.ngOnDestroy();
-    expect(component.updateSideBarSettings).toHaveBeenCalledWith(true);
+  describe('onDeactivateManualAlignMode()', () => {
+    it('should set isInManualAlignMode to false and deactivate drawing compare mode', () => {
+      component.isInManualAlignMode = true;
+      spyOn(component, 'onDeactivateDrawingCompareMode');
+
+      component.onDeactivateManualAlignMode();
+
+      expect(component.onDeactivateDrawingCompareMode).toHaveBeenCalled();
+      expect(component.isInManualAlignMode).toBe(false);
+    });
   });
 
-  it('should update the settings for sidebar when updateSideBarSettings is called', fakeAsync(() => {
-    spyOn(navigationFacade,'setIsSidebarShown');
-    component.updateSideBarSettings(true);
-    tick(50);
-    
-    expect(navigationFacade.setIsSidebarShown).toHaveBeenCalled();
-  }));
-
-  it('should set the activeCommand on tool selection', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-    const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
-
-    component.onToolSelected(command);
-    expect(addCanvasCommandSpy).toHaveBeenCalled();
-    expect(component.activeCommand).toEqual(command);
-  });
-
-  it('should not do anything if command is null', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-    const oldActiveCommand = <any>{ executeImmediately: true };
-    component.activeCommand = oldActiveCommand;
-
-    component.onToolSelected(null);
-    expect(addCanvasCommandSpy).not.toHaveBeenCalled();
-    expect(component.activeCommand).toEqual(oldActiveCommand);
+  describe('onToolsSelected', () => {
+    it('should set the activeCommand on tool selection', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
+  
+      component.onToolSelected(command);
+      expect(addCanvasCommandSpy).toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(command);
+    });
+  
+    it('should deactivate the pan mode if command is null', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const oldActiveCommand = <any>{ executeImmediately: true };
+      component.activeCommand = oldActiveCommand;
+  
+      component.onToolSelected(null);
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(oldActiveCommand);
+    });
   });
 });
