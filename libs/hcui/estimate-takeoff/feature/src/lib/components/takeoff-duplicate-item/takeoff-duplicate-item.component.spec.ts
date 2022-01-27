@@ -1784,18 +1784,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           origin: Origin.Manual,
           workBreakdown2: null,
           workBreakdown3: null,
-          wbsMetadata: {
-            workBreakdown2: {
-              nodeId: workBreakdown2.id,
-              forestId: workBreakdown2.forestId,
-              treeId: workBreakdown2.treeId,
-            },
-            workBreakdown3: {
-              nodeId: workBreakdown3.id,
-              forestId: workBreakdown3.forestId,
-              treeId: workBreakdown3.treeId,
-            },
-          },
+          wbsMetadata: {},
           workBreakdown4: null,
           workBreakdown1: null,
         }), 
