@@ -100,5 +100,25 @@
       </canvas-toolbar>
     </div>
   </div>
+  <div class="control-section" *ngIf="linkedTakeoffTools.length > 0">
+    <div class="inner-container">
+      <canvas-toolbar
+        [readOnly]="!_selectedScaleId"
+        [tools]="linkedTakeoffTools"
+        [keybindings]="keybindings"
+        (toolSelectedEvent)="onToolSelected($event)"
+      >
+      </canvas-toolbar>
+    </div>
+  </div>
+
+  <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
+    <canvas-toolbar 
+      [tools]="debugTools" 
+      [keybindings]="keybindings" 
+      (toolSelectedEvent)="onToolSelected($event)"
+      [isDebugToolsEnabled]="isDebugToolsEnabled">
+    </canvas-toolbar>
+  </div>
  </div>
 

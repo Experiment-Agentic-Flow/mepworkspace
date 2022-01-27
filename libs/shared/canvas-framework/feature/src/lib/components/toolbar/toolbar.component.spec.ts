@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
@@ -24,6 +24,7 @@ describe('ToolbarComponent', () => {
   let autoCountTool;
   let polarModeTool;
   let pointTextTool;
+  let debugTool;
 
   beforeEach(
     waitForAsync(() => {
@@ -144,15 +145,28 @@ describe('ToolbarComponent', () => {
         enabled: true,
         active: false,
       },
+      {
+        id: '7',
+        type: TOOL_TYPE.debug,
+        command: COMMAND.toggleDebugTools,
+        category: TOOL_CATEGORY.debug,
+        executeImmediately: true,
+        name: 'Debug Tools',
+        state: false,
+        enabled: true,
+        active: false
+      }
     ];
 
     component.isAutoCountResultsEnabled = false;
+    component.isDebugToolsEnabled = false;
     selectTool = component.tools[0];
     panTool = component.tools[1];
     annotationTool = component.tools[2];
     autoCountTool = component.tools[3];
     polarModeTool = component.tools[4];
     pointTextTool = component.tools[5];
+    debugTool = component.tools[6];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -290,6 +304,14 @@ describe('ToolbarComponent', () => {
         component.isAutoCountResultsEnabled = value;
         component.ngOnChanges();
         expect(autoCountTool.state).toEqual(value);
+      });
+    });
+
+    [true, false].forEach((value) => {
+      it(`should set debugTool state to ${value} when isDebugToolsEnabled is ${value}`, () => {
+        component.isDebugToolsEnabled = value;
+        component.ngOnChanges();
+        expect(debugTool.state).toEqual(value);
       });
     });
   });

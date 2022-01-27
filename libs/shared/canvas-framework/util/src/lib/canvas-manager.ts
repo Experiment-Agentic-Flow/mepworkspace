@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, CalibrationKnownLength, DrawingCompareConfig, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -590,6 +590,12 @@ export class CanvasManager {
     }
   }
 
+  activateManualAlignmentMode() {
+    this.drawingCompareProcessor.hideImage(ImageName.revised);
+    const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
+    this.fitImageToViewport(originalImage);
+  }
+
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(drawings, transformValues);
@@ -598,7 +604,6 @@ export class CanvasManager {
     revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
 
     // Ensure we set the viewport dimensions before fit to viewport
-    CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
     this.fitImageToViewport(originalImageConfig.image);
 
     // By default fabric filters only process images up to 2048px (and will crop larger images)
@@ -1980,5 +1985,9 @@ export class CanvasManager {
 
   toggleAutoCountResults() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
+  }
+  
+  toggleDebugTools() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
   }
 }

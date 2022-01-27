@@ -38,6 +38,7 @@ export class CanvasToolbarComponent implements OnInit {
   }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isDebugToolsEnabled: boolean;
   @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -49,6 +50,8 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
+  debugTools: CanvasCommand[];;
+  linkedTakeoffTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
   enableLayersFeature$: Observable<boolean>;
 
@@ -58,6 +61,8 @@ export class CanvasToolbarComponent implements OnInit {
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
     this.modeTools = toolsService.getModeTools();
     this.drawingTools = toolsService.getDrawingTools();
+    this.debugTools = toolsService.getDebugTools();
+    this.linkedTakeoffTools = toolsService.getLinkedTakeoffTools();
     this.enableStylesFeature$ = stateService.featureStyles$;
     this.enableLayersFeature$ = stateService.featureLayers$;
   }
