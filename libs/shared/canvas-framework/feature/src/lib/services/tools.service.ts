@@ -30,6 +30,7 @@ export class ToolsService implements OnDestroy {
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enablePolarMode = false;
+  private enableDebugTool = false;
   alive = true;
 
   constructor(
@@ -73,6 +74,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
       this.enableManualLinkedCountTool = enableManualLinkedCountTool;
+    });
+    stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
+      this.enableDebugTool = enableDebugTool;
     });
   }
 
@@ -654,6 +658,14 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
+    }
+    return tools;
+  }
+
+  getDebugTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enableDebugTool) {
+      tools.push(this.toolsProvider.debugTool);
     }
     return tools;
   }
