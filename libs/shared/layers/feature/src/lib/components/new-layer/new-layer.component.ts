@@ -23,7 +23,7 @@ export class NewLayerComponent implements OnInit {
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
-      name: [this.layer?.nodeName ?? '', Validators.required],
+      name: [this.layer?.nodeName ?? '', [Validators.required, this.blankSpaceValidator]],
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
@@ -51,5 +51,11 @@ export class NewLayerComponent implements OnInit {
       this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
 
+  }
+
+  blankSpaceValidator(control: AbstractControl) {
+    const isBlankspace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+
+    return isBlankspace ? { "required": true } : null;
   }
 }

@@ -19,10 +19,12 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
+  enableArrowTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
+  enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
@@ -62,6 +64,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
+    this.enableArrowTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
+    );
     this.enableHighlighterTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
     );
@@ -73,6 +78,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
+    );
+    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
     );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
