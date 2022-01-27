@@ -203,6 +203,7 @@ describe('ElementSelectorEffects', () => {
         actions.changeDiscipline({ newDiscipline: 'test' }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
       ],
       [
         actions.loadFittingsSuccess({
@@ -211,6 +212,7 @@ describe('ElementSelectorEffects', () => {
         }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
@@ -224,9 +226,31 @@ describe('ElementSelectorEffects', () => {
           },
         ],
         actions.loadManufacturersSuccess(loadManufacturersResult),
+        false,
+      ],
+      [
+        actions.changeFitting({ newFitting: 'test' }),
+        [
+          {
+            id: 'id_test',
+            name: 'test',
+            productLineList: [],
+            categories: undefined,
+            disabled: false,
+          },
+        ],
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        true,
       ]
     )
-    .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction) => {
+    .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading) => {
+      store.setState({
+        ...initialState,
+        EditComponent: {
+          ...initialState.EditComponent,
+          isComponentLoading: isComponentLoading,
+        },
+      });
       actions$ = hot('-a', {
         a: action,
       });

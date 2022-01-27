@@ -119,7 +119,8 @@ export class ContentService implements IContentService {
   }
 
   getProductById(id: string): Observable<any> {
-    return of(id);
+    return this.helpers.httpGet(this.helpers.getComponentUrl(id));
+    
   }
   getProductLineById(id: string): Observable<any> {
     return of(id);

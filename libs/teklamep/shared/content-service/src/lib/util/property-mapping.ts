@@ -14,4 +14,22 @@ export class PropertyMapping {
     ['flowpath', ['Pipe']],
     ['saddleroundround', ['Saddle']],
   ]);
+
+  static ProductClassCategoryMap: Map<string, string> = new Map([
+    ['elbow', 'bend'],
+    ['union', 'connection'],
+    ['coupling', 'coupling'],
+    ['cross', 'deoubletee'],
+    ['cap', 'endpiece'],
+    ['reducer', 'reducer'],
+    ['tee', 'tee'],
+    ['saddle', 'saddleroundround'],
+    ['pipe', 'flowpath'],
+  ]);
+
+  static productClassToCategory(productClass: string, productType: string) {
+    return productClass === 'tee' && productType === 'saddle'
+      ? this.ProductClassCategoryMap.get(productType)
+      : this.ProductClassCategoryMap.get(productClass);
+  }
 }
