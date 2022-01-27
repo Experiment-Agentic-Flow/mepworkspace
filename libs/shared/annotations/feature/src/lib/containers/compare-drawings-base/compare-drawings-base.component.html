@@ -8,8 +8,14 @@
 <mep-auto-align-complete-toast></mep-auto-align-complete-toast>
 
 <div id="takeoffMasterContainer" class="takeoff-master-container">
+  <mep-drawing-view-toolbar
+    (toolSelected)="onToolSelected($event)"
+    [isInDrawingCompareMode]="true"
+    (toolSelected)="onToolSelected($event)"
+  ></mep-drawing-view-toolbar>
   <mep-canvas 
     id="drawingCompareCanvas"
-    [isInDrawingCompareMode]="true" 
-  > </mep-canvas>
+    [isInDrawingCompareMode]="true"
+    [canvasCommand]="activeCommand"
+  ></mep-canvas>
 </div>

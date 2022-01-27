@@ -7,17 +7,20 @@ import { CompareDrawingsBaseComponent } from './compare-drawings-base.component'
 import { AutoAlignCompleteToastComponent } from '../../components/auto-align-complete-toast/auto-align-complete-toast.component';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let navigationFacade: NavigationFacade;
   let canvasManager: CanvasManager;
+  let annotationsFacade: AnnotationsFacade;
 
   beforeEach(waitForAsync(() => {
     navigationFacade = MockService(NavigationFacade);
-
     canvasManager = MockService(CanvasManager);
+    annotationsFacade = MockService(AnnotationsFacade)
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -25,10 +28,12 @@ describe('CompareDrawingsBaseComponent', () => {
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(AutoAlignCompleteToastComponent),
-        MockComponent(CanvasComponent)
+        MockComponent(CanvasComponent),
+        MockComponent(DrawingViewToolbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacade },
         { provide: CanvasManager, useValue: canvasManager }
       ]
@@ -90,4 +95,25 @@ describe('CompareDrawingsBaseComponent', () => {
     
     expect(navigationFacade.setIsSidebarShown).toHaveBeenCalled();
   }));
+
+  it('should set the activeCommand on tool selection', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+    const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
+
+    component.onToolSelected(command);
+    expect(addCanvasCommandSpy).toHaveBeenCalled();
+    expect(component.activeCommand).toEqual(command);
+  });
+
+  it('should not do anything if command is null', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+    const oldActiveCommand = <any>{ executeImmediately: true };
+    component.activeCommand = oldActiveCommand;
+
+    component.onToolSelected(null);
+    expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+    expect(component.activeCommand).toEqual(oldActiveCommand);
+  });
 });

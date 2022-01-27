@@ -8,11 +8,12 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './drawing-view-toolbar.component.html',
   styleUrls: ['./drawing-view-toolbar.component.scss']
 })
-export class DrawingViewToolbarComponent {
+export class DrawingViewToolbarComponent implements OnInit {
 
   @Input() canRotate;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
+  @Input() isInDrawingCompareMode = false;
   
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -28,6 +29,15 @@ export class DrawingViewToolbarComponent {
       this.navigationTools = toolsService.getNavigationTools();
    }
  
+  ngOnInit() {
+    if (this.isInDrawingCompareMode) {
+      const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut']
+      this.navigationTools = this.navigationTools.filter(el => tools.includes(el?.id));
+      console.log('this.navigationTools', this.navigationTools);
+      
+    }
+  }
+
   onToolSelected($event) {
     this.toolSelected.emit($event);
   }
