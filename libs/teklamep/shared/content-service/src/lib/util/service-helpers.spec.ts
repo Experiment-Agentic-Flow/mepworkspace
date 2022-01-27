@@ -32,6 +32,15 @@ describe('ServiceHelper', () => {
     expect(helper).toBeTruthy();
   });
 
+  it('getComponentUrl', async () => {
+    const componentId = 'componentId';
+    const expectedResult = `${(helper as any).contentDiscoveryServiceBaseUrl}Components/${componentId}`;
+
+    const result = (helper as any).getComponentUrl(componentId);
+
+    expect(result).toEqual(expectedResult);
+  });
+
   it('getProductClassificationUrl', async () => {
     const classifyBy = 'classification';
     const expectedResult = `${

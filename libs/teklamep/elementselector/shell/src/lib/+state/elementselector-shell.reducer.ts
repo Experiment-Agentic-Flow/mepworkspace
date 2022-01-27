@@ -7,6 +7,8 @@ import * as ESActions from './elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
@@ -129,7 +131,7 @@ export const initialTrimbleIdState: TrimbleIdState = {
  */
 export const initialEditComponentState: EditComponentState = {
   editComponent: undefined,
-  isComponentLoading: true
+  isComponentLoading: true,
 };
 
 /**
@@ -384,11 +386,23 @@ const filtersReducer = createReducer(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): FiltersState => ({
       ...state,
-      discipline: editComponent.attributeSets.item.data.usage,
-      fitting: editComponent.attributeSets.item.data.category.toLowerCase(),
+      discipline: UserConfig.UseTopazV3
+        ? editComponent.product.tradeDisciplines
+        : editComponent.attributeSets.item.data.usage,
+      fitting: UserConfig.UseTopazV3
+        ? PropertyMapping.productClassToCategory(
+            editComponent.product.class.toLowerCase(),
+            editComponent.product.class.toLowerCase()
+          )
+        : editComponent.attributeSets.item.data.category.toLowerCase(),
       shape: util.getShape(
-        editComponent.attributeSets.item.data.usage,
-        editComponent.attributeSets.item.data.category.toLowerCase()
+        UserConfig.UseTopazV3 ? editComponent.product.tradeDisciplines : editComponent.attributeSets.item.data.usage,
+        UserConfig.UseTopazV3
+          ? PropertyMapping.productClassToCategory(
+              editComponent.product.class.toLowerCase(),
+              editComponent.product.class.toLowerCase()
+            )
+          : editComponent.attributeSets.item.data.category.toLowerCase()
       ),
     })
   )
