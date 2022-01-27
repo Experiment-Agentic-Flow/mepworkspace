@@ -14,6 +14,7 @@ import { Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import * as _ from 'lodash';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -40,8 +41,10 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private selectedMatches$: Observable<SelectedMatch[]>;
   private matches: MatchWithImage[] = [];
 
+  
   constructor(
     private autocountFacade: AutocountFacade,
+    private searchResultService: SearchResultService,
     private translocoService: TranslocoService,
     private cropImageService: CropImageService
   ) {
@@ -137,21 +140,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onChangedSearchConfidence(e: any) {
-    //https://supportcenter.devexpress.com/ticket/details/t714119/how-to-make-slider-to-raise-the-onvaluechanged-event-when-the-value-changing-complete
-    if (!e.component.__clearTimeout) {
-      e.component.__clearTimeout = function () {
-        clearTimeout(this.__timeout);
-        this.__timeout = null;
-      }.bind(e.component);
-    }
-    if (e.component.__timeout) {
-      e.component.__clearTimeout();
-    }
-    e.component.__timeout = setTimeout(() => {
-      e.component.__clearTimeout();
-      //send a request here
-      this.autocountFacade.changeMatchSelectionByConfidence(e.value, this.searchId, this.subSearchId);
-    }, 300);
+    this.autocountFacade.changeMatchSelectionByConfidence(e.value, this.searchId, this.subSearchId);
   }
 
   onDrawSearchResults() {
@@ -179,5 +168,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   onUpdateMatchesList(updatedMatches: number) {
     this.remainingSelectionCount = updatedMatches;
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
   }
 }

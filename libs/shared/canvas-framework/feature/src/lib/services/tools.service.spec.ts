@@ -24,6 +24,7 @@ describe('ToolsService', () => {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableArrowTool$: of(true),
     enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
@@ -33,6 +34,7 @@ describe('ToolsService', () => {
     enableAutoCountTool$: of(true),
     enableAddersElevation$: of(true),
     enableMultiPageRuns$: of(true),
+    enableManualLinkedCountTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
@@ -43,6 +45,7 @@ describe('ToolsService', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
+    enableDebugTool$: of(),
     selectedDrawing$: of(),
   };
 
@@ -245,6 +248,7 @@ describe('ToolsService', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
       stateService.enableDimensionTool$ = of(true);
       stateService.enableHighlighterTool$ = of(true);
+      stateService.enableArrowTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
@@ -253,6 +257,7 @@ describe('ToolsService', () => {
         toolsProvider.rectangle,
         toolsProvider.circle,
         toolsProvider.stickyNote,
+        toolsProvider.arrow,
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
         toolsProvider.dimensionLine,
@@ -263,6 +268,12 @@ describe('ToolsService', () => {
       stateService.enableDimensionTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.dimensionLine);
+    });
+
+    it('should not include arrow if not enabled', () => {
+      stateService.enableArrowTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.arrow);
     });
 
     it('should not include highlighter if not enabled', () => {
@@ -407,10 +418,10 @@ describe('ToolsService', () => {
             styleId: 'default',
             pointText: 'point-text',
             opacity: 0,
-          },
+        },
         },
       });
-    });
+      });
 
     it(
       'should return searchResults tool if the object has the groupType ="' +
@@ -452,7 +463,7 @@ describe('ToolsService', () => {
               opacity: 0,
             },
           },
-        });
+    });
       }
     );
   });
@@ -516,6 +527,20 @@ describe('ToolsService', () => {
       const result = subject.getStyleEditableObjectTypes();
 
       expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getDebugTools()', () => {
+    it('should include debug tool', () => {
+      stateService.enableDebugTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.debugTool);
+    });
+
+    it('should not include debug tool', () => {
+      stateService.enableDebugTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.debugTool);
     });
   });
 });

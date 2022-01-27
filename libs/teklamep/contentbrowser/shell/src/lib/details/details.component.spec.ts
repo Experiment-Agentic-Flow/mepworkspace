@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
-import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { DetailsComponent } from './details.component';
 import { using } from 'jasmine-test-cases';
@@ -24,6 +23,9 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
 import { FilterData } from '@hcworkspace/teklamep/shared/filters';
+import { ValveMapper } from './categories/valve-mapper';
+import { PumpMapper } from './categories/pump-mapper';
+import { DefaultMapper } from './categories/default-mapper';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -118,13 +120,18 @@ describe('DetailsComponent', () => {
   });
 
   it('initializeFilters', () => {
+    const valveMapper = new ValveMapper(null);
+    spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});
     const testFilters = { ...mockedFilterProperties, manufacturers: [] };
     component.filterProperties = testFilters;
     const facadeSpy = spyOn(contentBrowserFacade, 'createView').and.callFake(() => {});
-    spyOn(component as any, 'mapFiltersAndFields').and.callFake(() => {});
+    spyOn(component as any, 'createGategoryMapper').and.returnValue(valveMapper);
     component.initializeFilters();
     expect(component.filterManager).toBeDefined();
-    expect((component as any).mapFiltersAndFields).toHaveBeenCalledTimes(1);
+    expect(component.showListProperties.length).toBeGreaterThan(0);
+    expect(component.showDetailProperties.length).toBeGreaterThan(0);
+    expect((component as any).createGategoryMapper).toHaveBeenCalledTimes(1);
+    expect(valveMapper.createCategoryFilters).toHaveBeenCalledTimes(1);
     expect(facadeSpy).toHaveBeenCalledWith(testFilters);
   });
 
@@ -143,41 +150,32 @@ describe('DetailsComponent', () => {
   [
     {
       productType: 'Ball Valve',
-      expectedListMap: mapper.valvesListMap,
-      expectedDetailsMap: mapper.valvesDetailsMap,
-      spyFunction: 'createValveFilters',
-      expectedFunction: 'createValveFilters',
+      class: ValveMapper,
     },
     {
       productType: 'Mixing Valve',
-      expectedListMap: mapper.valvesListMap,
-      expectedDetailsMap: mapper.valvesDetailsMap,
-      spyFunction: 'createValveFilters',
-      expectedFunction: 'createValveFilters',
+      class: ValveMapper,
     },
     {
       productType: 'Single Pump',
-      expectedListMap: mapper.pumpsListMap,
-      expectedDetailsMap: mapper.pumpsDetailsMap,
-      spyFunction: 'createPumpFilters',
-      expectedFunction: 'createPumpFilters',
+      class: PumpMapper,
     },
     {
       productType: 'Double Pump',
-      expectedListMap: mapper.pumpsListMap,
-      expectedDetailsMap: mapper.pumpsDetailsMap,
-      spyFunction: 'createPumpFilters',
-      expectedFunction: 'createPumpFilters',
+      class: PumpMapper,
+    },
+    {
+      productType: 'Unknown',
+      class: DefaultMapper,
     },
   ].forEach((args) => {
-    it('mapFiltersAndFields', () => {
+    it('createGategoryMapper', () => {
       component.filterProperties = { ...mockedFilterProperties, productType: args.productType };
       component.filterManager = filterManager;
-      spyOn(component.filterManager, args.spyFunction as any).and.callFake(() => {});
-      (component as any).mapFiltersAndFields();
-      expect(component.showListProperties).toEqual(args.expectedListMap);
-      expect(component.showDetailProperties).toEqual(args.expectedDetailsMap);
-      expect(component.filterManager[args.expectedFunction]).toHaveBeenCalledTimes(1);
+
+      const result = (component as any).createGategoryMapper();
+
+      expect(result instanceof args.class).toBeTruthy();
     });
   });
 
