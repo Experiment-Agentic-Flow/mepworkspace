@@ -1,4 +1,5 @@
 {
+  "dateTimeFormat": "MM/dd/yyyy, HH:mm",
   "save": "Save",
   "cancel": "Cancel",
   "name": "Name",

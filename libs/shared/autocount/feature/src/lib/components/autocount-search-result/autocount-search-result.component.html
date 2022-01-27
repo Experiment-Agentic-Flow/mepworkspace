@@ -2,7 +2,8 @@
   <div>
     <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
     <h3 id="autoCountSearchResultName">
-      {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }} {{ searchResult?.name }}
+      {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }}
+      {{ getSearchTitle(searchResult) }}
     </h3>
     <h5 id="autoCountSearchResultDate" *ngIf="isValidDate(searchResult?.startDate)">
       <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
