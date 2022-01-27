@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -37,7 +38,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
     private cropImageService: CropImageService,
-    private translocoService: TranslocoService
+    private searchResultService: SearchResultService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
@@ -198,34 +199,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     }
   }
 
-  getSearchTitle(searchResult: SearchResult): string {
-    if (!searchResult) {
-      return '';
-    }
-
-    if (searchResult.name && searchResult.name.length > 0) {
-      return searchResult.name;
-    }
-
-    if (!searchResult.startDate) {
-      return '';
-    }
-
-    return this.formatDate(searchResult.startDate + 'Z');
-  }
-
-  private formatDate(date: string): string {
-    const dateOptions = {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    } as Intl.DateTimeFormatOptions;
-
-    const activeLang = this.translocoService.getActiveLang();
-    const value = new Intl.DateTimeFormat(activeLang, dateOptions).format(new Date(date));
-    return value;
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
   }
 }
