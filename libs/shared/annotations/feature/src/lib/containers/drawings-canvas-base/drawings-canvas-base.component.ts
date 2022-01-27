@@ -94,6 +94,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isDebugToolsPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
@@ -842,6 +843,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleDebugToolsCallback:
+        this.toggleDebugToolsPanel();
+        break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
@@ -1139,6 +1143,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+  
+  private toggleDebugToolsPanel() {
+    // setTimeout is to prevent "Expression has changed after it was checked" error
+    setTimeout(() => this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen);
   }
 
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
