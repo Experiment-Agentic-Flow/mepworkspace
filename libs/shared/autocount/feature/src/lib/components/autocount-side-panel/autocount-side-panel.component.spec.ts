@@ -820,5 +820,9 @@ describe('AutocountSidePanelComponent', () => {
       expect(result).toEqual(expected);
       expect(getActiveLangSpy).toHaveBeenCalled();
     });
+
+    it('should return strig empty when name and start date are not populated', () => {
+      expect(component.getSearchTitle({} as SearchResult)).toEqual('');
+    });
   });
 });
