@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, tap, filter } from 'rxjs/operators';
+import { map, take, tap, filter, switchMap } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
@@ -116,10 +116,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       })
       .catch(() => {
         this.showBusy = false;
-        return {
-          data: [],
-          totalCount: 0,
-        };
+        return { data: [], totalCount: 0 };
       });
   };
 
@@ -151,24 +148,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
             return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
           })
         ),
-        itemClicked: (e) => {
-          this.selectedRows$.pipe(take(1)).subscribe((distributor) => {
-            const requestDialogue = this.dialog.open(RequestConnectionDialogComponent, {
-              width: 353,
-              closeButton: false,
-              enableClose: false,
-              data: { distributor: distributor[0] },
-            });
-            requestDialogue.afterClosed$
-              .pipe(
-                take(1),
-                filter((res) => res)
-              )
-              .subscribe((_) => {
-                this.mepGrid.dxGrid?.instance.refresh();
-              });
-          });
-        },
+        itemClicked: (e) => this.onAddConnectionButtonClicked(),
       },
     ];
 
@@ -198,6 +178,26 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       load: this.loadDistributors,
     });
     this.gridOptions.dataSource = customStore as any;
+  }
+
+  private onAddConnectionButtonClicked() {
+    this.selectedRows$
+      .pipe(
+        switchMap((distributor) => {
+          const requestDialogue = this.dialog.open(RequestConnectionDialogComponent, {
+            width: 353,
+            closeButton: false,
+            enableClose: false,
+            data: { distributor: distributor[0] },
+          });
+          return requestDialogue.afterClosed$;
+        }),
+        take(1),
+        filter(success => success)
+      )
+      .subscribe(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
+      });
   }
 
   ngOnDestroy() {
