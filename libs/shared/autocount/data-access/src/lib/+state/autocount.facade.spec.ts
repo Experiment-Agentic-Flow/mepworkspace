@@ -103,17 +103,30 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('changeMatchSelectionByConfidence', () => {
+    it('should dispatch changeMatchSelectionByConfidence action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.changeMatchSelectionByConfidence(20, 'search-Id1', 'subsearch-Id1');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.changeMatchSelectionByConfidence({ confidence: 20, searchId: 'search-Id1', subSearchId: 'subsearch-Id1' })
+      );
+    });
+  });
+
   describe('changeMatchSelection', () => {
     it('should dispatch changeMatchSelection action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.changeMatchSelection('search-Id1', 'match4', true);
+      autocountFacade.changeMatchSelection('match4', true, 'search-Id1');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.changeMatchSelection({ searchId: 'search-Id1', className: 'match4', isSelected: true })
+        AutocountActions.changeMatchSelection({ className: 'match4', isSelected: true, searchId: 'search-Id1', subSearchId: undefined })
       );
     });
   });
+
 
   describe('deletePatternSearchMatches', () => {
     it('should dispatch delete matches action', () => {

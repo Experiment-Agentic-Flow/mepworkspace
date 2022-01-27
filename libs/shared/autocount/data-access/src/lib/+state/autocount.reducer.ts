@@ -140,10 +140,8 @@ const reducer = createReducer(
   }),
   on(changeMatchSelection, (state, action) => {
     const selectedMatches = _.cloneDeep(state.selectedMatches);
-    const match = createOrGetExistingSelectedMatch(selectedMatches, action.className, action.searchId, action.subSearchId);
-    if (match) {
-      match.selected = action.isSelected;
-    }
+    const match = createOrGetExistingSelectedMatch(selectedMatches, action.className, action.searchId, action.subSearchId);   
+    match.selected = action.isSelected;    
     state = {
       ...state,
       selectedMatches: selectedMatches,
