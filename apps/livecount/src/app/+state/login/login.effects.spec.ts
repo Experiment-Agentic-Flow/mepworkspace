@@ -52,7 +52,7 @@ describe('LoginEffects', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimate$: of({}),
+    selectedEstimate$: EMPTY,
   };
 
   beforeEach(() => {
@@ -169,9 +169,9 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "/jobs/subjobs" route on "${
+  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on "${
     EstimateActions.selectEstimate({ id: '' }).type
-  }"`, (done) => {
+  }"`, () => {
     const mockSubJobs = [
       {
         id: 'Sub Job Id',
@@ -184,62 +184,36 @@ describe('LoginEffects', () => {
       subJobs: mockSubJobs,
     };
 
-    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
 
-    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
-    effects.environmentFeatures.subJobs = true;
-
-    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-      done();
-    });
-  });
-
-  it('should navigate to /jobs/subjobs route if selected estimate has subjob', () => {
-    const mockSubJobs = [
-      {
-        id: 'Sub Job Id',
-        name: 'Sub Job Name',
-      },
-    ];
-    const mockEstimate = {
-      id: 'Est Id',
-      name: 'Est Name',
-      subJobs: mockSubJobs,
-    };
-
-    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(mockEstimate);
-
-    const subject: LoginEffects = TestBed.inject(LoginEffects);
+    const subject = TestBed.inject(LoginEffects);
     subject.environmentFeatures.subJobs = true;
     actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
 
     subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      expectNavigatedTo('jobs/subjobs');
     });
   });
 
-
   it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
     EstimateActions.selectEstimate({ id: '' }).type
-  }"`, (done) => {
+  }"`, () => {
     const mockEstimate = {
       id: 'Est Id',
       name: 'Est Name',
       subJobs: [],
     };
 
-    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
 
+    const subject = TestBed.inject(LoginEffects);
+    subject.environmentFeatures.subJobs = false;
     actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
-    effects.environmentFeatures.subJobs = false;
 
-    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+    subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
       expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-      done();
     });
   });
 
