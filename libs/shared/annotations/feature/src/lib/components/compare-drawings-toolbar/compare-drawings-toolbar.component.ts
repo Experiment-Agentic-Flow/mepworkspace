@@ -11,6 +11,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() revisedDrawingName: string; 
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
+  @Output() activateManualAlignMode = new EventEmitter<any>();
 
   drawingNamesText: string;
 
@@ -22,6 +23,10 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   cancelDrawingCompare(): void {
     this.deactivateDrawingCompareMode.emit();
+  }
+
+  beginManualAlignment(): void {
+    this.activateManualAlignMode.emit();
   }
 
 }

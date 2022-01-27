@@ -1,3 +1,4 @@
+import { verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { defaultPerformanceData, SettingsState } from './user-settings.reducer';
 import { userSettingsQuery } from './user-settings.selectors';
 
@@ -10,7 +11,7 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
       userSettings: {
         settings: {
           canvasSettings: {
-            verticalLength: '',
+            verticalLength: verticalLength.adder,
             adderValue: 0,
             showOnCanvas: true,
             polarSettings: {
