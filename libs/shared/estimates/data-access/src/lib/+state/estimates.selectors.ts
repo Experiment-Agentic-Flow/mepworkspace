@@ -91,8 +91,7 @@ const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpi
 const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
 const getIsMetric = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  if (estimates.length > 0)
-    return estimates.find((estimate) => estimate.id === id).measurementSystem.startsWith('Metric');
+  return estimates.find((estimate) => estimate.id === id).measurementSystem.startsWith('Metric');
 });
 
 export const estimatesQuery = {

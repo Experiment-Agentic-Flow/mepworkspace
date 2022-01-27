@@ -30,7 +30,7 @@ import {
   RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
@@ -51,6 +51,10 @@ describe('LoginEffects', () => {
     sku$: EMPTY,
   };
 
+  const estimatesFacadeStub = <any>{
+    selectedEstimate$: of({}),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -60,6 +64,7 @@ describe('LoginEffects', () => {
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -164,16 +169,79 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${EstimateActions.selectEstimate({ id: '' }).type
-    }"`, (done) => {
-      actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+  it(`should navigate to "/jobs/subjobs" route on "${
+    EstimateActions.selectEstimate({ id: '' }).type
+  }"`, (done) => {
+    const mockSubJobs = [
+      {
+        id: 'Sub Job Id',
+        name: 'Sub Job Name',
+      },
+    ];
+    const mockEstimate = {
+      id: 'Est Id',
+      name: 'Est Name',
+      subJobs: mockSubJobs,
+    };
 
-      effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-        expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-        done();
-      });
+    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+
+    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+    effects.environmentFeatures.subJobs = true;
+
+    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      done();
     });
+  });
 
+  it('should navigate to /jobs/subjobs route if selected estimate has subjob', () => {
+    const mockSubJobs = [
+      {
+        id: 'Sub Job Id',
+        name: 'Sub Job Name',
+      },
+    ];
+    const mockEstimate = {
+      id: 'Est Id',
+      name: 'Est Name',
+      subJobs: mockSubJobs,
+    };
+
+    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+
+    const subject: LoginEffects = TestBed.inject(LoginEffects);
+    subject.environmentFeatures.subJobs = true;
+    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+
+    subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+    });
+  });
+
+
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
+    EstimateActions.selectEstimate({ id: '' }).type
+  }"`, (done) => {
+    const mockEstimate = {
+      id: 'Est Id',
+      name: 'Est Name',
+      subJobs: [],
+    };
+
+    const estimatesFacade = <any>TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+
+    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+    effects.environmentFeatures.subJobs = false;
+
+    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      done();
+    });
+  });
 
   it('should redirect to api error page on feature flag error', () => {
     actions$ = hot('a', { a: new FeatureFlagError() });

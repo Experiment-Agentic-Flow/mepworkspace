@@ -26,7 +26,7 @@ export class SelectJobComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  subJobChange() {
+  subJobChange(e) {
     this.subJobSelected = true;
   }
 
