@@ -33,7 +33,7 @@
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
-              {{ searchResult.name }}
+              {{ getSearchTitle(searchResult) }}
             </div>
             <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
               <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
@@ -68,7 +68,7 @@
                     class="nameContainer"
                     (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                   >
-                    {{ subSearchResult.name }}
+                    {{ getSearchTitle(subSearchResult) }}
                   </div>
                   <div class="actionsContainer">
                     <span

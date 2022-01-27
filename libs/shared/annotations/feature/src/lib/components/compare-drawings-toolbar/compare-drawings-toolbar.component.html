@@ -3,7 +3,12 @@
     <button class="t-button secondary-color cancel-button" (click)="cancelDrawingCompare()">
       {{ t('cancelButton') }}
     </button>
-    <button class="t-button secondary-color manual-align-button">{{ t('manualAlignButton') }}</button>
+    <button 
+      class="t-button secondary-color manual-align-button"
+      (click)="beginManualAlignment()"
+      >
+      {{ t('manualAlignButton') }}
+    </button>
   </div>
   <div class="right-division">
     <button class="t-button primary-button">{{ t('copyAllAnnotationsButton') }}</button>
