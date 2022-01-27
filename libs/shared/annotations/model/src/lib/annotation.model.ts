@@ -84,12 +84,13 @@ export interface Annotation {
   layerId?: string;
   pointText?: string;
   multiDrawingLink: MultiDrawingLink;
-  multiPageRunGroupId: string;
+  multiPageId: string;
 }
 
 export interface MultiDrawingLink {
   linkRevisionId: string,
   linkDrawingName: string,
+  linkGroupId: string,
   linkPointId: string,
   thisRevisionId: string,
   thisDrawingName: string,

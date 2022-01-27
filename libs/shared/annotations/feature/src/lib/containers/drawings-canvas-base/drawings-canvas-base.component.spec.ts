@@ -2015,7 +2015,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageRunGroupId: null
+            multiPageId: null
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2274,7 +2274,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it(`should call saveAnnotationGroups on the facade, passing in a new annotation group array when splitting unlinked annotations`, () => {
-        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId, multiPageRunGroupId: null };
+        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId, multiPageId: null };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
         const commandObject = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false, actionType: ActionType.split } };
 
@@ -2305,7 +2305,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageRunGroupId: null
+            multiPageId: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2379,7 +2379,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
-          multiPageRunGroupId: null
+          multiPageId: null
         });
         component.selectedEstimateId = 'b2';
         component.activeDrawing = <any>{ id: 'c3' };
@@ -2397,7 +2397,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
         component.onDataChanged(fakeEvent);
-        const saveObject1 = { annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageRunGroupId: null }, crudOperation: "save", actionType: "split" };
+        const saveObject1 = { annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageId: null }, crudOperation: "save", actionType: "split" };
         const saveObject2 = {
           annotationGroup: {
             id: 'a2',
@@ -2406,7 +2406,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageRunGroupId: null
+            multiPageId: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2444,7 +2444,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
-          multiPageRunGroupId: null
+          multiPageId: null
         });
         component.selectedEstimateId = 'b2';
         component.activeDrawing = <any>{ id: 'c3' };
@@ -2462,7 +2462,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
         component.onDataChanged(fakeEvent);
-        const saveObject1 = { annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageRunGroupId: null }, crudOperation: "save", actionType: "merge" };
+        const saveObject1 = { annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageId: null }, crudOperation: "save", actionType: "merge" };
         const saveObject2 = {
           annotationGroup: {
             id: 'a2',
@@ -2471,7 +2471,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageRunGroupId: null
+            multiPageId: null
           },
           crudOperation: "delete",
           actionType: "merge"

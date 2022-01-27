@@ -10,7 +10,7 @@ export interface AnnotationGroup {
   detailScaleMultiplier?: number;
   workspaceId?: string;
   user?: AnnotationUser;
-  multiPageRunGroupId?: string;
+  multiPageId?: string;
 }
 
 export interface AnnotationUser {
