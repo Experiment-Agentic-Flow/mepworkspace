@@ -27,6 +27,7 @@
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
+    [isDebugToolsEnabled]="isDebugToolsPanelOpen"
   >
   </mep-canvas-toolbar>
 
@@ -195,6 +196,8 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+
   <mep-slider-panel
     *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -224,7 +227,7 @@
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
-    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
+    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
