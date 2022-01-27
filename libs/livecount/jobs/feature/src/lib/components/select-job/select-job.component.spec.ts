@@ -1,16 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { of } from 'rxjs';
+import { Router } from '@angular/router';
 import { SelectJobComponent } from './select-job.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('SelectJobComponent', () => {
   let component: SelectJobComponent;
   let fixture: ComponentFixture<SelectJobComponent>;
 
+  const estimatesFacadeStub = <any>{
+    selectedEstimate$: of({}),
+  };
+
+  const router: Router = <any>{
+    navigate() {},
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SelectJobComponent ]
-    })
-    .compileComponents();
+      imports: [DevExtremeModule, TranslocoTestingModule, NgSelectModule],
+      declarations: [SelectJobComponent],
+      providers: [
+        SelectJobComponent,
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: Router, useFactory: () => router },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -21,5 +43,57 @@ describe('SelectJobComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should return selected estimate sub jobs if it has sub jobs', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const mockSubJobs = [
+      {
+        id: 'Sub Job Id',
+        name: 'Sub Job Name',
+      },
+    ];
+    const mockEstimate = {
+      id: 'Est Id',
+      name: 'Est Name',
+      subJobs: mockSubJobs,
+    };
+
+    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
+    const result = [];
+    estimatesFacade.selectedEstimate$.subscribe((s) => {
+      result.push(s);
+    });
+
+    expect(result[0].subJobs).toEqual(mockSubJobs);
+  });
+
+  it('should return undefined if selected estimate is undefined', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(undefined);
+
+    estimatesFacade.selectedEstimate$.subscribe((result) => {
+      expect(result).toEqual(undefined);
+    });
+  });
+
+  it('subJobChange() should set subJobSelected flag to be true when sub job is selected or changed', () => {
+    component.subJobSelected = false;
+    component.subJobChange({});
+
+    expect(component.subJobSelected).toBeTruthy();
+  });
+
+  it('continueWithMasterJob() should navigate to /drawings when user choose option - continue with master job', () => {
+    fixture = TestBed.createComponent(SelectJobComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.continueWithMasterJob();
+
+    expect(routerSpy).toHaveBeenCalledWith(['drawings']);
   });
 });
