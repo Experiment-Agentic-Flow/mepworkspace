@@ -109,7 +109,9 @@
     "uploaded": "Téléchargé",
     "noDrawings": "Aucun dessin",
     "noScaleSet": "Aucune échelle définie",
-    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin."
+    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin.",
+    "beginManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
+    "next": "Suivant"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

@@ -15,6 +15,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -22,6 +23,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
+      const navigationFacadeStub = MockService(NavigationFacade);
+      
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
@@ -57,6 +60,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
+          { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         ],
       }).compileComponents();
     })
@@ -843,7 +847,9 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode and set the configuration of drawings to use', () => {
+    it('should activate drawing compare mode, configure the drawings to use, and hide the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
@@ -852,11 +858,14 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.isDrawingCompareMode).toBe(true);
       expect(component.drawingCompareConfig).toEqual(drawings);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
     });
   });
 
   describe('onDeactivateDrawingCompareMode()', () => {
-    it('should deactivate drawing compare mode and reset the configuration of drawings', () => {
+    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
@@ -864,6 +873,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.isDrawingCompareMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
     });
   });
 });
