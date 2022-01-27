@@ -111,6 +111,24 @@ describe('NewLayerComponent', () => {
     expect(facadeSpy).not.toHaveBeenCalled();
   });
 
+  it('should not call createLayer on onCreateOrEditLayer() when form required field contains only blank spaces', () => {
+
+    const layerDetail = <any>{
+      name: '    ',
+      layerDefaultStyle: '12'
+    };
+    component.createLayerForm.patchValue(layerDetail);
+
+    const layersFacade = TestBed.inject(LayersFacade);
+    const facadeSpy = spyOn(layersFacade, 'createLayer');
+
+    component.onCreateOrEditLayer();
+    fixture.detectChanges();
+
+    expect(component.createLayerForm.invalid).toBeTruthy();
+    expect(facadeSpy).not.toHaveBeenCalled();
+  });
+
   it('should call on ngOnInit', () => {
     const layer = <any>{
       metadata: {styleReferenceId :"1222"},

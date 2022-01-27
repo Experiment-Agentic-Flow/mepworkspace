@@ -16,6 +16,7 @@ describe('Shared annotations feature transloco scope', () => {
       "highlighter",
       "highlighterLine",
       "stickyNote",
+      "arrow",
       "rectangleWorkspace",
       "polygonWorkspace",
       "dimensionLine",
