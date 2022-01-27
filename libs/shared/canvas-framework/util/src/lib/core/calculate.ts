@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 
@@ -150,7 +151,7 @@ export default class Calculate {
     area = Math.abs(area);
     polygon.area = area;
 
-    if (render && Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+    if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
@@ -197,7 +198,7 @@ export default class Calculate {
     polygon.length = calcLength;
 
     // render the perimeter text on the object
-    if (render && Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+    if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
         top: polygonCenter.y,
@@ -327,7 +328,7 @@ export default class Calculate {
   }
 
   static getScaleMultiplier(scale: any): number {
-    if (scale && scale.scaleType !== 'NoScale') {
+    if (scale && scale.scaleType !== ScaleType.NoScale) {
       if (scale.drawingUoM.isMetric) {
         let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
         return parseFloat(calc1);
