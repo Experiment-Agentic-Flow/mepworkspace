@@ -1,4 +1,4 @@
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import {
   changeMatchSelection,
   deletePatternSearch,
@@ -413,24 +413,16 @@ describe('Autocount Reducer', () => {
     let state;
     beforeEach(() => {
       state = {
-        activeDrawingSearches: [
+        selectedMatches: [
           {
             searchId: 'search-Id1',
-            name: 'new search 1',
-            matches: [
-              { className: 'match1', selected: false },
-              { className: 'match2', selected: false },
-              { className: 'match3', selected: false },
-            ],
+            className: 'match1',
+            selected: false,
           },
           {
             searchId: 'search-Id2',
-            name: 'new search 2',
-            matches: [
-              { className: 'match1', selected: false },
-              { className: 'match2', selected: false },
-              { className: 'match3', selected: false },
-            ],
+            className: 'match2',
+            selected: false,
           },
         ],
       } as AutocountState;
@@ -439,28 +431,24 @@ describe('Autocount Reducer', () => {
     it('should change selection', () => {
       const result = autocountReducer(
         state,
-        changeMatchSelection({ searchId: 'search-Id1', className: 'match2', isSelected: true })
+        changeMatchSelection({ className: 'match1', isSelected: true, searchId: 'search-Id1' })
       );
 
-      expect(result.activeDrawingSearches).not.toEqual(state.activeDrawingSearches);
-      expect(result.activeDrawingSearches[0]).toEqual({
+      expect(result.selectedMatches).not.toEqual(state.selectedMatches);
+      expect(result.selectedMatches[0]).toEqual({
         searchId: 'search-Id1',
-        name: 'new search 1',
-        matches: [
-          { className: 'match1', selected: false },
-          { className: 'match2', selected: true },
-          { className: 'match3', selected: false },
-        ],
-      } as SearchResult);
+        className: 'match1',
+        selected: true,
+      } as SelectedMatch);
     });
 
-    it('should not change selection if search not found', () => {
+    it('should create selected match if not found', () => {
       const result = autocountReducer(
         state,
         changeMatchSelection({ searchId: 'search-Id3', className: 'match2', isSelected: true })
       );
 
-      expect(result.activeDrawingSearches).toEqual(state.activeDrawingSearches);
+      expect(result.selectedMatches.length).toEqual(state.selectedMatches.length + 1);
     });
 
     it('should not change selection if match not found', () => {
