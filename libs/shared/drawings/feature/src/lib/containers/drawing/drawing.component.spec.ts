@@ -26,7 +26,6 @@ describe('DrawingComponent', () => {
       ],
       imports: [HttpClientTestingModule, TranslocoTestingModule]
     })
-      .overrideComponent(DrawingComponent, { set: { changeDetection: ChangeDetectionStrategy.Default } })
       .compileComponents();
   }));
 
