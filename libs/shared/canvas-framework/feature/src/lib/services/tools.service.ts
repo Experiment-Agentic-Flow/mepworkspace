@@ -20,11 +20,13 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableDimensionTool = false;
+  private enableArrowTool = false;
   private enableDrawingCompare = false;
   private enableHighlighterTool = false;
   private enableRectangularWorkspaceTool = false;
   private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
+  private enableManualLinkedCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enablePolarMode = false;
@@ -37,6 +39,9 @@ export class ToolsService implements OnDestroy {
   ) {
     stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
       this.enableDimensionTool = enableDimensionTool;
+    });
+    stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
+      this.enableArrowTool = enableArrowTool;
     });
     stateService.enableHighlighterTool$.pipe(takeWhile(() => this.alive)).subscribe((enableHighlighterTool) => {
       this.enableHighlighterTool = enableHighlighterTool;
@@ -65,6 +70,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
+    });
+    stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
+      this.enableManualLinkedCountTool = enableManualLinkedCountTool;
     });
   }
 
@@ -553,6 +561,9 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.rectangle);
     tools.push(this.toolsProvider.circle);
     tools.push(this.toolsProvider.stickyNote);
+    if (this.enableArrowTool) {
+      tools.push(this.toolsProvider.arrow);
+    }
     if (this.enableHighlighterTool) {
       tools.push(this.toolsProvider.highlighterLine);
       tools.push(this.toolsProvider.highlighter);
@@ -644,6 +655,19 @@ export class ToolsService implements OnDestroy {
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
+    return tools;
+  }
+
+  getLinkedTakeoffTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+
+    if (this.enableManualLinkedCountTool) {
+      tools.push(this.toolsProvider.linkedPointGroup);
+    }
+    // if (this.enableLengthTool) {
+    //   tools.push(this.toolsProvider.linkedConnectedLine);
+    // }
+
     return tools;
   }
 
