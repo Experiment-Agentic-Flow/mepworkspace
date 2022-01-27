@@ -116,6 +116,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showBusy;
     @Input() showPointText;
     @Input() showAddersElevation;
+    @Input() isIsometric;
     @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -126,6 +127,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
+  }
+
+  @Component({ selector: 'mep-debug-tool-panel', template: '' })
+  class MockDebugToolsPanelComponent {
+    @Input() isDebugToolsPanelOpen;
   }
 
   beforeEach(async () => {
@@ -246,8 +252,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       }),
       editDrawingScale() { },
-      canDeleteDrawing() { },
-      deleteDrawing() { },
       selectDrawing() { },
       createAnnotationGroup(payload: any) { },
       loadAnnotationsForDrawing(drawingId: string) { },
@@ -330,6 +334,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
         MockQuantityPopupComponent,
+        MockDebugToolsPanelComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockComponent(CreateWorkspacePopupComponent),
@@ -694,88 +699,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   });
 
-  describe('deleteDrawing', () => {
-    it('should set isDeleteDialogVisible to false on calling onDeleteDialogHidden', () => {
-      component.isDeleteDialogVisible = true;
-      component.onDeleteDialogHidden(null);
-      expect(component.isDeleteDialogVisible).toBe(false);
-    });
-
-    it('should set isDeleteDialogVisible to false on calling deleteDrawing', () => {
-      const stateService = TestBed.inject(StateService);
-      component.isDeleteDialogVisible = true;
-      spyOn(stateService, 'deleteDrawing');
-      component.deleteDrawing({ id: 'id' } as DrawingListModel);
-      expect(component.isDeleteDialogVisible).toBe(false);
-    });
-
-    it('should set isRemoveDialogVisible to false on calling onRemoveDialogHidden', () => {
-      component.isRemoveDialogVisible = true;
-      component.onRemoveDialogHidden(null);
-      expect(component.isRemoveDialogVisible).toBe(false);
-    });
-
-    it('should set drawingToDelete to null and activeAnnotations to null on calling deleteDrawing', () => {
-      const stateService = TestBed.inject(StateService);
-      const drawing = new DrawingListModel({ name: 'test' } as Drawing);
-      spyOn(stateService, 'deleteDrawing');
-
-      component.drawingToDelete = drawing;
-      component.activeAnnotations = { objects: [] };
-
-      component.deleteDrawing({ id: 'id' } as DrawingListModel);
-
-      expect(component.drawingToDelete).toBe(null);
-      expect(component.activeAnnotations).toBe(null);
-    });
-
-    it('should set isDeleteDialogVisible to true if canDeleteDrawing is true', async () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-      component.isDeleteDialogVisible = false;
-      await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-      fixture.detectChanges();
-      expect(component.isDeleteDialogVisible).toBe(true);
-    });
-
-    it('should set isDeleteDialogVisible to false if canDeleteDrawing is false', async () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(false));
-      component.isDeleteDialogVisible = false;
-      await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-      fixture.detectChanges();
-      expect(component.isDeleteDialogVisible).toBe(false);
-    });
-
-    it('should set drawingToDelete if canDeleteDrawing is true', async () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-      component.drawingToDelete = null;
-      await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-      fixture.detectChanges();
-      expect(component.drawingToDelete).toEqual({ id: 'id' } as DrawingListModel);
-    });
-
-    it('should set isRemoveDialogVisible to true if canRemoveDrawing is false', async () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(false));
-      fixture.detectChanges();
-      component.isRemoveDialogVisible = false;
-      await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-      fixture.detectChanges();
-      expect(component.isRemoveDialogVisible).toBe(true);
-    });
-
-    it('should set isRemoveDialogVisible to false if canDeleteDrawing is true', async () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'canDeleteDrawing').and.returnValue(of(true));
-      component.isRemoveDialogVisible = false;
-      await component.onDeleteDrawing({ id: 'id' } as DrawingListModel);
-      fixture.detectChanges();
-      expect(component.isRemoveDialogVisible).toBe(false);
-    });
-  });
-
   describe('isActiveTakeoff$', () => {
     it('should set isActiveTakeoff to true if takeoffActive$ emits true', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -1030,7 +953,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const scale: Scale = {
         id: 'defaultscale',
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: 'NoScale',
+        scaleType: ScaleType.NoScale,
         screenLength: 1,
         screenUoM: {
           id: 'defaultuom1',
@@ -1770,6 +1693,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('toggleDebugTools', () => {
+      it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
+        const event = { name: CANVAS_CALLBACK.toggleDebugToolsCallback };
+        component.isDebugToolsPanelOpen = false;
+
+        component.onNotifyUser(event);
+        flush();
+
+        expect(component.isDebugToolsPanelOpen).toBeTruthy();
+      }));
+    });
+
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
@@ -2109,7 +2044,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, objects: fakeEvent.data.objects });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
 
         })

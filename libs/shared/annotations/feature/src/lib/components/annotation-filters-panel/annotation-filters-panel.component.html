@@ -33,10 +33,10 @@
       <label>
         <input
           type="checkbox"
-          [(ngModel)]="filterState.layers[data.id]"
+          [(ngModel)]="filterState.layers[data?.id]"
           (change)="onCheckboxChange($event, 'Layer')"
         />
-        <span>{{ data.nodeName && data.id !== 'default' ? data.nodeName : t('layerDefault')}}</span>
+        <span>{{ data?.nodeName && data?.id !== 'default' ? data?.nodeName : t('layerDefault')}}</span>
       </label>
     </div>
   </div>

@@ -35,8 +35,6 @@ export abstract class StateService {
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     
-    abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract deleteDrawing(drawingId: string);
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
