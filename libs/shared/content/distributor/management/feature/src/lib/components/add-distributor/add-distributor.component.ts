@@ -159,9 +159,14 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
               enableClose: false,
               data: { distributor: distributor[0] },
             });
-            requestDialogue.afterClosed$.pipe(filter((res) => res)).subscribe((_) => {
-              this.mepGrid.dxGrid?.instance.refresh();
-            });
+            requestDialogue.afterClosed$
+              .pipe(
+                take(1),
+                filter((res) => res)
+              )
+              .subscribe((_) => {
+                this.mepGrid.dxGrid?.instance.refresh();
+              });
           });
         },
       },
