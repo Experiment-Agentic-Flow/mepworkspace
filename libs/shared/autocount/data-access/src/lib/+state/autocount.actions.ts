@@ -60,10 +60,9 @@ export const repeatSearchesFailure = createAction(
   props<{ searchIds: string[]; targets: { fileUrl: string }[]; error: any }>()
 );
 
-export const setSelectedSearchId = createAction(
-  '[Autocount] Set Selected Search Id',
-  (payload: { searchId: string; subSearchId?: string }) => payload
-);
+export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
+  searchId,
+}));
 
 export const setTranslationLoaded = createAction(
   '[Autocount] Set Translation Loaded',

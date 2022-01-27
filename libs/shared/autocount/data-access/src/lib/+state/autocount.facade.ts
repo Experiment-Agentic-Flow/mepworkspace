@@ -14,6 +14,7 @@ export class AutocountFacade {
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
+  matchesSelected$ = this.store.select(AutocountSelectors.getSelectedMatches);
 
   constructor(private store: Store<AutocountPartialState>) {}
 
@@ -37,8 +38,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matches));
   }
 
-  setSelectedSearchId(searchId: string, subSearchId?: string) {
-    this.store.dispatch(AutocountActions.setSelectedSearchId({ searchId, subSearchId }));
+  setSelectedSearchId(searchId: string) {
+    this.store.dispatch(AutocountActions.setSelectedSearchId(searchId));
   }
 
   setTranslationLoaded(isTranslationLoaded: boolean) {

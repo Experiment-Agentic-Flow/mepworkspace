@@ -1,6 +1,7 @@
-import { Match } from './match.model';
+import { MatchWithImage } from "./match-with-image.model";
+
 
 export interface ResultsToDraw {
   searchId: string;
-  matches: Match[];
+  matches: MatchWithImage[];
 }
