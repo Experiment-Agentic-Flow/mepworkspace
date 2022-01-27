@@ -180,7 +180,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
       this.setCanvasViewPort();
-    }, 500);
+    }, 100);
   }
 
   setCanvasViewPort() {

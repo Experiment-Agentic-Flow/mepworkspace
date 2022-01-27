@@ -18,10 +18,7 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 })
 export class ContextProcessor {
   buildContextInfo(pointer: { x: number; y: number }) {
-    if (
-      ActiveMode.mode.name === MODES.pan ||
-      ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
-    ) {
+    if (ActiveMode.mode.name === MODES.pan) {
       return null;
     }
 
@@ -55,7 +52,7 @@ export class ContextProcessor {
       activeRun,
       runLength,
       runType: ActiveTool.tool.name,
-      canvasClickPoint: null
+      canvasClickPoint: null,
     };
   }
 
@@ -76,7 +73,7 @@ export class ContextProcessor {
   }
 
   canToggleAddersAndElevations(contextInfo: ContextInfo) {
-    if(!contextInfo.activeRun) {
+    if (!contextInfo.activeRun) {
       return false;
     }
 
@@ -152,13 +149,18 @@ export class ContextProcessor {
   canAddPointToLine(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject));
+    return (
+      !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject))
+    );
   }
 
   canSplit(contextInfo: ContextInfo) {
     const { selectedObject, objects, group } = contextInfo;
 
-    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportSplit(selectedObject, group, objects));
+    return (
+      !contextInfo.activeRun &&
+      Boolean(selectedObject && AnnotationObjectInfo.supportSplit(selectedObject, group, objects))
+    );
   }
 
   canMerge(contextInfo: ContextInfo) {

@@ -2137,7 +2137,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, objects: fakeEvent.data.objects });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
 
         })

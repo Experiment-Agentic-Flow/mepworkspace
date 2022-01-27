@@ -3,7 +3,6 @@ import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 export enum MODES {
   crosshair = 'crosshair',
   pan = 'pan',
-  reviewOnDrawing = 'reviewondrawing',
   select = 'select',
 }
 
