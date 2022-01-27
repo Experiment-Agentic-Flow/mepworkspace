@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageNames, OriginalImageConfig, RevisedImageConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, ImageConfig, ImageName, OriginalImageConfig, RevisedImageConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 
@@ -22,7 +22,7 @@ export class DrawingCompareProcessor {
     // Apply transform values to revised image. Do this before setting image options because:
     // The transformation from eCog leaves us with incorrect offset (values in top and left)
     // In setOptions() we set the "normal" values for left and top which corrects for this
-    if (imageConfig.options.name === ImageNames.revised) {
+    if (imageConfig.options.name === ImageName.revised) {
       const { a, b, c, d, tx, ty } = imageConfig.transformValues;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
     }
@@ -51,6 +51,21 @@ export class DrawingCompareProcessor {
     });
     image.filters.push(blend);
     image.applyFilters();
+  }
+
+  hideImage(imageName: ImageName) {
+    const objects = ActiveCanvas.backgroundCanvas.getObjects();
+    const imageObject = objects.find(obj => obj?.name === imageName);
+    if (!imageObject) {
+      return;
+    }
+    imageObject.opacity = 0;
+  }
+
+  getImageObject(imageName: ImageName): fabric.Image {
+    const objects = ActiveCanvas.backgroundCanvas.getObjects();
+    const imageObject = objects.find(obj => obj?.name === imageName);
+    return imageObject as fabric.Image;
   }
 
   addImageToCanvas(image: fabric.Image) {
