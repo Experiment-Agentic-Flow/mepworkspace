@@ -37,7 +37,7 @@
         [max]="100"
         [(value)]="currentConfidence"
         [rtlEnabled]="false"
-        (onValueChanged)="onChangedSearchConfidence($event)"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
       >
         <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
       </dx-slider>
