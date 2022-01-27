@@ -13,6 +13,7 @@ import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autoc
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -21,6 +22,7 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let cropImageService: CropImageService;
+  let searchResultService: SearchResultService;
 
   let searchResult: SearchResult;
 
@@ -147,6 +149,9 @@ describe('AutocountSidePanelComponent', () => {
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
     spyOn(cropImageService, 'generatePatternDataUrl');
 
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -157,7 +162,10 @@ describe('AutocountSidePanelComponent', () => {
         MockComponent(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -169,6 +177,10 @@ describe('AutocountSidePanelComponent', () => {
         {
           provide: CropImageService,
           useValue: cropImageService,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -779,5 +791,16 @@ describe('AutocountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+  });
+
+  describe('getSearchTitle()', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should call SearchResultService to get title of search result', () => {
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+    });
   });
 });
