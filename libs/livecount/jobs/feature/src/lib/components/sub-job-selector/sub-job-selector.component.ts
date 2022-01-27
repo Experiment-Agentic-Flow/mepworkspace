@@ -4,12 +4,13 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
 @Component({
-  selector: 'mep-select-job',
-  templateUrl: './select-job.component.html',
-  styleUrls: ['./select-job.component.scss'],
+  selector: 'mep-sub-job-selector',
+  templateUrl: './sub-job-selector.component.html',
+  styleUrls: ['./sub-job-selector.component.scss'],
 })
-export class SelectJobComponent implements OnInit, OnDestroy {
+export class SubJobSelectorComponent implements OnInit, OnDestroy {
   subJobSelected = false;
   subJobs: SubJob[] = [];
   private unsubscribe = new Subject();

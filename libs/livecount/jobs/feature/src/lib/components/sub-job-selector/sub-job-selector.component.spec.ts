@@ -2,14 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { SelectJobComponent } from './select-job.component';
+import { SubJobSelectorComponent } from './sub-job-selector.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 
-describe('SelectJobComponent', () => {
-  let component: SelectJobComponent;
-  let fixture: ComponentFixture<SelectJobComponent>;
+describe('SubJobSelectorComponent', () => {
+  let component: SubJobSelectorComponent;
+  let fixture: ComponentFixture<SubJobSelectorComponent>;
 
   const estimatesFacadeStub = <any>{
     selectedEstimate$: of({}),
@@ -22,9 +22,9 @@ describe('SelectJobComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, TranslocoTestingModule, NgSelectModule],
-      declarations: [SelectJobComponent],
+      declarations: [SubJobSelectorComponent],
       providers: [
-        SelectJobComponent,
+        SubJobSelectorComponent,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Router, useFactory: () => router },
         {
@@ -36,7 +36,7 @@ describe('SelectJobComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectJobComponent);
+    fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -85,7 +85,7 @@ describe('SelectJobComponent', () => {
   });
 
   it('continueWithMasterJob() should navigate to /drawings when user choose option - continue with master job', () => {
-    fixture = TestBed.createComponent(SelectJobComponent);
+    fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
