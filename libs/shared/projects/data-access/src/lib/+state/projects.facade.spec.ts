@@ -11,7 +11,6 @@ import { projectsQuery } from './projects.selectors';
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
     projects: [],
-    isLoaded: false,
     projectStatus: ProjectStatus.Undefined,
     selectedProjectId: undefined,
     connectLicenseId: '',
@@ -135,20 +134,6 @@ describe('ProjectsFacade', () => {
       const emits = [];
       subject.selectedProject$.subscribe((project) => emits.push(project));
       expect(emits[0]).toEqual(expectedProject);
-    });
-
-    it('isLoaded$ should return true', () => {
-      const storeMock = TestBed.inject(Store);
-      spyOn(storeMock, 'select').and.callFake((selector) => {
-        if (selector === projectsQuery.getIsLoaded) {
-          return of(true);
-        }
-      });
-      const subject = TestBed.inject(ProjectsFacade);
-
-      const emits = [];
-      subject.isLoaded$.subscribe((loaded) => emits.push(loaded));
-      expect(emits[0]).toBeTruthy();
     });
   });
 });

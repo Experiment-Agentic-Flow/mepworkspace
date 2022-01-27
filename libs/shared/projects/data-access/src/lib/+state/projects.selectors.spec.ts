@@ -16,7 +16,6 @@ describe('Projects Selectors', () => {
     storeState = {
       projects: {
         projects: projectsArray,
-        isLoaded: false,
         projectStatus: ProjectStatus.Undefined,
         selectedProjectId: undefined,
         connectLicenseId: '',
@@ -71,11 +70,5 @@ describe('Projects Selectors', () => {
     storeState.projects.selectedProjectUsers = <any>['asdf'];
     const result = projectsQuery.getSelectedProjectUsers(storeState);
     expect(result).toEqual(<any>['asdf']);
-  });
-
-  it('getIsLoaded should return true', () => {
-    storeState.projects.isLoaded = true;
-    const result = projectsQuery.getIsLoaded(storeState);
-    expect(result).toBeTruthy();
   });
 });

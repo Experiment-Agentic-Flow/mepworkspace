@@ -3,19 +3,6 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 
 describe('Projects Reducer', () => {
-  describe('loadProjects', () => {
-    it('should set isLoaded on false', () => {
-      const state = {
-        isLoaded: true,
-      };
-
-      const action = ProjectsActions.loadProjects({ accountId: 'accountID' });
-      const newState = projectsReducer(<any>state, action);
-
-      expect(newState.isLoaded).toBeFalsy();
-    });
-  });
-
   describe('loadProjectsSuccess', () => {
     it('should set projects with projects result', () => {
       const projectsResponse = [
@@ -30,22 +17,6 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
-    });
-
-    it('should set projects with projects result and isLoaded true', () => {
-      const projectsResponse = [
-        {
-          name: 'Project 1',
-        },
-      ];
-      const action = ProjectsActions.loadProjectsSuccess({
-        projects: projectsResponse,
-      });
-
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
-      expect(newState.isLoaded).toBeTruthy();
     });
 
     it('should set projects to an empty array if projects returned is undefined', () => {
