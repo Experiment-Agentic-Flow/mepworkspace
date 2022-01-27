@@ -74,6 +74,7 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   detachedWindows: boolean;
   fakeLinked: boolean;
+  debugTools: boolean;
   subJobs: boolean;
 }
 
