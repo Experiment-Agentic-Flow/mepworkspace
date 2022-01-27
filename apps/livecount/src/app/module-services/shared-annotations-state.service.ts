@@ -55,8 +55,8 @@ export class SharedAnnotationStateService extends StateService {
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
 
-  setSelectedSearchId(searchId: string, subSearchId?: string) {
-    this.autocountFacade.setSelectedSearchId(searchId, subSearchId);
+  setSelectedSearchId(searchId: string) {
+    this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
   changeMatchSelection(searchId: string, className: string, isSelected: boolean) {

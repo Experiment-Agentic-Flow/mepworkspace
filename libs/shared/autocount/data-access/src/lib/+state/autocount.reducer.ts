@@ -1,4 +1,4 @@
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SelectedMatch, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
@@ -27,6 +27,7 @@ export interface AutocountState {
   selectedSubSearchId: string;
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  selectedMatches: SelectedMatch[];
 }
 
 export interface AutocountPartialState {
@@ -42,6 +43,7 @@ export const initialState: AutocountState = {
   selectedSubSearchId: null,
   isTranslationLoaded: false,
   isCountedUpdated: false,
+  selectedMatches: [],
 };
 
 const reducer = createReducer(
@@ -64,15 +66,6 @@ const reducer = createReducer(
         .filter((id) => state.deletedSearchIds.includes(id));
 
       const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
-      const selectedSearch = getActiveSerach(
-        state.activeDrawingSearches,
-        state.selectedSearchId,
-        state.selectedSubSearchId
-      );
-      const currentSelectedSearch = getActiveSerach(searchResults, state.selectedSearchId, state.selectedSubSearchId);
-      if (selectedSearch && currentSelectedSearch) {
-        keepSelection(currentSelectedSearch, selectedSearch);
-      }
 
       searchResults.forEach((search) => {
         updateTotals(search);
@@ -138,7 +131,7 @@ const reducer = createReducer(
     return state;
   }),
   on(setSelectedSearchId, (state, action) => {
-    state = { ...state, selectedSearchId: action.searchId, selectedSubSearchId: action.subSearchId };
+    state = { ...state, selectedSearchId: action.searchId };
     return state;
   }),
   on(setTranslationLoaded, (state, action) => {
@@ -146,32 +139,30 @@ const reducer = createReducer(
     return state;
   }),
   on(changeMatchSelection, (state, action) => {
-    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
-    const activeSearch = getActiveSerach(activeSearches, action.searchId, action.subSearchId);
-    if (activeSearch) {
-      const match = activeSearch.matches.find((match) => match.className === action.className);
-      if (match) {
-        match.selected = action.isSelected;
-      }
+    const matchesSelected = _.cloneDeep(state.selectedMatches);
+    const match = createOrGetExistingSelectedMatch(matchesSelected, action.className, action.searchId, action.subSearchId);
+    if (match) {
+      match.selected = action.isSelected;
     }
     state = {
       ...state,
-      activeDrawingSearches: activeSearches,
+      selectedMatches: matchesSelected,
     };
     return state;
   }),
   on(changeMatchSelectionByConfidence, (state, action) => {
-    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
-    const activeSearch = getActiveSerach(activeSearches, action.searchId, action.subSearchId);
+    const selectedMatches = _.cloneDeep(state.selectedMatches);
+    const activeSearch = getActiveSerach(state.activeDrawingSearches, action.searchId, action.subSearchId);
     if (activeSearch) {
       activeSearch.matches.forEach((match) => {
+        const matchSelected = createOrGetExistingSelectedMatch(selectedMatches, match.className, action.searchId, action.subSearchId);
         const matchConfidence = match.confidence * 100;
-        match.selected = matchConfidence >= action.confidence;
+        matchSelected.selected = matchConfidence >= action.confidence;
       });
     }
     state = {
       ...state,
-      activeDrawingSearches: activeSearches,
+      selectedMatches: selectedMatches,
     };
     return state;
   }),
@@ -199,17 +190,6 @@ const reducer = createReducer(
       if (index > -1) {
         removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));
         updateTotals(updatedSearch);
-        if (updatedSearch.searchId === state.selectedSearchId) {
-          if (state.selectedSubSearchId) {
-            const subSearch = updatedSearch.subSearches.find((item) => item.searchId === state.selectedSubSearchId);
-            const oldSubSearch = updatedSearchResults[index].subSearches.find((item) => item.searchId === state.selectedSubSearchId);
-            if (subSearch && oldSubSearch) {
-              keepSelection(subSearch, oldSubSearch);  
-            }
-          } else {
-            keepSelection(updatedSearch, updatedSearchResults[index]);
-          }
-        }
         updatedSearchResults[index] = updatedSearch;
       }
     });
@@ -223,6 +203,27 @@ const reducer = createReducer(
   })
 );
 
+function createOrGetExistingSelectedMatch(
+  selectedMatches: SelectedMatch[],
+  className: string,
+  searchId: string,
+  subSearchId?: string
+): SelectedMatch {
+  let selectedMatch = selectedMatches.find(
+    (match) => match.className === className && match.searchId === searchId && match.subSearchId === subSearchId
+  );
+  if (!selectedMatch) {
+    selectedMatch = {
+      searchId: searchId,
+      subSearchId: subSearchId,
+      className: className,
+      selected: false,
+    };
+    selectedMatches.push(selectedMatch);
+  }
+  return selectedMatch;
+}
+
 function getActiveSerach(activeSearches: SearchResult[], searchId: string, subSearchId?: string): SearchResult {
   let activeSearch = activeSearches.find((search) => search.searchId === searchId);
   if (activeSearch) {
@@ -231,15 +232,6 @@ function getActiveSerach(activeSearches: SearchResult[], searchId: string, subSe
     }
   }
   return activeSearch;
-}
-
-function keepSelection(newSearchResult: SearchResult, oldSearchResult: SearchResult) {
-  newSearchResult.matches.forEach((newMatch) => {
-    const oldMatch = oldSearchResult.matches.find((match) => match.className === newMatch.className);
-    if (oldMatch) {
-      newMatch.selected = oldMatch.selected;
-    }
-  });
 }
 
 function getTotalCounted(matches: Match[]) {

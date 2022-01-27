@@ -17,5 +17,4 @@ export interface Match {
   height: number;
   width: number;
   counted: boolean;
-  selected?: boolean;  
 }
