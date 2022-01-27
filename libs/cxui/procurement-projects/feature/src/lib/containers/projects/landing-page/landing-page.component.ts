@@ -3,7 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import { CardModel, ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { filter, take, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-landing-page',
@@ -22,16 +21,13 @@ export class LandingPageComponent implements OnInit {
       this.projectId = pMap.get('projectId');
     });
 
-    this.projectsFacade.allUserProjects$
-      .pipe(
-        withLatestFrom(this.projectsFacade.isLoaded$),
-        filter(([_, areProjectsLoaded]) => areProjectsLoaded),
-        take(1)
-      )
-      .subscribe(([allProjetcts, _]) => {
-        const currentProjectDetails = allProjetcts.find((project) => project.id === this.projectId);
-        this.mapToProjectDetails(currentProjectDetails);
-      });
+    if (this.projectId) {
+      this.projectsFacade.selectProject(this.projectId);
+    }
+
+    this.projectsFacade.selectedProject$.subscribe((selectedProject) => {
+      this.mapToProjectDetails(selectedProject);
+    });
 
     this.cardModel = {
       title: 'procurementProjects.boms',
@@ -42,16 +38,13 @@ export class LandingPageComponent implements OnInit {
   }
 
   mapToProjectDetails(currentProjectDetails: ProjectResponse) {
-    if (!currentProjectDetails) {
-      return;
-    }
     this.projectDetails = {
       id: currentProjectDetails.id,
       name: currentProjectDetails.name,
       startDate: currentProjectDetails.startDate,
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
-      createdBy: currentProjectDetails.modifiedBy?.firstName + ' ' + currentProjectDetails.modifiedBy?.lastName,
+      createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
       address: currentProjectDetails.address?.text,
     };
   }
