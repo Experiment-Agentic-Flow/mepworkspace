@@ -6,6 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Injectable } from '@angular/core';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -133,7 +134,7 @@ export default class Decoration {
 
     object.updateDecorations ||= (updateText: boolean) => {
       object.decorations.forEach((decoration: any) => {
-        if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+        if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
           const point = this.getDecorationBindingPoint(object, decoration);
           const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
