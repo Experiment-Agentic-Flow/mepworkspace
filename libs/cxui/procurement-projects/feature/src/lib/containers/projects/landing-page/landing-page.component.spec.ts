@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { MockService } from 'ng-mocks';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
 import { of } from 'rxjs';
 import { CardComponent } from '../../../components/card/card.component';
@@ -15,7 +16,7 @@ describe('LandingPageComponent', () => {
     id: 'test123',
     name: 'tst project',
     createdOn: '9/01/2022',
-    modifiedBy: { firstName: '', lastName: '' },
+    createdBy: { firstName: '', lastName: '' },
     address: { text: 'Ionescu Crum street no.5' },
     startDate: '15/01/2022',
     endDate: '30/01/2022',
@@ -24,7 +25,7 @@ describe('LandingPageComponent', () => {
     id: 'test',
     name: 'tst project',
     createdOn: '9/01/2022',
-    modifiedBy: { firstName: '', lastName: '' },
+    createdBy: { firstName: '', lastName: '' },
     address: { text: 'Ionescu Crum street no.5' },
     startDate: '15/01/2022',
     endDate: '30/01/2022',
@@ -32,14 +33,12 @@ describe('LandingPageComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const projectsFacadeStub = <any>{
-        get allUserProjects$() {
-          return of();
+      const projectsFacadeStub = MockService(ProjectsFacade, {
+        get selectedProject$() {
+          return <any>of();
         },
-        get isLoaded$() {
-          return of();
-        },
-      };
+        selectProject() {},
+      });
 
       const activatedRouteMock = <any>{
         paramMap: of({
@@ -51,7 +50,10 @@ describe('LandingPageComponent', () => {
         declarations: [LandingPageComponent, MockComponent(ProjectDetailsComponent), MockComponent(CardComponent)],
         providers: [
           { provide: ActivatedRoute, useValue: activatedRouteMock },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+          {
+            provide: ProjectsFacade,
+            useFactory: () => projectsFacadeStub,
+          },
         ],
       }).compileComponents();
     })
@@ -92,8 +94,8 @@ describe('LandingPageComponent', () => {
       });
       const projectsFacadeSub = TestBed.inject(ProjectsFacade);
 
-      spyOnProperty(projectsFacadeSub, 'isLoaded$').and.returnValue(of(true));
-      spyOnProperty(projectsFacadeSub, 'allUserProjects$').and.returnValue(of([currentProject, anotherProject]));
+      spyOn(projectsFacadeSub, 'selectProject');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
 
       fixture = TestBed.createComponent(LandingPageComponent);
       component = fixture.componentInstance;
@@ -101,48 +103,14 @@ describe('LandingPageComponent', () => {
       const functionSpy = spyOn(component, 'mapToProjectDetails');
 
       fixture.detectChanges();
-      component.ngOnInit();
 
       expect(component.projectId).toBe('test123');
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject);
     });
-
-    it('should not call mapToProjectDetails when current projectId wrong(not in all projects list) ', () => {
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of({
-        get(param) {
-          return 'test123NotInList';
-        },
-      });
-      const projectsFacadeSub = TestBed.inject(ProjectsFacade);
-
-      spyOnProperty(projectsFacadeSub, 'isLoaded$').and.returnValue(of(true));
-      spyOnProperty(projectsFacadeSub, 'allUserProjects$').and.returnValue(of([currentProject, anotherProject]));
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      const functionSpy = spyOn(component, 'mapToProjectDetails');
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.projectId).toBe('test123NotInList');
-      expect(functionSpy).toHaveBeenCalledWith(undefined);
-    });
   });
 
   describe('mapToProjectDetails', () => {
-    it('should not set projectDetails when input param is undefined', () => {
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      component.mapToProjectDetails(undefined);
-
-      expect(component.projectDetails).toBeUndefined();
-    });
-
     it('should set projectDetails based on input param', () => {
       fixture = TestBed.createComponent(LandingPageComponent);
       component = fixture.componentInstance;
@@ -153,7 +121,7 @@ describe('LandingPageComponent', () => {
         startDate: currentProject.startDate,
         completionDate: currentProject.endDate,
         createdOn: currentProject.createdOn,
-        createdBy: currentProject.modifiedBy.firstName + ' ' + currentProject.modifiedBy.lastName,
+        createdBy: `${currentProject.createdBy?.firstName} ${currentProject.createdBy?.lastName}`,
         address: currentProject.address.text,
       };
 
