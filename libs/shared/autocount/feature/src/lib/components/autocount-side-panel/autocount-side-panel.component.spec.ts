@@ -3,7 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
@@ -13,7 +13,7 @@ import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autoc
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
-import { formatDate } from '@angular/common';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -22,6 +22,7 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let cropImageService: CropImageService;
+  let searchResultService: SearchResultService;
 
   let searchResult: SearchResult;
 
@@ -148,6 +149,9 @@ describe('AutocountSidePanelComponent', () => {
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
     spyOn(cropImageService, 'generatePatternDataUrl');
 
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -173,6 +177,10 @@ describe('AutocountSidePanelComponent', () => {
         {
           provide: CropImageService,
           useValue: cropImageService,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -790,39 +798,9 @@ describe('AutocountSidePanelComponent', () => {
       initComponent();
     });
 
-    it('should return string empty when search result is undefined or null', () => {
-      expect(component.getSearchTitle(undefined)).toEqual('');
-      expect(component.getSearchTitle(null)).toEqual('');
-    });
-
-    it('should return the name of search result', () => {
-      const searchName = 'searchName';
-      const searchResult = {
-        name: searchName,
-      } as SearchResult;
-
-      expect(component.getSearchTitle(searchResult)).toEqual(searchName);
-    });
-
-    it('should return formated search result start date when the name is not set', () => {
-      const startDate = '1/25/2022 13:25';
-      const searchResult = {
-        startDate,
-      } as SearchResult;
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const getActiveLangSpy = spyOn(translocoService, 'getActiveLang').and.returnValue('en-US');
-
-      const result = component.getSearchTitle(searchResult);
-      const dateTimeUTC = new Date(startDate + 'Z');
-      const expected = formatDate(dateTimeUTC, 'MM/dd/yyyy, HH:mm', 'en-US');
-
-      expect(result).toEqual(expected);
-      expect(getActiveLangSpy).toHaveBeenCalled();
-    });
-
-    it('should return strig empty when name and start date are not populated', () => {
-      expect(component.getSearchTitle({} as SearchResult)).toEqual('');
+    it('should call SearchResultService to get title of search result', () => {
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
     });
   });
 });
