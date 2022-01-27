@@ -24,6 +24,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
+  enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
@@ -85,6 +86,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
     );
+    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_FakeLinked) 
+    );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
@@ -104,9 +108,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
-    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.enableDebugTool$ = of(environmentFeatures.debugTools);
-    
+    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
         pluck('scale', 'scaleType')

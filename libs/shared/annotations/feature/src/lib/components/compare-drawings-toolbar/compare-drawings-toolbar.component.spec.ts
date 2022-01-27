@@ -49,4 +49,10 @@ describe('CompareDrawingsToolbarComponent', () => {
     component.cancelDrawingCompare();
     expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
   });
+
+  it('should activate manual align mode on click of manual align button', () => {
+    spyOn(component.activateManualAlignMode, 'emit');
+    component.beginManualAlignment();
+    expect(component.activateManualAlignMode.emit).toHaveBeenCalled();
+  });
 });

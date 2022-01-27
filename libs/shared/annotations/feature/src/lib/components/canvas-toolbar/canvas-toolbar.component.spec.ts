@@ -78,6 +78,7 @@ describe('CanvasToolbarComponent', () => {
       toolsService.getModeTools = () => [];
       toolsService.getDrawingTools = () => [];
       toolsService.getDebugTools = () => [];
+      toolsService.getLinkedTakeoffTools = () => [];
 
       TestBed.configureTestingModule({
         imports: [
