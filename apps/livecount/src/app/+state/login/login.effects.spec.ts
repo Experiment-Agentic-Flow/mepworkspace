@@ -52,7 +52,7 @@ describe('LoginEffects', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimate$: EMPTY,
+    selectedEstimate$: of({}),
   };
 
   beforeEach(() => {
@@ -169,8 +169,19 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on "${
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
     EstimateActions.selectEstimate({ id: '' }).type
+  }"`, (done) => {
+    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+
+    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      done();
+    });
+  });
+
+  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on "${
+    EstimateActions.selectEstimate({ id: 'Est Id' }).type
   }"`, () => {
     const mockSubJobs = [
       {
@@ -189,31 +200,11 @@ describe('LoginEffects', () => {
 
     const subject = TestBed.inject(LoginEffects);
     subject.environmentFeatures.subJobs = true;
-    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
 
-    subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+    actions$ = of({ type: EstimateActions.selectEstimate({ id: 'Est Id' }).type });
+
+    subject.navigateFromEstimateSelectedToSubJobs$.subscribe(() => {
       expectNavigatedTo('jobs/subjobs');
-    });
-  });
-
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
-    EstimateActions.selectEstimate({ id: '' }).type
-  }"`, () => {
-    const mockEstimate = {
-      id: 'Est Id',
-      name: 'Est Name',
-      subJobs: [],
-    };
-
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
-
-    const subject = TestBed.inject(LoginEffects);
-    subject.environmentFeatures.subJobs = false;
-    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
-
-    subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
     });
   });
 

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
-import { SelectJobComponent } from './components/select-job/select-job.component';
+import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -12,7 +12,7 @@ import { Route, RouterModule } from '@angular/router';
 export const subJobsRoutes: Route[] = [
   {
     path: 'subjobs',
-    component: SelectJobComponent,
+    component: SubJobSelectorComponent,
   },
 ];
 
@@ -26,7 +26,7 @@ export const subJobsRoutes: Route[] = [
     HcuiEstimatesFeatureModule,
     RouterModule.forChild(subJobsRoutes),
   ],
-  declarations: [JobsComponent, SelectJobComponent],
-  exports: [RouterModule, JobsComponent, SelectJobComponent],
+  declarations: [JobsComponent, SubJobSelectorComponent],
+  exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
 })
 export class LivecountJobsFeatureModule {}

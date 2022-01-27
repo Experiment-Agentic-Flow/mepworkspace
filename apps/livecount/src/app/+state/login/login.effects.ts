@@ -128,13 +128,17 @@ export class LoginEffects {
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
-    withLatestFrom(this.estimatesFacade.selectedEstimate$),
-    map(([selectEstimate, selectedEstimate]) => {
-      if (this.environmentFeatures.subJobs && selectedEstimate?.subJobs?.length > 0) {
-           this.router.navigate(['jobs/subjobs']);
-      } else {
-        this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-      }
+    tap(() => {
+      this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+    })
+  ), { dispatch: false });
+
+  navigateFromEstimateSelectedToSubJobs$ = createEffect(() => this.actions$.pipe(
+    ofType(EstimateActions.selectEstimate),
+    withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map(estimate => estimate?.subJobs?.length))),
+    filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
+    tap(() => {
+        this.router.navigate(['jobs/subjobs']);
     })
   ), { dispatch: false });
 
