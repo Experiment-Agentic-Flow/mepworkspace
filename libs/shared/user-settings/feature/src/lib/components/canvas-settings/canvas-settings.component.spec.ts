@@ -8,14 +8,14 @@ import { CanvasSettingsComponent } from './canvas-settings.component';
 import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
+import { SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
   let fixture: ComponentFixture<CanvasSettingsComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
   const canvasData = {
-    verticalLength: '',
+    verticalLength: verticalLength.adder,
     adderValue: 10,
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
@@ -99,7 +99,7 @@ describe('CanvasSettingsComponent', () => {
 
   describe('onVerticalLengthChange()', () => {
     const canvasData = {
-      verticalLength: 'Elevation',
+      verticalLength: verticalLength.elevation,
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
@@ -118,7 +118,7 @@ describe('CanvasSettingsComponent', () => {
 
     it('should call onVerticalLengthChange when Adder is selected', () => {
       const canvasSettings = {
-        verticalLength: 'Adder',
+        verticalLength: verticalLength.adder,
         adderValue: 0,
         showOnCanvas: true,
         showSegmentLength: SegmentLengths.showWhenSelected,

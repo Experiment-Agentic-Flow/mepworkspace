@@ -14,10 +14,10 @@ export class ImageOptions {
   left: number;
   originX = 'center';
   originY = 'center';
-  name: ImageNames;
+  name: ImageName;
 }
 
-export enum ImageNames {
+export enum ImageName {
   revised = 'revised',
   original = 'original' 
 }
@@ -42,7 +42,7 @@ export class OriginalImageConfig implements ImageConfig {
     this.url = url;
     this.options.top = top;
     this.options.left = left;
-    this.options.name = ImageNames.original;
+    this.options.name = ImageName.original;
     this.options.opacity = 1;
   }
 }
@@ -58,7 +58,7 @@ export class RevisedImageConfig implements ImageConfig {
     this.url = url;
     this.options.top = top;
     this.options.left = left;
-    this.options.name = ImageNames.revised;
+    this.options.name = ImageName.revised;
     this.options.opacity = 0.65;
   }
 }

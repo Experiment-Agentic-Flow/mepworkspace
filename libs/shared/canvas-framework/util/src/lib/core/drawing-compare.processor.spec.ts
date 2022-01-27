@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { ImageName } from '@hcworkspace/shared/annotations/model';
 
 describe('DrawingCompareProcessor', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
@@ -150,4 +151,44 @@ describe('DrawingCompareProcessor', () => {
       expect(ActiveCanvas.backgroundCanvas.add).toHaveBeenCalledWith(image);
     });
   });
+
+  describe('hideImage()', () => {
+    [{ opacity: .42, name: 'frodo' }, { opacity: .42 }].forEach(imageObject => {
+      it(`should do nothing if there is no matching canvas image (image is: ${JSON.stringify(imageObject)})`, () => {
+        const image = <any>{ opacity: .42, name: 'frodo' };
+        (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([image]);
+  
+        drawingCompareProcessor.hideImage(ImageName.revised);
+  
+        expect(ActiveCanvas.backgroundCanvas.getObjects).toHaveBeenCalled();
+        expect(image.opacity).toBe(.42);
+      });
+    });
+
+    it('should find the specified image in the canvas objects and set it to hidden', () => {
+      const originalImage = <any>{ opacity: 1, name: ImageName.original };
+      const revisedImage = <any>{ opacity: .65, name: ImageName.revised };
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
+
+      drawingCompareProcessor.hideImage(ImageName.original);
+
+      expect(ActiveCanvas.backgroundCanvas.getObjects).toHaveBeenCalled();
+      expect(originalImage.opacity).toBe(0);
+    });
+  });
+
+  describe('getImageObject()', () => {
+    it('should find the specified image in the canvas objects and return it', () => {
+      const originalImage = <any>{ opacity: 1, name: ImageName.original };
+      const revisedImage = <any>{ opacity: .65, name: ImageName.revised };
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
+
+      const result = drawingCompareProcessor.getImageObject(ImageName.original);
+
+      expect(ActiveCanvas.backgroundCanvas.getObjects).toHaveBeenCalled();
+      expect(result.opacity).toBe(1);
+      expect(result.name).toBe(ImageName.original);
+    });
+  });
+
 });
