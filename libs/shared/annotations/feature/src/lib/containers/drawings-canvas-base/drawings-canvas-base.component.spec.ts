@@ -1774,7 +1774,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
-          rasterImagePath: 'test-url'
+          pngPath: 'test-url'
         } as Drawing;
         const area: PatternSearchArea = {
           patternHeight: 5,
@@ -3994,7 +3994,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         url: '_url_',
       } as SearchResult;
 
-      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       const stateServiceStub = TestBed.inject(StateService);
@@ -4013,7 +4013,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         url: '_other_url_',
       } as SearchResult;
 
-      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       const stateServiceStub = TestBed.inject(StateService);
@@ -4039,7 +4039,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
 
       component.activeDrawing.imagePath = '_imagePath_';
-      component.activeDrawing.rasterImagePath = '_rasterImagePath_';
+      component.activeDrawing.pngPath = '_rasterImagePath_';
 
       const canvasManager = TestBed.inject(CanvasManager);
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
