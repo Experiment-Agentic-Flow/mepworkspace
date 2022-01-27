@@ -2,6 +2,8 @@ import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Outpu
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingCompareConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -15,10 +17,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy, AfterVie
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
   revisedImageTransformValues: TransformValues;
+  activeCommand: CanvasCommand = null;
 
   constructor(
     private navigationFacade: NavigationFacade,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
   ngOnInit(): void {
@@ -45,6 +49,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy, AfterVie
 
   updateSideBarSettings(state: boolean): void {
     setTimeout(() => { this.navigationFacade.setIsSidebarShown(state); });
+  }
+
+  onToolSelected(command: CanvasCommand): void {
+    if (!command) {
+      return;
+    }
+    this.activeCommand = command;
+    this.annotationsFacade.setActiveCanvasCommand(command);
   }
 
   ngOnDestroy(): void {
