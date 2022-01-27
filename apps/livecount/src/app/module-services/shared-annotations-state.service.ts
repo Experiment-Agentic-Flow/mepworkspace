@@ -48,8 +48,6 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
-  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
