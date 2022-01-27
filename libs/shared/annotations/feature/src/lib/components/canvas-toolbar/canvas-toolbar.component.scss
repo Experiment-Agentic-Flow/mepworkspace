@@ -38,7 +38,9 @@
   display: flex;
   justify-content: flex-start;
   margin-right: auto;
+  :not(.debug-tool-icon) {
   float: left;
+  }
 
   .control-section {
     padding: 0;
@@ -64,6 +66,12 @@
   .scale-container {
     padding-left: 5px;
   }
+}
+
+.debug-tool-icon {
+  margin-left: auto;
+  float: right;
+  padding-right: 5px;
 }
 
 :host ::ng-deep {

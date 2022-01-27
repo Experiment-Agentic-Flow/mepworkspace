@@ -4,6 +4,7 @@ import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcwork
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, skip, take, takeUntil } from 'rxjs/operators';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -28,7 +29,11 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private searchResultService: SearchResultService,
+    private translocoService: TranslocoService
+  ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -143,5 +148,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   onUpdateMatchesList(updatedMatches: number) {
     this.remainingSelectionCount = updatedMatches;
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
   }
 }
