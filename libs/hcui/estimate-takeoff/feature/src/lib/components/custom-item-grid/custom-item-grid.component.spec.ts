@@ -32,7 +32,13 @@ describe('CustomItemGridComponent', () => {
       getGridOptions: () => <any>mockGridOptions(),
     });
 
-    const stateService = { contentViewType$: EMPTY, userId$: EMPTY };
+    const stateService = {
+      contentViewType$: EMPTY,
+      userId$: EMPTY,
+      get featureReplaceLineItem$() {
+        return of();
+      },
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
