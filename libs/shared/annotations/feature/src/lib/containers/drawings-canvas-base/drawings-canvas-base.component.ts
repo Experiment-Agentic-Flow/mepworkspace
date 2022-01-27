@@ -38,8 +38,8 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -55,6 +55,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
   drawings$: Observable<any>;
@@ -164,6 +165,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList$: Observable<Drawing[]>;
   revisedDrawingForCompare: Drawing;
 
+  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
+  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
+  public get isMultiPageRunInprogress(): boolean {
+    return this.multiPageRunInProgressSubject.getValue();
+  }
+
+  private currentMultiPageRunInfoSubject = new BehaviorSubject<any>(null);
+  currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
+  public get currentMultiPageRunInfo(): any {
+    return this.currentMultiPageRunInfoSubject.getValue();
+  }
+  
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -301,19 +314,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.adderOrElevationValue = null;
         }
 
-        if (this.activeCanvasService.isMultiPageRunInprogress && drawing?.id !== this.activeCanvasService.previousRunInfo?.revisionId) {
-          const connectedLineTool = this.toolsProvider.connectedLine;
-          connectedLineTool.tool['continuedRun'] = true;
-          connectedLineTool.tool['runInfo'] = this.activeCanvasService.previousRunInfo;
-          this.setActiveCommand(connectedLineTool);
-        }
-
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
           isScaleSet: this.isScaleSet,
           isDigitalDrawing: drawing.isDigitalDrawing,
           drawingName: drawing.name,
         });
+
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
+          console.log('drawing changed');
+          const connectedLineTool = this.toolsProvider.connectedLine;
+          connectedLineTool.tool['continuedRun'] = true;
+          connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
+          this.setActiveCommand(connectedLineTool);
+        }else{
+          console.log('drawing not changed!!!');
+        }
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -458,9 +474,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.stateService.selectedDrawing$,
-      this.activeCanvasService.previousRunInfo$,
+      this.currentMultiPageRunInfo$,
     ])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
       });
@@ -624,10 +640,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
-      if (command.id === "canvasToolLength" && this.activeCanvasService.isMultiPageRunInprogress) {
-        command.tool.continuedRun = true;
-        command.tool.runInfo = this.activeCanvasService.previousRunInfo;
-      }
+      // if (command.id === "canvasToolLength" && this.isMultiPageRunInprogress) {
+      //   command.tool.continuedRun = true;
+      //   command.tool.runInfo = this.currentMultiPageRunInfo;
+      // }
     }
     this.setActiveCommand(command);
 
@@ -804,6 +820,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.continueRunCallBack:
+        console.log("continueRunCallBack", event.data?.runInfo);
         this.activateMultiPageRun(event.data.runInfo);
         this.canvasCallback.emit(event);
         break;      
@@ -1031,7 +1048,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateId: this.selectedEstimateId,
         measureType: null,
         estimateLineItemId: null,
-        multiPageRunGroupId: objects[0].multiPageRunGroupId || null,
+        multiPageId: objects[0].multiPageId || null,
         ...partialGroup,
       } as AnnotationGroup;
     }
@@ -1147,6 +1164,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.unsubscribe.next();
     this.cancelMerge();
   }
 
@@ -1177,12 +1195,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onMultiPageRunCancelled(): void {
     this.setMultiPageRun(false, null);
-    //this.cancelRun();
   }
 
   private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
     this.isMultiPageRunPanelOpen = isMultiPageRun;
-    this.activeCanvasService.setMultiPageRun(isMultiPageRun, runInfo);
+    this.multiPageRunInProgressSubject.next(isMultiPageRun);
+    this.currentMultiPageRunInfoSubject.next(runInfo);
 
     if (isMultiPageRun) {
       this.drawingTab.openDrawingSelector();
