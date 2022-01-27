@@ -41,7 +41,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private selectedMatches$: Observable<SelectedMatch[]>;
   private matches: MatchWithImage[] = [];
 
-  
   constructor(
     private autocountFacade: AutocountFacade,
     private searchResultService: SearchResultService,
@@ -139,8 +138,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     return value + '%';
   }
 
-  onChangedSearchConfidence(e: any) {
-    this.autocountFacade.changeMatchSelectionByConfidence(e.value, this.searchId, this.subSearchId);
+  onChangedSearchConfidence(confidence: number) {
+    this.autocountFacade.changeMatchSelectionByConfidence(confidence, this.searchId, this.subSearchId);
   }
 
   onDrawSearchResults() {
