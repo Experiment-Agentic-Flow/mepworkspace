@@ -84,8 +84,8 @@ export class PumpMapper extends DefaultMapper {
       },
       {
         labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
-      },
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHead',
+      }
     ];
     return listMap;
   }
@@ -109,8 +109,24 @@ export class PumpMapper extends DefaultMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
       },
       {
-        labelName: 'diameter',
+        labelName: 'articleNumber',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
+      },
+      {
+        labelName: 'gtin',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
+      },
+      {
+        labelName: 'etim',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etimArticleClass',
+      },
+      {
+        labelName: 'incomingDiameter',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
+      },
+      {
+        labelName: 'outgoingDiameter',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
       },
       {
         labelName: 'portToPort',
@@ -121,24 +137,16 @@ export class PumpMapper extends DefaultMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionType1',
       },
       {
-        labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
-      },
-      {
-        labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
-      },
-      {
-        labelName: 'gtin',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
-      },
-      {
-        labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
-      },
-      {
         labelName: 'pressureStage',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
+      },
+      {
+        labelName: 'nominalVolumeFlowRate',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.nominalVolumeFlowRate',
+      },
+      {
+        labelName: 'dischargeHeadAtNominalFlowRate',   // TODO: check
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHeadAtNominalFlowRate',
       },
       {
         labelName: 'temperatureRange',
@@ -148,6 +156,10 @@ export class PumpMapper extends DefaultMapper {
         labelName: 'mdpAt',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
       },
+      {
+        labelName: 'motorPower',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.motorPower',
+      }
     ];
     return detailsMap;
   }

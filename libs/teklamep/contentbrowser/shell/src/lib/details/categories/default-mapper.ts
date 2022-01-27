@@ -68,7 +68,7 @@ export class DefaultMapper implements ICategoryMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.productSeries',
       },
       {
-        labelName: 'specification',
+        labelName: 'lengthXWidthXHeight',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
       },
       {
@@ -111,7 +111,19 @@ export class DefaultMapper implements ICategoryMapper {
       },
       {
         labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etimArticleClass',
+      },
+      {
+        labelName: 'length',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.length',
+      },
+      {
+        labelName: 'width',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.width',
+      },
+      {
+        labelName: 'height',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.height',
       },
       {
         labelName: 'diameter',
