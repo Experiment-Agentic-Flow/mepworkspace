@@ -11,7 +11,6 @@ import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 export class ProjectsFacade {
   constructor(protected store: Store<ProjectsPartialState>) {}
 
-  isLoaded$ = this.store.select(projectsQuery.getIsLoaded);
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);

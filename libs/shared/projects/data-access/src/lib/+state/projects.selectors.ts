@@ -8,8 +8,6 @@ const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_K
 // All projects for the user
 const getAllProjects = createSelector(getProjectsState, (state) => state.projects);
 
-const getIsLoaded = createSelector(getProjectsState, (state) => state.isLoaded);
-
 const getProjectStatus = createSelector(getProjectsState, (state: ProjectsState) => state.projectStatus);
 
 const getConnectLicenseId = createSelector(getProjectsState, (state: ProjectsState) => state.connectLicenseId);
@@ -26,7 +24,6 @@ const getSelectedProjectUsers = createSelector(getProjectsState, (state: Project
 
 export const projectsQuery = {
   getAllProjects,
-  getIsLoaded,
   getProjectStatus,
   getSelectedProjectId,
   getConnectLicenseId,
