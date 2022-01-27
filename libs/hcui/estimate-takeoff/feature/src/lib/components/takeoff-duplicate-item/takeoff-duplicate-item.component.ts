@@ -258,7 +258,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     estimateLineItem.origin = Origin.Manual;
 
     //reset wbs values for the duplicated item
-    estimateLineItem.workBreakdown1 = estimateLineItem.workBreakdown2 = estimateLineItem.workBreakdown3 = estimateLineItem.workBreakdown4 = null;
+    this.initializeWbsFields(estimateLineItem);
 
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
@@ -268,11 +268,17 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       estimateLineItem.children?.forEach((item) => {
         item.id = Guid.create().toString();
         item.annotationGroupId = null;
-        item.workBreakdown1 = item.workBreakdown2 = item.workBreakdown3 = item.workBreakdown4 = null;
+        this.initializeWbsFields(item);
       });
     }
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(estimateLineItem, wbsNodes);
+  }
+
+  //reset the metdatada and workbreakdowns properties
+  private initializeWbsFields(lineItem: EstimateLineItem) {
+    lineItem.wbsMetadata = {};
+    lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
   }
 
   ngOnDestroy() {
