@@ -1,0 +1,17 @@
+<div id="debugToolSidePanelContainer">
+  <mep-slider-panel 
+    id="debugToolPanel" 
+    direction="left" 
+    [canTrapFocus]="true" 
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false" 
+    [isOpen]="isDebugToolsPanelOpen" 
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'" 
+    [panelWidth]="225" 
+    [showCloseBtn]="false">
+      <ng-template #headerTitleTemplate>
+        <h2 class="title">Debug Tools</h2>
+      </ng-template>
+  </mep-slider-panel>
+</div>

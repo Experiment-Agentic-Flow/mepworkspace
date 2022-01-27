@@ -111,5 +111,14 @@
       </canvas-toolbar>
     </div>
   </div>
+
+  <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
+    <canvas-toolbar 
+      [tools]="debugTools" 
+      [keybindings]="keybindings" 
+      (toolSelectedEvent)="onToolSelected($event)"
+      [isDebugToolsEnabled]="isDebugToolsEnabled">
+    </canvas-toolbar>
+  </div>
  </div>
 

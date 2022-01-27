@@ -7,7 +7,6 @@ import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
-import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Subject } from 'rxjs';
 import {
@@ -21,6 +20,10 @@ import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { first } from 'rxjs/operators';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { FilterManager } from './filter-manager';
+import { ICategoryMapper } from './categories/category-mapper-interface';
+import { ValveMapper } from './categories/valve-mapper';
+import { PumpMapper } from './categories/pump-mapper';
+import { DefaultMapper } from './categories/default-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -70,7 +73,11 @@ export class DetailsComponent implements OnInit {
       this.contentBrowserFacade
     );
 
-    this.mapFiltersAndFields();
+    const categoryMapper = this.createGategoryMapper();
+    categoryMapper.createCategoryFilters();
+    this.showListProperties = categoryMapper.getListMap();
+    this.showDetailProperties = categoryMapper.getDetailsMap();
+
     this.filterData = { ...this.filterData };
 
     this.contentBrowserFacade.createView(this.filterProperties);
@@ -95,22 +102,16 @@ export class DetailsComponent implements OnInit {
     });
   }
 
-  private mapFiltersAndFields() {
+  private createGategoryMapper(): ICategoryMapper {
     switch (true) {
-      case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'):
-        {
-          this.filterManager.createValveFilters();
-          this.showListProperties = mapper.valvesListMap;
-          this.showDetailProperties = mapper.valvesDetailsMap;
-        }
-        break;
-      case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'):
-        {
-          this.filterManager.createPumpFilters();
-          this.showListProperties = mapper.pumpsListMap;
-          this.showDetailProperties = mapper.pumpsDetailsMap;
-        }
-        break;
+      case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'): {
+        return new ValveMapper(this.filterManager);
+      }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'): {
+        return new PumpMapper(this.filterManager);
+      }
+      default:
+        return new DefaultMapper(this.filterManager);
     }
   }
 
