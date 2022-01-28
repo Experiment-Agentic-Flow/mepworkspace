@@ -37,7 +37,7 @@ export class AutocountResultMatchesComponent {
     if ($event.shiftKey) {
       //if shift is held iterate up or down the matches array and set them to the next state
       if (index > this.lastClicked) {
-        for (var i = this.lastClicked; i <= index; i++) {
+        for (let i = this.lastClicked; i <= index; i++) {
           this.autocountFacade.changeMatchSelection(
             this.matches[i].className,
             !this.lastState,
@@ -46,7 +46,7 @@ export class AutocountResultMatchesComponent {
           );
         }
       } else {
-        for (var j = this.lastClicked; j >= index; j--) {
+        for (let j = this.lastClicked; j >= index; j--) {
           this.autocountFacade.changeMatchSelection(
             this.matches[j].className,
             !this.lastState,
