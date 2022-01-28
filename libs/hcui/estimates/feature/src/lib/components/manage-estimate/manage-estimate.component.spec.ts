@@ -2263,8 +2263,6 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expectedProjects.unshift(component.createNewProjectOption);
-
       expect(component.projects).not.toBeNull();
       expect(component.projects).toEqual(expectedProjects);
     });
@@ -2306,8 +2304,6 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      expectedProjects.unshift(component.createNewProjectOption);
 
       expect(component.projects).not.toBeNull();
       expect(component.projects).toEqual(expectedProjects);
@@ -2455,6 +2451,27 @@ describe('ManageEstimateComponent', () => {
       component.onSelectionChanged(testData);
 
       expect(component.selectedProjectId).toEqual(expectedResult);
+    });
+  });
+
+  describe('onCreateNewProjectOptionClicked', () => {
+    it('should set the selected project to undefined, update the value of the select project to the create new project option and close the control', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateProjectSelector = <any> {
+        close(){}
+      }
+      const closeSpy = spyOn(component.estimateProjectSelector, 'close');
+
+      fixture.detectChanges();
+
+      component.onCreateNewProjectOptionClicked();
+
+      expect(component.selectedProjectId).toBeUndefined();
+      expect(component.estimateForm.get('projectSelector').value).toEqual(component.createNewProjectOption);
+      expect(closeSpy).toHaveBeenCalled();
     });
   });
 });
