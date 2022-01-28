@@ -101,24 +101,26 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onToolsSelected', () => {
+  describe('onToolSelected', () => {
     it('should set the activeCommand on tool selection', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
   
       component.onToolSelected(command);
+
       expect(addCanvasCommandSpy).toHaveBeenCalled();
       expect(component.activeCommand).toEqual(command);
     });
   
-    it('should deactivate the pan mode if command is null', () => {
+    it('should do nothing if the command is falsy', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const oldActiveCommand = <any>{ executeImmediately: true };
       component.activeCommand = oldActiveCommand;
   
       component.onToolSelected(null);
+      
       expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(component.activeCommand).toEqual(oldActiveCommand);
     });
