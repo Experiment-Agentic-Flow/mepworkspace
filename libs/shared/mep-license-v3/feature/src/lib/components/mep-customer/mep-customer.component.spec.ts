@@ -59,7 +59,7 @@ describe('MepCustomerComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
+
   it('should sort companies by name', () => {
     const customer0 = newCustomer('0');
     customer0.name = 'bTest';
@@ -126,12 +126,13 @@ describe('MepCustomerComponent', () => {
     expect(eventSpy).not.toHaveBeenCalled();
   });
 
-  it('should call sameCustomerSelection when the same customer was selected', () => {
+  it('should call sameCustomerSelection when the same customer was selected and license is not null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const customer = <Customer>{ id: '1234' };
     customerFacade.selectedCustomer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const sameCustomerSelectionSpy = spyOn(licenseFacade, 'sameCustomerSelection');
+    licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -141,6 +142,25 @@ describe('MepCustomerComponent', () => {
     component.onCompanySelectionFormSubmit(<any>{});
 
     expect(sameCustomerSelectionSpy).toHaveBeenCalled();
+  });
+
+  it('should call newCustomerSelection when the same customer was selected and license is null', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    const customer = <Customer>{ id: '1234' };
+    customerFacade.selectedCustomer$ = of(customer);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
+
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onValueChanged(customer);
+    component.onCompanySelectionFormSubmit(<any>{});
+
+    expect(newCustomerSelectionSpy).toHaveBeenCalled();
   });
 
   it('should call newCustomerSelection when the customer selected is different from the current one', () => {
