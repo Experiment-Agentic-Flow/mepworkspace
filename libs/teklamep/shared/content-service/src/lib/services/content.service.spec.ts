@@ -38,6 +38,22 @@ describe('ContentService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('getProductLineById', async () => {
+    const id = 'testId';
+
+    const result = await service.getProductLineById(id).toPromise();
+
+    expect(result).toBe(id);
+  });
+
+  it('getManufacturerById', async () => {
+    const id = 'testId';
+
+    const result = await service.getManufacturerById(id).toPromise();
+
+    expect(result).toBe(id);
+  });
+
   it('getManufacturersAndProductLines', async () => {
     const manufacturers = ['manufacturer1', 'manufacturer2'];
     const manufacturersClassifications = {
@@ -208,30 +224,6 @@ describe('ContentService', () => {
     expect(result).toBe(resultData);
   });
 
-  it('getProductById', async () => {
-    const id = 'testId';
-
-    const result = await service.getProductById(id).toPromise();
-
-    expect(result).toBe(id);
-  });
-
-  it('getProductLineById', async () => {
-    const id = 'testId';
-
-    const result = await service.getProductLineById(id).toPromise();
-
-    expect(result).toBe(id);
-  });
-
-  it('getManufacturerById', async () => {
-    const id = 'testId';
-
-    const result = await service.getManufacturerById(id).toPromise();
-
-    expect(result).toBe(id);
-  });
-
   it('getPaginatedDataByFilters', async () => {
     const viewData = {
       viewId: 'viewId',
@@ -375,6 +367,20 @@ describe('ContentService', () => {
 
   using.cases([EType.String, '-'], [EType.Number, NaN]).it('getNoPropertyValue', (type, expectedResult) => {
     expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
+  });
+
+  it('getProductById', async () => {
+    const componentId = 'id';
+    const resultData = 'someData';
+
+    spyOn((service as any).helpers, 'getComponentUrl').and.callFake(() => {});
+    spyOn((service as any).helpers, 'httpGet').and.callFake(() => of(resultData));
+
+    const result = await service.getProductById(componentId).toPromise();
+
+    expect((service as any).helpers.getComponentUrl).toHaveBeenCalledWith(componentId);
+    expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
   });
 
   it('deleteView', async () => {
