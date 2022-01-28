@@ -68,7 +68,7 @@
                     class="nameContainer"
                     (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                   >
-                    {{ subSearchResult.name }}
+                    {{ getSearchTitle(subSearchResult) }}
                   </div>
                   <div class="actionsContainer">
                     <span

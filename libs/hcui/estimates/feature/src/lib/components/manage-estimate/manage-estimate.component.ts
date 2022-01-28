@@ -7,7 +7,7 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree,
+  WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -18,7 +18,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import * as _ from 'lodash';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from './../../models/estimate-constants';
@@ -36,6 +36,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isProjectSelectionEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
+  @ViewChild('estimateProjectSelector') estimateProjectSelector;
 
   applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
@@ -137,8 +138,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
         const projectsCopy = _.cloneDeep(projects);
         this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
-
-        this.projects.unshift(this.createNewProjectOption);
       });
     }
 
@@ -445,5 +444,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
+  }
+
+  onCreateNewProjectOptionClicked() {
+    this.selectedProjectId = undefined;
+    this.setControlValue('projectSelector', this.createNewProjectOption);
+    this.estimateProjectSelector.close();
   }
 }
