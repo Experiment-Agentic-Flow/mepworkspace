@@ -105,18 +105,7 @@ describe('PolygonWorkspaceTool', () => {
     Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
     Config.SCALEMULTIPLIER = 1;
   });
-  describe('if secondary button (right click) was pressed', () => {
-    beforeEach(() => {
-      event = new MouseEvent('test', { button: 2 });
-      ActiveMode.mode.name = MODES.pan
-    });
-
-    it('should do nothing', () => {
-      polygonWorkspaceTool.onMouseUp({ e: event });
-
-      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
-    });
-  });
+ 
   describe('isActive', () => {
     it('should return true if active tool is polygonWorkspace', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
@@ -202,6 +191,14 @@ describe('PolygonWorkspaceTool', () => {
       expect(vertex.detailScaleMultiplier).toEqual(mockDetailScale.detailScaleMultiplier);
       expect(line.workspaceId).toEqual(mockDetailScale.workspaceId);
       expect(line.detailScaleMultiplier).toEqual(mockDetailScale.detailScaleMultiplier);
+    });
+  
+    it('should do nothing when panMode is active', () => {
+      event = new MouseEvent('test', { button: 2 });
+      ActiveMode.mode.name = MODES.pan
+      polygonWorkspaceTool.onMouseUp({ e: event });
+
+      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
     });
   });
 

@@ -243,6 +243,13 @@ describe('PolygonTool', () => {
         const options = (ObjectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
         expect(options.opacity).not.toBeDefined();
       });
+      it('should do nothing when panMode is active', () => {
+        ActiveMode.mode.name = MODES.pan
+        const pointer = { button: 2 }
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, pointer);
+        const options = (ObjectFactory.buildPolyVertex as jasmine.Spy)
+        expect(options).not.toHaveBeenCalled();
+      })
     });
 
     describe('mouse:move', () => {

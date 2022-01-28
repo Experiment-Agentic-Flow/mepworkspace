@@ -443,6 +443,13 @@ describe('PointGroupTool', () => {
       });
 
     });
+    it('should do nothing when panMode is active', () => {
+      event = new MouseEvent('test', { button: 2 });
+      ActiveMode.mode.name = MODES.pan
+      pointGroupTool.onMouseUp({ e: event });
+
+      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
+    });
   });
 
   describe('onKeyDown', () => {
