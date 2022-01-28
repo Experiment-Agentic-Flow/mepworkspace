@@ -23,7 +23,6 @@ import { FiltersService } from '../filters/filters.service';
 import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, IContentService, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
-
 @Injectable()
 export class ElementSelectorEffects {
   discipline: string;
@@ -56,7 +55,7 @@ export class ElementSelectorEffects {
                 ? UserConfig.UseTopazV3
                   ? PropertyMapping.productClassToCategory(
                       action.editComponent.product.class.toLowerCase(),
-                      action.editComponent.product.class.toLowerCase()
+                      action.editComponent.product.type.toLowerCase()
                     )
                   : action.editComponent.attributeSets.item.data.category.toLowerCase()
                 : categoriesQueryResult.defaultFitting,
@@ -232,7 +231,7 @@ export class ElementSelectorEffects {
         this.dataService = UserConfig.UseTopazV3 ? this.contentService : this.dataServiceMsds;
         return this.dataService.getProductById(action.id).pipe(
           // based on edited component properties, we make additional request to validate this component
-          map((result) => (UserConfig.UseTopazV3 ? result : this.utilService.getValidEditComponent(result))),
+          mergeMap((result) => (UserConfig.UseTopazV3 ? of(result) : this.utilService.getValidEditComponent(result))),
           map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({

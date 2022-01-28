@@ -38,6 +38,22 @@ describe('ContentService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('getProductLineById', async () => {
+    const id = 'testId';
+
+    const result = await service.getProductLineById(id).toPromise();
+
+    expect(result).toBe(id);
+  });
+
+  it('getManufacturerById', async () => {
+    const id = 'testId';
+
+    const result = await service.getManufacturerById(id).toPromise();
+
+    expect(result).toBe(id);
+  });
+
   it('getManufacturersAndProductLines', async () => {
     const manufacturers = ['manufacturer1', 'manufacturer2'];
     const manufacturersClassifications = {

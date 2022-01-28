@@ -3,7 +3,7 @@
  */
 
 export class PropertyMapping {
-  static ProductTypeNameMap: Map<string, string[]> = new Map([
+  private static productTypeNameMap: Map<string, string[]> = new Map([
     ['bend', ['15 Elbow', '30 Elbow', '45 Elbow', '90 Elbow']],
     ['connection', ['Union']],
     ['coupling', ['Coupling']],
@@ -15,7 +15,7 @@ export class PropertyMapping {
     ['saddleroundround', ['Saddle']],
   ]);
 
-  static ProductClassCategoryMap: Map<string, string> = new Map([
+  private static productClassCategoryMap: Map<string, string> = new Map([
     ['elbow', 'bend'],
     ['union', 'connection'],
     ['coupling', 'coupling'],
@@ -26,6 +26,14 @@ export class PropertyMapping {
     ['saddle', 'saddleroundround'],
     ['pipe', 'flowpath'],
   ]);
+
+  static get ProductTypeNameMap(): Map<string, string[]> {
+    return this.productTypeNameMap;
+  }
+
+  static get ProductClassCategoryMap(): Map<string, string> {
+    return this.productClassCategoryMap;
+  }
 
   static productClassToCategory(productClass: string, productType: string) {
     return productClass === 'tee' && productType === 'saddle'
