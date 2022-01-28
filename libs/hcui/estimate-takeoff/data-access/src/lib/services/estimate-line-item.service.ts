@@ -24,7 +24,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
-import { request } from 'http';
 
 @Injectable({
   providedIn: 'root',
@@ -98,7 +97,7 @@ export class EstimateLineItemService {
     requestData.selectedLineItem.id = null;
 
     const request = {
-      itemToReplaceId: requestData.id,
+      itemToReplaceId: requestData.itemToReplaceId,
       itemId: requestData.itemId,
       substituteItem: requestData.selectedLineItem,
       isReplaceAllEnabled: requestData.isReplaceAllEnabled

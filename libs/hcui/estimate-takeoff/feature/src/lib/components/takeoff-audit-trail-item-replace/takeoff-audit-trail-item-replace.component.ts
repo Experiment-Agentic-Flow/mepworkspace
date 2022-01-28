@@ -34,6 +34,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
   selectedLineItem$: Observable<EstimateLineItem>;
+  numberOfLineItems$: Observable<number>;
   selectedReplacementItem: EstimateLineItem;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
@@ -46,7 +47,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isTooltipVisible = false;
   scopeRegistrationDelay = 1000;
   isReplaceAllEnabled = false;
-  numberOfLineItems$: Observable<number>;
   filter: FilterOptions;
 
   constructor(
@@ -98,7 +98,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     });
 
     this.numberOfLineItems$ = this.estimateItemService
-      .getItemsCount(this.filter.estimateId, this.itemToReplace.itemId)
+      .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId)
       .pipe(takeUntil(this.unsubscribe$));
   }
 
@@ -113,8 +113,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceCheckboxChange(event) {
-    if(event.element.ariaChecked) {
+    if(event.value) {
       this.isReplaceAllEnabled = true;
+    } else {
+      this.isReplaceAllEnabled = false;
     }
   }
 
@@ -162,7 +164,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onReplaceItemClicked() {
     const requestData = {
-      id: this.itemToReplace.id,
+      itemToReplaceId: this.itemToReplace.id,
       itemId: this.itemToReplace.itemId,
       selectedLineItem: this.selectedReplacementItem,
       isReplaceAllEnabled: this.isReplaceAllEnabled

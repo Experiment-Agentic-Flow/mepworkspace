@@ -1,6 +1,6 @@
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ContentChildren, DebugElement, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
@@ -18,7 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/utils-common';
-import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -49,8 +49,8 @@ describe('TakeoffReplaceItemComponent', () => {
         <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
         <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
       ]),
-      selectedEstimateId$: of(),
-      accessToken$: of(),
+      selectedEstimateId$: of('testSelectedEstimateId'),
+      accessToken$: of('testAccessToken'),
       selectedDrawing$: of(<Drawing>{}),
     });
 
@@ -58,6 +58,9 @@ describe('TakeoffReplaceItemComponent', () => {
       getDataSourceConfiguration() {},
       addAssemblyItem() {},
       replaceEstimateLineItem() {},
+      getItemsCount() {
+        return EMPTY;
+      },
     };
 
     const toastServiceStub: ToastService = <any>{
@@ -86,6 +89,7 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(DxTooltipComponent),
         MockComponent(TakeoffItemToReplaceGridComponent),
         MockComponent(TakeoffSelectedReplacementItemGridComponent),
+        MockComponent(DxCheckBoxComponent),
         MockDirective(DxTemplateDirective)
       ],
       providers: [
@@ -102,6 +106,10 @@ describe('TakeoffReplaceItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     component = fixture.componentInstance;
+    component.itemToReplace = <any>{
+      id: 'test',
+      itemId: 'test',
+    };
     fixture.detectChanges();
   });
 
@@ -178,6 +186,11 @@ describe('TakeoffReplaceItemComponent', () => {
 
     beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      component = fixture.componentInstance;
+      component.itemToReplace = <any>{
+        id: 'test',
+        itemId: 'test',
+      };
       fixture.detectChanges();
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
@@ -573,6 +586,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should call replaceEstimateLineItem when replace line item', () => {
       component.itemToReplace = <any>{
         id: '1234',
+        itemId: '2',
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -595,6 +609,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       component.itemToReplace = <any>{
         id: '1234',
+        itemId: '2',
       };
 
       component.selectedReplacementItem = <any>{
@@ -634,6 +649,7 @@ describe('TakeoffReplaceItemComponent', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.itemToReplace = <any>{
         id: '1234',
+        itemId: '2',
       };
 
       component.selectedReplacementItem = <any>{
@@ -672,6 +688,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       component.itemToReplace = <any>{
         id: '1234',
+        itemId: '2',
       };
       component.selectedReplacementItem = <any>{
         id: '345667',
@@ -703,6 +720,101 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       expect(toastServiceSpy).toHaveBeenCalledWith('Failed to replace item(s)');
+    });
+
+    it('should call getItemsCount on ngOnInit', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const getItemsCountSpy = spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      fixture.detectChanges();
+
+      let emittedResult = null;
+      component.numberOfLineItems$.subscribe((result) => emittedResult = result);
+      
+      expect(getItemsCountSpy).toHaveBeenCalled();
+      expect(emittedResult).toEqual(3);
+    });
+
+    it('should display the checkbox when the count of line item is greater than 0', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(2));
+      fixture.detectChanges();
+
+      const itemCheckBox = fixture.debugElement.query(By.css('.replace-checkbox')).nativeElement;
+
+      expect(itemCheckBox).toBeDefined();
+    });
+
+    it('should not display the checkbox when the count of line item is 0', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(0));
+      fixture.detectChanges();
+
+      const itemCheckBox = fixture.debugElement.query(By.css('.replace-checkbox'));
+
+      expect(itemCheckBox).toBeNull();
+    });
+
+    it('should change isAllReplaceEnabled to true when the checkbox is checked', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      fixture.detectChanges();
+
+      const event = { value: true };
+      component.onReplaceCheckboxChange(event);
+
+      expect(component.isReplaceAllEnabled).toBe(true);
+    });
+
+    it('should change isAllReplaceEnabled to false when the checkbox is not checked', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.isReplaceAllEnabled = true;
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      fixture.detectChanges();
+
+      const event = { value: false };
+      component.onReplaceCheckboxChange(event);
+
+      expect(component.isReplaceAllEnabled).toBe(false);
     });
   });
 
