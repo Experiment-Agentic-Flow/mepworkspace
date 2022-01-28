@@ -22,8 +22,13 @@
     'manual-alignment-canvas-container': isInManualAlignMode
   }"
 >
+  <mep-drawing-view-toolbar
+    [isInDrawingCompareMode]="true"
+    (toolSelected)="onToolSelected($event)"
+  ></mep-drawing-view-toolbar>
   <mep-canvas 
     id="drawingCompareCanvas"
     [isInDrawingCompareMode]="true"
-  > </mep-canvas>
+    [canvasCommand]="activeCommand"
+  ></mep-canvas>
 </div>
