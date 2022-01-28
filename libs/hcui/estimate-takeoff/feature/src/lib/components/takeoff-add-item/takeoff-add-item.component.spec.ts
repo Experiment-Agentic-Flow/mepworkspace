@@ -66,6 +66,9 @@ describe('TakeoffAddItemComponent', () => {
           return of(false);
         },
       });
+      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+        setWbsPropertiesForLineItem: () => {}
+      });
 
       TestBed.configureTestingModule({
         imports: [
@@ -98,6 +101,7 @@ describe('TakeoffAddItemComponent', () => {
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         ],
       }).compileComponents();
     })

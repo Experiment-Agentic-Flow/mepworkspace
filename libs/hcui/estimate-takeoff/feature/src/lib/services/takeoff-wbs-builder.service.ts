@@ -14,6 +14,7 @@ export class TakeoffWbsBuilderService {
     this.buildWbsForLineItem(estimateLineItem, nodes);
     this.buildWbsForAssemblyItem(estimateLineItem, nodes);
   }
+  
   //Set the wbs information and wbs metadata to the estimate line item
   private buildWbsForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     estimateLineItem.wbsMetadata = {};
