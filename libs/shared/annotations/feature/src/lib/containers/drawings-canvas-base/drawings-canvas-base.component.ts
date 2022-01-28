@@ -609,10 +609,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
-      // if (command.id === "canvasToolLength" && this.isMultiPageRunInprogress) {
-      //   command.tool.continuedRun = true;
-      //   command.tool.runInfo = this.currentMultiPageRunInfo;
-      // }
     }
     this.setActiveCommand(command);
 
