@@ -5,8 +5,12 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import {
-  CheckoutLicense, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial,
-  SameCustomerSelection, ValidateLicense
+  CheckoutLicense,
+  NewCustomerSelection,
+  RequestInitialFeatureFlags,
+  RequestTrial,
+  SameCustomerSelection,
+  ValidateLicense,
 } from './license.actions';
 import { LicenseFacade } from './license.facade';
 import { licenseQuery } from './license.selectors';
@@ -26,6 +30,7 @@ describe('LicenseFacade', () => {
         'CX_Distributor_Management',
         'TruEst_TopazDiscovery',
         'TruEst_LMP',
+        'TruEst_CX_Procurement',
       ]),
     };
 
@@ -389,6 +394,36 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureReplaceLineItem$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureProcurement$ should return whether the current user has the TruEst_CX_Procurement feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_CX_Procurement: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureProcurement$.subscribe((data) => emits.push(data));
+    
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureDevPriceLabourUnit$ should return whether the current user has the TruEst_DEV_PriceLabourUnit feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_DEV_PriceLabourUnit: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureDevPriceLabourUnit$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

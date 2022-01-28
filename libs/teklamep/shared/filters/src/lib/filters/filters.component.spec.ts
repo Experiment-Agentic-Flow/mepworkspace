@@ -57,6 +57,16 @@ describe('FiltersComponent', () => {
     expect(component.filterValues.length).toEqual(2);
   });
 
+  it('ngOnInit - null dataSource', () => {
+    expect(component.filterValues.length).toEqual(0);
+
+    component.filters = new FilterData();
+    (component.filters.dataSource as any) = null;
+    component.ngOnInit();
+
+    expect(component.filterValues.length).toEqual(0);
+  });
+
   using
     .cases([['test'], false, false], [['test'], true, true], [undefined, false, true], [[], false, true])
     .it('disableResetButton', (value, disabledFilters, expectedResult) => {

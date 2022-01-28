@@ -13,6 +13,7 @@ import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autoc
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -21,6 +22,7 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let cropImageService: CropImageService;
+  let searchResultService: SearchResultService;
 
   let searchResult: SearchResult;
 
@@ -145,6 +147,10 @@ describe('AutocountSidePanelComponent', () => {
 
     cropImageService = MockService(CropImageService);
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
+    spyOn(cropImageService, 'generatePatternDataUrl');
+
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -156,7 +162,10 @@ describe('AutocountSidePanelComponent', () => {
         MockComponent(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -168,6 +177,10 @@ describe('AutocountSidePanelComponent', () => {
         {
           provide: CropImageService,
           useValue: cropImageService,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -437,41 +450,15 @@ describe('AutocountSidePanelComponent', () => {
 
     describe('generatePatternDataUrl', () => {
       it(`should not generate image url for undefined search result`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([null]);
+        autocountFacade.activeDrawingSearches$ = of(undefined);
 
         initComponent();
         flush();
 
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+        expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
 
-      it(`should not generate image url if the search has no url`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{} as SearchResult]);
-
-        initComponent();
-        flush();
-
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-      }));
-
-      it(`should not generate image url if the search has not matches`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url' } as SearchResult]);
-        initComponent();
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-
-        flush();
-      }));
-
-      it(`should not generate image url if the search has empty matches`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url', matches: [] } as SearchResult]);
-
-        initComponent();
-        flush();
-
-        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-      }));
-
-      it(`should generate image url for search result`, fakeAsync(() => {
+      it(`should call cropImageService for pattern data URL generation`, fakeAsync(() => {
         const searchResult = {
           searchId: 'searchId:1',
           url: 'test-Url',
@@ -488,11 +475,7 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(
-          [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
-          searchResult.url,
-          0
-        );
+        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined);
       }));
     });
   });
@@ -808,5 +791,16 @@ describe('AutocountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+  });
+
+  describe('getSearchTitle()', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should call SearchResultService to get title of search result', () => {
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+    });
   });
 });
