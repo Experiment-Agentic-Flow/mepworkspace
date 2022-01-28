@@ -71,6 +71,7 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     detachedWindows: false,
     fakeLinked: false,
+    debugTools: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
