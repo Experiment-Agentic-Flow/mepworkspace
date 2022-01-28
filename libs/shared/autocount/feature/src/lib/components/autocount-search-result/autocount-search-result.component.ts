@@ -13,7 +13,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
-import * as _ from 'lodash';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
@@ -48,7 +47,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private cropImageService: CropImageService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
-    this.selectedMatches$ = this.autocountFacade.matchesSelected$;
+    this.selectedMatches$ = this.autocountFacade.selectedMatches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
 
@@ -75,7 +74,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
         }
 
-        this.matches = _.cloneDeep(this.searchResult.matches);
+        this.matches = this.searchResult.matches.map((match) => ({ ...match }));
         this.sortAndFilterMatches(this.matches);
         this.addImages(this.matches);
 

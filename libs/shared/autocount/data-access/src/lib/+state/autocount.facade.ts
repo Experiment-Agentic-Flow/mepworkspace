@@ -14,7 +14,7 @@ export class AutocountFacade {
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
-  matchesSelected$ = this.store.select(AutocountSelectors.getSelectedMatches);
+  selectedMatches$ = this.store.select(AutocountSelectors.getSelectedMatches);
 
   constructor(private store: Store<AutocountPartialState>) {}
 

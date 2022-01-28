@@ -61,8 +61,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -83,8 +81,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -105,8 +101,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -127,8 +121,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
       ],
       rotations: [],
@@ -529,27 +521,6 @@ describe('AutocountSidePanelComponent', () => {
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({ searchId: searchResult.searchId });
     }));
 
-    it('should call cropImageService.getDataUrls for each match', fakeAsync(() => {
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
-
-      component.onShowSearchResult(searchResult);
-      fixture.detectChanges();
-
-      searchResult.matches.forEach((match) => {
-        const patternSearchArea: PatternSearchArea[] = [
-          {
-            patternHeight: match.height,
-            patternWidth: match.width,
-            patternX: match.centerX,
-            patternY: match.centerY,
-          },
-        ];
-
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100);
-      });
-
-      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({ searchId: searchResult.searchId });
-    }));
   });
 
   describe('deleteSearchResult()', () => {
@@ -647,8 +618,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -669,8 +638,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -691,8 +658,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
         {
           innerX: 20,
@@ -713,8 +678,6 @@ describe('AutocountSidePanelComponent', () => {
           height: 10,
           width: 10,
           counted: true,
-          selected: false,
-          imgDataURL: '',
         },
       ];
       subSearchResult = {
@@ -739,48 +702,7 @@ describe('AutocountSidePanelComponent', () => {
       expect(showAutoCountSearchResultSpy).not.toHaveBeenCalled();
       expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
     });
-
-    it('should call cropImageService.getDataUrls for each match', fakeAsync(() => {
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
-
-      component.onShowSubSearchResult('searchId', subSearchResult);
-
-      tick();
-
-      subSearchResult.matches.forEach((match) => {
-        const patternSearchArea: PatternSearchArea[] = [
-          {
-            patternHeight: match.height,
-            patternWidth: match.width,
-            patternX: match.centerX,
-            patternY: match.centerY,
-          },
-        ];
-
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100);
-        expect(match.imgDataURL).toBe('__test__');
-      });
-
-      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({
-        searchId: 'searchId',
-        subSearchId: subSearchResult.searchId,
-      });
-    }));
-
-    it("should not generate match's image if it is generated", fakeAsync(() => {
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
-
-      subSearchResult.matches.forEach((match, index) => (match.imgDataURL = 'image_path_' + index));
-      component.onShowSubSearchResult('searchId', subSearchResult);
-
-      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
-
-      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({
-        searchId: 'searchId',
-        subSearchId: subSearchResult.searchId,
-      });
-    }));
-
+  
     it('should emit onShowSearchResult', fakeAsync(() => {
       const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
 

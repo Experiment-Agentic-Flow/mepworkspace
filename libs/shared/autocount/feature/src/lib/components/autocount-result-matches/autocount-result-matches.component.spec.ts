@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match } from '@hcworkspace/shared/autocount/model';
+import { MatchExtended } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
@@ -43,7 +43,7 @@ describe('AutocountResultMatchesComponent', () => {
   });
 
   describe('toggleSelected', () => {
-    let searchMatches: Match[];
+    let searchMatches: MatchExtended[];
 
     beforeEach(() => {
       searchMatches = [
@@ -153,7 +153,12 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.lastClicked).toEqual(index);
-      expect(component.matches[index].selected).toBeFalsy();
+      expect(autocountFacade.changeMatchSelection).toHaveBeenCalledWith(
+        component.matches[index].className,
+        false,
+        component.searchId,
+        component.subSearchId
+      );
     });
 
     it('should toggle selected status for multiple matches onClick when shift key is pressed', () => {
@@ -171,7 +176,12 @@ describe('AutocountResultMatchesComponent', () => {
       expect(component.lastClicked).toEqual(index);
 
       for (let i = 0; i <= index; i++) {
-        expect(component.matches[i].selected).toBeFalsy();
+        expect(autocountFacade.changeMatchSelection).toHaveBeenCalledWith(
+          component.matches[i].className,
+          false,
+          component.searchId,
+          component.subSearchId
+        );
       }
 
       index = 1;
@@ -181,14 +191,19 @@ describe('AutocountResultMatchesComponent', () => {
       expect(component.lastClicked).toEqual(index);
 
       for (let i = 0; i < index; i++) {
-        expect(component.matches[i].selected).toBeFalsy();
+        expect(autocountFacade.changeMatchSelection).toHaveBeenCalledWith(
+          component.matches[i].className,
+          false,
+          component.searchId,
+          component.subSearchId
+        );
       }
     });
   });
 
   describe('onDefineSecondarySearchArea()', () => {
     it('should emit defineSecondarySearchArea', () => {
-      const match: Match = {
+      const match: MatchExtended = {
         innerX: 20,
         innerY: 20,
         levelName: '',
@@ -220,7 +235,7 @@ describe('AutocountResultMatchesComponent', () => {
   });
 
   describe('onDeleteMatch', () => {
-    let searchMatches: Match[];
+    let searchMatches: MatchExtended[];
 
     beforeEach(() => {
       searchMatches = [
