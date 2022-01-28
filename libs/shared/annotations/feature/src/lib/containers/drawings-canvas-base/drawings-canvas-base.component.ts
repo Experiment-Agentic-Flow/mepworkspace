@@ -322,13 +322,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
 
         if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
-          console.log('drawing changed');
           const connectedLineTool = this.toolsProvider.connectedLine;
           connectedLineTool.tool['continuedRun'] = true;
           connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
           this.setActiveCommand(connectedLineTool);
-        }else{
-          console.log('drawing not changed!!!');
         }
       });
     this.stateService.selectedEstimateId$
@@ -820,7 +817,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.continueRunCallBack:
-        console.log("continueRunCallBack", event.data?.runInfo);
         this.activateMultiPageRun(event.data.runInfo);
         this.canvasCallback.emit(event);
         break;      
