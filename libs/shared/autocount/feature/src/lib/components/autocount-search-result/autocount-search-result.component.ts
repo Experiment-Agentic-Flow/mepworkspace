@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import {
   Match,
-  MatchWithImage,
+  MatchExtended,
   SearchResult,
   ResultsToDraw,
   SecondarySearchArea,
@@ -27,7 +27,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
-  filteredMatches: MatchWithImage[] = [];
+  filteredMatches: MatchExtended[] = [];
   searchId: string;
   subSearchId: string;
   dateTimeFormat: string;
@@ -39,7 +39,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
   private selectedMatches$: Observable<SelectedMatch[]>;
-  private matches: MatchWithImage[] = [];
+  private matches: MatchExtended[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -75,7 +75,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
         }
 
-        this.matches = _.cloneDeep(searchResult.matches);
+        this.matches = _.cloneDeep(this.searchResult.matches);
         this.sortAndFilterMatches(this.matches);
         this.addImages(this.matches);
 
@@ -85,9 +85,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       }
     });
 
-    this.selectedMatches$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
-      items.forEach((matchSelected) => {
-        const match = this.filteredMatches.find((item) => item.className === matchSelected.className);
+    this.selectedMatches$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedMatches) => {
+      selectedMatches.forEach((matchSelected) => {
+        const match = this.filteredMatches.find((match) => match.className === matchSelected.className);
         if (match) {
           match.selected = matchSelected.selected;
         }
@@ -95,7 +95,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     });
   }
 
-  private addImages(matches: MatchWithImage[]) {
+  private addImages(matches: MatchExtended[]) {
     matches.forEach((match) => {
       const patternSearchAreaArray = [
         {
@@ -111,7 +111,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     });
   }
 
-  private sortAndFilterMatches(matches: MatchWithImage[]) {
+  private sortAndFilterMatches(matches: MatchExtended[]) {
     this.filteredMatches = matches.filter((match) => !match.counted);
     this.filteredMatches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
     this.remainingSelectionCount = this.filteredMatches.length;

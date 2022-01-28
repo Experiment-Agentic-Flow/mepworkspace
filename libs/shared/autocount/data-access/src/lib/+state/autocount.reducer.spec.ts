@@ -1,6 +1,7 @@
 import { SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import {
   changeMatchSelection,
+  changeMatchSelectionByConfidence,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -419,11 +420,6 @@ describe('Autocount Reducer', () => {
             className: 'match1',
             selected: false,
           },
-          {
-            searchId: 'search-Id2',
-            className: 'match2',
-            selected: false,
-          },
         ],
       } as AutocountState;
     });
@@ -448,16 +444,135 @@ describe('Autocount Reducer', () => {
         changeMatchSelection({ searchId: 'search-Id3', className: 'match2', isSelected: true })
       );
 
-      expect(result.selectedMatches.length).toEqual(state.selectedMatches.length + 1);
+      expect(result.selectedMatches.length).toEqual(1);
+      expect(result.selectedMatches[0]).toEqual({
+        searchId: 'search-Id3',
+        subSearchId: undefined,
+        className: 'match2',
+        selected: true,
+      });
+    });
+  });
+
+  describe('on changeMatchSelectionByConfidence', () => {
+    let state;
+    beforeEach(() => {
+      state = {
+        selectedMatches: [
+          {
+            searchId: 'search-Id1',
+            className: 'match1',
+            selected: false,
+            subSearchId: undefined,
+          },
+        ],
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            name: 'new search 1',
+            matches: [
+              { className: 'match1', confidence: 1 },
+              { className: 'match2', confidence: 0.91 },
+              { className: 'match3', confidence: 0.8 },
+            ],
+            subSearches: [
+              {
+                searchId: 'sub-search-Id1',
+                name: 'new sub-search 1',
+                matches: [
+                  { className: 'match1', confidence: 1 },
+                  { className: 'match2', confidence: 0.91 },
+                  { className: 'match3', confidence: 0.8 },
+                ],
+              },
+            ],
+          },
+          {
+            searchId: 'search-Id2',
+            name: 'new search 2',
+            matches: [
+              { className: 'match1', confidence: 1 },
+              { className: 'match2', confidence: 0.91 },
+              { className: 'match3', confidence: 0.8 },
+            ],
+          },
+        ],
+      } as AutocountState;
     });
 
-    it('should not change selection if match not found', () => {
+    it('should change or create selected matches and set selection flag in accordance with confidence', () => {
       const result = autocountReducer(
         state,
-        changeMatchSelection({ searchId: 'search-Id1', className: 'match4', isSelected: true })
+        changeMatchSelectionByConfidence({ confidence: 90, searchId: 'search-Id1' })
       );
 
-      expect(result.activeDrawingSearches).toEqual(state.activeDrawingSearches);
+      expect(result.selectedMatches.length).toEqual(3);
+      expect(result.selectedMatches[0]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: undefined,
+        className: 'match1',
+        selected: true,
+      });
+      expect(result.selectedMatches[1]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: undefined,
+        className: 'match2',
+        selected: true,
+      });
+      expect(result.selectedMatches[2]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: undefined,
+        className: 'match3',
+        selected: false,
+      });
+    });
+
+    it('should change or create selected matches and set selection flag in accordance with confidence in subserach', () => {
+      const result = autocountReducer(
+        state,
+        changeMatchSelectionByConfidence({ confidence: 90, searchId: 'search-Id1', subSearchId: 'sub-search-Id1' })
+      );
+
+      expect(result.selectedMatches.length).toEqual(3);
+      expect(result.selectedMatches[0]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: 'sub-search-Id1',
+        className: 'match1',
+        selected: true,
+      });
+      expect(result.selectedMatches[1]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: 'sub-search-Id1',
+        className: 'match2',
+        selected: true,
+      });
+      expect(result.selectedMatches[2]).toEqual({
+        searchId: 'search-Id1',
+        subSearchId: 'sub-search-Id1',
+        className: 'match3',
+        selected: false,
+      });
+    });
+
+    it('should not change selected matches if not find active search', () => {
+      state = {
+        selectedMatches: [
+          {
+            searchId: 'search-Id1',
+            className: 'match1',
+            selected: false,
+            subSearchId: undefined,
+          },
+        ],
+        activeDrawingSearches: [],
+      } as AutocountState;
+
+      const result = autocountReducer(
+        state,
+        changeMatchSelectionByConfidence({ confidence: 90, searchId: 'search-Id1' })
+      );
+
+      expect(result.selectedMatches).toEqual(state.selectedMatches);
     });
   });
 
