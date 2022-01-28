@@ -98,6 +98,7 @@
       "noScale": "No Scale"
     },
     "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings"
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing."
   }
 }

@@ -2,9 +2,11 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -35,7 +37,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
-    private cropImageService: CropImageService
+    private cropImageService: CropImageService,
+    private searchResultService: SearchResultService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
@@ -178,25 +181,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.repeatSearchClicked.emit();
   }
 
-  private generatePatternDataUrl(search: SearchResult): void {
-    if (!search || !search.url || !search.matches || search.matches.length < 1) {
-      return;
-    }
-
-    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
-      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
-    });
-
-    const area = <PatternSearchArea>{
-      patternWidth: search.width,
-      patternHeight: search.height,
-      patternX: match.centerX,
-      patternY: match.centerY,
-    };
-
-    this.cropImageService.getDataUrls([area], search.url, 0).then((imageUrls) => {
-      this.patternDataUrls[search.searchId] = imageUrls[0];
-    });
+  async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
+    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(search, subSearchId);
   }
 
   onSelectionChanged(e) {
@@ -211,5 +197,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
   }
 }

@@ -1,4 +1,4 @@
-import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -96,7 +96,7 @@ export default class PolygonTool {
 
       line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
         let calcLength = 0;
         if (options.detailScaleMultiplier) {

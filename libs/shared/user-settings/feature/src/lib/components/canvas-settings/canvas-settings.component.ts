@@ -34,9 +34,9 @@ export class CanvasSettingsComponent implements OnChanges {
     }
   }
 
-  createFormObject() {
+  createFormObject() {  
     this.canvasSettingsForm = this.formBuilder.group({
-      verticalLength: [this.canvasSettingsViewModel.verticalLength, [Validators.required]],
+      verticalLength: [this.canvasSettingsViewModel.verticalLength],
       adderValue: [{ value: this.canvasSettingsViewModel.adderValue, disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false }, [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(\.[0-9]{1,2})?$'), Validators.min(0)]],
       showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas],
       showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength],
@@ -49,7 +49,7 @@ export class CanvasSettingsComponent implements OnChanges {
   formValuesChanges() {   
     this.canvasSettingsForm.valueChanges
       .pipe(distinctUntilChanged(), debounceTime(1000))
-      .subscribe(data => {
+      .subscribe(data => { 
         if (this.canvasSettingsForm.invalid) { return; }
          this.canvasSettingsChanged.emit({ value: { canvasSettings: this.canvasSettingsForm.value } })
       });
