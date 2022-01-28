@@ -31,3 +31,6 @@ export const renewLicenseSuccess = createAction(
   props<{ license: TrimbleLicense }>()
 );
 export const renewLicenseFailure = createAction('[License] Renew License Failure', props<{ error: any }>());
+export const deleteLicense = createAction('[License] Delete License', props<{ licenseId: string }>());
+export const deleteLicenseSuccess = createAction('[License] Delete License Success');
+export const deleteLicenseFailure = createAction('[License] Delete License Failure', props<{ error: any }>());
