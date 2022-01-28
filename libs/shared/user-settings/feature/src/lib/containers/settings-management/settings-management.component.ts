@@ -22,6 +22,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
   enableStylesFeature$: Observable<boolean>;
+  enableSymbolPointsFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
 
@@ -35,6 +36,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
+    this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
     this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
     this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
     this.enableKeyboardShortcutsFeature$ = this.stateService.enableKeyboardShortcutsFeature$;
@@ -52,12 +54,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     });
     combineLatest([this.stateService.enableAddersElevationFeature$,
     this.stateService.enablePolarModeSettingsfeature$,
-    this.stateService.enableShowOnDrawingFeature$,
-    this.stateService.enableSymbolPointsFeature$])
+    this.stateService.enableShowOnDrawingFeature$])
       .pipe(
         takeWhile(() => this.alive)
-      ).subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature, enableSymbolPointsFeature]) => {
-        if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature || enableSymbolPointsFeature) {
+      ).subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature]) => {
+        if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature) {
           this.tabs.push({
             name: 'canvasSettings.userSettings',
             disabled: false,
@@ -79,6 +80,16 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
           name: 'canvasSettings.stylesSettings',
           disabled: false,
           template: 'stylesList'
+        });
+      }
+    });
+
+    this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableSymbolPointsFeature => {
+      if (enableSymbolPointsFeature) {
+        this.tabs.push({
+          name: 'canvasSettings.symbolPointsSettings',
+          disabled: false,
+          template: 'symbolPoints'
         });
       }
     });
