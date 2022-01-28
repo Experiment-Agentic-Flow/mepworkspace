@@ -400,7 +400,7 @@ const filtersReducer = createReducer(
         UserConfig.UseTopazV3
           ? PropertyMapping.productClassToCategory(
               editComponent.product.class.toLowerCase(),
-              editComponent.product.class.toLowerCase()
+              editComponent.product.type.toLowerCase()
             )
           : editComponent.attributeSets.item.data.category.toLowerCase()
       ),
