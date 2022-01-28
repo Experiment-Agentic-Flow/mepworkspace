@@ -38,8 +38,7 @@ export const environment: IEnvironment = {
   ],
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
 
-  // estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
-  estimateDataURI: 'http://localhost:50013/estimatedata/estimate',
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
