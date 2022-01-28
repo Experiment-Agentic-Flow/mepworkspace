@@ -1,29 +1,58 @@
 import { CanvasStyleProperties, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+
 import { Observable } from 'rxjs';
 
+
+
 export abstract class StateService {
+
   abstract lcFeatures$: Observable<boolean>;
+
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
+
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
+
   abstract enableDimensionTool$: Observable<boolean>;
+
+  abstract enableArrowTool$: Observable<boolean>;
+
   abstract enableDrawingCompare$: Observable<boolean>;
+
   abstract enableHighlighterTool$: Observable<boolean>;
+
   abstract enableRectangularWorkspaceTool$: Observable<boolean>;
+
   abstract enablePolygonWorkspaceTool$: Observable<boolean>;
+
   abstract enableManualCountTool$: Observable<boolean>;
+
   abstract enableLengthTool$: Observable<boolean>;
+
   abstract enableAutoCountTool$: Observable<boolean>;
+
   abstract enableStyles$: Observable<boolean>;
+
   abstract enableLayers$: Observable<boolean>;
+
   abstract polarSettings$: Observable<PolarSettings>;
+
   abstract enablePolarModeTool$: Observable<boolean>;
+
   abstract selectedOrDefaultStyle$: Observable<CanvasStyleProperties>;
+
   abstract enableAddersElevation$: Observable<boolean>;
+
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableInsertPoint$: Observable<boolean>;
+
   abstract canvasSettings$: Observable<CanvasSettings>;
+
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
   abstract showPointText$: Observable<string>;
+  abstract selectedDrawing$: Observable<Drawing>;
+  abstract enableDebugTool$: Observable<boolean>;
+  abstract enableManualLinkedCountTool$: Observable<boolean>;
 }

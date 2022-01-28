@@ -34,6 +34,7 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     dimensionTool: false,
+    arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
@@ -55,6 +56,7 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    debugTools: false
   },
   logRocketKey: 'nrtgow/truest',
 

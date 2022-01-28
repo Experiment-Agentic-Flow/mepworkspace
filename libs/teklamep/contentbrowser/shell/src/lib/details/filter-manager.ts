@@ -1,22 +1,9 @@
-import {
-  AdditionalFilter,
-  ContentDataService,
-  diametersSortingFunction,
-  displayDnDiameters,
-  displayInchesDiameters,
-  displayMilimetersDiameters,
-  dnUnit,
-  FilterProperties,
-  inchesDataBaseExtension,
-  inchUnit,
-  mmUnit,
-  sortAlphabeticallyWithNumbersFunction,
-} from '@hcworkspace/teklamep/contentbrowser/util';
-import {
-  ComponentPropertyPathConstants,
-  PropertyConstants,
-  PropertyPath,
-} from '@hcworkspace/teklamep/shared/content-service';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ComponentPropertyPathConstants, PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { Guid } from 'guid-typescript';
 import { Observable, Subject } from 'rxjs';
@@ -25,18 +12,12 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
 
-class FiltersLabelsConstants {
-  static Manufacturers = 'manufacturers';
-  static ProductSeries = 'productSeries';
-  static Diameters = 'diameters';
-}
-
 export class FilterManager {
   UpdateAvailableFiltersSubject = new Subject<any>();
   selectedPropertyFilters: SelectedPropertyFilter[] = [];
+  readonly dataService: ContentDataService;
+  readonly filterProperties: FilterProperties;
   private readonly filterData: FilterData;
-  private readonly dataService: ContentDataService;
-  private readonly filterProperties: FilterProperties;
   private readonly contentBrowserFacade: ContentBrowserFacade;
 
   constructor(
@@ -103,6 +84,60 @@ export class FilterManager {
         resetFilters: false,
       });
     }
+  }
+
+  /**
+   * Function used to create a dropdown filter
+   * @param filterType The filter the dropdown filter
+   * @param filterLabel The label shown above the filter
+   * @param propertyName The property name added in filterProperties
+   * @param filterPropertyName The property name used to filter in data service
+   * @param propertyPath The property path
+   * @param filterItemsAreGrouped
+   * @param filteritemsGroupSortedDescending
+   * @param getDataFunction
+   * @param sortFunction
+   * @param getGroupNameFunction
+   * @param getDisplayNameFunction
+   */
+  createDropdownFilter(
+    filterType: FilterType.CheckboxDropdown | FilterType.SearchDropdown,
+    filterLabel: string,
+    propertyName: string,
+    filterPropertyName: string,
+    propertyPath: PropertyPath,
+    filterItemsAreGrouped: boolean,
+    filteritemsGroupSortedDescending: boolean,
+    getDataFunction: Observable<any>,
+    sortFunction: (array: any[]) => any[] = (array) => array.sort(),
+    getGroupNameFunction: (item: string) => string = () => undefined,
+    getDisplayNameFunction: (item: string) => string = (item) => item
+  ) {
+    const dropdownFilter = new CbDropdownFilter(
+      filterType,
+      filterLabel,
+      propertyPath,
+      filterItemsAreGrouped,
+      filteritemsGroupSortedDescending
+    );
+    this.subscribeDropdownFilter(
+      dropdownFilter,
+      getDataFunction,
+      sortFunction,
+      getGroupNameFunction,
+      getDisplayNameFunction
+    );
+    if (!this.isProductProperty(propertyPath)) {
+      this.filterProperties.additionalFilters.push(
+        new AdditionalFilter(propertyName, filterPropertyName, propertyPath)
+      );
+    }
+
+    this.filterData.dataSource.push(dropdownFilter);
+  }
+
+  private isProductProperty(propertyPath: PropertyPath) {
+    return propertyPath.path.startsWith('product');
   }
 
   private subscribeDropdownFilter(
@@ -176,103 +211,5 @@ export class FilterManager {
         return isValid;
       })
       .map((element) => this.dataService.getProperty(element, property));
-  }
-
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-  //-----------------------------------------------------------------------COMMON FILTERS------------------------------------------------------------
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-
-  private createManufacturersFilter() {
-    const manufacturersDropdownFilter = new CbDropdownFilter(
-      FilterType.CheckboxDropdown,
-      FiltersLabelsConstants.Manufacturers,
-      ComponentPropertyPathConstants.ManufacturerNamePath
-    );
-    this.subscribeDropdownFilter(
-      manufacturersDropdownFilter,
-      this.dataService.getAllManufacturersForFilters(this.filterProperties)
-    );
-
-    this.filterData.dataSource.push(manufacturersDropdownFilter);
-  }
-
-  private createProductSeriesFilter() {
-    const productSeriesDropdownFilter = new CbDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.ProductSeries,
-      ComponentPropertyPathConstants.productSeriesPath
-    );
-    this.subscribeDropdownFilter(
-      productSeriesDropdownFilter,
-      this.dataService.getAllPropertyValues(this.filterProperties, ComponentPropertyPathConstants.productSeriesPath),
-      sortAlphabeticallyWithNumbersFunction
-    );
-    this.filterProperties.additionalFilters.push(
-      new AdditionalFilter(
-        PropertyConstants.productSeries,
-        PropertyConstants.stabiFilterProductSeries,
-        ComponentPropertyPathConstants.productSeriesPath
-      )
-    );
-
-    this.filterData.dataSource.push(productSeriesDropdownFilter);
-  }
-
-  private createDiametersFilter() {
-    const diametersDropdownFilter = new CbDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Diameters,
-      ComponentPropertyPathConstants.diameter1DescriptionPath,
-      true,
-      true
-    );
-    this.subscribeDropdownFilter(
-      diametersDropdownFilter,
-      this.dataService.getAllPropertyValues(
-        this.filterProperties,
-        ComponentPropertyPathConstants.diameter1DescriptionPath
-      ),
-      diametersSortingFunction,
-      (item) => (item.includes(dnUnit) ? dnUnit : item.includes(inchesDataBaseExtension) ? inchUnit : mmUnit),
-      (item) =>
-        item.includes(dnUnit)
-          ? displayDnDiameters(item)
-          : item.includes(inchesDataBaseExtension)
-          ? displayInchesDiameters(item)
-          : displayMilimetersDiameters(item)
-    );
-    this.filterProperties.additionalFilters.push(
-      new AdditionalFilter(
-        PropertyConstants.diameter1Description,
-        PropertyConstants.stabiFilterDiameter1Description,
-        ComponentPropertyPathConstants.diameter1DescriptionPath
-      )
-    );
-
-    this.filterData.dataSource.push(diametersDropdownFilter);
-  }
-
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-  //------------------------------------------------------------------------VALVE FILTERS------------------------------------------------------------
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-
-  createValveFilters() {
-    if (this.filterProperties.manufacturers && !this.filterProperties.manufacturers.length) {
-      this.createManufacturersFilter();
-    }
-    this.createProductSeriesFilter();
-    this.createDiametersFilter();
-  }
-
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-  //------------------------------------------------------------------------PUMP FILTERS------------------------------------------------------------
-  //-------------------------------------------------------------------------------------------------------------------------------------------------
-
-  createPumpFilters() {
-    if (this.filterProperties.manufacturers && !this.filterProperties.manufacturers.length) {
-      this.createManufacturersFilter();
-    }
-    this.createProductSeriesFilter();
-    this.createDiametersFilter();
   }
 }

@@ -201,6 +201,48 @@ describe('License Reducer', () => {
     });
   });
 
+  describe('Renew License', () => {
+    it('renewLicense should set loaded to false and license to null', () => {
+      const action = LicenseActions.renewLicense({ licenseId: 'test' });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
+      expect(newState.license).toBeNull();
+    });
+
+    it('renewLicenseSuccess should set loaded to true and license to action payload', () => {
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const action = LicenseActions.renewLicenseSuccess({ license: testLicense });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.license).toEqual(testLicense);
+      expect(newState.loaded).toBeTruthy();
+    });
+  });
+
+  describe('Delete License', () => {
+    it('deleteLicenseSuccess should set loaded to false and license to null', () => {
+      const action = LicenseActions.deleteLicenseSuccess();
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.loaded).toBeFalsy();
+      expect(newState.license).toBeNull();
+    });
+  });
+
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
