@@ -24,7 +24,6 @@ export interface AutocountState {
   deletedSearchIds: Array<string>;
   deletedSubSearchIds: Array<string>;
   selectedSearchId: string;
-  selectedSubSearchId: string;
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
   selectedMatches: SelectedMatch[];
@@ -40,7 +39,6 @@ export const initialState: AutocountState = {
   deletedSearchIds: [],
   deletedSubSearchIds: [],
   selectedSearchId: null,
-  selectedSubSearchId: null,
   isTranslationLoaded: false,
   isCountedUpdated: false,
   selectedMatches: [],
@@ -139,9 +137,14 @@ const reducer = createReducer(
     return state;
   }),
   on(changeMatchSelection, (state, action) => {
-    const selectedMatches = _.cloneDeep(state.selectedMatches);
-    const match = createOrGetExistingSelectedMatch(selectedMatches, action.className, action.searchId, action.subSearchId);   
-    match.selected = action.isSelected;    
+    const selectedMatches = cloneOrClearSelectedMatches(state.selectedMatches, action.searchId, action.subSearchId);
+    const match = createOrGetExistingSelectedMatch(
+      selectedMatches,
+      action.className,
+      action.searchId,
+      action.subSearchId
+    );
+    match.selected = action.isSelected;
     state = {
       ...state,
       selectedMatches: selectedMatches,
@@ -149,11 +152,16 @@ const reducer = createReducer(
     return state;
   }),
   on(changeMatchSelectionByConfidence, (state, action) => {
-    const selectedMatches = _.cloneDeep(state.selectedMatches);
+    const selectedMatches = cloneOrClearSelectedMatches(state.selectedMatches, action.searchId, action.subSearchId);
     const activeSearch = getActiveSerach(state.activeDrawingSearches, action.searchId, action.subSearchId);
     if (activeSearch) {
       activeSearch.matches.forEach((match) => {
-        const matchSelected = createOrGetExistingSelectedMatch(selectedMatches, match.className, action.searchId, action.subSearchId);
+        const matchSelected = createOrGetExistingSelectedMatch(
+          selectedMatches,
+          match.className,
+          action.searchId,
+          action.subSearchId
+        );
         const matchConfidence = match.confidence * 100;
         matchSelected.selected = matchConfidence >= action.confidence;
       });
@@ -222,12 +230,28 @@ function createOrGetExistingSelectedMatch(
   return selectedMatch;
 }
 
+function cloneOrClearSelectedMatches(
+  selectedMatches: SelectedMatch[],
+  searchId: string,
+  subSearchId?: string
+): SelectedMatch[] {
+  let result: SelectedMatch[] = [];
+  //selectedMatches should store only information about active search or subserach
+  //otherwise clean it
+  if (
+    selectedMatches.length > 0 &&
+    selectedMatches[0].searchId === searchId &&
+    selectedMatches[0].subSearchId === subSearchId
+  ) {
+    result = _.cloneDeep(selectedMatches);
+  }
+  return result;
+}
+
 function getActiveSerach(activeSearches: SearchResult[], searchId: string, subSearchId?: string): SearchResult {
   let activeSearch = activeSearches.find((search) => search.searchId === searchId);
-  if (activeSearch) {
-    if (subSearchId) {
-      activeSearch = activeSearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
-    }
+  if (activeSearch && subSearchId) {
+    activeSearch = activeSearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
   }
   return activeSearch;
 }

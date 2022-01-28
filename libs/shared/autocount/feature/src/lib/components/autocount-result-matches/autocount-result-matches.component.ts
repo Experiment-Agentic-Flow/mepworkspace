@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, MatchWithImage } from '@hcworkspace/shared/autocount/model';
+import { Match, MatchExtended } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
@@ -14,7 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class AutocountResultMatchesComponent {
   @Input() searchId: string;
   @Input() subSearchId?: string;
-  @Input() matches: MatchWithImage[];
+  @Input() matches: MatchExtended[];
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
   @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
 
