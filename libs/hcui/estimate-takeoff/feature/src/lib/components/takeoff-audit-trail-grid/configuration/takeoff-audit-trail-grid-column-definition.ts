@@ -51,11 +51,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         });
       });
 
-    // display the Origin column when isAutomaticFittingsEnabled is enabled
-    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
-      this.origin.visible = isAutomaticFittings;
-    })
-
     this.stateService.featureLineItemAttachments$.subscribe(isAttachmentsEnabled => {
       this.attachments.visible = isAttachmentsEnabled;
     });
@@ -215,7 +210,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
     allowSorting: true,
     allowFiltering: true,
-    calculateFilterExpression: this.originFilterExpression,  
+    calculateFilterExpression: this.originFilterExpression,
   });
 
   validateAssemblyQuantity(eventArg) {

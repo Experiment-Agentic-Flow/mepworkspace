@@ -347,24 +347,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     expect(result).toEqual('workBreakdown2');
   });
 
-  it('should set origin column visible:true when isAutomaticFittingsEnabled$ is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(true);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeTruthy();
-  });
-
-  it('should set origin column visible:false when isAutomaticFittingsEnabled$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(false);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeFalsy();
-  });
-
   describe('attachments', () => {
     it('should hide the attachments columns when attachments are not enabled', () => {
       const stateService = TestBed.inject(StateService);
