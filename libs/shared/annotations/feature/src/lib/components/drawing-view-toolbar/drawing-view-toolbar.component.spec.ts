@@ -65,6 +65,34 @@ describe('DrawingViewToolbarComponent', () => {
     });
   });
 
+  describe('OnInit', () => {
+    const mockTools = [{"id":"canvasToolPan"},{"id":"canvasToolZoomIn"},{"id":"canvasToolZoomOut"},{"id":"test"}];
+
+    it('should update the navigationTools which will contain pan, zoom-in and zoom-out functionality for drawing compare ', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
+      const fixture = TestBed.createComponent(DrawingViewToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isInDrawingCompareMode = true;
+
+      component.ngOnInit();
+
+      expect(component.navigationTools.length).toEqual(3);
+    });
+
+    it('should contain all the navigationTools when not in drawing compare mode ', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
+      const fixture = TestBed.createComponent(DrawingViewToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isInDrawingCompareMode = false;
+
+      component.ngOnInit();
+
+      expect(component.navigationTools.length).toEqual(4);
+    });
+  });
+
   describe('onToolSelected', () => {
     it('should emit toolSelected', () => {
       const emitSpy = spyOn(component.toolSelected, 'emit');

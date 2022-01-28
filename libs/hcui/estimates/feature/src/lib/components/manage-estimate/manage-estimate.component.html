@@ -186,6 +186,7 @@
           <div class="form-group" *ngIf="isProjectSelectionEnabled">
             <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
             <ng-select
+              #estimateProjectSelector
               id="estimateProjects"
               class="estimate-project-select"
               [items]="projects"
@@ -199,6 +200,12 @@
               (change)="onSelectionChanged($event)"
               [class.ng-invalid]="showWarningForInvalidProject"
             >
+            <ng-template ng-footer-tmp>
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onCreateNewProjectOptionClicked()">
+                <i class="ticons ticons-add small-icon"></i>
+                <span>{{ t('mepEstimates.createNewProject') }}</span>
+              </button>
+            </ng-template>
             </ng-select>
             <label class="theme-input-error-message" *ngIf="showWarningForInvalidProject">
               {{ t('mepEstimates.requiredProject') }}
