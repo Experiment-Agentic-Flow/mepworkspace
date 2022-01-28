@@ -303,9 +303,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject("");
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
 
-    activeCanvasService.multiPageRunInprogress$ = of(false);
-    activeCanvasService.previousRunInfo$ = of();
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -2832,9 +2829,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'previousRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
-      spyOnProperty(canvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       spyOn(component, "setActiveCommand");
 
@@ -2852,9 +2848,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "Not Set" });
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'previousRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
-      spyOnProperty(canvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
+      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       spyOn(component, "setActiveCommand");
 
@@ -2868,9 +2863,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'previousRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
-      spyOnProperty(canvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
+      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       spyOn(component, "setActiveCommand");
 
@@ -2883,12 +2877,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
       component.isMultiPageRunDrawingChanged = false;
       component.alive = true;
+      component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' })
       const stateService = TestBed.inject(StateService);
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: "some-id" })
-      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable() ;
-
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      canvasService.previousRunInfo$ = of(<any>{ revisionId: 'some-id' })
+      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable() ;      
       
       fixture.detectChanges();
       component.ngOnInit();
@@ -2901,11 +2893,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
       component.isMultiPageRunDrawingChanged = true;
       component.alive = true;
+      component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' })
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
-
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      canvasService.previousRunInfo$ = of(<any>{ revisionId: 'drawing-id' })
       
       fixture.detectChanges();
       component.ngOnInit();
@@ -4235,7 +4225,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('multiPageRun', () => {
+  describe('multiPageRun', () => {   
+
+    beforeEach(() => {
+      component.multiPageRunInprogress$ = of(false);
+      component.currentMultiPageRunInfo$ = of();
+    });
+
     it(`should set isMultiPageRunPanelOpen as true when activateMultiPageRunTool() is invoked`, () => {
       const operationSpy = spyOn(component.drawingTab, 'openDrawingSelector');
 

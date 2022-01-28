@@ -664,7 +664,8 @@ describe('ConnectedLineTool', () => {
           baseVertexStroke: 'baseVertexStroke',
           strokeWidth: 'strokeWidth',
           opacity: 1,
-          multiPageId: 'multipagerunId'
+          multiPageId: 'multipagerunId',
+          groupId: 'mockGroupId'
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -700,6 +701,7 @@ describe('ConnectedLineTool', () => {
           linkRevisionId: mockRunInfo.revisionId,
           linkDrawingName: mockRunInfo.drawingName,
           linkPointId: mockRunInfo.linkPointId,
+          linkGroupId: mockRunInfo.groupId,
           linkLength: 23,
           linkCount: 15,
           thisLength: 0,
@@ -1048,12 +1050,14 @@ describe('ConnectedLineTool', () => {
         thisDrawingName: undefined,
         thisLength: 1,
         thisRevisionId: undefined,
+        linkGroupId: undefined
       });
 
       expect(lastCircle.multiDrawingLink).toEqual({
         linkRevisionId: 'PENDING',
         linkDrawingName: 'PENDING',
         linkPointId: 'PENDING',
+        linkGroupId: 'PENDING',
         linkLength: 0,
         linkCount: 0,
         thisRevisionId: ActiveCanvas.drawingId,
