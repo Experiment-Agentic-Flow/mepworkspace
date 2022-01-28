@@ -1,0 +1,69 @@
+@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleStyles/buttons.scss';
+
+#groupingContainer {
+  width: 280px;
+}
+
+.grouping-heading {
+  padding-left: 8px;
+  padding-top: 10px;
+  height: 44px;
+  background-color: $col_gray_light;
+  color: $col_gray_8;
+}
+
+.grouping-details {
+  padding-bottom: 8px;
+}
+
+.grouping-item {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#addGroupingSelector {
+  height: 32px;
+}
+
+#addGroupingContainer {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top: 1px solid #ddd;
+
+  &.no-selected-group{
+    padding-bottom: 0px;
+    border-top: none;
+  }
+}
+
+#buttonContainer {
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+}
+
+// DX overrides...
+
+// Setting cursor doesn't work when :host used for some reason
+::ng-deep .dx-list-item {
+  cursor: default;
+}
+
+:host ::ng-deep .dx-list .dx-empty-message,
+.dx-list-item-content {
+  padding: 8px 0;
+}
+
+:host ::ng-deep .dx-list-item {
+  width: 100% !important;
+
+  .dx-list-item-content {
+    order: 2;
+    align-self: center;
+  }
+
+  .dx-list-reorder-handle-container {
+    order: 1;
+    align-self: left;
+  }
+}

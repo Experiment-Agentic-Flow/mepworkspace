@@ -229,7 +229,10 @@
     (onShowing)="onActionPopupShowing($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
-    <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
+
+    <div *dxTemplate="let data of 'content'">
+      <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
+    </div>
   </dx-popup>
 </div>
 

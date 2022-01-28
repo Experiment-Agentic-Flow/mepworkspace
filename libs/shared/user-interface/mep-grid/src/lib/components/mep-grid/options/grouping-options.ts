@@ -14,16 +14,21 @@ export interface dxGroupingOptions {
   };
 }
 
-export const defaultGroupingOptions: dxGroupingOptions = {
+export interface MEPGroupingOptions extends dxGroupingOptions {
+  onGroupingSelectionChanged?: (groupKeys: string[]) => void;
+}
+
+export const defaultGroupingOptions: MEPGroupingOptions = {
   autoExpandAll: false,
   contextMenuEnabled: false,
+  onGroupingSelectionChanged(groupKeys: string[]) {},
 };
 
 /**
  * Create default grouping options for the MEP Grid.
  * @param options: Grid group Options. Overlapping options will override their defaults.
  **/
-export const createGroupingOptions = (options?: Partial<dxGroupingOptions>): dxGroupingOptions => {
+export const createGroupingOptions = (options?: Partial<MEPGroupingOptions>): MEPGroupingOptions => {
   const newDefaultGroupingOptions = _.cloneDeep(defaultGroupingOptions);
   return { ...newDefaultGroupingOptions, ...options };
 };

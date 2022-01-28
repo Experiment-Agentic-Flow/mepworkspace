@@ -12,7 +12,6 @@ import {
 import { Router } from '@angular/router';
 import {
   amberCellNotificationOption,
-  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
@@ -20,6 +19,8 @@ import {
   MEPGridOptions,
   CustomizeExcelCellOptions,
   createScrollOptions,
+  addOrRemoveReadOnlyCSS,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -29,7 +30,7 @@ import {
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { concatMap, filter, map, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -45,7 +46,6 @@ import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
-import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
@@ -139,7 +139,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private filteringService: FilteringService,
-    private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade,
     private toastService: ToastService,
@@ -162,33 +161,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
       this.setupToolbarOptions();
-
-      this.groupingService.addGroups(
-        this.gridOptions.columns
-          .filter((column) => column.allowGrouping)
-          .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
-      );
     });
-
-    this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
-      tap((selectedGroupIds) => {
-        const isGroupingApplied = selectedGroupIds.length > 0;
-
-        if (this.gridOptions.editing.allowUpdating !== !isGroupingApplied) {
-          this.gridOptions.editing.allowUpdating = !isGroupingApplied;
-          this.gridOptions.columns
-            .filter((column) => column.allowEditing)
-            .forEach((column) => {
-              column.cssClass = addOrRemoveReadOnlyCSS(
-                this.gridOptions.editing.allowUpdating as boolean,
-                column.cssClass
-              );
-            });
-        }
-
-        this.requestOptions.groupKeys = [...selectedGroupIds];
-      })
-    );
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(
@@ -502,10 +475,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
   }
 
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -713,5 +688,26 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private toggleBusySpinner(isBusy: boolean) {
     this.isBusy = isBusy;
     this.cd.markForCheck();
+  }
+
+  private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.requestOptions.groupKeys = [...groupKeys];
+
+    const isGroupingApplied = groupKeys.length > 0;
+    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
+    const columns: MEPColumnOptions[] = this.mepGrid.dxGrid.instance.option('columns');
+
+    if (editingOptions.allowUpdating !== !isGroupingApplied) {
+      editingOptions.allowUpdating = !isGroupingApplied;
+      columns
+        .filter((column) => column.allowEditing)
+        .forEach((column) => {
+          this.mepGrid.dxGrid.instance.columnOption(
+            column.dataField,
+            'cssClass',
+            addOrRemoveReadOnlyCSS(editingOptions.allowUpdating, column.cssClass)
+          );
+        });
+    }
   }
 }
