@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  TemplateRef,
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -32,7 +33,7 @@ import { concatMap, filter, map, switchMap, take, takeUntil, tap, withLatestFrom
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import {
   Catalog,
@@ -52,8 +53,12 @@ import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-m
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
 import { ToastService } from '@hcworkspace/utils-common';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -76,6 +81,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() quoteContactFormChanged = new EventEmitter();
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
+  @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+
   gridOptions: MEPGridOptions;
   groupByColumns$;
   requestOptions: SummaryRequestOptions = {
@@ -89,6 +97,30 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
+
+  hideNotifications$: Observable<boolean>;
+  private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
+  );
+  private missingPriceItemsFiltered$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingPriceHeading') : ''))
+  );
+  private pricingUpdateItemsFiltered$ = this.summaryFacade.arePricingUpdateItemsFiltered$.pipe(
+    map((filtered) =>
+      filtered ? this.translocoService.translate('newSummary.notifications.pricingUpdateHeading') : ''
+    )
+  );
+  notificationFilteredLabel$ = combineLatest([
+    this.missingLaborItemsFiltered$,
+    this.missingPriceItemsFiltered$,
+    this.pricingUpdateItemsFiltered$,
+  ]).pipe(
+    map((filtered: string[]) => {
+      const filteredLabel = filtered.filter((filteredLabel) => !!filteredLabel);
+      return filteredLabel.length > 0 ? filteredLabel[0] : '';
+    })
+  );
+  hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
 
   private estimateId: string;
   private applicationId = 'mep'; // Need to inject this as a token
@@ -111,13 +143,20 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade,
     private toastService: ToastService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private notificationService: NotificationService
   ) {
     this.stateService.selectedEstimateId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimateId) => (this.estimateId = estimateId));
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
+  }
+
+  ngOnInit() {
+    this.hideNotifications$ = this.notificationService.notifications$.pipe(
+      map((notifications) => notifications.length === 0)
+    );
 
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -150,9 +189,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.requestOptions.groupKeys = [...selectedGroupIds];
       })
     );
-  }
 
-  ngOnInit() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -510,7 +547,28 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           })
         ),
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideNotifications$,
+        id: 'summary-notifications-toolbar-item',
+        imageSrc: 'assets/images/warning.svg',
+        location: 'before',
+        popupTemplateRef: this.notificationsTemplate,
+        showPopupOnClick: true,
+        tooltipText: this.translocoService.translate('newSummary.notifications.notificationsHeading'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        hideItem$: this.hideNotificationsFilteredLabel$,
+        id: 'summary-notifications-filter-applied-toolbar-item',
+        location: 'before',
+        htmlTemplateRef: this.notificationsFilterApplied,
+      },
     ];
+  }
+
+  clearNotificationsFilter() {
+    this.summaryFacade.clearNotificationsFilter();
   }
 
   private onGetPricesClicked() {
