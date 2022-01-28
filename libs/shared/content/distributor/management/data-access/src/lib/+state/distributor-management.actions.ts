@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
@@ -19,7 +19,7 @@ export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyD
 
 export const loadMyDistributorsSuccess = createAction(
   MyDistributorsActionTypes.LoadMyDistributorsSuccess,
-  props<{ payload: Distributor[] }>()
+  props<{ payload: MyDistributor[] }>()
 );
 
 export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);

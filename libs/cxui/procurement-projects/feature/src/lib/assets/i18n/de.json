@@ -10,6 +10,16 @@
     "distributorsGrid": {
       "name": "Lieferant",
       "accountId": "Konto-ID"
+    },
+    "bomListGrid": {
+      "bomName": "Stücklistenname",
+      "bomDescription": "Stücklistenbezeichnung",
+      "sourceType": "Quellentyp",
+      "createDate": "Erstellt am",
+      "createdBy": "Erstellt von",
+      "lastUpdatedDate": "Zuletzt aktualisiert",
+      "noData": "Keine Daten",
+      "dateFormat": "dd.MM.yyyy"
     }
   },
   "projects": "Projekte",
