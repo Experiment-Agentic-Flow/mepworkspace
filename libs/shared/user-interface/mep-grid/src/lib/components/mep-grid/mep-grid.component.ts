@@ -29,6 +29,7 @@ import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
+import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
 
 @Component({
   selector: 'mep-grid',
@@ -40,24 +41,22 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid', { read: ElementRef }) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
+  @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
-  @Input() set groupByColumns(groupByColumns: string[]) {
-    this._groupByColumns = groupByColumns;
-    this.applyColumnGroupings();
-  }
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
 
-  _groupByColumns: string[] = [];
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
     return `${this.renderedGridHeight - this.toolbarHeightOffset}px`;
   }
+  allGroups: GroupingSelectionModel[] = [];
+  groupByColumns: string[] = [];
 
   private customCellTemplateComponents = [];
   private renderedGridHeight;
@@ -84,6 +83,15 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
+
+    if (this.gridOptions.toolbarOptions.showColumnGrouping) {
+      this.groupByColumns = this.dxGrid.instance
+        .getVisibleColumns()
+        .filter((column: dxDataGridColumn) => column.groupIndex > -1)
+        .sort((column1: dxDataGridColumn, column2: dxDataGridColumn) => column1.groupIndex - column2.groupIndex)
+        .map((column: dxDataGridColumn) => column.dataField);
+      this.onGroupingSelectionsChanged();
+    }
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
@@ -129,6 +137,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       if (this.gridOptions.toolbarOptions?.showColumnPicker) {
         this.setupGridColumnPicker(e.toolbarOptions.items);
       }
+
+      if (this.gridOptions.toolbarOptions?.showColumnGrouping) {
+        this.setupGridGroupSelectionPicker(e.toolbarOptions.items);
+      }
     }
   }
 
@@ -154,16 +166,14 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private applyColumnGroupings() {
     this.gridOptions.columns.forEach((column) => {
-      column.groupIndex = this._groupByColumns.indexOf(column.dataField);
+      this.dxGrid.instance.columnOption(column.dataField, 'groupIndex', this.groupByColumns.indexOf(column.dataField));
     });
 
-    this.isGroupingApplied = this._groupByColumns.length > 0;
+    this.isGroupingApplied = this.groupByColumns.length > 0;
 
     this.customCellTemplateComponents.forEach((component) => {
       component.instance.isGroupingApplied = this.isGroupingApplied;
     });
-
-    this.dxGrid?.instance.option(this.gridOptions);
   }
 
   private applyReadOnlyColumnStyles() {
@@ -233,6 +243,26 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     } as MEPToolbarItem);
   }
 
+  private setupGridGroupSelectionPicker(gridToolbarItems: any[]) {
+    const columnGroupingId = 'columnGrouping';
+    if (gridToolbarItems.some((item) => item.id === columnGroupingId)) return;
+
+    this.allGroups = this.gridOptions.columns
+      .filter((column) => column.allowGrouping)
+      .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
+      .sort((grouping1, grouping2) => (grouping1.name > grouping2.name ? 1 : -1));
+
+    gridToolbarItems.unshift({
+      ...defaultCustomButtonToolbarItem,
+      location: 'before',
+      id: columnGroupingId,
+      imageSrc: 'assets/shared/images/grouping.svg',
+      tooltipText: this.translocoService.translate('mepGrid.grouping.groupings'),
+      showPopupOnClick: true,
+      popupTemplateRef: this.columnGroupingTemplate,
+    } as MEPToolbarItem);
+  }
+
   private setupGridColumnPickerItems() {
     this.columnPickerItems = [];
     const visibleColumns = this.dxGrid.instance.getVisibleColumns();
@@ -291,5 +321,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         isInitialLoad = false;
       })
     );
+  }
+
+  onGroupingChanged() {
+    this.onGroupingSelectionsChanged();
+    this.applyColumnGroupings();
+  }
+
+  private onGroupingSelectionsChanged() {
+    if (this.gridOptions.grouping.onGroupingSelectionChanged) {
+      this.gridOptions.grouping.onGroupingSelectionChanged(this.groupByColumns);
+    }
   }
 }

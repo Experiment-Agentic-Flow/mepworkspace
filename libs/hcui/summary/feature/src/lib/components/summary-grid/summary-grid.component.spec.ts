@@ -21,7 +21,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
-import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
@@ -41,6 +40,7 @@ describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
     return {
       editing: {},
+      grouping: {},
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
@@ -111,11 +111,6 @@ describe('SummaryGridComponent', () => {
         getGridOptions: () => mockGridOptions(),
       });
 
-      const groupingServiceStub = MockService(GroupingService, {
-        addGroups() {},
-        selectedGroupIds$: of([]),
-      });
-
       const filteringServiceStub = MockService(FilteringService, {
         filter$: of(),
       });
@@ -140,7 +135,6 @@ describe('SummaryGridComponent', () => {
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
@@ -728,227 +722,6 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Grouping', () => {
-    it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const addGroupsSpy = spyOn(groupingService, 'addGroups');
-
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
-              <any>{ dataField: 'columnB', allowGrouping: false },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      expect(addGroupsSpy).toHaveBeenCalledWith([{ id: 'columnA', name: 'column-a' }]);
-    });
-
-    it('should apply the updated grouping when the selected groups are changed', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.groupByColumns).toEqual(['columnA']);
-    });
-
-    it('should set group keys for rollup grid items', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(fixture.componentInstance.requestOptions.groupKeys).toEqual(['columnA']);
-    });
-
-    it('should disable column editing while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
-    });
-
-    it('should add readonly styles to editable column while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('read-only-cell');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('missing-price read-only-cell');
-    });
-
-    it('should not add readonly styles to editable column while grouping applied already', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      mepGrid.gridOptions.columns[1].cssClass = 'read-only-cell-price-update';
-      selectedGroupSubject.next(['columnA', 'columnB']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('read-only-cell');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('read-only-cell-price-update');
-    });
-
-    it('should enable column editing and remove readonly styles for editable column', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject(['columnA']);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: false },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-                cssClass: 'read-only-cell',
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price read-only-cell',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next([]);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('missing-price');
     });
   });
 
@@ -2050,6 +1823,52 @@ describe('SummaryGridComponent', () => {
 
       component.clearNotificationsFilter();
       expect(clearNotificationsFilterSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Grouping Selection Changed', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let component: SummaryGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          option() {},
+          columnOption: jasmine.createSpy('columnOption'),
+        },
+      };
+    });
+    it('should set group keys on datasource request options', () => {
+      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
+      optionSpyOn.withArgs('editing').and.returnValue(<any>{ allowUpdating: false });
+      optionSpyOn.withArgs('columns').and.returnValue(<any>[]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(component.requestOptions.groupKeys).toEqual(['itemType']);
+    });
+
+    it('should set group keys on datasource request options', () => {
+      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
+      optionSpyOn.withArgs('editing').and.returnValue(<any>{ allowUpdating: true });
+      optionSpyOn.withArgs('columns').and.returnValue(<any>[
+        { dataField: 'itemType', allowEditing: true },
+        { dataField: 'itemDescription', allowEditing: false },
+      ]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'itemType',
+        'cssClass',
+        'read-only-cell'
+      );
     });
   });
 });

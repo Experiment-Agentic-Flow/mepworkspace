@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Items Grouping",
-      "addGrouping": "Add grouping",
-      "clearAll": "Clear All",
       "drawing": "Drawing",
       "system": "System",
       "itemType": "Item Type",

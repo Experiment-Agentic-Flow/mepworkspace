@@ -9,20 +9,20 @@ import {
 } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector/group-item-selector.component';
-import { SelectionGroupingComponent } from './selection-grouping.component';
+import { GroupingSelectionComponent } from './grouping-selection.component';
 
-describe('SelectionGroupingComponent', () => {
+describe('GroupingSelectionComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxListModule, MockModule(DxSelectBoxModule)],
-        declarations: [SelectionGroupingComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
+        declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
       }).compileComponents();
     })
   );
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(SelectionGroupingComponent);
+    const fixture = TestBed.createComponent(GroupingSelectionComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -31,7 +31,7 @@ describe('SelectionGroupingComponent', () => {
 
   describe('Component labels', () => {
     it('should show default header text', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
 
       fixture.detectChanges();
 
@@ -40,7 +40,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show default place holder text for new group selection box', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -61,7 +61,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show default text for clear all grouping button', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -83,7 +83,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show input header text ', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       fixture.componentInstance.title = 'Item Grouping Title';
       fixture.detectChanges();
 
@@ -92,7 +92,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show input place holder text for new group selection box', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.addGroupingPlaceholder = 'Add item grouping';
       component.availableList = [
@@ -114,7 +114,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show input text for clear all grouping button', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.clearAllButtonLabel = 'Clear All Grouping';
       component.availableList = [
@@ -139,7 +139,7 @@ describe('SelectionGroupingComponent', () => {
 
   describe('onDeleteItem', () => {
     it('should delete selected grouping item when you click selected grouping box delete button', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -168,7 +168,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show the deleted grouping in all selected grouping dropdown and new grouping selection dropdown', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -209,7 +209,7 @@ describe('SelectionGroupingComponent', () => {
 
   describe('onClearAll', () => {
     it('should not show selection list box when there is no selected item for grouping', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -232,7 +232,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should not show clear all button when there is no selected item for grouping', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -255,7 +255,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should show all available grouping on new grouping selection dropdown', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -289,7 +289,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should add the no-selected-group class to new selection grouping when there is no selected items for grouping', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -315,7 +315,7 @@ describe('SelectionGroupingComponent', () => {
 
   describe('onAddGroupingValueChanged', () => {
     it('should add the item which selected from new grouping selected dropdown', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -342,7 +342,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should reset selected item on new grouping selection box', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -370,7 +370,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should not add the item for grouping if selected id is null', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -395,7 +395,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should not show new grouping selection box when all items selected for grouping', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -421,7 +421,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should remove added item for grouping from the new selection grouping box datasource', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -453,7 +453,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should not show the added item for grouping in other selected grouping dropdownlists', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -487,7 +487,7 @@ describe('SelectionGroupingComponent', () => {
 
   describe('onItemSelectionChanged', () => {
     it('should replace the new item with existing item for grouping', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {
@@ -519,7 +519,7 @@ describe('SelectionGroupingComponent', () => {
     });
 
     it('should not show replaced the item in new selection grouping dropdown box', () => {
-      const fixture = TestBed.createComponent(SelectionGroupingComponent);
+      const fixture = TestBed.createComponent(GroupingSelectionComponent);
       const component = fixture.componentInstance;
       component.availableList = [
         {

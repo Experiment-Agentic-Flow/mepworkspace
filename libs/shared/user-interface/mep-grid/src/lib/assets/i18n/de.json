@@ -1,5 +1,11 @@
 {
   "toolbar": {
     "showHideColumns": "Spalten anzeigen oder ausblenden"
+  },
+  "grouping": {
+    "groupings": "Gruppierungen",
+    "itemsGrouping": "Artikel gruppieren",
+    "addGrouping": "Gruppierung hinzufügen",
+    "clearAll": "Alle löschen"
   }
 }

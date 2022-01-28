@@ -9,7 +9,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
-import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
 import { PriceUpdateService } from '../services/price-update.service';
 import { SummaryNewComponent } from './summary-new.component';
 
@@ -43,11 +42,7 @@ describe('SummaryNewComponent', () => {
         langChanges$: of(),
       };
       TestBed.configureTestingModule({
-        declarations: [
-          SummaryNewComponent,
-          MockComponent(SummaryGridComponent),
-          MockComponent(SummaryToolbarComponent),
-        ],
+        declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent)],
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

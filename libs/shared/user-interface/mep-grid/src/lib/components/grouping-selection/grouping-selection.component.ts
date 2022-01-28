@@ -1,18 +1,18 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { SelectionGroupingModel } from './selection-grouping.model';
+import { GroupingSelectionModel } from './grouping-selection.model';
 import { GroupItemChange } from './group-item-selector/group-item-selector.component';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-selection-grouping',
-  templateUrl: './selection-grouping.component.html',
-  styleUrls: ['./selection-grouping.component.scss'],
+  selector: 'mep-grouping-selection',
+  templateUrl: './grouping-selection.component.html',
+  styleUrls: ['./grouping-selection.component.scss'],
 })
-export class SelectionGroupingComponent implements OnInit {
+export class GroupingSelectionComponent implements OnInit {
   @Input() title = 'Items Grouping';
   @Input() addGroupingPlaceholder = 'Add grouping';
   @Input() clearAllButtonLabel = 'Clear All';
-  @Input() availableList: SelectionGroupingModel[] = [];
+  @Input() availableList: GroupingSelectionModel[] = [];
   @Input() selectedIds: string[] = [];
 
   @Output() selectedIdsChange = new EventEmitter<string[]>();
@@ -20,8 +20,8 @@ export class SelectionGroupingComponent implements OnInit {
 
   @ViewChild('addGrouping') addGrouping: DxSelectBoxComponent;
 
-  dropdownLists: { [key: string]: SelectionGroupingModel[] };
-  addGroupingList: SelectionGroupingModel[] = [];
+  dropdownLists: { [key: string]: GroupingSelectionModel[] };
+  addGroupingList: GroupingSelectionModel[] = [];
 
   constructor() {}
 
@@ -30,7 +30,7 @@ export class SelectionGroupingComponent implements OnInit {
   }
 
   private buildDropdownLists() {
-    const newDropdownLists: { [key: string]: SelectionGroupingModel[] } = {};
+    const newDropdownLists: { [key: string]: GroupingSelectionModel[] } = {};
     for (let i = 0; i < this.selectedIds.length; i++) {
       const selectedId = this.selectedIds[i];
       const dropdownList = this.availableList.filter((al) => al.id === selectedId || !this.selectedIds.includes(al.id));
