@@ -3963,7 +3963,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not to be called if search result is done, drawing is loaded and no update count ', () => {
       const searchResult = {
         isDone: true,
-        url: '_rasterImagePath_',
+        url: '_pngPath_',
       } as SearchResult;
       const count: Count = {
         centerX: 20,
@@ -3973,7 +3973,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
 
       component.activeDrawing.imagePath = '_imagePath_';
-      component.activeDrawing.pngPath = '_rasterImagePath_';
+      component.activeDrawing.pngPath = '_pngPath_';
 
       const canvasManager = TestBed.inject(CanvasManager);
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
@@ -3986,7 +3986,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
+      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
     });
 
     it('should not to be called if there are no changes for counted ', () => {
