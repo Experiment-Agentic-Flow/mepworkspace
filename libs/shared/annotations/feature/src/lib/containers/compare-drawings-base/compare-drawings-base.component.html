@@ -1,15 +1,34 @@
 <mep-compare-drawings-toolbar 
+  *ngIf="!isInManualAlignMode"
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
   (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
+  (activateManualAlignMode)="onActivateManualAlignMode()"
 >
 </mep-compare-drawings-toolbar>
 
-<mep-auto-align-complete-toast></mep-auto-align-complete-toast>
+<mep-auto-align-complete-toast 
+  *ngIf="!isInManualAlignMode">
+</mep-auto-align-complete-toast>
 
-<div id="takeoffMasterContainer" class="takeoff-master-container">
+<mep-begin-manual-align-toast 
+  *ngIf="isInManualAlignMode"
+  (manualAlignToastCancelled)="onDeactivateManualAlignMode()">
+</mep-begin-manual-align-toast>
+
+<div id="takeoffMasterContainer" 
+  [ngClass]="{
+    'drawing-compare-canvas-container': !isInManualAlignMode,
+    'manual-alignment-canvas-container': isInManualAlignMode
+  }"
+>
+  <mep-drawing-view-toolbar
+    [isInDrawingCompareMode]="true"
+    (toolSelected)="onToolSelected($event)"
+  ></mep-drawing-view-toolbar>
   <mep-canvas 
     id="drawingCompareCanvas"
-    [isInDrawingCompareMode]="true" 
-  > </mep-canvas>
+    [isInDrawingCompareMode]="true"
+    [canvasCommand]="activeCommand"
+  ></mep-canvas>
 </div>

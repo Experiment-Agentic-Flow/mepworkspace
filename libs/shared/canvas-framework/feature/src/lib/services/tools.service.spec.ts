@@ -34,6 +34,7 @@ describe('ToolsService', () => {
     enableAutoCountTool$: of(true),
     enableAddersElevation$: of(true),
     enableMultiPageRuns$: of(true),
+    enableManualLinkedCountTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
@@ -44,6 +45,7 @@ describe('ToolsService', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
+    enableDebugTool$: of(),
     selectedDrawing$: of(),
   };
 
@@ -525,6 +527,20 @@ describe('ToolsService', () => {
       const result = subject.getStyleEditableObjectTypes();
 
       expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getDebugTools()', () => {
+    it('should include debug tool', () => {
+      stateService.enableDebugTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.debugTool);
+    });
+
+    it('should not include debug tool', () => {
+      stateService.enableDebugTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.debugTool);
     });
   });
 });
