@@ -53,6 +53,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
           return of(false);
         },
       });
+      const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
+        setWbsPropertiesForLineItem: () => {}
+      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -72,6 +75,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           stateServiceStub,
           estimateTakeoffFacadeStub,
+          takeoffWbsBuilderServiceStub
         ],
       }).compileComponents();
     })

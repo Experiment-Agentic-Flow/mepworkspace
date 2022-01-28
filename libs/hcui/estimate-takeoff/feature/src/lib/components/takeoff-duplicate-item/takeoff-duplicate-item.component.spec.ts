@@ -45,6 +45,10 @@ describe('TakeoffDuplicateItemComponent', () => {
         error() {},
         success() {},
       };
+      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+        setWbsPropertiesForLineItem: () => {}
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
         declarations: [
@@ -63,6 +67,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
+          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub }
         ],
       }).compileComponents();
     })
@@ -1652,6 +1657,8 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
 
+      Guid.create = jasmine.createSpy('create').and.returnValue('new id');
+
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       estimateItemService.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
@@ -1660,30 +1667,28 @@ describe('TakeoffDuplicateItemComponent', () => {
       //user adds a new tag for workBreakdown2
       formGroup.addControl('WorkBreakdown2', new FormControl(workBreakdown2));
 
+      const expectedWbsNodes = [workBreakdown3, workBreakdown2];
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      //when item is duplicated, both workBreakdown2 and workBreakdown3 will be populated
-      expect(estimateItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
         jasmine.objectContaining({
-          workBreakdown1: null,
+          annotationGroupId: null,
+          id: 'new id',
+          origin: Origin.Manual,
+          workBreakdown2: null,
+          workBreakdown3: null,
+          wbsMetadata: {},
           workBreakdown4: null,
-          workBreakdown2: workBreakdown2.nodeName,
-          workBreakdown3: workBreakdown3.nodeName,
-          wbsMetadata: {
-            workBreakdown2: {
-              nodeId: workBreakdown2.id,
-              forestId: workBreakdown2.forestId,
-              treeId: workBreakdown2.treeId,
-            },
-            workBreakdown3: {
-              nodeId: workBreakdown3.id,
-              forestId: workBreakdown3.forestId,
-              treeId: workBreakdown3.treeId,
-            },
-          },
-        })
+          workBreakdown1: null,
+        }), 
+        jasmine.objectContaining(expectedWbsNodes)
       );
+
+      expect(estimateItemService.duplicateEstimateLineItem).toHaveBeenCalled();
     });
 
     it('should call setWbsPropertiesForLineItem with selected wbs before duplicating', () => {
