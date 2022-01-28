@@ -13,18 +13,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { Route, RouterModule } from '@angular/router';
 
-const subJobsRoutes: Route[] = [
-  {
-    path: 'subjobs',
-    component: SubJobSelectorComponent,
-  },
-];
-
 export const jobsRoutes: Route[] = [
   {
     path: '',
     component: JobsComponent,
-    children: [...subJobsRoutes],
+    children: [
+      {
+        path: 'subjobs',
+        component: SubJobSelectorComponent,
+      },
+    ],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
@@ -40,7 +38,6 @@ export const jobsRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     NgSelectModule,
     HcuiEstimatesFeatureModule,
-    RouterModule.forChild(subJobsRoutes),
   ],
   declarations: [JobsComponent, SubJobSelectorComponent],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
