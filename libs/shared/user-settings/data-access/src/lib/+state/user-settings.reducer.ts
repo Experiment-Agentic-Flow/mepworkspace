@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
+import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths,verticalLength, PointTexts } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -27,7 +27,7 @@ export const defaultPerformanceData: PerformanceSettings = {
 };
 const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
   canvasSettings: {
-    verticalLength: '',
+    verticalLength: verticalLength.adder,
     adderValue: 0,
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
@@ -55,9 +55,11 @@ const sharedSettingsReducer = createReducer(
         ...action.payload,
         canvasSettings: {
           ...action.payload.canvasSettings,
+          verticalLength: !!action.payload.canvasSettings.verticalLength ? action.payload.canvasSettings.verticalLength : defaultData.canvasSettings.verticalLength,
           showSegmentLength: action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
           showVerticalLength: action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
-          showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText
+          showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
+          adderValue:  action.payload.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
         }
       }
     }
