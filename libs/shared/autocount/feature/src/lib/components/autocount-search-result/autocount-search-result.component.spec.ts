@@ -9,15 +9,20 @@ import { of, ReplaySubject } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 import * as _ from 'lodash';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
   let fixture: ComponentFixture<AutoCountSearchResultComponent>;
   let autocountFacade: AutocountFacade;
+  let searchResultService: SearchResultService;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule],
@@ -32,6 +37,10 @@ describe('AutoCountSearchResultComponent', () => {
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -891,6 +900,13 @@ describe('AutoCountSearchResultComponent', () => {
       component.onUpdateMatchesList(4);
 
       expect(component.remainingSelectionCount).toEqual(4);
+    });
+  });
+
+  describe('getSearchTitle()', () => {
+    it('should call SearchResultService to get title of search result', () => {
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
     });
   });
 });

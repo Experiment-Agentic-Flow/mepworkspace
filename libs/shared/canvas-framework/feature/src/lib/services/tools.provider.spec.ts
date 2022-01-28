@@ -61,4 +61,19 @@ describe('ToolsProvider', () => {
       });
     });
   });
+
+  describe('linkedPointGroup', () => {
+    it('should use existing pointGroup tool and draw annotations', () => {
+      const canvasCommand = toolsProvider.linkedPointGroup;
+      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
+      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+    });
+  });
+
+  describe('debugTool', () => {
+    it('should define COMMAND.toggleDebugTools', () => {
+      const canvasCommand = toolsProvider.debugTool;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleDebugTools);
+    });
+  });
 });

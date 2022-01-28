@@ -1,4 +1,5 @@
 {
+  "dateTimeFormat": "dd/MM/yyyy, HH:mm",
   "save": "Save",
   "cancel": "Cancel",
   "name": "Name",
@@ -86,6 +87,7 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
+      "linkedCount": "Linked Count",
       "length": "Length",
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
