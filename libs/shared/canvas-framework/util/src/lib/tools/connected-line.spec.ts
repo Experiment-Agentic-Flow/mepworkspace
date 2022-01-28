@@ -801,6 +801,13 @@ describe('ConnectedLineTool', () => {
         });
       });
     });
+    it('should do nothing and when  panMode is active', () => {
+      event = new MouseEvent('test', { button: 2 });
+      ActiveMode.mode.name = MODES.pan
+      connectedLineTool.onMouseUp({ e: event });
+
+      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
+    });
   });
 
   describe('onMouseMove', () => {
