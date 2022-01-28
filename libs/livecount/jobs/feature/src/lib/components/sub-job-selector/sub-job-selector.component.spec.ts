@@ -60,21 +60,23 @@ describe('SubJobSelectorComponent', () => {
     };
 
     estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
-    const result = [];
-    estimatesFacade.selectedEstimate$.subscribe((s) => {
-      result.push(s);
-    });
 
-    expect(result[0].subJobs).toEqual(mockSubJobs);
+    fixture = TestBed.createComponent(SubJobSelectorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.subJobs).toEqual(mockSubJobs);
   });
 
   it('should return undefined if selected estimate is undefined', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(undefined);
 
-    estimatesFacade.selectedEstimate$.subscribe((result) => {
-      expect(result).toEqual(undefined);
-    });
+    fixture = TestBed.createComponent(SubJobSelectorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.subJobs).toBeUndefined();
   });
 
   it('subJobChange() should set subJobSelected flag to be true when sub job is selected or changed', () => {
