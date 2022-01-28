@@ -70,26 +70,26 @@ describe('DrawingViewToolbarComponent', () => {
 
     it('should update the navigationTools which will contain pan, zoom-in and zoom-out functionality for drawing compare ', () => {
       const toolsService = TestBed.inject(ToolsService);
-      const navigationToolsSpy = spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
       const fixture = TestBed.createComponent(DrawingViewToolbarComponent);
       const component = fixture.componentInstance;
-      expect(navigationToolsSpy).toHaveBeenCalled();
-      component.ngOnInit();
       component.isInDrawingCompareMode = true;
-      fixture.detectChanges();      
+
+      component.ngOnInit();
+
       expect(component.navigationTools.length).toEqual(3);
     });
 
     it('should contain all the navigationTools when not in drawing compare mode ', () => {
       const toolsService = TestBed.inject(ToolsService);
-      const navigationToolsSpy = spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(<any>mockTools);
       const fixture = TestBed.createComponent(DrawingViewToolbarComponent);
       const component = fixture.componentInstance;
-      expect(navigationToolsSpy).toHaveBeenCalled();
-      component.ngOnInit();
       component.isInDrawingCompareMode = false;
-      fixture.detectChanges();      
-      expect(component.navigationTools.length).toBeGreaterThan(3);
+
+      component.ngOnInit();
+
+      expect(component.navigationTools.length).toEqual(4);
     });
   });
 
