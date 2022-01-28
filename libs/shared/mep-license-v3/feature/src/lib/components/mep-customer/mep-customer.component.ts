@@ -1,6 +1,6 @@
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { filter, first} from 'rxjs/operators';
+import { filter, first } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -62,7 +62,13 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
 
   onCompanySelectionFormSubmit(e) {
     if (this.previousCustomer != null && this.previousCustomer.id === this.selectedCustomer.id) {
-      this.licenseFacade.sameCustomerSelection();
+      this.licenseFacade.license$.pipe(takeUntil(this.unsubscribe$)).subscribe((license) => {
+        if (license == null) {
+          this.licenseFacade.newCustomerSelection(this.selectedCustomer);
+        } else {
+          this.licenseFacade.sameCustomerSelection();
+        }
+      });
     } else {
       this.showBusy = true;
       this.licenseFacade.newCustomerSelection(this.selectedCustomer);
@@ -70,6 +76,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-     this.unsubscribe$.next();
+    this.unsubscribe$.next();
   }
 }
