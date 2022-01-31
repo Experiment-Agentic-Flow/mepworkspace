@@ -67,6 +67,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() selectedDrawing: any;
     @Input() drawingsAndScales: [];
     @Input() isDisabled;
+    @Input() isMultiPageRunPanelOpen;
     public openDrawingSelector() { };
     public closeDrawingSelector() { };
   }
@@ -83,6 +84,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() scaleDropDownPlaceholderText;
     @Input() calibrateDrawingButtonText;
     @Input() isAutoCountResultsEnabled: boolean;
+    @Input() isDebugToolsEnabled: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
