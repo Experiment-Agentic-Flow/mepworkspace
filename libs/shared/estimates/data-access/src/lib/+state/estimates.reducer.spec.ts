@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/shared/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem, DRAFT, SubJob } from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -490,5 +490,16 @@ describe('Estimates Reducer', () => {
 
     expect(result.isSpinnerVisible).toBeFalsy();
     expect(result.isActionResultSuccessfull).toBeFalsy();
+  });
+
+  it('should set selectSubJob to subJob on selectSubJob', () => {
+    const subJob: SubJob = { id: '1', name: 'sub job 1' };
+    const state = {
+      selectedSubJob: subJob,
+    };
+
+    const result = reducer(<any>state, EstimateActions.selectSubJob({ subJob }));
+
+    expect(result.selectedSubJob).toBe(subJob);
   });
 });
