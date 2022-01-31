@@ -76,7 +76,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
         this.matches = this.searchResult.matches.map((match) => ({ ...match }));
         this.sortAndFilterMatches(this.matches);
-        this.addImages(this.matches);
+        this.addImages(this.filteredMatches);
 
         this.allResultsSelected = true;
         this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);

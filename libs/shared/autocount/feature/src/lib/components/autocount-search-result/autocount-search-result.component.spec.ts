@@ -354,7 +354,8 @@ describe('AutoCountSearchResultComponent', () => {
       expect(component.subSearchId).toEqual(subSearchId);
     });
 
-    it('should call cropImageService.getDataUrls for each match', fakeAsync(() => {
+    it('should call cropImageService.getDataUrls for each filtered match', fakeAsync(() => {
+      searchResult.matches[0].counted = true;
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
@@ -363,7 +364,8 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.init(searchResult.searchId);
 
-      searchResult.matches.forEach((match) => {
+      for (let i = 1; i < searchResult.matches.length; i++) {
+        const match = searchResult.matches[i];
         const patternSearchArea: PatternSearchArea[] = [
           {
             patternHeight: match.height,
@@ -374,7 +376,8 @@ describe('AutoCountSearchResultComponent', () => {
         ];
 
         expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100);
-      });
+      }
+      expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));
   });
 
