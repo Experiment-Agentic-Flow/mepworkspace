@@ -24,9 +24,10 @@
 #autoCountRepeatSearchContainer {
   .autoCountRepeatSearchList {
     border: 1px solid $col_gray_2;
+    height: 300px;
   }
 
-  label {
+  .header-list {
     font-weight: 600;
     color: $col_black;
   }
@@ -37,10 +38,16 @@
     display: flex;
     justify-content: flex-end;
   }
-}
 
-:host ::ng-deep #autoCountRepeatSearchListContainer {
-  .dx-list-item {
-    border: none !important;
+  .items-container {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .select-item {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding-left: 12px;
   }
 }
