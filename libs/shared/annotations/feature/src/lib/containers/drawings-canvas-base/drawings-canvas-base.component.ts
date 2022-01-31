@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
@@ -150,7 +150,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   isAutoCountRepeatSearchVisible = false;
-  allCountableAnnotations: Annotation[] = []; 
+  allCountableAnnotations: Annotation[] = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -841,7 +841,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    this.stateService.changeMatchSelection(annotation.searchId, annotation.className, annotation.selected);
+    const selectedMatches: SelectedMatch[] = [
+      {
+        searchId: annotation.searchId,
+        subSearchId: undefined,
+        className: annotation.className,
+        selected: annotation.selected,
+      },
+    ];
+
+    this.stateService.updateSelectedMatches(selectedMatches);
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
@@ -1115,7 +1124,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
-  
+
   private toggleDebugToolsPanel() {
     // setTimeout is to prevent "Expression has changed after it was checked" error
     setTimeout(() => this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen);
@@ -1385,11 +1394,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
-    //check if search results belong to the active drawing. It is enough to check the first one    
+    //check if search results belong to the active drawing. It is enough to check the first one
     if (this.activeDrawing?.rasterImagePath !== this.activeDrawingSearches[0].url) {
       return;
     }
-    
+
     this.stateService.updateCounts(
       this.activeDrawing?.rasterImagePath,
       this.canvasManager.getExistingCounts(countableAnnotations)

@@ -2,7 +2,14 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule } from '@angular/forms';
 import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { ResultsToDraw, Match, SearchResult, MatchExtended, SelectedMatch, PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import {
+  ResultsToDraw,
+  Match,
+  SearchResult,
+  MatchExtended,
+  SelectedMatch,
+  PatternSearchArea,
+} from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -253,32 +260,32 @@ describe('AutoCountSearchResultComponent', () => {
     });
 
     it('should set match.selected for all found matches', () => {
-      const selectedMatches : SelectedMatch[] = [
+      const selectedMatches: SelectedMatch[] = [
         {
           searchId: searchResult.searchId,
           subSearchId: undefined,
-          className:'match1',
-          selected : true
+          className: 'match1',
+          selected: true,
         },
         {
           searchId: searchResult.searchId,
           subSearchId: undefined,
-          className:'match2',
-          selected : true
+          className: 'match2',
+          selected: true,
         },
         {
           searchId: searchResult.searchId,
           subSearchId: undefined,
-          className:'match3',
-          selected : true
+          className: 'match3',
+          selected: true,
         },
         {
           searchId: searchResult.searchId,
           subSearchId: undefined,
-          className:'match4',
-          selected : true
+          className: 'match4',
+          selected: true,
         },
-      ]
+      ];
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
@@ -299,14 +306,14 @@ describe('AutoCountSearchResultComponent', () => {
     });
 
     it('should not set match.selected if cannot find matches', () => {
-      const selectedMatches : SelectedMatch[] = [
+      const selectedMatches: SelectedMatch[] = [
         {
           searchId: searchResult.searchId,
           subSearchId: undefined,
-          className:'match5',
-          selected : true
+          className: 'match5',
+          selected: true,
         },
-      ]
+      ];
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
@@ -315,7 +322,6 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.init(searchResult.searchId);
       expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
-            
     });
 
     it('should set the subSearchResult as searchResult when subSearchId is defined', () => {
@@ -348,7 +354,6 @@ describe('AutoCountSearchResultComponent', () => {
       expect(component.subSearchId).toEqual(subSearchId);
     });
 
-
     it('should call cropImageService.getDataUrls for each match', fakeAsync(() => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);
@@ -374,64 +379,129 @@ describe('AutoCountSearchResultComponent', () => {
   });
 
   describe('selectAll', () => {
-    let searchResult: SearchResult;
-
+    let matches: MatchExtended[];
     beforeEach(() => {
-      searchResult = {
-        searchId: '_searchId_',
-        userId: '_userId_',
-        url: '_url_',
-        name: '_name_',
-        workspaceName: '_workspaceName_',
-        isAbandoned: false,
-        isDone: true,
-        isRepeatable: true,
-        startDate: '11/02/2021 07:20',
-        confidence: 0.8,
-        delta: 1,
-        height: 1,
-        width: 1,
-        matches: [],
-        rotations: [],
-        styleId: '_styleId_',
-        subSearches: [],
-        totalCounted: 0,
-      };
+      matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match1',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match2',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: false,
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match3',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: true,
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: 'match4',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.84,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: false,
+        },
+      ];
+
+      component.filteredMatches = matches;
+      component.searchId = '_searchId_';
     });
 
-    it('should call changeMatchSelectionByConfidence with search result confidence if given state is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      autocountFacade.selectedMatches$ = of([]);
-      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.init(searchResult.searchId);
+    it('should select all filtered matches if given state is true', () => {
+      const selectedMatches: SelectedMatch[] = [];
+      component.filteredMatches.forEach((match) => {
+        selectedMatches.push({
+          searchId: component.searchId,
+          subSearchId: undefined,
+          className: match.className,
+          selected: true,
+        });
+      });
 
       component.selectAll(true);
-      expect(autocountFacade.changeMatchSelectionByConfidence as jasmine.Spy).toHaveBeenCalledWith(
-        searchResult.confidence * 100,
-        component.searchId,
-        component.subSearchId
-      );
+
+      expect(autocountFacade.updateSelectedMatches as jasmine.Spy).toHaveBeenCalledWith(selectedMatches);
     });
 
-    it('should call changeMatchSelectionByConfidence with 100 confidence if given state is false', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      autocountFacade.selectedMatches$ = of([]);
-      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.init(searchResult.searchId);
+    it('should deselect all filtered matches if given state is false', () => {
+      const selectedMatches: SelectedMatch[] = [];
+      component.filteredMatches.forEach((match) => {
+        selectedMatches.push({
+          searchId: component.searchId,
+          subSearchId: undefined,
+          className: match.className,
+          selected: false,
+        });
+      });
 
       component.selectAll(false);
-      expect(autocountFacade.changeMatchSelectionByConfidence as jasmine.Spy).toHaveBeenCalledWith(
-        100,
-        component.searchId,
-        component.subSearchId
-      );
 
+      expect(autocountFacade.updateSelectedMatches as jasmine.Spy).toHaveBeenCalledWith(selectedMatches);
     });
   });
 
@@ -607,7 +677,7 @@ describe('AutoCountSearchResultComponent', () => {
       };
     });
 
-    it('should call changeMatchSelectionByConfidence', () => {
+    it('should select search matches by confidence', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
@@ -616,13 +686,20 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.init(searchResult.searchId);
 
+      const selectedMatches: SelectedMatch[] = [];
+      component.filteredMatches.forEach((match) => {
+        const matchConfidence = match.confidence * 100;
+        selectedMatches.push({
+          searchId: searchResult.searchId,
+          subSearchId: undefined,
+          className: match.className,
+          selected: matchConfidence >= 90,
+        });
+      });
+
       component.onChangedSearchConfidence(90);
 
-      expect(autocountFacade.changeMatchSelectionByConfidence).toHaveBeenCalledWith(
-        90,
-        searchResult.searchId,
-        undefined
-      );
+      expect(autocountFacade.updateSelectedMatches as jasmine.Spy).toHaveBeenCalledWith(selectedMatches);
     });
   });
 

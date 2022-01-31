@@ -4,7 +4,7 @@ import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
-import { Count, SearchResult } from "@hcworkspace/shared/autocount/model";
+import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
@@ -42,6 +42,6 @@ export abstract class StateService {
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);      
-    abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
+    abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
 }

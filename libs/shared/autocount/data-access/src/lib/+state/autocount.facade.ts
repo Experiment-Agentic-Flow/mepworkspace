@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -46,12 +46,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
 
-  changeMatchSelection(className: string, isSelected: boolean, searchId: string, subSearchId?: string) {
-    this.store.dispatch(AutocountActions.changeMatchSelection({ className, isSelected, searchId, subSearchId }));
-  }
-
-  changeMatchSelectionByConfidence(confidence: number, searchId: string, subSearchId?: string) {
-    this.store.dispatch(AutocountActions.changeMatchSelectionByConfidence({ confidence, searchId, subSearchId }));
+  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+    this.store.dispatch(AutocountActions.updateSelectedMatches({selectedMatches}));
   }
 
   updateCounts(drawingUrl: string, counts: Count[]) {
