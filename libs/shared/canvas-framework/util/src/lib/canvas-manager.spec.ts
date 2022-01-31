@@ -407,6 +407,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = false;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -430,6 +431,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -1257,6 +1259,13 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('toggleDebugTools', () => {
+    it('should invoke CallbackHandler with toggleDebugTools', () => {
+      canvasManager.toggleDebugTools();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleDebugToolsCallback);
     });
   });
 
