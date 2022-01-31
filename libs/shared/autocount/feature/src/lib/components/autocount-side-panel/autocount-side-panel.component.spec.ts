@@ -194,7 +194,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('init', () => {
     it('should load search results for the active drawing url', fakeAsync(() => {
-      stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+      stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
       initComponent();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
     }));
@@ -206,11 +206,11 @@ describe('AutocountSidePanelComponent', () => {
     }));
 
     it('should reload search results if the active drawing url has changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'original-test-path' } as Drawing);
+      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
       initComponent();
-      activeDrawingSubject.next({ rasterImagePath: 'updated-test-path' } as Drawing);
+      activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([
         ['original-test-path'],
@@ -219,11 +219,11 @@ describe('AutocountSidePanelComponent', () => {
     }));
 
     it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'test-path' } as Drawing);
+      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
       initComponent();
-      activeDrawingSubject.next({ rasterImagePath: 'test-path' } as Drawing);
+      activeDrawingSubject.next({ pngPath: 'test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
@@ -315,7 +315,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should poll for a pending search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
         autocountFacade.activeDrawingSearches$ = of([
           {
             isAbandoned: false,
@@ -359,7 +359,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should poll for a pending sub-search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
         autocountFacade.activeDrawingSearches$ = of([
           {
             isAbandoned: false,
@@ -406,7 +406,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should cancel poll if url changed', fakeAsync(() => {
-        const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'original-test-path' } as Drawing);
+        const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
         stateService.activeDrawing$ = activeDrawingSubject.asObservable();
         autocountFacade.activeDrawingSearches$ = of([
           {
@@ -418,7 +418,7 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
-        activeDrawingSubject.next({ rasterImagePath: 'updated-test-path' } as Drawing); // changing url
+        activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing); // changing url
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
 
