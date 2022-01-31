@@ -106,7 +106,6 @@ export class DetailsComponent implements OnInit {
   }
 
   private createGategoryMapper(): ICategoryMapper {
-    console.log(this.filterProperties.productType.toLocaleUpperCase());
     switch (true) {
       case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'): {
         return new ValveMapper(this.filterManager);
