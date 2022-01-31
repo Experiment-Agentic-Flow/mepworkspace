@@ -56,7 +56,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
-      const url = drawing?.rasterImagePath;
+      const url = drawing?.pngPath;
       if (url === this.url) {
         return;
       }

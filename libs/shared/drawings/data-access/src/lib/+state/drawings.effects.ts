@@ -90,13 +90,8 @@ export class DrawingsEffects {
       ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
       switchMap((action: any) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-          withLatestFrom(this.stateService.enableAutoCount$),
-          map(([data, isAutoCountEnabled]) => {
+          map((data) => {
             data = data.map((d) => {
-              if (isAutoCountEnabled) {
-                // mock raster image path until conversion to png is implemented
-                d.rasterImagePath = `https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png?drawingId=${d.id}`;
-              }
               d.isDigitalDrawing = true;
               return d;
             });

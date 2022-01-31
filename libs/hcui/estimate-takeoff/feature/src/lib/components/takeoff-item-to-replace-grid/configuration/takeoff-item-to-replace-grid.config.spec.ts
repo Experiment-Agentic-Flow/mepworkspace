@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
@@ -14,6 +15,7 @@ describe('TakeoffItemToReplaceGridConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       isAutomaticFittingsEnabled$: of(),
     };
+
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription' },
@@ -27,9 +29,11 @@ describe('TakeoffItemToReplaceGridConfig', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         TakeoffItemToReplaceGridConfig,
         { provide: TakeoffItemToReplaceGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -56,6 +60,9 @@ describe('TakeoffItemToReplaceGridConfig', () => {
     ];
     const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
 
-    dataFields.every((field) => config.options.columns.map((c) => c.dataField).includes(field));
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
   });
 });
