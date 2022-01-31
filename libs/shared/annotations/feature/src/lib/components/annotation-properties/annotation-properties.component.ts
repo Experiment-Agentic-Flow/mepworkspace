@@ -12,6 +12,7 @@ export class AnnotationPropertiesComponent {
   @Input() showBusy = false;
   @Input() showPointText = false;
   @Input() showAddersElevation  = false;
+  @Input() isIsometric = false;
 
   @Output() annotationPropertiesCancelled = new EventEmitter();
 

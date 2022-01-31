@@ -11,13 +11,11 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
-  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [DistributorManagementFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [DistributorManagementFacade, provideMockStore({ initialState })],
     });
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
@@ -42,7 +40,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 
@@ -59,7 +57,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let emit;
       facade.isDeleteDistributorSuccess$.subscribe((result) => (emit = result));
 
@@ -76,7 +74,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store, actions$);
+      const facade = new DistributorManagementFacade(store);
       let emit;
       facade.isDeleteDistributorFailed$.subscribe((result) => (emit = result));
 
@@ -114,26 +112,6 @@ describe('DistributorManagementFacade', () => {
       subject.deleteDistributor('1');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteDistributor({ payload: '1' }));
-    });
-  });
-
-  describe('submitConnectionRequest', () => {
-    it('should dispatch an action to submit a connection request', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorManagementFacade);
-      const dummyDistributor: Distributor = <any>{
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      };
-      subject.submitConnectionRequest(dummyDistributor, '123', 'Test');
-
-      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.submitConnectionRequest({
-          payload: { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' },
-        })
-      );
     });
   });
 });
