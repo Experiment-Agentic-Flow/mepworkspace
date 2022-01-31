@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
@@ -7,7 +7,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ToastService } from '@hcworkspace/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
@@ -20,9 +20,8 @@ describe('RequestConnectionDialogComponent', () => {
     data: { distributor: <any>{ distributorId: '1', distributorName: 'Test distributor' } },
   };
 
-  const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-    isSubmitConnectionRequestSuccess$: EMPTY,
-    isSubmitConnectionRequestFailed$: EMPTY,
+  const distributorManagementServiceStub = MockService(DistributorManagementService, {
+    submitConnectionRequest: () => EMPTY,
   });
 
   const toastServiceStub = MockService(ToastService, {
@@ -37,7 +36,7 @@ describe('RequestConnectionDialogComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DialogRef, useFactory: () => dialogRefStub },
-        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+        { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -82,15 +81,18 @@ describe('RequestConnectionDialogComponent', () => {
 
   describe('Form Submission', () => {
     it('should issue submit connection request', () => {
-      const submitConnectionRequestSpy = spyOn(distributorManagementFacadeStub, 'submitConnectionRequest');
-
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const submitConnectionRequestSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
+        of({} as any)
+      );
       component.onSubmitForm();
 
       expect(submitConnectionRequestSpy).toHaveBeenCalled();
     });
 
     it('should show success information when submit connection request was successful', () => {
-      distributorManagementFacadeStub.isSubmitConnectionRequestSuccess$ = of(<any>{});
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(of({} as any));
 
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
@@ -104,13 +106,20 @@ describe('RequestConnectionDialogComponent', () => {
       });
 
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSubmitForm();
       fixture.detectChanges();
 
       expect(toastService.success).toHaveBeenCalledWith('Successfully submitted connection request');
     });
 
     it('should show failure information when submit connection request fails', () => {
-      distributorManagementFacadeStub.isSubmitConnectionRequestFailed$ = of(<any>{});
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
+        throwError('Submit connection request error')
+      );
 
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
@@ -123,13 +132,30 @@ describe('RequestConnectionDialogComponent', () => {
         return <any>'';
       });
 
-      const failureSubject = new Subject<boolean>();
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
-      failureSubject.next(true);
+      component.onSubmitForm();
+      fixture.detectChanges();
 
       expect(toastService.error).toHaveBeenCalledWith('Failed to submit connection request');
+    });
+
+    it('should close the dialog when submit connection request was successful', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(of({} as any));
+
+      const dialogRefSpy = spyOn(dialogRefStub, 'close');
+
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSubmitForm();
+      fixture.detectChanges();
+
+      expect(dialogRefSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -217,18 +243,26 @@ describe('RequestConnectionDialogComponent', () => {
       expect(component.showBusy).toBe(true);
     });
 
-    it('should show failure information when submit connection request fails', () => {
-      distributorManagementFacadeStub.isSubmitConnectionRequestFailed$ = of(<any>{});
+    it('should hide the progress indicator when submit connection request fails', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
+        throwError('Submit connection request error')
+      );
 
-      const failureSubject = new Subject<boolean>();
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
       component = fixture.componentInstance;
-      component.showBusy = true;
       fixture.detectChanges();
 
-      failureSubject.next(true);
+      const spinnerStates = [];
+      component.showBusy = true;
+      spinnerStates.push(component.showBusy);
 
-      expect(component.showBusy).toBeFalsy();
+      component.onSubmitForm();
+      fixture.detectChanges();
+
+      spinnerStates.push(component.showBusy);
+
+      expect(spinnerStates).toEqual([true, false]);
     });
   });
 });

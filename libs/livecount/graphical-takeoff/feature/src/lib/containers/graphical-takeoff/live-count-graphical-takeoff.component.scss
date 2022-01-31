@@ -1,3 +1,4 @@
 :host ::ng-deep #takeoffMasterContainer {
-  height: calc(100vh - 130px) !important
+  height: calc(100vh - 105px) !important;
+  overflow-y: hidden;
 }

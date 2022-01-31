@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
@@ -13,12 +17,22 @@ export class ServiceHelper {
 
   private readonly viewServiceBaseUrl: string;
   private readonly filesServiceBaseUrl: string;
+  private readonly contentDiscoveryServiceBaseUrl: string;
   private readonly httpClient: HttpClient;
 
   constructor(httpClient: HttpClient, @Inject('topazV3ApiUrl') topazV3ApiUrl: string) {
     this.viewServiceBaseUrl = `${topazV3ApiUrl}views/v3/`;
     this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
+    this.contentDiscoveryServiceBaseUrl = `${topazV3ApiUrl}discovery/v3/`;
     this.httpClient = httpClient;
+  }
+
+  /**
+   * Get the component based on component id
+   * @param componentId
+   */
+  getComponentUrl(componentId: string) {
+    return `${this.contentDiscoveryServiceBaseUrl}Components/${componentId}`;
   }
 
   /**
