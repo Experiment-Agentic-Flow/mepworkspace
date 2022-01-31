@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MepLicenseConfig } from '../config/mep-license.config';
@@ -21,6 +21,10 @@ export class LicenseService {
   }
 
   renewLicense(licenseId: string): Observable<TrimbleLicense> {
-    return this.httpClient.put<TrimbleLicense>(this.env.licenseURI + '/license/renew', licenseId);
+    return this.httpClient.put<TrimbleLicense>(this.env.licenseURI + '/license/renew', { licenseId });
+  }
+
+  deleteLicense(licenseId: string): Observable<HttpResponse<any>> {
+    return this.httpClient.delete(this.env.licenseURI + '/license/' + licenseId, { observe: 'response' });
   }
 }

@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
@@ -9,17 +9,13 @@ export enum MyDistributorsActionTypes {
   DeleteDistributor = '[DistributorManagement] Delete Distributor',
   DeleteDistributorsSuccess = '[DistributorManagement] Delete Distributor Success',
   DeleteDistributorsFailure = '[DistributorManagement] Delete Distributor Failure',
-
-  SubmitConnectionRequest = '[DistributorManagement] Submit Connection Request',
-  SubmitConnectionRequestSuccess = '[DistributorManagement] Submit Connection Request Success',
-  SubmitConnectionRequestFailure = '[DistributorManagement] Submit Connection Request Failure',
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
 
 export const loadMyDistributorsSuccess = createAction(
   MyDistributorsActionTypes.LoadMyDistributorsSuccess,
-  props<{ payload: Distributor[] }>()
+  props<{ payload: MyDistributor[] }>()
 );
 
 export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
@@ -35,15 +31,3 @@ export const deleteDistributorSuccess = createAction(
 );
 
 export const deleteDistributorFailure = createAction(MyDistributorsActionTypes.DeleteDistributorsFailure);
-
-export const submitConnectionRequest = createAction(
-  MyDistributorsActionTypes.SubmitConnectionRequest,
-  props<{ payload: { distributor: Distributor; accountNumber: string; distributorMessage: string } }>()
-);
-
-export const submitConnectionRequestSuccess = createAction(
-  MyDistributorsActionTypes.SubmitConnectionRequestSuccess,
-  props<{ payload: { distributor: Distributor; accountNumber: string } }>()
-);
-
-export const submitConnectionRequestFailure = createAction(MyDistributorsActionTypes.SubmitConnectionRequestFailure);

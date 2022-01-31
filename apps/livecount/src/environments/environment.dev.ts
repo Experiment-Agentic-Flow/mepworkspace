@@ -80,6 +80,7 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     detachedWindows: false,
     fakeLinked: false,
+    debugTools: false
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
