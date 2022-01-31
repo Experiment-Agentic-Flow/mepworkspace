@@ -15,7 +15,7 @@ export class LoginOrchestrationEffects {
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.sameCustomerSelection, LicenseActionTypes.loadLicenseSuccess),
+        ofType(LicenseActionTypes.sameCustomerSelection),
         tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
