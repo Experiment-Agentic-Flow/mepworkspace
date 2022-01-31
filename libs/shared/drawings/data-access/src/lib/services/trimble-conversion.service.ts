@@ -47,7 +47,7 @@ export class TrimbleConversionService {
           jobId: estimateId,
           incomingFormat,
           fileName,
-          outputFormat: 'svg',
+          outputFormat: 'svg;png',
           dpi: 150,
           pageToConvert: null,
           colorize: true,
