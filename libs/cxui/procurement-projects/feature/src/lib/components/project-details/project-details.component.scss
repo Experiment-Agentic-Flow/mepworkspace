@@ -12,8 +12,8 @@
 
   .separator {
     border-top: 1px solid $col_gray_1;
-    padding-top: $font-size-xsmall;
-    margin-top: $font-size-xsmall;
+    padding-top: 10px;
+    margin-top: 10px;
   }
 
   .label-text {
@@ -30,7 +30,7 @@
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-14;
     line-height: 21px;
-    padding-bottom: $font-size-xsmall;
+    padding-bottom: 10px;
     padding-top: 6px;
   }
 }
