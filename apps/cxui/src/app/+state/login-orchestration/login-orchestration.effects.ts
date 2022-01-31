@@ -2,7 +2,6 @@ import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';

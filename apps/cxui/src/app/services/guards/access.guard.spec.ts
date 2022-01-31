@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-
 import { AccessGuard } from './access.guard';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
-
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
@@ -155,7 +153,6 @@ describe('AccessGuard', () => {
     expect(emits[0]).toEqual(apiErrorUrl);
     expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
   });
-
 
   it('should return a UrlTree on buildTree', () => {
     const router: Router = TestBed.inject(Router);

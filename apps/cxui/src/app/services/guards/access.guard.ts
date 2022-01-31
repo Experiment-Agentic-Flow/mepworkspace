@@ -29,7 +29,7 @@ export class AccessGuard implements CanActivate {
       this.termsOfServiceFacade.isTermsAccepted$,
     ]).pipe(
       switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, isTermsAccepted]) => {
-        if (isSelectedCustomer && isLicenseCheckedOut  && isSessionAcquired && isTermsAccepted &&  isValidRegion) {
+        if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isTermsAccepted && isValidRegion) {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
