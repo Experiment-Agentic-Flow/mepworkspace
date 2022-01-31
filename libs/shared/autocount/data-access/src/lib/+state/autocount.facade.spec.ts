@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -103,30 +103,19 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('changeMatchSelectionByConfidence', () => {
-    it('should dispatch changeMatchSelectionByConfidence action', () => {
+  describe('updateSelectedMatches', () => {
+    it('should dispatch updateSelectedMatches action', () => {
+      const selectedMatches: SelectedMatch[] = [
+        { searchId: 'search-Id1', className: 'match2', selected: true, subSearchId: undefined },
+      ];
+
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.changeMatchSelectionByConfidence(20, 'search-Id1', 'subsearch-Id1');
+      autocountFacade.updateSelectedMatches(selectedMatches);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.changeMatchSelectionByConfidence({ confidence: 20, searchId: 'search-Id1', subSearchId: 'subsearch-Id1' })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSelectedMatches({ selectedMatches }));
     });
   });
-
-  describe('changeMatchSelection', () => {
-    it('should dispatch changeMatchSelection action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-
-      autocountFacade.changeMatchSelection('match4', true, 'search-Id1');
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.changeMatchSelection({ className: 'match4', isSelected: true, searchId: 'search-Id1', subSearchId: undefined })
-      );
-    });
-  });
-
 
   describe('deletePatternSearchMatches', () => {
     it('should dispatch delete matches action', () => {

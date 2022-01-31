@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, MatchExtended } from '@hcworkspace/shared/autocount/model';
+import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
@@ -34,35 +34,29 @@ export class AutocountResultMatchesComponent {
 
     this.lastState = this.matches[index].selected;
 
+    const selectedMatches: SelectedMatch[] = [];
     if ($event.shiftKey) {
       //if shift is held iterate up or down the matches array and set them to the next state
-      if (index > this.lastClicked) {
-        for (let i = this.lastClicked; i <= index; i++) {
-          this.autocountFacade.changeMatchSelection(
-            this.matches[i].className,
-            !this.lastState,
-            this.searchId,
-            this.subSearchId
-          );
-        }
-      } else {
-        for (let j = this.lastClicked; j >= index; j--) {
-          this.autocountFacade.changeMatchSelection(
-            this.matches[j].className,
-            !this.lastState,
-            this.searchId,
-            this.subSearchId
-          );
-        }
+      const upIndex = index > this.lastClicked ? index : this.lastClicked;
+      const lowIndex = index <= this.lastClicked ? index : this.lastClicked;
+      for (let i = lowIndex; i <= upIndex; i++) {
+        selectedMatches.push({
+          searchId: this.searchId,
+          subSearchId: this.subSearchId,
+          className: this.matches[i].className,
+          selected: !this.lastState,
+        });
       }
+      this.autocountFacade.updateSelectedMatches(selectedMatches);
     } else {
       //just toggle the one match
-      this.autocountFacade.changeMatchSelection(
-        this.matches[index].className,
-        !this.matches[index].selected,
-        this.searchId,
-        this.subSearchId
-      );
+      selectedMatches.push({
+        searchId: this.searchId,
+        subSearchId: this.subSearchId,
+        className: this.matches[index].className,
+        selected: !this.matches[index].selected,
+      });
+      this.autocountFacade.updateSelectedMatches(selectedMatches);
     }
 
     this.lastClicked = index;
@@ -95,8 +89,7 @@ export class AutocountResultMatchesComponent {
 
   private removeMatches(classNamesToDelete: string[]) {
     classNamesToDelete.forEach((className) => {
-      const matchToDelete = this.matches.find((match) => match.className === className);
-      const indexToDelete = this.matches.indexOf(matchToDelete);
+      const indexToDelete = this.matches.findIndex((match) => match.className === className);
       this.matches.splice(indexToDelete, 1);
     });
   }

@@ -80,7 +80,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
         this.allResultsSelected = true;
         this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
-        this.autocountFacade.changeMatchSelectionByConfidence(this.currentConfidence, this.searchId, this.subSearchId);
+        this.updateSelectedMatches(this.currentConfidence);
       }
     });
 
@@ -117,8 +117,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   selectAll(state: boolean) {
-    const confidence = state ? this.currentSearchConfidence : 100;
-    this.autocountFacade.changeMatchSelectionByConfidence(confidence, this.searchId, this.subSearchId);
+    const confidence = state ? this.currentSearchConfidence : 101; //(100+1 to ensure deselect also matches with confidence 100)
+    this.updateSelectedMatches(confidence);
   }
 
   isValidDate(date?: string): boolean {
@@ -138,7 +138,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onChangedSearchConfidence(confidence: number) {
-    this.autocountFacade.changeMatchSelectionByConfidence(confidence, this.searchId, this.subSearchId);
+    this.updateSelectedMatches(confidence);
   }
 
   onDrawSearchResults() {
@@ -170,5 +170,24 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   getSearchTitle(searchResult: SearchResult) {
     return this.searchResultService.getSearchTitle(searchResult);
+  }
+
+  private updateSelectedMatches(confidence: number) {
+    const selectedMatches = this.buildSelectedMatches(confidence);
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
+  }
+
+  private buildSelectedMatches(confidence: number): SelectedMatch[] {
+    const selectedMatches: SelectedMatch[] = [];
+    this.filteredMatches.forEach((match) => {
+      const matchConfidence = match.confidence * 100;
+      selectedMatches.push({
+        searchId: this.searchId,
+        subSearchId: this.subSearchId,
+        className: match.className,
+        selected: matchConfidence >= confidence,
+      });
+    });
+    return selectedMatches;
   }
 }
