@@ -34,6 +34,7 @@ describe('CustomItemsOverviewComponent', () => {
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
         toggleManageWbsSlider: () => {},
+        featureReplaceLineItem$: of(),
       });
 
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -50,6 +51,7 @@ describe('CustomItemsOverviewComponent', () => {
           MockComponent(TakeoffAddItemComponent),
           MockComponent(CustomItemGridComponent),
           MockComponent(ManageExtendedWbsComponent),
+          MockComponent(TakeoffReplaceItemComponent),
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -616,42 +618,11 @@ describe('CustomItemsOverviewComponent', () => {
     });
   });
 
-  it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    const customItemGrid = fixture.debugElement
-      .query(By.directive(CustomItemGridComponent))
-      .injector.get(CustomItemGridComponent);
-    customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const gridSpy = spyOn(customItemGrid, 'refreshGrid');
-
-    fixture.detectChanges();
-    component.refreshCustomItemGrid();
-
-    expect(gridSpy).toHaveBeenCalled();
-  });
-
   describe('Replace custom item', () => {
-    it('should refresh custom item grid and clear the row selection when onReplacementSuccess() is called', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const customItemGrid = fixture.debugElement
-        .query(By.directive(CustomItemGridComponent))
-        .injector.get(CustomItemGridComponent);
-      customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-      const clearRowSelectionSpy = spyOn(customItemGrid, 'clearRowSelection');
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
-
-      fixture.detectChanges();
-      component.onReplacementSuccess();
-
-      expect(refreshCustomItemSpy).toHaveBeenCalled();
-      expect(clearRowSelectionSpy).toHaveBeenCalled();
-    });
-
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -669,7 +640,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     it('should set the item for replace on the replace custom item panel', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -683,70 +653,6 @@ describe('CustomItemsOverviewComponent', () => {
         .injector.get(TakeoffReplaceItemComponent);
 
       expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
-    });
-
-    it('should clear the item for replace when the replace panel closes', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const customItemGrid = fixture.debugElement
-        .query(By.directive(CustomItemGridComponent))
-        .injector.get(CustomItemGridComponent);
-
-      // Act
-      customItemGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-
-      replacePanel.isOpenChange.emit(false);
-
-      expect(component.itemToReplace).toBeUndefined();
-    });
-
-    it('should clear selection custom item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const customItemGrid = fixture.debugElement
-        .query(By.directive(CustomItemGridComponent))
-        .injector.get(CustomItemGridComponent);
-      customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-      // Act
-      customItemGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const deselectSpy = spyOn(customItemGrid, 'clearRowSelection');
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
-      replacePanel.replacementSuccess.emit();
-
-      expect(deselectSpy).toHaveBeenCalled();
-      expect(refreshCustomItemSpy).toHaveBeenCalled();
-    });
-
-    it('should refresh custom item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
-      const customItemGrid = fixture.debugElement
-        .query(By.directive(CustomItemGridComponent))
-        .injector.get(CustomItemGridComponent);
-      customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-      // Act
-      customItemGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
-      replacePanel.replacementSuccess.emit();
-
-      expect(refreshCustomItemSpy).toHaveBeenCalled();
     });
   });
 });
