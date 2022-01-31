@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
 
 @Component({
@@ -7,22 +7,8 @@ import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/mode
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent implements OnInit {
-  projectDetails: ProjectDetailsModel;
+  @Input() projectDetails: ProjectDetailsModel;
   constructor() {}
 
-  ngOnInit(): void {
-    this.projectDetails = {
-      projectId: 'mocked projectId',
-      projectName: 'Mocked Project Name',
-      startDate: new Date('2021-12-16'),
-      completionDate: new Date('2021-12-17'),
-      createdOn: new Date('2021-12-18'),
-      createdBy: 'mocked created by',
-      projectManager: 'Mocked Project Manager',
-      estimator: 'mocked estimator',
-      accountingId: 'mocked accountingId',
-      internalId: 'mocked internalId',
-      address: 'mocked address',
-    };
-  }
+  ngOnInit(): void {}
 }
