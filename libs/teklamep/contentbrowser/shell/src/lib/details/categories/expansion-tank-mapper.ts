@@ -31,7 +31,7 @@ export class ExpansionTankMapper extends DefaultMapper {
           },
           {
             labelName: 'tankDiameter',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.tankDiameter',    // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.tankDiameter',
           },
           {
             labelName: 'volume',
@@ -97,7 +97,7 @@ export class ExpansionTankMapper extends DefaultMapper {
           },
           {
             labelName: 'maxMediumTemperature',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maxMediumTemperature',    // TODO: check(max medium temp continuous)
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maxMediumTemperature',
           },
           {
             labelName: 'connectionVoltage',

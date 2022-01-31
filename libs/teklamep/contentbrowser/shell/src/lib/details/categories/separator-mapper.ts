@@ -82,7 +82,7 @@ export class SeparatorMapper extends DefaultMapper {
           },
           {
             labelName: 'maximumMediumTemperature',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumMediumTemperature',  // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumMediumTemperature',
           },
           {
             labelName: 'mdpAt',

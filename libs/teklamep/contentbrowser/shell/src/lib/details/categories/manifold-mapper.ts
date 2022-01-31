@@ -77,11 +77,11 @@ export class ManifoldMapper extends DefaultMapper {
           },
           {
             labelName: 'mainDiameter',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',  // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
           },
           {
             labelName: 'outletDiameter',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',  // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
           },
           {
             labelName: 'numberOfOutlets',

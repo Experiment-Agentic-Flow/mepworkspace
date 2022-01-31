@@ -85,7 +85,7 @@ export class FloorFCUMapper extends DefaultMapper {
           },
           {
             labelName: 'coolingPowerAt20C712',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPowerAt25C712PerceivedMedium',  // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPowerAt25C712PerceivedMedium',
           },
           {
             labelName: 'heatingPowerAt20C7560',
@@ -113,7 +113,7 @@ export class FloorFCUMapper extends DefaultMapper {
           },
           {
             labelName: 'perceivedMedium',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perceivedMedium', // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perceivedMedium',
           },
           {
             labelName: 'airVolumeHigh',
