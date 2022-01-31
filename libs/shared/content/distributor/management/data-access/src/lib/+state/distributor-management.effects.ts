@@ -6,7 +6,6 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
 import {
-  Distributor,
   DistributorStatus,
   MyDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
@@ -47,30 +46,6 @@ export class DistributorManagementEffects {
             return of(DistributorManagementActions.deleteDistributorFailure());
           })
         )
-      )
-    )
-  );
-
-  submitConnectionRequest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DistributorManagementActions.submitConnectionRequest),
-      switchMap((action) =>
-        this.distributorManagementService
-          .submitConnectionRequest(
-            action.payload.distributor,
-            action.payload.accountNumber,
-            action.payload.distributorMessage
-          )
-          .pipe(
-            map((distributor: Distributor) =>
-              DistributorManagementActions.submitConnectionRequestSuccess({
-                payload: { distributor: distributor, accountNumber: action.payload.accountNumber },
-              })
-            ),
-            catchError(() => {
-              return of(DistributorManagementActions.submitConnectionRequestFailure());
-            })
-          )
       )
     )
   );

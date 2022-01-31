@@ -118,12 +118,19 @@ export class ContentService implements IContentService {
     );
   }
 
+  /**
+   * Get the component based on trimble id
+   * @param id component id
+   * @returns 
+   */
   getProductById(id: string): Observable<any> {
-    return of(id);
+    return this.helpers.httpGet(this.helpers.getComponentUrl(id));
   }
+
   getProductLineById(id: string): Observable<any> {
     return of(id);
   }
+
   getManufacturerById(id: string): Observable<any> {
     return of(id);
   }
@@ -256,7 +263,7 @@ export class ContentService implements IContentService {
     }
 
     if (source !== undefined && source !== null && source !== this.stringEmpty) {
-      return type === EType.String ? source.toString() : source;
+      return source;
     } else {
       return this.getNoPropertyValue(type);
     }

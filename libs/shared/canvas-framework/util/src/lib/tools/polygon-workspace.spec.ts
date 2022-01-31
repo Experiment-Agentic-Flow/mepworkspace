@@ -100,7 +100,7 @@ describe('PolygonWorkspaceTool', () => {
   });
 
   afterEach(() => {
-    Config.DRAWINGSCALE.scaleType = 'NoScale';
+    Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
     Config.SCALEMULTIPLIER = 1;
   });
 
@@ -226,7 +226,7 @@ describe('PolygonWorkspaceTool', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should display length decoration without detailScaleMultiplier when drawing scale is not "NoScale"', () => {
+    it(`should display length decoration without detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.SCALEMULTIPLIER = 1;
 
@@ -244,7 +244,7 @@ describe('PolygonWorkspaceTool', () => {
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
     });
 
-    it('should display length decoration with detailScaleMultiplier when drawing scale is not "NoScale"', () => {
+    it(`should display length decoration with detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       const mockDetailScale = {

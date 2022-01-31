@@ -71,8 +71,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
-  isDeleteDialogVisible = false;
-  isRemoveDialogVisible = false;
   tabs = [
     {
       name: 'tab1',
@@ -94,6 +92,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isDebugToolsPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
@@ -181,7 +180,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
-    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
+    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled && !this.isIsometric) {
       this.handleAddersAndElevations();
     }
   }
@@ -575,33 +574,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
-  deleteDrawing(drawing: DrawingListModel) {
-    this.activeAnnotations = null; //should call the clear active annotations on the facade instead.
-    this.stateService.deleteDrawing(drawing.id);
-    this.isDeleteDialogVisible = false;
-    this.drawingToDelete = null;
-  }
-
-  async onDeleteDrawing(drawing: DrawingListModel) {
-    const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(take(1)).toPromise();
-
-    if (canDeleteDrawing) {
-      this.isDeleteDialogVisible = true;
-      this.isRemoveDialogVisible = false;
-      this.drawingToDelete = drawing;
-    } else {
-      this.isRemoveDialogVisible = true;
-      this.isDeleteDialogVisible = false;
-    }
-  }
-
-  onDeleteDialogHidden($event) {
-    this.isDeleteDialogVisible = false;
-  }
-
-  onRemoveDialogHidden($event) {
-    this.isRemoveDialogVisible = false;
-  }
 
   //canvas toolbar code
   setActiveCommand(command: CanvasCommand) {
@@ -842,13 +814,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleDebugToolsCallback:
+        this.toggleDebugToolsPanel();
+        break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        const url = this.activeDrawing?.rasterImagePath;
+        const url = this.activeDrawing?.pngPath;
         this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
@@ -930,7 +905,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.isoLength = quantity;
+    shape.length = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
@@ -960,7 +935,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, objects: objects });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1139,6 +1114,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+  
+  private toggleDebugToolsPanel() {
+    // setTimeout is to prevent "Expression has changed after it was checked" error
+    setTimeout(() => this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen);
   }
 
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
@@ -1406,12 +1386,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
     //check if search results belong to the active drawing. It is enough to check the first one    
-    if (this.activeDrawing?.rasterImagePath !== this.activeDrawingSearches[0].url) {
+    if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }
     
     this.stateService.updateCounts(
-      this.activeDrawing?.rasterImagePath,
+      this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)
     );
   }
