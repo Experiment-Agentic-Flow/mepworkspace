@@ -6,7 +6,7 @@
     "createdOn": "Erstellt am",
     "createdBy": "Erstellt von",
     "address": "Adresse",
-    "distributors": "Lieferanten",
+    "suppliers": "Lieferanten",
     "distributorsGrid": {
       "name": "Lieferant",
       "accountId": "Konto-ID"
