@@ -101,7 +101,7 @@ describe('TrimbleConversionService', () => {
         jobId: 'estimate-id',
         incomingFormat: 'pdf',
         fileName: 'file-name',
-        outputFormat: 'svg',
+        outputFormat: 'svg;png',
         dpi: 150,
         pageToConvert: null,
         colorize: true,
