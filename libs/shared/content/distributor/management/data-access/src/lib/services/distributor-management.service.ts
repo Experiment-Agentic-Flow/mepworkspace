@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -29,11 +29,17 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<MyDistributor[]> {
     return this.httpClient
-      .get<Paginated<MyDistributor>>(
-        this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100',
-        this.headers
-      )
-      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100', {
+        ...this.headers,
+        observe: 'response',
+      })
+      .pipe(
+        map((pagedDistributorResponse) =>
+          pagedDistributorResponse.status == HttpStatusCode.NoContent
+            ? ([] as any)
+            : pagedDistributorResponse.body.items
+        )
+      );
   }
 
   searchDistributors(
