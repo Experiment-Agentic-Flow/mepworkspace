@@ -177,7 +177,6 @@ export class DetailsComponent implements OnInit {
       }
     }
 
-    console.log(this.product);
     this.contentBrowserFacade.changeSelectedEntity(this.product);
   }
 

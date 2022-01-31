@@ -31,7 +31,7 @@ export class AirCurtainMapper extends DefaultMapper {
           },
           {
             labelName: 'coolingCapacity',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingCapacity',    // TODO: check
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingCapacity',
           },
           {
             labelName: 'heatingCapacity',

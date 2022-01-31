@@ -145,7 +145,7 @@ export class PumpMapper extends DefaultMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.nominalVolumeFlowRate',
       },
       {
-        labelName: 'dischargeHeadAtNominalFlowRate',   // TODO: check
+        labelName: 'dischargeHeadAtNominalFlowRate',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHeadAtNominalFlowRate',
       },
       {
