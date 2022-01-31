@@ -5,6 +5,5 @@ export abstract class StateService {
   abstract currentUserId$: Observable<string>;
   abstract authToken$: Observable<string>;
   abstract isometricScale$: Observable<boolean>;
-  abstract enableAutoCount$: Observable<boolean>;
   abstract useTrimbleConversionService$: Observable<boolean>;
 }

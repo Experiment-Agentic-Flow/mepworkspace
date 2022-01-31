@@ -48,9 +48,9 @@ const licenseReducer = createReducer(
     flagsByGroupLoaded: true,
     featureFlagsData: { ...action.flags },
   })),
-  on(LicenseActions.renewLicense, (state) => ({ ...state, loaded: false })),
-  on(LicenseActions.renewLicenseSuccess, (state, { license }) => ({ ...state, license: license, loaded: true })),
-  on(LicenseActions.renewLicenseFailure, (state) => ({ ...state, loaded: false }))
+  on(LicenseActions.renewLicense, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.renewLicenseSuccess, (state, { license }) => ({ ...state, loaded: true, license: license })),
+  on(LicenseActions.deleteLicenseSuccess, (state) => ({ ...state, loaded: false, license: null }))
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {
