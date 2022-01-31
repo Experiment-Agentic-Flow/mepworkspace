@@ -664,6 +664,8 @@ describe('ConnectedLineTool', () => {
           baseVertexStroke: 'baseVertexStroke',
           strokeWidth: 'strokeWidth',
           opacity: 1,
+          multiPageId: 'multipagerunId',
+          groupId: 'mockGroupId'
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -690,6 +692,7 @@ describe('ConnectedLineTool', () => {
           workspaceId: '',
           elevation: 0,
           opacity: mockRunInfo.opacity,
+          multiPageId: mockRunInfo.multiPageId,
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -698,6 +701,7 @@ describe('ConnectedLineTool', () => {
           linkRevisionId: mockRunInfo.revisionId,
           linkDrawingName: mockRunInfo.drawingName,
           linkPointId: mockRunInfo.linkPointId,
+          linkGroupId: mockRunInfo.groupId,
           linkLength: 23,
           linkCount: 15,
           thisLength: 0,
@@ -706,6 +710,8 @@ describe('ConnectedLineTool', () => {
           thisDrawingName: undefined,
           allCounts: mockDrawingCounts,
         });
+
+        expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
       });
 
 
@@ -1021,6 +1027,7 @@ describe('ConnectedLineTool', () => {
             takeoffItem: undefined,
             vertexStroke: undefined,
             opacity: undefined,
+            multiPageId: undefined,
           },
         },
       });
@@ -1043,12 +1050,14 @@ describe('ConnectedLineTool', () => {
         thisDrawingName: undefined,
         thisLength: 1,
         thisRevisionId: undefined,
+        linkGroupId: undefined
       });
 
       expect(lastCircle.multiDrawingLink).toEqual({
         linkRevisionId: 'PENDING',
         linkDrawingName: 'PENDING',
         linkPointId: 'PENDING',
+        linkGroupId: 'PENDING',
         linkLength: 0,
         linkCount: 0,
         thisRevisionId: ActiveCanvas.drawingId,
@@ -1069,6 +1078,30 @@ describe('ConnectedLineTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
+    
+    it('should runContinuedSuccessfullyCallBack property on ActiveTool.tool.continuedRun = true and commit', () => {
+      const mockRunInfo = {
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',        
+      };
+      ActiveTool.tool.runInfo = mockRunInfo;
+      ActiveTool.tool.continuedRun = true;
+
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+
+      connectedLineTool.endRun({ continueRun: false });
+
+      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      expect(callbackHandlerInvokeArgs[2]).toEqual({
+        name: Constants.CALLBACK.runContinuedSuccessfullyCallBack,
+        type: 'notify',
+        data: { },
+      });
+    });
+    
 
     it('should call cancelRun() if are annotations to save', () => {
       spyOn(connectedLineTool, 'cancelRun');
