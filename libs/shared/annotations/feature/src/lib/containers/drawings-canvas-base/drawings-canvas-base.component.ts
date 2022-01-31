@@ -823,7 +823,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        const url = this.activeDrawing?.rasterImagePath;
+        const url = this.activeDrawing?.pngPath;
         this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
@@ -1394,13 +1394,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
-    //check if search results belong to the active drawing. It is enough to check the first one
-    if (this.activeDrawing?.rasterImagePath !== this.activeDrawingSearches[0].url) {
+    //check if search results belong to the active drawing. It is enough to check the first one    
+    if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }
 
     this.stateService.updateCounts(
-      this.activeDrawing?.rasterImagePath,
+      this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)
     );
   }
