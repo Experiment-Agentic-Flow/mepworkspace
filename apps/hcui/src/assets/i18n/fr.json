@@ -140,8 +140,8 @@
       "updateFailed": "La mise à jour des prix a échoué."
     },
     "distributorPricing": {
-      "updatingPricingHeader": "Mise à jour des prix en cours",
-      "updatingPricingMessage": "Mise à jour du distributeur et du prix de l'article de votre sélection en cours"
+      "updatingPricingHeader": "Mise à jour des prix",
+      "updatingPricingMessage": "Mise à jour du fournisseur et du prix de l'article à partir de votre sélection"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -1644,7 +1644,7 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
-    "myDistributors": "Mes distributeurs",
+    "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Pièces jointes",
