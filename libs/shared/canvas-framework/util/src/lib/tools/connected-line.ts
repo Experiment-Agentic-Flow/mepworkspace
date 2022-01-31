@@ -2,10 +2,11 @@ import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotatio
 import * as $ from 'jquery';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
@@ -76,7 +77,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
