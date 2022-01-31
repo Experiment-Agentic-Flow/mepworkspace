@@ -171,8 +171,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-
-    this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
   }
 
   private prepareGridToolBar() {
@@ -413,14 +411,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           color: categoryColor,
         };
     }
-  };
-
-  getDrawingName = (rowData) => {
-    // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
-    if (!rowData.drawingName || rowData.estimateId === rowData.drawingId) {
-      return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
-    }
-    return rowData.drawingName;
   };
 
   clearRowSelection() {
