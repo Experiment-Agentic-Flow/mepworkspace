@@ -788,6 +788,7 @@ describe('EstimateLineItemService', () => {
   it('should get the count of estimate line items', () => {
     const estimateId = '1234';
     const lineItemId = '1';
+    const sizeString = "1/2";
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
@@ -796,10 +797,10 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
     let emittedResult = null;
-    subject.getItemsCount(estimateId, lineItemId).subscribe((result) => emittedResult = result);
+    subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => emittedResult = result);
 
     const request = httpTestingController.expectOne(
-      `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
+      `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/${sizeString}`
     );
 
     expect(request.request.method).toEqual('GET');
