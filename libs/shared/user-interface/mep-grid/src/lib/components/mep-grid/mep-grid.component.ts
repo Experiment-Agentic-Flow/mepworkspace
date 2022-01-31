@@ -83,15 +83,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
-
-    if (this.gridOptions.toolbarOptions.showColumnGrouping) {
-      this.groupByColumns = this.dxGrid.instance
-        .getVisibleColumns()
-        .filter((column: dxDataGridColumn) => column.groupIndex > -1)
-        .sort((column1: dxDataGridColumn, column2: dxDataGridColumn) => column1.groupIndex - column2.groupIndex)
-        .map((column: dxDataGridColumn) => column.dataField);
-      this.onGroupingSelectionsChanged();
-    }
+    this.loadColumnGroupingState();
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
@@ -134,12 +126,12 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
-      if (this.gridOptions.toolbarOptions?.showColumnPicker) {
-        this.setupGridColumnPicker(e.toolbarOptions.items);
-      }
-
       if (this.gridOptions.toolbarOptions?.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(e.toolbarOptions.items);
+      }
+
+      if (this.gridOptions.toolbarOptions?.showColumnPicker) {
+        this.setupGridColumnPicker(e.toolbarOptions.items);
       }
     }
   }
@@ -169,11 +161,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       this.dxGrid.instance.columnOption(column.dataField, 'groupIndex', this.groupByColumns.indexOf(column.dataField));
     });
 
-    this.isGroupingApplied = this.groupByColumns.length > 0;
-
-    this.customCellTemplateComponents.forEach((component) => {
-      component.instance.isGroupingApplied = this.isGroupingApplied;
-    });
+    this.setCustomComponentsGroupingApplied();
   }
 
   private applyReadOnlyColumnStyles() {
@@ -331,6 +319,28 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private onGroupingSelectionsChanged() {
     if (this.gridOptions.grouping.onGroupingSelectionChanged) {
       this.gridOptions.grouping.onGroupingSelectionChanged(this.groupByColumns);
+    }
+  }
+
+  private setCustomComponentsGroupingApplied() {
+    this.isGroupingApplied = this.groupByColumns.length > 0;
+    this.customCellTemplateComponents.forEach((component) => {
+      component.instance.isGroupingApplied = this.isGroupingApplied;
+    });
+  }
+
+  private loadColumnGroupingState() {
+    if (this.gridOptions.toolbarOptions.showColumnGrouping) {
+      this.groupByColumns = this.dxGrid.instance
+        .getVisibleColumns()
+        .filter((column: dxDataGridColumn) => column.groupIndex > -1)
+        .sort((column1: dxDataGridColumn, column2: dxDataGridColumn) => column1.groupIndex - column2.groupIndex)
+        .map((column: dxDataGridColumn) => column.dataField);
+      this.setCustomComponentsGroupingApplied();
+
+      if (this.isGroupingApplied) {
+        this.onGroupingSelectionsChanged();
+      }
     }
   }
 }
