@@ -10,7 +10,7 @@ import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -99,7 +99,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
     this.numberOfLineItems$ = this.estimateItemService
       .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId)
-      .pipe(takeUntil(this.unsubscribe$));
+      .pipe(map((numberOfLineItems) => numberOfLineItems - 1));
   }
 
   get toolbarOptions() {
