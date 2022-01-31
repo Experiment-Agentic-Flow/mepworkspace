@@ -15,6 +15,7 @@ import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from '../../services/license.service';
 import * as LicenseActions from './license.actions';
 import { LicenseEffects } from './license.effects';
+import { HttpResponse, HttpStatusCode } from '@angular/common/http';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -39,6 +40,9 @@ describe('LicenseEffects', () => {
         return of();
       },
       renewLicense() {
+        return of();
+      },
+      deleteLicense() {
         return of();
       },
     };
@@ -198,6 +202,36 @@ describe('LicenseEffects', () => {
 
       expect(effects.renewLicense$).toBeObservable(
         hot('a', { a: LicenseActions.renewLicenseFailure({ error: error }) })
+      );
+    });
+  });
+
+  describe('deleteLicense$', () => {
+    it('should return deleteLicenseSuccess when the service returns an empty response', () => {
+      const httpResponse = new HttpResponse({
+        body: null,
+        headers: null,
+        status: HttpStatusCode.NoContent,
+        statusText: '',
+        url: '',
+      });
+      const licenseService = TestBed.inject(LicenseService);
+      spyOn(licenseService, 'deleteLicense').and.returnValue(of(httpResponse));
+
+      actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
+
+      expect(effects.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicenseSuccess() }));
+    });
+
+    it('should return deleteLicenseFailure when an error occurs in licenseService', () => {
+      const licenseService = TestBed.inject(LicenseService);
+      const error = 'error';
+      spyOn(licenseService, 'deleteLicense').and.returnValue(cold('#', {}, { error }));
+
+      actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
+
+      expect(effects.deleteLicense$).toBeObservable(
+        hot('a', { a: LicenseActions.deleteLicenseFailure({ error: error }) })
       );
     });
   });

@@ -60,7 +60,6 @@
     "approved": "Angenommen",
     "rejected": "Abgelehnt",
     "available": "Erhältlich",
-    "requested": "Requested",
-    "authorized": "Authorized"
+    "unknown": "Unbekannt"
   }
 }
