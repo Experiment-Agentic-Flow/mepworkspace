@@ -32,7 +32,7 @@ export class DistributorManagementService {
       })
       .pipe(
         map((pagedDistributorResponse) =>
-          pagedDistributorResponse.status == HttpStatusCode.NoContent
+          pagedDistributorResponse.status === HttpStatusCode.NoContent
             ? ([] as any)
             : pagedDistributorResponse.body.items
         )
