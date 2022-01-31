@@ -1,5 +1,5 @@
 import { myDistributorsQuery } from './distributor-management.selectors';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
@@ -14,7 +14,7 @@ describe('DistributorManagement Selectors', () => {
   });
 
   it('getApprovedDistributors() should return the approved distributors', () => {
-    const distributors = <Distributor[]>[
+    const distributors = <MyDistributor[]>[
       {
         distributorId: '1',
         name: 'Distributor one',
