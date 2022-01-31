@@ -1604,40 +1604,91 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  it('should emit an grouping selection change event based on state storage', () => {
-    const fixture = TestBed.createComponent(MEPGridComponent);
-    const component = fixture.componentInstance;
-    component.gridOptions = <any>{
-      columns: [{}],
-      grouping: { onGroupingSelectionChanged() {} },
-      toolbarOptions: { showColumnGrouping: false },
-    };
-    fixture.detectChanges();
-    component.dxGrid = <any>{
-      instance: {
-        on: jasmine.createSpy('on'),
-        getVisibleColumns: () => {
-          return [
-            {
-              dataField: 'itemType',
-              groupIndex: 1,
+  describe('Load Grouping Selection From State Storage', () => {
+    let fixture: ComponentFixture<MEPGridComponent>;
+    let component: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemType',
+            caption: 'Item Type',
+            allowGrouping: true,
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
             },
-            {
-              dataField: 'supplier',
-              groupIndex: 0,
-            },
-            {
-              dataField: 'itemDescription',
-            },
-          ];
+          },
+        ],
+        grouping: { onGroupingSelectionChanged() {} },
+        toolbarOptions: { showColumnGrouping: false },
+      };
+      fixture.detectChanges();
+    });
+
+    it('should emit an grouping selection change event', () => {
+      component.dxGrid = <any>{
+        instance: {
+          on: jasmine.createSpy('on'),
+          getVisibleColumns: () => {
+            return [
+              {
+                dataField: 'itemType',
+                groupIndex: 1,
+              },
+              {
+                dataField: 'supplier',
+                groupIndex: 0,
+              },
+              {
+                dataField: 'itemDescription',
+              },
+            ];
+          },
         },
-      },
-    };
-    spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+      };
+      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
-    component.gridOptions.toolbarOptions.showColumnGrouping = true;
-    component.ngAfterViewInit();
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.ngAfterViewInit();
 
-    expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier', 'itemType']);
+      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier', 'itemType']);
+    });
+
+    it('should set grouping applied on custom components', () => {
+      component.dxGrid = <any>{
+        instance: {
+          on: jasmine.createSpy('on'),
+          getVisibleColumns: () => {
+            return [
+              {
+                dataField: 'itemType',
+                groupIndex: 1,
+              },
+              {
+                dataField: 'supplier',
+                groupIndex: 0,
+              },
+              {
+                dataField: 'itemDescription',
+              },
+            ];
+          },
+        },
+      };
+      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.ngAfterViewInit();
+
+      const customComponent = fixture.debugElement
+        .query(By.directive(MockCellTemplateComponent))
+        .injector.get(MockCellTemplateComponent);
+      expect(component.isGroupingApplied).toBeTruthy();
+      expect(customComponent.isGroupingApplied).toBeTruthy();
+    });
   });
 });
