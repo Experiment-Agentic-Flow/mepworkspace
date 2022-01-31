@@ -7,7 +7,6 @@ import { Observable } from "rxjs";
 import { Count, SearchResult } from "@hcworkspace/shared/autocount/model";
 
 export abstract class StateService {
-    abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
     abstract allLayers$: Observable<LayerNode[]>;
