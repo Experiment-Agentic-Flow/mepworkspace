@@ -25,7 +25,11 @@
               *ngIf="!subSearchId"
               (click)="onDefineSecondarySearchArea(match); $event.stopPropagation()"
             ></i>
-            <i class="ticons ticons-trash_outline" (click)="onDeleteMatch(match); $event.stopPropagation()"></i>
+            <i
+              class="ticons ticons-trash_outline"
+              *ngIf="!subSearchId"
+              (click)="onDeleteMatch(match); $event.stopPropagation()"
+            ></i>
           </div>
         </header>
         <main>

@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingCompareConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -14,9 +16,14 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
   revisedImageTransformValues: TransformValues;
+  activeCommand: CanvasCommand = null;
+
   isInManualAlignMode = false;
 
-  constructor(private canvasManager: CanvasManager) {}
+  constructor(
+    private canvasManager: CanvasManager,
+    private annotationsFacade: AnnotationsFacade
+  ) {}
 
   ngOnInit(): void {
 
@@ -48,6 +55,14 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   onDeactivateManualAlignMode() {
     this.isInManualAlignMode = false;
     this.onDeactivateDrawingCompareMode();
+  }
+
+  onToolSelected(command: CanvasCommand): void {
+    if (!command) {
+      return;
+    }
+    this.activeCommand = command;
+    this.annotationsFacade.setActiveCanvasCommand(command);
   }
 
 }

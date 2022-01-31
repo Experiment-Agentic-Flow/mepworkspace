@@ -46,7 +46,6 @@ describe('SharedAnnotationStateService', () => {
     loadAllScales() { },
     selectDrawing() { },
     clearSelectedDrawing() { },
-    deleteDrawing() { },
     editDrawingName() { },
     editDrawingOrder() { },
     editDrawingRotation() { },
@@ -154,30 +153,6 @@ describe('SharedAnnotationStateService', () => {
     subject.loadAllScales();
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call deleteDrawing on the drawingsFacade when deleteDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.deleteDrawing = () => { };
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.deleteDrawing('test');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
-    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
-    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
-
-    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.canDeleteDrawing('test');
-
-    expect(serviceSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {

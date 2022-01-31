@@ -13,6 +13,7 @@ import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autoc
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -21,6 +22,7 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let cropImageService: CropImageService;
+  let searchResultService: SearchResultService;
 
   let searchResult: SearchResult;
 
@@ -147,6 +149,9 @@ describe('AutocountSidePanelComponent', () => {
     spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
     spyOn(cropImageService, 'generatePatternDataUrl');
 
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -157,7 +162,10 @@ describe('AutocountSidePanelComponent', () => {
         MockComponent(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
@@ -169,6 +177,10 @@ describe('AutocountSidePanelComponent', () => {
         {
           provide: CropImageService,
           useValue: cropImageService,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -182,7 +194,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('init', () => {
     it('should load search results for the active drawing url', fakeAsync(() => {
-      stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+      stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
       initComponent();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
     }));
@@ -194,11 +206,11 @@ describe('AutocountSidePanelComponent', () => {
     }));
 
     it('should reload search results if the active drawing url has changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'original-test-path' } as Drawing);
+      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
       initComponent();
-      activeDrawingSubject.next({ rasterImagePath: 'updated-test-path' } as Drawing);
+      activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([
         ['original-test-path'],
@@ -207,11 +219,11 @@ describe('AutocountSidePanelComponent', () => {
     }));
 
     it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'test-path' } as Drawing);
+      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
       initComponent();
-      activeDrawingSubject.next({ rasterImagePath: 'test-path' } as Drawing);
+      activeDrawingSubject.next({ pngPath: 'test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
@@ -303,7 +315,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should poll for a pending search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
         autocountFacade.activeDrawingSearches$ = of([
           {
             isAbandoned: false,
@@ -347,7 +359,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should poll for a pending sub-search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
         autocountFacade.activeDrawingSearches$ = of([
           {
             isAbandoned: false,
@@ -394,7 +406,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it('should cancel poll if url changed', fakeAsync(() => {
-        const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'original-test-path' } as Drawing);
+        const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
         stateService.activeDrawing$ = activeDrawingSubject.asObservable();
         autocountFacade.activeDrawingSearches$ = of([
           {
@@ -406,7 +418,7 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
-        activeDrawingSubject.next({ rasterImagePath: 'updated-test-path' } as Drawing); // changing url
+        activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing); // changing url
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
 
@@ -779,5 +791,16 @@ describe('AutocountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+  });
+
+  describe('getSearchTitle()', () => {
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should call SearchResultService to get title of search result', () => {
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+    });
   });
 });
