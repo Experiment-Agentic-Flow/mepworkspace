@@ -407,6 +407,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = false;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -430,6 +431,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
