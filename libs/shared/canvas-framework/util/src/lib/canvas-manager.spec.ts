@@ -1753,7 +1753,7 @@ describe('CanvasManager', () => {
 
         expect(Decoration.drawLink).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(false);
+        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
       });
 

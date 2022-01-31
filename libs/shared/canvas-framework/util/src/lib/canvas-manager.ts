@@ -218,7 +218,7 @@ export class CanvasManager {
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
-        object.showDecorations(false);
+        object.showDecorations(true);
       }
     }
   }
