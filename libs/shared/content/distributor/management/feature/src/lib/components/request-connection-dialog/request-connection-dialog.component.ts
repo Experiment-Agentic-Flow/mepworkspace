@@ -1,12 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-request-connection-dialog',
@@ -15,7 +14,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
-  distributor: Distributor;
+  distributor: SearchedDistributor;
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];
   currentActiveAccountOption: string;
@@ -43,7 +42,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private dialogRef: DialogRef,
-    private distributorManagementFacade: DistributorManagementFacade
+    private distributorManagementService: DistributorManagementService
   ) {}
 
   ngOnInit(): void {
@@ -60,7 +59,6 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
       }))
       .reverse();
     this.setupRequestDistributorConnectionForm();
-    this.setupSubmitRequestStream();
   }
 
   setupRequestDistributorConnectionForm() {
@@ -77,35 +75,24 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   onSubmitForm() {
     this.showBusy = true;
-    this.distributorManagementFacade.submitConnectionRequest(
-      this.distributor,
-      this.accountNumberControl.value,
-      this.distributorMessageControl.value
+    this.distributorManagementService.submitConnectionRequest(this.distributor.distributorId).subscribe(
+      (_) => {
+        this.dialogRef.close(true);
+        this.toastService.success(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
+        );
+      },
+      (_) => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
+        );
+      }
     );
   }
 
   onCancelForm() {
     this.dialogRef.close();
-  }
-
-  private setupSubmitRequestStream() {
-    this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((_) => {
-        this.dialogRef.close();
-        this.toastService.success(
-          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
-        );
-      });
-
-    this.distributorManagementFacade.isSubmitConnectionRequestFailed$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((_) => {
-        this.showBusy = false;
-        this.toastService.error(
-          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
-        );
-      });
   }
 
   ngOnDestroy(): void {

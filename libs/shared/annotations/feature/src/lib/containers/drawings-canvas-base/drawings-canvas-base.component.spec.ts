@@ -67,6 +67,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() selectedDrawing: any;
     @Input() drawingsAndScales: [];
     @Input() isDisabled;
+    @Input() isMultiPageRunPanelOpen;
     public openDrawingSelector() { };
     public closeDrawingSelector() { };
   }
@@ -83,6 +84,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() scaleDropDownPlaceholderText;
     @Input() calibrateDrawingButtonText;
     @Input() isAutoCountResultsEnabled: boolean;
+    @Input() isDebugToolsEnabled: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -1708,7 +1710,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
-          rasterImagePath: 'test-url'
+          pngPath: 'test-url'
         } as Drawing;
         const area: PatternSearchArea = {
           patternHeight: 5,
@@ -3928,7 +3930,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         url: '_url_',
       } as SearchResult;
 
-      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       const stateServiceStub = TestBed.inject(StateService);
@@ -3947,7 +3949,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         url: '_other_url_',
       } as SearchResult;
 
-      component.activeDrawing.rasterImagePath = '_url';
+      component.activeDrawing.pngPath = '_url';
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       const stateServiceStub = TestBed.inject(StateService);
@@ -3963,7 +3965,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not to be called if search result is done, drawing is loaded and no update count ', () => {
       const searchResult = {
         isDone: true,
-        url: '_rasterImagePath_',
+        url: '_pngPath_',
       } as SearchResult;
       const count: Count = {
         centerX: 20,
@@ -3973,7 +3975,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
 
       component.activeDrawing.imagePath = '_imagePath_';
-      component.activeDrawing.rasterImagePath = '_rasterImagePath_';
+      component.activeDrawing.pngPath = '_pngPath_';
 
       const canvasManager = TestBed.inject(CanvasManager);
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
@@ -3986,7 +3988,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_rasterImagePath_', [count]);
+      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
     });
 
     it('should not to be called if there are no changes for counted ', () => {
