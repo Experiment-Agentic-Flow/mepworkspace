@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree, EstimateLineItem, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -11,7 +11,6 @@ import {
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -197,6 +196,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'drawingId',
           filterOperations: ['contains'],
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'origin',
+        expected: {
+          dataField: 'origin',
           allowSorting: true,
           allowFiltering: true,
         },
