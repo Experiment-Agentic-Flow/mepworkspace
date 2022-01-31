@@ -1,0 +1,59 @@
+<div
+  id="replaceSizeCellTemplate"
+  *dxTemplate="let cell of 'replaceSizeCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <!-- <div [ngClass]="getName(cell.data) == null ? 'placeholder-class' : ''">
+    {{ getName(cell.data) }}
+  </div> -->
+  <!-- <div [ngStyle]="{ 'color': getName(cell.data) == null ? 'red' : 'green' }" class="color-swatch">
+    {{ getName(cell.data) }}
+  </div> -->
+  <!-- <div ng-class="{'placeholder-class': getName(cell.data) == null}">
+    {{ getName(cell.data) }}
+  </div> -->
+  <!-- <div *ngIf="cell.data.id != null" class="placeholder-class">
+    {{ getName(cell.data) }}
+  </div> -->
+  <!-- <div *ngIf="getName(cell.data) == null; else nonMultipleSizes"> -->
+  <!-- <div class="placeholder-class">
+      {{ getName(cell.data) }}
+    </div> -->
+  <!-- </div>
+  <ng-template #nonMultipleSizes>
+    <div>
+      {{ getName(cell.data) }}
+    </div>
+  </ng-template> -->
+  <!-- <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.replaceItem'">
+    <div *ngIf="this.cell.data.id">
+      <ng-select
+        class="replace-size-select"
+        placeholder="{{ t('selectSizePlaceholder') }}"
+        [(ngModel)]="cell.data.sizeString"
+      >
+      </ng-select>
+    </div>
+  </div> -->
+  <div *transloco="let t; read: 'estimateTakeoff.replaceItem'">
+    <div *ngIf="cell.data.id">
+      <div *ngIf="cell.data.sizeString == null; else ceva">
+        <ng-select
+          id="sizeSelect"
+          placeholder="{{ t('selectSizePlaceholder') }}"
+          [(ngModel)]="cell.data.sizeString"
+          appendTo="body"
+          [disabled]="true"
+        >
+        </ng-select>
+      </div>
+      <ng-template #ceva>
+        <div class='test'>
+          {{ cell.data.sizeString }}
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+</div>
