@@ -722,7 +722,7 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(toastServiceSpy).toHaveBeenCalledWith('Failed to replace item(s)');
     });
 
-    it('should call getItemsCount on ngOnInit', () => {
+    it('should call getItemsCount on ngOnInit and get the count of line items except the selected one', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
 
@@ -739,7 +739,7 @@ describe('TakeoffReplaceItemComponent', () => {
       component.numberOfLineItems$.subscribe((result) => emittedResult = result);
       
       expect(getItemsCountSpy).toHaveBeenCalled();
-      expect(emittedResult).toEqual(3);
+      expect(emittedResult).toEqual(2);
     });
 
     it('should display the checkbox when the count of line item is greater than 0', () => {
