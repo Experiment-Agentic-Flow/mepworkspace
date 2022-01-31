@@ -16,6 +16,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { ProjectsResolverService } from './services/projects-resolver.service';
+import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -57,6 +58,7 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     CardComponent,
     BomListComponent,
+    BomListGridComponent,
   ],
   exports: [],
   providers: [
