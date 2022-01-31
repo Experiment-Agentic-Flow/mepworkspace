@@ -18,11 +18,11 @@ export class MenuDefinition {
       items: [],
     };
   }
-  
+
   myDistributors(): Menu {
     return {
       id: 'menuMyDistributors',
-      text: this.translocoService.translate('leftNavigation.myDistributors'),
+      text: this.translocoService.translate('leftNavigation.mySuppliers'),
       link: '/mydistributors',
       icon: 'truck_icon.svg',
       items: [],
