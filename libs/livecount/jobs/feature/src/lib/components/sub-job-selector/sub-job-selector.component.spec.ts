@@ -6,6 +6,7 @@ import { SubJobSelectorComponent } from './sub-job-selector.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 
 describe('SubJobSelectorComponent', () => {
   let component: SubJobSelectorComponent;
@@ -13,6 +14,7 @@ describe('SubJobSelectorComponent', () => {
 
   const estimatesFacadeStub = <any>{
     selectedEstimate$: of({}),
+    selectSubJob() {},
   };
 
   const router: Router = <any>{
@@ -80,13 +82,18 @@ describe('SubJobSelectorComponent', () => {
   });
 
   it('subJobChange() should set subJobSelected flag to be true when sub job is selected or changed', () => {
+    const subJob: SubJob = { id: '1', name: 'sub job 1' };
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacadeSpy = spyOn(estimatesFacade, 'selectSubJob');
+
     component.subJobSelected = false;
-    component.subJobChange({});
+    component.subJobChange(subJob);
 
     expect(component.subJobSelected).toBeTruthy();
+    expect(estimatesFacadeSpy).toHaveBeenCalledWith(subJob);
   });
 
-  it('continueWithMasterJob() should navigate to /drawings when user choose option - continue with master job', () => {
+  it('navigateToDrawings() should navigate to /drawings when user choose any option from the popup', () => {
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -94,7 +101,7 @@ describe('SubJobSelectorComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    component.continueWithMasterJob();
+    component.navigateToDrawings();
 
     expect(routerSpy).toHaveBeenCalledWith(['drawings']);
   });
