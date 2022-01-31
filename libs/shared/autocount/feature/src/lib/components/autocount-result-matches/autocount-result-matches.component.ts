@@ -41,8 +41,7 @@ export class AutocountResultMatchesComponent {
       const lowIndex = index <= this.lastClicked ? index : this.lastClicked;
       for (let i = lowIndex; i <= upIndex; i++) {
         selectedMatches.push({
-          searchId: this.searchId,
-          subSearchId: this.subSearchId,
+          searchId: this.subSearchId || this.searchId,
           className: this.matches[i].className,
           selected: !this.lastState,
         });
@@ -51,8 +50,7 @@ export class AutocountResultMatchesComponent {
     } else {
       //just toggle the one match
       selectedMatches.push({
-        searchId: this.searchId,
-        subSearchId: this.subSearchId,
+        searchId: this.subSearchId || this.searchId,
         className: this.matches[index].className,
         selected: !this.matches[index].selected,
       });

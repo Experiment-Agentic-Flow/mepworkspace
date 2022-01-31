@@ -3857,8 +3857,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         {
           searchId: 'search-Id1',
           className: 'match1',
-          selected: false,
-          subSearchId: undefined,
+          selected: false,          
         },
       ];
       component.onNotifyUser({

@@ -344,7 +344,6 @@ describe('Autocount Reducer', () => {
           searchId: 'search-Id1',
           className: 'match1',
           selected: false,
-          subSearchId: undefined,
         },
       ];
       const state = {
@@ -364,7 +363,6 @@ describe('Autocount Reducer', () => {
           searchId: 'search-Id1',
           className: 'match1',
           selected: false,
-          subSearchId: undefined,
         },
       ];
       const state = {
@@ -448,7 +446,6 @@ describe('Autocount Reducer', () => {
             searchId: 'search-Id1',
             className: 'match1',
             selected: false,
-            subSearchId: undefined,
           },
         ],
       } as AutocountState;
@@ -460,7 +457,6 @@ describe('Autocount Reducer', () => {
           searchId: 'search-Id1',
           className: 'match1',
           selected: true,
-          subSearchId: undefined,
         },
       ];
       const result = autocountReducer(state, updateSelectedMatches({ selectedMatches }));
@@ -470,20 +466,16 @@ describe('Autocount Reducer', () => {
         searchId: 'search-Id1',
         className: 'match1',
         selected: true,
-        subSearchId: undefined,
       } as SelectedMatch);
     });
 
     it('should update list of SelectedMatches when not found in state', () => {
-      const selectedMatches: SelectedMatch[] = [
-        { searchId: 'search-Id1', className: 'match2', selected: true, subSearchId: undefined },
-      ];
+      const selectedMatches: SelectedMatch[] = [{ searchId: 'search-Id1', className: 'match2', selected: true }];
       const result = autocountReducer(state, updateSelectedMatches({ selectedMatches }));
 
       expect(result.selectedMatches.length).toEqual(2);
       expect(result.selectedMatches[1]).toEqual({
         searchId: 'search-Id1',
-        subSearchId: undefined,
         className: 'match2',
         selected: true,
       });

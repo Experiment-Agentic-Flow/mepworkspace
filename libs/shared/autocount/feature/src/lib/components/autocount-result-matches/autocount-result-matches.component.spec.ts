@@ -157,7 +157,6 @@ describe('AutocountResultMatchesComponent', () => {
       const selectedMatches: SelectedMatch[] = [
         {
           searchId: component.searchId,
-          subSearchId: component.subSearchId,
           className: component.matches[index].className,
           selected: false,
         },
@@ -186,7 +185,6 @@ describe('AutocountResultMatchesComponent', () => {
       for (let i = component.lastClicked; i <= index; i++) {
         selectedMatches.push({
           searchId: component.searchId,
-          subSearchId: component.subSearchId,
           className: component.matches[i].className,
           selected: false,
         });
@@ -220,8 +218,7 @@ describe('AutocountResultMatchesComponent', () => {
       const selectedMatches = [];
       for (let i = index; i <= component.lastClicked; i++) {
         selectedMatches.push({
-          searchId: component.searchId,
-          subSearchId: component.subSearchId,
+          searchId: component.searchId,          
           className: component.matches[i].className,
           selected: false,
         });
