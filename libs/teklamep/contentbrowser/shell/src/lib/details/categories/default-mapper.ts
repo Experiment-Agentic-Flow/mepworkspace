@@ -69,7 +69,7 @@ export class DefaultMapper implements ICategoryMapper {
       },
       {
         labelName: 'lengthXWidthXHeight',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
+        objectPropertyName: 'lengthXWidthXHeight',
       },
       {
         labelName: 'articleNumber',

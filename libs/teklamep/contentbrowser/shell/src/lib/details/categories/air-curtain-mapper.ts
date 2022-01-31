@@ -23,7 +23,7 @@ export class AirCurtainMapper extends DefaultMapper {
           },
           {
             labelName: 'lengthXWidthXHeight',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.height',
+            objectPropertyName: 'lengthXWidthXHeight',
           },
           {
             labelName: 'articleNumber',
