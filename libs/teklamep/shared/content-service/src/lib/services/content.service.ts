@@ -118,12 +118,19 @@ export class ContentService implements IContentService {
     );
   }
 
+  /**
+   * Get the component based on trimble id
+   * @param id component id
+   * @returns 
+   */
   getProductById(id: string): Observable<any> {
-    return of(id);
+    return this.helpers.httpGet(this.helpers.getComponentUrl(id));
   }
+
   getProductLineById(id: string): Observable<any> {
     return of(id);
   }
+
   getManufacturerById(id: string): Observable<any> {
     return of(id);
   }

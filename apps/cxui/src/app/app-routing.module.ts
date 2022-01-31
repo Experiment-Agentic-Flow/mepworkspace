@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { ProjectsResolverService } from '@hcworkspace/cxui/procurement-projects/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
@@ -48,8 +49,9 @@ const routes: Routes = [
   {
     path: 'projects',
     loadChildren: () =>
-      import('@hcworkspace/cxui/procurement-projects/feature').then((m) => m.CxuiProcurementProjectsFeatureModule),
+    import('@hcworkspace/cxui/procurement-projects/feature').then((m) => m.CxuiProcurementProjectsFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
