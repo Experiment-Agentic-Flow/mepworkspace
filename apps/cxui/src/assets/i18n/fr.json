@@ -30,5 +30,10 @@
   "cancelButton": "Annuler",
   "calendar": {
     "today": "Aujourd'hui"
+  },
+  "error": {
+    "errorPageTitle": "Oups! Une erreur s'est produite.",
+    "errorPageCardMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer à travailler sur votre offre. Nous nous excusons pour le désagrément occasionné !",
+    "errorPageButtonText": "Se déconnecter"
   }
 }
