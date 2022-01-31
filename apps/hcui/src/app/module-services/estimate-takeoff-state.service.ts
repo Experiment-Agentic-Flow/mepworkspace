@@ -6,6 +6,7 @@ import { map, takeWhile, filter } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
+  PhysicalDrawing,
   WbsNode,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -50,6 +51,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
+  selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -111,6 +113,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+    this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
