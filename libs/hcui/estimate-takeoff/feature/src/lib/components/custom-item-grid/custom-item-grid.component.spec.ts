@@ -492,6 +492,7 @@ describe('CustomItemGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
         const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.UK);
         spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         fixture.detectChanges();
@@ -513,6 +514,7 @@ describe('CustomItemGridComponent', () => {
 
     it('should be disabled if row has NOT been selected', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
@@ -530,6 +532,7 @@ describe('CustomItemGridComponent', () => {
 
     it('should be enabled if row has been selected', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
@@ -547,6 +550,7 @@ describe('CustomItemGridComponent', () => {
 
     it('should not be enabled if selected row has been assembly', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       fixture.detectChanges();
@@ -564,8 +568,10 @@ describe('CustomItemGridComponent', () => {
 
     it('should be visible if isLineItemReplaceEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
+
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -576,17 +582,22 @@ describe('CustomItemGridComponent', () => {
 
     it('should not be visible if isLineItemReplaceEnabled is false', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(false));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
+
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
 
-      expect(item.visible).toEqual(false);
+      expect(item).toEqual(undefined);
     });
 
     it('should emit the selected rows when replaceButton is clicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -608,52 +619,4 @@ describe('CustomItemGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
-
-  it('should clear the selection while clearRowSelection is called', () => {
-    const fixture = TestBed.createComponent(CustomItemGridComponent);
-    const component = fixture.componentInstance;
-    component.isAlive = true;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
-    });
-    fixture.detectChanges();
-
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-    component.clearRowSelection();
-
-    fixture.detectChanges();
-    expect(deselectSpy).toHaveBeenCalledTimes(1);
-  });
-
-    describe('refresh grid', () => {
-      it('should refresh the grid when refreshGrid is called', () => {
-        const fixture = TestBed.createComponent(CustomItemGridComponent);
-        const component = fixture.componentInstance;
-        component.isAlive = true;
-        component.dataSource = new DataSource({
-          store: {
-            type: 'array',
-            key: 'id',
-            data: [
-              <any>{ sizes: '1', quantity: 10 },
-              <any>{ sizes: '1', quantity: 20 },
-              <any>{ sizes: '2', quantity: 10 },
-            ],
-          },
-        });
-        fixture.detectChanges();
-
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-        const refreshGridSpy = spyOn(component, 'refreshGrid');
-        component.refreshGrid();
-
-        fixture.detectChanges();
-        expect(refreshGridSpy).toHaveBeenCalledTimes(1);
-      });
-    });
 });

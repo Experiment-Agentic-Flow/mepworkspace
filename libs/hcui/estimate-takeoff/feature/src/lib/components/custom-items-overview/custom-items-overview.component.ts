@@ -166,13 +166,4 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.itemToReplace = cloneDeep(item);
     this.isReplaceTakeoffPanelOpen = true;
   }
-
-  onReplacementSuccess() {
-    this.customItemGrid.clearRowSelection();
-    this.refreshCustomItemGrid();
-  }
-
-  refreshCustomItemGrid() {
-    this.customItemGrid.refreshGrid();
-  }
 }

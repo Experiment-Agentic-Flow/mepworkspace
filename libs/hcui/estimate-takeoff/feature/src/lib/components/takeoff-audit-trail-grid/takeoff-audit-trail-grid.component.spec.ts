@@ -43,8 +43,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         {
           dataField: 'drawingName',
         },
-        { 
-          dataField: 'origin' 
+        {
+          dataField: 'origin'
         },
       ],
       stateStoring: { storageKey: '' },
@@ -89,7 +89,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getSourceFilterValues() {},
       getOriginValues: () => {}
     };
-      
+
     const estimateTakeoffFacadeStub = <any>{
       isAuditTrailLoaded$: EMPTY,
     };
