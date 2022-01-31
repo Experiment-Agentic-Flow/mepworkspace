@@ -182,8 +182,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.filteredMatches.forEach((match) => {
       const matchConfidence = match.confidence * 100;
       selectedMatches.push({
-        searchId: this.searchId,
-        subSearchId: this.subSearchId,
+        searchId: this.searchResult.searchId,
         className: match.className,
         selected: matchConfidence >= confidence,
       });

@@ -263,25 +263,21 @@ describe('AutoCountSearchResultComponent', () => {
       const selectedMatches: SelectedMatch[] = [
         {
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: 'match1',
           selected: true,
         },
         {
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: 'match2',
           selected: true,
         },
         {
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: 'match3',
           selected: true,
         },
         {
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: 'match4',
           selected: true,
         },
@@ -309,7 +305,6 @@ describe('AutoCountSearchResultComponent', () => {
       const selectedMatches: SelectedMatch[] = [
         {
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: 'match5',
           selected: true,
         },
@@ -382,6 +377,7 @@ describe('AutoCountSearchResultComponent', () => {
   });
 
   describe('selectAll', () => {
+    let searchResult: SearchResult;
     let matches: MatchExtended[];
     beforeEach(() => {
       matches = [
@@ -470,17 +466,36 @@ describe('AutoCountSearchResultComponent', () => {
           selected: false,
         },
       ];
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+      };
 
       component.filteredMatches = matches;
-      component.searchId = '_searchId_';
+      component.searchResult = searchResult;
     });
 
     it('should select all filtered matches if given state is true', () => {
       const selectedMatches: SelectedMatch[] = [];
       component.filteredMatches.forEach((match) => {
         selectedMatches.push({
-          searchId: component.searchId,
-          subSearchId: undefined,
+          searchId: '_searchId_',
           className: match.className,
           selected: true,
         });
@@ -495,8 +510,7 @@ describe('AutoCountSearchResultComponent', () => {
       const selectedMatches: SelectedMatch[] = [];
       component.filteredMatches.forEach((match) => {
         selectedMatches.push({
-          searchId: component.searchId,
-          subSearchId: undefined,
+          searchId: '_searchId_',
           className: match.className,
           selected: false,
         });
@@ -694,7 +708,6 @@ describe('AutoCountSearchResultComponent', () => {
         const matchConfidence = match.confidence * 100;
         selectedMatches.push({
           searchId: searchResult.searchId,
-          subSearchId: undefined,
           className: match.className,
           selected: matchConfidence >= 90,
         });
@@ -862,7 +875,7 @@ describe('AutoCountSearchResultComponent', () => {
         totalCounted: 0,
       };
       selectedMatches = [
-        { searchId: searchResult.searchId, className: 'match2', selected: true, subSearchId: undefined },
+        { searchId: searchResult.searchId, className: 'match2', selected: true },
       ];
     });
 

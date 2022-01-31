@@ -844,7 +844,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const selectedMatches: SelectedMatch[] = [
       {
         searchId: annotation.searchId,
-        subSearchId: undefined,
         className: annotation.className,
         selected: annotation.selected,
       },

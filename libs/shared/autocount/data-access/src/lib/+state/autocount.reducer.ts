@@ -149,8 +149,7 @@ const reducer = createReducer(
       const index = selectedMatches.findIndex(
         (item) =>
           item.className === selectedMatch.className &&
-          item.searchId === selectedMatch.searchId &&
-          item.subSearchId === selectedMatch.subSearchId
+          item.searchId === selectedMatch.searchId           
       );
       if (index > -1) {
         selectedMatches[index] = selectedMatch;

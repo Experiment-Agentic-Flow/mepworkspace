@@ -412,7 +412,6 @@ describe('SharedAnnotationStateService', () => {
           searchId: 'search-Id1',
           className: 'match1',
           selected: false,
-          subSearchId: undefined,
         },
       ];
 

@@ -106,7 +106,7 @@ describe('AutocountFacade', () => {
   describe('updateSelectedMatches', () => {
     it('should dispatch updateSelectedMatches action', () => {
       const selectedMatches: SelectedMatch[] = [
-        { searchId: 'search-Id1', className: 'match2', selected: true, subSearchId: undefined },
+        { searchId: 'search-Id1', className: 'match2', selected: true },
       ];
 
       autocountFacade = TestBed.inject(AutocountFacade);
