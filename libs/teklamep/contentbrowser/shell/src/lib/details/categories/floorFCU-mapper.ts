@@ -23,7 +23,7 @@ export class FloorFCUMapper extends DefaultMapper {
           },
           {
             labelName: 'lengthXWidthXHeight',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
+            objectPropertyName: 'lengthXWidthXHeight',
           },
           {
             labelName: 'articleNumber',
@@ -84,16 +84,16 @@ export class FloorFCUMapper extends DefaultMapper {
             objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
           },
           {
-            labelName: 'cpAt',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPower',  // TODO: check
+            labelName: 'coolingPowerAt20C712',
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPowerAt25C712PerceivedMedium',  // TODO: check
           },
           {
             labelName: 'heatingPowerAt20C7560',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C7560',
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C7560Medium',
           },
           {
             labelName: 'heatingPowerAt20C9070',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C9070',
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C9070Medium',
           },
           {
             labelName: 'hydronicResistance',
@@ -113,7 +113,7 @@ export class FloorFCUMapper extends DefaultMapper {
           },
           {
             labelName: 'perceivedMedium',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perceivedMedium',
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perceivedMedium', // TODO: check
           },
           {
             labelName: 'airVolumeHigh',

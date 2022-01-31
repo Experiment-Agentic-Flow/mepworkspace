@@ -83,7 +83,7 @@ export class PumpMapper extends DefaultMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
       },
       {
-        labelName: 'controlType',
+        labelName: 'dischargeHead',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHead',
       }
     ];

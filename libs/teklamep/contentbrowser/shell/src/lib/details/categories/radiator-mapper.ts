@@ -23,7 +23,7 @@ export class RadiatorMapper extends DefaultMapper {
           },
           {
             labelName: 'lengthXHeight',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
+            objectPropertyName: 'lengthXHeight',
           },
           {
             labelName: 'subcategory',
@@ -88,8 +88,8 @@ export class RadiatorMapper extends DefaultMapper {
             objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
           },
           {
-            labelName: 'hpAt',
-            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C',
+            labelName: 'heatingPowerAt20C',
+            objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C7565',
           },
           {
             labelName: 'maximumOperatingPressure',
