@@ -89,7 +89,6 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableAutoCount$ = of(false);
 
     drawingsService = MockService(DrawingsService);
 

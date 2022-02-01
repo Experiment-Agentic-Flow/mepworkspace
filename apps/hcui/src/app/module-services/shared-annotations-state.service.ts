@@ -17,7 +17,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -28,7 +28,6 @@ export class SharedAnnotationStateService extends StateService {
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
-  lcFeatures$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -59,8 +58,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
+  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -83,7 +82,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;

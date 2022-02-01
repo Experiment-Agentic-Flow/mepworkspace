@@ -3,6 +3,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   ContentProvider,
   DiscriminatorIndustry,
+  PhysicalDrawing,
   WbsNode,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -38,6 +39,7 @@ export abstract class StateService {
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
+  abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
