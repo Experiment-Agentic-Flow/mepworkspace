@@ -20,7 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./custom-item-grid.component.scss'],
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent, { static: true}) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
   isLineItemReplaceEnabled: boolean;
