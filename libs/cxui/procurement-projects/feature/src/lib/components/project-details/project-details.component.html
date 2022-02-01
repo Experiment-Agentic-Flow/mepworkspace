@@ -1,5 +1,5 @@
-<div *ngIf="projectDetails">
-  <div id="projectDetailsPanel" *transloco="let t; read: 'procurementProjects'">
+<div id="projectDetailsContainer" *ngIf="projectDetails" fxFlexFill>
+  <div id="projectDetailsPanel" fxFlexFill *transloco="let t; read: 'procurementProjects'">
     <div class="projectAtributes">
       <h2 class="title">{{ projectDetails.name }}</h2>
       <div class="label-pair" fxLayout="row" fxFlexFill fxLayoutAlign="none">
