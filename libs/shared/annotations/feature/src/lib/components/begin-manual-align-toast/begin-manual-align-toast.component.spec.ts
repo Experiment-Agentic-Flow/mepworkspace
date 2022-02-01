@@ -30,11 +30,4 @@ describe('BeginManualAlignToastComponent', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
   });
-
-  describe('Enabling Next Button', () => {
-    it('enableNextBtn input should set _enableNextBtn', waitForAsync(() => {
-      component.enableNextBtn = true;
-      expect(component._enableNextBtn).toBeTruthy();
-    }));
-  });
 });

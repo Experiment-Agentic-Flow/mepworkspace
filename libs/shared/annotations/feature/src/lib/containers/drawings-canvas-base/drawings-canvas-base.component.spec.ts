@@ -2846,12 +2846,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
 
         component.ngOnInit();
-        fixture.detectChanges();
-
+        
         const emits = [];
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
-        fixture.detectChanges();
-
+        
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
         expect(emits.length).toEqual(1);
