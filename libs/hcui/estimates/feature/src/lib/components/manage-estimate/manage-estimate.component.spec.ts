@@ -2474,4 +2474,22 @@ describe('ManageEstimateComponent', () => {
       expect(closeSpy).toHaveBeenCalled();
     });
   });
+
+  it('MCAA token validation should happen based on the type of application ', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.applicationId = ApplicationType.Mep;
+    component.currentLaborUnit = LaborUnits.MCAALabor;
+    component.isNewEstimate = true;
+
+    expect(component.isEstimateDataFormInvalid()).toBeTruthy();
+
+    spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+    component.applicationId = ApplicationType.LiveCount;
+    
+    expect(component.isEstimateDataFormInvalid()).toBeFalsy();
+
+  });
 });
