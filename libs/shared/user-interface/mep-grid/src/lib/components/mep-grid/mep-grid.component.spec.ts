@@ -1389,6 +1389,8 @@ describe('MEPGridComponent', () => {
     describe('Columns selected', () => {
       it('should show columns that have been selected', () => {
         fixture.detectChanges();
+        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
+        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
 
         // Act
@@ -1400,14 +1402,18 @@ describe('MEPGridComponent', () => {
         });
 
         // Assert
+        expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', true);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', true);
+        expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
 
     describe('Columns deselected', () => {
       it('should hide columns that have been de-selected', () => {
         fixture.detectChanges();
+        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
+        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
 
         // Act
@@ -1419,8 +1425,10 @@ describe('MEPGridComponent', () => {
         });
 
         // Assert
+        expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', false);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', false);
+        expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -1574,14 +1582,18 @@ describe('MEPGridComponent', () => {
           component.dxGrid = <any>{
             instance: {
               columnOption: jasmine.createSpy('columnOption'),
+              beginUpdate: jasmine.createSpy('beginUpdate'),
+              endUpdate: jasmine.createSpy('endUpdate'),
             },
           };
 
           component.onGroupingChanged();
 
+          expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
           expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
           expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('supplier', 'groupIndex', 1);
           expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('area', 'groupIndex', undefined);
+          expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
 
         it('should apply column grouping while grouping selection change', () => {
@@ -1590,7 +1602,9 @@ describe('MEPGridComponent', () => {
           component.gridOptions.grouping = {};
           component.dxGrid = <any>{
             instance: {
-              columnOption: jasmine.createSpy('columnOption'),
+              columnOption: jasmine.createSpy('columnOption'), 
+              beginUpdate: jasmine.createSpy('beginUpdate'),
+              endUpdate: jasmine.createSpy('endUpdate'),
             },
           };
 

@@ -1841,13 +1841,15 @@ describe('SummaryGridComponent', () => {
           columnOption: jasmine.createSpy('columnOption'),
           beginUpdate: jasmine.createSpy('beginUpdate'),
           endUpdate: jasmine.createSpy('endUpdate'),
+          getVisibleColumns() {},
         },
       };
     });
     it('should set group keys on datasource request options', () => {
-      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
-      optionSpyOn.withArgs('editing').and.returnValue(<any>{ allowUpdating: false });
-      optionSpyOn.withArgs('columns').and.returnValue(<any>[]);
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>{ allowUpdating: false });
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
@@ -1856,10 +1858,11 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should not edit the cell when grouping applied', () => {
-      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
       const editing = { allowUpdating: true };
-      optionSpyOn.withArgs('editing').and.returnValue(<any>editing);
-      optionSpyOn.withArgs('columns').and.returnValue(<any>[
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>editing);
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
         { dataField: 'itemDescription', allowEditing: false },
       ]);
@@ -1876,10 +1879,11 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should add readonly styles for editing fields when grouping is applied', () => {
-      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
       const editing = { allowUpdating: true };
-      optionSpyOn.withArgs('editing').and.returnValue(<any>editing);
-      optionSpyOn.withArgs('columns').and.returnValue(<any>[
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>editing);
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
         { dataField: 'itemDescription', allowEditing: false },
       ]);
