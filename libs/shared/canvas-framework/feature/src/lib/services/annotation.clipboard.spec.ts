@@ -1056,11 +1056,11 @@ describe('AnnotationClipboard', () => {
         ],
       };
 
-      const arrowLine = [circle1, line, circle2];
+      const connectedLine = [circle1, line, circle2];
 
-      spyResult.activeObject = _.cloneDeep(arrowLine);
-      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(arrowLine);
-      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(arrowLine);
+      spyResult.activeObject = _.cloneDeep(connectedLine);
+      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(connectedLine);
+      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(connectedLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1141,11 +1141,11 @@ describe('AnnotationClipboard', () => {
         ],
       };
 
-      const connectedLine = [circle, line, triangle];
+      const arrowLine = [circle, line, triangle];
 
-      spyResult.activeObject = _.cloneDeep(connectedLine);
-      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(connectedLine);
-      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(connectedLine);
+      spyResult.activeObject = _.cloneDeep(arrowLine);
+      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(arrowLine);
+      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(arrowLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
