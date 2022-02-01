@@ -119,7 +119,7 @@ export class EstimateLineItemService {
       )
     }
     return this.httpClient.get<number>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/`,
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`,
       this.headers
     )
   }
