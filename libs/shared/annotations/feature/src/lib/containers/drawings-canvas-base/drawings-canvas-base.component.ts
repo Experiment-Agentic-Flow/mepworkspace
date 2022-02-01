@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
@@ -38,8 +38,8 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -55,6 +55,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
   drawings$: Observable<any>;
@@ -71,8 +72,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
-  isDeleteDialogVisible = false;
-  isRemoveDialogVisible = false;
   tabs = [
     {
       name: 'tab1',
@@ -94,6 +93,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isDebugToolsPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
@@ -119,6 +119,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunPanelOpen = false;
+  isMultiPageRunDrawingChanged = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -151,7 +152,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   isAutoCountRepeatSearchVisible = false;
-  allCountableAnnotations: Annotation[] = []; 
+  allCountableAnnotations: Annotation[] = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -163,6 +164,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList$: Observable<Drawing[]>;
   revisedDrawingForCompare: Drawing;
 
+  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
+  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
+  public get isMultiPageRunInprogress(): boolean {
+    return this.multiPageRunInProgressSubject.getValue();
+  }
+
+  private currentMultiPageRunInfoSubject = new BehaviorSubject<any>(null);
+  currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
+  public get currentMultiPageRunInfo(): any {
+    return this.currentMultiPageRunInfoSubject.getValue();
+  }
+  
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -306,6 +319,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           isDigitalDrawing: drawing.isDigitalDrawing,
           drawingName: drawing.name,
         });
+
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
+          const connectedLineTool = this.toolsProvider.connectedLine;
+          connectedLineTool.tool['continuedRun'] = true;
+          connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
+          this.setActiveCommand(connectedLineTool);
+        }
       });
     this.stateService.selectedEstimateId$
       ?.pipe(takeWhile(() => this.alive))
@@ -447,6 +467,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.allCountableAnnotations = [];
         }
       });
+
+    combineLatest([
+      this.stateService.selectedDrawing$,
+      this.currentMultiPageRunInfo$,
+    ])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([selectedDrawing, previousRunInfo]) => {
+        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
+      });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -486,15 +515,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
 
       this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButton');
-    }
-  }
-
-  private setMultiPageRun(isMultiPageRun: boolean) {
-    this.isMultiPageRunPanelOpen = isMultiPageRun;
-    if (isMultiPageRun) {
-      this.drawingTab.openDrawingSelector();
-    } else {
-      this.drawingTab.closeDrawingSelector();
     }
   }
 
@@ -574,33 +594,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
-  }
-  deleteDrawing(drawing: DrawingListModel) {
-    this.activeAnnotations = null; //should call the clear active annotations on the facade instead.
-    this.stateService.deleteDrawing(drawing.id);
-    this.isDeleteDialogVisible = false;
-    this.drawingToDelete = null;
-  }
-
-  async onDeleteDrawing(drawing: DrawingListModel) {
-    const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(take(1)).toPromise();
-
-    if (canDeleteDrawing) {
-      this.isDeleteDialogVisible = true;
-      this.isRemoveDialogVisible = false;
-      this.drawingToDelete = drawing;
-    } else {
-      this.isRemoveDialogVisible = true;
-      this.isDeleteDialogVisible = false;
-    }
-  }
-
-  onDeleteDialogHidden($event) {
-    this.isDeleteDialogVisible = false;
-  }
-
-  onRemoveDialogHidden($event) {
-    this.isRemoveDialogVisible = false;
   }
 
   //canvas toolbar code
@@ -792,10 +785,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.continueRunCallBack:
-        this.activateMultiPageRun();
+        this.activateMultiPageRun(event.data.runInfo);
+        this.canvasCallback.emit(event);
+        break;      
+      case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
+        this.onMultiPageRunCancelled();
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK.endRunCallBack:        
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
@@ -842,13 +839,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleDebugToolsCallback:
+        this.toggleDebugToolsPanel();
+        break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        const url = this.activeDrawing?.rasterImagePath;
+        const url = this.activeDrawing?.pngPath;
         this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
@@ -866,7 +866,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    this.stateService.changeMatchSelection(annotation.searchId, annotation.className, annotation.selected);
+    const selectedMatches: SelectedMatch[] = [
+      {
+        searchId: annotation.searchId,
+        className: annotation.className,
+        selected: annotation.selected,
+      },
+    ];
+
+    this.stateService.updateSelectedMatches(selectedMatches);
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
@@ -960,7 +968,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, objects: objects });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1015,6 +1023,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateId: this.selectedEstimateId,
         measureType: null,
         estimateLineItemId: null,
+        multiPageId: objects[0].multiPageId || null,
         ...partialGroup,
       } as AnnotationGroup;
     }
@@ -1130,6 +1139,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
+    this.unsubscribe.next();
     this.cancelMerge();
   }
 
@@ -1139,6 +1149,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  private toggleDebugToolsPanel() {
+    // setTimeout is to prevent "Expression has changed after it was checked" error
+    setTimeout(() => this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen);
   }
 
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
@@ -1154,13 +1169,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  activateMultiPageRun(): void {
-    this.setMultiPageRun(true);
+  activateMultiPageRun(runInfo: any): void {
+    this.setMultiPageRun(true, runInfo);
   }
 
   onMultiPageRunCancelled(): void {
-    this.setMultiPageRun(false);
-    this.cancelRun();
+    this.setMultiPageRun(false, null);
+  }
+
+  private setMultiPageRun(isMultiPageRun: boolean, runInfo: any) {
+    this.isMultiPageRunPanelOpen = isMultiPageRun;
+    this.multiPageRunInProgressSubject.next(isMultiPageRun);
+    this.currentMultiPageRunInfoSubject.next(runInfo);
+
+    if (isMultiPageRun) {
+      this.drawingTab.openDrawingSelector();
+    } else {
+      this.drawingTab.closeDrawingSelector();
+    }
   }
 
   onAutoCountToastCancelled(): void {
@@ -1406,12 +1432,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
     //check if search results belong to the active drawing. It is enough to check the first one    
-    if (this.activeDrawing?.rasterImagePath !== this.activeDrawingSearches[0].url) {
+    if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }
-    
+
     this.stateService.updateCounts(
-      this.activeDrawing?.rasterImagePath,
+      this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)
     );
   }

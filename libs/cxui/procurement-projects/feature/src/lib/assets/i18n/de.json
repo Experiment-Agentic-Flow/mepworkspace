@@ -1,4 +1,5 @@
 ﻿{
+  "dateFormat": "dd.MM.yyyy",
   "boms": "Stücklisten",
   "projectDetails": {
     "startDate": "Startdatum",
@@ -6,10 +7,20 @@
     "createdOn": "Erstellt am",
     "createdBy": "Erstellt von",
     "address": "Adresse",
-    "distributors": "Lieferanten",
+    "suppliers": "Lieferanten",
     "distributorsGrid": {
       "name": "Lieferant",
       "accountId": "Konto-ID"
+    },
+    "bomListGrid": {
+      "bomName": "Stücklistenname",
+      "bomDescription": "Stücklistenbezeichnung",
+      "sourceType": "Quellentyp",
+      "createDate": "Erstellt am",
+      "createdBy": "Erstellt von",
+      "lastUpdatedDate": "Zuletzt aktualisiert",
+      "noData": "Keine Daten",
+      "dateFormat": "dd.MM.yyyy"
     }
   },
   "projects": "Projekte",

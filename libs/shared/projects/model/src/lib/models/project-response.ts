@@ -1,6 +1,6 @@
-import { License } from "./license";
-import { UserResponse } from "./user-response";
-
+import { License } from './license';
+import { ProjectAddress } from './project-address';
+import { UserResponse } from './user-response';
 
 export interface ProjectResponse {
   id: string;
@@ -24,4 +24,7 @@ export interface ProjectResponse {
   license?: License;
   access?: 'FULL_ACCESS' | 'NO_ACCESS';
   currentUserRole?: string;
+  address?: ProjectAddress;
+  startDate?: string;
+  endDate?: string;
 }

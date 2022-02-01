@@ -1,28 +1,31 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingCompareConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Component({
   selector: 'mep-compare-drawings-base',
   templateUrl: './compare-drawings-base.component.html',
   styleUrls: ['./compare-drawings-base.component.scss']
 })
-export class CompareDrawingsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
+export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
   revisedImageTransformValues: TransformValues;
+  activeCommand: CanvasCommand = null;
+
+  isInManualAlignMode = false;
 
   constructor(
-    private navigationFacade: NavigationFacade,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
   ngOnInit(): void {
-    this.updateSideBarSettings(false);
 
     // hardcoding the transformation values
     this.revisedImageTransformValues = {
@@ -43,11 +46,23 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy, AfterVie
     this.deactivateDrawingCompareMode.emit();
   }
 
-  updateSideBarSettings(state: boolean): void {
-    setTimeout(() => { this.navigationFacade.setIsSidebarShown(state); });
+  onActivateManualAlignMode() {
+    this.isInManualAlignMode = true;
+    // Setting isInManualAlignMode hides the toolbar but also changes size of the canvas. Need to wait for canvas component onCanvasResize() to run.
+    setTimeout(() => this.canvasManager.activateManualAlignmentMode(), 150);
   }
 
-  ngOnDestroy(): void {
-    this.updateSideBarSettings(true);
+  onDeactivateManualAlignMode() {
+    this.isInManualAlignMode = false;
+    this.onDeactivateDrawingCompareMode();
   }
+
+  onToolSelected(command: CanvasCommand): void {
+    if (!command) {
+      return;
+    }
+    this.activeCommand = command;
+    this.annotationsFacade.setActiveCanvasCommand(command);
+  }
+
 }

@@ -1,8 +1,7 @@
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SelectedMatch, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as _ from 'lodash';
 import {
-  changeMatchSelection,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -13,6 +12,7 @@ import {
   setSelectedSearchId,
   setTranslationLoaded,
   updateCountsSuccess,
+  updateSelectedMatches,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -25,6 +25,7 @@ export interface AutocountState {
   selectedSearchId: string;
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  selectedMatches: SelectedMatch[];
 }
 
 export interface AutocountPartialState {
@@ -39,6 +40,7 @@ export const initialState: AutocountState = {
   selectedSearchId: null,
   isTranslationLoaded: false,
   isCountedUpdated: false,
+  selectedMatches: [],
 };
 
 const reducer = createReducer(
@@ -61,6 +63,7 @@ const reducer = createReducer(
         .filter((id) => state.deletedSearchIds.includes(id));
 
       const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
+
       searchResults.forEach((search) => {
         updateTotals(search);
       });
@@ -125,26 +128,40 @@ const reducer = createReducer(
     return state;
   }),
   on(setSelectedSearchId, (state, action) => {
-    state = { ...state, selectedSearchId: action.searchId };
+    //selectedMatches should store only information about active search or subserach
+    //otherwise clean it
+    const shouldResetSelectedMatches: boolean = state.selectedSearchId !== action.searchId;
+    if (shouldResetSelectedMatches) {
+      state = { ...state, selectedSearchId: action.searchId, selectedMatches: [] };
+    } else {
+      state = { ...state, selectedSearchId: action.searchId };
+    }
     return state;
   }),
   on(setTranslationLoaded, (state, action) => {
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
     return state;
   }),
-  on(changeMatchSelection, (state, action) => {
-    const activeSearches = _.cloneDeep(state.activeDrawingSearches);
-    const activeSearch = activeSearches.find((search) => search.searchId === action.searchId);
-    if (activeSearch) {
-      const match = activeSearch.matches.find((match) => match.className === action.className);
-      if (match) {
-        match.selected = action.isSelected;
+  on(updateSelectedMatches, (state, action) => {
+    const selectedMatches: SelectedMatch[] = _.cloneDeep(state.selectedMatches);
+
+    action.selectedMatches.forEach((selectedMatch) => {
+      const index = selectedMatches.findIndex(
+        (item) =>
+          item.className === selectedMatch.className &&
+          item.searchId === selectedMatch.searchId           
+      );
+      if (index > -1) {
+        selectedMatches[index] = selectedMatch;
+      } else {
+        selectedMatches.push(selectedMatch);
       }
-    }
+    });
     state = {
       ...state,
-      activeDrawingSearches: activeSearches,
+      selectedMatches: selectedMatches,
     };
+
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {

@@ -134,7 +134,7 @@ export class TreeViewComponent implements OnInit {
     this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (editComponent) {
         const selectedManufacturer = this.manufacturers.find(
-          (manufacturer) => manufacturer.id === editComponent.attributeSets.item.data.manufacturer
+          (manufacturer) => manufacturer.id === (UserConfig.UseTopazV3 ? editComponent.product.manufacturerName : editComponent.attributeSets.item.data.manufacturer)
         );
         if (
           selectedManufacturer &&
@@ -142,7 +142,7 @@ export class TreeViewComponent implements OnInit {
           selectedManufacturer.productLineList.length > 0
         ) {
           const selectedProductLine = selectedManufacturer.productLineList.find(
-            (productline) => productline.id === editComponent.attributeSets.item.data.productLine
+            (productline) => productline.id === (UserConfig.UseTopazV3 ? editComponent.product.line : editComponent.attributeSets.item.data.productLine)
           );
           if (selectedProductLine) {
             this.selectItem({ itemData: selectedProductLine });

@@ -26,9 +26,11 @@ export class ToolsService implements OnDestroy {
   private enableRectangularWorkspaceTool = false;
   private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
+  private enableManualLinkedCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enablePolarMode = false;
+  private enableDebugTool = false;
   alive = true;
 
   constructor(
@@ -69,6 +71,12 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
+    });
+    stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
+      this.enableManualLinkedCountTool = enableManualLinkedCountTool;
+    });
+    stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
+      this.enableDebugTool = enableDebugTool;
     });
   }
 
@@ -651,6 +659,27 @@ export class ToolsService implements OnDestroy {
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
+    return tools;
+  }
+
+  getDebugTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enableDebugTool) {
+      tools.push(this.toolsProvider.debugTool);
+    }
+    return tools;
+  }
+
+  getLinkedTakeoffTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+
+    if (this.enableManualLinkedCountTool) {
+      tools.push(this.toolsProvider.linkedPointGroup);
+    }
+    // if (this.enableLengthTool) {
+    //   tools.push(this.toolsProvider.linkedConnectedLine);
+    // }
+
     return tools;
   }
 

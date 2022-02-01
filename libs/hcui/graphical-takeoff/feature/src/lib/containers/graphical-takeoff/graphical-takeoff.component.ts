@@ -7,6 +7,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -42,7 +43,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
 
-  constructor(private stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
+  constructor(private stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade, private navigationFacade: NavigationFacade) {
     this.stateService.selectedDrawing$
       .pipe(
         takeWhile(() => this.alive),
@@ -306,11 +307,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
+    this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
+    this.navigationFacade.setIsSidebarShown(true);
   }
 
   ngOnDestroy(): void {
