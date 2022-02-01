@@ -587,6 +587,7 @@ describe('TakeoffReplaceItemComponent', () => {
       component.itemToReplace = <any>{
         id: '1234',
         itemId: '2',
+        sizeString: '1'
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);

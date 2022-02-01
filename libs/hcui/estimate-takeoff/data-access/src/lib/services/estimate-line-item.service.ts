@@ -97,10 +97,11 @@ export class EstimateLineItemService {
     requestData.selectedLineItem.id = null;
 
     const request = {
-      itemToReplaceId: requestData.itemToReplaceId,
+      isReplaceAllEnabled: requestData.isReplaceAllEnabled,
       itemId: requestData.itemId,
+      itemToReplaceId: requestData.itemToReplaceId,
+      sizeString: requestData.sizeString,
       substituteItem: requestData.selectedLineItem,
-      isReplaceAllEnabled: requestData.isReplaceAllEnabled
     };
 
     return this.httpClient.put(
