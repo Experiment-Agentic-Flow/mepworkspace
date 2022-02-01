@@ -89,11 +89,6 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-export const buildLineItem = createAction(
-  '[EstimateTakeoff] Build Line Item',
-  props<{ estimateLineItem: EstimateLineItem; wbsNodes: WbsNodeExtended[] }>()
-);
-
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
@@ -103,9 +98,9 @@ export const setIsAutoFittingsToggled = createAction(
   props<{ isAutoFittingsToggled: boolean }>()
 );
 
-export const buildLineItemWithAutomaticFittings = createAction(
-  '[EstimateTakeoff] Build Line Item With Automatic Fittings',
-  props<{ estimateLineItem: EstimateLineItem; wbsNodes: WbsNodeExtended[] }>()
+export const generateAutoFittingsWithLineItems = createAction(
+  '[EstimateTakeoff] Generate Auto Fittings With Line Items',
+  props<{ estimateLineItem: EstimateLineItem }>()
 );
 
 export const createLineItems = createAction(
@@ -143,7 +138,7 @@ const estimateTakeoffActions = union({
   setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
   setIsAutoFittingsToggled,
-  buildLineItemWithAutomaticFittings,
+  generateAutoFittingsWithLineItems,
   createLineItems,
   createLineItemsSuccess,
 });
