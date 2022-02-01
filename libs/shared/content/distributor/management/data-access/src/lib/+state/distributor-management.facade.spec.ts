@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
@@ -48,40 +47,6 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
-  describe('isDeleteDistributorSuccess$', () => {
-    it('should return status of delete distributor success', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myDistributorsQuery.getIsDeleteDistributorSuccess) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const facade = new DistributorManagementFacade(store);
-      let emit;
-      facade.isDeleteDistributorSuccess$.subscribe((result) => (emit = result));
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
-  describe('isDeleteDistributorFailed$', () => {
-    it('should return status of delete distributor failure', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myDistributorsQuery.getIsDeleteDistributorFailed) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const facade = new DistributorManagementFacade(store);
-      let emit;
-      facade.isDeleteDistributorFailed$.subscribe((result) => (emit = result));
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
   describe('loadMyDistributors', () => {
     it('should dispatch an action to load my distributors', () => {
       const storeMock = TestBed.inject(Store);
@@ -93,14 +58,16 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
-  describe('deleteDistributor', () => {
-    it('should dispatch an action to delete distributor', () => {
+  describe('distributorDeleted', () => {
+    it('should dispatch an action to distributor deleted', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DistributorManagementFacade);
-      subject.deleteDistributor('1');
+      subject.distributorDeleted('1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
+      );
     });
   });
 });
