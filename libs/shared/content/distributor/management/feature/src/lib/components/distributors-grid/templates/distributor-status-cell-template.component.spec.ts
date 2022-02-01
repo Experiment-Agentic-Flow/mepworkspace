@@ -40,16 +40,8 @@ describe('DistributorStatusCellTemplateComponent', () => {
         expectedTranslation: 'available',
       },
       {
-        status: DistributorStatus.ContractorRequested,
-        expectedTranslation: 'requested',
-      },
-      {
-        status: DistributorStatus.AuthorizedForApproval,
-        expectedTranslation: 'authorized',
-      },
-      {
         status: 'Unknown',
-        expectedTranslation: 'unknownStatus',
+        expectedTranslation: 'unknown',
       },
     ];
 
@@ -83,14 +75,6 @@ describe('DistributorStatusCellTemplateComponent', () => {
         status: DistributorStatus.Available,
         expectedBackgroundColor: '#E2E2E7',
       },
-      {
-        status: DistributorStatus.ContractorRequested,
-        expectedBackgroundColor: undefined,
-      },
-      {
-        status: DistributorStatus.AuthorizedForApproval,
-        expectedBackgroundColor: undefined,
-      },
     ];
 
     cases.forEach((testData) => {
@@ -123,14 +107,6 @@ describe('DistributorStatusCellTemplateComponent', () => {
         status: DistributorStatus.Available,
         expectedColor: 'black',
       },
-      {
-        status: DistributorStatus.ContractorRequested,
-        expectedColor: 'black',
-      },
-      {
-        status: DistributorStatus.AuthorizedForApproval,
-        expectedColor: 'black',
-      },
     ];
 
     cases.forEach((testData) => {
@@ -143,5 +119,14 @@ describe('DistributorStatusCellTemplateComponent', () => {
         expect(result).toEqual(testData.expectedColor);
       });
     });
+  });
+
+  it('invalid status should display as Unknown', () => {
+    const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    const result = component.getTranslation('None');
+
+    expect(result).toEqual('unknown');
   });
 });

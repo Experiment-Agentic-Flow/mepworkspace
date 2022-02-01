@@ -91,6 +91,22 @@ export class LicenseEffects {
     )
   );
 
+  deleteLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.deleteLicense),
+      concatMap((action) => {
+        return this.licenseService.deleteLicense(action.licenseId).pipe(
+          map(() => {
+            return LicenseActions.deleteLicenseSuccess();
+          }),
+          catchError((error) => {
+            return of(LicenseActions.deleteLicenseFailure(error));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
     private actions$: Actions,

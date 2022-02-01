@@ -15,7 +15,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count } from '@hcworkspace/shared/autocount/model';
+import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 describe('SharedAnnotationStateService', () => {
 
@@ -46,7 +46,6 @@ describe('SharedAnnotationStateService', () => {
     loadAllScales() { },
     selectDrawing() { },
     clearSelectedDrawing() { },
-    deleteDrawing() { },
     editDrawingName() { },
     editDrawingOrder() { },
     editDrawingRotation() { },
@@ -86,7 +85,7 @@ describe('SharedAnnotationStateService', () => {
   const autocountFacadeStub = {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
-    changeMatchSelection() {},
+    updateSelectedMatches() {},
     updateCounts() {},
     activeDrawingSearches$: of(),
     isCountedUpdated$: of()
@@ -154,30 +153,6 @@ describe('SharedAnnotationStateService', () => {
     subject.loadAllScales();
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call deleteDrawing on the drawingsFacade when deleteDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.deleteDrawing = () => { };
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.deleteDrawing('test');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
-    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
-    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
-
-    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.canDeleteDrawing('test');
-
-    expect(serviceSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
@@ -403,14 +378,22 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
 
-    it('should call the changeMatchSelection on the AutocountFacade when changeMatchSelection is called', () => {
+    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'changeMatchSelection');
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.changeMatchSelection('searchId', 'match', true);
+      const selectedMatches: SelectedMatch[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,          
+        },
+      ];
 
-      expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
+      subject.updateSelectedMatches(selectedMatches);
+
+      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
     });
 
     it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {

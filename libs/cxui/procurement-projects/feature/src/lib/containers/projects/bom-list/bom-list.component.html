@@ -1,3 +1,8 @@
 <div class="bom-list-container">
-  <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+  <div class="bom-navigation-breadcrumbs">
+    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+  </div>
+  <div class="bom-list-grid-container">
+    <mep-cxui-bom-list-grid></mep-cxui-bom-list-grid>
+  </div>
 </div>

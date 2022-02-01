@@ -17,7 +17,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -28,7 +28,6 @@ export class SharedAnnotationStateService extends StateService {
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
-  lcFeatures$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   addCanvasCommand$: Observable<any>
@@ -48,8 +47,6 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
-  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
@@ -59,8 +56,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
+  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -82,7 +79,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.lcFeatures$ = of(true);
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allScales$ = this.drawingsFacade.allScales$;
