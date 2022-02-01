@@ -17,6 +17,8 @@ export interface CanvasTool {
   runInfo?: any;
   drawingCounts?: any;
   secondarySearchArea?: SecondarySearchArea;
+  pointStyleSVG: string;
+  drawingCompare: boolean;
 }
 
 export default class ActiveTool {
@@ -28,6 +30,8 @@ export default class ActiveTool {
     takeoffId: '',
     takeoffItem: null,
     secondarySearchArea: null,
+    pointStyleSVG: '',
+    drawingCompare: false
   };
 
   static get tool(): CanvasTool {
