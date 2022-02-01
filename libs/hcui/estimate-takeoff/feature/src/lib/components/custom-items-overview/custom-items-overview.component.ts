@@ -38,8 +38,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Output() takeoffCommitted = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
 
-  @ViewChild(CustomItemGridComponent) customItemGrid: CustomItemGridComponent;
-
   activeDrawing = null;
   itemsDataSource: DataSource;
   isAlive = true;
