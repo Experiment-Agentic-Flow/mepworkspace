@@ -1,8 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import {
-  MyDistributor,
-} from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -10,8 +8,6 @@ describe('DistributorManagement Reducer', () => {
   beforeEach(() => {
     initialState = {
       myDistributors: [],
-      isDeleteDistributorFailed: false,
-      isDeleteDistributorSuccess: false,
     };
   });
 
@@ -21,8 +17,6 @@ describe('DistributorManagement Reducer', () => {
         {
           ...initialState,
           myDistributors: <MyDistributor[]>[{ distributorId: '1' }],
-          isDeleteDistributorSuccess: true,
-          isDeleteDistributorFailed: true,
         },
         DistributorManagementActions.loadMyDistributors()
       );
@@ -53,41 +47,15 @@ describe('DistributorManagement Reducer', () => {
     });
   });
 
-  describe('deleteDistributor', () => {
-    it('should change delete distributor success status to false when starting to delete distributor', () => {
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          isDeleteDistributorSuccess: true,
-        },
-        DistributorManagementActions.deleteDistributor({ payload: '1' })
-      );
-
-      expect(newState.isDeleteDistributorSuccess).toBeFalsy();
-    });
-
-    it('should change delete distributor failure status to false when starting to delete distributor', () => {
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          isDeleteDistributorFailed: true,
-        },
-        DistributorManagementActions.deleteDistributor({ payload: '1' })
-      );
-
-      expect(newState.isDeleteDistributorFailed).toBeFalsy();
-    });
-  });
-
-  describe('deleteDistributorSuccess', () => {
-    it('should remove distributor when delete distributor got success', () => {
+  describe('distributorDeleted', () => {
+    it('should remove distributor', () => {
       const distributors = <MyDistributor[]>[
         {
-          distributorId: '1',
+          relationshipId: '1',
           name: 'Distributor one',
         },
         {
-          distributorId: '2',
+          relationshipId: '2',
           name: 'Distributor two',
         },
       ];
@@ -97,51 +65,15 @@ describe('DistributorManagement Reducer', () => {
           ...initialState,
           myDistributors: distributors,
         },
-        DistributorManagementActions.deleteDistributorSuccess({ payload: '1' })
+        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
       );
 
       expect(newState.myDistributors).toEqual(<MyDistributor[]>[
         {
-          distributorId: '2',
+          relationshipId: '2',
           name: 'Distributor two',
         },
       ]);
-    });
-
-    it('should change delete distributor success status to true when distributor deleted successfully', () => {
-      const distributors = <MyDistributor[]>[
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          name: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-          myDistributors: distributors,
-        },
-        DistributorManagementActions.deleteDistributorSuccess({ payload: '1' })
-      );
-
-      expect(newState.isDeleteDistributorSuccess).toBeTruthy();
-    });
-  });
-
-  describe('deleteDistributorFailure', () => {
-    it('should change delete distributor failure status to true when delete distributor got failed', () => {
-      const newState = distributorManagementReducer(
-        {
-          ...initialState,
-        },
-        DistributorManagementActions.deleteDistributorFailure()
-      );
-
-      expect(newState.isDeleteDistributorFailed).toBeTruthy();
     });
   });
 });
