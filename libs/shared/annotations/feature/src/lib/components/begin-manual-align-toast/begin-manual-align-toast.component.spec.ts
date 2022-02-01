@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BeginManualAlignToastComponent } from './begin-manual-align-toast.component';
 
@@ -29,5 +29,12 @@ describe('BeginManualAlignToastComponent', () => {
       component.onClickCancel();
       expect(cancelSpy).toHaveBeenCalled();
     });
+  });
+
+  describe('Enabling Next Button', () => {
+    it('enableNextBtn input should set _enableNextBtn', waitForAsync(() => {
+      component.enableNextBtn = true;
+      expect(component._enableNextBtn).toBeTruthy();
+    }));
   });
 });
