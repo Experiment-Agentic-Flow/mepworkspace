@@ -787,7 +787,7 @@ describe('EstimateLineItemService', () => {
     })
   );
 
-  it('should get the count of estimate line items', () => {
+  it('should get the count of estimate line items when the size is not null', () => {
     const estimateId = '1234';
     const lineItemId = '1';
     const sizeString = "1/2";
@@ -809,6 +809,31 @@ describe('EstimateLineItemService', () => {
     request.flush('true');
     expect(emittedResult).toBeTruthy();
   });
+
+  [null, undefined].forEach((size) =>
+    it('should get the count of estimate line items when the size is null or undefined', () => {
+      const estimateId = '1234';
+      const lineItemId = '1';
+      const sizeString = size;
+
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      let emittedResult = null;
+      subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => (emittedResult = result));
+
+      const request = httpTestingController.expectOne(
+        `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/`
+      );
+
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    })
+  );
 
   describe('createMultipleEstimateLineItems', () => {
     it('should make a request to create multiple EstimateLineItem items', () => {
