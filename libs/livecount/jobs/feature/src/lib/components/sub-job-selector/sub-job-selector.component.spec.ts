@@ -66,17 +66,6 @@ describe('SubJobSelectorComponent', () => {
     expect(component.subJobs).toEqual(mockSubJobs);
   });
 
-  it('should return [] if selected estimate has no sub jobs', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateSubJobs$ = of([]);
-
-    fixture = TestBed.createComponent(SubJobSelectorComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.subJobs).toEqual([]);
-  });
-
   it('subJobChange() should set subJobSelected flag to be true when sub job is selected or changed', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
     component.subJobSelected = false;

@@ -22,9 +22,7 @@ export class SubJobSelectorComponent implements OnInit, OnDestroy {
     this.estimateFacade.selectedEstimateSubJobs$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedEstimateSubJobs) => {
-        if (selectedEstimateSubJobs.length > 0) {
-          this.subJobs = selectedEstimateSubJobs;
-        }
+        this.subJobs = selectedEstimateSubJobs;
       });
   }
 
