@@ -82,6 +82,7 @@ export default class PointGroupTool extends AnnotationTool {
       this.options.width = 25;
       this.options.height = 25;
       
+      /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
       if (!ActiveTool.tool.drawingCompare) {
         let pCoords: { x: number; y: number };
 
@@ -122,13 +123,16 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   onKeyDown(event) {
-    if (event.which === Constants.KEY_CODES.Enter) {
-      this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
-    } else if (event.which === Constants.KEY_CODES.Escape) {
-      if (this.objectsToSave.length > 1) {
-        this.undoInRun();
-      } else {
-        this.cancelRun(false);
+    /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
+    if (!ActiveTool.tool.drawingCompare) {
+      if (event.which === Constants.KEY_CODES.Enter) {
+        this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
+      } else if (event.which === Constants.KEY_CODES.Escape) {
+        if (this.objectsToSave.length > 1) {
+          this.undoInRun();
+        } else {
+          this.cancelRun(false);
+        }
       }
     }
   }

@@ -11,6 +11,7 @@ import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import PointGroupTool from './point-group';
 
+/* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
 export default class PointGroupDrawingCompareTool extends PointGroupTool {
 
   constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
@@ -21,7 +22,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
-    
+    /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
     if (ActiveTool.tool.drawingCompare) {
       let pCoords: { x: number; y: number };
 
