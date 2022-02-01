@@ -6,7 +6,12 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor, MyDistributor, Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  MyDistributor,
+  Paginated,
+  SearchedDistributor,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -195,7 +200,7 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Submit Connection Request', () => {
-    const submitConnectionUri = uri + '/v3/newConnection';
+    const submitConnectionUri = uri + '/v3/relationships';
     const dummyDistributor: Distributor = <any>{
       distributorId: '1',
       name: 'Distributor one',
@@ -206,7 +211,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe((data) => {
+      distributorManagementService.submitConnectionRequest(dummyDistributor.distributorId).subscribe((data) => {
         emits.push(data);
       });
 
@@ -221,7 +226,7 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe();
+      distributorManagementService.submitConnectionRequest(dummyDistributor.distributorId).subscribe();
 
       const req = httpTestingController.expectOne(submitConnectionUri);
       expect(req.request.method).toEqual('POST');
@@ -235,7 +240,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
-      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe({
+      distributorManagementService.submitConnectionRequest(dummyDistributor.distributorId).subscribe({
         error: (result) => {
           errors.push(result);
         },

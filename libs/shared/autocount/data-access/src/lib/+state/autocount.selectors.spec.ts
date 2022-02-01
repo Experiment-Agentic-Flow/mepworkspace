@@ -1,8 +1,9 @@
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
 import {
   getActiveDrawingSearches,
   getActiveDrawingUrl,
+  getSelectedMatches,
   getSelectedSearchId,
   isCountedUpdated,
   isTranslationLoaded,
@@ -74,5 +75,29 @@ describe('Autocount Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getSelectedMatches', () => {
+    it('should return getSelectedMatches', () => {
+      const selectedMatches = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,
+        },
+        {
+          searchId: 'search-Id2',
+          className: 'match2',
+          selected: false,
+        },
+      ] as SelectedMatch[]
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+
+      const result = getSelectedMatches(state);
+
+      expect(result).toEqual(result);
+    });
+  });
+
 
 });

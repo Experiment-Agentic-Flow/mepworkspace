@@ -1,4 +1,4 @@
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
@@ -71,9 +71,9 @@ export const setTranslationLoaded = createAction(
   })
 );
 
-export const changeMatchSelection = createAction(
-  '[Autocount] Change Serach Match Selection',
-  (payload: { searchId: string; className: string; isSelected: boolean }) => payload
+export const updateSelectedMatches = createAction(
+  '[Autocount] Update Selected Mathches',
+  props<{ selectedMatches: SelectedMatch[] }>()
 );
 
 export const deletePatternSearchMatches = createAction(
