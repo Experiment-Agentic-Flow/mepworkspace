@@ -288,19 +288,13 @@ export class OrchestrationEffects {
     )
   );
 
-  buildLineItemAndAutomaticFittings$ = createEffect(() =>
+   generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildLineItemWithAutomaticFittings),
+      ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
       withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
-        //set any wbs tags on estimate line item
-        if (action.wbsNodes != null && action.wbsNodes.length > 0) {
-          this.buildWbsMetadataForLineItem(estimateLineItem, action.wbsNodes);
-          this.buildWbsMetadataForAssemblyItem(estimateLineItem, action.wbsNodes);
-        }
-
         return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
       })
     )
@@ -429,35 +423,5 @@ export class OrchestrationEffects {
       EstimateActions.revertEditedEstimateLaborUnits({ estimate }),
       EstimateActions.changeLaborSavingStatus({ change: false }),
     ];
-  }
-
-  //Set the wbs information and wbs metadata to the estimate line item
-  private buildWbsMetadataForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    estimateLineItem.wbsMetadata = {};
-    nodes.forEach((node) => {
-      this.buildWbsProMetadata(estimateLineItem, node);
-    });
-  }
-
-  private buildWbsProMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty =
-      node.treeName === 'Work Breakdown'
-        ? 'workBreakdown1'
-        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
-    estimateLineItem[wbsProperty] = node.nodeName;
-    estimateLineItem.wbsMetadata[wbsProperty] = {
-      nodeId: node.id,
-      forestId: node.forestId,
-      treeId: node.treeId,
-    };
-  }
-
-  //Set the wbs information and wbs metadata to the assemblies items
-  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (estimateLineItem.isAssembly) {
-      estimateLineItem.children?.forEach((item) => {
-        this.buildWbsMetadataForLineItem(item, nodes);
-      });
-    }
   }
 }
