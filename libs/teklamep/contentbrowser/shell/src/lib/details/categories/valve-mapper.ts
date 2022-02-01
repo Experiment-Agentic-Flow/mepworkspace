@@ -83,9 +83,9 @@ export class ValveMapper extends DefaultMapper {
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
       },
       {
-        labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
-      },
+        labelName: 'pressureStage',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
+      }
     ];
     return listMap;
   }
@@ -134,7 +134,7 @@ export class ValveMapper extends DefaultMapper {
       },
       {
         labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
+        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etimArticleClass',
       },
       {
         labelName: 'pressureStage',
@@ -147,7 +147,7 @@ export class ValveMapper extends DefaultMapper {
       {
         labelName: 'mdpAt',
         objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
-      },
+      }
     ];
     return detailsMap;
   }
