@@ -59,6 +59,7 @@ import { Subject } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 
 @Injectable({
   providedIn: 'root',
@@ -343,6 +344,7 @@ export class CanvasManager {
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
         this.connection,
         this.cursorEventsProcessor,
