@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -87,5 +87,9 @@ export class EstimatesFacade {
   //used by all estimate effects when api call fails
   raiseApiError(error: any) {
     this.store.dispatch(EstimateActions.apiErrorEstimates({ error }));
+  }
+
+  selectSubJob(subJob: SubJob) {
+    this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
   }
 }

@@ -23,7 +23,6 @@ export const projectRoutes: Route[] = [
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
-    resolve: { ProjectsResolverService },
   },
   {
     path: 'bomlist',

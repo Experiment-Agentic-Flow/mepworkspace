@@ -60,6 +60,7 @@ export class ObjectFactory {
       supportHover: false,
       circleStyle: ActiveTool.properties.circleStyle,
       pointText: null,
+      multiPageId: null,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }

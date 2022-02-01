@@ -23,7 +23,7 @@
   },
   "leftNavigation": {
     "projects": "Projets",
-    "myDistributors": "Mes distributeurs"
+    "mySuppliers": "Mes fournisseurs"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",

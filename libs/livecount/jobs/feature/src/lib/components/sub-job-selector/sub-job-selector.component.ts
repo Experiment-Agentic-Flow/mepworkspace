@@ -27,11 +27,12 @@ export class SubJobSelectorComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  subJobChange(e) {
+  subJobChange(subJob: SubJob) {
     this.subJobSelected = true;
+    this.estimateFacade.selectSubJob(subJob);
   }
 
-  continueWithMasterJob() {
+  navigateToDrawings() {
     this.router.navigate(['drawings']);
   }
 }
