@@ -8,9 +8,8 @@ describe('ReplaceSizeCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReplaceSizeCellTemplateComponent ]
-    })
-    .compileComponents();
+      declarations: [ReplaceSizeCellTemplateComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
