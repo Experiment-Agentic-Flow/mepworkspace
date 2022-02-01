@@ -112,8 +112,14 @@ export class EstimateLineItemService {
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
+    if(sizeString != null) {
+      return this.httpClient.get<number>(
+        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/${sizeString}`,
+        this.headers
+      )
+    }
     return this.httpClient.get<number>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/${sizeString}`,
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/`,
       this.headers
     )
   }
