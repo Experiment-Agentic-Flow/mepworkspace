@@ -46,7 +46,6 @@ describe('DrawingSelectionComponent', () => {
         {
           provide: StateService,
           useValue: {
-            lcFeatures$: of(false),
             clearSession() {},
           },
         },

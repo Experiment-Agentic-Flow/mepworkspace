@@ -6,6 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class MultiPageRunToastComponent {
   @Input() isShown: boolean;
+  @Input() isDrawingSelected: boolean;
   @Output() multiPageRunCancelled = new EventEmitter();
 
   onToastClosed() {
