@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree, EstimateLineItem, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -11,7 +11,6 @@ import {
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -201,6 +200,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
+      {
+        propertyName: 'origin',
+        expected: {
+          dataField: 'origin',
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -358,24 +365,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     const result = definitions.formatWbsField('WorkBreakdown2');
     expect(result).toEqual('workBreakdown2');
-  });
-
-  it('should set origin column visible:true when isAutomaticFittingsEnabled$ is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(true);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeTruthy();
-  });
-
-  it('should set origin column visible:false when isAutomaticFittingsEnabled$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(false);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeFalsy();
   });
 
   describe('attachments', () => {

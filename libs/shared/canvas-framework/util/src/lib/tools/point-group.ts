@@ -1,9 +1,10 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -29,7 +30,7 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
