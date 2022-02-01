@@ -106,9 +106,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   };
 
   onColumnPickerSelectionChanged(e: { selection: ColumnPickerItem[] }) {
+    this.dxGrid.instance.beginUpdate();
     e.selection.forEach((item) => {
       this.dxGrid.instance.columnOption(item.key, 'visible', item.isSelected);
     });
+    this.dxGrid.instance.endUpdate();
   }
 
   onGridContentReady = (event: any) => {
@@ -157,10 +159,12 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   private applyColumnGroupings() {
+    this.dxGrid.instance.beginUpdate();
     this.gridOptions.columns.forEach((column) => {
       const groupIndex = this.groupByColumns.indexOf(column.dataField);
       this.dxGrid.instance.columnOption(column.dataField, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
     });
+    this.dxGrid.instance.endUpdate();
 
     this.setCustomComponentsGroupingApplied();
   }
