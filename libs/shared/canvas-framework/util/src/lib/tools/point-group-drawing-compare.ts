@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -22,34 +23,39 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
-    /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
-    if (ActiveTool.tool.drawingCompare) {
-      let pCoords: { x: number; y: number };
+    let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-      } else {
-        pCoords = this.canvas.getPointer(event.e);
-      }
-
-      const svgPath = ActiveTool.tool.pointStyleSVG;
-
-      fabric.loadSVGFromURL(svgPath, (objects) => {
-        const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-        point.scaleToWidth(25);
-        point.scaleToHeight(25);
-
-        this.canvas.add(point);
-        this.objectsToSave.push(point);
-        ActiveRun.run = this.objectsToSave;
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
-          type: 'notify',
-          data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
-        });
-        this.canvas.requestRenderAll();
-      });
+    if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+      const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+      pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
+    } else {
+      pCoords = this.canvas.getPointer(event.e);
     }
+
+    const svgPath = ActiveTool.tool.pointStyleSVG;
+
+    fabric.loadSVGFromURL(svgPath, (objects) => {
+      const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+      point.scaleToWidth(25);
+      point.scaleToHeight(25);
+
+      this.canvas.add(point);
+      this.objectsToSave.push(point);
+      ActiveRun.run = this.objectsToSave;
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
+      this.canvas.requestRenderAll();
+    });
+  }
+
+  onKeyDown(event) {
+
+  }
+
+  isActive(): boolean {
+    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
   }
 }

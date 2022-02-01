@@ -252,7 +252,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: 'Manual Align Drawing',
       tool: { 
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
         drawingCompare: true
       },

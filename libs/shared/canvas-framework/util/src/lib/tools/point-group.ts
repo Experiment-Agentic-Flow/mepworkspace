@@ -83,7 +83,7 @@ export default class PointGroupTool extends AnnotationTool {
       this.options.height = 25;
       
       /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
-      if (!ActiveTool.tool.drawingCompare) {
+     
         let pCoords: { x: number; y: number };
 
         if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
@@ -116,15 +116,13 @@ export default class PointGroupTool extends AnnotationTool {
           data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
         });
         this.canvas.requestRenderAll();
-      }
+      
     }
 
     this.isDraggedPoint = false;
   }
 
   onKeyDown(event) {
-    /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
-    if (!ActiveTool.tool.drawingCompare) {
       if (event.which === Constants.KEY_CODES.Enter) {
         this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
       } else if (event.which === Constants.KEY_CODES.Escape) {
@@ -134,7 +132,6 @@ export default class PointGroupTool extends AnnotationTool {
           this.cancelRun(false);
         }
       }
-    }
   }
 
   onObjectModified() {
