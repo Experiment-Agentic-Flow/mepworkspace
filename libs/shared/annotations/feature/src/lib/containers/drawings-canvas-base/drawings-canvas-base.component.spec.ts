@@ -35,7 +35,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { Count, ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -273,7 +273,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       }),
       selectedSearchId$: of(),
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
-      changeMatchSelection: jasmine.createSpy('changeMatchSelection'),
+      updateSelectedMatches: jasmine.createSpy('updateSelectedMatches'),
       updateCounts: jasmine.createSpy('updateCounts'),
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([])
@@ -3955,18 +3955,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(canvasManager.updateAnnotationReviewStyle as jasmine.Spy).toHaveBeenCalledWith(target);
     });
 
-    it('should changeMatchSelection', () => {
+    it('should updateSelectedMatches', () => {
       const target: any = {
-        searchId: '_searchId_',
-        className: '_className_',
-        selectId: '_selectId_',
+        searchId: 'search-Id1',
+        className: 'match1',
+        selected: false,
       };
+      const selectedMatches: SelectedMatch[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,          
+        },
+      ];
       component.onNotifyUser({
         name: CANVAS_CALLBACK.updateAnnotationReviewCallback,
         data: { target },
       });
 
-      expect(stateService.changeMatchSelection as jasmine.Spy).toHaveBeenCalledWith(target.searchId, target.className, target.selected);
+      expect(stateService.updateSelectedMatches as jasmine.Spy).toHaveBeenCalledWith(selectedMatches);
     });
 
   });
