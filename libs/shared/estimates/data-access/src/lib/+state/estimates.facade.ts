@@ -34,6 +34,7 @@ export class EstimatesFacade {
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
   isMetric$ = this.store.select(estimatesQuery.getIsMetric);
+  selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
@@ -91,5 +92,9 @@ export class EstimatesFacade {
 
   selectSubJob(subJob: SubJob) {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
+  }
+
+  clearSelectedSubJob() {
+    this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
 }

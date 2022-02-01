@@ -79,3 +79,5 @@ export const revertEditedEstimateLaborUnits = createAction(
 );
 
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
+
+export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
