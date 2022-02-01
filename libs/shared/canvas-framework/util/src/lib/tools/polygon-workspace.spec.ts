@@ -2,11 +2,12 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
@@ -62,10 +63,11 @@ describe('PolygonWorkspaceTool', () => {
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     polygonWorkspaceTool.initialize(ActiveCanvas.canvas);
-
+    
     ActiveTool.setDefaultTool();
+    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
-
+    
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
     CallbackHandler.invoke = () => {};
@@ -103,7 +105,7 @@ describe('PolygonWorkspaceTool', () => {
     Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
     Config.SCALEMULTIPLIER = 1;
   });
-
+ 
   describe('isActive', () => {
     it('should return true if active tool is polygonWorkspace', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
@@ -189,6 +191,14 @@ describe('PolygonWorkspaceTool', () => {
       expect(vertex.detailScaleMultiplier).toEqual(mockDetailScale.detailScaleMultiplier);
       expect(line.workspaceId).toEqual(mockDetailScale.workspaceId);
       expect(line.detailScaleMultiplier).toEqual(mockDetailScale.detailScaleMultiplier);
+    });
+  
+    it('should do nothing when panMode is active', () => {
+      event = new MouseEvent('test', { button: 2 });
+      ActiveMode.mode.name = MODES.pan
+      polygonWorkspaceTool.onMouseUp({ e: event });
+
+      expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
     });
   });
 
