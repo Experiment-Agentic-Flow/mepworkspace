@@ -77,13 +77,6 @@ export default class PointGroupTool extends AnnotationTool {
         this.additionStarted = true;
       }
 
-      
-      this.options.ordinal = this.options.ordinal + 1;
-      this.options.width = 25;
-      this.options.height = 25;
-      
-      /* This will be refactored as part of https://jira.trimble.tools/browse/HON-14547 */
-     
         let pCoords: { x: number; y: number };
 
         if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
@@ -92,6 +85,11 @@ export default class PointGroupTool extends AnnotationTool {
         } else {
           pCoords = this.canvas.getPointer(event.e);
         }
+
+      this.options.ordinal = this.options.ordinal + 1;
+      this.options.width = 25;
+      this.options.height = 25;
+
         const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
   
         this.utilities.setObjectSpecialStyle(point);
@@ -109,14 +107,16 @@ export default class PointGroupTool extends AnnotationTool {
         }
   
         this.objectsToSave.push(point);
+
         ActiveRun.run = this.objectsToSave;
+
         CallbackHandler.invoke({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
         });
+
         this.canvas.requestRenderAll();
-      
     }
 
     this.isDraggedPoint = false;
