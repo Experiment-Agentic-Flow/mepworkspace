@@ -66,7 +66,7 @@ describe('DistributorManagementFacade', () => {
       subject.distributorDeleted('1');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.distributorDeleted({ payload: '1' })
+        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
       );
     });
   });

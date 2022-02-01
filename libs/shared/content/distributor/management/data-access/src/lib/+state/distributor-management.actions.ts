@@ -20,5 +20,5 @@ export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.
 
 export const distributorDeleted = createAction(
   MyDistributorsActionTypes.DistributorDeleted,
-  props<{ payload: string }>()
+  props<{ relationshipId: string }>()
 );

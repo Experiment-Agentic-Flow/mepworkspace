@@ -17,6 +17,6 @@ export class DistributorManagementFacade {
   }
 
   distributorDeleted(relationshipId: string) {
-    this.store.dispatch(DistributorManagementActions.distributorDeleted({ payload: relationshipId }));
+    this.store.dispatch(DistributorManagementActions.distributorDeleted({ relationshipId: relationshipId }));
   }
 }
