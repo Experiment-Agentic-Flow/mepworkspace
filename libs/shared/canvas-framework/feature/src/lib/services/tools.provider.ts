@@ -243,6 +243,25 @@ export class ToolsProvider {
     };
   }
 
+  get manualDrawingAlign() {
+    return {
+      id: 'manualDrawingAlign',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: 'Manual Align Drawing',
+      tool: { 
+        name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
+        pointStyleSVG: this.assetPath('gps_fixed.svg'),
+        drawingCompare: true
+      },
+      svgIcon: '',
+      enabled: true,
+      active: false,
+    };
+  }
+
   get rectangleWorkspace() {
     return {
       id: 'canvasRectangleWorkspace',
