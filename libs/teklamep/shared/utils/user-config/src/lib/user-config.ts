@@ -73,7 +73,7 @@ export class UserConfig {
   }
 
   static get UseTopazV3(): boolean {
-    return UserConfig.useTopazV3;
+    return true;
   }
 
   static setBoundObject(params: URL): string {
@@ -119,7 +119,9 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
 
-    this.useTopazV3 = params.searchParams.get(topazV3) ? !!params.searchParams.get(topazV3) : false;
+    /*
+    TODO: delete this when TopazV1 is removed
+    this.useTopazV3 = params.searchParams.get(topazV3) ? !!params.searchParams.get(topazV3) : false; */
   }
 
   /**
@@ -157,9 +159,11 @@ export class UserConfig {
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
 
-    this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
+    /*
+      TODO: delete this when TopazV1 is removed
+      this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
       ? !!window[this.inputObjectName][wpfUseTopazV3]
-      : false;
+      : false; */
   }
 
   /**

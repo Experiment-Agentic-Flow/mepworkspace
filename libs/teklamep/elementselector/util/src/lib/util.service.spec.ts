@@ -91,7 +91,12 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      ['Piping', 'Round', UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
+      [
+        'Piping',
+        'Round',
+        UserConfig.UseTopazV3 ? UtilServiceMocks.itemWithComponentsTopazV3 : UtilServiceMocks.itemWithComponents,
+        UserConfig.UseTopazV3 ? UtilServiceMocks.selectableItemsTopazV3 : UtilServiceMocks.selectableItems,
+      ],
       ['Duct', 'Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
       ['Duct', 'Rectangular - Round', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
       ['Duct', 'Round - Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
@@ -150,7 +155,10 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty],
+      [
+        UserConfig.UseTopazV3 ? UtilServiceMocks.itemWithOneComponentTopazV3 : UtilServiceMocks.itemWithOneComponent,
+        UtilServiceMocks.mockedSelectableProperty,
+      ],
       [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()]
     )
     .it('test if property set is populated', (input, expectedResult) => {
