@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { SelectionGroupingModel } from '../selection-grouping.model';
+import { GroupingSelectionModel } from '../grouping-selection.model';
 
 export class GroupItemChange {
   index: number;
@@ -14,7 +14,7 @@ export class GroupItemChange {
 })
 export class GroupItemSelectorComponent {
   @Input() index: number;
-  @Input() dropdownList: SelectionGroupingModel[];
+  @Input() dropdownList: GroupingSelectionModel[];
   @Input() selectedId: string;
 
   @Output() selectionChanged = new EventEmitter<GroupItemChange>();
