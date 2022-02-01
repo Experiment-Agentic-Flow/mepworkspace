@@ -763,6 +763,7 @@ describe('EstimateLineItemService', () => {
         itemToReplaceId: '123456',
         itemId: '2',
         selectedLineItem: selectedLineItem,
+        sizeString: '2',
         isReplaceAllEnabled: isReplaceAllEnabled,
       };
 
@@ -781,6 +782,7 @@ describe('EstimateLineItemService', () => {
       expect(request.request.method).toEqual('PUT');
       expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
       expect(request.request.body.substituteItem).toEqual(requestData.selectedLineItem);
+      expect(request.request.body.sizeString).toEqual(requestData.sizeString);
       expect(request.request.body.itemId).toEqual(requestData.itemId);
     })
   );
