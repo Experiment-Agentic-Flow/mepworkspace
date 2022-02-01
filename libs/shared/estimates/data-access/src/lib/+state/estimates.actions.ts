@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
@@ -77,3 +77,5 @@ export const revertEditedEstimateLaborUnits = createAction(
   '[Estimates] Revert Edited Estimate Labor Units',
   props<{ estimate: Estimate }>()
 );
+
+export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
