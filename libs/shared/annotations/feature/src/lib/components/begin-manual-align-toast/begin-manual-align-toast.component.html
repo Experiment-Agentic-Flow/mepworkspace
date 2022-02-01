@@ -16,7 +16,7 @@
         {{ t('cancelButton') }}
       </button>
 
-      <button id="manualAlignNextButton" type="button" [disabled]="true">
+      <button id="manualAlignNextButton" type="button" [disabled]="!_enableNextBtn">
         {{ t('next') }}
       </button>
     </ng-template>
