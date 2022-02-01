@@ -16,7 +16,6 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
   useTrimbleConversionService$: Observable<boolean>;
-  lcFeatures$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -47,7 +46,6 @@ export class SharedDrawingsStateService extends StateService {
     super();
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;

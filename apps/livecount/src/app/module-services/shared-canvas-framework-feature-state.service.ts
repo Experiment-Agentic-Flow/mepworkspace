@@ -15,7 +15,6 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-acces
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
