@@ -80,27 +80,7 @@ describe('DistributorManagementService', () => {
 
       httpTestingController.verify();
     });
-
-    it('should return an empty array on No content response', () => {
-      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      let emits = [];
-      distributorManagementService.getMyDistributors().subscribe((data) => {
-        emits = data;
-      });
-
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
-      const code = 204;
-      const message = 'No Content';
-      req.flush(null, { status: code, statusText: message });
-
-      expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
-      expect(emits).toEqual([]);
-      httpTestingController.verify();
-    });
-
+    
     it('should receive an error on getting MyDistributors', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

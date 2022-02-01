@@ -1,16 +1,12 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import {
-  MyDistributor,
-} from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
   myDistributors: MyDistributor[];
-  isDeleteDistributorSuccess: boolean;
-  isDeleteDistributorFailed: boolean;
 }
 
 export interface DistributorManagementPartialState {
@@ -19,8 +15,6 @@ export interface DistributorManagementPartialState {
 
 export const initialState: MyDistributorsState = {
   myDistributors: [],
-  isDeleteDistributorSuccess: false,
-  isDeleteDistributorFailed: false,
 };
 
 const reducer = createReducer(
@@ -32,20 +26,10 @@ const reducer = createReducer(
     ...state,
     myDistributors: action.payload,
   })),
-
-  on(DistributorManagementActions.deleteDistributor, (state, action) => ({
+  on(DistributorManagementActions.distributorDeleted, (state, action) => ({
     ...state,
-    isDeleteDistributorSuccess: false,
-    isDeleteDistributorFailed: false,
-  })),
-  on(DistributorManagementActions.deleteDistributorSuccess, (state, action) => ({
-    ...state,
-    isDeleteDistributorSuccess: true,
-  })),
-  on(DistributorManagementActions.deleteDistributorFailure, (state, action) => ({
-    ...state,
-    isDeleteDistributorFailed: true,
-  })),
+    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.payload),
+  }))
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {

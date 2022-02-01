@@ -14,7 +14,6 @@ describe('DistributorManagementEffects', () => {
   beforeEach(() => {
     const distributorManagementServiceStub = MockService(DistributorManagementService, {
       getMyDistributors: () => EMPTY,
-      deleteDistributor: () => EMPTY,
     });
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -147,75 +146,6 @@ describe('DistributorManagementEffects', () => {
 
       expect(mapSpy).toHaveBeenCalledWith('AuthorizedforApproval');
       expect(mapSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call loadMyDistributors on reload distributors action', () => {
-      const dummyDistributors: MyDistributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-          status: 'xyz',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-          status: 'abc',
-        },
-      ];
-
-      actions$.next(DistributorManagementActions.reloadMyDistributors());
-
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-
-      const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
-        of(dummyDistributors)
-      );
-
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const emits = [];
-      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('deleteDistributor$', () => {
-    it('should dispatch success action when delete distributor got success', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const emits = [];
-      effects.deleteDistributor$.subscribe(
-        (result) => {
-          emits.push(result);
-        },
-        () => {}
-      );
-      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
-
-      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorSuccess({ payload: '1' }));
-    });
-
-    it('should dispatch failure action when delete distributor got failed', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor')
-        .withArgs('1')
-        .and.returnValue(throwError('failed to delete distributor'));
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const emits = [];
-      effects.deleteDistributor$.subscribe(
-        (result) => {
-          emits.push(result);
-        },
-        () => {}
-      );
-      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
-
-      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorFailure());
     });
   });
 });
