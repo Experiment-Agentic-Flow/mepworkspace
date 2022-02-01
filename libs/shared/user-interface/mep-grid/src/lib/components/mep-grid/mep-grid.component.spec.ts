@@ -1580,6 +1580,8 @@ describe('MEPGridComponent', () => {
           component.onGroupingChanged();
 
           expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
+          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('supplier', 'groupIndex', 1);
+          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('area', 'groupIndex', undefined);
         });
 
         it('should apply column grouping while grouping selection change', () => {
