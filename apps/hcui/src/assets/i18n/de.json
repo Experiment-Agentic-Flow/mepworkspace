@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Artikel gruppieren",
-      "addGrouping": "Gruppierung hinzufügen",
-      "clearAll": "Alle löschen",
       "drawing": "Zeichnung",
       "system": "System",
       "itemType": "Artikeltyp",
