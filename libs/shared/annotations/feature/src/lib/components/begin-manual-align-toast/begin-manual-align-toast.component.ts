@@ -7,15 +7,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class BeginManualAlignToastComponent {
 
-  _enableNextBtn: boolean;
-
-  @Input() set enableNextBtn(value: boolean) {
-    this._enableNextBtn = value;    
-  }
-
-  get enableNextBtn(): boolean {
-    return this._enableNextBtn;
-  }
+  @Input() enableNextBtn:boolean
 
   @Output() manualAlignToastCancelled = new EventEmitter();
 
