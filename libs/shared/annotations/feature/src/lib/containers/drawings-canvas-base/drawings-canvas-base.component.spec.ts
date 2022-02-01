@@ -2844,11 +2844,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should emit details of the drawing when the canvas drawing has been changed', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        component.ngOnInit();
-        
         const emits = [];
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
+
+        component.ngOnInit();
         
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
