@@ -24,6 +24,9 @@ import { ICategoryMapper } from './categories/category-mapper-interface';
 import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
+import { RadiantPanelMapper } from './categories/radiant-panel-mapper';
+import { FloorFCUMapper } from './categories/floorFCU-mapper';
+import { RadiatorMapper } from './categories/radiator-mapper';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -110,6 +113,13 @@ export class DetailsComponent implements OnInit {
       case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'): {
         return new PumpMapper(this.filterManager);
       }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('FLOOR FCU'): {
+        return new FloorFCUMapper(this.filterManager);
+      }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('RADIATOR'): {
+        return new RadiatorMapper(this.filterManager);
+      }
+
       default:
         return new DefaultMapper(this.filterManager);
     }

@@ -28,7 +28,6 @@ export class SharedAnnotationStateService extends StateService {
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
-  lcFeatures$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
@@ -83,7 +82,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;

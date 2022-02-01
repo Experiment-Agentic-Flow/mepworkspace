@@ -17,16 +17,16 @@ export class DistributorManagementService {
   private headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private distributorManagementURI: string;
 
-  constructor(
-    @Inject(DistributorManagementConfig) env: DistributorManagementConfig,
-    private httpClient: HttpClient
-  ) {
+  constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {
     return this.httpClient
-      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships', this.headers)
+      .get<Paginated<MyDistributor>>(
+        this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100',
+        this.headers
+      )
       .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
@@ -48,8 +48,8 @@ export class DistributorManagementService {
     return this.httpClient.get<Paginated<SearchedDistributor>>(url, this.headers);
   }
 
-  deleteDistributor(id: string) {
-    return this.httpClient.delete(`${this.distributorManagementURI}/${id}`, this.headers);
+  deleteDistributor(relationshipId: string) {
+    return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`, this.headers);
   }
 
   submitConnectionRequest(distributorId: string) {

@@ -178,7 +178,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = [];
@@ -193,7 +192,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(true));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = <any>[{ name: 'userSettings' }];
@@ -305,4 +303,26 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
+  describe('Symbol Points feature', () => {
+    it('should not enable symbol points features tab when enableSymbolPointsFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.tabs = [];
+
+      expect(component.tabs.length).toEqual(0);
+    });
+
+    it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(true));
+
+      fixture.detectChanges();
+      const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
+
+      expect(symbolPointsElement).toBeDefined();
+    });
+  });
 });

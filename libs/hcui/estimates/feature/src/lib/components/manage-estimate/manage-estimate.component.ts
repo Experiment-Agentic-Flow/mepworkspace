@@ -394,7 +394,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return true;
     }
     if (this.isNewEstimate) {
-      if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
+      if (this.applicationId === ApplicationType.Mep && this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
         return true;
       }
     } else {
