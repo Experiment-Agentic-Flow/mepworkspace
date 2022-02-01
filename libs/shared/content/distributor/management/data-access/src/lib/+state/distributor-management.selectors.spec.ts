@@ -42,32 +42,4 @@ describe('DistributorManagement Selectors', () => {
 
     expect(result).toEqual([distributors[2]]);
   });
-
-  describe('getIsDeleteDistributorSuccess', () => {
-    it('should return status of delete distributor success', () => {
-      const result = myDistributorsQuery.getIsDeleteDistributorSuccess({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isDeleteDistributorSuccess: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('getIsDeleteDistributorFailed', () => {
-    it('should return status of delete distributor failure', () => {
-      const result = myDistributorsQuery.getIsDeleteDistributorFailed({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isDeleteDistributorFailed: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
-  });
 });

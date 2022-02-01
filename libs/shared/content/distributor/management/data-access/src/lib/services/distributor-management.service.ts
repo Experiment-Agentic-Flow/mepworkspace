@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient, HttpStatusCode } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -17,10 +17,7 @@ export class DistributorManagementService {
   private headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private distributorManagementURI: string;
 
-  constructor(
-    @Inject(DistributorManagementConfig) env: DistributorManagementConfig,
-    private httpClient: HttpClient
-  ) {
+  constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
   }
 
@@ -28,15 +25,8 @@ export class DistributorManagementService {
     return this.httpClient
       .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100', {
         ...this.headers,
-        observe: 'response',
       })
-      .pipe(
-        map((pagedDistributorResponse) =>
-          pagedDistributorResponse.status === HttpStatusCode.NoContent
-            ? ([] as any)
-            : pagedDistributorResponse.body.items
-        )
-      );
+      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
   searchDistributors(
