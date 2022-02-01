@@ -17,8 +17,8 @@ export interface CanvasTool {
   runInfo?: any;
   drawingCounts?: any;
   secondarySearchArea?: SecondarySearchArea;
-  pointStyleSVG: string;
-  drawingCompare: boolean;
+  pointStyleSVG?: string;
+  drawingCompare?: boolean;
 }
 
 export default class ActiveTool {

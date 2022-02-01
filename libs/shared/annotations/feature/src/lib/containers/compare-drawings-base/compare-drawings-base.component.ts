@@ -70,7 +70,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
 
   onNotifyUser(event): void {
     if (event?.data) {
-      this.annotations = event.data?.currentRun || [];
+      this.annotations = event.data.currentRun || [];
     }
   }
 
