@@ -1,10 +1,11 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
@@ -29,7 +30,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
