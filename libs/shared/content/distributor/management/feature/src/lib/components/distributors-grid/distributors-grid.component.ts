@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { delay, finalize, map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
@@ -74,9 +74,7 @@ export class DistributorsGridComponent implements OnInit {
             return rows.length === 0 || rows[0].status === DistributorStatus.Submitted;
           })
         ),
-        itemClicked: (_) => {
-          this.deleteDistributor(this.selectedRows.value[0].relationshipId);
-        },
+        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].relationshipId)
       },
       {
         ...defaultCreateToolbarItem,
@@ -106,23 +104,23 @@ export class DistributorsGridComponent implements OnInit {
     });
   }
 
-  private deleteDistributor(relationshipId: string) {
+  private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;
-    this.distributorManagementService.deleteDistributor(relationshipId).subscribe(
+    this.distributorManagementService.deleteDistributor(relationshipId).pipe(
+      finalize(()=>{ this.showBusy = false; })
+    ).subscribe(
       (_) => {
         this.distributorManagementFacade.distributorDeleted(relationshipId);
         this.toastService.success(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
         );
-        this.showBusy = false;
       },
       (_) => {
         this.mepGrid.dxGrid?.instance.clearSelection();
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
         );
-        this.showBusy = false;
-      }
+      },
     );
   }
 

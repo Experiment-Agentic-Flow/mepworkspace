@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
@@ -15,6 +15,7 @@ import {
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -52,7 +53,7 @@ describe('DistributorsGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent)],
+        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },

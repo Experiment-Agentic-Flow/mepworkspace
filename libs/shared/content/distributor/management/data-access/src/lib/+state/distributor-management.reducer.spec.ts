@@ -65,7 +65,7 @@ describe('DistributorManagement Reducer', () => {
           ...initialState,
           myDistributors: distributors,
         },
-        DistributorManagementActions.distributorDeleted({ payload: '1' })
+        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
       );
 
       expect(newState.myDistributors).toEqual(<MyDistributor[]>[

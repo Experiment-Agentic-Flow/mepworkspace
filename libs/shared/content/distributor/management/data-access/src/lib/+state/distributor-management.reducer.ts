@@ -28,7 +28,7 @@ const reducer = createReducer(
   })),
   on(DistributorManagementActions.distributorDeleted, (state, action) => ({
     ...state,
-    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.payload),
+    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   }))
 );
 
