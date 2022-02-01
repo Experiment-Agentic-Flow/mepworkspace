@@ -17,6 +17,7 @@ import * as HangersInitializeActions from '../../+state/hangers-initialize.actio
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
 import * as HangersStatusActions from '../../+state/hangers-status.actions';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -33,11 +34,14 @@ export class FooterComponent implements OnInit {
   spinnerVisible: boolean;
   warningVisible: boolean;
 
-  constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
+  constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService,
+    private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    this.placeButtonTextName = 'Place';
-    this.cancelButtonTextName = 'Cancel';
+    // this.placeButtonTextName = this.translocoService.translate("Place");
+    this.translocoService.selectTranslate("Place").subscribe(value => this.placeButtonTextName = value);
+    // this.cancelButtonTextName = this.translocoService.translate("Cancel");
+    this.translocoService.selectTranslate("Cancel").subscribe(value => this.cancelButtonTextName = value);
     this.cancelButtonEnableState = true;
 
     this.store.select(getValidSelection).subscribe((value: boolean) => {
