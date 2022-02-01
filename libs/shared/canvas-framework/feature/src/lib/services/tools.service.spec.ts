@@ -20,7 +20,6 @@ describe('ToolsService', () => {
   };
 
   const stateService: StateService = {
-    lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),

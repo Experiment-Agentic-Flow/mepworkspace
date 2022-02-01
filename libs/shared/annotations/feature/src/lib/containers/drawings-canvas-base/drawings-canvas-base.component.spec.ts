@@ -198,7 +198,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableNewScales$: of(false),
       enableAddersElevation$: of(true),
       userId$: of(),
-      lcFeatures$: of(),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
