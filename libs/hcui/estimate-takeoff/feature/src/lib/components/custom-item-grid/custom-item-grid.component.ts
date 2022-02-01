@@ -110,15 +110,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         ...defaultReplaceToolbarItem,
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(map((rows) => rows == null || !(rows.length > 0) || rows[0].isAssembly)),
+          .pipe(map((rows) => rows == null || !(rows.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
               rows?.length > 0
-                ? rows[0].isAssembly
-                  ? this.translocoService.translate('estimateTakeoff.disabledReplaceAssemblyTooltip')
-                  : this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
                 : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
             )
           ),
