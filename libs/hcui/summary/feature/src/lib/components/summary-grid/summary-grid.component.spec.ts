@@ -1839,6 +1839,8 @@ describe('SummaryGridComponent', () => {
         instance: {
           option() {},
           columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
         },
       };
     });
@@ -1853,9 +1855,10 @@ describe('SummaryGridComponent', () => {
       expect(component.requestOptions.groupKeys).toEqual(['itemType']);
     });
 
-    it('should set group keys on datasource request options', () => {
+    it('should not edit the cell when grouping applied', () => {
       const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
-      optionSpyOn.withArgs('editing').and.returnValue(<any>{ allowUpdating: true });
+      const editing = { allowUpdating: true };
+      optionSpyOn.withArgs('editing').and.returnValue(<any>editing);
       optionSpyOn.withArgs('columns').and.returnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
         { dataField: 'itemDescription', allowEditing: false },
@@ -1864,11 +1867,33 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
+      expect(editing.allowUpdating).toBeFalsy();
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
         'itemType',
         'cssClass',
         'read-only-cell'
       );
+    });
+
+    it('should add readonly styles for editing fields when grouping is applied', () => {
+      const optionSpyOn = spyOn(component.mepGrid.dxGrid.instance, 'option');
+      const editing = { allowUpdating: true };
+      optionSpyOn.withArgs('editing').and.returnValue(<any>editing);
+      optionSpyOn.withArgs('columns').and.returnValue(<any>[
+        { dataField: 'itemType', allowEditing: true },
+        { dataField: 'itemDescription', allowEditing: false },
+      ]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'itemType',
+        'cssClass',
+        'read-only-cell'
+      );
+      expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
   });
 });

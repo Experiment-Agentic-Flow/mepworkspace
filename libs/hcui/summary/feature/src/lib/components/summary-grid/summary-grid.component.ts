@@ -695,10 +695,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     const isGroupingApplied = groupKeys.length > 0;
     const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
-    const columns: MEPColumnOptions[] = this.mepGrid.dxGrid.instance.option('columns');
+    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
 
     if (editingOptions.allowUpdating !== !isGroupingApplied) {
       editingOptions.allowUpdating = !isGroupingApplied;
+      this.mepGrid.dxGrid.instance.beginUpdate();
       columns
         .filter((column) => column.allowEditing)
         .forEach((column) => {
@@ -708,6 +709,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             addOrRemoveReadOnlyCSS(editingOptions.allowUpdating, column.cssClass)
           );
         });
+      this.mepGrid.dxGrid.instance.endUpdate();
     }
   }
 }
