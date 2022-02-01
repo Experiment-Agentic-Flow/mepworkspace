@@ -1,7 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -12,7 +12,7 @@ import {
   DistributorManagementFacade,
   DistributorManagementService,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
 
@@ -38,6 +38,7 @@ describe('DistributorsGridComponent', () => {
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         myDistributors$: EMPTY,
         loadMyDistributors() {},
+        distributorDeleted() {},
       });
 
       const distributorManagementServiceStub = MockService(DistributorManagementService, {
@@ -357,6 +358,26 @@ describe('DistributorsGridComponent', () => {
       spinnerStates.push(component.showBusy);
 
       expect(spinnerStates).toEqual([true, false]);
+    });
+
+    it('should call  distributor deleted when distributor successfully deleted', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'distributorDeleted');
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+      });
+
+      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      fixture.detectChanges();
+
+      expect(distributorManagementFacade.distributorDeleted).toHaveBeenCalledTimes(1);
     });
   });
 });
