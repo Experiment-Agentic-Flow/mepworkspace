@@ -22,7 +22,7 @@
     >
     </ng-select>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnContinueMasterJob" (click)="navigateToDrawings()">
+      <button class="theme-button-secondary" id="btnContinueMasterJob" (click)="continueWithMasterJob()">
         {{ t('continueWithMasterJob') }}
       </button>
     </dxi-toolbar-item>
@@ -33,7 +33,7 @@
         id="btnSelectSubJob"
         type="submit"
         [disabled]="!subJobSelected"
-        (click)="navigateToDrawings()"
+        (click)="selectSubJob()"
       >
         {{ t('selectSubJob') }}
       </button>

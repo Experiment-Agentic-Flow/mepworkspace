@@ -13,14 +13,19 @@ import { takeUntil } from 'rxjs/operators';
 export class SubJobSelectorComponent implements OnInit, OnDestroy {
   subJobSelected = false;
   subJobs: SubJob[] = [];
+  selectedSubJob: SubJob;
   private unsubscribe = new Subject();
 
   constructor(private estimateFacade: EstimatesFacade, private router: Router) {}
 
   ngOnInit(): void {
-    this.estimateFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimate) => {
-      this.subJobs = selectedEstimate?.subJobs;
-    });
+    this.estimateFacade.selectedEstimateSubJobs$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedEstimateSubJobs) => {
+        if (selectedEstimateSubJobs.length > 0) {
+          this.subJobs = selectedEstimateSubJobs;
+        }
+      });
   }
 
   ngOnDestroy(): void {
@@ -29,10 +34,20 @@ export class SubJobSelectorComponent implements OnInit, OnDestroy {
 
   subJobChange(subJob: SubJob) {
     this.subJobSelected = true;
-    this.estimateFacade.selectSubJob(subJob);
+    this.selectedSubJob = subJob;
   }
 
-  navigateToDrawings() {
+  continueWithMasterJob() {
+    this.estimateFacade.clearSelectedSubJob();
+    this.navigateToDrawings();
+  }
+
+  selectSubJob() {
+    this.estimateFacade.selectSubJob(this.selectedSubJob);
+    this.navigateToDrawings();
+  }
+
+  private navigateToDrawings() {
     this.router.navigate(['drawings']);
   }
 }

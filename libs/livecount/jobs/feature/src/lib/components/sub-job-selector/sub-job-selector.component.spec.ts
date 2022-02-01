@@ -13,8 +13,9 @@ describe('SubJobSelectorComponent', () => {
   let fixture: ComponentFixture<SubJobSelectorComponent>;
 
   const estimatesFacadeStub = <any>{
-    selectedEstimate$: of({}),
+    selectedEstimateSubJobs$: of([]),
     selectSubJob() {},
+    clearSelectedSubJob() {},
   };
 
   const router: Router = <any>{
@@ -55,13 +56,8 @@ describe('SubJobSelectorComponent', () => {
         name: 'Sub Job Name',
       },
     ];
-    const mockEstimate = {
-      id: 'Est Id',
-      name: 'Est Name',
-      subJobs: mockSubJobs,
-    };
 
-    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
+    estimatesFacade.selectedEstimateSubJobs$ = of(<any>mockSubJobs);
 
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
@@ -70,30 +66,30 @@ describe('SubJobSelectorComponent', () => {
     expect(component.subJobs).toEqual(mockSubJobs);
   });
 
-  it('should return undefined if selected estimate is undefined', () => {
+  it('should return [] if selected estimate has no sub jobs', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(undefined);
+    estimatesFacade.selectedEstimateSubJobs$ = of([]);
 
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.subJobs).toBeUndefined();
+    expect(component.subJobs).toEqual([]);
   });
 
   it('subJobChange() should set subJobSelected flag to be true when sub job is selected or changed', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const estimatesFacadeSpy = spyOn(estimatesFacade, 'selectSubJob');
-
     component.subJobSelected = false;
     component.subJobChange(subJob);
 
     expect(component.subJobSelected).toBeTruthy();
-    expect(estimatesFacadeSpy).toHaveBeenCalledWith(subJob);
+    expect(component.selectedSubJob).toBe(subJob);
   });
 
-  it('navigateToDrawings() should navigate to /drawings when user choose any option from the popup', () => {
+  it('continueWithMasterJob() should clear selected sub job when user choose continue with master job', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacadeSpy = spyOn(estimatesFacade, 'clearSelectedSubJob');
+
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -101,8 +97,26 @@ describe('SubJobSelectorComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    component.navigateToDrawings();
+    component.continueWithMasterJob();
 
     expect(routerSpy).toHaveBeenCalledWith(['drawings']);
+    expect(estimatesFacadeSpy).toHaveBeenCalled();
+  });
+
+  it('selectSubJob() should set selected sub job when user choose select sub job', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacadeSpy = spyOn(estimatesFacade, 'selectSubJob');
+
+    fixture = TestBed.createComponent(SubJobSelectorComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.selectSubJob();
+
+    expect(routerSpy).toHaveBeenCalledWith(['drawings']);
+    expect(estimatesFacadeSpy).toHaveBeenCalled();
   });
 });

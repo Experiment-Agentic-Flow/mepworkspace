@@ -105,6 +105,7 @@ const estimatesReducer = createReducer(
     ...state,
     selectedId: action.id,
     selectedPhysicalDrawingId: null,
+    selectedSubJob: null,
   })),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
     const index = state.estimateList.findIndex((estimate: Estimate) => estimate.id === action.id);
@@ -163,6 +164,10 @@ const estimatesReducer = createReducer(
   on(EstimateActions.selectSubJob, (state, action) => ({
     ...state,
     selectedSubJob: action.subJob,
+  })),
+  on(EstimateActions.clearSelectedSubJob, (state) => ({
+    ...state,
+    selectedSubJob: null,
   })),
 );
 

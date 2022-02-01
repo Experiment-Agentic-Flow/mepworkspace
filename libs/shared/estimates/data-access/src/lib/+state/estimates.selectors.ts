@@ -94,6 +94,11 @@ const getIsMetric =  createSelector(getAllEstimates, getSelectedId, (estimates, 
   return estimates.find((estimate) => estimate.id === id)?.measurementSystem.startsWith('Metric');
 });
 
+const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
+  if (estimate) return estimate.subJobs ? estimate.subJobs : [];
+  else return [];
+});
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -114,5 +119,6 @@ export const estimatesQuery = {
   getIndustry,
   getSpinnerState,
   getActionResultState,
-  getIsMetric
+  getIsMetric,
+  getSubJobs
 };
