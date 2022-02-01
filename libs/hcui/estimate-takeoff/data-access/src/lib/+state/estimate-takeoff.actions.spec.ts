@@ -46,20 +46,12 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return buildLineItem action', () => {
+  it('should return generateAutoFittingsWithLineItems action', () => {
     expect(
-      EstimateTakeoffActions.buildLineItem({ estimateLineItem: <EstimateLineItem>{}, wbsNodes: <WbsNodeExtended[]>{} })
-        .type
-    ).toBe('[EstimateTakeoff] Build Line Item');
-  });
-
-  it('should return buildLineItemWithAutomaticFittings action', () => {
-    expect(
-      EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-        estimateLineItem: <EstimateLineItem>{},
-        wbsNodes: <WbsNodeExtended[]>{},
+      EstimateTakeoffActions.generateAutoFittingsWithLineItems({
+        estimateLineItem: <EstimateLineItem>{}
       }).type
-    ).toBe('[EstimateTakeoff] Build Line Item With Automatic Fittings');
+    ).toBe('[EstimateTakeoff] Generate Auto Fittings With Line Items');
   });
 
   it('should return createLineItems action', () => {
