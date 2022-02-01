@@ -1,4 +1,5 @@
 ﻿{
+  "dateFormat": "dd/MM/yyyy",
   "boms": "Nomenclatures",
   "projectDetails": {
     "startDate": "Date de début",
@@ -6,9 +7,9 @@
     "createdOn": "Créé le",
     "createdBy": "Créé par",
     "address": "Adresse",
-    "distributors": "Distributeurs",
+    "suppliers": "Fournisseurs",
     "distributorsGrid": {
-      "name": "Distributeur",
+      "name": "Fournisseur",
       "accountId": "ID de compte"
     },
     "bomListGrid": {

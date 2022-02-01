@@ -8,3 +8,4 @@ export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => 
 export const getSelectedSearchId = createSelector(getAutocountState, (state) => state.selectedSearchId);
 export const isTranslationLoaded = createSelector(getAutocountState, (state) => state.isTranslationLoaded);
 export const isCountedUpdated = createSelector(getAutocountState, (state) => state.isCountedUpdated);
+export const getSelectedMatches = createSelector(getAutocountState, (state) => state.selectedMatches);
