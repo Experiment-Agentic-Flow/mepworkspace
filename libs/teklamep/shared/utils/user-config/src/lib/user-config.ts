@@ -37,7 +37,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
-  private static useTopazV3: boolean;
+  private static useTopazV3 = true;
   private static isDisciplineGiven: boolean = false;
 
   static get StringEmpty(): string {
@@ -73,7 +73,7 @@ export class UserConfig {
   }
 
   static get UseTopazV3(): boolean {
-    return true;
+    return UserConfig.useTopazV3;
   }
 
   static setBoundObject(params: URL): string {
@@ -119,9 +119,7 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
 
-    /*
-    TODO: delete this when TopazV1 is removed
-    this.useTopazV3 = params.searchParams.get(topazV3) ? !!params.searchParams.get(topazV3) : false; */
+    this.useTopazV3 = params.searchParams.get(topazV3) !== 'false';
   }
 
   /**
@@ -159,11 +157,9 @@ export class UserConfig {
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
 
-    /*
-      TODO: delete this when TopazV1 is removed
-      this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
+    this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
       ? !!window[this.inputObjectName][wpfUseTopazV3]
-      : false; */
+      : false;
   }
 
   /**
