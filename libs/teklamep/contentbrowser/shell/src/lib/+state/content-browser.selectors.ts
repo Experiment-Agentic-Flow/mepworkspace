@@ -52,6 +52,10 @@ const getFilters = createSelector(getEntityState, (state: EntityState) => {
   return state.filters;
 });
 
+const getEditEntity = createSelector(getEntityState, (state: EntityState) => {
+  return state.editEntity;
+});
+
 export const contentBrowserSelectors = {
   getFilterCategories,
   getViewCreatedStatus,
@@ -59,4 +63,5 @@ export const contentBrowserSelectors = {
   getSelectedEntity,
   getFilters,
   getLoadingState,
+  getEditEntity,
 };
