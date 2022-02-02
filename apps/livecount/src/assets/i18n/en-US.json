@@ -89,6 +89,7 @@
       "count": "Count",
       "linkedCount": "Linked Count",
       "length": "Length",
+      "linkedLength": "Linked Length",
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
