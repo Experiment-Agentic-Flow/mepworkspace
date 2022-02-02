@@ -9,6 +9,7 @@
         valueExpr="ID"
         [items]="options"
         (onItemClick)="sendSelectionMethod($event)"
+        width="auto"
       ></dx-drop-down-button>
     </div>
     <div class="selection-label" *ngIf="isSystemSelected; else noSystem"> 
