@@ -18,7 +18,7 @@ import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { FiltersLabelsConstants } from './filters-labels';
-import { DetailProperties } from './properties/property-paths';
+import { DetailProperties } from './properties/detail-properties';
 
 export class ValveMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
