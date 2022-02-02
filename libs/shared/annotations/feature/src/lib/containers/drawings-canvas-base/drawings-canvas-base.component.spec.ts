@@ -2882,19 +2882,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
     });
 
-    it('should isMultiPageRunDrawingChanged false when drawing undefined', () => {
-      component.isMultiPageRunDrawingChanged = false;
-      component.alive = true;
-      component.currentMultiPageRunInfo$ = of(undefined)
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(undefined);
-      
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
-    });
-
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.

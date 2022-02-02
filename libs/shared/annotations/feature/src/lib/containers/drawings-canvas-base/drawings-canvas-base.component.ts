@@ -474,8 +474,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.currentMultiPageRunInfo$,
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
+      .subscribe(([selectedDrawing, previousRunInfo]) => {    
+        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
       });
   }
 
