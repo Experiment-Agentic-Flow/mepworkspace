@@ -16,6 +16,7 @@
     "saveUserAppSettingsSuccess": "Enregistré avec succès",
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
     "stylesSettings": "Styles",
+    "symbolPointsSettings": "Symboles",
     "segmentLength": "Longueur de segment",
     "pointText": "Texte de puce",
     "showWhenSelected": "Afficher lorsque sélectionné",
@@ -29,7 +30,6 @@
     "only": "[only]"
   },
   "symbolPoints": {
-    "symbolPoints": "Symboles",
     "applyChanges": "Appliquer les modifications",
     "search": "Rechercher",
     "noDataFound": "Aucune donnée trouvée",

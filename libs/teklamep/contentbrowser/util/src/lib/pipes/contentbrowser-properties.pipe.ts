@@ -103,6 +103,43 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       return maximumDifferentialPressure !== this.noPropValue ? `${maximumDifferentialPressure} bar` : this.unknown;
     }
 
+    if (path.includes(PropertyConstants.lengthAndHeight)) {
+      let length = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productLengthPath
+      );
+      let height = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productHeightPath
+      );
+
+      length = length === this.noPropValue ? this.unknown : length;
+      height = height === this.noPropValue ? this.unknown : height;
+
+      return length + ' x ' + height;
+    }
+
+    if (path.includes(PropertyConstants.lengthWidthHeight)) {
+      let length = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productLengthPath
+      );
+      let width = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productWidthPath
+      );
+      let height = this.contentDataService.getProperty(
+        value,
+        ComponentPropertyPathConstants.productHeightPath
+      );
+
+      length = length === this.noPropValue ? this.unknown : length;
+      width = width === this.noPropValue ? this.unknown : width;
+      height = height === this.noPropValue ? this.unknown : height;
+
+      return length + ' x ' + width + ' x ' + height;
+    }
+
     return value;
   }
 }

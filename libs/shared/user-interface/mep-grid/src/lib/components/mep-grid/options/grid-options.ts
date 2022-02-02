@@ -2,7 +2,7 @@ import { createExcelExportOptions } from './excel-export-options';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
-import { createGroupingOptions } from './grouping-options';
+import { createGroupingOptions, MEPGroupingOptions } from './grouping-options';
 import { createPagingOptions } from './paging-options';
 import { createScrollOptions } from './scroll-options';
 import { createSelectionOptions, MEPSelectionOptions } from './selection-options';
@@ -14,7 +14,7 @@ import * as _ from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection'> {
+export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping'> {
   currencySymbol?: string;
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
@@ -23,6 +23,7 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'sum
   toolbarOptions?: MEPToolbarOptions;
   selection?: MEPSelectionOptions;
   noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
+  grouping?: MEPGroupingOptions;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
