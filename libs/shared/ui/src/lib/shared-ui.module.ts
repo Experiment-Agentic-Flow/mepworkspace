@@ -5,8 +5,6 @@ import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from '
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { NavigationBreadcrumbsComponent } from './components/navigation/breadcrumbs/navigation-breadcrumbs.component';
-import { SelectionGroupingComponent } from './components/selection/grouping/selection-grouping.component';
-import { GroupItemSelectorComponent } from './components/selection/grouping/group-item-selector/group-item-selector.component';
 import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
@@ -35,7 +33,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
   ],
   exports: [
     NavigationBreadcrumbsComponent,
-    SelectionGroupingComponent,
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
@@ -48,8 +45,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
-    SelectionGroupingComponent,
-    GroupItemSelectorComponent,
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
@@ -60,6 +55,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     ChipComponent,
     ToggleButtonComponent
   ],
-  entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
+  entryComponents: [NavigationBreadcrumbsComponent],
 })
 export class SharedUiModule {}

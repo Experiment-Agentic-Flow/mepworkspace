@@ -1,5 +1,10 @@
 {
   "toolbar": {
     "showHideColumns": "Show or hide columns"
+  },
+  "grouping": {
+    "groupings": "Groupings",
+    "addGrouping": "Add grouping",
+    "clearAll": "Clear All"
   }
 }

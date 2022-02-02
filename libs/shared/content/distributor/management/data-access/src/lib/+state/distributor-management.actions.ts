@@ -6,9 +6,7 @@ export enum MyDistributorsActionTypes {
   LoadMyDistributorsSuccess = '[DistributorManagement] Load MyDistributors Success',
   LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure',
 
-  DeleteDistributor = '[DistributorManagement] Delete Distributor',
-  DeleteDistributorsSuccess = '[DistributorManagement] Delete Distributor Success',
-  DeleteDistributorsFailure = '[DistributorManagement] Delete Distributor Failure',
+  DistributorDeleted = '[DistributorManagement] Distributor Deleted',
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
@@ -20,14 +18,7 @@ export const loadMyDistributorsSuccess = createAction(
 
 export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
 
-export const deleteDistributor = createAction(
-  MyDistributorsActionTypes.DeleteDistributor,
-  props<{ payload: string }>()
+export const distributorDeleted = createAction(
+  MyDistributorsActionTypes.DistributorDeleted,
+  props<{ relationshipId: string }>()
 );
-
-export const deleteDistributorSuccess = createAction(
-  MyDistributorsActionTypes.DeleteDistributorsSuccess,
-  props<{ payload: string }>()
-);
-
-export const deleteDistributorFailure = createAction(MyDistributorsActionTypes.DeleteDistributorsFailure);

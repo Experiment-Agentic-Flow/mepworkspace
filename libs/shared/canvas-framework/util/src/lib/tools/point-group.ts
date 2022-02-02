@@ -20,12 +20,12 @@ import { AnnotationTool } from './tool.annotation';
  *  Primary use is for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
  */
 export default class PointGroupTool extends AnnotationTool {
-  private readonly objectsToSave: any[] = [];
+  protected readonly objectsToSave: any[] = [];
   private isDraggedPoint = false;
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private decoration: Decoration) {
+  constructor(protected dataSerializer: DataSerializer, protected utilities: Utilities, protected decoration: Decoration) {
     super();
   }
 
@@ -77,61 +77,61 @@ export default class PointGroupTool extends AnnotationTool {
         this.additionStarted = true;
       }
 
-      let pCoords: { x: number; y: number };
+        let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-      } else {
-        pCoords = this.canvas.getPointer(event.e);
-      }
+        if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+          const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+          pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
+        } else {
+          pCoords = this.canvas.getPointer(event.e);
+        }
 
       this.options.ordinal = this.options.ordinal + 1;
       this.options.width = 25;
       this.options.height = 25;
 
-      const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
+        const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
+  
+        this.utilities.setObjectSpecialStyle(point);
+        this.canvas.add(point);
+  
+        // Temporarily lock created points so that they cannot be selected/moved during the run.
+        point.selectable = false;
+  
+        if (ActiveTool.properties.pointText) {
+          point.pointText = ActiveTool.properties.pointText;
+          const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
+          this.decoration.attach(point, pointText, Config.showPointText);
+          point.updateDecorations(false);
+          point.showDecorations(Config.showPointText);
+        }
+  
+        this.objectsToSave.push(point);
 
-      this.utilities.setObjectSpecialStyle(point);
-      this.canvas.add(point);
+        ActiveRun.run = this.objectsToSave;
 
-      // Temporarily lock created points so that they cannot be selected/moved during the run.
-      point.selectable = false;
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.getCurrentRunCallBack,
+          type: 'notify',
+          data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+        });
 
-      if (ActiveTool.properties.pointText) {
-        point.pointText = ActiveTool.properties.pointText;
-        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
-        this.decoration.attach(point, pointText, Config.showPointText);
-        point.updateDecorations(false);
-        point.showDecorations(Config.showPointText);
-      }
-
-      this.objectsToSave.push(point);
-
-      ActiveRun.run = this.objectsToSave;
-
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
-        type: 'notify',
-        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
-      });
-
-      this.canvas.requestRenderAll();
+        this.canvas.requestRenderAll();
     }
 
     this.isDraggedPoint = false;
   }
 
   onKeyDown(event) {
-    if (event.which === Constants.KEY_CODES.Enter) {
-      this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
-    } else if (event.which === Constants.KEY_CODES.Escape) {
-      if (this.objectsToSave.length > 1) {
-        this.undoInRun();
-      } else {
-        this.cancelRun(false);
+      if (event.which === Constants.KEY_CODES.Enter) {
+        this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
+      } else if (event.which === Constants.KEY_CODES.Escape) {
+        if (this.objectsToSave.length > 1) {
+          this.undoInRun();
+        } else {
+          this.cancelRun(false);
+        }
       }
-    }
   }
 
   onObjectModified() {

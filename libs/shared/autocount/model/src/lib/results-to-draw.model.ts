@@ -1,6 +1,7 @@
-import { Match } from './match.model';
+import { MatchExtended } from "./match-extended";
+
 
 export interface ResultsToDraw {
   searchId: string;
-  matches: Match[];
+  matches: MatchExtended[];
 }
