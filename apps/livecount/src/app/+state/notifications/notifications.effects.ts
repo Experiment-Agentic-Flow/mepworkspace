@@ -1,86 +1,113 @@
 import { Injectable } from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { createAction, props } from '@ngrx/store';
-import { map, mergeMap, catchError } from 'rxjs/operators';
-import { combineLatest, merge, of } from 'rxjs';
-import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
+import { Store } from '@ngrx/store';
 import {
+  createReconnectEffect,
+  findHub,
+  HubAction,
+  hubNotFound,
   mergeMapHubToAction,
+  SIGNALR_CONNECTED,
   SIGNALR_HUB_UNSTARTED,
   startSignalRHub,
-  createReconnectEffect,
-  HubAction,
-  findHub,
-  hubNotFound,
 } from 'ngrx-signalr';
-
+import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
+import { combineLatest, merge, of } from 'rxjs';
+import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-
-interface EstimatingAction {
-  action: string,
-  actionParams: object
-}
+import { NotificationMessage } from './models/notification-message';
+import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import * as NotificationsActions from './notifications.actions';
 
 @Injectable()
 export class NotificationEffects {
-  constructor(private actions$: Actions<HubAction>, private mepAuthenticationFacade: MepAuthenticateFacade) { }
-
-  // when hub is created, SIGNALR_HUB_UNSTARTED is dispatched
-
-  initRealtime$ = createEffect(() => this.actions$.pipe(
-    ofType(SIGNALR_HUB_UNSTARTED),
-    mergeMapHubToAction(({ hub }) => {
-      const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
-        map((message: string) => {
-          // TODO : tbd how to handle actions from estimating
-          const payload = JSON.parse(message) as EstimatingAction;
-          const action = payload.action
-          const actionParams = payload.actionParams;
-          console.log(payload);
-          console.log(actionParams);
-
-          return createAction(action)();
+  constructor(
+    private actions$: Actions<HubAction>,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    drawingsFacade: DrawingsFacade,
+    store: Store<any>
+  ) {
+    //TODO: move to NotificationSender.initialize
+    drawingsFacade.selectedId$.subscribe((drawingId) => {
+      store.dispatch(
+        NotificationsActions.sendMessage({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId },
         })
       );
+    });
+  }
 
-      const hubStart$ = combineLatest([this.mepAuthenticationFacade.userId$, this.mepAuthenticationFacade.token$]).pipe(
-        map(([userId, authToken]) => {
-          const extendedOptions: SignalRExtendedConnectionOptions = {
-            qs: {
-              userId,
-              authToken,
-            },
-          };
+  initRealtime$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
+      mergeMapHubToAction(({ hub }) => {
+        const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
+          map((message: string) => {
+            // TODO : tbd how to handle actions from estimating
+            const payload = JSON.parse(message) as NotificationMessage;
 
-          hub.extendedOptions = extendedOptions;
+            return NotificationsActions.receivedMessage(payload);
+          })
+        );
 
-          return startSignalRHub(hub);
+        const hubStart$ = combineLatest([
+          this.mepAuthenticationFacade.userId$,
+          this.mepAuthenticationFacade.token$,
+        ]).pipe(
+          map(([userId, authToken]) => {
+            const extendedOptions: SignalRExtendedConnectionOptions = {
+              qs: {
+                userId,
+                authToken,
+              },
+            };
+
+            hub.extendedOptions = extendedOptions;
+
+            return startSignalRHub(hub);
+          })
+        );
+
+        return merge(whenEvent$, hubStart$);
+      })
+    )
+  );
+
+  connected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SIGNALR_CONNECTED),
+      mergeMap((_) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.connectionReady,
+            actionParams: {},
+          })
+        );
+      })
+    )
+  );
+
+  sendMessageToUser$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(NotificationsActions.sendMessage),
+        withLatestFrom(this.mepAuthenticationFacade.userId$),
+        mergeMap(([message, userId]) => {
+          const hubName = environment.notificationsSettings.notificationsHubName;
+          const url = environment.notificationsSettings.notificationsURI;
+          const hub = findHub(hubName, url);
+          if (!hub) {
+            return of(hubNotFound({ hubName, url }));
+          }
+
+          return hub.send('SendMessageToUser', userId, JSON.stringify(message));
         })
-      );
-
-      return merge(whenEvent$, hubStart$);
-    })
-  ));
-
-
-  // sendEvent$ = createEffect(() => this.actions$.pipe(
-  //   ofType(''), // TODO : create a custom action
-  //   mergeMap(({ params }) => {
-  //     const hubName = environment.notificationsSettings.notificationsHubName;
-  //     const hub = findHub(hubName);
-  //     if (!hub) {
-  //       return hubNotFound({ hubName });
-  //     }
-
-  //     // TODO : send event to the hub
-  //     return hub.send('SendMessageToUser', params).pipe(
-  //       map((_) => {}),
-  //       catchError((error) => of(true))
-  //     );
-  //   })
-  // ));
-
+      ),
+    { dispatch: false }
+  );
 
   whenDisconnected$ = createReconnectEffect(this.actions$, 5 * 1000);
 }
