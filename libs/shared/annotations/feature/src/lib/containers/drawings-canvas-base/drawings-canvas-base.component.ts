@@ -227,10 +227,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
       this.stateService.selectedDrawing$,
+      this.multiPageRunInprogress$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([annotations, scales, drawing]) => { 
-        if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || this.isMultiPageRunInprogress) {
+      map(([annotations, scales, drawing, isMultiPageRun]) => { 
+        if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
           return scales.filter((x) => x.scaleType !== ScaleType.NoScale);    
         }
         return scales;
