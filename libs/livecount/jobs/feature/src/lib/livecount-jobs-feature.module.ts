@@ -34,6 +34,7 @@ export const jobsRoutes: Route[] = [
   imports: [
     CommonModule,
     DxPopupModule,
+    RouterModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     NgSelectModule,
