@@ -23,6 +23,6 @@ const graphicalTakeoffReducer = createReducer(
   initialState,
 );
 
-// export function reducer(state: State | undefined, action: Action) {
-//   return graphicalTakeoffReducer(state, action);
-// }
+export function reducer(state: State | undefined, action: Action) {
+  return graphicalTakeoffReducer(state, action);
+}
