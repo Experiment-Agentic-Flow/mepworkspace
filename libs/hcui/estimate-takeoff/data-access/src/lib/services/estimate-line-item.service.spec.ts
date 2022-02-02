@@ -802,7 +802,7 @@ describe('EstimateLineItemService', () => {
     subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => emittedResult = result);
 
     const request = httpTestingController.expectOne(
-      `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}/${sizeString}`
+      `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`
     );
 
     expect(request.request.method).toEqual('GET');
