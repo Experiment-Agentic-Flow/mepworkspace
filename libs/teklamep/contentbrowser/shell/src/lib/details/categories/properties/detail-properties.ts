@@ -6,13 +6,15 @@ import { DetailProperty } from "@hcworkspace/teklamep/shared/entity-details";
 
 export class DetailProperties
 {
+    static readonly templateAttributesPath: string = 'contributors[provider=stabi].data.templateAttributes';
+    
     static readonly manufacturer : DetailProperty = {
         labelName: 'manufacturer',
         objectPropertyName: 'product.manufacturerName',
     };
     static readonly productSeries : DetailProperty = {
         labelName: 'productSeries',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.productSeries',
+        objectPropertyName: DetailProperties.templateAttributesPath + '.productSeries',
     };
     static readonly lengthXWidthXHeight : DetailProperty = {
         labelName: 'lengthXWidthXHeight',
@@ -20,15 +22,15 @@ export class DetailProperties
     };
     static readonly articleNumber : DetailProperty = {
         labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
+        objectPropertyName: DetailProperties.templateAttributesPath + '.manufacturerArtNo',
     };
     static readonly coolingCapacity : DetailProperty = {
         labelName: 'coolingCapacity',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingCapacity',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'coolingCapacity',
       };
     static readonly heatingCapacity : DetailProperty = {
         labelName: 'heatingCapacity',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingCapacity',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'heatingCapacity',
     };
     static readonly category : DetailProperty = {
         labelName: 'category',
@@ -36,151 +38,151 @@ export class DetailProperties
     };
     static readonly outletPattern : DetailProperty = {
         labelName: 'outletPattern',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.outletPattern',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'outletPattern',
     };
     static readonly gtin : DetailProperty = {
         labelName: 'gtin',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'gtin',
     };
     static readonly etim : DetailProperty = {
         labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etimArticleNumber',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'etimArticleNumber',
     };
     static readonly objectLength : DetailProperty = {
         labelName: 'length',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.length',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'length',
     };
     static readonly objectWidth : DetailProperty = {
         labelName: 'width',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.width',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'width',
     };
     static readonly objectHeight : DetailProperty = {
         labelName: 'width',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.height',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'height',
     };
     static readonly diameter : DetailProperty = {
         labelName: 'diameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'diameter1Description',
     };
     static readonly maximumCoolingPower : DetailProperty = {
         labelName: 'maximumCoolingPower',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumCoolingPower',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumCoolingPower',
     };
     static readonly maximumHeatingPower : DetailProperty = {
         labelName: 'maximumHeatingPower',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumHeatingPower',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumHeatingPower',
     };
     static readonly hydronicResistance : DetailProperty = {
         labelName: 'hydronicResistance',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.hydronicResistance',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'hydronicResistance',
     };
     static readonly maximumSoundLevel : DetailProperty = {
         labelName: 'maximumSoundLevel',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumSoundLevel',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumSoundLevel',
     };
     static readonly maximumAirVolume : DetailProperty = {
         labelName: 'maximumAirVolume',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumAirVolume',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumAirVolume',
     };
     static readonly maximumMountingHeight : DetailProperty = {
         labelName: 'maximumMountingHeight',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumMountingHeight',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumMountingHeight',
     };
     static readonly electricalPowerConsumption : DetailProperty = {
         labelName: 'electricalPowerConsumption',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.electricalPowerConsumption',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'electricalPowerConsumption',
     };
     static readonly type : DetailProperty = {
         labelName: 'type',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'type',
     };
     static readonly tankDiameter : DetailProperty = {
         labelName: 'tankDiameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.tankDiameter',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'tankDiameter',
     };
     static readonly volume : DetailProperty = {
         labelName: 'volume',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.volume',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'volume',
     };
     static readonly maximumOperatingPressure : DetailProperty = {
         labelName: 'maximumOperatingPressure',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumOperatingPressure',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumOperatingPressure',
     };
     static readonly finalOperatingPressure : DetailProperty = {
         labelName: 'finalOperatingPressure',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.finalOperatingPressure',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'finalOperatingPressure',
     };
     static readonly finalPressure : DetailProperty = {
         labelName: 'finalPressure',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.finalPressure',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'finalPressure',
     };
     static readonly prePressure : DetailProperty = {
         labelName: 'prePressure',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.prePressure',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'prePressure',
     };
     static readonly maxMediumTemperature : DetailProperty = {
         labelName: 'maxMediumTemperature',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maxMediumTemperature',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maxMediumTemperature',
     };
     static readonly connectionVoltage : DetailProperty = {
         labelName: 'connectionVoltage',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionVoltage',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'connectionVoltage',
     };
     static readonly coolingPowerAt20C712 : DetailProperty = {
         labelName: 'coolingPowerAt20C712',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPowerAt25C712PerceivedMedium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'coolingPowerAt25C712PerceivedMedium',
     };
     static readonly heatingPowerAt20C7560 : DetailProperty = {
         labelName: 'heatingPowerAt20C7560',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C7560Medium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'heatingPowerAt20C7560Medium',
     };
     static readonly heatingPowerAt20C9070 : DetailProperty = {
         labelName: 'heatingPowerAt20C9070',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C9070Medium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'heatingPowerAt20C9070Medium',
     };
     static readonly soundPressureLevelMedium : DetailProperty = {
         labelName: 'soundPressureLevelMedium',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.soundPressureLevelMedium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'soundPressureLevelMedium',
     };
     static readonly suitableForCooling : DetailProperty = {
         labelName: 'suitableForCooling',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.suitableForCooling',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'suitableForCooling',
     };
     static readonly suitableForHeating : DetailProperty = {
         labelName: 'suitableForHeating',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.suitableForHeating',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'suitableForHeating',
     };
     static readonly perceivedMedium : DetailProperty = {
         labelName: 'perceivedMedium',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perceivedMedium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'perceivedMedium',
     };
     static readonly airVolumeHigh : DetailProperty = {
         labelName: 'airVolumeHigh',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.airVolumeHigh',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'airVolumeHigh',
     };
     static readonly airVolumeLow : DetailProperty = {
         labelName: 'airVolumeLow',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.airVolumeLow',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'airVolumeLow',
     };
     static readonly airVolumeMedium : DetailProperty = {
         labelName: 'airVolumeMedium',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.airVolumeMedium',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'airVolumeMedium',
     };
     static readonly numberOfPlates : DetailProperty = {
         labelName: 'numberOfPlates',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.numberOfPlates',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'numberOfPlates',
     };
     static readonly pressureStage : DetailProperty = {
         labelName: 'pressureStage',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'pressureStage',
     };
     static readonly mdpAt : DetailProperty = {
         labelName: 'mdpAt',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumPressureDifference',
     };
     static readonly maximumSupplyTemperature : DetailProperty = {
         labelName: 'maximumSupplyTemperature',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumSupplyTemperature',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumSupplyTemperature',
     };
     static readonly lengthXHeight : DetailProperty = {
         labelName: 'lengthXHeight',
@@ -188,31 +190,31 @@ export class DetailProperties
     };
     static readonly numberOfOutlets : DetailProperty = {
         labelName: 'numberOfOutlets',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.numberOfOutlets',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'numberOfOutlets',
     };
     static readonly mainDiameter : DetailProperty = {
         labelName: 'mainDiameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'diameter1Description',
     };
     static readonly outletDiameter : DetailProperty = {
         labelName: 'outletDiameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'diameter2Description',
     };
     static readonly specification : DetailProperty = {
         labelName: 'specification',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'specification',
     };
     static readonly dischargeHead : DetailProperty = {
         labelName: 'dischargeHead',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHead',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'dischargeHead',
     };
     static readonly incomingDiameter : DetailProperty = {
         labelName: 'incomingDiameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'diameter1Description',
     };
     static readonly outgoingDiameter : DetailProperty = {
         labelName: 'outgoingDiameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'diameter2Description',
     };
     static readonly portToPort : DetailProperty = {
         labelName: 'portToPort',
@@ -220,15 +222,15 @@ export class DetailProperties
     };
     static readonly connectionType : DetailProperty = {
         labelName: 'connectionType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionType1',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'connectionType1',
     };
     static readonly nominalVolumeFlowRate : DetailProperty = {
         labelName: 'nominalVolumeFlowRate',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.nominalVolumeFlowRate',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'nominalVolumeFlowRate',
     };
     static readonly dischargeHeadAtNominalFlowRate : DetailProperty = {
         labelName: 'dischargeHeadAtNominalFlowRate',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.dischargeHeadAtNominalFlowRate',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'dischargeHeadAtNominalFlowRate',
     };
     static readonly temperatureRange : DetailProperty = {
         labelName: 'temperatureRange',
@@ -236,62 +238,62 @@ export class DetailProperties
     };
     static readonly motorPower : DetailProperty = {
         labelName: 'motorPower',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.motorPower',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'motorPower',
     };
     static readonly perforationType : DetailProperty = {
         labelName: 'perforationType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.perforationType',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'perforationType',
     };
     static readonly insulationType : DetailProperty = {
         labelName: 'insulationType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.insulationType',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'insulationType',
     };
     static readonly installationType : DetailProperty = {
         labelName: 'installationType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.installationType',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'installationType',
     };
     static readonly numberOfLoops : DetailProperty = {
         labelName: 'numberOfLoops',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.numberOfLoops',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'numberOfLoops',
     };
     static readonly coolingPower : DetailProperty = {
         labelName: 'coolingPower',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.coolingPower',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'coolingPower',
     };
     static readonly heatingPower : DetailProperty = {
         labelName: 'heatingPower',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPower',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'heatingPower',
     };
     static readonly pressureClass : DetailProperty = {
         labelName: 'pressureClass',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureClass',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'pressureClass',
     };
     static readonly nExponent : DetailProperty = {
         labelName: 'nExponent',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.nExponent',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'nExponent',
     };
     static readonly waterContent : DetailProperty = {
         labelName: 'waterContent',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.waterContent',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'waterContent',
     };
     static readonly subcategory : DetailProperty = {
         labelName: 'subcategory',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.subcategory',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'subcategory',
     };
     static readonly power : DetailProperty = {
         labelName: 'power',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.power',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'power',
     };
     static readonly heatingPowerAt20C : DetailProperty = {
         labelName: 'heatingPowerAt20C',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.heatingPowerAt20C7565',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'heatingPowerAt20C7565',
     };
     static readonly maximumMediumTemperature : DetailProperty = {
         labelName: 'maximumMediumTemperature',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumMediumTemperature',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'maximumMediumTemperature',
     };
     static readonly controlType : DetailProperty = {
         labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
+        objectPropertyName: DetailProperties.templateAttributesPath + 'controlType',
     };
 }
