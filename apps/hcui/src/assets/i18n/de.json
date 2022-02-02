@@ -1027,7 +1027,9 @@
     "quantityIs": "Menge ist",
     "catalogNumber": "Katalognummer",
     "itemSource": "Quelle",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
