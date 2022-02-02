@@ -15,7 +15,11 @@ export class TranslocoHttpLoader implements TranslocoLoader {
   constructor(private http: HttpClient) {}
 
   getTranslation(lang: string) {
-    return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
+    try {
+      return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
+    } catch (error) {
+      return;
+    }
   }
 }
 
@@ -25,11 +29,16 @@ export class TranslocoHttpLoader implements TranslocoLoader {
     {
       provide: TRANSLOCO_CONFIG,
       useValue: translocoConfig({
-        availableLangs: ['en-en', 'nl-nl'],
-        defaultLang: 'en-en',
+        availableLangs: ['en', 'nl', 'fr', 'ro', 'de'],
+        defaultLang: 'en',
+        fallbackLang: 'en',
         // Remove this option if your application
         // doesn't support changing language in runtime.
-        reRenderOnLangChange: true,
+        reRenderOnLangChange: false,
+        missingHandler: {
+          useFallbackTranslation: true,
+          logMissingKey: true,
+        },
         prodMode: environment.production,
       })
     },
