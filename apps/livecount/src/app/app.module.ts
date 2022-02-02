@@ -52,6 +52,7 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
+import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingsNavigationService,
@@ -123,6 +124,8 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
 import { termsConfig } from './module-configs/terms.config';
+import { LivecountGraphicalTakeoffDataAccessModule } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent, ApierrorComponent],
@@ -151,6 +154,7 @@ import { termsConfig } from './module-configs/terms.config';
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
+    LivecountGraphicalTakeoffDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
@@ -188,6 +192,7 @@ import { termsConfig } from './module-configs/terms.config';
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
+    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: LiveCountGraphicalTakeoffDataAccessStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
