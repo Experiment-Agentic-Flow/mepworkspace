@@ -886,7 +886,7 @@ export class PropertiesTableComponentMocks {
         ],
       },
       {
-        productId: 'test',
+        productId: 'test3',
         contributors: [
           {
             provider: 'stabi',
