@@ -76,6 +76,10 @@ export class UserConfig {
     return UserConfig.useTopazV3;
   }
 
+  static resetEditTrimbleId() {
+    this.editTrimbleId = UserConfig.stringEmpty;
+  }
+
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
