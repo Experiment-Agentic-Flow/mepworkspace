@@ -3763,6 +3763,39 @@
       },
       "tags": []
     },
+    "livecount-graphical-takeoff-data-access": {
+      "projectType": "library",
+      "root": "libs/livecount/graphical-takeoff/data-access",
+      "sourceRoot": "libs/livecount/graphical-takeoff/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/livecount/graphical-takeoff/data-access/tsconfig.lib.json",
+              "libs/livecount/graphical-takeoff/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/livecount/graphical-takeoff/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/livecount/graphical-takeoff/data-access/src/test.ts",
+            "tsConfig": "libs/livecount/graphical-takeoff/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/livecount/graphical-takeoff/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/livecount-graphical-takeoff-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "tags": ["scope:livecount", "type:data-access"]
+    },
     "livecount-graphical-takeoff-feature": {
       "projectType": "library",
       "root": "libs/livecount/graphical-takeoff/feature",

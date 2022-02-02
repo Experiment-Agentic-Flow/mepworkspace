@@ -67,6 +67,9 @@
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
+      "@hcworkspace/livecount/graphical-takeoff/data-access": [
+        "libs/livecount/graphical-takeoff/data-access/src/index.ts"
+      ],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
