@@ -71,7 +71,8 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     detachedWindows: false,
     fakeLinked: false,
-    debugTools: false
+    debugTools: false,
+    subJobs: true,
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
