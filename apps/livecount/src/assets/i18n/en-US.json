@@ -165,5 +165,9 @@
     "save": "Save",
     "industryResetSuccessfully": "Industry successfully reset",
     "industryResetError": "An error occurred, please try again."
+  },
+  "subJob": {
+    "selectSubJob": "Select Sub Job",
+    "continueWithMasterJob": "Continue with Master Job"
   }
 }

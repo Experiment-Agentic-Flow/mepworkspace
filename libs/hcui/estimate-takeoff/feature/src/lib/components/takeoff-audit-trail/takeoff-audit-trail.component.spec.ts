@@ -9,6 +9,7 @@ import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/take
 import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -31,6 +32,9 @@ describe('TakeoffAuditTrailComponent', () => {
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
+    get featureReplaceLineItem$() {
+      return of();
+    },
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -44,6 +48,7 @@ describe('TakeoffAuditTrailComponent', () => {
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
         MockComponent(TakeoffDuplicateItemComponent),
+        MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
       ],
       providers: [
@@ -98,7 +103,7 @@ describe('TakeoffAuditTrailComponent', () => {
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
   });
-  
+
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
     const auditTrailGrid = fixture.debugElement
       .query(By.directive(TakeoffAuditTrailGridComponent))
@@ -308,6 +313,106 @@ describe('TakeoffAuditTrailComponent', () => {
       duplicatePanel.duplicationSuccess.emit();
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Replace takeoff', () => {
+    it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+      const clearRowSelectionSpy = spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+
+      fixture.detectChanges();
+      component.onReplacementSuccess();
+
+      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+      expect(clearRowSelectionSpy).toHaveBeenCalled();
+    });
+
+    it('should open the replace item panel when there is a selection for replace', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+      // Act
+      auditTrailGrid.replaceSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+
+      expect(replacePanel.isOpen).toBeTruthy();
+    });
+
+    it('should set the item for replace on the replace audit trail item panel', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+      // Act
+      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+
+      expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
+    });
+
+    it('should clear selection audit trail item grid when replace is success', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+
+      // Act
+      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+      const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+      replacePanel.replacementSuccess.emit();
+
+      expect(deselectSpy).toHaveBeenCalled();
+      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh audit trail item grid when replace is success', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+
+      // Act
+      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+      replacePanel.replacementSuccess.emit();
+
+      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
     });
   });
 

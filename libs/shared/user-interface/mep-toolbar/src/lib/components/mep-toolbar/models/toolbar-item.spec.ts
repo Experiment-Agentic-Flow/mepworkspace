@@ -9,6 +9,7 @@ import {
   defaultEditToolbarItem,
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
 } from './toolbar-item';
 
 describe('MEPToolbarItem', () => {
@@ -54,6 +55,12 @@ describe('MEPToolbarItem', () => {
     const item = defaultCustomButtonToolbarItem;
 
     expect(item.template).toEqual('customAction');
+  });
+
+  it('should provide default configuration for custom HTML toolbar item', () => {
+    const item = defaultCustomHtmlToolbarItem;
+
+    expect(item.template).toEqual('customHtmlAction');
   });
 
   it('should provide default configuration for secondary button toolbar item', () => {

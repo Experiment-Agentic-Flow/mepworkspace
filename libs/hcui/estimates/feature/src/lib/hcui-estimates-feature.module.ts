@@ -64,7 +64,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  exports: [EstimatesComponent, ManageEstimateComponent],
+  exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   providers: [
     EstimatesResolverService,
     UserResolverService,

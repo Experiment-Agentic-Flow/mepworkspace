@@ -7,7 +7,11 @@
   (onToolbarPreparing)="onToolbarPreparing($event)"
   (onContentReady)="onGridContentReady($event)"
 >
-  <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text="" [enabled]="!isLoadPanelDisabled"></dxo-load-panel>
+  <dxo-load-panel
+    indicatorSrc="assets/images/blueSpinner.gif"
+    text=""
+    [enabled]="!isLoadPanelDisabled"
+  ></dxo-load-panel>
 
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"
@@ -49,4 +53,18 @@
     [items]="columnPickerItems"
     (selectionChanged)="onColumnPickerSelectionChanged($event)"
   ></mep-grid-column-picker>
+</ng-template>
+
+<ng-template #columnGroupingPopupTemplate>
+  <ng-container *transloco="let t; read: 'mepGrid.grouping'">
+    <mep-grouping-selection
+      [title]="t('groupings')"
+      [addGroupingPlaceholder]="t('addGrouping')"
+      [clearAllButtonLabel]="t('clearAll')"
+      [availableList]="allGroups"
+      [(selectedIds)]="groupByColumns"
+      (onSelectionChange)="onGroupingChanged()"
+    >
+    </mep-grouping-selection>
+  </ng-container>
 </ng-template>

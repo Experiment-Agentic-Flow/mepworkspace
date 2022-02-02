@@ -13,7 +13,8 @@
 
 <mep-begin-manual-align-toast 
   *ngIf="isInManualAlignMode"
-  (manualAlignToastCancelled)="onDeactivateManualAlignMode()">
+  (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
+  [enableNextBtn]="annotations.length > 1">
 </mep-begin-manual-align-toast>
 
 <div id="takeoffMasterContainer" 
@@ -30,5 +31,6 @@
     id="drawingCompareCanvas"
     [isInDrawingCompareMode]="true"
     [canvasCommand]="activeCommand"
+    (notificationEvent)="onNotifyUser($event)"
   ></mep-canvas>
 </div>
