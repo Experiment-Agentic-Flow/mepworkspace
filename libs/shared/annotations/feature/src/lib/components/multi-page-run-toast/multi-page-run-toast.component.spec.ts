@@ -38,7 +38,7 @@ describe('MultiPageRunToastComponent', () => {
     });
   });
   describe('selectedScale', () => {
-    it('should set selectedScale for the input selectedScale', () => {
+    it('should set selectedScaleId for the input selectedScale', () => {
       component.selectedScaleId = null;
       component.selectedScale = <any>{ id: 'test-scale' };
 
@@ -47,7 +47,7 @@ describe('MultiPageRunToastComponent', () => {
       expect(component.selectedScaleId).toEqual('test-scale');
     });
 
-    it('should set selectedScale for the input selectedScale is empty', () => {
+    it('should set selectedScaleId for the input selectedScale is undefined', () => {
       component.selectedScaleId = null;
       component.selectedScale = undefined
 

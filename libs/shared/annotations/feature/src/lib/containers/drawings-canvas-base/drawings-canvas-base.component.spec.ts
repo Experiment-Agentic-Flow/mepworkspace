@@ -391,22 +391,37 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.multiPageRunInprogress$ = of(false);
     component.getScalesData();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
     });
   });
-  it('should not filter scales$ when activedrawing is undefined', () => { 
+  it('should not filter scales$ when activedrawing is undefined', () => {
     const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.selectedDrawing$ = of(undefined)  
+    stateServiceStub.selectedDrawing$ = of(undefined)
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-    annotationsFacade.annotationGroups$ = of(groups);      
+    annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
-    scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }])  
+    scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
+    component.multiPageRunInprogress$ = of(false);
     component.getScalesData();
-    fixture.detectChanges();   
+    fixture.detectChanges();
+    component.scales$.subscribe((scales) => {
+      expect(scales.length).toEqual(1);
+    });
+  });
+  it('should filter scales$ when multiPageRunInprogress is true', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+    annotationsFacade.annotationGroups$ = of(groups);
+    const scalesService = TestBed.inject(ScalesService);
+    scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.multiPageRunInprogress$ = of(true);
+    component.getScalesData();
+    fixture.detectChanges();
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
     });
