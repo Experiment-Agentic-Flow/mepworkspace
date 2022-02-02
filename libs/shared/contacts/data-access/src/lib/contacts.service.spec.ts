@@ -73,7 +73,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to contacts uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to contacts uri', () => {
       const contactsService: ContactsService = TestBed.inject(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -81,7 +81,6 @@ describe('ContactsService', () => {
 
       const req = httpTestingController.expectOne(uri);
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
       httpTestingController.verify();
     });
 
@@ -138,7 +137,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a PUT call to contacts save uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a PUT call to contacts save uri', () => {
       const contact: Contact = {
         id: '2000',
         firstName: 'Errata',
@@ -160,7 +159,6 @@ describe('ContactsService', () => {
 
       const saveContactRequest = httpTestingController.expectOne(uri);
       expect(saveContactRequest.request.method).toEqual('PUT');
-      expect(saveContactRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
       httpTestingController.verify();
     });
 
@@ -249,7 +247,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a DELETE call to contacts delete uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a DELETE call to contacts delete uri', () => {
       const contactsService: ContactsService = TestBed.inject(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -257,7 +255,6 @@ describe('ContactsService', () => {
       const deleteUri = uri + '/id';
       const req = httpTestingController.expectOne(deleteUri);
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
       httpTestingController.verify();
     });
   });

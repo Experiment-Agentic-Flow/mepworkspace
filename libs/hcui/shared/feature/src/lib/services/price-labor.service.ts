@@ -9,7 +9,6 @@ import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
   providedIn: 'root',
 })
 export class PriceLaborService {
-  headers = { 'No-Toast-On-Error': 'true' };
   constructor(
     @Inject(SharedFeatureConfig) private sharedFeatureConfig: SharedFeatureConfig,
     private httpClient: HttpClient
@@ -30,7 +29,7 @@ export class PriceLaborService {
     params = params.append('priceLaborUnit', payload.priceLaborUnit.toString());
     params = params.append('discountMultiplier', '1');
 
-    const options = { params: params, headers: this.headers };
+    const options = { params: params };
 
     const url = `${this.sharedFeatureConfig.estimateLineItemURI}/calculation/totalpricelabor`;
     return this.httpClient.get<PriceLaborTotalResponse>(url, options);

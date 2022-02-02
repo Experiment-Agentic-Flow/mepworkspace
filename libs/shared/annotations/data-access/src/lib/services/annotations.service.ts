@@ -9,9 +9,6 @@ import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworks
   providedIn: 'root'
 })
 export class AnnotationsService {
-
-  headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
-
   constructor(
     @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
     private logsFacade: LogsFacade,
@@ -106,8 +103,7 @@ export class AnnotationsService {
   }
 
   saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
-    const headers = { headers: { 'No-Toast-On-Error': 'true' } };
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects, headers);
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
@@ -117,7 +113,6 @@ export class AnnotationsService {
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
     const formData = new FormData();
     const httpOptions = {
-      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
       body: formData,
     };
     return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId, httpOptions);
