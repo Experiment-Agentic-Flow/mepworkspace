@@ -8,8 +8,8 @@
     "default": {
       "options": {
         "cacheableOperations": [
-          "build",
-          "lint",
+          "build", 
+          "lint", 
           "test"
         ],
         "cacheDirectory": "tmp/nx"
@@ -18,8 +18,8 @@
     "cicd": {
       "options": {
         "cacheableOperations": [
-          "build",
-          "lint",
+          "build", 
+          "lint", 
           "test"
         ],
         "cacheDirectory": "/tmp/nx"
