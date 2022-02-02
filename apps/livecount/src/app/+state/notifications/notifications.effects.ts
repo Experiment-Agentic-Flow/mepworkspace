@@ -20,23 +20,18 @@ import { environment } from '../../../environments/environment';
 import { NotificationMessage } from './models/notification-message';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import * as NotificationsActions from './notifications.actions';
+import { NotificationsSender } from './notifications.sender';
 
 @Injectable()
 export class NotificationEffects {
   constructor(
     private actions$: Actions<HubAction>,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    drawingsFacade: DrawingsFacade,
+    notificationsSender: NotificationsSender,
     store: Store<any>
   ) {
-    //TODO: move to NotificationSender.initialize
-    drawingsFacade.selectedId$.subscribe((drawingId) => {
-      store.dispatch(
-        NotificationsActions.sendMessage({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
-          actionParams: { drawingId },
-        })
-      );
+    notificationsSender.initialize((message) => {
+      store.dispatch(NotificationsActions.sendMessage(message));
     });
   }
 
