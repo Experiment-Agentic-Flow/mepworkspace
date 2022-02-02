@@ -111,6 +111,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+  describe('enableManualLinkedLengthTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableManualLinkedLengthTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
   describe('enableLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
