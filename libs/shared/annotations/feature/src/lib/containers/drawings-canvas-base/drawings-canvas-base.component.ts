@@ -229,9 +229,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.selectedDrawing$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([annotations, scales, drawing]) => {
-        if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+      map(([annotations, scales, drawing]) => { 
+        if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || this.isMultiPageRunInprogress) {
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);    
         }
         return scales;
       })
@@ -320,7 +320,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
-        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {    
           const connectedLineTool = this.toolsProvider.connectedLine;
           connectedLineTool.tool['continuedRun'] = true;
           connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
@@ -474,7 +474,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
+        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
   }
 
