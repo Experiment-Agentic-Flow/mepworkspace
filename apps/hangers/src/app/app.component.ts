@@ -5,9 +5,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
   selector: 'hcworkspace-root',
@@ -23,18 +21,38 @@ export class AppComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess'),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((event) => {
-        let language =  this.messageHandler.sendRequest('GetUILanguage');
-        this.translocoService.setActiveLang(language);
-      });
+    let language = this.getUILanguage()
+    this.translocoService.setActiveLang(language);
   }
 
   ngOnDestroy(): void {    
     this.unsubscribe.next();
+  }
+
+  getUILanguage(): string {
+    let language = this.messageHandler.sendRequest('GetUILanguage');
+    switch(language) {
+      case 'en-en':
+        language = 'en';
+        break;
+      case 'nl-nl':
+      case 'nl-be':
+        language = 'nl';
+        break;
+      case 'fr-fr':
+      case 'fr-be':
+        language = 'fr';
+        break;
+      case 'de-de':
+        language = 'de';
+        break;
+      case 'ro-ro':
+        language = 'ro';
+        break;
+      default:
+        language = 'en';
+        break;
+    }
+    return language;
   }
 }
