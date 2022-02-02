@@ -9,6 +9,7 @@ import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ICategoryMapper } from './category-mapper-interface';
 import { FiltersLabelsConstants } from './filters-labels';
+import { DetailProperties } from './properties/detail-properties';
 
 export class DefaultMapper implements ICategoryMapper {
   protected readonly filterManager: FilterManager;
@@ -59,76 +60,28 @@ export class DefaultMapper implements ICategoryMapper {
 
   getListMap(): DetailProperty[] {
     const listMap: DetailProperty[] = [
-      {
-        labelName: 'manufacturer',
-        objectPropertyName: 'product.manufacturerName',
-      },
-      {
-        labelName: 'productSeries',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.productSeries',
-      },
-      {
-        labelName: 'lengthXWidthXHeight',
-        objectPropertyName: 'lengthXWidthXHeight',
-      },
-      {
-        labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
-      },
-      {
-        labelName: 'type',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
-      },
-      {
-        labelName: 'diameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
-      },
+      DetailProperties.manufacturer,
+      DetailProperties.productSeries,
+      DetailProperties.lengthXWidthXHeight,
+      DetailProperties.articleNumber,
+      DetailProperties.type,
+      DetailProperties.diameter
     ];
     return listMap;
   }
 
   getDetailsMap(): DetailProperty[] {
     const detailsMap: DetailProperty[] = [
-      {
-        labelName: 'category',
-        objectPropertyName: 'product.componentGroup',
-      },
-      {
-        labelName: 'manufacturer',
-        objectPropertyName: 'product.manufacturerName',
-      },
-      {
-        labelName: 'productSeries',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.productSeries',
-      },
-      {
-        labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
-      },
-      {
-        labelName: 'gtin',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
-      },
-      {
-        labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etimArticleClass',
-      },
-      {
-        labelName: 'length',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.length',
-      },
-      {
-        labelName: 'width',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.width',
-      },
-      {
-        labelName: 'height',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.height',
-      },
-      {
-        labelName: 'diameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
-      },
+      DetailProperties.category,
+      DetailProperties.manufacturer,
+      DetailProperties.productSeries,
+      DetailProperties.articleNumber,
+      DetailProperties.gtin,
+      DetailProperties.etim,
+      DetailProperties.objectLength,
+      DetailProperties.objectWidth,
+      DetailProperties.objectHeight,
+      DetailProperties.diameter
     ];
     return detailsMap;
   }
