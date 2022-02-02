@@ -5,7 +5,7 @@
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
-import { DetailProperties } from './properties/property-paths';
+import { DetailProperties } from './properties/detail-properties';
 
 export class ManifoldMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {

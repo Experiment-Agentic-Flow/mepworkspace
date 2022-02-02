@@ -9,7 +9,7 @@ import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { ICategoryMapper } from './category-mapper-interface';
 import { FiltersLabelsConstants } from './filters-labels';
-import { DetailProperties } from './properties/property-paths';
+import { DetailProperties } from './properties/detail-properties';
 
 export class DefaultMapper implements ICategoryMapper {
   protected readonly filterManager: FilterManager;
