@@ -441,7 +441,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+      spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
         throwError(new HttpErrorResponse({ status: 401 }))
       );
 
