@@ -1745,6 +1745,18 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
+    it('should not show the notifications toolbar on load', () => {
+      const notificationChangeSubject = new Subject<any[]>();
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      let emit: boolean;
+      fixture.componentInstance.hideNotifications$.subscribe((result) => (emit = result));
+      expect(emit).toEqual(true);
+    });
+
     it('should not show the clear notifications filter toolbar button if there are no notification filtered applied', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.areMissingLaborItemsFiltered$ = of(false);
