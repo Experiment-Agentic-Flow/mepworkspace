@@ -52,7 +52,7 @@ describe('UserConfig', () => {
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
-        false,
+        true,
       ],
       [
         {},
@@ -105,12 +105,8 @@ describe('UserConfig', () => {
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
-        /*
-         TODO: delete this when TopazV1 is removed
-         expect(UserConfig.UseTopazV3).toBe(useTopazV3);
-        */
+        expect(UserConfig.UseTopazV3).toBe(useTopazV3);
         expect(resultObjectName).toBe(resultObject);
-
         expect(UserConfig.StringEmpty).toEqual('');
       }
     );
@@ -128,10 +124,6 @@ describe('UserConfig', () => {
       UserConfig.setBoundObject(params);
       expect(UserConfig.OpenMode).toEqual(expectedOpenMode);
     });
-
-  it('UseTopazV3 getter returns true', () => {
-    expect(UserConfig.UseTopazV3).toEqual(true);
-  });
 
   using
     .cases(
@@ -161,11 +153,9 @@ describe('UserConfig', () => {
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
 
-  /*
-    TODO: delete this when TopazV1 is removed
-    using.cases([true, true], ['', false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
+  using.cases([true, true], [false, false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
     const params = new URL(`http://test.com/?usetopazv3=${UseTopaV3}`);
     UserConfig.setBoundObject(params);
     expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
-  }); */
+  });
 });
