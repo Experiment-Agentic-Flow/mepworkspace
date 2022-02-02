@@ -2,47 +2,49 @@
   <div id="autoCountRepeatSearchHeader">
     <h2 id="autoCountRepeatSearchAutoCountLabel">{{ t('autoCountLabel') }}</h2>
     <h3 id="autoCountRepeatSearchLabel">{{ t('repeatSearchLabel') }}</h3>
-    <h5 id="autoCountRepeatSearchCommentLabel">
+    <p id="autoCountRepeatSearchCommentLabel">
       {{ t('commentLabel') }}
-    </h5>
+    </p>
   </div>
   <div id="autoCountRepeatSearchListContainer" class="row">
     <div class="col-6">
-      <label>{{ t('previousSearchesLabel') }}</label>
+      <label class="header-list">{{ t('previousSearchesLabel') }}</label>
 
       <div class="autoCountRepeatSearchList">
-        <dx-list
-          id="searchesList"
-          #searchesList
-          [dataSource]="searchResults$ | async"
-          height="300"
-          [showSelectionControls]="true"
-          [selectionMode]="multiple"
-          keyExpr="searchId"
-        >
-          <div *dxTemplate="let item of 'item'">
-            <div>{{ item.name }}</div>
+        <dx-scroll-view>
+          <div class="items-container">
+            <div
+              class="select-item"
+              *ngFor="let searchResult of searchResults$ | async"
+              (click)="onSearchResultItemClicked(searchResult)"
+            >
+              <div class="theme-checkbox-input">
+                <input type="checkbox" [checked]="selectedSearches.has(searchResult.searchId)" />
+                <label class="theme-checkbox-label">{{ getSearchTitle(searchResult) }}</label>
+              </div>
+            </div>
           </div>
-        </dx-list>
+        </dx-scroll-view>
       </div>
     </div>
     <div class="col-6">
-      <label> {{ t('drawingsLabel') }} </label>
+      <label class="header-list"> {{ t('drawingsLabel') }} </label>
 
       <div class="autoCountRepeatSearchList">
-        <dx-list
-          id="drawingsList"
-          #drawingsList
-          [dataSource]="allDrawings$ | async"
-          height="300"
-          [showSelectionControls]="true"
-          [selectionMode]="multiple"
-          keyExpr="pngPath"
-        >
-          <div *dxTemplate="let item of 'item'">
-            <div>{{ item.name }}</div>
+        <dx-scroll-view>
+          <div class="items-container">
+            <div
+              class="select-item"
+              *ngFor="let drawing of allDrawings$ | async"
+              (click)="onDrawingItemClicked(drawing)"
+            >
+              <div class="theme-checkbox-input">
+                <input type="checkbox" [checked]="selectedDrawings.has(drawing.pngPath)" />
+                <label class="theme-checkbox-label">{{ drawing.name }}</label>
+              </div>
+            </div>
           </div>
-        </dx-list>
+        </dx-scroll-view>
       </div>
     </div>
   </div>
@@ -50,11 +52,12 @@
     <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
+
     <button
       id="createSearchButton"
       type="submit"
       class="theme-button-primary"
-      [disabled]="!(searchesList.selectedItemKeys?.length > 0) || !(drawingsList.selectedItemKeys?.length > 0)"
+      [disabled]="!(selectedSearches.size > 0) || !(selectedDrawings.size > 0)"
       (click)="onSearch()"
     >
       {{ t('searchButton') }}

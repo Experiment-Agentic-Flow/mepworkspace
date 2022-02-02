@@ -103,7 +103,8 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   rectangleWorkspace = 'rectangleWorkspace',
   searchResults = 'searchResults',
   searchBox = 'searchBox',
-  stickyNote = 'stickyNote'
+  stickyNote = 'stickyNote',
+  pointGroupDrawingCompare = 'pointGroupDrawingCompare'
 }
 
 export interface StyleProperties {

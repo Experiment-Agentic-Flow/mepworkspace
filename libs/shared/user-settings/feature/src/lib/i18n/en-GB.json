@@ -16,6 +16,7 @@
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
     "stylesSettings": "Styles",
+    "symbolPointsSettings": "Symbol Points",
     "segmentLength": "Segment Length",
     "pointText": "Point Text",
     "showWhenSelected": "Show when selected",
@@ -29,7 +30,6 @@
     "only": "only"
   },
   "symbolPoints": {
-    "symbolPoints": "Symbol Points",
     "applyChanges": "Apply Changes",
     "search": "Search",
     "noDataFound": "No data found",
