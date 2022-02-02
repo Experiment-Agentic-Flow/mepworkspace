@@ -63,7 +63,7 @@ describe('SitesService', () => {
       expect(emits).toEqual(dummySites);
     });
 
-    it('should be a GET call to sites uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to sites uri', () => {
       const sitesService: SitesService = TestBed.inject(SitesService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -73,7 +73,6 @@ describe('SitesService', () => {
 
       httpTestingController.verify();
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should receive an error on getting sites', () => {
@@ -126,7 +125,7 @@ describe('SitesService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a PUT call to save site uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a PUT call to save site uri', () => {
       const site: Site = {
         id: '1232',
         name: 'site name',
@@ -144,7 +143,6 @@ describe('SitesService', () => {
 
       const saveSiteRequest = httpTestingController.expectOne(uri);
       expect(saveSiteRequest.request.method).toEqual('PUT');
-      expect(saveSiteRequest.request.headers.get('No-Toast-On-Error')).toEqual('true')
       httpTestingController.verify();
     });
 
@@ -230,7 +228,7 @@ describe('SitesService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a DELETE call to sites delete uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a DELETE call to sites delete uri', () => {
       const sitesService: SitesService = TestBed.inject(SitesService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -238,7 +236,6 @@ describe('SitesService', () => {
       const deleteUri = uri + "/id";
       const req = httpTestingController.expectOne(deleteUri);
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.headers.get('NO-Toast-On-Error')).toEqual('true');
       httpTestingController.verify();
     })
   })

@@ -27,10 +27,8 @@ export class CompanySettingsService {
   }
 
   saveCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
-    const headers = settings.isEditMode ? { headers: { 'No-Toast-On-Error': 'true' } } : {};
-
     return this.httpClient
-      .post<CompanySettings>(this.serviceURI, settings, headers)
+      .post<CompanySettings>(this.serviceURI, settings)
       .pipe(catchError((error) => this.handleError('save Company Settings', error, !settings.isEditMode)));
   }
 
