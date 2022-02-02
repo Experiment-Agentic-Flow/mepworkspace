@@ -30,7 +30,7 @@ import {
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
@@ -154,6 +154,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   ngOnInit() {
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
+      startWith([]),
       map((notifications) => notifications.length === 0)
     );
 
