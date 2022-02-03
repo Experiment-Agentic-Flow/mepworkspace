@@ -12,6 +12,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent implements OnInit {
+  title = 'hangers';
 
   constructor(
     private translocoService: TranslocoService,
