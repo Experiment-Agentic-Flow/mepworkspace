@@ -20,6 +20,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./content-browser-shell.component.scss'],
 })
 export class ContentBrowserShellComponent implements OnInit {
+  primaryButtonTextName = 'place';
   boundObjectName: string;
   parsedValue: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -35,7 +36,6 @@ export class ContentBrowserShellComponent implements OnInit {
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
-    private readonly entityStore: Store<EntityState>,
     private readonly handlerService: ErrorHandlerService,
     private router: Router
   ) {
@@ -54,6 +54,9 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
+    if (UserConfig.TrimbleIdForEdit) {
+      this.primaryButtonTextName = 'edit';
+    }
   }
 
   /**
@@ -107,9 +110,8 @@ export class ContentBrowserShellComponent implements OnInit {
   private setSelectedItem() {
     this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
-      if (this.selectedItem) {
-        this.isPrimaryButtonEnabled = Object.keys(this.selectedItem).length !== 0 ? true : false;
-      }
+      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 ? true : false;
+
       if (!this.isPrimaryButtonEnabled) {
         return;
       }
