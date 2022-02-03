@@ -36,11 +36,11 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   searchCriteriaForm: FormGroup;
   industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.1mile`), distance: 1609 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.5miles`), distance: 8047 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.10miles`), distance: 16093 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.15miles`), distance: 24140 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.over15Miles`), distance: 804672 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within1Mile`), distance: 1609 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within5Miles`), distance: 8047 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within10Miles`), distance: 16093 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within15Miles`), distance: 24140 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.anyDistance`), distance: 804672 },
   ];
 
   get zipCodeControl() {

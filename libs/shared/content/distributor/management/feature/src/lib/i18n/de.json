@@ -35,11 +35,11 @@
     "noResultsText": "Keine Ergebnisse gefunden",
     "submitRequestSuccess": "Neue Beziehungsanfrage erfolgreich gesendet",
     "submitRequestFailure": "Fehler beim Senden der neuen Beziehungsanfrage",
-    "1mile": "innerhalb von 1 Meile",
-    "5miles": "innerhalb von 5 Meilen",
-    "10miles": "innerhalb von 10 Meilen",
-    "15miles": "innerhalb von 15 Meilen",
-    "over15Miles": "jede Entfernung"
+    "within1Mile": "innerhalb von 1 Meile",
+    "within5Miles": "innerhalb von 5 Meilen",
+    "within10Miles": "innerhalb von 10 Meilen",
+    "within15Miles": "innerhalb von 15 Meilen",
+    "anyDistance": "jede Entfernung"
   },
   "requestDistributorConnectionDialog": {
     "title": "Lieferantenbeziehung anfordern",
