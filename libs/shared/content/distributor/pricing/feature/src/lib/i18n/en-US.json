@@ -2,15 +2,15 @@
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
-    "pickDistributors": "Pick Distributors",
+    "pickDistributors": "Pick Suppliers",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
-    "getPricesDisableTooltip": "To get prices, select distributors first"
+    "getPricesDisableTooltip": "To get prices, select suppliers first"
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results",
     "priceReceivingHeader": "Running Pricing",
-    "priceReceivingMessage": "Getting distributor pricing may take a few minutes",
+    "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
     "applySelections": "Apply Selections",
     "applySelectionsTooltip": "Apply Selections",
     "applySelectionsDisabledTooltip": "To apply selections, select prices first",
