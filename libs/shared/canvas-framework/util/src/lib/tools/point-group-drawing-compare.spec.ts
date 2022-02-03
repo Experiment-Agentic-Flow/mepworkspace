@@ -1,3 +1,4 @@
+import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -56,11 +57,31 @@ describe('PointGroupDrawingCompareTool', () => {
     });
 
     describe('if main button (left click) was pressed', () => {
-      it('should load Gps SVG Icon on canvas', () => {
-        const event = new MouseEvent('test', { button: 0 })
+      it('should do nothing if user has placed 2 points on the canvas', () => {
+        const event = new MouseEvent('test', { button: 0 });
+        ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
         ActiveTool.tool.drawingCompare = true;
         spyOn(fabric, 'loadSVGFromURL');
+        const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
+        getObjectsSpy.and.returnValue(<any>[{id: '1', name: ManualAlignStep.step1}, {id: '2', name: ManualAlignStep.step1}]);
+
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
+
+        expect(getObjectsSpy).toHaveBeenCalled();
+        expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
+      });
+
+      it('should load Gps SVG Icon if user has placed less than 2 points on the canvas', () => {
+        const event = new MouseEvent('test', { button: 0 });
+        ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
+        ActiveTool.tool.drawingCompare = true;
+        spyOn(fabric, 'loadSVGFromURL');
+        const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
+        getObjectsSpy.and.returnValue(<any>[{id: '1', name: ManualAlignStep.step1}, {id: '2', name: 'not step 1'}]);
+
+        pointGroupDrawingCompareTool.onMouseUp({ e: event });
+
+        expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
       });
     });
