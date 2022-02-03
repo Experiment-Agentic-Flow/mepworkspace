@@ -25,20 +25,6 @@ describe('AnnotationsService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getAnnotationsTemplate', () => {
-    it('should return the annotations template when successfully fetched from API endpoint', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      config.annotationsURI = 'http://annotations.service/annotationservice';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const results = [];
-      subject.getAnnotationsTemplate().subscribe(result => results.push(result));
-      expect(results.length).toBeGreaterThan(0);
-    });
-  });
-
   describe('saveAnnotationGroup', () => {
     it('should save an annotationGroup', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);

@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import {
   RequestOptions,
   EstimateLineItemService,
@@ -10,6 +10,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { cloneDeep } from 'lodash';
 import { StateService } from '../../application-services/state.service';
 import { Guid } from 'guid-typescript';
 import {
@@ -17,6 +18,7 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from '../../components/takeoff-add-item/takeoff-add-item-event-args.model';
+import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 
 @Component({
   selector: 'mep-custom-items-overview',
@@ -43,6 +45,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isTakeoffItemSliderOpened = false;
   selectedEstimateId: string;
   shouldDeselectRow = new BehaviorSubject(false);
+  itemToReplace: EstimateLineItem;
+  isReplaceTakeoffPanelOpen = false;
 
   constructor(
     private stateService: StateService,
@@ -154,5 +158,10 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  onCustomItemGridReplaceRowClicked(item: EstimateLineItem) {
+    this.itemToReplace = cloneDeep(item);
+    this.isReplaceTakeoffPanelOpen = true;
   }
 }

@@ -71,6 +71,7 @@ export interface CanvasObject {
   x2?: number;
   y1?: number;
   y2?: number;
+  multiPageId?: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {
@@ -94,7 +95,7 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   polygon = 'polygon',
   highlighterLine = 'highlighterLine',
   highlighter = 'highlighter',
-  arrowLine = 'arrowLine',
+  arrowLine = 'arrow',
   calibrationLine = 'calibrationLine',
   connectedPolygon = 'connectedPolygon',
   dimensionLine = 'dimensionLine',
@@ -102,7 +103,8 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   rectangleWorkspace = 'rectangleWorkspace',
   searchResults = 'searchResults',
   searchBox = 'searchBox',
-  stickyNote = 'stickyNote'
+  stickyNote = 'stickyNote',
+  pointGroupDrawingCompare = 'pointGroupDrawingCompare'
 }
 
 export interface StyleProperties {

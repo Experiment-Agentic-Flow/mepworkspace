@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Updating Pricing",
-      "updatingPricingMessage": "Updating item distributor and item price from your selection"
+      "updatingPricingMessage": "Updating item supplier and price from your selection"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Items Grouping",
-      "addGrouping": "Add grouping",
-      "clearAll": "Clear All",
       "drawing": "Drawing",
       "system": "System",
       "itemType": "Item Type",
@@ -763,7 +760,8 @@
       "replaceItemTooltip": "To replace an item, select a size of an item first",
       "selectSizePlaceholder": "Select size",
       "successReplace": "Successfully replaced item(s)",
-      "failedReplace": "Failed to replace item(s)"
+      "failedReplace": "Failed to replace item(s)",
+      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -1644,7 +1642,7 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
-    "myDistributors": "My Distributors",
+    "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Attachments",

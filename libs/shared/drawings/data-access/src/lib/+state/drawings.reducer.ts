@@ -92,10 +92,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.ConvertDrawingSuccess: {
-      state = {
-        ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
-      };
+      if (action.convertId === null) {
+        // don't know which file was converted so just remove the first one
+        const convertingList = [...state.convertingList];
+        convertingList.shift();
+        state = {
+          ...state,
+          convertingList,
+        };
+      } else {
+        state = {
+          ...state,
+          convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
+        };
+      }
       break;
     }
     case DrawingsActionTypes.ConvertDrawingError: {

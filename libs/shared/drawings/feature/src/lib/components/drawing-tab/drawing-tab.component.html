@@ -56,63 +56,8 @@
                   </i>
                 </a>
               </div>
-              <!-- need to revisit this area again to implement delete drawing implementation as like in new drawing list
-              <div class="drawing-option-delete" *ngIf="item.isDigitalDrawing">
-                  <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
-                  </i>
-              </div> -->
-          </div>
-      </ng-template>
-      <ng-template ng-footer-tmp>
-          <div *ngIf="!(enableNewDrawingList$ | async)" class="drawing-select-footer">
-            <div class="drawing-select-footer-upload">
-              <button id="uploadDrawing" class="t-button ghost-button x-small" (click)="openUploadModal()">
-                <i class="ticons ticons-add_circle_outline"></i>{{ t('upload')}}
-              </button>
-            </div>
           </div>
       </ng-template>
     </ng-select>
 
-
-  <dx-popup [width]="670" [height]="700" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true"
-            [(visible)]="isUploadDrawingModalVisible" class="graphical-takeoff-upload-drawing-modal">
-
-    <div *dxTemplate="let data of 'content'">
-      <dx-scroll-view [useNative]='false' showScrollbar='always' >
-
-        <div class="card upload-card">
-          <div class="card-body">
-            <div class="row">
-              <div id="uploadTitleContainer" class="col-10 offset-1">{{ t('uploadYourDrawingsModalTitle') }}</div>
-              <div id="closeModalBtnContainer" class="col-1">
-                <button id="closeModalBtn" class="btn close-icon-holder" (click)="closeUploadModal()">
-                  <i class="ticons ticons-content_close"></i>
-                </button>
-              </div>
-            </div>
-            <div class="uploader-holder">
-              <mep-file-upload
-                [uploadUrl]="uploadUrl"
-                [httpHeaders]="uploadHeaders"
-                (uploaded)="handleFileUploadComplete($event)"
-                (uploadError)="handleFileUploadError($event)"
-              >
-              </mep-file-upload>
-            </div>
-
-            <div class="row search-list-holder">
-              <div class="col">
-                <mep-drawings-list
-                  [drawings]="drawingsAndConversions"
-                  [isNewGraphicalTakeoff]="true">
-                </mep-drawings-list>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </dx-scroll-view>
-    </div>
-  </dx-popup>
 </div>

@@ -41,9 +41,8 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Available:
         return 'available';
-
       default:
-        return 'unknownStatus';
+        return 'unknown';
     }
   };
 

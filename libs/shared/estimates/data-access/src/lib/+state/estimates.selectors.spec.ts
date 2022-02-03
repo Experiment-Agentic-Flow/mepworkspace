@@ -288,11 +288,47 @@ describe('Estimates Selectors', () => {
 
       expect(result).toBe(false);
     });
-    it('getIsMetric() should return the true if selected estimate is metric scale', () => {
-      storeState.estimates.selectedId = 'PRODUCT-AAA';
-      const result = estimatesQuery.getIsMetric(storeState);
 
-      expect(result).toBeTruthy();
+    describe('getIsMetric()', () => {
+      it('should return the true if selected estimate is metric scale', () => {
+        storeState.estimates.selectedId = 'PRODUCT-AAA';
+        const result = estimatesQuery.getIsMetric(storeState);
+
+        expect(result).toBeTruthy();
+      });
+      it('should return the false if selected estimate is not metric scale', () => {
+        storeState.estimates.selectedId = 'PRODUCT-Test';
+        const result = estimatesQuery.getIsMetric(storeState);
+
+        expect(result).toBeFalsy();
+      });
+    });
+
+    it('getSubJobs should return the sub jobs of the selected estimate', () => {
+      storeState.estimates.estimateList[1].subJobs = [
+        { id: 'subjobId 1', name: 'sub job 1' },
+        { id: 'subjobId 2', name: 'sub job 2' },
+      ];
+
+      const result = estimatesQuery.getSubJobs(storeState);
+      expect(result).toEqual(<any>[
+        { id: 'subjobId 1', name: 'sub job 1' },
+        { id: 'subjobId 2', name: 'sub job 2' },
+      ]);
+    });
+
+    it('getSubJobs should return empty array if no sub jobs', () => {
+      storeState.estimates.estimateList[1].subJobs = null;
+      const result = estimatesQuery.getSubJobs(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('getSubJobs should return empty array if selected estimate is not defined', () => {
+      storeState.estimates.selectedId = undefined;
+      const result = estimatesQuery.getSubJobs(storeState);
+
+      expect(result).toEqual([]);
     });
   });
 });

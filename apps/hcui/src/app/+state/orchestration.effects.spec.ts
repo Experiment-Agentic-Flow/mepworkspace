@@ -29,7 +29,6 @@ import {
   Tier,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
-import { using } from 'jasmine-test-cases';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import { MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -43,8 +42,10 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -75,10 +76,14 @@ describe('Orchestration effects', () => {
       },
       license$: EMPTY,
       loaded$: EMPTY,
-      featureDrawingList$: of(false),
       get featureAutomaticFittings$() {
         return EMPTY;
       },
+    };
+
+    const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
+      pendingEstimate$: EMPTY,
+      pendingEstimateMode$: EMPTY,
     };
 
     const priceLaborServiceStub = <any>{
@@ -127,6 +132,7 @@ describe('Orchestration effects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -153,13 +159,108 @@ describe('Orchestration effects', () => {
     });
   });
 
+  describe('deleteAllEstimatesFromJustDeletedProject$', () => {
+    it('should dispatch actions to deleteAllEstimatesForProject and deleteProjectFinished when deleteProjectSuccess is dispatched', () => {
+      actions$ = hot('a', { a: ProjectsActions.deleteProjectSuccess('test') });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.deleteAllEstimatesFromJustDeletedProject$).toBeObservable(
+        hot('(ab)', {
+          a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'test' }),
+          b: ProjectsActions.deleteProjectFinished(),
+        })
+      );
+    });
+  });
+
+  describe('createProjectFromEstimateCreation$', () => {
+    it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.manageEstimateWithNewProject({
+          pendingEstimate: <any>{ name: 'test' },
+          pendingEstimateMode: PendingEstimateMode.None,
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createProjectFromEstimateCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiProjectsActions.createProjectFromEstimateCreation('test'),
+        })
+      );
+    });
+  });
+
+  describe('failedCreateProjectFromEstimateCreation$', () => {
+    it('should dispatch a failedCreateProjectFromEstimateCreation action when createProjectError is dispatched', () => {
+      actions$ = hot('a', {
+        a: ProjectsActions.createProjectError(),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.failedCreateProjectFromEstimateCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.failedProjectCreationFromManageEstimate(),
+        })
+      );
+    });
+  });
+
+  describe('createEstimateWhenNewProjectWasCreated$', () => {
+    it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
+          {id: 'test', name: 'test', rootId: 'test'}
+        ),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('(abc)', {
+          a: ProjectsActions.selectProject('test'),
+          b: EstimateActions.createEstimate({ estimate: <any>{projectId: 'test'} }),
+          c: WbsActions.resetUsedWorkBreakdowns()
+        })
+      );
+    });
+  });
+
+  describe('editEstimateWhenNewProjectWasCreated$', () => {
+    it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
+          {id: 'test', name: 'test', rootId: 'test'}
+        ),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('a', {
+          a: EstimateActions.editEstimate({estimate: <any>{projectId: 'test'}})
+        })
+      );
+    });
+  });
+
   describe('navigateToDrawings$', () => {
     it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDrawingList$ = of(true);
 
       actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
@@ -168,22 +269,6 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to drawings when the createEstimateSuccess action is dispatched and the drawingList feature flag is false', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDrawingList$ = of(false);
-
-      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToDrawings$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
   });
 
@@ -760,238 +845,24 @@ describe('Orchestration effects', () => {
     );
   });
 
-  describe('buildLineItemAndAutomaticFittings$', () => {
-    it('should dispatch generateAutomaticFittings action with an estimate line item without wbs information', () => {
+  describe('generateAutoFittingsWithLineItems$', () => {
+    it('should dispatch generateAutomaticFittings action', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
 
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       actions$ = hot('a', {
-        a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-          wbsNodes: [],
+        a: EstimateTakeoffActions.generateAutoFittingsWithLineItems({
+          estimateLineItem: estimateLineItem
         }),
       });
 
       const effect = TestBed.inject(OrchestrationEffects);
       const emits = [];
-      effect.buildLineItemAndAutomaticFittings$.subscribe((result) => emits.push(result));
+      effect.generateAutoFittingsWithLineItems$.subscribe((result) => emits.push(result));
 
-      expect(effect.buildLineItemAndAutomaticFittings$).toBeObservable(
+      expect(effect.generateAutoFittingsWithLineItems$).toBeObservable(
         cold('b', { b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem }) })
-      );
-    });
-
-    it('should set wbs information for Base WBS on the estimate line item and dispatch generateAutomaticFittings action', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
-      const workBreakdown = <any>{
-        id: '11',
-        nodeName: 'node11_test',
-        treeId: 'tr11',
-        treeName: 'Work Breakdown',
-        forestId: 'forest_test',
-      };
-      const wbsNodes = [workBreakdown];
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-          wbsNodes: wbsNodes,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-      const expectedEstimateLineItem = <any>{
-        id: estimateLineItem.id,
-        isAssembly: false,
-        workBreakdown1: workBreakdown.nodeName,
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: workBreakdown.id,
-            forestId: workBreakdown.forestId,
-            treeId: workBreakdown.treeId,
-          },
-        },
-      };
-
-      expect(effect.buildLineItemAndAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: expectedEstimateLineItem }),
-        })
-      );
-    });
-
-    it('should set wbs information for PRO WBS on the estimate line item and dispatch generateAutomaticFittings action', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
-      const workBreakdown2 = <any>{
-        id: '12',
-        nodeName: 'node12_test',
-        treeId: 'tr12',
-        treeName: 'WorkBreakdown2',
-        forestId: 'forest_test',
-      };
-      const workBreakdown3 = <any>{
-        id: '13',
-        nodeName: 'node13_test',
-        treeId: 'tr13',
-        treeName: 'WorkBreakdown3',
-        forestId: 'forest_test',
-      };
-      const wbsNodes = [workBreakdown2, workBreakdown3];
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-          wbsNodes: wbsNodes,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-      const expectedEstimateLineItem = <any>{
-        id: estimateLineItem.id,
-        isAssembly: false,
-        workBreakdown2: workBreakdown2.nodeName,
-        workBreakdown3: workBreakdown3.nodeName,
-        wbsMetadata: {
-          workBreakdown2: {
-            nodeId: workBreakdown2.id,
-            forestId: workBreakdown2.forestId,
-            treeId: workBreakdown2.treeId,
-          },
-          workBreakdown3: {
-            nodeId: workBreakdown3.id,
-            forestId: workBreakdown3.forestId,
-            treeId: workBreakdown3.treeId,
-          },
-        },
-      };
-
-      expect(effect.buildLineItemAndAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: expectedEstimateLineItem }),
-        })
-      );
-    });
-
-    it('should set wbs information for assemblies items on the estimate line item and dispatch generateAutomaticFittings action', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const estimateLineItem = <any>{ id: '1234', isAssembly: true, children: [{ id: '11' }] };
-      const workBreakdown3 = <any>{
-        id: '13',
-        nodeName: 'node13_test',
-        treeId: 'tr13',
-        treeName: 'WorkBreakdown3',
-        forestId: 'forest_test',
-      };
-      const workBreakdown4 = <any>{
-        id: '14',
-        nodeName: 'node14_test',
-        treeId: 'tr14',
-        treeName: 'WorkBreakdown4',
-        forestId: 'forest_test',
-      };
-      const wbsNodes = [workBreakdown3, workBreakdown4];
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-          wbsNodes: wbsNodes,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-      const expectedEstimateLineItem = <any>{
-        id: estimateLineItem.id,
-        isAssembly: true,
-        children: [
-          {
-            id: estimateLineItem.children[0].id,
-            workBreakdown3: workBreakdown3.nodeName,
-            workBreakdown4: workBreakdown4.nodeName,
-            wbsMetadata: {
-              workBreakdown3: {
-                nodeId: workBreakdown3.id,
-                forestId: workBreakdown3.forestId,
-                treeId: workBreakdown3.treeId,
-              },
-              workBreakdown4: {
-                nodeId: workBreakdown4.id,
-                forestId: workBreakdown4.forestId,
-                treeId: workBreakdown4.treeId,
-              },
-            },
-          },
-        ],
-        workBreakdown3: workBreakdown3.nodeName,
-        workBreakdown4: workBreakdown4.nodeName,
-        wbsMetadata: {
-          workBreakdown3: {
-            nodeId: workBreakdown3.id,
-            forestId: workBreakdown3.forestId,
-            treeId: workBreakdown3.treeId,
-          },
-          workBreakdown4: {
-            nodeId: workBreakdown4.id,
-            forestId: workBreakdown4.forestId,
-            treeId: workBreakdown4.treeId,
-          },
-        },
-      };
-
-      expect(effect.buildLineItemAndAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: expectedEstimateLineItem }),
-        })
-      );
-    });
-
-    it('should not set wbs information for assemblies items when children array is undefined', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const estimateLineItem = <any>{ id: '1234', isAssembly: true };
-      const workBreakdown4 = <any>{
-        id: '14',
-        nodeName: 'node14_test',
-        treeId: 'tr14',
-        treeName: 'WorkBreakdown4',
-        forestId: 'forest_test',
-      };
-      const wbsNodes = [workBreakdown4];
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.buildLineItemWithAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-          wbsNodes: wbsNodes,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-      const expectedEstimateLineItem = <any>{
-        id: estimateLineItem.id,
-        isAssembly: true,
-        workBreakdown4: workBreakdown4.nodeName,
-        wbsMetadata: {
-          workBreakdown4: {
-            nodeId: workBreakdown4.id,
-            forestId: workBreakdown4.forestId,
-            treeId: workBreakdown4.treeId,
-          },
-        },
-      };
-
-      expect(effect.buildLineItemAndAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: expectedEstimateLineItem }),
-        })
       );
     });
   });
@@ -1021,5 +892,31 @@ describe('Orchestration effects', () => {
         })
       );
     });
+  });
+
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Items Success', () => {
+    const estimateLineItem: EstimateLineItem = <any>{
+      estimateId: '123',
+      workBreakdown1: 'Level x',
+      wbsMetadata: {
+        workBreakdown1: {
+          nodeId: 'nodeId',
+          forestId: 'forestId',
+          treeId: 'treeId',
+        },
+      },
+    };
+
+    actions$ = hot('a', {
+      a: EstimateTakeoffActions.createLineItemsSuccess({
+        lineItems: [estimateLineItem, <any>{}],
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.createLineItemsSuccess$).toBeObservable(
+      hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
+    );
   });
 });

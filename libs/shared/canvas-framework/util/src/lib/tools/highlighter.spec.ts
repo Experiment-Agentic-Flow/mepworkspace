@@ -162,7 +162,7 @@ describe('HighlighterTool', () => {
 
       beforeEach(() => {
         ActiveCanvas.foregroundCanvas.isDrawingMode = false;
-        ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.FreeDrawingBrush;
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.BaseBrush;
         initialActiveToolProperties = { ...ActiveTool.properties };
 
         spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex: string, opacity: number) => `rgba(${hex},${opacity})`);

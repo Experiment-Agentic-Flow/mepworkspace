@@ -148,27 +148,6 @@ describe('SharedDrawingsStateService', () => {
     });
   })
 
-  describe('lcFeatures$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableNewDrawingList$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;

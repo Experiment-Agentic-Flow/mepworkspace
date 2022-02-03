@@ -22,10 +22,6 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
   }
 
-  deleteAllEstimatesForProject(projectId: string) {
-    this.hcuiEstimatesFacade.deleteAllEstimatesForProject(projectId);
-  }
-
   clearSelectedEstimate() {
     this.hcuiEstimatesFacade.clearSelectedEstimate();
   }

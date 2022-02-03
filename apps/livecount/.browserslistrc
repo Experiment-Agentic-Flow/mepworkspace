@@ -9,4 +9,9 @@
 #   npx browserslist
 
 # Accubid Classic 14 uses Chrome 55
+
+# Note: supporting Chrome 55 forces ES5 files in output. We need >= Chrome 61 to exclude ES5.
+# Also, the docs suggest to respect browser diversity
+# https://github.com/browserslist/browserslist#best-practices
+
 chrome > 54

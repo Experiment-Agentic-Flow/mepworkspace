@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, PolarSettings, SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PolarSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 
@@ -28,7 +28,7 @@ describe('SettingsManagementComponent', () => {
 
   const settingsData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
     canvasSettings: {
-      verticalLength: '',
+      verticalLength: verticalLength.elevation,
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
@@ -59,7 +59,9 @@ describe('SettingsManagementComponent', () => {
     get enablePerformanceFeature$() {
       return of(true);
     },
-    enableKeyboardShortcutsFeature$: of()
+    get enableKeyboardShortcutsFeature$() {
+      return of(true);
+    }
   };
 
   beforeEach(async () => {
@@ -176,7 +178,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = [];
@@ -191,7 +192,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(true));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = <any>[{ name: 'userSettings' }];
@@ -283,22 +283,46 @@ describe('SettingsManagementComponent', () => {
   describe('Keyboard Shortcuts feature', () => {
     it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.enableKeyboardShortcutsFeature$ = of(false);
+      spyOnProperty(stateService, "enableKeyboardShortcutsFeature$").and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       component.tabs = [];
-      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
 
-      expect(performanceElement).toBeNull();
+      expect(component.tabs.length).toEqual(0);
     });
 
     it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.enableKeyboardShortcutsFeature$ = of(true);
-      fixture.detectChanges();
+      spyOnProperty(stateService, "enableKeyboardShortcutsFeature$").and.returnValue(of(true));
 
+      fixture.detectChanges();
       const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
 
       expect(performanceElement).toBeDefined();
     });
   });
 
+  describe('Symbol Points feature', () => {
+    it('should not enable symbol points features tab when enableSymbolPointsFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.tabs = [];
+
+      expect(component.tabs.length).toEqual(0);
+    });
+
+    it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(true));
+
+      fixture.detectChanges();
+      const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
+
+      expect(symbolPointsElement).toBeDefined();
+    });
+  });
 });

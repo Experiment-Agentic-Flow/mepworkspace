@@ -4,19 +4,15 @@ import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
-import { Count, SearchResult } from "@hcworkspace/shared/autocount/model";
+import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
 
 export abstract class StateService {
-    abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
     abstract allLayers$: Observable<LayerNode[]>;
     abstract allNewScales$: Observable<Scale[]>;
     abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
-    abstract convertingDrawings$: Observable<Partial<Drawing>[]>;
-    abstract drawingsConvertURI: string;
-    abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract featureFlagData$: Observable<FeatureToggleData>;
@@ -38,10 +34,6 @@ export abstract class StateService {
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
     
-    abstract clearSession();
-    abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
-    abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract deleteDrawing(drawingId: string);
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
@@ -49,6 +41,6 @@ export abstract class StateService {
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);      
-    abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
+    abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
 }

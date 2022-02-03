@@ -1,8 +1,10 @@
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -30,6 +32,7 @@ describe('PolygonTool', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = 'connectedPolygon';
 
     dataSerializer = MockService(DataSerializer);
@@ -240,6 +243,13 @@ describe('PolygonTool', () => {
         const options = (ObjectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
         expect(options.opacity).not.toBeDefined();
       });
+      it('should do nothing when panMode is active', () => {
+        ActiveMode.mode.name = MODES.pan
+        const pointer = { button: 2 }
+        CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, pointer);
+        const options = (ObjectFactory.buildPolyVertex as jasmine.Spy)
+        expect(options).not.toHaveBeenCalled();
+      })
     });
 
     describe('mouse:move', () => {

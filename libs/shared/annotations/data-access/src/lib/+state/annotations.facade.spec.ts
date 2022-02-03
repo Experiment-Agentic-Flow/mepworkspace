@@ -21,46 +21,6 @@ describe('AnnotationsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('annotationsTemplate$', () => {
-    it('should return the annotations template', () => {
-      const annotationTemplate = {
-        "type": "triangle",
-        "version": 1,
-        "originX": "center",
-        "originY": "center",
-        "left": -240.67,
-        "top": -115.68,
-        "width": 20,
-        "height": 20,
-        "fill": "#A51D25"
-      };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationsTemplate) {
-          return of(annotationTemplate);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.annotationsTemplate$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(annotationTemplate);
-    });
-  });
-
-  describe('loadAnnotationsTemplate', () => {
-    it('should dispatch an action to load the annotation templates', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.loadAnnotationsTemplate();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadAnnotationsTemplate());
-    });
-  });
-
   describe('createAnnotationGroup', () => {
     it('should dispatch an action to create the annotation group', () => {
       const storeStub = TestBed.inject(Store);
@@ -374,27 +334,6 @@ describe('AnnotationsFacade', () => {
     })
   });
 
-  describe('setSelectedCountAnnotations', () => {
-    it('should dispatch a setSelectedCountAnnotations action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const annotation = <any>[{ id: 'test', pointText: 'text' }]
-      facade.setSelectedCountAnnotations(annotation);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedCountAnnotations(annotation));
-    })
-  });
-
-  describe('clearSelectedCountAnnotations', () => {
-    it('clearSelectedCountAnnotations should dispatch a clearSelectedCountAnnotations action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedCountAnnotations();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedCountAnnotations());
-    })
-  });
-
   describe('selectedAnnotationStyleChanged', () => {
     it('should dispatch a annotationStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
@@ -418,7 +357,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('clearSelectedAnnotationIds', () => {
-    it('clearSelectedAnnotationId should dispatch a clearSelectedAnnotationIds action', () => {
+    it('clearSelectedAnnotationIds should dispatch a clearSelectedAnnotationIds action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
@@ -558,7 +497,7 @@ describe('AnnotationsFacade', () => {
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationAdderElevationValue) {
+        if (selector === annotationsQuery.getSelectedAnnotationsAdderElevation) {
           return of(groupDetail);
         }
         return EMPTY;
@@ -567,7 +506,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.selectedAnnotationAdderElevationValue$.subscribe((result) => emits.push(result));
+      subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
   });

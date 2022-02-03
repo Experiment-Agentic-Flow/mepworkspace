@@ -69,6 +69,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
+  @Input() isInDrawingCompareMode = false;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -178,11 +179,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   onCanvasResize(event: any) {
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
-      this.canvasResized();
-    }, 500);
+      this.setCanvasViewPort();
+    }, 100);
   }
 
-  canvasResized() {
+  setCanvasViewPort() {
     this.currentViewport = this.calculateCanvasSize();
     this.canvasManager.setViewport(this.currentViewport);
   }
@@ -285,6 +286,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.toggleTool(command);
           break;
         case TOOL_TYPE.simple:
+        case TOOL_TYPE.debug:
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
@@ -373,7 +375,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.canvasManager.setViewport(this.currentViewport);
+            this.setCanvasViewPort();
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

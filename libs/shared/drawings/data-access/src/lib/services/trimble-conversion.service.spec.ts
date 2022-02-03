@@ -13,7 +13,7 @@ describe('TrimbleConversionService', () => {
 
   beforeEach(() => {
     drawingsConfig = {
-      drawingsTrimbleConversionURI: 'trimble-conversion-uri',
+      trimbleConversionURI: 'trimble-conversion-uri',
     } as DrawingsDataAccessConfig;
 
     stateService = {
@@ -101,7 +101,7 @@ describe('TrimbleConversionService', () => {
         jobId: 'estimate-id',
         incomingFormat: 'pdf',
         fileName: 'file-name',
-        outputFormat: 'svg',
+        outputFormat: 'svg;png',
         dpi: 150,
         pageToConvert: null,
         colorize: true,

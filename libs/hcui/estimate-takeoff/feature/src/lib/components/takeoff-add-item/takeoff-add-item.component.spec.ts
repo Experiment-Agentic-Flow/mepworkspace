@@ -20,6 +20,7 @@ import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcwo
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -65,6 +66,9 @@ describe('TakeoffAddItemComponent', () => {
           return of(false);
         },
       });
+      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+        setWbsPropertiesForLineItem: () => {}
+      });
 
       TestBed.configureTestingModule({
         imports: [
@@ -97,6 +101,7 @@ describe('TakeoffAddItemComponent', () => {
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         ],
       }).compileComponents();
     })
@@ -348,9 +353,9 @@ describe('TakeoffAddItemComponent', () => {
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
     });
 
-    it('should call buildLineItem with the wbs node list when workBreakdowns group has values and generateAutomaticFittings is false', () => {
+    it('should call createLineItem when generateAutomaticFittings is false', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
+      const spyOnCreateLineItem = spyOn(estimateTakeoffFacade, 'createLineItem');
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -366,12 +371,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
+          treeName: 'Work Breakdown'
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
+          treeName: 'Work Breakdown'
         },
       ];
 
@@ -388,36 +395,12 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+      expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
     });
 
-    it('should call buildLineItem with an empty wbs node list when workBreakdowns group has no values and generateAutomaticFittings is false', () => {
+    it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
-      spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
-
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.estimateLineItem = <any>{};
-      component.annotationGroupId = '1';
-      component.itemQuantity = <any>{ quantityForm: { valid: true } };
-
-      component.addTakeoffForm = new FormBuilder().group({
-        ...component.estimateLineItem,
-        workBreakdowns: null,
-      });
-      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
-
-      component.onCommitButtonClicked();
-
-      expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, []);
-    });
-
-    it('should call buildLineItemWithAutomaticFittings with the wbs node list when generateAutomaticFittings is true', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const spyOnBuildLineItemWithAF = spyOn(estimateTakeoffFacade, 'buildLineItemWithAutomaticFittings');
+      const spyOngenerateAutoFittings = spyOn(estimateTakeoffFacade, 'generateAutoFittingsWithLineItems');
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
 
@@ -438,12 +421,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
+          treeName: 'Work Breakdown'
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
+          treeName: 'Work Breakdown'
         },
       ];
 
@@ -460,7 +445,108 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnBuildLineItemWithAF).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+      expect(spyOngenerateAutoFittings).toHaveBeenCalledWith(component.estimateLineItem);
+    });
+
+    it('should set showBusy on true when the addTakeoffForm is valid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(true);
+    });
+
+    it('should set showBusy on false when the addTakeoffForm is invalid', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.showBusy = false;
+      
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
+
+      component.onCommitButtonClicked();
+
+      expect(component.showBusy).toEqual(false);
+    });
+
+    it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      const expectedWbsNodeList = [
+        {
+          id: '12',
+          treeId: 'tr12',
+          nodeName: 'node1_test',
+          forestId: 'forest_test',
+          treeName: 'Work Breakdown'
+        },
+        {
+          id: '13',
+          treeId: 'tr13',
+          nodeName: 'node2_test',
+          forestId: 'forest_test',
+          treeName: 'Work Breakdown'
+        },
+      ];
+
+      const workBreakdownsGroup = {
+        WorkBreakdown2: expectedWbsNodeList[0],
+        WorkBreakdown3: expectedWbsNodeList[1],
+      };
+
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: workBreakdownsGroup,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+    });
+
+    it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
+      const takeoffWbsService = TestBed.inject(TakeoffWbsBuilderService);
+      const spyOnSetWbsProperties = spyOn(takeoffWbsService, 'setWbsPropertiesForLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: null,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
   });
 

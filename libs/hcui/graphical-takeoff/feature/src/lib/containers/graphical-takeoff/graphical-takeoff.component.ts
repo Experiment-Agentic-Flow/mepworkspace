@@ -6,7 +6,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -29,7 +30,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = undefined;
   currentAnnotation: AnnotationGroup;
   isBottomPanelOpen = false;
-  isDrawingCompareMode = false;
+  isDrawingCompareMode = false; 
   isScaleSet = false;
   selectedEstimateId = null;
   summaryRouterLink = '/summary';
@@ -40,8 +41,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
 
   private takeoffAddItemPanelApi;
+  drawingCompareConfig: DrawingCompareConfig;
 
-  constructor(private stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
+  constructor(private stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade, private navigationFacade: NavigationFacade) {
     this.stateService.selectedDrawing$
       .pipe(
         takeWhile(() => this.alive),
@@ -171,7 +173,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   get isNoDrawing() {
-    return !this.activeDrawing.isDigitalDrawing;
+    return !this.activeDrawing?.isDigitalDrawing;
   }
 
   //Happens when a drawing is changed from within the drawings-canvas-base component.
@@ -180,7 +182,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
-    
+
     this.isScaleSet = isScaleSet;
     this.closeBottomPanel();
 
@@ -302,12 +304,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  onActivateDrawingCompareMode(): void {
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isDrawingCompareMode = true;
+    this.drawingCompareConfig = config;
+    this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
+    this.drawingCompareConfig = undefined;
+    this.navigationFacade.setIsSidebarShown(true);
   }
 
   ngOnDestroy(): void {

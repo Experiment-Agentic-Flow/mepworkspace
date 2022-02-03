@@ -1,10 +1,11 @@
-import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -36,7 +37,7 @@ export default class PolygonTool {
     return;
 
     function onMouseUp(event) {
-      if (event.e.button !== 0) {
+      if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
         return;
       }
 
@@ -96,7 +97,7 @@ export default class PolygonTool {
 
       line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
 
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
         let calcLength = 0;
         if (options.detailScaleMultiplier) {

@@ -27,6 +27,7 @@
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "stickyNote": "Note",
+    "arrow": "Flèche",
     "rectangleWorkspace": "Espace de travail rectangulaire",
     "polygonWorkspace": "Espace de travail polygone",
     "dimensionLine": "Dimension",
@@ -53,7 +54,8 @@
     "pointText": "Texte de puce",
     "pointTextPlaceholder": "Entrer le texte de puce",
     "adderLabel": "Additionneur",
-    "elevationLabel": "Élévation"
+    "elevationLabel": "Élévation",
+    "multipleValues": "Valeurs multiples"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -107,7 +109,9 @@
     "uploaded": "Téléchargé",
     "noDrawings": "Aucun dessin",
     "noScaleSet": "Aucune échelle définie",
-    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin."
+    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin.",
+    "beginManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
+    "next": "Suivant"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
@@ -121,7 +125,9 @@
   "multiPageRun": {
     "toast": {
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
-      "cancelButton": "Annuler"
+      "multiPageRunInprogress" : "Multipage exécution en cours",
+      "cancelButton": "Annuler",
+      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle"
     }
   }
 }

@@ -10,7 +10,7 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { DRAFT, Estimate, LaborUnits } from '@hcworkspace/shared/estimates/model';
+import { DRAFT, Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -50,6 +50,7 @@ describe('EstimatesFacade', () => {
       estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
+      selectedSubJob: null,
     };
 
     TestBed.configureTestingModule({
@@ -403,5 +404,47 @@ describe('EstimatesFacade', () => {
     });
 
     expect(emits).toEqual([false]);
+  });
+
+  it('selectSubJob should dispatch a selectSubJob action', () => {
+    const subJob: SubJob = { id: '1', name: 'sub job 1' };
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.selectSubJob(subJob);
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(EstimateActions.selectSubJob({ subJob }));
+  });
+
+  it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.clearSelectedSubJob();
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(EstimateActions.clearSelectedSubJob());
+  });
+
+  describe('selectedEstimateSubJobs$', () => {
+    it('should provide the selected estimate sub jobs from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getSubJobs) {
+          return of(['sub job 1', 'sub job 2']);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateSubJobs$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(['sub job 1', 'sub job 2']);
+    });
   });
 });

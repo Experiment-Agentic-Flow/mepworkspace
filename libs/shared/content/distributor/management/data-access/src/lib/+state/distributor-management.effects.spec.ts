@@ -5,8 +5,8 @@ import { MockService } from 'ng-mocks';
 
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorManagementService } from '../distributor-management.service';
-import { Distributor, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementService } from '../services/distributor-management.service';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -14,9 +14,6 @@ describe('DistributorManagementEffects', () => {
   beforeEach(() => {
     const distributorManagementServiceStub = MockService(DistributorManagementService, {
       getMyDistributors: () => EMPTY,
-      searchDistributors: () => EMPTY,
-      deleteDistributor: () => EMPTY,
-      submitConnectionRequest: () => EMPTY,
     });
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -34,10 +31,12 @@ describe('DistributorManagementEffects', () => {
         {
           distributorId: '1',
           distributorName: 'Distributor one',
+          status: 'xyz',
         },
         {
           distributorId: '2',
           distributorName: 'Distributor two',
+          status: 'abc',
         },
       ];
 
@@ -72,92 +71,81 @@ describe('DistributorManagementEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
-  });
 
-  describe('deleteDistributor$', () => {
-    it('should dispatch success action when delete distributor got success', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const emits = [];
-      effects.deleteDistributor$.subscribe(
-        (result) => {
-          emits.push(result);
+    it('should call loadMyDistributors and map status before dispatch loadMyDistributorsSuccess action when service result is valid', () => {
+      const dummyDistributors: MyDistributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+          status: 'Authorized for Approval',
         },
-        () => {}
-      );
-      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
-
-      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorSuccess({ payload: '1' }));
-    });
-
-    it('should dispatch failure action when delete distributor got failed', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor')
-        .withArgs('1')
-        .and.returnValue(throwError('failed to delete distributor'));
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const emits = [];
-      effects.deleteDistributor$.subscribe(
-        (result) => {
-          emits.push(result);
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+          status: 'Contractor Requested',
         },
-        () => {}
-      );
-      actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+        ,
+        {
+          distributorId: '3',
+          distributorName: 'Distributor three',
+          status: 'Approved',
+        },
+      ];
 
-      expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorFailure());
-    });
-  });
-
-  describe('submitConnectionRequest$', () => {
-    it('should call submitConnectionRequest and dispatch submitConnectionRequestSuccess action when service result is valid', () => {
-      const dummyDistributor: Distributor = <any>{
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      };
-      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
-      actions$.next(DistributorManagementActions.submitConnectionRequest({ payload: payload }));
+      actions$.next(DistributorManagementActions.loadMyDistributors());
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
 
-      const serviceSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
-        of(<any>{ ...dummyDistributor })
-      );
+      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
-      effects.submitConnectionRequest$.subscribe((result) => emits.push(result));
+      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(
-        DistributorManagementActions.submitConnectionRequestSuccess({
-          payload: { distributor: dummyDistributor, accountNumber: '123' },
+        DistributorManagementActions.loadMyDistributorsSuccess({
+          payload: [
+            {
+              distributorId: '1',
+              distributorName: 'Distributor one',
+              status: 'SubmittedtoDistributor',
+            },
+            {
+              distributorId: '2',
+              distributorName: 'Distributor two',
+              status: 'SubmittedtoDistributor',
+            },
+            ,
+            {
+              distributorId: '3',
+              distributorName: 'Distributor three',
+              status: 'Approved',
+            },
+          ] as any,
         })
       );
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call submitConnectionRequest and dispatch submitConnectionRequestFailure when the service errors', () => {
+    it('should call loadMyDistributors and map status with trimmed status value', () => {
+      const dummyDistributors: MyDistributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+          status: 'Authorized for Approval',
+        },
+      ];
+
+      actions$.next(DistributorManagementActions.loadMyDistributors());
+
       const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const serviceSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
-        throwError('Submit connection request error')
-      );
+      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
       const effects = TestBed.inject(DistributorManagementEffects);
+      const mapSpy = spyOn(effects, 'mapStatus');
 
-      const dummyDistributor: Distributor = <any>{
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      };
-      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
-      const emits = [];
-      actions$.next(DistributorManagementActions.submitConnectionRequest({ payload: payload }));
-      effects.submitConnectionRequest$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorManagementActions.submitConnectionRequestFailure());
+      effects.loadMyDistributors$.subscribe();
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(mapSpy).toHaveBeenCalledWith('AuthorizedforApproval');
+      expect(mapSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

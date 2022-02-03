@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
@@ -17,7 +17,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -28,15 +28,11 @@ export class SharedAnnotationStateService extends StateService {
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
-  lcFeatures$: Observable<boolean>;
-  convertingDrawings$: Observable<Partial<Drawing>[]>;
-  accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  drawingsConvertURI = this.config.drawingsConvertURI;
   enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$: Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
@@ -51,12 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
 
-  clearSession = () => this.mepAuthenticationFacade.clearSession();
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) =>
-    this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
-  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
@@ -67,8 +58,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
+  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -80,7 +71,6 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private config: DrawingsDataAccessConfig,
     private sharedDrawingsStateService: SharedDrawingsStateService,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
@@ -92,7 +82,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;
@@ -105,9 +94,7 @@ export class SharedAnnotationStateService extends StateService {
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = this.mepAuthenticationFacade.token$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
 

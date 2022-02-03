@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
 import { stringEmpty } from '../util-data';
 
 /**
@@ -16,15 +17,15 @@ export interface FilterProperties {
 }
 
 export class AdditionalFilter {
-  constructor(name: string, propertyPath: string, isStabiProperty: boolean, value?: string | string[]) {
+  constructor(name: string, stabiFilterProperty: string, propertyPath: PropertyPath, value?: string | string[]) {
     this.name = name;
+    this.stabiFilterProperty = stabiFilterProperty;
     this.propertyPath = propertyPath; //to delete if the component cache is not needed anymore
-    this.isStabiProperty = isStabiProperty; //to delete if the component cache is not needed anymore
     this.value = value ?? stringEmpty;
   }
   readonly name: string;
-  readonly propertyPath: string;
-  readonly isStabiProperty: boolean;
+  readonly propertyPath: PropertyPath;
+  readonly stabiFilterProperty: string;
   value: string | string[];
   hasValue(): boolean {
     return (

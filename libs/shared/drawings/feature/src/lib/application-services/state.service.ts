@@ -3,10 +3,8 @@ import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 export abstract class StateService {
-    abstract lcFeatures$: Observable<boolean>;
     abstract enableMultiSelection$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
-    abstract enableNewDrawingList$: Observable<boolean>;
     abstract userId$: Observable<string>;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateId$: Observable<string>;
