@@ -173,7 +173,8 @@ export enum CANVAS_CALLBACK {
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback'
+  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
