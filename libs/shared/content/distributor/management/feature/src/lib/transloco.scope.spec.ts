@@ -11,7 +11,7 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          myDistributors: 'My Distributors',
+          myDistributors: 'My Suppliers',
         })
       );
     });
@@ -20,7 +20,7 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['en-GB']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          myDistributors: 'My Distributors',
+          myDistributors: 'My Suppliers',
         })
       );
     });
@@ -38,7 +38,7 @@ describe('Distributor management transloco scope', () => {
       const result = await scopeLoader['fr']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          myDistributors: 'Mes distributeurs',
+          myDistributors: 'Mes Fournisseurs',
         })
       );
     });
