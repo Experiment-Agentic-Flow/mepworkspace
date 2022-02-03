@@ -36,8 +36,10 @@ export class AutoCountPage {
   CustomRotationResults = element(by.id('customRotationResultsLabel')).element(by.css('span'));
   SlideIntervalNameHeader = element(by.css('[for="createSearchCustomRotationInterval"]'));
   CloseAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
-  AutoCountSidePanelPrimarySearchName = element.all(by.id('searchItemNameContainer'));
-  AutoCountSidePanelPrimarySearchCount = element.all(by.id('searchItemMatches'));
+  AutoCountSidePanelPrimarySearchName = element.all(by.className('nameContainer'));
+  AutoCountSidePanelPrimarySearchCount = element.all(by.className('searchItemMatches'));
+  AutoCountSecondarySearchButton = element.all(by.className('ticons ticons-search')); 
+  DropDownSecondarySearchResultButton = element(by.css("div.dx-template-wrapper.dx-item-content.dx-accordion-item-title"));
   
   
   public async ClickNewSearchSidePanelButton() {
@@ -177,14 +179,28 @@ export class AutoCountPage {
   }
 
   public async WaitForReturnedAutoCountSearchResult(SearchResultIndex) {
-    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),300000);
+    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),80000);
   }
 
-  public async GetAutoCountSearchName(AutoCountSearchNameIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountSearchNameIndex)) 
+  public async GetAutoCountSearchName(AutoCountPrimarySearchNameIndex) {
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountPrimarySearchNameIndex)) 
   }
 
-  public async GetAutoCountSearchCount(AutoCountSearchCountIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountSearchCountIndex)) 
+  public async GetAutoCountSearchCount(AutoCountPrimarySearchCountIndex) {
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountPrimarySearchCountIndex)) 
   }
+
+  public async ClickAutoCountSearchResult(AutoCountSearchNumberIndex) {
+    return await this.EventHandler.Click(this.AutoCountSidePanelPrimarySearchName.get(AutoCountSearchNumberIndex)); 
+  }
+
+  public async ClickSecondarySearchButton(AutoCountSecondarySearchIndex) {
+    return await this.EventHandler.Click(this.AutoCountSecondarySearchButton.get(AutoCountSecondarySearchIndex));   
+  }
+
+  public async ClickDropDownSecondarySearchResultButton() {
+    return await this.EventHandler.Click(this.DropDownSecondarySearchResultButton);    
+  }
+
+
 } // end AutoCountPage
