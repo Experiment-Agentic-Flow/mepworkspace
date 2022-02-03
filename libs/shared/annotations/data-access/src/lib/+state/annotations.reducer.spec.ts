@@ -14,52 +14,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('loadAnnotationsTemplateSuccess$', () => {
-    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
-      const template = <any>{
-        id: '',
-        linePattern: '',
-        stroke: '',
-        type: 'triangle',
-        version: '1',
-        originX: 'center',
-        originY: 'center',
-        left: '-240.67',
-        top: '-115.68',
-        width: 20,
-        height: 20,
-        fill: '#A51D25',
-      };
-
-      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.annotationsTemplate).toEqual(template);
-    });
-
-    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
-      const template = <any>{
-        id: '',
-        linePattern: '',
-        stroke: '',
-        type: 'triangle',
-        version: '1',
-        originX: 'center',
-        originY: 'center',
-        left: '-240.67',
-        top: '-115.68',
-        width: 20,
-        height: 20,
-        fill: '#A51D25',
-      };
-
-      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.annotationsTemplate).toEqual(template);
-    });
-  });
-
   describe('createAnnotationGroup', () => {
     it('should create a new annotation group in the state', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
@@ -96,15 +50,6 @@ describe('Annotations Reducer', () => {
         ...mockNewAnnotationGroup,
         id: 'new-guid',
       });
-    });
-  });
-
-  describe('loadAnnotationsTemplate', () => {
-    it('should reset state to initial', () => {
-      const action = annotationsActions.loadAnnotationsTemplate();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result).toEqual(initialState);
     });
   });
 
@@ -718,27 +663,11 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('clearSelectedAnnotationIds', () => {
-    it('should clear clearSelectedAnnotationIds', () => {
+  describe('clearSelectedAnnotationId', () => {
+    it('should clear clearSelectedAnnotationId', () => {
       const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationIds).toBeNull();
-    });
-  });
-  describe('setSelectedCountAnnotations', () => {
-    it('should set setSelectedCountAnnotations', () => {
-      const annotation = <any>[{ id: 'test', pointText: 'text' }]
-      const action = annotationsActions.setSelectedCountAnnotations(annotation);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toEqual(annotation);
-    });
-  });
-
-  describe('clearSelectedCountAnnotations', () => {
-    it('should clear clearSelectedCountAnnotations', () => {
-      const action = annotationsActions.clearSelectedCountAnnotations();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.SelectedCountAnnotations).toBeNull();
+      expect(result.selectedAnnotationIds).toEqual([]);
     });
   });
 });

@@ -1,19 +1,19 @@
 {
-  "myDistributors": "Mes distributeurs",
-  "addDistributor": "Ajouter un distributeur",
+  "myDistributors": "Mes Fournisseurs",
+  "addDistributor": "Ajouter un fournisseur",
   "distributorsGrid": {
-    "deleteDistributorSuccess": "Le distributeur a bien été supprimé",
-    "deleteDistributorFailure": "Impossible de supprimer le distributeur",
-    "deleteTooltip": "Supprimer le distributeur",
-    "disableDeleteTooltip": "Sélectionner un distributeur à supprimer",
-    "disableDeleteTooltipOnSubmittedStatus": "Impossible de supprimer les distributeurs soumis",
-    "distributorId": "ID du distributeur",
-    "distributorName": "Nom du distributeur",
-    "distributorAddress": "Adresse du distributeur",
+    "deleteDistributorSuccess": "Le fournisseur a été supprimé avec succès",
+    "deleteDistributorFailure": "Erreur lors de la suppression d'un fournisseur",
+    "deleteTooltip": "Supprimer un fournisseur",
+    "disableDeleteTooltip": "Sélectionner un fournisseur à supprimer",
+    "disableDeleteTooltipOnSubmittedStatus": "Les fournisseurs soumis ne peuvent pas être supprimés",
+    "distributorId": "ID de fournisseur",
+    "distributorName": "Nom du fournisseur",
+    "distributorAddress": "Adresse du fournisseur",
     "statusChangeDate": "Date de changement du statut",
     "status": "Statut",
-    "noDataInfographicTitle": "Aucune connexion avec le distributeur",
-    "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer"
+    "noDataInfographicTitle": "Aucune connexion fournisseur",
+    "noDataInfographicMessage": "Pour commencer, veuillez établir de nouvelles connexions avec les fournisseurs dans «Mes fournisseurs»."
   },
   "addDistributors": {
     "searchCriteria": "Critère de recherche",
@@ -29,7 +29,7 @@
     },
     "search": "Rechercher",
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
-    "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
+    "beginYourSearchTextMessage": "Veuillez entrer des critères de recherche pour trouver des fournisseurs.",
     "addConnection": "Ajouter une connexion",
     "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne",
     "noResultsText": "Aucun résultat trouvé",
@@ -37,28 +37,29 @@
     "submitRequestFailure": "Erreur lors de l'envoi d'une nouvelle demande de connexion"
   },
   "requestDistributorConnectionDialog": {
-    "title": "Demander la connexion d'un distributeur",
+    "title": "Demander une connexion fournisseur",
     "activeAccount": "Compte actif",
     "activeAccountOptions": {
       "yes": "Oui",
       "no": "Non"
     },
     "accountNumber": "Numéro de compte",
-    "distributorMessage": "Message aux distributeurs",
+    "distributorMessage": "Message aux fournisseurs",
     "distributorMessagePlaceholder": "Taper pour écrire un message",
-    "generalMessage": "Le distributeur examinera votre demande",
-    "noActiveAccountMessage": "Si vous n'avez pas de compte chez le distributeur, le traitement peut prendre du retard.",
+    "generalMessage": "Le fournisseur examinera votre demande.",
+    "noActiveAccountMessage": "Si vous n'avez pas de compte chez le fournisseur, le traitement risque de prendre du retard.",
     "cancel": "Annuler",
     "send": "Envoyer"
   },
   "noDistributorConnections": {
     "title": "C'est parti!",
-    "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."
+    "message": "Cliquez sur «Ajouter un fournisseur» pour rechercher et ajouter des fournisseurs."
   },
   "status": {
     "submitted": "En attente",
     "approved": "Approuvé",
     "rejected": "Rejetée",
-    "available": "Disponible"
+    "available": "Disponible",
+    "unknown": "Inconnu"
   }
 }

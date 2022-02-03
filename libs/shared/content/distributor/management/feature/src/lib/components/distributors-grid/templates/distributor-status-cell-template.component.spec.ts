@@ -41,7 +41,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
       },
       {
         status: 'Unknown',
-        expectedTranslation: 'unknownStatus',
+        expectedTranslation: 'unknown',
       },
     ];
 
@@ -119,5 +119,14 @@ describe('DistributorStatusCellTemplateComponent', () => {
         expect(result).toEqual(testData.expectedColor);
       });
     });
+  });
+
+  it('invalid status should display as Unknown', () => {
+    const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    const result = component.getTranslation('None');
+
+    expect(result).toEqual('unknown');
   });
 });

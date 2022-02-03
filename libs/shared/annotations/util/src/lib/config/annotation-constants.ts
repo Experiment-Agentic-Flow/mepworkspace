@@ -21,12 +21,14 @@ export class AnnotationsConstants {
     polygonWorkspace: 'polygonWorkspace',
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
     secondarySearchAreaRectangle: 'secondarySearchAreaRectangle',
-    drawReviewResult: 'drawReviewResult'
+    drawReviewResult: 'drawReviewResult',
+    pointGroupDrawingCompare: 'pointGroupDrawingCompare'
   };
 
   static TYPE = {
     circle: 'circle',
     line: 'line',
+    circleReview: 'circleReview'
   };
 
   static OBJECT_CONSTANTS = {

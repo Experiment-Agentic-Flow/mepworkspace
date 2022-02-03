@@ -33,7 +33,7 @@
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
-              {{ searchResult.name }}
+              {{ getSearchTitle(searchResult) }}
             </div>
             <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
               <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
@@ -57,14 +57,18 @@
           </div>
           <div>
             <ul id="subSearchesList">
-              <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
+              <li
+                *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
+                (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
+                (mouseout)="generatePatternDataUrl(searchResult)"
+              >
                 <div class="searchItemContainer">
                   <div
                     id="subSearchItemNameContainer_{{ subIndex }}"
                     class="nameContainer"
                     (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                   >
-                    {{ subSearchResult.name }}
+                    {{ getSearchTitle(subSearchResult) }}
                   </div>
                   <div class="actionsContainer">
                     <span
@@ -77,7 +81,9 @@
                       *ngIf="subSearchResult.isDone"
                       (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                     >
-                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{ subSearchResult.matches?.length }}
+                      {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{
+                        subSearchResult.matches?.length
+                      }}
                     </div>
                     <i
                       class="ticons ticons-trash_outline searchItemDelete"
@@ -98,7 +104,7 @@
       <button
         id="repeatSearchButton"
         type="button"
-        class="theme-button-primary"
+        class="theme-button-secondary"
         [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
         (click)="onRepeatSearchClicked()"
       >

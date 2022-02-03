@@ -23,7 +23,8 @@ export interface IEnvironment {
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly drawingConvertURI: string;
-  readonly drawingTrimbleConversionURI: string;
+  readonly trimbleConversionURI: string;
+  readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
   readonly autocountURI: string;
@@ -46,10 +47,10 @@ export interface IEnvironment {
 
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
-  drawingList: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
+  arrowTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
@@ -72,6 +73,9 @@ interface IEnvironmentFeatures {
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
+  fakeLinked: boolean;
+  debugTools: boolean;
+  subJobs: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -99,7 +103,8 @@ export class IEnvironmentTest implements IEnvironment {
   estimateURI = null;
   drawingsURI = null;
   drawingConvertURI = null;
-  drawingTrimbleConversionURI = null;
+  trimbleConversionURI = null;
+  trimbleNotificationsURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
   autocountURI = null;

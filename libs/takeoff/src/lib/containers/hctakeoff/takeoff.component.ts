@@ -183,7 +183,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           id: 'defaultscale',
           identifier: <any>{},
           name: this.translocoService.translate('takeoff.drawingScale.noScale'),
-          scaleType: 'NoScale',
+          scaleType: ScaleType.NoScale,
           screenLength: 1,
           order: 0,
           screenUoM: {

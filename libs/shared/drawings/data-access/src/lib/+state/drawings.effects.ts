@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
+import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take, throttleTime, sampleTime, tap } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
@@ -56,7 +56,9 @@ import {
   BeginConversion,
   BeginConversionSuccess,
   SaveDocumentToConvertError,
-  BeginConversionError
+  BeginConversionError,
+  DrawingCreated,
+  LowPriorityRefreshDrawings
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -88,13 +90,8 @@ export class DrawingsEffects {
       ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
       switchMap((action: any) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-          withLatestFrom(this.stateService.enableAutoCount$),
-          map(([data, isAutoCountEnabled]) => {
+          map((data) => {
             data = data.map((d) => {
-              if (isAutoCountEnabled) {
-                // mock raster image path until conversion to png is implemented
-                d.rasterImagePath = `https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png?drawingId=${d.id}`;
-              }
               d.isDigitalDrawing = true;
               return d;
             });
@@ -119,6 +116,16 @@ export class DrawingsEffects {
           })
         )
       )
+    )
+  );
+
+  lowPriorityLoadDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<LowPriorityRefreshDrawings>(DrawingsActionTypes.LowPriorityRefreshDrawings),
+      sampleTime(4000),
+      switchMap((action) => {
+        return of(new RefreshDrawings(action.estimateId));
+      })
     )
   );
 
@@ -156,6 +163,23 @@ export class DrawingsEffects {
     )
   );
 
+  drawingCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DrawingCreated>(DrawingsActionTypes.DrawingCreated),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      mergeMap(([action, selectedEstimateId]) => {
+        const result: (LowPriorityRefreshDrawings | ConvertDrawingSuccess)[] = [];
+        if (selectedEstimateId === action.estimateId) {
+          result.push(new LowPriorityRefreshDrawings(action.estimateId));
+        }
+        if (action.isFileConverted) {
+          result.push(new ConvertDrawingSuccess(null));
+        }
+        return result;
+      })
+    )
+  );
+
   convertDrawing$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService
@@ -173,11 +197,19 @@ export class DrawingsEffects {
         );
     },
     onError: (action: ConvertDrawing, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
-      return new ConvertDrawingError(error, action.convertId);
+      return new ConvertDrawingError(error, action.convertId, action.filename);
     },
   }));
 
+  convertDrawingError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<ConvertDrawingError>(DrawingsActionTypes.ConvertDrawingError),
+      tap((action) => {
+        this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
+      })
+    ),
+    { dispatch: false }
+  );
 
   deleteDrawing$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),

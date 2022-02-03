@@ -1,8 +1,10 @@
 import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
 
 import { IEnvironment } from './ienvironment';
+import { environment as prodEnvironment } from './environment.prod';
 
 export const environment: IEnvironment = {
+  ...prodEnvironment,
   applicationId: 'mep',
   production: true,
   type: 'prod',
@@ -40,10 +42,10 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
-    drawingList: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
+    arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
@@ -65,6 +67,7 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    debugTools: false
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -81,7 +84,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',

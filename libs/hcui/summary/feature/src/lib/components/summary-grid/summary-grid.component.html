@@ -1,12 +1,46 @@
-<div class="summary-grid-container mep-grid mep-grid-compact">
-  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled" [groupByColumns]="groupByColumns$ | async"></mep-grid>
+<div
+  class="summary-grid-container mep-grid mep-grid-compact"
+  [mepBusy]="isBusy"
+  mepBusySize="large"
+  mepBusyPosition="centre"
+>
+  <mep-grid
+    id="summaryGrid"
+    [gridOptions]="gridOptions"
+    [isLoadPanelDisabled]="isGridLoadPanelDisabled"
+  ></mep-grid>
 
-  <div *transloco="let t; read:'summary.distributorPricing'">
-    <mep-pricing-status *ngIf="supplierPricingEnabled$ | async" data-test="pricing-status"
+  <div *transloco="let t; read: 'summary.distributorPricing'">
+    <mep-pricing-status
+      *ngIf="supplierPricingEnabled$ | async"
+      data-test="pricing-status"
       [statusHeading]="t('updatingPricingHeader')"
       [statusMessage]="t('updatingPricingMessage')"
       (hidden)="onPricingStatusHidden($event)"
     >
     </mep-pricing-status>
   </div>
+
+  <mep-send-quote
+    *ngIf="isQuotePanelVisible"
+    [showSendQuotePanel]="isQuotePanelVisible"
+    [sendQuoteModel]="newQuoteModel"
+    [numSelected]="(selectedRows$ | async).length"
+    (closeSendQuotePanel)="onQuotePanelCloseClicked()"
+    (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"
+    (contactsPanelFormChanged)="onContactsPanelFormChanged($event)"
+  ></mep-send-quote>
+
+  <ng-template #notificationsTemplate>
+    <mep-summary-notifications></mep-summary-notifications>
+  </ng-template>
+
+  <ng-template #notificationsFilterApplied>
+    <span class="notifications-filter-applied">
+      {{ 'newSummary.notifications.itemsFilteredOn' | transloco }} '{{ notificationFilteredLabel$ | async }}'
+      <a id="clearFilteredNotification" href="javascript:;" (click)="clearNotificationsFilter()">{{
+        'newSummary.notifications.clear' | transloco
+      }}</a>
+    </span>
+  </ng-template>
 </div>

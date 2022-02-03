@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -103,15 +103,17 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('changeMatchSelection', () => {
-    it('should dispatch changeMatchSelection action', () => {
+  describe('updateSelectedMatches', () => {
+    it('should dispatch updateSelectedMatches action', () => {
+      const selectedMatches: SelectedMatch[] = [
+        { searchId: 'search-Id1', className: 'match2', selected: true },
+      ];
+
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.changeMatchSelection('search-Id1', 'match4', true);
+      autocountFacade.updateSelectedMatches(selectedMatches);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.changeMatchSelection({ searchId: 'search-Id1', className: 'match4', isSelected: true })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSelectedMatches({ selectedMatches }));
     });
   });
 
@@ -142,6 +144,19 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         AutocountActions.updateCounts({ drawingUrl: 'test-url', counts: counts })
       );
+    });
+  });
+
+  describe('repeatSearches', () => {
+    it('should dispatch repeat searches action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+
+      autocountFacade.repeatSearches(searchIds, targets);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.repeatSearches(searchIds, targets));
     });
   });
 });

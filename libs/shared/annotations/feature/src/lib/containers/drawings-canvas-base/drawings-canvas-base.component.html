@@ -1,17 +1,13 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
+    #drawingTab
     *ngFor="let tab of tabs"
     [drawingsAndScales]="drawingAndScale$ | async"
-    [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
-    [uploadHeaders]="headers$ | async"
-    [uploadUrl]="uploadUrl"
     [isDisabled]="isActiveTakeoff"
-    (fileUploadComplete)="onDrawingUploadComplete($event)"
-    (fileUploadError)="onDrawingUploadFailed($event)"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-    (deleteDrawing)="onDeleteDrawing($event)"
+    [isMultiPageRunPanelOpen]= "isMultiPageRunPanelOpen"
   >
   </mep-drawing-tab>
 </div>
@@ -30,6 +26,8 @@
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
+    [isDebugToolsEnabled]="isDebugToolsPanelOpen"
+    [isMultiPageRunPanelOpen] = "isMultiPageRunPanelOpen"
   >
   </mep-canvas-toolbar>
 
@@ -62,66 +60,6 @@
 </div>
 
 <div id="takeoffMasterContainer" class="takeoff-master-container">
-  <!-- Delete confirmation dialog for drawings-->
-  <div id="deleteDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawings'">
-    <dx-popup
-      id="deleteDialog"
-      #deleteDialog
-      class="delete-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('deleteDrawing') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteDialogVisible"
-      (onHidden)="onDeleteDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
-            {{ d('delete') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-
-    <dx-popup
-      id="removeDialog"
-      #removeDialog
-      class="remove-dialog graphical-takeoff-dialog"
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('cannotDeleteHeader') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isRemoveDialogVisible"
-      (onHidden)="onRemoveDialogHidden($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="removeDialogMessage" class="dialog-message">
-          {{ d('cannotDeleteMessage') }}
-        </div>
-        <div id="removeDialogButtons" class="dialog-buttons">
-          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
-            {{ 'ok' | transloco }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
-
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup
       id="deleteTakeoffItemDialog"
@@ -198,6 +136,8 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+
   <mep-slider-panel
     *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -227,7 +167,7 @@
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
-    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
+    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
@@ -254,7 +194,7 @@
     [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
-  
+
   <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
     <dx-popup
       id="drawingCompareItemDialog"
@@ -269,18 +209,18 @@
       [closeOnOutsideClick]="false"
       [showCloseButton]="false"
       [(visible)]="isDrawingCompareListDialogVisible"
-      (onHidden)="cancelDrawingsComparison()"
+      (onHidden)="cancelDrawingCompareDialog()"
     >
       <div *dxTemplate="let data of 'content'">
-        <mep-compare-drawings-list 
+        <mep-compare-drawings-list
           [drawingsList]="drawingCompareList$ | async"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
-          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingsComparison()">
+          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingCompareDialog()">
             {{ 'cancelButton' | transloco }}
           </button>
-          <button id="compareDrawingButton" [disabled]="!isDrawingSelectedToCompare" class="t-button primary-button" (click)="compareDrawings()">
+          <button id="compareDrawingButton" [disabled]="!revisedDrawingForCompare" class="t-button primary-button" (click)="compareDrawings()">
             {{ d('compareButton') }}
           </button>
         </div>
@@ -290,9 +230,11 @@
 </div>
 
 <mep-annotation-properties
-  *ngIf="isAnnotationPanelEnabled$ | async"
+  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block': 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
+  [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async) "
   [showPointText]="showPointText$ | async"
+  [isIsometric] = "isIsometric"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
@@ -315,6 +257,8 @@
 
 <mep-multi-page-run-toast
   [isShown]="isMultiPageRunPanelOpen"
+  [selectedScale]="selectedScale$ | async"
+  [isDrawingSelected]="isMultiPageRunDrawingChanged"
   (multiPageRunCancelled)="onMultiPageRunCancelled()"
 >
 </mep-multi-page-run-toast>

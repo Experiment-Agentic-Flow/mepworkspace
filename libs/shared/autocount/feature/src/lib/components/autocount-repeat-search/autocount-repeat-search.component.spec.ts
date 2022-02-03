@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxListTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -9,12 +9,14 @@ import { StateService } from '../../application-services/state.service';
 import { AutocountRepeatSearchComponent } from './autocount-repeat-search.component';
 import { hot } from 'jasmine-marbles';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountRepeatSearchComponent', () => {
   let component: AutocountRepeatSearchComponent;
   let fixture: ComponentFixture<AutocountRepeatSearchComponent>;
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
+  let searchResultService: SearchResultService;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
@@ -25,9 +27,12 @@ describe('AutocountRepeatSearchComponent', () => {
     stateService.activeDrawing$ = NEVER;
     stateService.allDrawings$ = NEVER;
 
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AutocountRepeatSearchComponent, DxListTestDoubleComponent, DxTemplateTestDoubleDirective],
+      declarations: [AutocountRepeatSearchComponent, DxScrollViewTestDoubleComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -37,6 +42,10 @@ describe('AutocountRepeatSearchComponent', () => {
         {
           provide: StateService,
           useValue: stateService,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
         },
       ],
     }).compileComponents();
@@ -73,11 +82,11 @@ describe('AutocountRepeatSearchComponent', () => {
     });
 
     it('should filter drawings and exclude actual drawing', () => {
-      const actualDrawing: Drawing = { id: 'drawingId1', isDigitalDrawing: true } as Drawing;
+      const actualDrawing: Drawing = { id: 'drawingId1', isDigitalDrawing: true, pngPath: 'pngPath_1' } as Drawing;
       const drawings: Drawing[] = [
         actualDrawing,
-        { id: 'drawingId2', isDigitalDrawing: false } as Drawing,
-        { id: 'drawingId3', isDigitalDrawing: true } as Drawing,
+        { id: 'drawingId2', isDigitalDrawing: false, pngPath: 'pngPath:2' } as Drawing,
+        { id: 'drawingId3', isDigitalDrawing: true, pngPath: 'pngPath:3' } as Drawing,
       ];
 
       stateService.activeDrawing$ = of(actualDrawing);
@@ -86,7 +95,7 @@ describe('AutocountRepeatSearchComponent', () => {
       initComponent();
 
       expect(component.allDrawings$).toBeObservable(
-        hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id) })
+        hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== actualDrawing.id) })
       );
     });
   });
@@ -101,18 +110,44 @@ describe('AutocountRepeatSearchComponent', () => {
     });
 
     it('should reset selected items for searches and drawings', () => {
-      component.searchesList.selectedItemKeys = ['searchId1', 'searchId2'];
-      component.drawingsList.selectedItemKeys = ['drawingsId1', 'drawingId2'];
+      component.selectedSearches = new Set(['searchId1', 'searchId2']);
+      component.selectedDrawings = new Set(['drawingsId1', 'drawingId2']);
 
       component.onCancel();
 
-      expect(component.searchesList.selectedItemKeys).toEqual([]);
-      expect(component.drawingsList.selectedItemKeys).toEqual([]);
+      expect([...component.selectedSearches]).toEqual([]);
+      expect([...component.selectedDrawings]).toEqual([]);
     });
   });
 
   describe('onSearch', () => {
+    it('should repeat selected searches on multiple drawings', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.selectedSearches = new Set(searchIds);
+      component.selectedDrawings = new Set([...targets]);
+
+      spyOn(component.close, 'emit');
+
+      component.onSearch();
+
+      expect(autocountFacade.repeatSearches).toHaveBeenCalledWith(searchIds, [
+        { fileUrl: 'fileUrl1' },
+        { fileUrl: 'fileUrl2' },
+      ]);
+
+      expect([...component.selectedSearches]).toEqual([]);
+      expect([...component.selectedDrawings]).toEqual([]);
+    });
+
     it('should emit close', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.selectedSearches = new Set(searchIds);
+      component.selectedDrawings = new Set(targets);
+
       const cancelSpy = spyOn(component.close, 'emit');
 
       component.onSearch();
@@ -120,14 +155,61 @@ describe('AutocountRepeatSearchComponent', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
 
-    it('should reset selected items for searches and drawings', () => {
-      component.searchesList.selectedItemKeys = ['searchId1', 'searchId2'];
-      component.drawingsList.selectedItemKeys = ['drawingsId1', 'drawingId2'];
+    it('should reset selected searches and drawings', () => {
+      const searchIds = ['searchId1', 'searchId2'];
+      const targets = ['fileUrl1', 'fileUrl2'];
+
+      component.selectedSearches = new Set(searchIds);
+      component.selectedDrawings = new Set(targets);
 
       component.onCancel();
 
-      expect(component.searchesList.selectedItemKeys).toEqual([]);
-      expect(component.drawingsList.selectedItemKeys).toEqual([]);
+      expect([...component.selectedSearches]).toEqual([]);
+      expect([...component.selectedDrawings]).toEqual([]);
+    });
+  });
+
+  describe('getSearchTitle()', () => {
+    it('should call SearchResultService to get title of search result', () => {
+      initComponent();
+      component.getSearchTitle({} as SearchResult);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+    });
+  });
+
+  describe('onSearchResultItemClicked()', () => {
+    it('should add searchId into selectedSearches collection', () => {
+      component.onSearchResultItemClicked({ searchId: 'searchId' } as SearchResult);
+
+      expect(component.selectedSearches.size).toEqual(1);
+      expect([...component.selectedSearches.values()]).toEqual(['searchId']);
+    });
+
+    it('should remove searchId from the selectedSearches collection if it is added', () => {
+      component.selectedSearches = new Set(['searchId_1', 'searchId_2']);
+
+      component.onSearchResultItemClicked({ searchId: 'searchId_1' } as SearchResult);
+
+      expect(component.selectedSearches.size).toEqual(1);
+      expect([...component.selectedSearches.values()]).toEqual(['searchId_2']);
+    });
+  });
+
+  describe('onDrawingItemClicked()', () => {
+    it('should add searchId into selectedDrawings collection', () => {
+      component.onDrawingItemClicked({ pngPath: 'pngPath' } as Drawing);
+
+      expect(component.selectedDrawings.size).toEqual(1);
+      expect([...component.selectedDrawings.values()]).toEqual(['pngPath']);
+    });
+
+    it('should remove drawing pngPath from the selectedDrawings collection if it is added', () => {
+      component.selectedDrawings = new Set(['pngPath_1', 'pngPath_2']);
+
+      component.onDrawingItemClicked({ pngPath: 'pngPath_1' } as Drawing);
+
+      expect(component.selectedDrawings.size).toEqual(1);
+      expect([...component.selectedDrawings.values()]).toEqual(['pngPath_2']);
     });
   });
 });

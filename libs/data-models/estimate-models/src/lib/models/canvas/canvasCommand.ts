@@ -48,7 +48,8 @@ export enum TOOL_TYPE {
   toggle = 'toggle',
   drawing = 'drawing',
   simple = 'simple',
-  state = 'state'
+  state = 'state',
+  debug = 'debug'
 }
 
 export enum CANVAS_INPUT {
@@ -63,7 +64,8 @@ export enum TOOL_CATEGORY {
   annotations = 'annotations',
   commands = 'commands',
   singleUseCommand = 'singleUseCommand',
-  drawing = 'drawing'
+  drawing = 'drawing',
+  debug = 'debug'
 }
 
 export enum COMMAND {
@@ -114,7 +116,8 @@ export enum COMMAND {
   updateObjectLayer = "updateObjectLayer",
   drawReviewResults = "drawReviewResults",  
   drawSearchResults = "drawSearchResults",
-  updateIsoLength = 'updateIsoLength'
+  updateIsoLength = 'updateIsoLength',
+  toggleDebugTools = 'toggleDebugTools'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -139,7 +142,6 @@ export enum CANVAS_CALLBACK {
   objectsSelectedCallBack = 'objectsSelectedCallBack',
   selectionClearedCallBack = 'selectionClearedCallBack',
   continueRunCallBack = 'continueRunCallBack',
-  continueMultiPageRunCallBack = 'continueMultiPageRunCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
@@ -170,7 +172,8 @@ export enum CANVAS_CALLBACK {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  updateCountCallback = 'updateCountCallback'
+  updateCountCallback = 'updateCountCallback',
+  toggleDebugToolsCallback = 'toggleDebugToolsCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

@@ -1,6 +1,6 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import {
   tap,
   filter,
-  switchMapTo,
   map,
   switchMap,
   withLatestFrom,
@@ -60,9 +59,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -80,7 +81,8 @@ export class OrchestrationEffects {
     private translocoService: TranslocoService,
     private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
-    private layersStateService: SharedLayerStateService
+    private layersStateService: SharedLayerStateService,
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(
@@ -108,19 +110,12 @@ export class OrchestrationEffects {
     })
   ));
 
-
   navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
-    switchMapTo(this.licenseFacade.featureDrawingList$),
-    tap((featureDrawingList) => {
-      if (featureDrawingList) {
-        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-      } else {
-        this.router.navigate(['drawings'], { state: { waitForResolver: false } });
-      }
+    tap(() => {
+      this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
     })
   ), { dispatch: false });
-
 
   navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActions.createProjectSuccess),
@@ -154,7 +149,7 @@ export class OrchestrationEffects {
 
   priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
+    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
   ));
 
   loadContacts$ = createEffect(() =>
@@ -261,7 +256,7 @@ export class OrchestrationEffects {
             return of(estimate);
           }
         });
-        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+        return EstimateActions.updateEstimates({ updatedEstimates: allEstimates });
       })
     ));
 
@@ -277,12 +272,12 @@ export class OrchestrationEffects {
   );
 
   clearDrawings$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateActions.clearSelectedEstimate),
-    map((action) => {
-      return new DrawingsActions.ClearDrawings();
-    })
-  ));
+    this.actions$.pipe(
+      ofType(EstimateActions.clearSelectedEstimate),
+      map((action) => {
+        return new DrawingsActions.ClearDrawings();
+      })
+    ));
 
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -293,19 +288,13 @@ export class OrchestrationEffects {
     )
   );
 
-  buildLineItemAndAutomaticFittings$ = createEffect(() =>
+   generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.buildLineItemWithAutomaticFittings),
+      ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
       withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
-        //set any wbs tags on estimate line item
-        if (action.wbsNodes != null && action.wbsNodes.length > 0) {
-          this.buildWbsMetadataForLineItem(estimateLineItem, action.wbsNodes);
-          this.buildWbsMetadataForAssemblyItem(estimateLineItem, action.wbsNodes);
-        }
-
         return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
       })
     )
@@ -319,6 +308,76 @@ export class OrchestrationEffects {
       map(([action, _]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
+      })
+    )
+  );
+
+  createLineItemsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItemsSuccess),
+      map((action) => {
+        //get the first item in the list, but all the items should have the wbs populated with the same values
+        const estimateLineItem = action.lineItems[0];
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
+  deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteProjectSuccess),
+      mergeMap((action) => {
+        return [
+          HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: action.payload }),
+          ProjectsActions.deleteProjectFinished(),
+        ];
+      })
+    )
+  );
+
+  createProjectFromEstimateCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.manageEstimateWithNewProject),
+      map((action) => {
+        return HcuiProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
+      })
+    )
+  );
+
+  failedCreateProjectFromEstimateCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProjectError),
+      map((action) => {
+        return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
+      })
+    )
+  );
+
+  createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
+      mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
+        pendingEstimate.projectId = action.payload.id;
+        return [
+          ProjectsActions.selectProject(action.payload.id),
+          EstimateActions.createEstimate({ estimate: pendingEstimate }),
+          WbsActions.resetUsedWorkBreakdowns(),
+        ];
+      })
+    )
+  );
+
+  editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
+      map(([action, pendingEstimate, pendingEstimateMode]) => {
+        pendingEstimate.projectId = action.payload.id;
+
+        return EstimateActions.editEstimate({ estimate: pendingEstimate });
       })
     )
   );
@@ -364,35 +423,5 @@ export class OrchestrationEffects {
       EstimateActions.revertEditedEstimateLaborUnits({ estimate }),
       EstimateActions.changeLaborSavingStatus({ change: false }),
     ];
-  }
-
-  //Set the wbs information and wbs metadata to the estimate line item
-  private buildWbsMetadataForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    estimateLineItem.wbsMetadata = {};
-    nodes.forEach((node) => {
-      this.buildWbsProMetadata(estimateLineItem, node);
-    });
-  }
-
-  private buildWbsProMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty =
-      node.treeName === 'Work Breakdown'
-        ? 'workBreakdown1'
-        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
-    estimateLineItem[wbsProperty] = node.nodeName;
-    estimateLineItem.wbsMetadata[wbsProperty] = {
-      nodeId: node.id,
-      forestId: node.forestId,
-      treeId: node.treeId,
-    };
-  }
-
-  //Set the wbs information and wbs metadata to the assemblies items
-  private buildWbsMetadataForAssemblyItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (estimateLineItem.isAssembly) {
-      estimateLineItem.children?.forEach((item) => {
-        this.buildWbsMetadataForLineItem(item, nodes);
-      });
-    }
   }
 }

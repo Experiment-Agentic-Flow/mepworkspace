@@ -112,22 +112,6 @@ export class AnnotationsEffects {
     })
   ));
 
-  loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.loadAnnotationsTemplate.type),
-    concatMap(action => {
-      return this.annotationsService.getAnnotationsTemplate().pipe(
-        map(retrievedTemplates => {
-          return AnnotationActions.loadAnnotationsTemplateSuccess(retrievedTemplates);
-        }),
-        catchError(_ => {
-          return of(
-            AnnotationActions.loadAnnotationsTemplateError("")
-          );
-        })
-      );
-    })
-  ));
-
   endRun$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
     concatMap(() => {
@@ -441,13 +425,15 @@ export class AnnotationsEffects {
 
   annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationAdderElevationValueChanged),
-    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
-    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+    withLatestFrom(
+      this.annotationsFacade.selectedAnnotationGroup$,
+      this.annotationsFacade.selectedAnnotationIds$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationIds]) => {
       const commandArgs = {
-        groupId: selectedAnnotationGroup?.id,
-        selectedAnnotationId: selectedAnnotationId,
-        adderOrElevation: action.adderOrElevation,
-        adderElevationValue: action.value
+        groupId: selectedAnnotationGroup.id,
+        selectedAnnotationIds,
+        adderOrElevation:  action.adderOrElevation,
+        adderElevationValue: action.value,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;

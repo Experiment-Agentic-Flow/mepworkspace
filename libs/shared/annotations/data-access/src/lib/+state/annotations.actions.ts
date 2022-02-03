@@ -12,20 +12,6 @@ export const updateCurrentAnnotationGroup = createAction(
     (payload: Partial<AnnotationGroup>) => ({payload})
 );
 
-export const loadAnnotationsTemplate = createAction(
-  '[Annotations] Load Annotation Templates'
-);
-
-export const loadAnnotationsTemplateSuccess = createAction(
-  '[Annotations] Load Annotation Templates Success',
-  (payload: Annotation) => ({payload})
-);
-
-export const loadAnnotationsTemplateError = createAction(
-  '[Annotations] Load Annotation Templates Error',
-  (payload: any) => ({payload})
-);
-
 export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 );
@@ -160,17 +146,9 @@ export const setSelectedAnnotationIds = createAction(
   '[Annotations] Set Selected Annotation Ids',
   (annotationIds: string[]) => ({ annotationIds })
 );
+
 export const clearSelectedAnnotationIds = createAction(
-  '[Annotations] Clear Selected Annotation Ids'
-);
-
-export const setSelectedCountAnnotations = createAction(
-  '[Annotations] Set Selected Count Annotations',
-  (annotations: Annotation[]) => ({ annotations })
-);
-
-export const clearSelectedCountAnnotations = createAction(
-  '[Annotations] Clear Selected Count Annotations'
+  '[Annotations] Clear Selected Annotation Id'
 );
 
 export const includeInCount = createAction(
@@ -195,6 +173,7 @@ export const annotationPointTextChanged = createAction(
   '[Annotations] Point text Changed',
   (pointText: string) => ({ pointText })
 );
+
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({payload})
@@ -222,9 +201,6 @@ export const annotationAdderElevationValueChanged = createAction(
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
-  loadAnnotationsTemplate,
-  loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError,
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,
@@ -255,8 +231,6 @@ const allAnnotationActions = union({
   annotationStyleChanged,
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
-  setSelectedCountAnnotations,
-  clearSelectedCountAnnotations,
   includeInCount,
   annotationNoteTextChanged,
   annotationPointTextChanged,

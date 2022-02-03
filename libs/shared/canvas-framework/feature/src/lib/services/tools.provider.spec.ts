@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
@@ -58,6 +59,21 @@ describe('ToolsProvider', () => {
           groupId: '',
         },
       });
+    });
+  });
+
+  describe('linkedPointGroup', () => {
+    it('should use existing pointGroup tool and draw annotations', () => {
+      const canvasCommand = toolsProvider.linkedPointGroup;
+      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
+      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+    });
+  });
+
+  describe('debugTool', () => {
+    it('should define COMMAND.toggleDebugTools', () => {
+      const canvasCommand = toolsProvider.debugTool;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleDebugTools);
     });
   });
 });

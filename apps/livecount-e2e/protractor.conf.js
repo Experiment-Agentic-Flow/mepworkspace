@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    // './specs/logon/logon.e2e-spec.ts',
+    './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -104,10 +104,14 @@ exports.config = {
     // './specs/stickyNote/drawNote.e2e-spec.ts',
     // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts',
     // './specs/manualCount/splitUnlinkedManualCount.e2e-spec.ts',
-     './specs/secondaryAutoCount/createSecondaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
+    // './specs/secondaryAutoCount/createSecondaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
     // './specs/secondaryAutoCount/createSecondaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
     // './specs/secondaryAutoCount/createSecondaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
     
+    // './specs/length/addPointToLengthRun.e2e-spec.ts',
+    // './specs/length/mergeTwoUnlinkedLengthAnnotations.e2e-spec.ts',
+    // './specs/manualCount/mergeUnlinkedCountAnnotations.e2e-spec.ts',
+    // './specs/length/splitUnlinkedLengthAnnotation.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

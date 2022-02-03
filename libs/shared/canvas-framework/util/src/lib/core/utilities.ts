@@ -13,13 +13,14 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants, { CURSORS, MODES } from '../config/constants';
+import Constants, { CURSORS, MODES, TOOLS } from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import Calculate from './calculate';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -175,6 +176,10 @@ export default class Utilities {
       ActiveCanvas.canvas.remove(...rectangles);
     }
 
+    if (ActiveTool.tool.name === TOOLS.autoCount) {
+      this.showAnnotations();
+    }
+
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     ActiveRun.inProgress = false;
@@ -184,7 +189,9 @@ export default class Utilities {
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
     }
+
     this.enableAll();
+
     CallbackHandler.invoke({
       name: Constants.CALLBACK.toolChangedCallBack,
       type: 'notify',
@@ -200,6 +207,40 @@ export default class Utilities {
         this.setObjectSelectionBehavior(objects[obj]);
       }
     }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static showAnnotations() {
+    const objects = ActiveCanvas.canvas.getObjects() as any[];
+
+    objects.forEach((object) => {
+      object.set({ visible: true, hidden: false });
+
+      if (object.decorations) {
+        object.showDecorations(true);
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * hide annotations on canvas except provided group types.
+   * @param exceptGroupTypes except group types
+   */
+  hideAnnotations(exceptGroupTypes: string[]) {
+    const objects = ActiveCanvas.canvas.getObjects() as any[];
+
+    objects.forEach((object) => {
+      if (!exceptGroupTypes.includes(object.groupType)) {
+        object.set({ visible: false, hidden: true });
+
+        if (object.decorations) {
+          object.showDecorations(false);
+        }
+      }
+    });
+
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -546,38 +587,46 @@ export default class Utilities {
     this.clearCanvasTextObjects();
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        ActiveCanvas.circleAreaText.set({
-          left: object.left,
-          top: object.top,
-          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+        if (!!object.area) {
+          ActiveCanvas.circleAreaText.set({
+            left: object.left,
+            top: object.top,
+            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
+        }
 
-        ActiveCanvas.circleLengthText.set({
-          left: object.left,
-          top: object.top + 25,
-          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
+        if (!!object.length) {
+          ActiveCanvas.circleLengthText.set({
+            left: object.left,
+            top: object.top + 25,
+            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
+        }
       }
     }
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-        ActiveCanvas.rectangleAreaText.set({
-          left: object.left,
-          top: object.top,
-          text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+        if (!!object.area) {
+          ActiveCanvas.rectangleAreaText.set({
+            left: object.left,
+            top: object.top,
+            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
+        }
 
-        ActiveCanvas.rectangleLengthText.set({
-          left: object.left,
-          top: object.top + 25,
-          text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+        if (!!object.length) {
+          ActiveCanvas.rectangleLengthText.set({
+            left: object.left,
+            top: object.top + 25,
+            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          });
+          ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
+        }
       }
     }
   }
@@ -704,7 +753,7 @@ export default class Utilities {
 
   cloneDistinct(obj) {
     let result;
-    obj.clone(cloned => {
+    obj.clone((cloned) => {
       result = cloned;
       result.id = ObjectUtils.generateGuid();
     });

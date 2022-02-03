@@ -7,7 +7,7 @@ export interface Drawing {
   name: string;
   originalFileName: string;
   imagePath: string;
-  rasterImagePath?: string;
+  pngPath?: string;
   thumbnailPath: string;
   estimateId: string;
   scaleId: string;

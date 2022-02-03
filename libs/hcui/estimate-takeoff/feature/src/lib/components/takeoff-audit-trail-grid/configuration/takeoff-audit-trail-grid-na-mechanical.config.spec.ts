@@ -22,12 +22,13 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
     };
+
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription' },
       size: { dataField: 'sizeString' },
       workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
-      drawing: { dataField: 'drawingName' },
+      drawing: { dataField: 'drawingId' },
       quantity: { dataField: 'quantity' },
       attachments: { dataField: 'attachments' },
       price: { dataField: 'unitPrice' },
@@ -38,14 +39,13 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       totalPrice: { dataField: 'priceTotal' },
       totalLabor: { dataField: 'laborTotal' },
       origin: { dataField: 'origin' },
-      source: { dataField: 'source' },
-    };
+      source: { dataField: 'catalog' },
+    }
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridNaMechanicalConfig,
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -63,8 +63,9 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
-      'workBreakdown1',
-      'drawingName',
+      'wbs-extended-1',
+      'wbs-extended-2',
+      'drawingId',
       'quantity',
       'attachments',
       'unitPrice',
@@ -77,9 +78,13 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'origin',
       'catalog',
     ];
+
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
 
-    dataFields.every(field => config.options.columns.map(c => c.dataField).includes(field));
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
   });
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {

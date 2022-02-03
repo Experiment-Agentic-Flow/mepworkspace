@@ -16,7 +16,9 @@ export interface CanvasTool {
   //todo refactor out runinfo and drawing counts for a better continued drawing implementation
   runInfo?: any;
   drawingCounts?: any;
-  secondarySearchArea?: SecondarySearchArea
+  secondarySearchArea?: SecondarySearchArea;
+  pointStyleSVG?: string;
+  drawingCompare?: boolean;
 }
 
 export default class ActiveTool {
@@ -28,6 +30,8 @@ export default class ActiveTool {
     takeoffId: '',
     takeoffItem: null,
     secondarySearchArea: null,
+    pointStyleSVG: '',
+    drawingCompare: false
   };
 
   static get tool(): CanvasTool {

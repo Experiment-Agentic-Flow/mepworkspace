@@ -1,14 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../..';
+import { MockService } from 'ng-mocks';
 
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
+import { GraphicalTakeoffFacade } from '@hcworkspace/livecount/graphical-takeoff/data-access';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
 
   beforeEach(async () => {
+    const stateServiceStub = MockService(StateService, {
+      cancelCurrentTakeoff: () => {}
+    });
+
+    const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
+      saveAnnotations: (annotations) => {}
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [ LiveCountGraphicalTakeoffComponent ]
+      declarations: [ LiveCountGraphicalTakeoffComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
+      ]
     })
     .compileComponents();
   });
@@ -22,4 +38,60 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('onCanvasCallback', () => {
+    it('should log event.objects with an endRunCallback', () => {
+      spyOn(console, 'log');
+      const updateGroup = <any>{ 
+        annotations: [
+          { takeoffId: 'test-takeoff-id' }
+        ]
+      };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: updateGroup});
+  
+      expect(console.log).toHaveBeenCalledWith(updateGroup);
+    });
+
+    it('should call saveLinkedAnnotationObjects', () => {
+      spyOn(component, 'saveLinkedAnnotationObjects');
+      const updateGroup = <any>{ 
+        annotations: [
+          { takeoffId: 'test-takeoff-id' }
+        ]
+      };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: updateGroup});
+  
+      expect(component.saveLinkedAnnotationObjects).toHaveBeenCalledWith(updateGroup);
+    });
+  });
+  
+  describe('updateAnnotationGroup', () => {
+    it('should call graphicalTakeoff.saveAnnotations with the annotationGroup', () => {
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+      const updateGroup = <any>{ 
+        annotations: [
+          { takeoffId: 'test-takeoff-id' }
+        ]
+      };
+      component.updateAnnotationGroup({annotationGroup: updateGroup, quantity: null});
+  
+      expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalledWith(updateGroup);
+    });
+  });
+
+  describe('saveLinkedAnnotationObjects', () => {
+    it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+      const updateGroup = <any>{ 
+        annotations: [
+          { takeoffId: 'test-takeoff-id' }
+        ]
+      };
+      component.saveLinkedAnnotationObjects(updateGroup);
+  
+      expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalledWith(updateGroup);
+    });
+  })
 });

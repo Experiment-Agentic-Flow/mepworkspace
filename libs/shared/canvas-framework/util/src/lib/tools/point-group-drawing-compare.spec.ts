@@ -1,0 +1,68 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { MODES } from '../config/constants';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
+import Utilities from '../core/utilities';
+import PointGroupDrawingCompareTool from './point-group-drawing-compare';
+
+describe('PointGroupDrawingCompareTool', () => {
+  let dataSerializer: DataSerializer;
+  let utilities: Utilities;
+  let decoration: Decoration;
+  let pointGroupDrawingCompareTool: PointGroupDrawingCompareTool;
+
+  beforeEach(() => {
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    pointGroupDrawingCompareTool = new PointGroupDrawingCompareTool(dataSerializer, utilities, decoration);
+
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    pointGroupDrawingCompareTool.initialize(ActiveCanvas.canvas);
+
+    ActiveTool.setDefaultTool();
+    ActiveMode.mode.name = MODES.select;
+    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+  });
+
+  afterEach(() => {
+    ActiveTool.setDefaultTool();
+    ActiveRun.run = [];
+  });
+
+  describe('onMouseUp', () => {
+
+    describe('if secondary button (right click) was pressed', () => {
+      it('should do nothing', () => {
+        const event = new MouseEvent('test', { button: 2 });
+        ActiveTool.tool.drawingCompare = false;
+        spyOn(fabric, 'loadSVGFromURL');
+        pointGroupDrawingCompareTool.onMouseUp({ e: event });
+        expect(fabric.loadSVGFromURL).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('if main button (left click) was pressed', () => {
+      it('should load Gps SVG Icon on canvas', () => {
+        const event = new MouseEvent('test', { button: 0 })
+        ActiveTool.tool.drawingCompare = true;
+        spyOn(fabric, 'loadSVGFromURL');
+        pointGroupDrawingCompareTool.onMouseUp({ e: event });
+        expect(fabric.loadSVGFromURL).toHaveBeenCalled();
+      });
+    });
+  });
+});

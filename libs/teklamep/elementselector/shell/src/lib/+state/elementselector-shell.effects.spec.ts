@@ -32,7 +32,8 @@ import {
   TrimbleIdState,
 } from './elementselector-shell.reducer';
 import { Store } from '@ngrx/store';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
@@ -203,6 +204,8 @@ describe('ElementSelectorEffects', () => {
         actions.changeDiscipline({ newDiscipline: 'test' }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
+        null,
       ],
       [
         actions.loadFittingsSuccess({
@@ -211,6 +214,8 @@ describe('ElementSelectorEffects', () => {
         }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
+        null,
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
@@ -224,30 +229,58 @@ describe('ElementSelectorEffects', () => {
           },
         ],
         actions.loadManufacturersSuccess(loadManufacturersResult),
+        false,
+        null,
+      ],
+      [
+        actions.changeFitting({ newFitting: 'test' }),
+        [
+          {
+            id: 'id_test',
+            name: 'test',
+            productLineList: [],
+            categories: undefined,
+            disabled: false,
+          },
+        ],
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        true,
+        'test',
       ]
     )
-    .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction) => {
-      actions$ = hot('-a', {
-        a: action,
-      });
-      const service = TestBed.inject(DataAccessMsdsService);
+    .it(
+      'loadManufacturers$',
+      (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
+        store.setState({
+          ...initialState,
+          EditComponent: {
+            ...initialState.EditComponent,
+            isComponentLoading: isComponentLoading,
+          },
+        });
+        spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
+        actions$ = hot('-a', {
+          a: action,
+        });
+        const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
 
-      spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
-        cold('b|', { b: getManufacturersAndProductLinesResult })
-      );
-      expect(esEffects.loadManufacturers$).toBeObservable(
-        hot('-a', {
-          a: expectedAction,
-        })
-      );
-    });
+        spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+          cold('b|', { b: getManufacturersAndProductLinesResult })
+        );
+        expect(esEffects.loadManufacturers$).toBeObservable(
+          hot('-a', {
+            a: expectedAction,
+          })
+        );
+      }
+    );
 
   it('loadManufacturers$ - throw error', () => {
     actions$ = hot('-a', {
       a: actions.changeFitting({ newFitting: 'test' }),
     });
 
-    const service = TestBed.inject(DataAccessMsdsService);
+    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
 
     spyOn(service, 'getManufacturersAndProductLines').and.returnValue(cold('#', {}, error));
 
@@ -375,7 +408,15 @@ describe('ElementSelectorEffects', () => {
   });
 
   using
-    .cases([null, 'Tee'], [{ attributeSets: { item: { data: { category: 'BEND' } } } }, 'bend'])
+    .cases(
+      [null, 'Tee'],
+      [
+        UserConfig.UseTopazV3
+          ? { product: { class: 'Elbow', type: '-' } }
+          : { attributeSets: { item: { data: { category: 'BEND' } } } },
+        'bend',
+      ]
+    )
     .it('loadFittings$', (editComponent, expectedNewFitting) => {
       actions$ = hot('-a', {
         a: actions.initializeFilters({ editComponent }),
@@ -444,7 +485,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.loadToBeEditedComponent({ id: 'test' }),
     });
 
-    const service = TestBed.inject(DataAccessMsdsService);
+    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 
@@ -470,11 +511,11 @@ describe('ElementSelectorEffects', () => {
         }),
       });
 
-      const service = TestBed.inject(DataAccessMsdsService);
+      const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
       const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
-
+      
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.loadToBeEditedComponentSuccess({
@@ -491,11 +532,11 @@ describe('ElementSelectorEffects', () => {
       }),
     });
 
-    const service = TestBed.inject(DataAccessMsdsService);
+    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService): TestBed.inject(DataAccessMsdsService);
     const utilService = TestBed.inject(UtilsService);
     spyOn(service, 'getProductById').and.returnValue(of(product));
     spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
-
+    
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-a', {
         a: actions.loadToBeEditedComponentFail({

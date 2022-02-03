@@ -18,6 +18,7 @@ import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-mod
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffCreateCustomItemComponent } from '../../components/takeoff-create-custom-item/takeoff-create-custom-item.component';
+import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('CustomItemsOverviewComponent', () => {
   beforeEach(
@@ -33,6 +34,7 @@ describe('CustomItemsOverviewComponent', () => {
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
         toggleManageWbsSlider: () => {},
+        featureReplaceLineItem$: of(),
       });
 
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -49,6 +51,7 @@ describe('CustomItemsOverviewComponent', () => {
           MockComponent(TakeoffAddItemComponent),
           MockComponent(CustomItemGridComponent),
           MockComponent(ManageExtendedWbsComponent),
+          MockComponent(TakeoffReplaceItemComponent),
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
@@ -612,6 +615,44 @@ describe('CustomItemsOverviewComponent', () => {
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
       expect(customItemsGrid.dataSource).toEqual(dataSource);
+    });
+  });
+
+  describe('Replace custom item', () => {
+    it('should open the replace item panel when there is a selection for replace', () => {
+      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+      const stateService = TestBed.inject(StateService);
+      (stateService as any).featureReplaceLineItem$ = of(true);
+      const customItemGrid = fixture.debugElement
+        .query(By.directive(CustomItemGridComponent))
+        .injector.get(CustomItemGridComponent);
+
+      // Act
+      customItemGrid.replaceSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+
+      expect(replacePanel.isOpen).toBeTruthy();
+    });
+
+    it('should set the item for replace on the replace custom item panel', () => {
+      const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+      const customItemGrid = fixture.debugElement
+        .query(By.directive(CustomItemGridComponent))
+        .injector.get(CustomItemGridComponent);
+
+      // Act
+      customItemGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      fixture.detectChanges();
+
+      const replacePanel = fixture.debugElement
+        .query(By.directive(TakeoffReplaceItemComponent))
+        .injector.get(TakeoffReplaceItemComponent);
+
+      expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
     });
   });
 });

@@ -9,10 +9,9 @@ import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
   providedIn: 'root',
 })
 export class ProjectsFacade {
+  constructor(protected store: Store<ProjectsPartialState>) {}
 
-  constructor(private store: Store<ProjectsPartialState>) {}
-
-  connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId)
+  connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
@@ -20,30 +19,30 @@ export class ProjectsFacade {
   selectedProjectUsers$ = this.store.select(projectsQuery.getSelectedProjectUsers);
 
   loadCustomerProjects(accountId: string) {
-    this.store.dispatch(ProjectsActions.loadProjects({accountId}));
+    this.store.dispatch(ProjectsActions.loadProjects({ accountId }));
   }
 
   loadUsersForProject(projectId: string) {
-    this.store.dispatch(ProjectsActions.loadUsersForProject({projectId}))
+    this.store.dispatch(ProjectsActions.loadUsersForProject({ projectId }));
   }
 
   setCustomersConnectLicenseId(accountId: string, productSku: string) {
-    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({accountId, productSku}));
+    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseId({ accountId, productSku }));
   }
 
-  createProject(config: SaveProjectConfig){
+  createProject(config: SaveProjectConfig) {
     this.store.dispatch(ProjectsActions.createProject(config));
   }
 
-  editProject(config: SaveProjectConfig){
+  editProject(config: SaveProjectConfig) {
     this.store.dispatch(ProjectsActions.editProject(config));
   }
 
-  deleteProject(projectId){
+  deleteProject(projectId) {
     this.store.dispatch(ProjectsActions.deleteProject(projectId));
   }
 
-  selectProject(projectId){
+  selectProject(projectId) {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 

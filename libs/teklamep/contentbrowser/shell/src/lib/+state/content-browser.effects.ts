@@ -11,6 +11,7 @@ import * as contentBrowserActions from './content-browser.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { ContentDataService, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Router } from '@angular/router';
+import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserEffects {
@@ -97,6 +98,113 @@ export class ContentBrowserEffects {
     )
   );
 
+  changeEditEntity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.initializeEditMode),
+      switchMap(async (action) => {
+        const editEntity = await this.contentDataService.getComponentById(action.trimbleId).toPromise();
+        return contentBrowserActions.changeEditEntity({ editEntity });
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
+    )
+  );
+
+  selectPropertiesFromEditEntity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.changeEditEntity),
+      switchMap(async (action) =>
+        contentBrowserActions.loadBreadcrumbsForDirectRouting({
+          discipline: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.TradeDisciplinesPath
+          ),
+          componentGroup: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.ComponentGroupPath
+          ),
+          productType: this.contentDataService.getProperty(
+            action.editEntity,
+            ComponentPropertyPathConstants.ProductTypePath
+          ),
+        })
+      ),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
+    )
+  );
+
+  loadBreadcrumbsForDirectRouting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.loadBreadcrumbsForDirectRouting),
+      switchMap(async (action) =>
+        contentBrowserActions.changeFilterPropertiesForDirectRouting({
+          filters: {
+            manufacturers: [],
+            discipline: action.discipline,
+            componentGroup: action.componentGroup,
+            productType: action.productType,
+            additionalFilters: [],
+          },
+        })
+      )
+    )
+  );
+
+  loadBreadcrumbsDataForDirectRouting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.changeFilterPropertiesForDirectRouting),
+      switchMap(async (action) => {
+        const disciplinesAndManufacturersRequest = this.contentDataService.getInitialData();
+        const componentGroupHeadingsList = [this.contentDataService.discipline, action.filters.discipline];
+        const componentGroupsRequest =
+          this.contentDataService.getManufacturerOrDisciplineFilteredList(componentGroupHeadingsList);
+        const productTypesHeadingsList = [...componentGroupHeadingsList, action.filters.componentGroup];
+        const productTypesRequest = this.contentDataService.getComponentGroupFilteredList(productTypesHeadingsList);
+        const [disciplinesAndManufacturers, componentGroups, productTypes] = await Promise.all([
+          disciplinesAndManufacturersRequest,
+          componentGroupsRequest,
+          productTypesRequest,
+        ]);
+        const breadcrumbsData = disciplinesAndManufacturers;
+        disciplinesAndManufacturers
+          .find((item) => item.filterHeading === this.contentDataService.discipline)
+          .children.find((item) => item.filterHeading === action.filters.discipline).children = componentGroups;
+        componentGroups.find((item) => item.filterHeading === action.filters.componentGroup).children = productTypes;
+        return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
+          selectionElementChildren: breadcrumbsData,
+        });
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
+    )
+  );
+
+  loadBreadcrumbsSelectedFiltersForDirectRouting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess),
+      withLatestFrom(this.contentBrowserFacade.filterProperties$),
+      switchMap(async ([action, filterProperties]) => {
+        const disciplineSearchFilterCategory = action.selectionElementChildren
+          .find((item) => item.id === this.contentDataService.disciplineId)
+          .children.find((item) => item.filterHeading === filterProperties.discipline);
+
+        const componentGroupSearchFilterCategory = disciplineSearchFilterCategory.children.find(
+          (item) => item.filterHeading === filterProperties.componentGroup
+        );
+        const productTypeSearchFilterCategory = componentGroupSearchFilterCategory.children.find(
+          (item) => item.filterHeading === filterProperties.productType
+        );
+        const selectedFilters = [
+          this.contentDataService.disciplineId,
+          disciplineSearchFilterCategory.id,
+          componentGroupSearchFilterCategory.id,
+          productTypeSearchFilterCategory.id,
+        ];
+        return contentBrowserActions.updateSelectedFilters({
+          selection: selectedFilters,
+        });
+      })
+    )
+  );
+
   changeSelectedLevel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
@@ -145,29 +253,4 @@ export class ContentBrowserEffects {
     }
     return headingsList;
   }
-
-  loadFilterSubCategoriesSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(contentBrowserActions.loadFilterSubCategoriesSuccess),
-      withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      switchMap(([_, selectedFilters]) => {
-        if (selectedFilters.length === 0) {
-          return EMPTY;
-        }
-
-        // Auto-select single child
-        const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
-        if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length === 1) {
-          const selectedIds = selectedFilters.map((sfc) => sfc.id);
-          selectedIds.push(lastSelectedFilter.children[0].id);
-          return [
-            contentBrowserActions.updateSelectedFilters({
-              selection: selectedIds,
-            }),
-          ];
-        }
-        return EMPTY;
-      })
-    )
-  );
 }
