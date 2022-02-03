@@ -782,34 +782,66 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  it('should replace the EstimateLineItem', () => {
-    const selectedLineItem: EstimateLineItem = {
-      id: '345667',
-      catalog: Catalog.Luckins,
-      catalogNumber: '12345',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemId: '1',
-      itemDescription: 'Test description',
-      itemType: 'itemType',
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: 'test manufacturer',
-      material: ' ',
-      netPrice: 0,
-      origin: Origin.Manual,
-      priceTotal: 0,
-      priceLaborUnit: 100,
-      priceLaborUnitDisplayValue: '100',
-      sizeString: 'No Size',
-      sizes: [],
-      unitPrice: 123.89,
-      quantity: 0,
-      wbsMetadata: {},
-      isAssembly: false,
-    };
+  [true, false].forEach((isReplaceAllEnabled) =>
+    it('should replace the EstimateLineItem', () => {
+      const selectedLineItem: EstimateLineItem = {
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: false,
+      };
 
-    const itemToReplaceId = '123456';
+      const requestData = {
+        itemToReplaceId: '123456',
+        itemId: '2',
+        selectedLineItem: selectedLineItem,
+        sizeString: '2',
+        isReplaceAllEnabled: isReplaceAllEnabled,
+      };
+
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceEstimateLineItem(requestData).subscribe();
+
+      const request = httpTestingController.expectOne(
+        'http://estimatelineitem.service/estimatelineitem/records/replace'
+      );
+      expect(selectedLineItem.id).toEqual(null);
+      expect(request.request.method).toEqual('PUT');
+      expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
+      expect(request.request.body.substituteItem).toEqual(requestData.selectedLineItem);
+      expect(request.request.body.sizeString).toEqual(requestData.sizeString);
+      expect(request.request.body.itemId).toEqual(requestData.itemId);
+    })
+  );
+
+  it('should get the count of estimate line items when the size is not null', () => {
+    const estimateId = '1234';
+    const lineItemId = '1';
+    const sizeString = "1/2";
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
@@ -817,14 +849,42 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.replaceEstimateLineItem(itemToReplaceId, selectedLineItem).subscribe();
+    let emittedResult = null;
+    subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => emittedResult = result);
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records/replace');
-    expect(selectedLineItem.id).toEqual(null);
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body.itemToReplaceId).toEqual(itemToReplaceId);
-    expect(request.request.body.substituteItem).toEqual(selectedLineItem);
+    const request = httpTestingController.expectOne(
+      `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`
+    );
+
+    expect(request.request.method).toEqual('GET');
+    request.flush('true');
+    expect(emittedResult).toBeTruthy();
   });
+
+  [null, undefined].forEach((size) =>
+    it('should get the count of estimate line items when the size is null or undefined', () => {
+      const estimateId = '1234';
+      const lineItemId = '1';
+      const sizeString = size;
+
+      const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      let emittedResult = null;
+      subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => (emittedResult = result));
+
+      const request = httpTestingController.expectOne(
+        `http://estimatelineitem.service/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
+      );
+
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    })
+  );
 
   describe('createMultipleEstimateLineItems', () => {
     it('should make a request to create multiple EstimateLineItem items', () => {
