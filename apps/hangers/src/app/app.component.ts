@@ -2,9 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Component({
@@ -12,8 +11,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit, OnDestroy {
-  private unsubscribe = new Subject();
+export class AppComponent implements OnInit {
 
   constructor(
     private translocoService: TranslocoService,
@@ -23,10 +21,6 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     let language = this.getUILanguage()
     this.translocoService.setActiveLang(language);
-  }
-
-  ngOnDestroy(): void {    
-    this.unsubscribe.next();
   }
 
   getUILanguage(): string {
