@@ -92,6 +92,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
+    this.enableStyles$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
+    );
     this.enableLayers$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
     );
@@ -112,7 +115,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       pluck('showVerticalLength'));
     this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showPointText'));
-
+  
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if(stylesEnabled) {
