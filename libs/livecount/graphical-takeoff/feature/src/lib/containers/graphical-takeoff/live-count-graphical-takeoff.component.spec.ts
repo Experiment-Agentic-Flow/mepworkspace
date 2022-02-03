@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let component: LiveCountGraphicalTakeoffComponent;
@@ -15,15 +16,13 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       cancelCurrentTakeoff: () => {}
     });
 
-    const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
-      saveAnnotations: (annotations) => {}
-    });
+    const annotationsFacadeStub = MockService(AnnotationsFacade);
 
     await TestBed.configureTestingModule({
       declarations: [ LiveCountGraphicalTakeoffComponent ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
       ]
     })
     .compileComponents();
@@ -67,8 +66,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   
   describe('updateAnnotationGroup', () => {
     it('should call graphicalTakeoff.saveAnnotations with the annotationGroup', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
       const updateGroup = <any>{ 
         annotations: [
           { takeoffId: 'test-takeoff-id' }
@@ -76,14 +75,14 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       };
       component.updateAnnotationGroup({annotationGroup: updateGroup, quantity: null});
   
-      expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalledWith(updateGroup);
+      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(updateGroup);
     });
   });
 
   describe('saveLinkedAnnotationObjects', () => {
     it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
       const updateGroup = <any>{ 
         annotations: [
           { takeoffId: 'test-takeoff-id' }
@@ -91,7 +90,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       };
       component.saveLinkedAnnotationObjects(updateGroup);
   
-      expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalledWith(updateGroup);
+      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(updateGroup);
     });
   })
 });
