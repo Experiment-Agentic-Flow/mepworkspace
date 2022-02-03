@@ -169,5 +169,15 @@
   "subJob": {
     "selectSubJob": "Select Sub Job",
     "continueWithMasterJob": "Continue with Master Job"
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    }
   }
 }
