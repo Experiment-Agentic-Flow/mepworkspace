@@ -1,5 +1,6 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
+import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -23,32 +24,37 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
-    let pCoords: { x: number; y: number };
 
-    if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-      const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-      pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-    } else {
-      pCoords = this.canvas.getPointer(event.e);
-    }
+    const currentPoints = ActiveCanvas.canvas.getObjects();
+    const pointsForThisStep = currentPoints.filter(point => point.name === ActiveCanvas.manualAlignStep);
 
-    const svgPath = ActiveTool.tool.pointStyleSVG;
+    if (pointsForThisStep.length < 2) {
+      let pCoords: { x: number; y: number };
 
-    fabric.loadSVGFromURL(svgPath, (objects) => {
-      const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-      point.scaleToWidth(25);
-      point.scaleToHeight(25);
+      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
+        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
+        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
+      } else {
+        pCoords = ActiveCanvas.canvas.getPointer(event.e);
+      }
 
-      this.canvas.add(point);
-      this.objectsToSave.push(point);
-      ActiveRun.run = this.objectsToSave;
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
-        type: 'notify',
-        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      const svgPath = ActiveTool.tool.pointStyleSVG;
+
+      fabric.loadSVGFromURL(svgPath, (objects) => {
+        const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+        point.scaleToWidth(25);
+        point.scaleToHeight(25);
+        point.name = ActiveCanvas.manualAlignStep;
+        ActiveCanvas.canvas.add(point);
+        pointsForThisStep.push(point);
+        CallbackHandler.invoke({
+          name: Constants.CALLBACK.getCurrentRunCallBack,
+          type: 'notify',
+          data: { currentRun: this.dataSerializer.serializeAllObjects(pointsForThisStep) },
+        });
+        ActiveCanvas.canvas.requestRenderAll();
       });
-      this.canvas.requestRenderAll();
-    });
+    }
   }
 
   onKeyDown(event) {
