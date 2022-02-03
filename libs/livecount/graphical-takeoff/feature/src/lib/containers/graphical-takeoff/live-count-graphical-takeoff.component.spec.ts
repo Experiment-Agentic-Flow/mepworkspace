@@ -5,12 +5,14 @@ import { MockService } from 'ng-mocks';
 
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
 
   beforeEach(async () => {
+    const navigationFacadeStub = MockService(NavigationFacade);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {}
     });
@@ -24,6 +26,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ]
     })
     .compileComponents();
@@ -94,4 +97,35 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalledWith(updateGroup);
     });
   })
+
+  describe('onActivateDrawingCompareMode()', () => {
+    it('should activate drawing compare mode, configure the drawings to use, and hide the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
+
+      component.onActivateDrawingCompareMode(drawings);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawings);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onDeactivateDrawingCompareMode()', () => {
+    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode();
+
+      expect(component.isDrawingCompareMode).toBe(false);
+      expect(component.drawingCompareConfig).toBeFalsy();
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+  });
 });
