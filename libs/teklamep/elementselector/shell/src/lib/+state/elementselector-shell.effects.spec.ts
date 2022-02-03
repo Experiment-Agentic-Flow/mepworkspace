@@ -32,7 +32,7 @@ import {
   TrimbleIdState,
 } from './elementselector-shell.reducer';
 import { Store } from '@ngrx/store';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
@@ -203,6 +203,8 @@ describe('ElementSelectorEffects', () => {
         actions.changeDiscipline({ newDiscipline: 'test' }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
+        null
       ],
       [
         actions.loadFittingsSuccess({
@@ -211,6 +213,8 @@ describe('ElementSelectorEffects', () => {
         }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        false,
+        null,
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
@@ -224,9 +228,34 @@ describe('ElementSelectorEffects', () => {
           },
         ],
         actions.loadManufacturersSuccess(loadManufacturersResult),
+        false,
+        null,
+      ],
+      [
+        actions.changeFitting({ newFitting: 'test' }),
+        [
+          {
+            id: 'id_test',
+            name: 'test',
+            productLineList: [],
+            categories: undefined,
+            disabled: false,
+          },
+        ],
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
+        true,
+        'test'
       ]
     )
-    .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction) => {
+    .it('loadManufacturers$', (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
+      store.setState({
+        ...initialState,
+        EditComponent: {
+          ...initialState.EditComponent,
+          isComponentLoading: isComponentLoading,
+        },
+      });
+      spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
       actions$ = hot('-a', {
         a: action,
       });

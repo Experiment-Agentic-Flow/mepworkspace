@@ -1,12 +1,15 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { ProjectsResolverService } from '@hcworkspace/cxui/procurement-projects/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { menuType } from './menu/menu-type';
 import { RedirectGuard } from './services/redirect.guard';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { AccessGuard } from './services/guards/access.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -47,7 +50,8 @@ const routes: Routes = [
     path: 'projects',
     loadChildren: () =>
     import('@hcworkspace/cxui/procurement-projects/feature').then((m) => m.CxuiProcurementProjectsFeatureModule),
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -56,7 +60,7 @@ const routes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
@@ -84,15 +88,14 @@ const routes: Routes = [
     },
   },
   {
-    path: 'eula',
-    loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    path: 'apiError',
+    component: ApierrorComponent,
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
+        isApplicationIconInteractive: true,
         isGainsightHidden: true,
-        isUserSettingsHidden: true,
+        isUserSettingsHidden: false,
       },
       isSidebarShown: false,
     },

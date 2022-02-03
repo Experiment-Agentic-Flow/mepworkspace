@@ -9,25 +9,36 @@ import { MEPTemplateDirective } from './components/mep-grid/templates/mep-templa
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxCheckBoxModule, DxContextMenuModule, DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
+import {
+  DxCheckBoxModule,
+  DxContextMenuModule,
+  DxDataGridModule,
+  DxListModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { MEPColumnPickerComponent } from './components/column-picker/column-picker.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
+import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
 
 @NgModule({
   imports: [
     CommonModule,
     DxDataGridModule,
+    DxListModule,
+    DxSelectBoxModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepToolbarModule,
     DxContextMenuModule,
     DxCheckBoxModule,
     DxScrollViewModule,
-    SharedUserInterfaceMepInfographicModule
+    SharedUserInterfaceMepInfographicModule,
   ],
-  declarations:[
+  declarations: [
     MEPGridComponent,
     MEPGridOptionsDirective,
     MEPTemplateDirective,
@@ -35,23 +46,20 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CommonCellTemplatesComponent,
     ContentHostDirective,
     MEPCellNotificationDirective,
-    MEPColumnPickerComponent
+    MEPColumnPickerComponent,
+    GroupingSelectionComponent,
+    GroupItemSelectorComponent,
   ],
-  exports:[
-    MEPGridComponent,
-    MEPTemplateDirective,
-    MEPCellNotificationDirective,
-  ],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: featureScopeName,
-        loader: featureScopeLoader
+        loader: featureScopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
-export class SharedUserInterfaceMepGridModule {
-}
+export class SharedUserInterfaceMepGridModule {}

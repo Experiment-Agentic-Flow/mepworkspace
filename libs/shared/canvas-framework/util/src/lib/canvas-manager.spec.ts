@@ -58,6 +58,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -308,6 +309,7 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
+        jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
@@ -407,6 +409,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = false;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -430,6 +433,7 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
@@ -1751,7 +1755,7 @@ describe('CanvasManager', () => {
 
         expect(Decoration.drawLink).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(false);
+        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
       });
 

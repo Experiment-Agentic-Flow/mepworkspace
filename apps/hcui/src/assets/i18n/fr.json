@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Groupement d'articles",
-      "addGrouping": "Ajouter un groupement",
-      "clearAll": "Tout effacer",
       "drawing": "Dessin",
       "system": "Système",
       "itemType": "Type d'article",
@@ -763,7 +760,8 @@
       "replaceItemTooltip": "Pour remplacer un article, sélectionnez d'abord une taille d'article",
       "selectSizePlaceholder": "Sélectionner la taille",
       "successReplace": "Remplacement réussi du ou des article(s)",
-      "failedReplace": "Erreur lors du remplacement du ou des article(s)"
+      "failedReplace": "Erreur lors du remplacement du ou des article(s)",
+      "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"

@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/shared/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem, DRAFT, SubJob } from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -377,7 +377,7 @@ describe('Estimates Reducer', () => {
     expect(result.isActionResultSuccessfull).toBeTruthy();
   });
 
-  it('should set selectedPhysicalDrawingId to null on selectEstimate', () => {
+  it('should set selectedPhysicalDrawingId and selectedSubJob to null on selectEstimate', () => {
     const state = {
       estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
@@ -385,6 +385,7 @@ describe('Estimates Reducer', () => {
     const result = reducer(<any>state, EstimateActions.selectEstimate({ id: 'id1' }));
 
     expect(result.selectedPhysicalDrawingId).toBeNull();
+    expect(result.selectedSubJob).toBeNull();
   });
 
   it('should set estimateLaborChangeSaving to false on loadEstimates', () => {
@@ -490,5 +491,27 @@ describe('Estimates Reducer', () => {
 
     expect(result.isSpinnerVisible).toBeFalsy();
     expect(result.isActionResultSuccessfull).toBeFalsy();
+  });
+
+  it('should set selectSubJob to subJob on selectSubJob', () => {
+    const subJob: SubJob = { id: '1', name: 'sub job 1' };
+    const state = {
+      selectedSubJob: subJob,
+    };
+
+    const result = reducer(<any>state, EstimateActions.selectSubJob({ subJob }));
+
+    expect(result.selectedSubJob).toBe(subJob);
+  });
+
+  it('should set clearSelectedSubJob to subJob on clearSelectedSubJob', () => {
+    const subJob: SubJob = { id: '1', name: 'sub job 1' };
+    const state = {
+      selectedSubJob: subJob,
+    };
+
+    const result = reducer(<any>state, EstimateActions.clearSelectedSubJob());
+
+    expect(result.selectedSubJob).toBeNull();
   });
 });

@@ -41,15 +41,8 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Available:
         return 'available';
-
-      case DistributorStatus.ContractorRequested:
-        return 'requested';
-
-      case DistributorStatus.AuthorizedForApproval:
-        return 'authorized';
-
       default:
-        return 'unknownStatus';
+        return 'unknown';
     }
   };
 
@@ -66,12 +59,6 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Available:
         return DistributorStatusColors.Available;
-
-      case DistributorStatus.ContractorRequested:
-        return undefined;
-
-      case DistributorStatus.AuthorizedForApproval:
-        return undefined;
     }
   };
 
@@ -83,8 +70,6 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Submitted:
       case DistributorStatus.Available:
-      case DistributorStatus.ContractorRequested:
-      case DistributorStatus.AuthorizedForApproval:
         return 'black';
     }
   };
