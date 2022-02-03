@@ -92,13 +92,16 @@ export class EstimateLineItemService {
     );
   }
 
-  replaceEstimateLineItem(itemToReplaceId: string, selectedLineItem: EstimateLineItem) {
+  replaceEstimateLineItem(requestData) {
     //set the id of the selectedLineItem with null because because its not used for replacement on server
-    selectedLineItem.id = null;
+    requestData.selectedLineItem.id = null;
 
     const request = {
-      itemToReplaceId: itemToReplaceId,
-      substituteItem: selectedLineItem
+      isReplaceAllEnabled: requestData.isReplaceAllEnabled,
+      itemId: requestData.itemId,
+      itemToReplaceId: requestData.itemToReplaceId,
+      sizeString: requestData.sizeString,
+      substituteItem: requestData.selectedLineItem,
     };
 
     return this.httpClient.put(
@@ -106,6 +109,19 @@ export class EstimateLineItemService {
       request,
       this.headers
     );
+  }
+
+  getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
+    if(sizeString != null) {
+      return this.httpClient.get<number>(
+        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`,
+        this.headers
+      )
+    }
+    return this.httpClient.get<number>(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`,
+      this.headers
+    )
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
@@ -239,7 +255,6 @@ export class EstimateLineItemService {
   }
 
   private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
-    const priceLaborUnit = contentItem.priceLaborUnit === undefined ? '' : contentItem.priceLaborUnit.toString() + ' ';
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,

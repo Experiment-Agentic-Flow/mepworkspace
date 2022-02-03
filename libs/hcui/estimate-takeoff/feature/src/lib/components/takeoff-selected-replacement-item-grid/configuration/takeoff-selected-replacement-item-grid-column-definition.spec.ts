@@ -5,6 +5,7 @@ import {
   ReplaceSizeHeaderCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ReplaceSizeCellTemplateComponent } from '../../templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
 
@@ -50,6 +51,10 @@ describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
           customHeaderCellTemplate: {
             templateName: 'replaceSizeHeaderCellTemplate',
             component: ReplaceSizeHeaderCellTemplateComponent,
+          },
+          customCellTemplate: {
+            templateName: 'replaceSizeCellTemplate',
+            component: ReplaceSizeCellTemplateComponent,
           },
           customEditCellTemplate: {
             templateName: 'replaceSizeEditCellTemplate',

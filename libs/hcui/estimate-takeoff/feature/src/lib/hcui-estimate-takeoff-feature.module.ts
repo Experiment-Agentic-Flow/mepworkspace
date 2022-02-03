@@ -9,7 +9,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { DxButtonModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -36,6 +36,7 @@ import { CustomItemsOverviewComponent } from './components/custom-items-overview
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
+import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -126,7 +127,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxNumberBoxModule,
     SharedUiModule,
     SharedDrawingsFeatureModule,
-    DxTooltipModule
+    DxTooltipModule,
+    DxCheckBoxModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -144,6 +146,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffItemToReplaceGridComponent,
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
+    ReplaceSizeCellTemplateComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
@@ -153,7 +156,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAddItemComponent,
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
-    CustomItemsOverviewComponent
+    CustomItemsOverviewComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

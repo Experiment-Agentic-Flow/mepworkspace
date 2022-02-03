@@ -4,16 +4,22 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 import { AutoAlignCompleteToastComponent } from '../../components/auto-align-complete-toast/auto-align-complete-toast.component';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
+  let annotationsFacade: AnnotationsFacade;
+  let toolsProvider: ToolsProvider;
 
   beforeEach(waitForAsync(() => {
     canvasManager = MockService(CanvasManager);
+    annotationsFacade = MockService(AnnotationsFacade);
+    toolsProvider = MockService(ToolsProvider);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -21,11 +27,14 @@ describe('CompareDrawingsBaseComponent', () => {
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(AutoAlignCompleteToastComponent),
-        MockComponent(CanvasComponent)
+        MockComponent(CanvasComponent),
+        MockComponent(DrawingViewToolbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CanvasManager, useValue: canvasManager }
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: ToolsProvider, useValue: toolsProvider }
       ]
     })
     .compileComponents();
@@ -74,12 +83,14 @@ describe('CompareDrawingsBaseComponent', () => {
     it('should set isInManualAlignMode to true and activate manual align mode', fakeAsync(() => {
       component.isInManualAlignMode = false;
       spyOn(canvasManager, 'activateManualAlignmentMode');
+      spyOn(component, 'onToolSelected');
 
       component.onActivateManualAlignMode();
       flush();
 
       expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
       expect(component.isInManualAlignMode).toBe(true);
+      expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
     }));
   });
 
@@ -94,4 +105,45 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(component.isInManualAlignMode).toBe(false);
     });
   });
+
+  describe('onToolSelected', () => {
+    it('should set the activeCommand on tool selection', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
+  
+      component.onToolSelected(command);
+
+      expect(addCanvasCommandSpy).toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(command);
+    });
+  
+    it('should do nothing if the command is falsy', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      const oldActiveCommand = <any>{ executeImmediately: true };
+      component.activeCommand = oldActiveCommand;
+  
+      component.onToolSelected(null);
+      
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(oldActiveCommand);
+    });
+  });
+
+  describe('onNotifyUser', () => {
+    const eventWithCurrentRunData = { data: { currentRun: <any>[{id: '1'}, {id: '2'}] } };
+
+    it('should update the annotations when points are placed on the canvas and enable the next button on the toast', () => {
+      component.onNotifyUser(eventWithCurrentRunData);
+      expect(component.annotations.length).toBeGreaterThan(1);
+    });
+
+    it('should not update annotations when points are not placed on the canvas and disable the next button on the toast', () => {
+      component.onNotifyUser(<any>{});
+      expect(component.annotations.length).toEqual(0);
+    });
+
+  });
+
 });

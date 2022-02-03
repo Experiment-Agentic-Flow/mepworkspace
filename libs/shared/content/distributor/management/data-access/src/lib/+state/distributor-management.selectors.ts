@@ -9,15 +9,7 @@ const getApprovedDistributors = createSelector(getMyDistributors, (distributors)
   distributors.filter((distributor) => distributor.status === DistributorStatus.Approved)
 );
 
-const getIsDeleteDistributorSuccess = createSelector(
-  getMyDistributorsState,
-  (state) => state.isDeleteDistributorSuccess
-);
-const getIsDeleteDistributorFailed = createSelector(getMyDistributorsState, (state) => state.isDeleteDistributorFailed);
-
 export const myDistributorsQuery = {
   getMyDistributors,
   getApprovedDistributors,
-  getIsDeleteDistributorSuccess,
-  getIsDeleteDistributorFailed,
 };

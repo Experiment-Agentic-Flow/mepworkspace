@@ -1,5 +1,10 @@
 {
   "toolbar": {
     "showHideColumns": "Afficher ou masquer les colonnes"
+  },
+  "grouping": {
+    "groupings": "Groupements",
+    "addGrouping": "Ajouter un groupement",
+    "clearAll": "Tout effacer"
   }
 }
