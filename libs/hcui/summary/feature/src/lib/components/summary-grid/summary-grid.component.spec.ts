@@ -1331,10 +1331,13 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
+    let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
+      stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimateId$ = of('estimate-id-1');
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -1342,7 +1345,7 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[2];
     });
 
-    it('should hide get prices button if feature flag not enabled', () => {
+    it('should hide get prices button if feature flag not enabled for NA Mechanical', () => {
       let emit: boolean;
       getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
       supplierPricingEnabledSubject.next(false);
@@ -1350,12 +1353,66 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
-    it('should not hide get prices button if feature flag enabled', () => {
+    it('should not hide get prices button if feature flag enabled for NA Mechanical', () => {
       let emit: boolean;
       getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
       supplierPricingEnabledSubject.next(true);
 
       expect(emit).toEqual(false);
+    });
+
+    it('should hide get prices button if feature flag not enabled for UK', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(false);
+      contentViewTypeSubject.next(ContentViewType.UK);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not hide get prices button if feature flag enabled for UK', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(true);
+      contentViewTypeSubject.next(ContentViewType.UK);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show get prices button when feature flag enabled for NA Electrical', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(true);
+      contentViewTypeSubject.next(ContentViewType.NAElectrical);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show get prices button even if feature flag not enabled for NA Electrical', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(false);
+      contentViewTypeSubject.next(ContentViewType.NAElectrical);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should hide get prices button if feature flag not enabled for Swiss', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(false);
+      contentViewTypeSubject.next(ContentViewType.Swiss);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should hide get prices button even if feature flag enabled for Swiss', () => {
+      let emit: boolean;
+      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      supplierPricingEnabledSubject.next(true);
+      contentViewTypeSubject.next(ContentViewType.Swiss);
+
+      expect(emit).toEqual(true);
     });
 
     it('should disable get prices button if no row selected from the grid', () => {
