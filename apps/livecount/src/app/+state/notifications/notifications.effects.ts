@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -17,9 +16,10 @@ import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import { combineLatest, merge, of } from 'rxjs';
 import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { NotificationMessage } from './models/notification-message';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import { NotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
+import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
 @Injectable()
@@ -27,6 +27,7 @@ export class NotificationEffects {
   constructor(
     private actions$: Actions<HubAction>,
     private mepAuthenticationFacade: MepAuthenticateFacade,
+    private notificationsHandler: NotificationsHandler,
     notificationsSender: NotificationsSender,
     store: Store<any>
   ) {
@@ -40,11 +41,12 @@ export class NotificationEffects {
       ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
       mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
-          map((message: string) => {
-            // TODO : tbd how to handle actions from estimating
-            const payload = JSON.parse(message) as NotificationMessage;
+          map((strMessage: string) => {
+            const message = JSON.parse(strMessage) as NotificationMessage;
 
-            return NotificationsActions.receivedMessage(payload);
+            this.notificationsHandler.handle(message);
+
+            return NotificationsActions.receivedMessage(message);
           })
         );
 
