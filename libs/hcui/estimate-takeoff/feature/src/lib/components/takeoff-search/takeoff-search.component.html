@@ -7,7 +7,7 @@
   ></mep-content-search>
 
   <mep-takeoff-item
-    *ngIf="(showAddTakeoffPanel$ | async) && !(isLengthCountAssemblies$ | async)"
+    *ngIf="(showAddTakeoffPanel$ | async) && !(isLengthCountAssembliesEnabled$ | async)"
     id="takeoffItem"
     [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"
@@ -24,7 +24,7 @@
   ></mep-takeoff-item>
 
   <mep-takeoff-add-assembly
-    *ngIf="(showAddTakeoffPanel$ | async) && (isLengthCountAssemblies$ | async)"
+    *ngIf="(showAddTakeoffPanel$ | async) && (isLengthCountAssembliesEnabled$ | async)"
     id="takeoffItem"
     [isOpen]="showAddTakeoffPanel$ | async"
     [panelHeight]="'calc(100% - 86px)'"
