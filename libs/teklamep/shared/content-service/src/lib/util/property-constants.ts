@@ -90,19 +90,19 @@ export class ComponentPropertyPathConstants {
     contributorName: null,
   };
   static ProductClassPath: PropertyPath = {
-    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductClass}`,
+    path: `${ComponentPropertyPathConstants.baseProductPath}class`,
     contributorName: null,
   };
   static ProductLinePath: PropertyPath = {
-    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductLine}`,
+    path: `${ComponentPropertyPathConstants.baseProductPath}line`,
     contributorName: null,
   };
   static ProductNamePath: PropertyPath = {
-    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductName}`,
+    path: `${ComponentPropertyPathConstants.baseProductPath}name`,
     contributorName: null,
   };
   static ProductTypePath: PropertyPath = {
-    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductType}`,
+    path: `${ComponentPropertyPathConstants.baseProductPath}type`,
     contributorName: null,
   };
   static ContinentCodePath: PropertyPath = {
