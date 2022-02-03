@@ -761,7 +761,8 @@
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
       "selectSizePlaceholder": "Abmessung auswählen",
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
-      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
+      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
