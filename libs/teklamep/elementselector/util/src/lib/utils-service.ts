@@ -89,6 +89,8 @@ export class UtilsService {
   }
 
   getValidEditComponent(editComponent: any): Observable<any> {
+    this.service = this.msdsService;
+    
     if (!editComponent) {
       return EMPTY;
     }
