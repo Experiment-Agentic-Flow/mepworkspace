@@ -52,6 +52,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  isLengthCountAssemblies$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -114,6 +115,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
