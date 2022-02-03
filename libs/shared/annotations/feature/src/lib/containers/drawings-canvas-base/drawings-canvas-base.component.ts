@@ -34,6 +34,8 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -125,6 +127,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
+  private selectedSubJob: SubJob;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -187,7 +190,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private estimateFacade: EstimatesFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -342,15 +346,36 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      this.annotationGroups = annotationGroups;
-      this.isMergeToastShown = false;
-      this.updateAnnotationFilterCategories();
-      if (this.drawingChanged) {
-        this.setDefaultAnnotationFilterState();
-      }
-      this.onAnnotationFilterChange({ state: this.annotationFilterState });
-    });
+    // this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+    //   this.annotationGroups = annotationGroups;
+    //   this.isMergeToastShown = false;
+    //   this.updateAnnotationFilterCategories();
+    //   if (this.drawingChanged) {
+    //     this.setDefaultAnnotationFilterState();
+    //   }
+    //   this.onAnnotationFilterChange({ state: this.annotationFilterState });
+    // });
+
+    combineLatest([
+      this.annotationsFacade.annotationGroups$,
+      this.estimateFacade.selectedSubJob$
+    ])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([annotationGroups, selectedSubJob]) => {
+        if (selectedSubJob) {
+          this.selectedSubJob = selectedSubJob;
+          this.annotationGroups = annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id);
+        }
+        else {
+          this.annotationGroups = annotationGroups;
+        }
+        this.isMergeToastShown = false;
+        this.updateAnnotationFilterCategories();
+        if (this.drawingChanged) {
+          this.setDefaultAnnotationFilterState();
+        }
+        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+      });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -1025,6 +1050,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         measureType: null,
         estimateLineItemId: null,
         multiPageId: objects[0].multiPageId || null,
+        subJobId: this.selectedSubJob.id || null,
         ...partialGroup,
       } as AnnotationGroup;
     }
