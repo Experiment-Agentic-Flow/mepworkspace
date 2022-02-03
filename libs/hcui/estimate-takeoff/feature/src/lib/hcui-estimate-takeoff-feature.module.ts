@@ -37,6 +37,7 @@ import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-it
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
+import { TakeoffAddAssemblyComponent } from './components/takeoff-add-assembly/takeoff-add-assembly.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -147,6 +148,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
+    TakeoffAddAssemblyComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [

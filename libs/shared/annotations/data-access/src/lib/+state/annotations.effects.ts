@@ -112,22 +112,6 @@ export class AnnotationsEffects {
     })
   ));
 
-  loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.loadAnnotationsTemplate.type),
-    concatMap(action => {
-      return this.annotationsService.getAnnotationsTemplate().pipe(
-        map(retrievedTemplates => {
-          return AnnotationActions.loadAnnotationsTemplateSuccess(retrievedTemplates);
-        }),
-        catchError(_ => {
-          return of(
-            AnnotationActions.loadAnnotationsTemplateError("")
-          );
-        })
-      );
-    })
-  ));
-
   endRun$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
     concatMap(() => {
