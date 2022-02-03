@@ -85,6 +85,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() calibrateDrawingButtonText;
     @Input() isAutoCountResultsEnabled: boolean;
     @Input() isDebugToolsEnabled: boolean;
+    @Input() isMultiPageRunPanelOpen: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -390,6 +391,35 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of(groups);
     const scalesService = TestBed.inject(ScalesService);
     scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.multiPageRunInprogress$ = of(false);
+    component.getScalesData();
+    fixture.detectChanges();
+    component.scales$.subscribe((scales) => {
+      expect(scales.length).toEqual(1);
+    });
+  });
+  it('should not filter scales$ when activedrawing is undefined', () => {
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.selectedDrawing$ = of(undefined)
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+    annotationsFacade.annotationGroups$ = of(groups);
+    const scalesService = TestBed.inject(ScalesService);
+    scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
+    component.multiPageRunInprogress$ = of(false);
+    component.getScalesData();
+    fixture.detectChanges();
+    component.scales$.subscribe((scales) => {
+      expect(scales.length).toEqual(1);
+    });
+  });
+  it('should filter scales$ when multiPageRunInprogress is true', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+    annotationsFacade.annotationGroups$ = of(groups);
+    const scalesService = TestBed.inject(ScalesService);
+    scalesService.scales$ = of(<any>[{ id: 'test', scaleType: ScaleType.NoScale }, { id: 'test-1', scaleType: 'calibrated' }])
+    component.multiPageRunInprogress$ = of(true);
     component.getScalesData();
     fixture.detectChanges();
     component.scales$.subscribe((scales) => {
@@ -2068,7 +2098,12 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           component.onDataChanged(fakeEvent);
 
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, objects: fakeEvent.data.objects });
+          const expectedGroup = {
+            estimateLineItemId: 'test-takeoff-id',
+            annotations: fakeEvent.data.objects
+          }
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: expectedGroup });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
 
         })
@@ -2761,7 +2796,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should dispatch connectedLine tool when drawing changed and MultiPageRunInProgress', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
+      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id", scale: {id:'test-1'} });
 
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
@@ -2794,6 +2829,21 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not dispatch connectedLine tool when drawing changed and MultiPageRunInProgress & it is same as previous drawing(as per runinfo)', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
+
+      spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
+      spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+      spyOn(component, "setActiveCommand");
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.setActiveCommand).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch connectedLine tool  when scale is not available for drawing', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
 
@@ -2844,14 +2894,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should emit details of the drawing when the canvas drawing has been changed', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
         const emits = [];
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
-        fixture.detectChanges();
 
+        component.ngOnInit();
+        
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
         expect(emits.length).toEqual(1);

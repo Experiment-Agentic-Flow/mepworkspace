@@ -82,12 +82,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
   }
 
-  buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
-    this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
-  }
-
-  buildLineItemWithAutomaticFittings(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
-    this.store.dispatch(EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem, wbsNodes }));
+  generateAutoFittingsWithLineItems(estimateLineItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.generateAutoFittingsWithLineItems({ estimateLineItem }));
   }
 
   resetIsAuditTrailLoaded() {

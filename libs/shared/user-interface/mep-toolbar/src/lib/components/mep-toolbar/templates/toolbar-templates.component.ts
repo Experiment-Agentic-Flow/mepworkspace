@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+
 @Component({
   selector: 'mep-toolbar-templates',
   templateUrl: './toolbar-templates.component.html',
@@ -21,9 +22,11 @@ export class ToolbarTemplatesComponent {
         this.activeActionPopupTarget = actionElement;
       }
     }
-    if(action.itemClicked) { 
-      action.itemClicked(action)
+
+    if (action.itemClicked) {
+      action.itemClicked(action);
     }
+
     this.toolbarItemClicked.emit(key);
   };
 

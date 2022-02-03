@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { MockComponent, MockDirective, ngMocks } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
 import { CommonModule } from '@angular/common';
@@ -21,9 +21,9 @@ import { rowSelectorColumn } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import Store from 'devextreme/data/abstract_store';
-import { createGridOptions } from '../../..';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
+import { createGridOptions } from './options/grid-options';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -100,6 +100,7 @@ describe('MEPGridComponent', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{
       columns: [{}],
+      toolbarOptions: { showColumnGrouping: false },
       dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
     };
     fixture.detectChanges();
@@ -111,7 +112,7 @@ describe('MEPGridComponent', () => {
 
   it('should expose the underlying dxGrid', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
-    fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+    fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
     fixture.detectChanges();
 
     expect(fixture.componentInstance.dxGrid).toBeDefined();
@@ -131,7 +132,7 @@ describe('MEPGridComponent', () => {
     describe('common templates', () => {
       it(`should load common cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+        fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
         fixture.detectChanges();
 
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
@@ -141,7 +142,7 @@ describe('MEPGridComponent', () => {
       it(`should load common header cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
 
-        fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+        fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
         fixture.detectChanges();
 
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
@@ -151,7 +152,11 @@ describe('MEPGridComponent', () => {
       it(`should configure the common cell header templates with the specified currency symbol`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
 
-        fixture.componentInstance.gridOptions = <any>{ currencySymbol: '$', columns: [{}] };
+        fixture.componentInstance.gridOptions = <any>{
+          currencySymbol: '$',
+          columns: [{}],
+          toolbarOptions: { showColumnGrouping: false },
+        };
         fixture.detectChanges();
 
         const commonHeaderCellTemplates = fixture.debugElement
@@ -163,7 +168,11 @@ describe('MEPGridComponent', () => {
       it(`should configure the common cell templates with the specified extension methods`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
 
-        fixture.componentInstance.gridOptions = <any>{ extensionMethods: createExtensionMethods(), columns: [{}] };
+        fixture.componentInstance.gridOptions = <any>{
+          extensionMethods: createExtensionMethods(),
+          columns: [{}],
+          toolbarOptions: { showColumnGrouping: false },
+        };
         fixture.detectChanges();
 
         const commonCellTemplates = fixture.debugElement
@@ -178,6 +187,7 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -194,6 +204,7 @@ describe('MEPGridComponent', () => {
               customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
             },
           ],
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -213,6 +224,7 @@ describe('MEPGridComponent', () => {
               },
             },
           ],
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -226,6 +238,7 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
           extensionMethods: createExtensionMethods(),
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -244,6 +257,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           extensionMethods: createExtensionMethods(),
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -264,6 +278,7 @@ describe('MEPGridComponent', () => {
               },
             },
           ],
+          toolbarOptions: { showColumnGrouping: false },
           extensionMethods: createExtensionMethods(),
         };
         fixture.detectChanges();
@@ -285,6 +300,7 @@ describe('MEPGridComponent', () => {
               },
             },
           ],
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -292,66 +308,6 @@ describe('MEPGridComponent', () => {
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].groupCellTemplate).toEqual('groupedHeaderCell');
       });
-    });
-  });
-
-  describe('Grouping', () => {
-    it(`should apply grouping based on provided columns`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{
-        columns: [
-          {
-            dataField: 'itemDescription',
-            customCellTemplate: {
-              templateName: 'cell-template',
-              component: MockCellTemplateComponent,
-            },
-          },
-          {
-            dataField: 'itemType',
-          },
-        ],
-        extensionMethods: createExtensionMethods(),
-      };
-      fixture.detectChanges();
-
-      spyOn(component.dxGrid.instance, 'option');
-
-      component.groupByColumns = ['itemType'];
-      fixture.detectChanges();
-
-      expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
-    });
-
-    it(`should cell template know grouping applied or not`, () => {
-      const fixture = TestBed.createComponent(MEPGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{
-        columns: [
-          {
-            dataField: 'itemDescription',
-            customCellTemplate: {
-              templateName: 'cell-template',
-              component: MockCellTemplateComponent,
-            },
-          },
-          {
-            dataField: 'itemType',
-          },
-        ],
-        extensionMethods: createExtensionMethods(),
-      };
-      fixture.detectChanges();
-
-      component.dxGrid = undefined;
-      component.groupByColumns = ['itemType'];
-      fixture.detectChanges();
-
-      const templateElement = fixture.debugElement
-        .query(By.directive(MockCellTemplateComponent))
-        .injector.get(MockCellTemplateComponent);
-      expect(templateElement.isGroupingApplied).toEqual(true);
     });
   });
 
@@ -373,7 +329,11 @@ describe('MEPGridComponent', () => {
       };
 
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ summary: { totalsLabelText: 'Totals' }, columns: [] };
+      fixture.componentInstance.gridOptions = <any>{
+        summary: { totalsLabelText: 'Totals' },
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false },
+      };
       fixture.detectChanges();
 
       fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
@@ -401,7 +361,11 @@ describe('MEPGridComponent', () => {
       };
 
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{ summary: null, columns: [] };
+      fixture.componentInstance.gridOptions = <any>{
+        summary: null,
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false },
+      };
       fixture.detectChanges();
 
       fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
@@ -417,6 +381,7 @@ describe('MEPGridComponent', () => {
         summary: {
           totalItems: [{ cssClass: 'custom-class' }],
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       fixture.componentInstance.gridOptions = options;
       fixture.detectChanges();
@@ -429,7 +394,7 @@ describe('MEPGridComponent', () => {
     it('should emit when onSelectionChanged is called', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {} };
+      component.gridOptions = <any>{ columns: [{}], editing: {}, toolbarOptions: { showColumnGrouping: false } };
 
       spyOn(component.selectedRowEvent, 'emit');
 
@@ -452,7 +417,7 @@ describe('MEPGridComponent', () => {
       it('should not emit when onSelectionChanged is called and event has no selected row data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const component = fixture.componentInstance;
-        component.gridOptions = <any>{ columns: [{}], editing: {} };
+        component.gridOptions = <any>{ columns: [{}], editing: {}, toolbarOptions: { showColumnGrouping: false } };
 
         spyOn(component.selectedRowEvent, 'emit');
 
@@ -476,6 +441,7 @@ describe('MEPGridComponent', () => {
             allowEditing: false,
           },
         ],
+        toolbarOptions: { showColumnGrouping: false },
       };
       fixture.detectChanges();
 
@@ -498,6 +464,7 @@ describe('MEPGridComponent', () => {
             allowEditing: true,
           },
         ],
+        toolbarOptions: { showColumnGrouping: false },
       };
       fixture.detectChanges();
 
@@ -576,7 +543,7 @@ describe('MEPGridComponent', () => {
               dataField: 'itemId',
             },
           ],
-          toolbarOptions: undefined,
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -629,6 +596,7 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       fixture.detectChanges();
 
@@ -648,6 +616,7 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -685,6 +654,7 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -722,6 +692,7 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -759,6 +730,7 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -788,6 +760,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [],
+        toolbarOptions: { showColumnGrouping: false },
       };
       fixture.detectChanges();
 
@@ -806,6 +779,7 @@ describe('MEPGridComponent', () => {
           title: 'no data title',
           showOnlyOnInitialLoad: false,
         },
+        toolbarOptions: { showColumnGrouping: false },
       };
 
       fixture.detectChanges();
@@ -832,6 +806,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
 
         fixture.detectChanges();
@@ -855,6 +830,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
 
         fixture.detectChanges();
@@ -878,6 +854,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -910,6 +887,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -940,6 +918,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -971,6 +950,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
 
@@ -997,6 +977,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
@@ -1024,6 +1005,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
@@ -1053,6 +1035,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1091,6 +1074,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           },
+          toolbarOptions: { showColumnGrouping: false },
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1405,6 +1389,8 @@ describe('MEPGridComponent', () => {
     describe('Columns selected', () => {
       it('should show columns that have been selected', () => {
         fixture.detectChanges();
+        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
+        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
 
         // Act
@@ -1416,14 +1402,18 @@ describe('MEPGridComponent', () => {
         });
 
         // Assert
+        expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', true);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', true);
+        expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
 
     describe('Columns deselected', () => {
       it('should hide columns that have been de-selected', () => {
         fixture.detectChanges();
+        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
+        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
 
         // Act
@@ -1435,9 +1425,286 @@ describe('MEPGridComponent', () => {
         });
 
         // Assert
+        expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', false);
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', false);
+        expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
+    });
+  });
+
+  describe('Grouping Selection Picker', () => {
+    const columnGroupingActionId = 'columnGrouping';
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = createGridOptions({
+        columns: [
+          {
+            dataField: 'itemType',
+            caption: 'Item Type',
+            allowGrouping: true,
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+          {
+            dataField: 'supplier',
+            caption: 'Supplier',
+            allowGrouping: true,
+          },
+          ,
+          {
+            dataField: 'area',
+            caption: 'Area',
+            allowGrouping: true,
+          },
+        ],
+        dataSource: [],
+      });
+      component.gridOptions.toolbarOptions.visible = true;
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+    });
+
+    describe('Toolbar button', () => {
+      it('should NOT show when the grouping selection is disabled', () => {
+        component.gridOptions.toolbarOptions.showColumnGrouping = false;
+        fixture.detectChanges();
+        const grid = queryDxGrid();
+
+        // Act
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        // Assert
+        expect(toolbarEventArg.toolbarOptions.items).not.toEqual(
+          jasmine.arrayContaining([jasmine.objectContaining({ id: columnGroupingActionId })])
+        );
+      });
+
+      it('should display a translated tooltip', () => {
+        const transloco = TestBed.inject(TranslocoService);
+
+        transloco.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('mepGrid.grouping.groupings')
+          .and.returnValue('translated-tooltip');
+
+        fixture.detectChanges();
+        const grid = queryDxGrid();
+
+        // Act
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        // Assert
+        const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnGroupingActionId);
+        expect(columnPickerItem).toEqual(
+          jasmine.objectContaining({
+            id: 'columnGrouping',
+            tooltipText: 'translated-tooltip',
+          })
+        );
+      });
+
+      it('should be positioned in the left side of the toolbar', () => {
+        fixture.detectChanges();
+        const grid = queryDxGrid();
+
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        const columnGroupingItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnGroupingActionId);
+        expect(columnGroupingItem).toEqual(
+          jasmine.objectContaining({ id: columnGroupingActionId, location: 'before' })
+        );
+      });
+
+      it('should display the grouping selection image', () => {
+        fixture.detectChanges();
+        const grid = queryDxGrid();
+
+        // Act
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        // Assert
+        const columnGroupingItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnGroupingActionId);
+        expect(columnGroupingItem).toEqual(
+          jasmine.objectContaining({
+            id: columnGroupingActionId,
+            template: 'customAction',
+            imageSrc: 'assets/shared/images/grouping.svg',
+          })
+        );
+      });
+
+      it('should open the toolbar popup containing the column picker when clicked', () => {
+        fixture.detectChanges();
+        const grid = queryDxGrid();
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+
+        // Act
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        // Assert
+        const columnGroupingItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnGroupingActionId);
+        expect(columnGroupingItem).toEqual(
+          jasmine.objectContaining({
+            id: columnGroupingActionId,
+            showPopupOnClick: true,
+            popupTemplateRef: component.columnGroupingTemplate,
+          })
+        );
+      });
+
+      describe('Grouping selection change', () => {
+        it('should emit event while grouping selection change', () => {
+          fixture.detectChanges();
+          component.groupByColumns = ['itemType', 'supplier'];
+          spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+
+          component.onGroupingChanged();
+
+          expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith([
+            'itemType',
+            'supplier',
+          ]);
+        });
+
+        it('should apply column grouping while grouping selection change', () => {
+          fixture.detectChanges();
+          component.groupByColumns = ['itemType', 'supplier'];
+          component.gridOptions.grouping = {};
+          component.dxGrid = <any>{
+            instance: {
+              columnOption: jasmine.createSpy('columnOption'),
+              beginUpdate: jasmine.createSpy('beginUpdate'),
+              endUpdate: jasmine.createSpy('endUpdate'),
+            },
+          };
+
+          component.onGroupingChanged();
+
+          expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
+          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
+          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('supplier', 'groupIndex', 1);
+          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('area', 'groupIndex', undefined);
+          expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
+        });
+
+        it('should apply column grouping while grouping selection change', () => {
+          fixture.detectChanges();
+          component.groupByColumns = ['itemType', 'supplier'];
+          component.gridOptions.grouping = {};
+          component.dxGrid = <any>{
+            instance: {
+              columnOption: jasmine.createSpy('columnOption'), 
+              beginUpdate: jasmine.createSpy('beginUpdate'),
+              endUpdate: jasmine.createSpy('endUpdate'),
+            },
+          };
+
+          component.onGroupingChanged();
+          fixture.detectChanges();
+
+          const templateElement = fixture.debugElement
+            .query(By.directive(MockCellTemplateComponent))
+            .injector.get(MockCellTemplateComponent);
+          expect(templateElement.isGroupingApplied).toEqual(true);
+        });
+      });
+    });
+  });
+
+  describe('Load Grouping Selection From State Storage', () => {
+    let fixture: ComponentFixture<MEPGridComponent>;
+    let component: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemType',
+            caption: 'Item Type',
+            allowGrouping: true,
+            customCellTemplate: {
+              templateName: 'cell-template',
+              component: MockCellTemplateComponent,
+            },
+          },
+        ],
+        grouping: { onGroupingSelectionChanged() {} },
+        toolbarOptions: { showColumnGrouping: false },
+      };
+      fixture.detectChanges();
+    });
+
+    it('should emit an grouping selection change event', () => {
+      component.dxGrid = <any>{
+        instance: {
+          on: jasmine.createSpy('on'),
+          getVisibleColumns: () => {
+            return [
+              {
+                dataField: 'itemType',
+                groupIndex: 1,
+              },
+              {
+                dataField: 'supplier',
+                groupIndex: 0,
+              },
+              {
+                dataField: 'itemDescription',
+              },
+            ];
+          },
+        },
+      };
+      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.ngAfterViewInit();
+
+      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier', 'itemType']);
+    });
+
+    it('should set grouping applied on custom components', () => {
+      component.dxGrid = <any>{
+        instance: {
+          on: jasmine.createSpy('on'),
+          getVisibleColumns: () => {
+            return [
+              {
+                dataField: 'itemType',
+                groupIndex: 1,
+              },
+              {
+                dataField: 'supplier',
+                groupIndex: 0,
+              },
+              {
+                dataField: 'itemDescription',
+              },
+            ];
+          },
+        },
+      };
+      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+
+      component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.ngAfterViewInit();
+
+      const customComponent = fixture.debugElement
+        .query(By.directive(MockCellTemplateComponent))
+        .injector.get(MockCellTemplateComponent);
+      expect(component.isGroupingApplied).toBeTruthy();
+      expect(customComponent.isGroupingApplied).toBeTruthy();
     });
   });
 });

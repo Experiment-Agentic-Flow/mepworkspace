@@ -30,9 +30,6 @@
           <mep-default-measurement-units></mep-default-measurement-units>
         </div>
       </div>
-      <div class="row">
-        <mep-symbol-points-management></mep-symbol-points-management>
-      </div>
     </div>
 
     <div id="scale-settings">
@@ -46,6 +43,13 @@
        <mep-styles-overview></mep-styles-overview>
       </div>
     </div>
+
+    <div id="symbol-points-settings" *ngIf="enableSymbolPointsFeature$ | async">
+      <div *dxTemplate="let tab of 'symbolPoints'" class="symbol-points-settings">
+        <mep-symbol-points-management></mep-symbol-points-management>
+      </div>
+    </div>
+    
     <div id="keyboardShortcuts-settings" *ngIf="enableKeyboardShortcutsFeature$ | async">
       <div *dxTemplate="let tab of 'keyboardShortcuts'">
         keyboard Shortcuts

@@ -12,11 +12,9 @@ import { Observable } from 'rxjs';
 export class SymbolPointsManagementComponent implements OnInit {
   selectedSymbolPointIds$;
   dataSource$;
-  enableSymbolPointsFeature$: Observable<boolean>
   constructor(private stateService: StateService) {}
 
   ngOnInit() {
-    this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
     this.selectedSymbolPointIds$ = this.stateService.selectedSymbolPointIds$;
     this.dataSource$ = this.stateService.allSymbolPoints$.pipe(
       map(points => new DataSource({

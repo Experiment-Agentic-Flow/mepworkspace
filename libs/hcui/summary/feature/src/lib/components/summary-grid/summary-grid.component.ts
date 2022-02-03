@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
   amberCellNotificationOption,
-  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
@@ -10,25 +19,33 @@ import {
   MEPGridOptions,
   CustomizeExcelCellOptions,
   createScrollOptions,
+  addOrRemoveReadOnlyCSS,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
+  MantaEmailRequestModel,
+  QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, switchMap, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
-import { EstimateLineItem, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  EstimateLineItem,
+  PhysicalDrawing,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
-import { GroupingService } from '../../services/grouping.service';
 import { FilteringService } from '../../services/filtering.service';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
@@ -36,6 +53,12 @@ import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-m
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
 import { ToastService } from '@hcworkspace/utils-common';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -55,26 +78,58 @@ import { ToastService } from '@hcworkspace/utils-common';
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
-  @Output() recordsCountChanged: EventEmitter<any> = new EventEmitter();
-  @Output() selectedItems: EventEmitter<any> = new EventEmitter();
+  @Output() quoteContactFormChanged = new EventEmitter();
+
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
+  @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+
   gridOptions: MEPGridOptions;
   groupByColumns$;
   requestOptions: SummaryRequestOptions = {
     estimateId: undefined,
     authorizationToken: undefined,
   };
-  supplierPricingEnabled$: Observable<boolean>
+  supplierPricingEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
+  isBusy = false;
+  newQuoteModel: MantaEmailRequestModel;
+  isQuotePanelVisible = false;
+  selectedRows$ = new BehaviorSubject<any[]>([]);
 
-  private isAlive = true;
+  hideNotifications$: Observable<boolean>;
+  private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
+  );
+  private missingPriceItemsFiltered$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingPriceHeading') : ''))
+  );
+  private pricingUpdateItemsFiltered$ = this.summaryFacade.arePricingUpdateItemsFiltered$.pipe(
+    map((filtered) =>
+      filtered ? this.translocoService.translate('newSummary.notifications.pricingUpdateHeading') : ''
+    )
+  );
+  notificationFilteredLabel$ = combineLatest([
+    this.missingLaborItemsFiltered$,
+    this.missingPriceItemsFiltered$,
+    this.pricingUpdateItemsFiltered$,
+  ]).pipe(
+    map((filtered: string[]) => {
+      const filteredLabel = filtered.filter((filteredLabel) => !!filteredLabel);
+      return filteredLabel.length > 0 ? filteredLabel[0] : '';
+    })
+  );
+  hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
+
+  private estimateId: string;
+  private applicationId = 'mep'; // Need to inject this as a token
+  private unsubscribe$ = new Subject();
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  
 
   constructor(
     private stateService: StateService,
@@ -84,49 +139,34 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryGridColumnDefinition: SummaryGridColumnDefinition,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
     private filteringService: FilteringService,
-    private groupingService: GroupingService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private cd: ChangeDetectorRef,
+    private notificationService: NotificationService
   ) {
-    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
-      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      this.setupGridOptions();
+    this.stateService.selectedEstimateId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
 
-      this.groupingService.addGroups(
-        this.gridOptions.columns
-          .filter((column) => column.allowGrouping)
-          .map((columnWithGrouping) => ({ id: columnWithGrouping.dataField, name: columnWithGrouping.caption }))
-      );
-    });
-
-    this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$
-
-    this.groupByColumns$ = this.groupingService.selectedGroupIds$.pipe(
-      tap((selectedGroupIds) => {
-        const isGroupingApplied = selectedGroupIds.length > 0;
-
-        if (this.gridOptions.editing.allowUpdating !== !isGroupingApplied) {
-          this.gridOptions.editing.allowUpdating = !isGroupingApplied;
-          this.gridOptions.columns
-            .filter((column) => column.allowEditing)
-            .forEach((column) => {
-              column.cssClass = addOrRemoveReadOnlyCSS(
-                this.gridOptions.editing.allowUpdating as boolean,
-                column.cssClass
-              );
-            });
-        }
-
-        this.requestOptions.groupKeys = [...selectedGroupIds];
-      })
-    );
+    this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
   }
 
   ngOnInit() {
+    this.hideNotifications$ = this.notificationService.notifications$.pipe(
+      startWith([]),
+      map((notifications) => notifications.length === 0)
+    );
+
+    this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
+      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      this.setupGridOptions();
+      this.setupToolbarOptions();
+    });
+
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
       )
       .subscribe(([selectedEstimateId, sessionToken]) => {
@@ -138,7 +178,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.summaryFacade.priceUpdateEstimateLineItems$
       .pipe(
-        takeWhile(() => this.isAlive),
+        takeUntil(this.unsubscribe$),
         withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItemsLoaded$),
         filter(([_, isLoaded]) => isLoaded)
       )
@@ -154,24 +194,24 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .pipe(
         filter((loaded) => !loaded),
         switchMap(() => this.filteringService.filter$),
-        takeWhile(() => this.isAlive)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((filter) => {
         this.mepGrid.dxGrid?.instance.filter(filter);
       });
+
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 
-    this.stateService.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+    this.stateService.allDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
       this.allDrawings = drawings;
     });
 
-    this.stateService.estimatePhysicalDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((physicalDrawings) => {
+    this.stateService.estimatePhysicalDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((physicalDrawings) => {
       this.estimatePhysicalDrawings = physicalDrawings;
     });
 
     this.stateService.estimateWbsTrees$
       .pipe(
-        takeWhile(() => this.isAlive),
         switchMap((estimateWbsTreeList) => {
           const wbsTreeList = cloneDeep(estimateWbsTreeList);
           return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
@@ -182,7 +222,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
               return wbsTreeList;
             })
           );
-        })
+        }),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((wbsTreeList) => {
         this.workBreakdownTrees = wbsTreeList;
@@ -215,14 +256,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
-  downloadBom() {
-    this.mepGrid.dxGrid.instance.exportToExcel(this.mepGrid.dxGrid.instance.getSelectedRowsData().length > 0);
+  private downloadBom() {
+    this.mepGrid.dxGrid.instance.exportToExcel(this.selectedRows$.value.length > 0);
   }
 
-  reloadGridData() {
+  private reloadGridData() {
     this.mepGrid.dxGrid.instance.refresh();
   }
 
@@ -255,7 +296,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onContentReady = (event) => {
     this.addNoDataText(event);
-    this.recordsCountChanged.emit(event.component.totalCount()); // this should to be driven by the datasource loaded event not content ready as it fires often.
   };
 
   private onGridExporting = (event) => {
@@ -284,7 +324,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private onSelectionChanged = (event) => {
-    this.selectedItems.emit(event.selectedRowsData);
+    this.selectedRows$.next(event.selectedRowsData || []);
   };
 
   private addNoDataText(event: any) {
@@ -436,6 +476,117 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
+  }
+
+  private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'summary-download-bom',
+        itemClicked: () => {
+          this.downloadBom();
+        },
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('summary.footer.downloadBom'),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        id: 'summary-send-for-quote',
+        itemClicked: () => {
+          if (!this.isQuotePanelVisible) {
+            this.initializeNewQuoteModel();
+            this.toggleQuotePanelVisible(true);
+          }
+        },
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('newSummary.sendQuote.sendForQuote'),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        hideItem$: this.supplierPricingEnabled$.pipe(map((enabled) => !enabled)),
+        id: 'summary-get-supplier-prices',
+        itemClicked: () => {
+          this.onGetPricesClicked();
+        },
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('newSummary.pricing.getPrice'),
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0 ? 'newSummary.pricing.getPrice' : 'newSummary.pricing.selectToGetPrice'
+            );
+          })
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideNotifications$,
+        id: 'summary-notifications-toolbar-item',
+        imageSrc: 'assets/images/warning.svg',
+        location: 'before',
+        popupTemplateRef: this.notificationsTemplate,
+        showPopupOnClick: true,
+        tooltipText: this.translocoService.translate('newSummary.notifications.notificationsHeading'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        hideItem$: this.hideNotificationsFilteredLabel$,
+        id: 'summary-notifications-filter-applied-toolbar-item',
+        location: 'before',
+        htmlTemplateRef: this.notificationsFilterApplied,
+      },
+    ];
+  }
+
+  clearNotificationsFilter() {
+    this.summaryFacade.clearNotificationsFilter();
+  }
+
+  private onGetPricesClicked() {
+    this.toggleBusySpinner(true);
+
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationId,
+      this.estimateId,
+      <PricingItem[]>this.selectedRows$.value.map((item) => ({
+        itemId: item.itemId,
+        itemDescription: item.itemDescription,
+        quantity: item.quantity,
+        size: item.sizeString,
+        uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+        source: this.mapDistributorPricingItemSource(item.catalog),
+        budget: item.priceTotal,
+      }))
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.router.navigate(['/summary/pricing']);
+        this.toggleBusySpinner(false);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translate('newSummary.pricing.getPriceRequestFailedMessage'));
+        this.toggleBusySpinner(false);
+      });
+  }
+
+  private mapDistributorPricingItemSource(catalog: Catalog) {
+    switch (catalog) {
+      case Catalog.BuildingData:
+        return 'BuildingData';
+      case Catalog.Assemblies:
+      case Catalog.TopazNaElectrical:
+        return 'TopazId';
+    }
   }
 
   customizeExcelCell(options: CustomizeExcelCellOptions): any {
@@ -455,7 +606,111 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     if (isSuccess) {
       this.isGridLoadPanelDisabled = false;
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
-      this.mepGrid.dxGrid.instance.refresh();
+      this.reloadGridData();
+    }
+  }
+
+  onQuotePanelSendQuoteClicked(sendQuoteModel) {
+    // Flatten the selected item Ids into a single array
+    const itemIds: string[] = [];
+    this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
+
+    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+      .pipe(
+        take(1),
+        map(([customer, estimate]) => {
+          const createQuoteModel: QuoteCreateRequestModel = {
+            attachments: sendQuoteModel.attachments,
+            customerName: customer.accountName,
+            dueDate: estimate.dueDate,
+            estimateId: estimate.id,
+            estimateLineItemIds: itemIds,
+            estimateName: estimate.name,
+            estimateNumber: estimate.estimateid,
+            fromAddress: sendQuoteModel.fromAddress,
+            fromName: sendQuoteModel.fromName,
+            htmlContent: sendQuoteModel.htmlContent,
+            quoteName: sendQuoteModel.subject,
+            suppliers: sendQuoteModel.vendors.map((vendor) => ({
+              supplierName: vendor.vendorName,
+              supplierEmail: vendor.vendorEmail,
+            })),
+          };
+          return createQuoteModel;
+        }),
+        concatMap((quoteCreateRequest) => this.estimateLineItemSummaryService.createAndSendQuote(quoteCreateRequest))
+      )
+      .subscribe(
+        (_) => {
+          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+          this.reloadGridData();
+        },
+        (_) => {
+          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+        }
+      );
+
+    this.toggleQuotePanelVisible(false);
+  }
+
+  onQuotePanelCloseClicked() {
+    this.toggleQuotePanelVisible(false);
+  }
+
+  private initializeNewQuoteModel() {
+    this.stateService.sessionToken$
+      .pipe(
+        take(1),
+        map((user) => {
+          return <MantaEmailRequestModel>{
+            subject: '',
+            fromName: user.name,
+            fromAddress: user.email,
+            vendors: [{ vendorName: '', vendorEmail: '' }],
+            htmlContent: null,
+            attachments: [],
+          };
+        })
+      )
+      .subscribe((quoteModel) => {
+        this.newQuoteModel = quoteModel;
+      });
+  }
+
+  onContactsPanelFormChanged(event) {
+    this.quoteContactFormChanged.emit(event);
+  }
+
+  private toggleQuotePanelVisible(isVisible: boolean) {
+    this.isQuotePanelVisible = isVisible;
+    this.cd.markForCheck();
+  }
+
+  private toggleBusySpinner(isBusy: boolean) {
+    this.isBusy = isBusy;
+    this.cd.markForCheck();
+  }
+
+  private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.requestOptions.groupKeys = [...groupKeys];
+
+    const isGroupingApplied = groupKeys.length > 0;
+    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
+    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+
+    if (editingOptions.allowUpdating !== !isGroupingApplied) {
+      editingOptions.allowUpdating = !isGroupingApplied;
+      this.mepGrid.dxGrid.instance.beginUpdate();
+      columns
+        .filter((column) => column.allowEditing)
+        .forEach((column) => {
+          this.mepGrid.dxGrid.instance.columnOption(
+            column.dataField,
+            'cssClass',
+            addOrRemoveReadOnlyCSS(editingOptions.allowUpdating, column.cssClass)
+          );
+        });
+      this.mepGrid.dxGrid.instance.endUpdate();
     }
   }
 }
