@@ -98,9 +98,6 @@
 }
 
 ::ng-deep {
-  .estimate-project-select.ng-dropdown-panel .ng-dropdown-footer {
-    padding: 0;
-  }
 
   /*Override the default behaviour and allow scrollbar*/
   .estimate-project-select .ng-dropdown-panel-items.scroll-host::-webkit-scrollbar {
@@ -137,3 +134,13 @@
     border: none;
   }
 }
+
+::ng-deep .create-estimate-popup {
+  .dx-overlay-content {
+    overflow: visible;
+  }
+
+  .ng-dropdown-footer {
+    padding: 0;
+  }
+} 
