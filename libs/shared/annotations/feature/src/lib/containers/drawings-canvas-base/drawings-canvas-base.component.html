@@ -27,6 +27,7 @@
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
+    [isMultiPageRunPanelOpen] = "isMultiPageRunPanelOpen"
   >
   </mep-canvas-toolbar>
 
@@ -256,6 +257,7 @@
 
 <mep-multi-page-run-toast
   [isShown]="isMultiPageRunPanelOpen"
+  [selectedScale]="selectedScale$ | async"
   [isDrawingSelected]="isMultiPageRunDrawingChanged"
   (multiPageRunCancelled)="onMultiPageRunCancelled()"
 >

@@ -133,6 +133,7 @@ export const environment: IEnvironment = {
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
+    //return "https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship";
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';

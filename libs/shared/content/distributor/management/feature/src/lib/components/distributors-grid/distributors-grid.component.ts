@@ -2,11 +2,14 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { delay, finalize, map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  DistributorManagementFacade,
+  DistributorManagementService,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -20,27 +23,29 @@ import { ToastService } from '@hcworkspace/utils-common';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  private selectedRows = new BehaviorSubject<Distributor[]>([]);
+  private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
   private unsubscribe = new Subject();
+  showBusy = false;
 
   constructor(
     private router: Router,
     private gridConfig: DistributorsGridConfig,
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private distributorManagementService: DistributorManagementService
   ) {}
 
   ngOnInit() {
     this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
     this.setupDatasource();
-    this.setupDeleteDistributorStream();
   }
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
-    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+    options.loadPanel = { enabled: false };
+    options.onSelectionChanged = (e: { selectedRowsData: MyDistributor[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
     options.toolbarOptions.visible = true;
@@ -69,9 +74,7 @@ export class DistributorsGridComponent implements OnInit {
             return rows.length === 0 || rows[0].status === DistributorStatus.Submitted;
           })
         ),
-        itemClicked: (_) => {
-          this.distributorManagementFacade.deleteDistributor(this.selectedRows.value[0].distributorId);
-        },
+        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].relationshipId)
       },
       {
         ...defaultCreateToolbarItem,
@@ -101,31 +104,24 @@ export class DistributorsGridComponent implements OnInit {
     });
   }
 
-  private setupDeleteDistributorStream() {
-    this.distributorManagementFacade.isDeleteDistributorSuccess$
-      .pipe(
-        filter((success) => success),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((_) => {
+  private onDeleteDistributorClicked(relationshipId: string) {
+    this.showBusy = true;
+    this.distributorManagementService.deleteDistributor(relationshipId).pipe(
+      finalize(()=>{ this.showBusy = false; })
+    ).subscribe(
+      (_) => {
+        this.distributorManagementFacade.distributorDeleted(relationshipId);
         this.toastService.success(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
         );
-      });
-
-    this.distributorManagementFacade.isDeleteDistributorFailed$
-      .pipe(
-        filter((failed) => failed),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((_) => {
-        //HON-11722 as per task on failing need to refresh grid
-        //As we using mock data clearing selection of grid instead of reloading
+      },
+      (_) => {
         this.mepGrid.dxGrid?.instance.clearSelection();
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
         );
-      });
+      },
+    );
   }
 
   ngOnDestroy(): void {

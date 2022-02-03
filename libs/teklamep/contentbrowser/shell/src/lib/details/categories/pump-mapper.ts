@@ -18,6 +18,7 @@ import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { FiltersLabelsConstants } from './filters-labels';
+import { DetailProperties } from './properties/detail-properties';
 
 export class PumpMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -62,92 +63,34 @@ export class PumpMapper extends DefaultMapper {
 
   getListMap(): DetailProperty[] {
     const listMap: DetailProperty[] = [
-      {
-        labelName: 'manufacturer',
-        objectPropertyName: 'product.manufacturerName',
-      },
-      {
-        labelName: 'productSeries',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.productSeries',
-      },
-      {
-        labelName: 'specification',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
-      },
-      {
-        labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
-      },
-      {
-        labelName: 'diameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
-      },
-      {
-        labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
-      },
+      DetailProperties.manufacturer,
+      DetailProperties.productSeries,
+      DetailProperties.specification,
+      DetailProperties.articleNumber,
+      DetailProperties.diameter,
+      DetailProperties.dischargeHead
     ];
     return listMap;
   }
 
   getDetailsMap(): DetailProperty[] {
     const detailsMap: DetailProperty[] = [
-      {
-        labelName: 'category',
-        objectPropertyName: 'product.componentGroup',
-      },
-      {
-        labelName: 'manufacturer',
-        objectPropertyName: 'product.manufacturerName',
-      },
-      {
-        labelName: 'specification',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
-      },
-      {
-        labelName: 'type',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
-      },
-      {
-        labelName: 'diameter',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter1Description',
-      },
-      {
-        labelName: 'portToPort',
-        objectPropertyName: 'portToPortLength',
-      },
-      {
-        labelName: 'connectionType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionType1',
-      },
-      {
-        labelName: 'controlType',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
-      },
-      {
-        labelName: 'articleNumber',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
-      },
-      {
-        labelName: 'gtin',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
-      },
-      {
-        labelName: 'etim',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
-      },
-      {
-        labelName: 'pressureStage',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
-      },
-      {
-        labelName: 'temperatureRange',
-        objectPropertyName: 'temperatureRange',
-      },
-      {
-        labelName: 'mdpAt',
-        objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
-      },
+      DetailProperties.category,
+      DetailProperties.manufacturer,
+      DetailProperties.specification,
+      DetailProperties.type,
+      DetailProperties.gtin,
+      DetailProperties.etim,
+      DetailProperties.incomingDiameter,
+      DetailProperties.outgoingDiameter,
+      DetailProperties.portToPort,
+      DetailProperties.connectionType,
+      DetailProperties.pressureStage,
+      DetailProperties.nominalVolumeFlowRate,
+      DetailProperties.dischargeHeadAtNominalFlowRate,
+      DetailProperties.temperatureRange,
+      DetailProperties.mdpAt,
+      DetailProperties.motorPower
     ];
     return detailsMap;
   }

@@ -61,7 +61,6 @@ describe('ClipboardRulesService', () => {
   describe('copy', () => {
     describe('groupTypeAllowsCopy', () => {
       [
-        AnnotationsConstants.GROUP_TYPE.arrow,
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
         AnnotationsConstants.GROUP_TYPE.searchBox,
@@ -82,6 +81,7 @@ describe('ClipboardRulesService', () => {
       });
 
       [
+        AnnotationsConstants.GROUP_TYPE.arrow,
         AnnotationsConstants.GROUP_TYPE.circle,
         AnnotationsConstants.GROUP_TYPE.connectedLine,
         AnnotationsConstants.GROUP_TYPE.connectedPolygon,

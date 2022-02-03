@@ -1,3 +1,9 @@
-<div class="distributors-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'distributorManagement'">
+<div
+  [mepSpinner]="showBusy"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
+  class="distributors-grid-container mep-grid mep-grid-list"
+  *transloco="let t; read: 'distributorManagement'"
+>
   <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
