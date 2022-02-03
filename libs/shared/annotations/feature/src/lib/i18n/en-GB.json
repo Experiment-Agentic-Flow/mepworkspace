@@ -126,7 +126,8 @@
     "toast": {
       "toastContent": "Select the next drawing for the continued measurement",
       "multiPageRunInprogress" : "Multi-page run in progress",
-      "cancelButton": "Cancel"
+      "cancelButton": "Cancel",
+      "noScale": "The scale has not been set for this drawing. Please select a scale"
     }
   }
 }

@@ -37,4 +37,32 @@ describe('MultiPageRunToastComponent', () => {
       expect(multiPageRunCancelledSpy).toHaveBeenCalled();
     });
   });
+  describe('selectedScale', () => {
+    it('should set selectedScaleId for the input selectedScale', () => {
+      component.selectedScaleId = null;
+      component.selectedScale = <any>{ id: 'test-scale' };
+
+      fixture.detectChanges();
+
+      expect(component.selectedScaleId).toEqual('test-scale');
+    });
+
+    it('should set selectedScaleId for the input selectedScale is undefined', () => {
+      component.selectedScaleId = null;
+      component.selectedScale = undefined
+
+      fixture.detectChanges();
+
+      expect(component.selectedScaleId).toEqual('');
+    });
+
+    it('should set selectedScale and previous scale when the input selectedScale is changed', () => {
+      component.selectedScaleId = 'test-scale-1';
+      component.selectedScale = <any>{ id: 'test-scale-2' };
+
+      fixture.detectChanges();
+
+      expect(component.selectedScaleId).toEqual('test-scale-2');
+    })
+  });
 });
