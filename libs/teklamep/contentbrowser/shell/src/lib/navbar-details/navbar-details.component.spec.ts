@@ -25,6 +25,7 @@ describe('NavbarDetailsComponent', () => {
       warning: undefined,
     },
     Entity: {
+      editEntity: undefined,
       selectedEntity: undefined,
       filters: undefined,
       isViewCreated: false,

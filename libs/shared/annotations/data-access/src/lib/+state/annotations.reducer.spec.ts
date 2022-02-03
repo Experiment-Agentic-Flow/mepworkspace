@@ -14,52 +14,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('loadAnnotationsTemplateSuccess$', () => {
-    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
-      const template = <any>{
-        id: '',
-        linePattern: '',
-        stroke: '',
-        type: 'triangle',
-        version: '1',
-        originX: 'center',
-        originY: 'center',
-        left: '-240.67',
-        top: '-115.68',
-        width: 20,
-        height: 20,
-        fill: '#A51D25',
-      };
-
-      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.annotationsTemplate).toEqual(template);
-    });
-
-    it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
-      const template = <any>{
-        id: '',
-        linePattern: '',
-        stroke: '',
-        type: 'triangle',
-        version: '1',
-        originX: 'center',
-        originY: 'center',
-        left: '-240.67',
-        top: '-115.68',
-        width: 20,
-        height: 20,
-        fill: '#A51D25',
-      };
-
-      const action = annotationsActions.loadAnnotationsTemplateSuccess(template);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.annotationsTemplate).toEqual(template);
-    });
-  });
-
   describe('createAnnotationGroup', () => {
     it('should create a new annotation group in the state', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
@@ -96,15 +50,6 @@ describe('Annotations Reducer', () => {
         ...mockNewAnnotationGroup,
         id: 'new-guid',
       });
-    });
-  });
-
-  describe('loadAnnotationsTemplate', () => {
-    it('should reset state to initial', () => {
-      const action = annotationsActions.loadAnnotationsTemplate();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result).toEqual(initialState);
     });
   });
 
