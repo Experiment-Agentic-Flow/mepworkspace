@@ -175,7 +175,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public get currentMultiPageRunInfo(): any {
     return this.currentMultiPageRunInfoSubject.getValue();
   }
-  
+
+  displayHoverPanel = false;
+  hoverInfo = null;
+  hoverPanelPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -788,12 +798,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.continueRunCallBack:
         this.activateMultiPageRun(event.data.runInfo);
         this.canvasCallback.emit(event);
-        break;      
+        break;
       case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
         this.onMultiPageRunCancelled();
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK.endRunCallBack:        
+      case CANVAS_CALLBACK.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
@@ -861,6 +871,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
+        break;
+      case CANVAS_CALLBACK.displayTooltipCallBack:
+        this.toggleHoverPanel(event.data.tooltipInfo);
         break;
     }
   }
@@ -1486,5 +1499,39 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setVisibilityForRepeatSearch(isAutoCountRepeatSearchVisible: boolean) {
     this.isAutoCountRepeatSearchVisible = isAutoCountRepeatSearchVisible;
     this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
+  }
+
+  toggleHoverPanel(event) {
+    this.displayHoverPanel = event.display;
+
+    if (event.display) {
+      var selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+
+      this.drawingsFacade.allDrawings$
+        .pipe(take(1))
+        .subscribe((drawings) => {
+          const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
+          selection.multiDrawingLink.linkDrawingName = drawing.name;
+        });
+
+      this.hoverInfo = selection;
+      this.hoverPanelPosition.left = event.coords.x + 'px';
+      this.hoverPanelPosition.top = event.coords.y + 'px';
+    } else {
+      this.hoverInfo = null;
+    }
+  }
+
+  onHoverPanelEvent(drawingId) {
+    this.drawingsFacade.allDrawings$
+      .pipe(take(1))
+      .subscribe((drawings) => {
+        const drawing = drawings.find(drawing => drawing.id === drawingId);
+        if (drawing) {
+          this.displayHoverPanel = false;
+          this.hoverInfo = null;
+          this.onSelectedDrawingChanged(drawing);
+        }
+      });
   }
 }

@@ -227,6 +227,13 @@
       </div>
     </dx-popup>
   </div>
+
+  <mep-hover-panel
+    [display]="displayHoverPanel"
+    [position]="hoverPanelPosition"
+    [selection]="hoverInfo"
+    (hoverPanelEvent)="onHoverPanelEvent($event)">
+  </mep-hover-panel>
 </div>
 
 <mep-annotation-properties
