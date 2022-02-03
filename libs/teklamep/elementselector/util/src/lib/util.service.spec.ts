@@ -175,10 +175,10 @@ describe('UtilsService', () => {
     .cases([UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent], [UtilServiceMocks.bendComponent, null])
     .it('getValidComponent pipe', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
         cold('(b|)', {
           b: {
             attributeSets: {
@@ -202,10 +202,10 @@ describe('UtilsService', () => {
     )
     .it('getValidComponent duct', (editComponent, expectedResult, openMode) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
         cold('(b|)', {
           b: {
             attributeSets: {
@@ -232,12 +232,12 @@ describe('UtilsService', () => {
     )
     .it('getValidComponent fitting', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
         cold('(a|)', {
           a: { name: 'Steel' },
         })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
         cold('(b|)', {
           b: {
             attributeSets: {
@@ -257,10 +257,10 @@ describe('UtilsService', () => {
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: null }));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: null }));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
     });
 
@@ -268,10 +268,10 @@ describe('UtilsService', () => {
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
         cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('#'));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('#'));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
     });
 
@@ -279,8 +279,8 @@ describe('UtilsService', () => {
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null Manufacturer', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
     });
 
@@ -288,8 +288,8 @@ describe('UtilsService', () => {
     .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('#'));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('#'));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
     });
 });
