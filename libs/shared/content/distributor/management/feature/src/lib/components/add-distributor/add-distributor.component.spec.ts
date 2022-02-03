@@ -4,9 +4,9 @@ import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   DistributorManagementFacade,
@@ -19,6 +19,7 @@ import { AddDistributorGridConfig } from './configuration/add-distributor-grid.c
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { scopeName } from '../../transloco.scope';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -52,7 +53,7 @@ describe('AddDistributorComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, NgSelectModule],
+        imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
         declarations: [
           FormGroupStubDirective,
           AddDistributorComponent,
@@ -456,6 +457,44 @@ describe('AddDistributorComponent', () => {
             totalCount: 0,
           } as any);
         });
+    });
+  });
+
+  describe('loadDistances', () => {
+    it('should translate distance filter dropdown', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        let translatedValue;
+        switch (key) {
+          case `${scopeName}.addDistributors.within1Mile`:
+            translatedValue = '1 mile';
+            break;
+          case `${scopeName}.addDistributors.within5Miles`:
+            translatedValue = '5 miles';
+            break;
+          case `${scopeName}.addDistributors.within10Miles`:
+            translatedValue = '10 miles';
+            break;
+          case `${scopeName}.addDistributors.within15Miles`:
+            translatedValue = '15 miles';
+            break;
+          case `${scopeName}.addDistributors.anyDistance`:
+            translatedValue = 'any distance';
+            break;
+        }
+
+        return translatedValue;
+      });
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
+
+      expect(component.ngOptions.get(0).value.description).toEqual('1 mile');
+      expect(component.ngOptions.get(1).value.description).toEqual('5 miles');
+      expect(component.ngOptions.get(2).value.description).toEqual('10 miles');
+      expect(component.ngOptions.get(3).value.description).toEqual('15 miles');
+      expect(component.ngOptions.get(4).value.description).toEqual('any distance');
     });
   });
 });

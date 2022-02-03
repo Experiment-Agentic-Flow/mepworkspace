@@ -35,11 +35,11 @@
     "noResultsText": "Aucun résultat trouvé",
     "submitRequestSuccess": "Envoi réussi d'une nouvelle demande de connexion",
     "submitRequestFailure": "Erreur lors de l'envoi d'une nouvelle demande de connexion",
-    "1mile": "dans un rayon d'1 km",
-    "5miles": "dans un rayon de 5 km",
-    "10miles": "dans un rayon de 10 km",
-    "15miles": "dans un rayon de 15 km",
-    "over15Miles": "toute distance"
+    "within1Mile": "dans un rayon d'1 km",
+    "within5Miles": "dans un rayon de 5 km",
+    "within10Miles": "dans un rayon de 10 km",
+    "within15Miles": "dans un rayon de 15 km",
+    "anyDistance": "toute distance"
   },
   "requestDistributorConnectionDialog": {
     "title": "Demander la connexion d'un distributeur",
