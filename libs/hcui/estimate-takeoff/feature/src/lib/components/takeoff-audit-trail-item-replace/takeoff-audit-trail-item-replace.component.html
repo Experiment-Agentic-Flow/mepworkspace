@@ -47,10 +47,10 @@
           </mep-takeoff-item-to-replace-grid>
       </div>
       <div
-        class="replace-checkbox small-checkbox" 
+        class="replace-checkbox small-checkbox"
         *ngIf="(numberOfLineItems$ | async) > 0">
-        <dx-check-box [value]="false" (onValueChanged)="onReplaceCheckboxChange($event)"></dx-check-box>
-        <span class="replace-checkbox-text">{{ t('replaceCheckboxText', { numberOfLineItems: (numberOfLineItems$ | async) } )}}</span>
+        <dx-check-box *ngIf="!isReplaceOnCustomItem" [value]="false" (onValueChanged)="onReplaceCheckboxChange($event)"></dx-check-box>
+        <span class="replace-checkbox-text">{{ t(isReplaceOnCustomItem ? 'replaceIdenticalCustomItem' : 'replaceCheckboxText', { numberOfLineItems: (numberOfLineItems$ | async) } )}}</span>
       </div>
       <h2>{{ t('selectedReplacementItemTitle') }}</h2>
       <div class="selected-replacement-item-grid">
