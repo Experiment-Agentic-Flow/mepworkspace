@@ -20,19 +20,19 @@ describe('SelectionService', () => {
       const expectedOptions: SelectionOptions[] = [
         {
           ID: 'SELECTELEMENTSSYSTEM',
-          Name: 'System(s) of selected elements'
+          Name: 'en.selection.systemsOfSelectedElements'
         },
         {
           ID: 'SELECTELEMENTS',
-          Name: 'Selected elements'
+          Name: 'en.selection.selectedElements'
         },
         {
           ID: 'SELECTVIEW',
-          Name: 'Current view'
+          Name: 'en.selection.currentView'
         },
         {
           ID: 'SELECTMODEL',
-          Name: 'Entire model'
+          Name: 'en.selection.entireModel'
         }
       ];
       const res = subject.getSelectionOptions();
