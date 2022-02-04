@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikelanbieter und Artikelpreis aus Ihrer Auswahl"
+      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",

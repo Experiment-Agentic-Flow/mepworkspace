@@ -61,7 +61,6 @@ describe('Summary Service', () => {
       expect(req.request.method).toEqual('POST');
       expect(req.request.body.estimate).toEqual(estimate);
       expect(req.request.body.drawingList).toEqual(drawings);
-      expect(req.request.headers.get('No-Toast-On-Error')).toBeTruthy();
     });
 
     it('should return an observable that emits the result.', () => {
