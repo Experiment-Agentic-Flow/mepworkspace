@@ -54,8 +54,7 @@ export class EstimateLineItemSummaryService {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
         '/estimatelineitem/records/summary/notifications?estimateID=' +
-        estimateId,
-      { headers: { 'No-Toast-On-Error': 'true' } }
+        estimateId
     );
   }
 
@@ -72,9 +71,7 @@ export class EstimateLineItemSummaryService {
   }
 
   createAndSendQuote(quoteCreateRequest: QuoteCreateRequestModel): Observable<string> {
-    return this.httpClient.post<string>(this.summaryConfig.estimateLineItemURI + '/quote/records', quoteCreateRequest, {
-      headers: { 'No-Toast-On-Error': 'true' },
-    });
+    return this.httpClient.post<string>(this.summaryConfig.estimateLineItemURI + '/quote/records', quoteCreateRequest);
   }
 
   getEstimateLineItemsForPriceUpdate(
@@ -84,8 +81,7 @@ export class EstimateLineItemSummaryService {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
       `${
         this.summaryConfig.estimateLineItemURI
-      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`,
-      { headers: { 'No-Toast-On-Error': 'true' } }
+      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`
     );
   }
 
@@ -95,8 +91,7 @@ export class EstimateLineItemSummaryService {
   ): Observable<boolean> {
     return this.httpClient.post<boolean>(
       `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/priceupdate/${estimateId}`,
-      updates,
-      { headers: { 'No-Toast-On-Error': 'true' } }
+      updates
     );
   }
 
