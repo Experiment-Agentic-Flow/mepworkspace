@@ -87,7 +87,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
     this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked) 
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked) 
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
