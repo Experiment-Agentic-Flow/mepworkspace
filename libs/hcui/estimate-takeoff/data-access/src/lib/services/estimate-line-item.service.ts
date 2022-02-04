@@ -112,16 +112,16 @@ export class EstimateLineItemService {
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
-    if(sizeString != null) {
+    if (sizeString != null) {
       return this.httpClient.get<number>(
         `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`,
         this.headers
-      )
+      );
     }
     return this.httpClient.get<number>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`,
       this.headers
-    )
+    );
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
@@ -190,13 +190,14 @@ export class EstimateLineItemService {
     );
   }
 
-  customItemExists(itemId: string, estimateId: string, itemDescription: string) {
+  customItemExists(itemId: string, estimateId: string, itemDescription: string, sizeString: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
         `?itemId=${itemId}` +
         `&estimateId=${estimateId}` +
-        `&itemDescription=${encodedDescription}`
+        `&itemDescription=${encodedDescription}` +
+        `&sizeString=${sizeString}`
     );
   }
 
