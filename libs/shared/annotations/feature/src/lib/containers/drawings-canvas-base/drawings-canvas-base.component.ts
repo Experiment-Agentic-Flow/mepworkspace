@@ -1505,7 +1505,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.displayHoverPanel = event.display;
 
     if (event.display) {
-      var selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+      const selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
 
       this.drawingsFacade.allDrawings$
         .pipe(take(1))
