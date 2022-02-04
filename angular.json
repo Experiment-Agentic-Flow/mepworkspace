@@ -4143,6 +4143,7 @@
             "main": "libs/shared/annotations/feature/src/test.ts",
             "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/annotations/feature/karma.conf.js",
+            "codeCoverageExclude": ["**/debug-tools-panel/**"],
             "stylePreprocessorOptions": {
               "includePaths": ["trimbleThemes/hcui"]
             }

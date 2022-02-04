@@ -1,5 +1,14 @@
-<mep-drawings-canvas-base
-  (canvasCallback)="onCanvasCallback($event)"
-  (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
->
-</mep-drawings-canvas-base>
+<ng-container *ngIf="!isDrawingCompareMode">
+  <mep-drawings-canvas-base
+    (canvasCallback)="onCanvasCallback($event)"
+    (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+    (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+  >
+  </mep-drawings-canvas-base>
+</ng-container>
+<ng-container *ngIf="isDrawingCompareMode">
+  <mep-compare-drawings-base
+    (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
+    [drawingCompareConfig]="drawingCompareConfig"
+  ></mep-compare-drawings-base>
+</ng-container>

@@ -10,6 +10,7 @@ import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes } from '../models/transfer-status.model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class HangersApplyModelEffects {
@@ -27,7 +28,7 @@ export class HangersApplyModelEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         this.clientController.applyModel();
-        return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true });
+        return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
       })
     )
   );
@@ -48,7 +49,7 @@ export class HangersApplyModelEffects {
             setTimeout(
               () =>
                 this.store$.dispatch(
-                  HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true })
+                  HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
                 ),
               this.interval
             );
