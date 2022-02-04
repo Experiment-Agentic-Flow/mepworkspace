@@ -67,6 +67,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isProjectRequired: boolean;
   selectedProjectId: string;
   createNewProjectOption: ProjectModel;
+  isFormSubmitted = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -322,7 +323,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isCHLicense) {
       const currentContentLanguageType =
         Object.keys(ContentLanguage)[
-          Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
+        Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
         ];
       this.currentContentLanguageName = this.translocoService.translate(
         `mepEstimates.estimates.contentLanguageTypes.${currentContentLanguageType}`
@@ -361,6 +362,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    if (this.isFormSubmitted) {
+      return;
+    }
+
     this.isOnSubmit = true;
     if (this.isEstimateDataFormInvalid()) {
       return;
@@ -377,6 +382,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
+      this.isFormSubmitted = true;
       this.estimateStateService.setProjectId(this.selectedProjectId);
       this.estimateFacade.createEstimate(this.estimateViewModel);
       this.estimateStateService.resetUsedWorkBreakdowns();
