@@ -91,24 +91,6 @@ describe('EstimateDataService', () => {
       expect(req.request.method).toEqual('POST');
       expect(req.request.url).toEqual(config.estimateDataURI, null);
     });
-
-    it('should make a httpClient POST request with "No-Toast-On-Error" in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
-      const subject = TestBed.inject(EstimateDataService);
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const emissions = [];
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
-        method: 'POST',
-      });
-
-      httpTestController.verify();
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
-    });
   });
 
   describe('deleteEstimate()', () => {
@@ -126,7 +108,6 @@ describe('EstimateDataService', () => {
       const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should return an observable that emits the result.', () => {
@@ -160,7 +141,6 @@ describe('EstimateDataService', () => {
       const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/project/' + projectId, null);
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(config.estimateDataURI + '/project/' + projectId, null);
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should return an observable that emits the result.', () => {
@@ -180,7 +160,7 @@ describe('EstimateDataService', () => {
   });
 
   describe('updateEstimates()', () => {
-    it('should call updateEstimates() and httpClient put with correct URL and with "No-Toast-On-Error" in headers.', () => {
+    it('should call updateEstimates() and httpClient put with correct URL', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -217,7 +197,6 @@ describe('EstimateDataService', () => {
       const testRequest = httpTestingController.expectOne(config.estimateDataURI, null);
       expect(testRequest.request.method).toEqual('PUT');
       expect(testRequest.request.url).toEqual(config.estimateDataURI, null);
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should return an observable that emits the result.', () => {
