@@ -31,6 +31,8 @@ export abstract class StateService {
 
   abstract enableAutoCountTool$: Observable<boolean>;
 
+  abstract enableAreaTool$: Observable<boolean>;
+
   abstract enableStyles$: Observable<boolean>;
 
   abstract enableLayers$: Observable<boolean>;
