@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
-import { GraphicalTakeoffFacade } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Subject } from 'rxjs';
@@ -19,9 +19,9 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingCompareMode = false;
 
   constructor(
-    private stateService: StateService,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade, 
-    private navigationFacade: NavigationFacade
+    private stateService: StateService,    
+    private navigationFacade: NavigationFacade,
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
   ngOnInit(): void {
@@ -45,13 +45,12 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   updateAnnotationGroup({ annotationGroup, quantity }) {
     // This updateAnnotationGroup is emitted up with new quantity for LINKED annotations
     // For now this is just saving the annotations and not doing anything to link them
-    //this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
-    this.graphicalTakeoffFacade.saveAnnotations(annotationGroup);
+    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   saveLinkedAnnotationObjects(annotationGroup: AnnotationGroup) {
     annotationGroup.estimateLineItemId = annotationGroup.annotations[0]?.takeoffId;
-    this.graphicalTakeoffFacade.saveAnnotations(annotationGroup);
+    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
