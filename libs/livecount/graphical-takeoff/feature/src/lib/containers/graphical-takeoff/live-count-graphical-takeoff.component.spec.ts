@@ -48,26 +48,49 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
           { takeoffId: 'test-takeoff-id' }
         ]
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: updateGroup});
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup});
   
       expect(console.log).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveLinkedAnnotationObjects', () => {
+    it('should call saveLinkedAnnotationObjects with an endRunCallback', () => {
       spyOn(component, 'saveLinkedAnnotationObjects');
       const updateGroup = <any>{ 
         annotations: [
           { takeoffId: 'test-takeoff-id' }
         ]
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: updateGroup});
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup});
   
       expect(component.saveLinkedAnnotationObjects).toHaveBeenCalledWith(updateGroup);
+    });
+
+    it('should call saveAnnotationGroups on the annotations Facade with a saveAnnotationGroupsCallBack', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveAnnotationGroups');
+      const updateGroup = <any>{ 
+        annotations: [
+          { takeoffId: 'test-takeoff-id' }
+        ]
+      };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: [updateGroup]});
+  
+      expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
+    });
+
+    it('should not call saveAnnotationGroups on the annotations Facade with a saveAnnotationGroupsCallBack if annotations group length is 0', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveAnnotationGroups');
+      const updateGroups = []
+      
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: updateGroups});
+  
+      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
     });
   });
   
   describe('updateAnnotationGroup', () => {
-    it('should call graphicalTakeoff.saveAnnotations with the annotationGroup', () => {
+    it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
       const updateGroup = <any>{ 
