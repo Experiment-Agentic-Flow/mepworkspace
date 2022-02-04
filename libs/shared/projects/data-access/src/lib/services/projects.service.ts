@@ -26,8 +26,6 @@ export class ProjectsService implements OnDestroy {
   }
 
   createProject(project) {
-    //Trimble connect doesnt allow headers so cant add No-Toast-On-Error to the request
-    //{ headers: { "No-Toast-On-Error" : "true" }});
     return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
   }
 
