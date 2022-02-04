@@ -4,11 +4,11 @@
     id="new"
     [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
     [(value)]="this.equalDistance"
-    text="Distribute with equal distances"
+    [text]="'options.distributeWithEqualDistances' | transloco"
     (onValueChanged)="updateEqualDistance($event)"
   ></dx-check-box>
   <div class="fitting text">
-    <div class="textinput text test dx-field-label">Distance from fitting</div>
+    <div class="textinput text test dx-field-label">{{ 'options.distanceFromFitting' | transloco }}</div>
     <dx-text-box 
     [height]="24" 
     [width]="60" 

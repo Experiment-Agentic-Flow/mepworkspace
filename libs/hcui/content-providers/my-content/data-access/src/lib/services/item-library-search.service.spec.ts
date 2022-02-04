@@ -201,7 +201,7 @@ describe('ItemLibrarySearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/123456');
     });
-    it('should send a GET request to the component endpoint with No-Toast-On-Error header', () => {
+    it('should send a GET request to the component endpoint', () => {
       const config = TestBed.inject(MyContentDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
@@ -226,7 +226,6 @@ describe('ItemLibrarySearchService', () => {
           description: 'test',
         },
       ]);
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeTruthy();
     });
   });
 

@@ -1,5 +1,5 @@
 <div style="margin: 0 0 0 20px">
-  <label class="preset-label" for="exampleFormControlSelect1">Diameters and distances <br /></label>
+  <label class="preset-label" for="exampleFormControlSelect1">{{'distribution.diametersAndDistances' | transloco}} <br /></label>
 
   <dx-select-box
     [dataSource]="tables"
@@ -24,7 +24,7 @@
       [allowSorting]="false"
       cssClass="header-text-diameter"
       dataField="diameter"
-      caption="Diameter (mm)"
+      [caption]="'distribution.diameter' | transloco"
     >
       <dxo-format type="fixedPoint" [precision]="2"> </dxo-format>
     </dxi-column>
@@ -32,7 +32,7 @@
       [allowSorting]="false"
       cssClass="header-text"
       dataField="maxHangersDistance"
-      caption="Maximal distance  between hangers (m)"
+      [caption]="'distribution.maximumSpacing' | transloco"
     >
       <dxo-format type="fixedPoint" [precision]="2"> </dxo-format>
     </dxi-column>
