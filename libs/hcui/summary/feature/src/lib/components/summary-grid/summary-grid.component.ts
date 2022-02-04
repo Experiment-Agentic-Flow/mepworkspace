@@ -59,6 +59,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -99,6 +100,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   selectedRows$ = new BehaviorSubject<any[]>([]);
 
   hideNotifications$: Observable<boolean>;
+  hideGetPriceButton$: Observable<boolean>;
   private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
     map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
   );
@@ -156,6 +158,22 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
       map((notifications) => notifications.length === 0)
+    );
+
+    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
+      map(([viewType, isSupplierPricingEnabled]) => {
+        switch (viewType) {
+          case ContentViewType.NAElectrical:
+            return false;
+          case ContentViewType.NAMechanical:
+          case ContentViewType.UK:
+            return !isSupplierPricingEnabled;
+          case ContentViewType.Swiss:
+          default:
+            return true;
+        }
+      }),
+      takeUntil(this.unsubscribe$)
     );
 
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
@@ -508,7 +526,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        hideItem$: this.supplierPricingEnabled$.pipe(map((enabled) => !enabled)),
+        hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
         itemClicked: () => {
           this.onGetPricesClicked();
