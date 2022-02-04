@@ -346,16 +346,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    // this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-    //   this.annotationGroups = annotationGroups;
-    //   this.isMergeToastShown = false;
-    //   this.updateAnnotationFilterCategories();
-    //   if (this.drawingChanged) {
-    //     this.setDefaultAnnotationFilterState();
-    //   }
-    //   this.onAnnotationFilterChange({ state: this.annotationFilterState });
-    // });
-
     combineLatest([
       this.annotationsFacade.annotationGroups$,
       this.estimateFacade.selectedSubJob$
