@@ -25,6 +25,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() isReplaceOnCustomItem = false;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
@@ -46,7 +47,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   scopeRegistrationDelay = 1000;
-  isReplaceAllEnabled = false;
+  isReplaceAllEnabled = this.isReplaceOnCustomItem;
   filter: FilterOptions;
 
   constructor(
@@ -81,7 +82,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
-    
+
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;

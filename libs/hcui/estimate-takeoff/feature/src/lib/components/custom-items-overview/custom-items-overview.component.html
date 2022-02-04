@@ -50,5 +50,6 @@
     *ngIf="isReplaceTakeoffPanelOpen"
 	  [itemToReplace]="itemToReplace"
     [(isOpen)]="isReplaceTakeoffPanelOpen"
+    [isReplaceOnCustomItem]="true"
     (replacementSuccess)="onReplacementSuccess()"
   ></mep-takeoff-replace-item>

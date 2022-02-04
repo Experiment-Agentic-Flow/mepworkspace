@@ -761,7 +761,8 @@
       "selectSizePlaceholder": "Sélectionner la taille",
       "successReplace": "Remplacement réussi du ou des article(s)",
       "failedReplace": "Erreur lors du remplacement du ou des article(s)",
-      "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles"
+      "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
+      "replaceIdenticalCustomItem": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés."
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
