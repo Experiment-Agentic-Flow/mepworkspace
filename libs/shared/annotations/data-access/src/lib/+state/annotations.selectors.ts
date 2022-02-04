@@ -242,7 +242,7 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
   const group = state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
 
   //selectedAnnotationIds should be of type 'circle'
-  const hasSelectedPoints = group?.annotations
+  const hasSelectedPoints = group.annotations
       .filter(x => selectedAnnotationIds.includes(x.id))
       .every(x => x.type === AnnotationsConstants.TYPE.circle);
 
