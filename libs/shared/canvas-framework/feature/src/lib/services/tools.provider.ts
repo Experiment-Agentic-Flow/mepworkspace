@@ -192,7 +192,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.area'),
       tool: { name: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation },
-      svgIcon: this.assetPath('polygon.svg'),
+      svgIcon: this.assetPath('area.svg'),
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.polygon,
