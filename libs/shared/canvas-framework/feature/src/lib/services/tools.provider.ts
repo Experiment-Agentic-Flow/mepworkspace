@@ -329,7 +329,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedCount'),
+      name: 'Linked Count',
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
@@ -386,7 +386,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedLength'),
+      name: 'Linked Length',
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         isAddition: false,
