@@ -820,6 +820,7 @@
       "nextSummary": "Suivant : Aperçu",
       "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
       "polygon": "Polygone",
+      "area": "Zone",
       "dimension": "Dimension",
       "rectangleWorkspace": "Espace de travail rectangulaire",
       "polygonWorkspace": "Espace de travail polygone",

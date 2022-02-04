@@ -29,6 +29,7 @@ export class ToolsService implements OnDestroy {
   private enableManualLinkedCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enableAreaTool = false;
   private enablePolarMode = false;
   private enableDebugTool = false;
   alive = true;
@@ -66,15 +67,20 @@ export class ToolsService implements OnDestroy {
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
+    stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
+      this.enableAreaTool = enableAreaTool;
+    });
     stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
       this.enablePolarMode = enablePolarMode;
     });
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
     });
-    stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
-      this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-    });
+    stateService.enableManualLinkedCountTool$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableManualLinkedCountTool) => {
+        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
+      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -187,7 +193,7 @@ export class ToolsService implements OnDestroy {
     return command;
   }
 
-  buildHideTakeoffsOnCanvasCommand(takeoffIds:string[]) {
+  buildHideTakeoffsOnCanvasCommand(takeoffIds: string[]) {
     const command = this.buildSimpleCommand(COMMAND.hideAnnotationsByTakeoffIdsOnCanvas, takeoffIds);
     return command;
   }
@@ -203,7 +209,7 @@ export class ToolsService implements OnDestroy {
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
-      style: data.style ? data.style : undefined
+      style: data.style ? data.style : undefined,
     };
   }
 
@@ -595,6 +601,9 @@ export class ToolsService implements OnDestroy {
   getTakeoffTools() {
     const tools: CanvasCommand[] = [];
 
+    if (this.enableAreaTool) {
+      tools.push(this.toolsProvider.area);
+    }
     if (this.enableManualCountTool) {
       tools.push(this.toolsProvider.pointGroup);
     }
@@ -639,7 +648,7 @@ export class ToolsService implements OnDestroy {
         layerId: obj.layerId,
         styleId: obj.styleId,
         opacity: obj.opacity,
-      }
+      };
     }
 
     return tool;
@@ -682,5 +691,4 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
-
 }
