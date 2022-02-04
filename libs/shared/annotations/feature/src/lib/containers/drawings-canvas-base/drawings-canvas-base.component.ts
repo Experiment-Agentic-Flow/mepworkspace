@@ -926,7 +926,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case 'saveGroups': {
         const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
         if (event.data.isLinked){
-          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, annotationGroups: annotationGroupSaveObjects});
+          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
         }
         else{
           if (annotationGroupSaveObjects.length > 0) {
@@ -977,7 +977,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, annotationGroups: [this.getAnnotationObjectsAsAnnotationGroup(objects)] });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, data: this.getAnnotationObjectsAsAnnotationGroup(objects) });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);

@@ -149,7 +149,28 @@ describe('AnnotationSplitProcessor', () => {
             { group: [annotation], crudOperation: 'save' },
             { group: [{ id: '1234', groupId: 'NEW_GUID' }], crudOperation: 'save' },
           ],
-          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split,isLinked:true }
+        );
+      });
+
+      it('should set isLinked to false if the selected annotation group has no takeoff id', () => {
+        spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
+
+        const annotation = { id: '456', groupId: '1234', takeoffId: '' };
+        const event = {
+          objects: [annotation],
+          group: [{ id: '1234', groupId: '1234', takeoffId: '' }, annotation],
+          selectedObject: {},
+        };
+
+        annotationSplitProcessor.splitAnnotationGroup(event);
+
+        expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+          [
+            { group: [annotation], crudOperation: 'save' },
+            { group: [{ id: '1234', groupId: 'NEW_GUID' }], crudOperation: 'save' },
+          ],
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split,isLinked:false }
         );
       });
     });
