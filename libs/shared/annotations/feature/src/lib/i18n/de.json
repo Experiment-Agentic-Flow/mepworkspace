@@ -126,7 +126,8 @@
     "toast": {
       "toastContent": "Wählen Sie die nächste Zeichnung für die fortgesetzte Messung aus",
       "multiPageRunInprogress" : "Mehrseitige Lauf in Bearbeitung",
-      "cancelButton": "Abbrechen"
+      "cancelButton": "Abbrechen",
+      "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab"
     }
   }
 }

@@ -8,7 +8,6 @@ describe('Annotations Selectors', () => {
   beforeEach(() => {
     storeState = {
       annotations: {
-        annotationsTemplate: { test: "12345" },
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
@@ -20,11 +19,6 @@ describe('Annotations Selectors', () => {
   });
 
   describe('Annotation Selectors', () => {
-    it("getAnnotationsTemplate() should return the annotations template", () => {
-      const result = annotationsQuery.getAnnotationsTemplate(storeState);
-      expect(result).toEqual({ test: "12345" });
-    });
-
     it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
       const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
       expect(result).toBe(true);
