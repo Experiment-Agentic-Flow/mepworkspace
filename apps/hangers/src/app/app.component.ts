@@ -2,13 +2,52 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Component({
   selector: 'hcworkspace-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'hangers';
+
+  constructor(
+    private translocoService: TranslocoService,
+    private messageHandler: DotNetRequestMessageService
+  ) {}
+
+  ngOnInit(): void {
+    let language = this.getUILanguage()
+    this.translocoService.setActiveLang(language);
+  }
+
+  getUILanguage(): string {
+    let language = this.messageHandler.sendRequest('GetUILanguage');
+    switch(language) {
+      case 'en-en':
+        language = 'en';
+        break;
+      case 'nl-nl':
+      case 'nl-be':
+        language = 'nl';
+        break;
+      case 'fr-fr':
+      case 'fr-be':
+        language = 'fr';
+        break;
+      case 'de-de':
+        language = 'de';
+        break;
+      case 'ro-ro':
+        language = 'ro';
+        break;
+      default:
+        language = 'en';
+        break;
+    }
+    return language;
+  }
 }
