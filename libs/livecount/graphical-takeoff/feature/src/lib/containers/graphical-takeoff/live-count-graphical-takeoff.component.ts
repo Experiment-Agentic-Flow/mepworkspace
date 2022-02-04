@@ -1,10 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { GraphicalTakeoffFacade } from '@hcworkspace/livecount/graphical-takeoff/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Subject } from 'rxjs';
-import { takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -16,10 +15,14 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject();
   annotationGroups: AnnotationGroup[];
+  drawingCompareConfig: DrawingCompareConfig;
+  isDrawingCompareMode = false;
 
-  constructor(private stateService: StateService,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
-   }
+  constructor(
+    private stateService: StateService,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade, 
+    private navigationFacade: NavigationFacade
+  ) {}
 
   ngOnInit(): void {
     this.stateService.cancelCurrentTakeoff();
@@ -49,6 +52,18 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   saveLinkedAnnotationObjects(annotationGroup: AnnotationGroup) {
     annotationGroup.estimateLineItemId = annotationGroup.annotations[0]?.takeoffId;
     this.graphicalTakeoffFacade.saveAnnotations(annotationGroup);
+  }
+
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.isDrawingCompareMode = true;
+    this.drawingCompareConfig = config;
+    this.navigationFacade.setIsSidebarShown(false);
+  }
+
+  onDeactivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = false;
+    this.drawingCompareConfig = undefined;
+    this.navigationFacade.setIsSidebarShown(true);
   }
 
   ngOnDestroy(): void {

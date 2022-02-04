@@ -114,8 +114,12 @@ export class SharedAnnotationStateService extends StateService {
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-      map(([style, layerId]) => {
+    this.selectedOrDefaultStyle$ = combineLatest([
+      this.featureLayers$,
+      this.stylesFacade.activeStyle$,
+      this.layersFacade.activeLayerId$,
+    ]).pipe(
+      map(([layersEnabled, style, layerId]) => {
         return {
           fill: style.fillColor,
           stroke: style.lineColor,
@@ -127,12 +131,13 @@ export class SharedAnnotationStateService extends StateService {
           styleId: style.id,
           circleStyle: style.pointStyle,
           radius: style.pointSize,
-          layerId: layerId,
+          layerId: layersEnabled ? layerId : 'default',
           transparency: style.transparency,
           pointText: style.pointText,
-          opacity: style.opacity
+          opacity: style.opacity,
         };
-      }));
+      })
+    );
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;

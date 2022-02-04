@@ -120,4 +120,12 @@ describe('ContentBrowserFacade', () => {
     facade.displayWarning(warning);
     expect((store as any).dispatch).toHaveBeenCalledWith(fromSharedState.displayWarning({ newWarning: warning }));
   });
+
+  it('InitializeEditMode', () => {
+    const trimbleId = 'id';
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.InitializeEditMode(trimbleId);
+    expect((store as any).dispatch).toHaveBeenCalledWith(ContentBrowserActions.initializeEditMode({ trimbleId }));
+  });
 });

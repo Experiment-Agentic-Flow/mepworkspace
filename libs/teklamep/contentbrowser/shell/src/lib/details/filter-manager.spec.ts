@@ -249,36 +249,36 @@ describe('FilterManager', () => {
       {
         product: {
           manufacturerName: 'manufacturer2',
-          productName: 'name',
-          productClass: 'class',
+          name: 'name',
+          class: 'class',
         },
       },
       {
         product: {
           manufacturerName: 'manufacturer',
-          productName: 'name',
-          productClass: 'class',
+          name: 'name',
+          class: 'class',
         },
       },
       {
         product: {
           manufacturerName: 'manufacturer',
-          productName: 'name2',
-          productClass: 'class',
+          name: 'name2',
+          class: 'class',
         },
       },
       {
         product: {
           manufacturerName: 'manufacturer3',
-          productName: 'name3',
-          productClass: 'class',
+          name: 'name3',
+          class: 'class',
         },
       },
       {
         product: {
           manufacturerName: 'manufacturer',
-          productName: 'name3',
-          productClass: 'class',
+          name: 'name3',
+          class: 'class',
         },
       },
     ];

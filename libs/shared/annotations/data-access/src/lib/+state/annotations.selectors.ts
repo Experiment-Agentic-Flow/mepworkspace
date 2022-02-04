@@ -6,11 +6,6 @@ import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
-const getAnnotationsTemplate = createSelector(
-  getAnnotationsState,
-  (state: AnnotationsState) => state.annotationsTemplate
-);
-
 const getCurrentAnnotationGroup = createSelector(
   getAnnotationsState,
   (state: AnnotationsState) => state.currentAnnotation
@@ -271,7 +266,6 @@ function isCountedAnnotation(selectedAnnotation: any): boolean {
 }
 
 export const annotationsQuery = {
-  getAnnotationsTemplate,
   getCurrentAnnotationGroup,
   getCurrentLineItemQuantity,
   getAnnotationGroups,

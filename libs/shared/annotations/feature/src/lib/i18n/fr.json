@@ -126,7 +126,8 @@
     "toast": {
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
       "multiPageRunInprogress" : "Multipage exécution en cours",
-      "cancelButton": "Annuler"
+      "cancelButton": "Annuler",
+      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle"
     }
   }
 }
