@@ -18,6 +18,7 @@
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               mepClearButton
+              trim="blur"
             />
           </div>
         </div>
@@ -38,6 +39,7 @@
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               mepClearButton
+              trim="blur"
             />
           </div>
         </div>
@@ -56,6 +58,7 @@
               [placeholder]="t('itemDetails.sizeThreePlaceholder')"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               mepClearButton
+              trim="blur"
             />
           </div>
         </div>
@@ -125,6 +128,7 @@
             [placeholder]="t('itemDetails.itemTypePlaceholder')"
             *ngIf="!showFieldAsDropdown"
             mepClearButton
+            trim="blur"
           />
         </div>
       </div>
@@ -156,6 +160,7 @@
             [placeholder]="t('itemDetails.manufacturerPlaceholder')"
             *ngIf="!showFieldAsDropdown"
             mepClearButton
+            trim="blur"
           />
         </div>
       </div>
