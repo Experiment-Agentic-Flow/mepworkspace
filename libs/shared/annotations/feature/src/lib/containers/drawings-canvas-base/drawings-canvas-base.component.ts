@@ -362,13 +362,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
-        if (selectedSubJob) {
-          this.selectedSubJob = selectedSubJob;
-          this.annotationGroups = annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id);
-        }
-        else {
-          this.annotationGroups = annotationGroups;
-        }
+        this.selectedSubJob = selectedSubJob;
+        this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
@@ -1050,7 +1045,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         measureType: null,
         estimateLineItemId: null,
         multiPageId: objects[0].multiPageId || null,
-        subJobId: this.selectedSubJob.id || null,
+        subJobId: this.selectedSubJob?.id || null,
         ...partialGroup,
       } as AnnotationGroup;
     }
