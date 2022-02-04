@@ -21,6 +21,7 @@ export interface TreeViewState {
  * Entity state interface
  */
 export interface EntityState {
+  editEntity: any;
   selectedEntity: any;
   isViewCreated: boolean;
   filters: FilterProperties;
@@ -41,6 +42,7 @@ export const initialTreeViewState: TreeViewState = {
  * Initial Entity State
  */
 export const initialEntityState: EntityState = {
+  editEntity: {},
   selectedEntity: {},
   isViewCreated: false,
   filters: {
@@ -66,6 +68,7 @@ const treeViewReducer = createReducer(
   ),
   on(
     ContentBrowserActions.loadFilterCategoriesSuccess,
+    ContentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess,
     (state, { selectionElementChildren }): TreeViewState => {
       if (state.selectedFilterKeys.length <= 0) {
         return { ...state, filterCategories: selectionElementChildren };
@@ -92,6 +95,13 @@ export function reducerTreeView(state: TreeViewState | undefined, action: Action
 // --------ENTITY
 const entityReducer = createReducer(
   initialEntityState,
+  on(
+    ContentBrowserActions.changeEditEntity,
+    (state, { editEntity }): EntityState => ({
+      ...state,
+      editEntity: editEntity,
+    })
+  ),
   on(
     ContentBrowserActions.changeSelectedEntity,
     (state, { selectedEntity }): EntityState => ({
@@ -143,6 +153,7 @@ const entityReducer = createReducer(
   ),
   on(
     ContentBrowserActions.changeFilterProperties,
+    ContentBrowserActions.changeFilterPropertiesForDirectRouting,
     (state, { filters }): EntityState => ({
       ...state,
       filters: { ...filters },
