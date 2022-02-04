@@ -25,7 +25,9 @@ export class ContentDataService {
     haveloaded: false,
   };
   readonly discipline = 'Discipline';
+  readonly disciplineId = 'discipline_id';
   readonly manufacturer = 'Manufacturer';
+  readonly manufacturerId = 'manufacturer_id';
 
   readonly defaultComponentGroups = ['Valves', 'Mechanical Equipment'];
 
@@ -48,6 +50,15 @@ export class ContentDataService {
   }
 
   /**
+   * Get the component by id
+   * @param id componentId
+   * @returns component
+   */
+  getComponentById(id: string): Observable<any> {
+    return this.contentService.getProductById(id);
+  }
+
+  /**
    * Get the manufacturers and disciplines data
    */
   async getInitialData() {
@@ -57,7 +68,7 @@ export class ContentDataService {
         filterHeading: this.discipline,
         filterValue: 'disciplines',
         hasChildren: true,
-        id: 'discipline_id',
+        id: this.disciplineId,
         children: await this.getAllDisciplines(),
       },
       {
@@ -65,7 +76,7 @@ export class ContentDataService {
         filterHeading: this.manufacturer,
         filterValue: 'manufacturers',
         hasChildren: true,
-        id: 'manufacturer_id',
+        id: this.manufacturerId,
         children: await this.getAllManufacturers(),
       },
     ];

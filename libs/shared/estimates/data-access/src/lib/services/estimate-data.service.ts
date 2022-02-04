@@ -8,8 +8,6 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class EstimateDataService {
-  headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient) {}
 
   getEstimates(): Observable<Estimate[]> {
@@ -21,18 +19,18 @@ export class EstimateDataService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate, this.headers);
+    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/' + estimateId, this.headers);
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/' + estimateId);
   }
 
   deleteAllEstimatesForProject(projectId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/project/' + projectId, this.headers);
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/project/' + projectId);
   }
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.headers);
+    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate);
   }
 }
