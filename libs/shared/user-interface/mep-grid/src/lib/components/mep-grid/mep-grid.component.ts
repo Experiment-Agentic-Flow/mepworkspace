@@ -348,4 +348,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
     }
   }
+
+  onRowUpdating(event) {
+    const key = Object.keys(event.newData)[0];
+    const value =  (Object.values(event.newData)[0] as string).trim();
+    event.newData[key] = value;    
+  }
 }
