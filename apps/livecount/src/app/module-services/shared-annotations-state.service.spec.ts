@@ -16,98 +16,51 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { MockService } from 'ng-mocks';
+import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 
 describe('SharedAnnotationStateService', () => {
 
-  const estimatesFacadeStub = {
-    selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of(),
-    isMetric$: of()
-  }
-  const drawingFacadeStub = {
-    loaded$: of(),
-    selectedDrawing$: of(),
-    isDigitalDrawing$: of(),
-    activeDrawingScale$: of(),
-    allCalibratedDrawingScales$: of(),
-    selectedId$: of(),
-    scalesLoaded$: of(),
-    allDrawingScales$: of(),
-    selectedScaleId$: of(),
-    selectedScale$: of(),
-    suggestedScale$: of(),
-    allDrawings$: of(),
-    allScales$: of(),
-    allLayers$: of(),
-    selectedDrawingIds$: of(),
-    pendingConversions$: of(),
-    conversionResults$: of(),
-    loadAll() { },
-    loadAllScales() { },
-    selectDrawing() { },
-    clearSelectedDrawing() { },
-    editDrawingName() { },
-    editDrawingOrder() { },
-    editDrawingRotation() { },
-    editDrawingScale() { },
-    selectDrawingScale() { },
-    setCalibratedDrawingScale() { },
-    saveCalibratedDrawingScale() { },
-    uploadDrawingBatch() { },
-    queryDrawings() { },
-    setSelectedDrawingIds() { },
-    clearSelectedDrawingIds() { },
-  }
-
-  const scalesFacadeStub = {
-    scales$: of()
-  }
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
-
-  const userSettingsFacade = <any>{
-    canvasSettings$: of()
-  }
-
-  const stylesFacadeStub = {
-    activeStyleId$: of(),
-    activeStyle$: of(),
-    setActiveStyle(){}
-  }
-
-  const layersFacadeStub = {
-    activeLayer$: of(),
-    activeLayerId$: of(),
-    setActiveLayer(){}
-  }
-
-  const autocountFacadeStub = {
-    setSelectedSearchId() {},
-    selectedSearchId$: of(),
-    updateSelectedMatches() {},
-    updateCounts() {},
-    activeDrawingSearches$: of(),
-    isCountedUpdated$: of()
-  };
-
   beforeEach(() => {
+    const autocountFacade = MockService(AutocountFacade);
+
+    const drawingFacade = MockService(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of();
+
+    const estimatesFacade = MockService(EstimatesFacade);
+
+    const layersFacade = MockService(LayersFacade);
+    layersFacade.setActiveLayer = () => {};
+
+    const licenseFacade = MockService(LicenseFacade);
+    licenseFacade.featureFlagData$ = of();
+
+    const notificationsHandler = MockService(NotificationsHandler);
+
+    const scalesFacade = MockService(ScalesFacade);
+
+    const stylesFacade = MockService(StylesFacade);
+
+    const userSettingsFacade = MockService(SharedUserSettingsFacade);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacade },
+        { provide: DrawingsFacade, useFactory: () => drawingFacade },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: LayersFacade, useFactory:() => layersFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: NotificationsHandler, useFactory: () => notificationsHandler },
+        { provide: ScalesFacade, useFactory: () => scalesFacade },
         { provide: SharedDrawingsStateService, useValue: {} },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
-        { provide: LayersFacade, useFactory:() => layersFacadeStub },
-        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
+        { provide: StylesFacade, useFactory:() => stylesFacade },
       ],
     });
   });
