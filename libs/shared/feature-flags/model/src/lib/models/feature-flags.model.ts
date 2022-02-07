@@ -46,6 +46,7 @@ export interface IFeatureToggle {
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -105,6 +106,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -164,4 +166,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
   TruEst_LengthCountAssemblies: false,
+  TruEst_LC_SelectionOutline: false,
 };

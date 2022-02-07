@@ -61,5 +61,14 @@
   },
   "keyboardShortcutsSettings": {
     "keyboardShortcuts": "Tastenkombinationen"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Auswahl-Umriss",
+    "showOutline": "Umriss anzeigen",
+    "outlineColor": "Umriss-Farbe",
+    "strokeWidth": "Strichstärke",
+    "strokeWidthPlaceholderText": "Strichstärke eingeben",
+    "strokeWidthRequired": "Strichstärke ist erforderlich",
+    "strokeWidthValidation": "Strichstärke muss eine Zahl zwischen 1 und 50 sein"
   }
 }

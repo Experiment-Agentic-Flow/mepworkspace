@@ -36,7 +36,10 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
-    }
+    },
+    showOutline: true,
+    outlineColor: '#fbad26',
+    strokeWidth: 3
   },
   performanceSettings: defaultPerformanceData
 }
