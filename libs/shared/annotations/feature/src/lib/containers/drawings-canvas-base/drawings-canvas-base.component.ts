@@ -823,7 +823,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             break;
           }
           case 'cannotDeleteMultiDrawingLink': {
-            this.showToastMultiRunDeleteWarning(object);
+            this.showToastMultiRunDeleteWarning();
             break
           }
         }
@@ -900,8 +900,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   toggleQuantityPopup(state: boolean): void {
     this.showQuantityPopup = state;
   }
-  showToastMultiRunDeleteWarning(object) {
-    console.log(object);
+  showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
