@@ -1,0 +1,26 @@
+{
+  "root": "libs/takeoff",
+  "sourceRoot": "libs/takeoff/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/takeoff/src/test.ts",
+        "tsConfig": "libs/takeoff/tsconfig.spec.json",
+        "karmaConfig": "libs/takeoff/karma.conf.js",
+        "sourceMap": true
+      },
+      "outputs": ["testreports/takeoff"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/takeoff/tsconfig.lib.json", "libs/takeoff/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "tags": ["scope:legacy"]
+}

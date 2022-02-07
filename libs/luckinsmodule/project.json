@@ -1,0 +1,30 @@
+{
+  "root": "libs/luckinsmodule",
+  "sourceRoot": "libs/luckinsmodule/src",
+  "projectType": "library",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/luckinsmodule/src/test.ts",
+        "tsConfig": "libs/luckinsmodule/tsconfig.spec.json",
+        "karmaConfig": "libs/luckinsmodule/karma.conf.js"
+      },
+      "outputs": ["testreports/luckinsmodule"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/luckinsmodule/tsconfig.lib.json", "libs/luckinsmodule/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "generators": {
+    "@nrwl/schematics:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:legacy"]
+}

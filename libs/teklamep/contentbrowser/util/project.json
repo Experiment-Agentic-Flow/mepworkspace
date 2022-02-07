@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/contentbrowser/util",
+  "sourceRoot": "libs/teklamep/contentbrowser/util/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/contentbrowser/util/tsconfig.lib.json",
+          "libs/teklamep/contentbrowser/util/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/contentbrowser/util/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/contentbrowser/util/src/test.ts",
+        "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-contentbrowser-util"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}
