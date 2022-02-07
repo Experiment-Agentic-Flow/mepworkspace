@@ -930,6 +930,21 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
+    describe('onContentReady', () => {
+      it('should set popup content container overflow to visible', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.isPopUpVisible = true;
+
+        fixture.detectChanges();
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const contentContainer: any = popupInstance.instance.content().parentElement;
+
+        expect(contentContainer.style.overflow).toEqual('visible');
+      });
+    });
+
     describe('onSubmit', () => {
       it('should set isOnSubmit to true', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
