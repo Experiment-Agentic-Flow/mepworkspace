@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/distributor/management/data-access",
+  "sourceRoot": "libs/shared/content/distributor/management/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content/distributor/management/data-access/tsconfig.lib.json",
+          "libs/shared/content/distributor/management/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/distributor/management/data-access/src/test.ts",
+        "tsConfig": "libs/shared/content/distributor/management/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/distributor/management/data-access/karma.conf.js",
+        "codeCoverageExclude": []
+      },
+      "outputs": ["testreports/shared-content-distributor-management-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

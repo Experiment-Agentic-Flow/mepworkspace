@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/picklist/data-access",
+  "sourceRoot": "libs/hcui/picklist/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/picklist/data-access/tsconfig.lib.json",
+          "libs/hcui/picklist/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/picklist/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/picklist/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/picklist/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/picklist/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-picklist-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}
