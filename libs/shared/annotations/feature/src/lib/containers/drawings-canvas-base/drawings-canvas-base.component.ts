@@ -45,6 +45,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -187,7 +188,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private toastService: ToastService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -820,6 +822,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             this.deleteAnnotationGroup(object);
             break;
           }
+          case 'cannotDeleteMultiDrawingLink': {
+            this.showToastMultiRunDeleteWarning(object);
+            break
+          }
         }
         break;
       }
@@ -893,6 +899,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleQuantityPopup(state: boolean): void {
     this.showQuantityPopup = state;
+  }
+  showToastMultiRunDeleteWarning(object) {
+    console.log(object);
+    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
   onDataChanged(event: any) {

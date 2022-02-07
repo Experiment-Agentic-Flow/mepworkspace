@@ -127,7 +127,8 @@
       "toastContent": "Select the next drawing for the continued measurement",
       "multiPageRunInprogress" : "Multi-page run in progress",
       "cancelButton": "Cancel",
-      "noScale": "The scale has not been set for this drawing. Please select a scale"
+      "noScale": "The scale has not been set for this drawing. Please select a scale",
+      "deleteWarning": "You cannot delete a linked point to a run on another drawing"
     }
   }
 }

@@ -127,7 +127,8 @@
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
       "multiPageRunInprogress" : "Multipage exécution en cours",
       "cancelButton": "Annuler",
-      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle"
+      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle",
+      "deleteWarning": "Vous ne pouvez pas supprimer un point lié à une exécution sur un autre dessin"
     }
   }
 }
