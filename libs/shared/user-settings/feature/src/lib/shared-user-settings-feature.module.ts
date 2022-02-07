@@ -16,6 +16,8 @@ import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxToo
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 export const userSettingsRoutes: Route[] = [
   {
@@ -44,6 +46,8 @@ export const userSettingsRoutes: Route[] = [
     RouterModule.forChild(userSettingsRoutes),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
+    SharedUiModule,
+    ColorPickerModule,
   ],
   declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent],
   exports: [SettingsManagementComponent, RouterModule],

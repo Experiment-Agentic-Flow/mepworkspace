@@ -61,5 +61,14 @@
   },
   "keyboardShortcutsSettings": {
     "keyboardShortcuts": "Raccourcis clavier"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Sélection de la bordure",
+    "showOutline": "Afficher la bordure",
+    "outlineColor": "Couleur de la bordure",
+    "strokeWidth": "Largeur de trait",
+    "strokeWidthPlaceholderText": "Entrer la largeur de trait",
+    "strokeWidthRequired": "Une largeur de trait est requise",
+    "strokeWidthValidation": "La largeur de trait doit être comprise entre 1 et 50"
   }
 }

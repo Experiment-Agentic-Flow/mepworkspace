@@ -2,7 +2,7 @@
   <form [formGroup]="canvasSettingsForm" novalidate class="settings-form" *ngIf="canvasSettingsForm">
 
     <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
-      <label>{{ t('canvasSettings.verticalLength')}}<span class="text-danger" *ngIf="canvasSettingsForm.get('verticalLength').errors && 
+      <label>{{ t('canvasSettings.verticalLength')}}<span class="text-danger" *ngIf="canvasSettingsForm.get('verticalLength').errors &&
                           canvasSettingsForm.get('verticalLength').hasError('required')">*</span></label>
       <div>
         <input type="radio" class="settings-radio-btn" value="Elevation" formControlName="verticalLength" (change)="onVerticalLengthChange($event)"
@@ -20,7 +20,7 @@
     </div>
 
     <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
-      <label>{{ t('canvasSettings.adderValue') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('adderValue').errors && 
+      <label>{{ t('canvasSettings.adderValue') }} <span class="text-danger" *ngIf="canvasSettingsForm.get('adderValue').errors &&
                               canvasSettingsForm.get('adderValue').hasError('required')">*</span></label>
       <dx-number-box #adderValue id="adderValue" class="form-control adderValue"
         [placeholder]="t('canvasSettings.adderValue')" valueChangeEvent="keyup" formControlName="adderValue"
@@ -40,7 +40,7 @@
 
     <div *ngIf="enableShowOnDrawingFeature$ | async">
       <h3>{{ t('canvasSettings.showOnCanvas') }}</h3>
-    
+
       <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
         <label>{{ t('canvasSettings.verticalLength')}}</label>
         <div>
@@ -52,7 +52,7 @@
           </div>
         </div>
       </div>
-    
+
       <div class="form-group">
         <label>{{ t('canvasSettings.segmentLength')}}</label>
         <div>
@@ -64,7 +64,7 @@
           </div>
         </div>
       </div>
-    
+
       <div class="form-group">
         <label>{{ t('canvasSettings.pointText')}} </label>
         <div>
@@ -78,5 +78,30 @@
       </div>
     </div>
 
+    <div *ngIf="enableSelectionOutlineFeature$ | async">
+      <h3>{{ t('selectionOutlineSettings.selectionOutline') }}</h3>
+      <div class="form-group">
+        <label>{{ t('selectionOutlineSettings.showOutline')}}</label>
+        <mep-toggle-button id="showOutlineToggle" [value]="canvasSettingsViewModel.showOutline"
+          (toggleClicked)="setIsShowOutlineToggled($event)">
+        </mep-toggle-button>
+        <div class="margin-top">
+          <label>{{ t('selectionOutlineSettings.outlineColor')}}</label>
+          <input type="text" class="colorPicker color-picker-box" formControlName="outlineColor" readonly
+            [colorPicker]="canvasSettingsForm.get('outlineColor').value"
+            [value]="canvasSettingsForm.get('outlineColor').value"
+            (colorPickerChange)="canvasSettingsForm.get('outlineColor').setValue($event)"
+            [style.background]="canvasSettingsForm.get('outlineColor').value" cpPosition="top-right">
+        </div>
+        <div class="margin-top">
+          <label>{{ t('selectionOutlineSettings.strokeWidth')}}</label>
+          <dx-number-box #strokeWidth id="strokeWidth" class="form-control adderValue"
+            [placeholder]="t('selectionOutlineSettings.strokeWidth')" valueChangeEvent="keyup" formControlName="strokeWidth"
+            [ngClass]="{ 'is-invalid':  !canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors }"
+            format="#,##0.##">
+          </dx-number-box>
+        </div>
+      </div>
+    </div>
   </form>
 </div>
