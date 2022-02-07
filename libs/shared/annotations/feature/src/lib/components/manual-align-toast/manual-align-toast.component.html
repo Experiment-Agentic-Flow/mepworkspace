@@ -1,0 +1,30 @@
+<div class="compareDrawingsToastContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <mep-toast-notification id="manualAlignToast" [isShown]="true" [toastType]="'snack-info'">
+    <ng-template #toastContent>
+      <div class="content">
+        <div class="icon">
+          <i class="fa fa-check-circle" aria-hidden="true"></i>
+        </div>
+        <div *ngIf="manualAlignStep === ManualAlignStep.step1" class="text">
+          {{ t('firstManualAlignToastMsg') }}
+        </div>
+        <div *ngIf="manualAlignStep === ManualAlignStep.step2" class="text">
+          {{ t('secondManualAlignToastMsg') }}
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #toastButtons>
+      <button id="cancelManualAlignButton" type="button" (click)="onClickCancel()">
+        {{ t('cancelButton') }}
+      </button>
+
+      <button *ngIf="manualAlignStep === ManualAlignStep.step1" id="manualAlignNextButton" type="button" [disabled]="!isNextBtnEnabledStep1" (click)="onActivateStep2()">
+        {{ t('next') }}
+      </button>
+      <button *ngIf="manualAlignStep === ManualAlignStep.step2" id="manualAlignNextButton" type="button" [disabled]="!isNextBtnEnabledStep2">
+        {{ t('next') }}
+      </button>
+    </ng-template>
+  </mep-toast-notification>
+</div>
