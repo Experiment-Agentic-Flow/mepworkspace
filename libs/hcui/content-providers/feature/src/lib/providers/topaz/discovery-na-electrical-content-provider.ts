@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -10,20 +10,30 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = 'discovery-na-electrical';
   contentSearchConfig: ContentSearchProviderConfig;
-
+  isPriceLabourUnitEnabled: boolean;
+  
   constructor(
     private discoverySearchService: DiscoverySearchService,
     discoveryContentSearchAdapter: DiscoverySearchAdapter,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
   ) {
-    this.translocoService.events$
+    combineLatest([
+      this.translocoService.events$.pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
+      ),
+      this.licenseFacade.flagsLoaded$.pipe(filter(Boolean)),
+    ])
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$),
+        tap((isPriceLabourUnitEnabled) => (this.isPriceLabourUnitEnabled = isPriceLabourUnitEnabled)),
         take(1)
       )
       .subscribe(() => {
@@ -113,6 +123,14 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
         cellTextAlign: 'left',
         allowSorting: true,
+        visible: !this.isPriceLabourUnitEnabled,
+      },
+      {
+        dataField: 'pricePerUnit',
+        caption: this.translocoService.translate(`${scopeName}.topaz.priceUnit`),
+        cellTextAlign: 'left',
+        allowSorting: true,
+        visible: this.isPriceLabourUnitEnabled,
       },
     ];
   }

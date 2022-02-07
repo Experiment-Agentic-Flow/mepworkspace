@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -18,6 +19,11 @@ describe('LuckinsContentProvider', () => {
       },
     };
 
+    const licenseFacade = {
+      featureDevPriceLabourUnit$: of(true),
+      flagsLoaded$: of(true),
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -26,6 +32,7 @@ describe('LuckinsContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsSearchAdapter, useFactory: () => searchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -123,7 +130,9 @@ describe('LuckinsContentProvider', () => {
         );
       });
 
-      it('should display the Price Per column', () => {
+      it('should display the Price Per column and hide the Price Unit column when Price Labor Unit feature disabled', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevPriceLabourUnit$ = of(false);
         const subject = TestBed.inject(LuckinsContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -131,10 +140,39 @@ describe('LuckinsContentProvider', () => {
             {
               dataField: 'per',
               caption: 'contentProviders.luckins.pricePer',
+              visible: true,
+            },
+            {
+              dataField: 'per',
+              caption: 'contentProviders.luckins.priceUnit',
+              visible: false,
             },
           ])
         );
       });
+
+      it('should hide the Price Per column and show the Price Unit column when Price Labor Unit feature enabled', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevPriceLabourUnit$ = of(true);
+
+        const subject = TestBed.inject(LuckinsContentProvider);
+
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+          jasmine.arrayContaining([
+            {
+              dataField: 'per',
+              caption: 'contentProviders.luckins.pricePer',
+              visible: false,
+            },
+            {
+              dataField: 'per',
+              caption: 'contentProviders.luckins.priceUnit',
+              visible: true,
+            },
+          ])
+        );
+      });
+
       it('should display Manufacturer column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 

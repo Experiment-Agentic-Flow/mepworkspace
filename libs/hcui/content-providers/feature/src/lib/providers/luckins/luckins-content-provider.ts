@@ -2,25 +2,36 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map } from 'rxjs/operators';
+import { take, filter, map, tap, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsContentProvider implements ContentProvider {
   providerKey = 'luckins-uk';
   contentSearchConfig: ContentSearchProviderConfig;
+  isPriceLabourUnitEnabled: boolean;
 
   constructor(
     luckinsSearchAdapter: LuckinsSearchAdapter,
     private translocoService: TranslocoService,
-    private luckinsSearchService: LuckinsSearchService
+    private luckinsSearchService: LuckinsSearchService,
+    private licenseFacade: LicenseFacade
   ) {
-    this.translocoService.events$
+    this.translocoService.events$;
+    combineLatest([
+      this.translocoService.events$.pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
+      ),
+      this.licenseFacade.flagsLoaded$.pipe(filter(Boolean)),
+    ])
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$),
+        tap((isPriceLabourUnitEnabled) => (this.isPriceLabourUnitEnabled = isPriceLabourUnitEnabled)),
         take(1)
       )
       .subscribe(() => {
@@ -92,6 +103,12 @@ export class LuckinsContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`),
+        visible: !this.isPriceLabourUnitEnabled,
+      },
+      {
+        dataField: 'per',
+        caption: this.translocoService.translate(`${scopeName}.luckins.priceUnit`),
+        visible: this.isPriceLabourUnitEnabled,
       },
     ];
   }
