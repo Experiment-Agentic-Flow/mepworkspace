@@ -1,0 +1,31 @@
+{
+  "root": "apps/hcui-e2e/",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/hcui-e2e/protractor.conf.js"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "hcui:serve:prod",
+          "serve": false,
+          "webdriverUpdate": false
+        },
+        "e2e-ci": {
+          "protractorConfig": "./protractor.conf.js",
+          "baseUrl": ""
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": "apps/hcui-e2e/tsconfig.e2e.json",
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "tags": []
+}

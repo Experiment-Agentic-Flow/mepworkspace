@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/elementselector/gainsight",
+  "sourceRoot": "libs/teklamep/elementselector/gainsight/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/elementselector/gainsight/tsconfig.lib.json",
+          "libs/teklamep/elementselector/gainsight/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/gainsight/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/elementselector/gainsight/src/test.ts",
+        "tsConfig": "libs/teklamep/elementselector/gainsight/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/elementselector/gainsight/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-elementselector-gainsight"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

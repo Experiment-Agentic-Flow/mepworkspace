@@ -1,0 +1,278 @@
+{
+  "projectType": "application",
+  "generators": {
+    "@nrwl/workspace:component": {
+      "style": "scss"
+    }
+  },
+  "root": "apps/elementselector",
+  "sourceRoot": "apps/elementselector/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/elementselector",
+        "index": "apps/elementselector/src/index/index.html",
+        "main": "apps/elementselector/src/main.ts",
+        "polyfills": "apps/elementselector/src/polyfills.ts",
+        "tsConfig": "apps/elementselector/tsconfig.app.json",
+        "assets": [
+          "apps/elementselector/src/favicon.ico",
+          "apps/elementselector/src/assets",
+          "apps/elementselector/src/index",
+          {
+            "glob": "*",
+            "input": "libs/teklamep/shared/translations/i18n",
+            "output": "assets/i18n"
+          }
+        ],
+        "styles": [
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "apps/elementselector/src/styles.scss"
+        ],
+        "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/elementselector/src/styles"]
+        },
+        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
+        "aot": false,
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/prod/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        },
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        },
+        "stg": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/stg/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        },
+        "production-e2e": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        },
+        "dev-e2e": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        },
+        "stg-e2e": {
+          "fileReplacements": [
+            {
+              "replace": "apps/elementselector/src/environments/environment.ts",
+              "with": "apps/elementselector/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": "apps/elementselector/src/index/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "5mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ]
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "elementselector:build"
+      },
+      "configurations": {
+        "production": {
+          "browserTarget": "elementselector:build:production"
+        },
+        "dev": {
+          "browserTarget": "elementselector:build:dev"
+        },
+        "stg": {
+          "browserTarget": "elementselector:build:stg"
+        },
+        "production-e2e": {
+          "browserTarget": "elementselector:build:production-e2e"
+        },
+        "dev-e2e": {
+          "browserTarget": "elementselector:build:dev-e2e"
+        },
+        "stg-e2e": {
+          "browserTarget": "elementselector:build:stg-e2e"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "elementselector:build"
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["apps/elementselector/tsconfig.app.json", "apps/elementselector/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/elementselector/src/test.ts",
+        "tsConfig": "apps/elementselector/tsconfig.spec.json",
+        "karmaConfig": "apps/elementselector/karma.conf.js",
+        "polyfills": "apps/elementselector/src/polyfills.ts",
+        "styles": [],
+        "scripts": [],
+        "assets": [],
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/elementselector"]
+    }
+  },
+  "tags": []
+}
