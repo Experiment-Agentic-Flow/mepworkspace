@@ -53,7 +53,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(console.log).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveLinkedAnnotationObjects with an endRunCallback', () => {
+    it('should call saveLinkedAnnotationObjects when the callback is endRunCallback and the annotation group is linked', () => {
       spyOn(component, 'saveLinkedAnnotationObjects');
       const updateGroup = <any>{ 
         annotations: [
@@ -65,7 +65,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(component.saveLinkedAnnotationObjects).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroups on the annotations Facade with a saveAnnotationGroupsCallBack', () => {
+    it('should call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
       const updateGroup = <any>{ 
@@ -78,7 +78,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should not call saveAnnotationGroups on the annotations Facade with a saveAnnotationGroupsCallBack if annotations group length is 0', () => {
+    it('should not call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack if annotations group length is 0', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
       const updateGroups = []
