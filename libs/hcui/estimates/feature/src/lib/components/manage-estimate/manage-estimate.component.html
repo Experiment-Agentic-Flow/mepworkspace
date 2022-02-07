@@ -5,7 +5,6 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    class="create-estimate-popup"
     title="{{ isNewEstimate ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate') }}"
     [tabIndex]="-1"
     id="estimatePopup"
@@ -13,6 +12,7 @@
     (onHidden)="closePopUp()"
     (onShowing)="onShowing()"
     (onShown)="onShown()"
+    (onContentReady)="onContentReady($event)" 
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
