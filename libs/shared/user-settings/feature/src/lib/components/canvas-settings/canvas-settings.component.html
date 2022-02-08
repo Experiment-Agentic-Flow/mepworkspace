@@ -87,19 +87,30 @@
         </mep-toggle-button>
         <div class="margin-top">
           <label>{{ t('selectionOutlineSettings.outlineColor')}}</label>
-          <input type="text" class="colorPicker color-picker-box" formControlName="outlineColor" readonly
-            [colorPicker]="canvasSettingsForm.get('outlineColor').value"
+          <input type="text" class="colorPicker color-picker-box label-text" formControlName="outlineColor" readonly
+            [colorPicker]="canvasSettingsForm.get('outlineColor').value" [cpPresetColors]="presetColors"
             [value]="canvasSettingsForm.get('outlineColor').value"
             (colorPickerChange)="canvasSettingsForm.get('outlineColor').setValue($event)"
-            [style.background]="canvasSettingsForm.get('outlineColor').value" cpPosition="top-right">
+            [style.background]="canvasSettingsForm.get('outlineColor').value" cpPosition="top-right"
+            [cpDisabled]="!isShowOutline">
         </div>
         <div class="margin-top">
           <label>{{ t('selectionOutlineSettings.strokeWidth')}}</label>
           <dx-number-box #strokeWidth id="strokeWidth" class="form-control adderValue"
-            [placeholder]="t('selectionOutlineSettings.strokeWidth')" valueChangeEvent="keyup" formControlName="strokeWidth"
+            [placeholder]="t('selectionOutlineSettings.strokeWidthPlaceholderText')" valueChangeEvent="keyup"
+            formControlName="strokeWidth"
             [ngClass]="{ 'is-invalid':  !canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors }"
             format="#,##0.##">
           </dx-number-box>
+          <div *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors"
+            class="invalid-feedback">
+            <div *ngIf="canvasSettingsForm.get('strokeWidth').errors.required">{{
+              t('selectionOutlineSettings.strokeWidthRequired') }}
+            </div>
+            <div
+              *ngIf="canvasSettingsForm.get('strokeWidth').errors.pattern || canvasSettingsForm.get('strokeWidth').errors.min">
+              {{ t('selectionOutlineSettings.strokeWidthValidation')}}</div>
+          </div>
         </div>
       </div>
     </div>
