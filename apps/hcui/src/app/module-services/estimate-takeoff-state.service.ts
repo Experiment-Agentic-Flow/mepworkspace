@@ -64,8 +64,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -120,7 +119,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -137,10 +135,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   toggleAttachmentsSlider(isOpened: boolean) {
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
-  }
-
-  clearSelectedLineItem() {
-    this.estimateTakeoffFacade.clearSelectedLineItem();
   }
 
   ngOnDestroy() {
