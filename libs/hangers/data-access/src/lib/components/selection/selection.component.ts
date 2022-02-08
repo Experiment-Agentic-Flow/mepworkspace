@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { DistributionRouter } from '../../distribution-router';
 import { SelectionOptions, SelectionService } from './selection.service';
 import { Store } from '@ngrx/store';
 import { UpdateValidSelection } from '../../+state/hangers-initialize.actions';
@@ -20,10 +19,9 @@ export class SelectionComponent implements OnInit {
   constructor(
     private readonly selectionService: SelectionService,
     private messageHandler: DotNetRequestMessageService,
-    private readonly router: DistributionRouter,
     protected store: Store<HangersState>
   ) {
-    this.options = selectionService.getSelectionOptions();
+    this.options = this.selectionService.getSelectionOptions();
     this.numberOfSelectedElements = 0;
     this.numberOfSelectedSystems = 0;
     this.isSystemSelected = false;

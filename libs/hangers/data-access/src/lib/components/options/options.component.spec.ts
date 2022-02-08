@@ -9,6 +9,7 @@ import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
 import { OptionsComponent } from './options.component';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 const mockedState = {
   accessToken: '',
@@ -55,12 +56,20 @@ describe('OptionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [Store, provideMockStore({ initialState: mockedState })],
+      providers: [Store, provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false },
+          },
+        }],
       declarations: [OptionsComponent],
       imports: [
         StoreModule.forRoot({
           reducer: hangersReducer
-        })
+        }),
+        TranslocoTestingModule
       ]
     }).compileComponents();
   }));
