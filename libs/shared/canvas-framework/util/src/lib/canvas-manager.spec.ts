@@ -59,6 +59,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
+import { Point } from 'fabric/fabric-impl';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -570,6 +571,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      const point = new fabric.Point(10, 20);
+      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -625,6 +628,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      const point = new fabric.Point(10, 20);
+      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -642,6 +647,8 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      const point = new fabric.Point(10, 20);
+      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
@@ -1986,10 +1993,14 @@ describe('CanvasManager', () => {
   describe('ResultsToDraw', () => {
     let resultsToDraw: ResultsToDraw;
     let fabricCircle;
+    let backgroundImage: fabric.Image;
+    let rotatePoint: Point;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
-      const backgroundImage = {
+      rotatePoint = new fabric.Point(10, 20);
+      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(rotatePoint);
+      backgroundImage = {
         left: 150,
         top: 75,
         width: 4032,
@@ -2029,8 +2040,8 @@ describe('CanvasManager', () => {
           className: '',
           centerX: 10,
           centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
+          parentCenterX: 20,
+          parentCenterY: 20,
           hasSubMatch: false,
           minX: 10,
           minY: 10,
@@ -2051,8 +2062,8 @@ describe('CanvasManager', () => {
           className: '',
           centerX: 10,
           centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
+          parentCenterX: 30,
+          parentCenterY: 30,
           hasSubMatch: false,
           minX: 10,
           minY: 10,
@@ -2109,22 +2120,33 @@ describe('CanvasManager', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
-
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: rotatePoint.x,
+            top: rotatePoint.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatePoint.x, rotatePoint.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('drawSearchResults: should call rotatePointAroundCenterImage for the given matches', () => {
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        resultsToDraw.matches.forEach((result) => {
+          const expectCoord = calculateTopLeftForMatchWithoutRotation(
+            result.parentCenterX,
+            result.parentCenterY,
+            backgroundImage
+          );
+          expect(Calculate.rotatePointAroundCenterImage).toHaveBeenCalledWith(expectCoord.x, expectCoord.y, false);
+        });
       });
 
       it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
@@ -2135,45 +2157,21 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
-        resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
-
+        resultsToDraw.matches.forEach(() => {
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: rotatePoint.x,
+            top: rotatePoint.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatePoint.x, rotatePoint.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      });
-
-      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is center', () => {
-        const result = canvasManager.calculateTopLeftForMatch(10, 10);
-
-        expect(result).toEqual({ x: -1859.6, y: 1508.6 });
-      });
-
-      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is not center', () => {
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'left',
-          originY: 'left',
-        } as fabric.Image;
-        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-        const result = canvasManager.calculateTopLeftForMatch(10, 10);
-
-        expect(result).toEqual({ x: 156.4, y: 2948.6 });
       });
 
       it('should take pointText from ActiveTool', () => {
@@ -2182,7 +2180,6 @@ describe('CanvasManager', () => {
 
         expect(fabricCircle.pointText).toEqual('_test_PointText_');
       });
-
     });
 
     describe('drawReviewResults', () => {
@@ -2204,7 +2201,6 @@ describe('CanvasManager', () => {
 
           canvasManager.drawReviewResults(resultsToDraw);
           resultsToDraw.matches.forEach((result) => {
-            const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
             const options = {
               searchId: resultsToDraw.searchId,
               groupId: resultsToDraw.searchId,
@@ -2215,8 +2211,8 @@ describe('CanvasManager', () => {
               vertexStroke: 'rgba(0,0,0,0.4)',
               ordinal: 4,
               version: 1,
-              left: positionCoords.x,
-              top: positionCoords.y,
+              left: rotatePoint.x,
+              top: rotatePoint.y,
               width: result.width,
               height: result.height,
               radius: result.width,
@@ -2227,8 +2223,8 @@ describe('CanvasManager', () => {
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
               options,
-              positionCoords.x,
-              positionCoords.y,
+              rotatePoint.x,
+              rotatePoint.y,
               options.radius
             );
           });
@@ -2243,7 +2239,6 @@ describe('CanvasManager', () => {
 
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
@@ -2254,8 +2249,8 @@ describe('CanvasManager', () => {
             vertexStroke: 'rgba(0,0,0,0.4)',
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: rotatePoint.x,
+            top: rotatePoint.y,
             width: result.width,
             height: result.height,
             radius: result.height,
@@ -2266,8 +2261,8 @@ describe('CanvasManager', () => {
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
             options,
-            positionCoords.x,
-            positionCoords.y,
+            rotatePoint.x,
+            rotatePoint.y,
             options.radius
           );
         });
@@ -2275,7 +2270,7 @@ describe('CanvasManager', () => {
 
       it('should call calculateTopLeftForMatch with parent center coords', () => {
         const positionCoords = { x: 10, y: 10 };
-        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
+        const spy = spyOn<any>(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
           expect(spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
@@ -2289,7 +2284,7 @@ describe('CanvasManager', () => {
           result.parentCenterY = 0;
         });
 
-        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
+        const spy = spyOn<any>(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
           expect(spy).toHaveBeenCalledWith(result.centerX, result.centerY);
@@ -2615,4 +2610,22 @@ describe('CanvasManager', () => {
     });
   });
 
+  function calculateTopLeftForMatchWithoutRotation(patternX: number, patternY: number, img: fabric.Image) {
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    let x = patternX / vectorRasterDpiRatio;
+
+    if (img.originX === 'center') {
+      x -= img.width / 2;
+    }
+    x += img.left;
+
+    let y = img.height - patternY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= img.height / 2;
+    }
+    y += img.top;
+
+    return { x, y };
+  }
 });

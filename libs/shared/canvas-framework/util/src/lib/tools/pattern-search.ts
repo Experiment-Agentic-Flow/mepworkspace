@@ -2,6 +2,7 @@ import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotatio
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
+import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
@@ -163,11 +164,19 @@ export default class PatternSearchTool extends AnnotationTool {
 
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
-    const patternWidth = object.width * vectorRasterDpiRatio;
-    const patternHeight = object.height * vectorRasterDpiRatio;
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    let width = object.width;
+    let height = object.height;
+    if (Calculate.is90DegreesRotation(img.angle)) {
+      // transpose width and height
+      width = object.height;
+      height = object.width;
+    }
+
+    const patternWidth = width * vectorRasterDpiRatio;
+    const patternHeight = height * vectorRasterDpiRatio;
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
   }
