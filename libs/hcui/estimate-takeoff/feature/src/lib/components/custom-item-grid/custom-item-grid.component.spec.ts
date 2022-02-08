@@ -596,4 +596,52 @@ describe('CustomItemGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
+
+  it('should clear the selection while clearRowSelection is called', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.isAlive = true;
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.clearRowSelection();
+
+    fixture.detectChanges();
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('refresh grid', () => {
+    it('should refresh the grid when refreshGrid is called', () => {
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      const refreshGridSpy = spyOn(component, 'refreshGrid');
+      component.refreshGrid();
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
