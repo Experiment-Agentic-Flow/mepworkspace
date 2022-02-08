@@ -240,6 +240,7 @@
 
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
+  [drawingRotation] = "activeDrawing.rotation"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"

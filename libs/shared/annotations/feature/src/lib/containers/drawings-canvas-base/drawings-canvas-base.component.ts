@@ -1389,7 +1389,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.resetActiveTool();
     }
     this.stateService.setSelectedSearchId(subSearchId || searchId);
-    this.autoCountSearchResultComponent.init(searchId, subSearchId);
+    this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.isAutoCountSearchResultVisibleSubject.next(true);
   }
 

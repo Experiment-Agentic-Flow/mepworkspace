@@ -18,6 +18,7 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 })
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
+  @Input() drawingRotation: number;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();

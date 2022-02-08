@@ -823,12 +823,17 @@ export class CanvasManager {
 
     const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
 
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
+    let width = is90DegreesRotation ? secondarySearchArea.height:  secondarySearchArea.width;
+    let height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
+
     const rectangle = ObjectFactory.buildRectangle(
       options,
       coords.y,
       coords.x,
-      secondarySearchArea.width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
-      secondarySearchArea.height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
+      width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
+      height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
 
     this.utilities.setObjectSpecialStyle(rectangle);
