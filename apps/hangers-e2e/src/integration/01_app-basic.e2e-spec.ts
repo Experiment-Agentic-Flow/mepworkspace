@@ -74,7 +74,7 @@ describe('Basic Hanger test: ', () => {
 
     //Check that the "(0 selected)" label is correctly translated on page
     const checkSelectionLabel = page.getSelectionLabel();
-    const check_SelectionLabel = '(0 elements selected)';
+    const check_SelectionLabel = '0 Elements selected';
     expect(await checkSelectionLabel.getText()).toContain(check_SelectionLabel);
 
     // Check that the "Diameters and distances" label is correctly translated on page
@@ -94,7 +94,7 @@ describe('Basic Hanger test: ', () => {
 
     // Check that the "Maximal distance between hangers" label is correctly translated on page
     const checkMaximalDistanceBetweenHangers = page.getMaximalDistanceBetweenHangers();
-    const check_MaximalDistanceBetweenHangers = 'Maximal distance between hangers (m)';
+    const check_MaximalDistanceBetweenHangers = 'Maximum spacing (m)';
     expect(await checkMaximalDistanceBetweenHangers.getText()).toBe(check_MaximalDistanceBetweenHangers);
 
     // Check that the "Distribute with equal distances" label is correctly translated on page

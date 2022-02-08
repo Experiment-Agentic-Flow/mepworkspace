@@ -11,13 +11,11 @@ import { AccubidData, TopazItemResponse, TopazSearchResponse, TradeServiceData }
   providedIn: 'root',
 })
 export class DiscoverySearchService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
 
   getItemDetails(itemId: string, isNoToasterOnError: boolean = false): Observable<DiscoveryItemViewModel> {
     return this.httpClient
-      .get<TopazItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`, isNoToasterOnError ? this.headers : {})
+      .get<TopazItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`)
       .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
   }
 
@@ -96,7 +94,7 @@ export class DiscoverySearchService {
       const accubidIndex = topazItem.contributors.findIndex((c) => c.provider == 'accubid');
       //console.log(accubidIndex);
       if (accubidIndex > -1) {
-        topazItem.accubid = topazItem.contributors[accubidIndex].data as AccubidData;        
+        topazItem.accubid = topazItem.contributors[accubidIndex].data as AccubidData;
 
         // Note: occasionally accubid data is missing labor, eg, LT350 Connector - Liquidtight Malleable
         mappedData.trimbleLabor = topazItem.accubid.accubidLabor;
@@ -107,7 +105,7 @@ export class DiscoverySearchService {
       if (traserIndex > -1) {
         //topazItem.traser = (topazItem.contributors[traserIndex].data as any) as TradeServiceData;
         topazItem.traser = topazItem.contributors[traserIndex].data as TradeServiceData;
-       
+
         // Topaz V3: usaColumn3Price and canColumn3Price were consolidated into column3Price
         // TODO: consolidate these in the view model and content data providers
         mappedData.usPrice = topazItem.traser.column3Price;

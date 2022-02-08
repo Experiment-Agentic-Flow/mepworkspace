@@ -374,7 +374,7 @@ describe('DiscoverySearchService', () => {
       expect(mapSpy).toHaveBeenCalledWith(mockTopazItemResponse);
     });
 
-    it('should send a GET request to the component endpoint with No-Toast-On-Error header', () => {
+    it('should send a GET request to the component endpoint', () => {
       const config = TestBed.inject(DiscoveryDataAccessConfig);
       config.topazDiscoveryURI = 'https://topazdomain/consumer/v3';
       const subject = TestBed.inject(DiscoverySearchService);
@@ -387,8 +387,6 @@ describe('DiscoverySearchService', () => {
       const expectedURL = `${config.topazDiscoveryURI}/Components/${itemId}`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       testRequest.flush(mockTopazItemResponse);
-
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeTruthy();
     });
   });
 

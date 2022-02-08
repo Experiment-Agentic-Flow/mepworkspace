@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -35,11 +36,11 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   searchCriteriaForm: FormGroup;
   industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
-    { description: '1 mile', distance: 1609 },
-    { description: '5 miles', distance: 8047 },
-    { description: '10 miles', distance: 16093 },
-    { description: '15 miles', distance: 24140 },
-    { description: 'over 15 miles', distance: 804672 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within1Mile`), distance: 1609 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within5Miles`), distance: 8047 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within10Miles`), distance: 16093 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within15Miles`), distance: 24140 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.anyDistance`), distance: 804672 },
   ];
 
   get zipCodeControl() {
@@ -193,7 +194,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
           return requestDialogue.afterClosed$;
         }),
         take(1),
-        filter(success => success)
+        filter((success) => success)
       )
       .subscribe(() => {
         this.mepGrid.dxGrid?.instance.refresh();

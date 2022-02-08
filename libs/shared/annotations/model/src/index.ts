@@ -8,3 +8,5 @@ export * from './lib/calibration-known-length.model';
 
 export * from './lib/drawing-compare-config';
 export * from './lib/drawing-compare-image';
+
+export * from './lib/manual-align-mode';
