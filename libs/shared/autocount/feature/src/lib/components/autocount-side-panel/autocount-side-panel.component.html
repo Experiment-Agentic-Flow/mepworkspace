@@ -53,7 +53,10 @@
         </div>
         <div *dxTemplate="let searchResult of 'item'">
           <div *ngIf="searchResult.isDone" class="search-pattern-image">
-            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+            <img
+              src="{{ patternDataUrls[searchResult.searchId] }}"
+              [ngStyle]="{ transform: 'rotate(' + drawingRotation + 'deg)' }"
+            />
           </div>
           <div>
             <ul id="subSearchesList">

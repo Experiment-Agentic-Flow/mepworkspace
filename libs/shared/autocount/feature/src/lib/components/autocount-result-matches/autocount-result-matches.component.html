@@ -34,7 +34,11 @@
         </header>
         <main>
           <div class="match-image-container">
-            <img class="match-image" [src]="match.imgDataURL" />
+            <img
+              class="match-image"
+              [src]="match.imgDataURL"
+              [ngStyle]="{ transform: 'rotate(' + drawingRotation + 'deg)' }"
+            />
           </div>
         </main>
       </div>
