@@ -16,6 +16,7 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 
 describe('TakeoffSearchComponent', () => {
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
@@ -197,6 +198,192 @@ describe('TakeoffSearchComponent', () => {
 
       // Act
       takeoffAddItemComponent.isOpenChange.emit(false);
+
+      expect(isPanelOpen).toEqual(false);
+    });
+
+    it('should clear the selected search result after the item has been taken off', () => {
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+      };
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      const component = fixture.componentInstance;
+      component.contentSearchOptions = options;
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.isOpenChange.emit(false);
+
+      expect(options.api.clearSelectedResults).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff item component open change', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffPanelOpenChange, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.isOpenChange.emit(true);
+
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event when the takeoff item component is ready', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffPanelComponentReady, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: { id: '1' },
+        api: {
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+        },
+      };
+      takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
+
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+    });
+
+    it('should emit an event when the takeoff item measure type is changed', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
+        estimateLineItem: { id: '1' },
+        measureType: ItemMeasureType.Count,
+      };
+      takeoffAddItemComponent.measureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+    });
+
+    it('should emit an event when the takeoff item quantity is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffQuantityCleared, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
+        estimateLineItem: { id: '1' },
+      };
+      takeoffAddItemComponent.quantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+    });
+
+    it('should emit an event when the takeoff item is commited', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffCommitted, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.takeoffCommitted.emit();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff item is cancelled', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffCancelled, 'emit');
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+      takeoffAddItemComponent.takeoffCancelled.emit();
+
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Add takeoff assembly', () => {
+    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
+    });
+
+    it('should open the panel when an assembly search result is selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+
+      // Act
+      addItemSubject.next({ data: {} });
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      expect(takeoffAddAssemblyComponent.isOpen).toBeTruthy();
+    });
+
+    it('should update the panel open status when the panel closes', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      let isPanelOpen = false;
+      fixture.componentInstance.showAddTakeoffPanel$.subscribe((isOpen) => (isPanelOpen = isOpen));
+
+      // Act
+      takeoffAddAssemblyComponent.isOpenChange.emit(false);
 
       expect(isPanelOpen).toEqual(false);
     });

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
@@ -22,12 +22,13 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   addAssemblyForm: FormGroup;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   wbsNodes$: Observable<WbsNode[]>;
 
+  @Output() isOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffCancelled = new EventEmitter();
   private unsubscribe = new Subject();
 
   get assemblyDescriptionControl() {
@@ -69,7 +70,17 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => !!item),
+        filter((selectedItem) => this.isOpen && this.estimateLineItem && !selectedItem),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.isOpen = false;
+        this.isOpenChange.emit(this.isOpen);
+      });
+
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => item != undefined),
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
@@ -105,11 +116,15 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     this.stateService.toggleManageWbsSlider(true);
   }
   ngOnDestroy() {
+    this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
   }
 
   onPanelClosed() {
     this.isOpen = false;
+    this.isOpenChange.emit(this.isOpen);
+    this.estimateTakeoffFacade.clearSelectedLineItem();
+    this.takeoffCancelled.emit();
   }
 
   private updateLaborAndPriceModel() {
