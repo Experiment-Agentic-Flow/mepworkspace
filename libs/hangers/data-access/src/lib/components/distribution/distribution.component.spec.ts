@@ -14,6 +14,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 export const mockTable: Table = {
   id: '',
@@ -109,8 +110,15 @@ describe('DistributionComponent', () => {
   beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState })],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      providers: [Store, provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false },
+          },
+        }],
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule],
     }).compileComponents();
   }));
 
@@ -325,8 +333,8 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MaxTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('Edit');
-    expect(event.items[1].text).toBe('Delete');
+    expect(event.items[0].text).toBe('en.distribution.edit');
+    expect(event.items[1].text).toBe('en.distribution.delete');
   });
 
   it('should create edit/insert menu', () => {
@@ -342,7 +350,7 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MinTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('Edit');
-    expect(event.items[1].text).toBe('Insert');
+    expect(event.items[0].text).toBe('en.distribution.edit');
+    expect(event.items[1].text).toBe('en.distribution.insert');
   });
 });

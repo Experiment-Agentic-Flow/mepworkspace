@@ -1028,7 +1028,9 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalogue Number",
     "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

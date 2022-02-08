@@ -158,4 +158,14 @@ describe('UserConfig', () => {
     UserConfig.setBoundObject(params);
     expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
   });
+
+  it('resetEditTrimbleId', () => {
+    const tirmbleId = 'someTrimbleId';
+    (UserConfig as any).editTrimbleId = tirmbleId;
+    expect(UserConfig.TrimbleIdForEdit).toEqual(tirmbleId);
+
+    UserConfig.resetEditTrimbleId();
+
+    expect(UserConfig.TrimbleIdForEdit).toEqual('');
+  });
 });

@@ -1,0 +1,26 @@
+{
+  "root": "libs/utils-common",
+  "sourceRoot": "libs/utils-common/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/utils-common/src/test.ts",
+        "tsConfig": "libs/utils-common/tsconfig.spec.json",
+        "karmaConfig": "libs/utils-common/karma.conf.js"
+      },
+      "outputs": ["testreports/utils-common"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/utils-common/tsconfig.lib.json", "libs/utils-common/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "generators": {},
+  "tags": ["scope:shared", "type:util"]
+}

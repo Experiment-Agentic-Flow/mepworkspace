@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/wbs/model",
+  "sourceRoot": "libs/hcui/wbs/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/wbs/model/tsconfig.lib.json", "libs/hcui/wbs/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/wbs/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/wbs/model/src/test.ts",
+        "tsConfig": "libs/hcui/wbs/model/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/wbs/model/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-wbs-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:model"]
+}
