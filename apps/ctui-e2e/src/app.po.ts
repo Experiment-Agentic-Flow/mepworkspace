@@ -6,6 +6,6 @@ export class AppPage {
   }
 
   async getTitleText(): Promise<string> {
-    return element(by.css('hcworkspace-root header h1')).getText();
+    return element(by.css('mep-root header h1')).getText();
   }
 }
