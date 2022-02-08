@@ -73,6 +73,8 @@ export default class Decoration {
     properties.fontFamily = 'WebDings';
     properties.fontSize = 20;
     properties.fill = '#FFBE00';
+    properties.backgroundColor = 'rgba(0, 0, 0, 0)';
+    properties.supportHover= true;
 
     var linkDecoration = new fabric.Text(text, properties);
     return linkDecoration;
