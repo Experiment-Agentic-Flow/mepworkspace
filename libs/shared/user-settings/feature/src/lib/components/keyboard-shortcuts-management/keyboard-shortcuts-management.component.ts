@@ -5,11 +5,11 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-keyboard-shortcuts-management',
-  templateUrl: './keyboard-shortcuts-management.html',
-  styleUrls: ['./keyboard-shortcuts-management.scss']
+  templateUrl: './keyboard-shortcuts-management.component.html',
+  styleUrls: ['./keyboard-shortcuts-management.component.scss']
 })
 
-export class KeyboardShortcutsManagement {
+export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();
   keybindings = [];
   keyboardShortcuts: KeyboardShortcuts;
@@ -70,7 +70,7 @@ export class KeyboardShortcutsManagement {
     if (this.invalidKeys.size > 0) {
       return;
     }
-    let keyBindings = {};
+    const keyBindings = {};
     this.keybindings.forEach(x => {
       keyBindings[x.id] = x.valueKeys.join('+').toLowerCase();
     });

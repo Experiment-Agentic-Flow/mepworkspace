@@ -26,7 +26,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   enableSymbolPointsFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
-  keyboardShortcutsData: KeyboardShortcuts;
+  keyboardShortcuts: KeyboardShortcuts;
 
   popupVisible: boolean;
   selectedTabIndex = 0;
@@ -56,7 +56,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.performanceSettingsData = performanceSettings;
     });
     this.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
-      this.keyboardShortcutsData = shortcuts;
+      this.keyboardShortcuts = shortcuts;
     });
 
     combineLatest([this.stateService.enableAddersElevationFeature$,
@@ -146,8 +146,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.saveSettings();
   }
 
-  onSaveKeyboardShortcuts(event) {
-    this.keyboardShortcutsData = event.keyboardShortcuts;
+  onSaveKeyboardShortcuts({ keyboardShortcuts }) {
+    this.keyboardShortcuts = keyboardShortcuts;
     this.saveSettings();
   }
 
@@ -158,7 +158,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         polarSettings: { ...this.polarSettingsData }
       },
       performanceSettings: this.performanceSettingsData,
-      keyboardShortcuts: this.keyboardShortcutsData
+      keyboardShortcuts: this.keyboardShortcuts
     }
     this.sharedUserSettingsFacade.saveUserSettings(objectToSave);
   }

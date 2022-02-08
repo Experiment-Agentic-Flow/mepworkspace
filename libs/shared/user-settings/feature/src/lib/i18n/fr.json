@@ -73,6 +73,7 @@
     "undo": "Annuler",
     "copy": "Copier",
     "paste": "Coller",
+    "previous": "Précédent",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "duplicateKeyValidationMessage": "Le raccourci est déjà attribué",

@@ -73,6 +73,7 @@
     "undo": "Undo",
     "copy": "Copy",
     "paste": "Paste",
+    "previous": "Previous",
     "save": "Save",
     "cancel": "Cancel",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",

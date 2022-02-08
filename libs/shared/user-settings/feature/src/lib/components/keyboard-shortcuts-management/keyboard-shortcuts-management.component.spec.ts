@@ -4,11 +4,12 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { KeyboardShortcutsManagement } from './keyboard-shortcuts-management';
+import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
 
-describe('KeyboardShortcutsManagement', () => {
-    let component: KeyboardShortcutsManagement;
-    let fixture: ComponentFixture<KeyboardShortcutsManagement>;
+
+describe('KeyboardShortcutsManagementComponent', () => {
+    let component: KeyboardShortcutsManagementComponent;
+    let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
 
     const keyboardShortcuts = <any>{
         [KEY_BINDING_ACTION.pan]: 'p',
@@ -31,7 +32,7 @@ describe('KeyboardShortcutsManagement', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule,],
-            declarations: [KeyboardShortcutsManagement],
+            declarations: [KeyboardShortcutsManagementComponent],
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacadeStub },
@@ -41,7 +42,7 @@ describe('KeyboardShortcutsManagement', () => {
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(KeyboardShortcutsManagement);
+        fixture = TestBed.createComponent(KeyboardShortcutsManagementComponent);
         component = fixture.componentInstance;
         component.keyboardShortcuts = keyboardShortcuts;
         component.invalidKeys = new Map();
