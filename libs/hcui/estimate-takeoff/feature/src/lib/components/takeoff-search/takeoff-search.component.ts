@@ -2,8 +2,8 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -33,7 +33,8 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$:  Observable<boolean>;
+  isOpenedNewAssemblySlider = false;
+  private readonly unsubscribe$ = new Subject();
 
   constructor(
     private stateService: StateService,
@@ -50,13 +51,22 @@ export class TakeoffSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'takeoff.addTakeoffButton'
-    );
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
+
+    combineLatest([this.stateService.isLengthCountAssembliesEnabled$, this.stateService.selectedLineItem$])
+      .pipe(
+        filter(([, selectedLineItem]) => selectedLineItem != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([isLengthCountAssembliesEnabled, selectedLineItem]) => {
+        if (selectedLineItem.isAssembly && isLengthCountAssembliesEnabled) {
+          this.isOpenedNewAssemblySlider = true;
+        }
+      });
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
@@ -65,6 +75,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   onTakeoffItemOpenChange(isOpen: boolean) {
     if (!isOpen) {
+      this.isOpenedNewAssemblySlider = false;
       this.contentSearchOptions.api?.clearSelectedResults();
     }
     this.showAddTakeoffPanel$.next(isOpen);
@@ -85,5 +96,11 @@ export class TakeoffSearchComponent implements OnInit {
 
   onTakeoffItemCancelled() {
     this.takeoffCancelled.emit();
+  }
+
+  ngOnDestroy() {
+    this.stateService.clearSelectedLineItem();
+    this.isOpenedNewAssemblySlider = false;
+    this.unsubscribe$.next();
   }
 }
