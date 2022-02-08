@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/scales/data-access",
+  "sourceRoot": "libs/shared/scales/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/scales/data-access/tsconfig.lib.json",
+          "libs/shared/scales/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/scales/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/scales/data-access/src/test.ts",
+        "tsConfig": "libs/shared/scales/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/scales/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-scales-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

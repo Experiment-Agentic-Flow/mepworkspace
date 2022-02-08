@@ -34,7 +34,12 @@
     "addConnectionDisabledTooltip": "To add a connection, select a row first",
     "noResultsText": "No results found",
     "submitRequestSuccess": "Successfully sent new connection request",
-    "submitRequestFailure": "Failed to send new connection request"
+    "submitRequestFailure": "Failed to send new connection request",
+    "within1Mile": "within 1 mile",
+    "within5Miles": "within 5 miles",
+    "within10Miles": "within 10 miles",
+    "within15Miles": "within 15 miles",
+    "anyDistance": "any distance"
   },
   "requestDistributorConnectionDialog": {
     "title": "Request Supplier Connection",

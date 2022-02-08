@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/styles/model",
+  "sourceRoot": "libs/shared/styles/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/styles/model/tsconfig.lib.json", "libs/shared/styles/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/styles/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/styles/model/src/test.ts",
+        "tsConfig": "libs/shared/styles/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/styles/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-styles-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
