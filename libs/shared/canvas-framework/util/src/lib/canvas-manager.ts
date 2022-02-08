@@ -1840,7 +1840,7 @@ export class CanvasManager {
     }
     y += img.top;
 
-    const rotatePoint = Calculate.rotatePointAroundCenterImage(x, y, false);
+    const rotatePoint = Calculate.rotateCoordinatesAroundCenterImage(x, y, false);
     x = rotatePoint.x;
     y = rotatePoint.y;    
 

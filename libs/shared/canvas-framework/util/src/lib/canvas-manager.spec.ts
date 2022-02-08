@@ -59,7 +59,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
-import { Point } from 'fabric/fabric-impl';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -571,8 +570,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const point = new fabric.Point(10, 20);
-      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
+      const rotatedCoords = {x:10, y:20};
+      spyOn(Calculate, 'rotateCoordinatesAroundCenterImage').and.returnValue(rotatedCoords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -628,8 +627,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const point = new fabric.Point(10, 20);
-      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
+      const rotatedCoords = {x:10, y:20};
+      spyOn(Calculate, 'rotateCoordinatesAroundCenterImage').and.returnValue(rotatedCoords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -647,8 +646,8 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      const point = new fabric.Point(10, 20);
-      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(point);
+      const rotatedCoords = {x:10, y:20};
+      spyOn(Calculate, 'rotateCoordinatesAroundCenterImage').and.returnValue(rotatedCoords);
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
@@ -1994,12 +1993,12 @@ describe('CanvasManager', () => {
     let resultsToDraw: ResultsToDraw;
     let fabricCircle;
     let backgroundImage: fabric.Image;
-    let rotatePoint: Point;
+    let rotatedCoords;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
-      rotatePoint = new fabric.Point(10, 20);
-      spyOn(Calculate, 'rotatePointAroundCenterImage').and.returnValue(rotatePoint);
+      rotatedCoords = { x: 10, y: 20 };
+      spyOn(Calculate, 'rotateCoordinatesAroundCenterImage').and.returnValue(rotatedCoords);
       backgroundImage = {
         left: 150,
         top: 75,
@@ -2126,11 +2125,11 @@ describe('CanvasManager', () => {
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: rotatePoint.x,
-            top: rotatePoint.y,
+            left: rotatedCoords.x,
+            top: rotatedCoords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatePoint.x, rotatePoint.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatedCoords.x, rotatedCoords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -2145,7 +2144,11 @@ describe('CanvasManager', () => {
             result.parentCenterY,
             backgroundImage
           );
-          expect(Calculate.rotatePointAroundCenterImage).toHaveBeenCalledWith(expectCoord.x, expectCoord.y, false);
+          expect(Calculate.rotateCoordinatesAroundCenterImage).toHaveBeenCalledWith(
+            expectCoord.x,
+            expectCoord.y,
+            false
+          );
         });
       });
 
@@ -2164,11 +2167,11 @@ describe('CanvasManager', () => {
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: rotatePoint.x,
-            top: rotatePoint.y,
+            left: rotatedCoords.x,
+            top: rotatedCoords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatePoint.x, rotatePoint.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, rotatedCoords.x, rotatedCoords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -2211,8 +2214,8 @@ describe('CanvasManager', () => {
               vertexStroke: 'rgba(0,0,0,0.4)',
               ordinal: 4,
               version: 1,
-              left: rotatePoint.x,
-              top: rotatePoint.y,
+              left: rotatedCoords.x,
+              top: rotatedCoords.y,
               width: result.width,
               height: result.height,
               radius: result.width,
@@ -2223,8 +2226,8 @@ describe('CanvasManager', () => {
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
               options,
-              rotatePoint.x,
-              rotatePoint.y,
+              rotatedCoords.x,
+              rotatedCoords.y,
               options.radius
             );
           });
@@ -2249,8 +2252,8 @@ describe('CanvasManager', () => {
             vertexStroke: 'rgba(0,0,0,0.4)',
             ordinal: 4,
             version: 1,
-            left: rotatePoint.x,
-            top: rotatePoint.y,
+            left: rotatedCoords.x,
+            top: rotatedCoords.y,
             width: result.width,
             height: result.height,
             radius: result.height,
@@ -2261,8 +2264,8 @@ describe('CanvasManager', () => {
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
             options,
-            rotatePoint.x,
-            rotatePoint.y,
+            rotatedCoords.x,
+            rotatedCoords.y,
             options.radius
           );
         });
