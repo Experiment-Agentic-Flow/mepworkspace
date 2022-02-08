@@ -405,6 +405,29 @@ export default class Calculate {
     }
   }
 
+  public static calculateTopLeftForMatch(patternX: number, patternY: number) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    let x = patternX / vectorRasterDpiRatio;
+
+    if (img.originX === 'center') {
+      x -= img.width / 2;
+    }
+    x += img.left;
+
+    let y = img.height - patternY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= img.height / 2;
+    }
+    y += img.top;
+
+    const rotatedPoint = this.rotateCoordinatesAroundCenterImage(x, y, false);
+      
+    return { x: rotatedPoint.x, y: rotatedPoint.y };
+  }
+
   static getPatternCoordsFromCanvasCoords(left: number, top: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
@@ -428,12 +451,12 @@ export default class Calculate {
     return { x, y };
   }
 
-  public static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
+  private static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const imgCenter = this.getCenterImage(img);
-    const origin: Point = new fabric.Point(imgCenter.x, imgCenter.y);
-    const point: Point = new fabric.Point(left, top);
-    let angle = rotateBack ? -img.angle : img.angle;
+    const origin = new fabric.Point(imgCenter.x, imgCenter.y);
+    const point = new fabric.Point(left, top);
+    const angle = rotateBack ? -img.angle : img.angle;
     const angle_radians = fabric.util.degreesToRadians(angle);
 
     const rotatePoint = fabric.util.rotatePoint(point, origin, angle_radians);

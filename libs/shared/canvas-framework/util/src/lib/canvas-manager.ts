@@ -821,11 +821,11 @@ export class CanvasManager {
       vertexStroke: '#ffa500',
     };
 
-    const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
+    const coords = Calculate.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation ? secondarySearchArea.height:  secondarySearchArea.width;
+    const width = is90DegreesRotation? secondarySearchArea.height:  secondarySearchArea.width;
     const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
@@ -1803,7 +1803,7 @@ export class CanvasManager {
         }
 
         // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-        const coords = this.calculateTopLeftForMatch(x, y);
+        const coords = Calculate.calculateTopLeftForMatch(x, y);
 
         options.left = coords.x;
         options.top = coords.y;
@@ -1825,29 +1825,6 @@ export class CanvasManager {
     if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
 
     resultsToSave.length = 0;
-  }
-
-  private calculateTopLeftForMatch(patternX: number, patternY: number) {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
-
-    let x = patternX / vectorRasterDpiRatio;
-
-    if (img.originX === 'center') {
-      x -= img.width / 2;
-    }
-    x += img.left;
-
-    let y = img.height - patternY / vectorRasterDpiRatio;
-    if (img.originY === 'center') {
-      y -= img.height / 2;
-    }
-    y += img.top;
-
-    const rotatePoint = Calculate.rotateCoordinatesAroundCenterImage(x, y, false);
-      
-    return { x: rotatePoint.x, y: rotatePoint.y };
   }
 
   drawReviewResults(results: ResultsToDraw) {
@@ -1891,7 +1868,7 @@ export class CanvasManager {
         y = match.centerY;
       }
 
-      const coords = this.calculateTopLeftForMatch(x, y);
+      const coords = Calculate.calculateTopLeftForMatch(x, y);
       options.left = coords.x;
       options.top = coords.y;
       options.width = match.width;
