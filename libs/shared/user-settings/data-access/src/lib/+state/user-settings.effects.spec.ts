@@ -13,6 +13,8 @@ import { cold, hot } from 'jasmine-marbles';
 import { SharedSettingsEffects } from './user-settings.effects';
 import * as UserSettingsActions from './user-settings.actions';
 import { UserSettingsService } from '../services/user-settings.service';
+import { StateService } from '../application-services/state.service';
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedUserSettingsDataAccessEffects', () => {
   let actions$: Observable<any>;
@@ -28,6 +30,23 @@ describe('SharedUserSettingsDataAccessEffects', () => {
   const transLocoServiceStub: TranslocoService = <any>{
     translate(): any { }
   };
+  const defaultKeybindings = {
+    [KEY_BINDING_ACTION.pan]: 'p',
+    [KEY_BINDING_ACTION.select]: 's',
+    [KEY_BINDING_ACTION.count]: 'c',
+    [KEY_BINDING_ACTION.length]: 'l',
+    [KEY_BINDING_ACTION.polygon]: 'a',
+    [KEY_BINDING_ACTION.search]: 'f',
+    [KEY_BINDING_ACTION.disconnect]: 'g',
+    [KEY_BINDING_ACTION.uncount]: 'shift',
+    [KEY_BINDING_ACTION.polar]: 'ctrl',
+    [KEY_BINDING_ACTION.undo]: 'esc',
+    [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+    [KEY_BINDING_ACTION.paste]: ''
+  }
+  const stateServiceStub = {
+    defaultKeyboardShortcuts$: of(defaultKeybindings)
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -40,6 +59,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => transLocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
 
@@ -61,8 +81,12 @@ describe('SharedUserSettingsDataAccessEffects', () => {
           verticalLength: '',
           adderValue: 0,
           showOnCanvas: true,
-        }
+        },
+        keyboardShortcuts: defaultKeybindings 
       };
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.defaultKeyboardShortcuts$ = of(defaultKeybindings);
+
       const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
@@ -71,7 +95,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, keyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -84,8 +108,11 @@ describe('SharedUserSettingsDataAccessEffects', () => {
           verticalLength: '',
           adderValue: 0,
           showOnCanvas: true,
-        }
+        },
+        keyboardShortcuts: defaultKeybindings
       };
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.defaultKeyboardShortcuts$ = of(defaultKeybindings);
       const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
@@ -94,13 +121,14 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, keyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should return a LoadUserSettingsSuccess with null action when RequestLoadUserSettings triggered ', () => {
       actions$ = of(new UserSettingsActions.RequestLoadUserSettings());
-
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.defaultKeyboardShortcuts$ = of(defaultKeybindings);
       const userSettingsService = TestBed.inject(UserSettingsService);
 
       const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(null));
@@ -111,22 +139,24 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: undefined }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: undefined, keyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit a LoadUserSettingsFailure when an error happens', () => {
-      actions$ = hot('a', { a: UserSettingsActions.LoadUserSettings() });
+   it('should emit a LoadUserSettingsFailure when an error happens', () => {
+     actions$ = hot('a', { a: UserSettingsActions.LoadUserSettings() });
+     const stateServiceStub = TestBed.inject(StateService);
+     stateServiceStub.defaultKeyboardShortcuts$ = of(defaultKeybindings);
 
-      const userSettingsService = TestBed.inject(UserSettingsService);
-      const error = 'error happened!';
-      spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
-      const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-      expect(subject.loadUserSettings$).toBeObservable(hot('a', {
-        a: UserSettingsActions.LoadUserSettingsFailure({
-          payload: error
-        })
-      }));
+     const userSettingsService = TestBed.inject(UserSettingsService);
+     const error = 'error happened!';
+     spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(cold('#', {}, error));
+     const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
+     expect(subject.loadUserSettings$).toBeObservable(hot('a', {
+       a: UserSettingsActions.LoadUserSettingsFailure(
+         { error, keyboardShortcuts: defaultKeybindings }
+       )
+     }));
     });
   });
 
