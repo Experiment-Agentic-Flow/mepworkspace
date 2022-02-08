@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/cxui/procurement-projects/feature",
+  "sourceRoot": "libs/cxui/procurement-projects/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/cxui/procurement-projects/feature/tsconfig.lib.json",
+          "libs/cxui/procurement-projects/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/cxui/procurement-projects/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/cxui/procurement-projects/feature/src/test.ts",
+        "tsConfig": "libs/cxui/procurement-projects/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/cxui/procurement-projects/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/cxui-procurement-projects-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:cxui", "type:feature"]
+}
