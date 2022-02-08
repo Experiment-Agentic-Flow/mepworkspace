@@ -598,6 +598,9 @@ describe('CustomItemGridComponent', () => {
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.contentViewType$ = of(ContentViewType.UK);
+    spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.isAlive = true;
@@ -620,6 +623,9 @@ describe('CustomItemGridComponent', () => {
 
   describe('refresh grid', () => {
     it('should refresh the grid when refreshGrid is called', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
