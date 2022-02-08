@@ -1,0 +1,25 @@
+{
+  "root": "apps/livecount-e2e",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/livecount-e2e/protractor.conf.js"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "livecount:serve:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["apps/livecount-e2e/tsconfig.e2e.json"],
+        "exclude": ["**/node_modules/**", "!apps/livecount-e2e/**/*"]
+      }
+    }
+  },
+  "tags": []
+}

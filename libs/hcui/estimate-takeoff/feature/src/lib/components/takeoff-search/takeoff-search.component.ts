@@ -33,6 +33,7 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
+  isLengthCountAssembliesEnabled$:  Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -55,6 +56,7 @@ export class TakeoffSearchComponent implements OnInit {
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
+  <mep-slider-panel
+    id="addTakeoffAssemblySlider"
+    [canTrapFocus]="true"
+    [panelWidth]="382"
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="panelTopPosition"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="true"
+    [isHeaderHidden]="false"
+    [showMepBusy]="showBusy"
+    mepBusySize="medium"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent> </ng-template>
+
+    <ng-template #panelFooter> </ng-template>
+  </mep-slider-panel>
+</ng-container>

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/attachments/feature",
+  "sourceRoot": "libs/hcui/attachments/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/attachments/feature/tsconfig.lib.json",
+          "libs/hcui/attachments/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/attachments/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/attachments/feature/src/test.ts",
+        "tsConfig": "libs/hcui/attachments/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/attachments/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-attachments-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
