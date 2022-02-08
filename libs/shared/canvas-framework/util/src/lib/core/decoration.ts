@@ -154,6 +154,9 @@ export default class Decoration {
         } else if (decoration.persist && Config.showPointText && decoration.specialType === DecorationSpecialTypes.textDecoration) {
           showDecoration = true;
         }
+        else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
+          showDecoration = true;
+        }
 
         if (showDecoration) {
           _showDecoration(decoration);
