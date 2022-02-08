@@ -1,0 +1,36 @@
+{
+  "root": "apps/systemmanager-e2e",
+  "sourceRoot": "apps/systemmanager-e2e/src",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/systemmanager-e2e/protractor-local.conf.js",
+        "devServerTarget": "systemmanager:serve"
+      },
+      "configurations": {
+        "production": {
+          "protractorConfig": "apps/systemmanager-e2e/protractor-prod.conf.js",
+          "devServerTarget": "systemmanager:serve:production-e2e"
+        },
+        "dev": {
+          "protractorConfig": "apps/systemmanager-e2e/protractor-dev.conf.js",
+          "devServerTarget": "systemmanager:serve:dev-e2e"
+        },
+        "stg": {
+          "protractorConfig": "apps/systemmanager-e2e/protractor-stg.conf.js",
+          "devServerTarget": "systemmanager:serve:stg-e2e"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": "apps/systemmanager-e2e/tsconfig.e2e.json",
+        "exclude": ["**/node_modules/**", "!apps/systemmanager-e2e/**/*"]
+      }
+    }
+  },
+  "tags": []
+}

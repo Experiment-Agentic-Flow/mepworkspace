@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/canvas-framework/util",
+  "sourceRoot": "libs/shared/canvas-framework/util/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/canvas-framework/util/tsconfig.lib.json",
+          "libs/shared/canvas-framework/util/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/canvas-framework/util/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/canvas-framework/util/src/test.ts",
+        "tsConfig": "libs/shared/canvas-framework/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js",
+        "scripts": ["node_modules/jquery/dist/jquery.js"]
+      },
+      "outputs": ["testreports/shared-canvas-framework-util"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/login-orchestration/data-access",
+  "sourceRoot": "libs/shared/login-orchestration/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/login-orchestration/data-access/tsconfig.lib.json",
+          "libs/shared/login-orchestration/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/login-orchestration/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/login-orchestration/data-access/src/test.ts",
+        "tsConfig": "libs/shared/login-orchestration/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/login-orchestration/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-login-orchestration-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
