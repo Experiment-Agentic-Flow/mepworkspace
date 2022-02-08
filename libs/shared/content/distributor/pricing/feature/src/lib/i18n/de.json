@@ -10,7 +10,7 @@
   "priceResultsPage": {
     "priceResults": "Preisfindungsergebnisse",
     "priceReceivingHeader": "Preisermittlung ausführen",
-    "priceReceivingMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern",
+    "priceReceivingMessage": "Die Abfrage der Lieferantenpreise kann ein paar Minuten dauern",
     "applySelections": "Auswahlen anwenden",
     "applySelectionsTooltip": "Auswahlen anwenden",
     "applySelectionsDisabledTooltip": "Um Auswahlen anzuwenden, wählen Sie zuerst die Preise aus",

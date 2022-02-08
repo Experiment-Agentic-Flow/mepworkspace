@@ -21,46 +21,6 @@ describe('AnnotationsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('annotationsTemplate$', () => {
-    it('should return the annotations template', () => {
-      const annotationTemplate = {
-        "type": "triangle",
-        "version": 1,
-        "originX": "center",
-        "originY": "center",
-        "left": -240.67,
-        "top": -115.68,
-        "width": 20,
-        "height": 20,
-        "fill": "#A51D25"
-      };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationsTemplate) {
-          return of(annotationTemplate);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.annotationsTemplate$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(annotationTemplate);
-    });
-  });
-
-  describe('loadAnnotationsTemplate', () => {
-    it('should dispatch an action to load the annotation templates', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.loadAnnotationsTemplate();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadAnnotationsTemplate());
-    });
-  });
-
   describe('createAnnotationGroup', () => {
     it('should dispatch an action to create the annotation group', () => {
       const storeStub = TestBed.inject(Store);

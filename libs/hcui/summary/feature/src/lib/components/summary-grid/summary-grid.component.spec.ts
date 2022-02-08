@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -6,63 +6,94 @@ import {
   CustomizeExcelCellOptions,
   createGridOptions,
   MEPGridComponent,
+  MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
+  MantaEmailRequestModel,
+  QuoteCreateRequestModel,
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
-import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { SendQuoteComponent } from '../send-quote/send-quote.component';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { NotificationService } from '../../services/notification.service';
+import { SummaryNotificationModel } from '../../models/summary-notification.model';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
     return {
       editing: {},
+      grouping: {},
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
       columns: [<any>{}],
       paging: {},
+      toolbarOptions: <MEPToolbarOptions>{},
     };
   };
 
   beforeEach(
     waitForAsync(() => {
+      const notificationServiceStub = {
+        priceUpdateNotification$: new Subject().asObservable(),
+        missingPriceNotification$: new Subject().asObservable(),
+        missingLaborNotification$: new Subject().asObservable(),
+        notifications$: new Subject().asObservable(),
+      };
+
       const stateServiceStub = MockService(StateService, {
         contentViewType$: of(ContentViewType.NAMechanical),
+        selectedCustomer$: EMPTY,
         selectedEstimateId$: EMPTY,
+        selectedEstimate$: EMPTY,
         sessionToken$: EMPTY,
         allDrawings$: EMPTY,
         estimatePhysicalDrawings$: EMPTY,
         currencySymbol$: of('US'),
         estimateWbsTrees$: EMPTY,
         userId$: EMPTY,
+        isSupplierPricingEnabled$: EMPTY,
+        isPublishItemsForDistributorPricingSuccess$: EMPTY,
+        isPublishItemsForDistributorPricingFailure$: EMPTY,
 
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
+        publishItemsForDistributorPricing() {},
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
         priceUpdateEstimateLineItemsLoaded$: EMPTY,
         priceUpdateEstimateLineItems$: EMPTY,
         summaryGridLoaded$: of(),
+
+        areMissingLaborItemsFiltered$: EMPTY,
+        areMissingPriceItemsFiltered$: EMPTY,
+        arePricingUpdateItemsFiltered$: EMPTY,
+        clearNotificationsFilter() {},
       });
 
       const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
         getDataSourceConfiguration: () => <any>{},
+        createAndSendQuote: () => EMPTY,
       });
 
       const routerStub = MockService(Router);
@@ -80,11 +111,6 @@ describe('SummaryGridComponent', () => {
         getGridOptions: () => mockGridOptions(),
       });
 
-      const groupingServiceStub = MockService(GroupingService, {
-        addGroups() {},
-        selectedGroupIds$: of([]),
-      });
-
       const filteringServiceStub = MockService(FilteringService, {
         filter$: of(),
       });
@@ -93,7 +119,13 @@ describe('SummaryGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [SummaryGridComponent, MockComponent(MEPGridComponent), MockComponent(PricingStatusComponent)],
+        declarations: [
+          SummaryGridComponent,
+          MockDirective(BusyDirective),
+          MockComponent(MEPGridComponent),
+          MockComponent(PricingStatusComponent),
+          MockComponent(SendQuoteComponent),
+        ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
@@ -103,9 +135,9 @@ describe('SummaryGridComponent', () => {
           { provide: Router, useFactory: () => routerStub },
           { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
           { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: GroupingService, useFactory: () => groupingServiceStub },
           { provide: FilteringService, useFactory: () => filteringServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
+          { provide: NotificationService, useFactory: () => notificationServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -120,31 +152,6 @@ describe('SummaryGridComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
-
-  it('should emit when the record count changes', fakeAsync(() => {
-    const grid = document.createElement('div');
-    const contentReadyEventArgs = <any>{
-      component: {
-        element() {
-          return grid;
-        },
-        totalCount() {
-          return 10;
-        },
-      },
-    };
-
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    spyOn(component.recordsCountChanged, 'emit');
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-    expect(component.recordsCountChanged.emit).toHaveBeenCalled();
-  }));
 
   describe('Grid Configuration', () => {
     it('should show scrollbars on hover', () => {
@@ -414,7 +421,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Download Bom', () => {
+  describe('Download BOM', () => {
     it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -423,13 +430,11 @@ describe('SummaryGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: {
           exportToExcel: jasmine.createSpy('exportToExcel'),
-          getSelectedRowsData() {
-            return [];
-          },
         },
       };
 
-      component.downloadBom();
+      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
       expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
     });
 
@@ -438,16 +443,15 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      component.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }, { id: 2 }] });
       component.mepGrid.dxGrid = <any>{
         instance: {
           exportToExcel: jasmine.createSpy('exportToExcel'),
-          getSelectedRowsData() {
-            return [1, 2];
-          },
         },
       };
 
-      component.downloadBom();
+      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
       expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
     });
 
@@ -468,25 +472,6 @@ describe('SummaryGridComponent', () => {
 
       expect(eventArg.fileName).toBeDefined();
     });
-  });
-
-  describe('Selected Items', () => {
-    it('should emit the currently selected items when the selection changes', fakeAsync(() => {
-      const onSelectionChangedEventArgs = {
-        selectedRowsData: [],
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      spyOn(component.selectedItems, 'emit');
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onSelectionChanged(onSelectionChangedEventArgs);
-
-      expect(component.selectedItems.emit).toHaveBeenCalled();
-    }));
   });
 
   describe('No Data Text', () => {
@@ -740,227 +725,6 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Grouping', () => {
-    it('should register only those columns that are configured to be allowed for grouping with the group picker', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const addGroupsSpy = spyOn(groupingService, 'addGroups');
-
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            columns: [
-              <any>{ dataField: 'columnA', caption: 'column-a', allowGrouping: true },
-              <any>{ dataField: 'columnB', allowGrouping: false },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      expect(addGroupsSpy).toHaveBeenCalledWith([{ id: 'columnA', name: 'column-a' }]);
-    });
-
-    it('should apply the updated grouping when the selected groups are changed', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.groupByColumns).toEqual(['columnA']);
-    });
-
-    it('should set group keys for rollup grid items', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(fixture.componentInstance.requestOptions.groupKeys).toEqual(['columnA']);
-    });
-
-    it('should disable column editing while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [{}],
-          }),
-        };
-      };
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
-    });
-
-    it('should add readonly styles to editable column while grouping is applied', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('read-only-cell');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('missing-price read-only-cell');
-    });
-
-    it('should not add readonly styles to editable column while grouping applied already', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject([]);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: true },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next(['columnA']);
-      fixture.detectChanges();
-
-      mepGrid.gridOptions.columns[1].cssClass = 'read-only-cell-price-update';
-      selectedGroupSubject.next(['columnA', 'columnB']);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('read-only-cell');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('read-only-cell-price-update');
-    });
-
-    it('should enable column editing and remove readonly styles for editable column', () => {
-      const groupingService = TestBed.inject(GroupingService);
-      const selectedGroupSubject = new BehaviorSubject(['columnA']);
-      groupingService.selectedGroupIds$ = selectedGroupSubject.asObservable();
-      const configFactory = TestBed.inject(SummaryGridConfigFactory);
-      configFactory.getGridOptions = () => {
-        return {
-          ...createGridOptions({
-            editing: { allowUpdating: false },
-            columns: [
-              {
-                dataField: 'labor',
-                allowEditing: true,
-                cssClass: 'read-only-cell',
-              },
-              {
-                dataField: 'netPrice',
-                allowEditing: true,
-                cssClass: 'missing-price read-only-cell',
-              },
-            ],
-          }),
-        };
-      };
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      // Act
-      selectedGroupSubject.next([]);
-      fixture.detectChanges();
-
-      // Assert
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
-      expect(mepGrid.gridOptions.columns[0].cssClass).toEqual('');
-      expect(mepGrid.gridOptions.columns[1].cssClass).toEqual('missing-price');
-    });
-  });
-
   describe('Missing Price / Labor Notifications', () => {
     it('should show missing value notification if labor value is zero', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
@@ -1193,26 +957,10 @@ describe('SummaryGridComponent', () => {
       };
       fixture.componentInstance.ngOnInit();
 
-      fixture.componentInstance.ngOnDestroy();
+      fixture.destroy();
       filterSubject.next(['netPrice', '=', '0']);
 
       expect(component.mepGrid.dxGrid.instance.filter).toHaveBeenCalledTimes(1);
-    });
-
-    it('should allow grid data to be manually reloaded', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
-      component.reloadGridData();
-
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 
@@ -1549,12 +1297,12 @@ describe('SummaryGridComponent', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       component.isGridLoadPanelDisabled = true;
+      fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: {
           refresh() {},
         },
       };
-      fixture.detectChanges();
 
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
@@ -1576,6 +1324,601 @@ describe('SummaryGridComponent', () => {
       component.onPricingStatusHidden(false);
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Get Supplier Prices', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let getPricesToolbarItem: MEPToolbarItem;
+    let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
+    let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+    beforeEach(() => {
+      supplierPricingEnabledSubject = new BehaviorSubject(true);
+      contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
+      stateService.contentViewType$ = contentViewTypeSubject.asObservable();
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[2];
+    });
+
+    [
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: false },
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.UK, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.Swiss, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.Swiss, isSupplierPricingEnabled: true, expected: true },
+    ].forEach((testCase) =>
+      it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
+        testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
+      } for ${testCase.region}`, () => {
+        let isGetPriceButtonHidden: boolean;
+        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
+        supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
+        contentViewTypeSubject.next(testCase.region);
+
+        expect(isGetPriceButtonHidden).toEqual(testCase.expected);
+      })
+    );
+
+    it('should disable get prices button if no row selected from the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable get prices button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
+    });
+
+    it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
+    });
+
+    describe('Item Clicked', () => {
+      it('should show spinner while clicking get prices button', () => {
+        getPricesToolbarItem.itemClicked({});
+        fixture.detectChanges();
+
+        const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+        expect(busyDirective.mepBusy).toBeTruthy();
+      });
+
+      it('should publish selected items for distributor pricing while clicking get prices button', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'publishItemsForDistributorPricing');
+        fixture.componentInstance.gridOptions.onSelectionChanged({
+          selectedRowsData: [
+            {
+              itemId: '1',
+              itemDescription: 'Description 1',
+              quantity: 10,
+              sizeString: '1',
+              priceLaborUnitDisplayValue: '1',
+              catalog: Catalog.BuildingData,
+              priceTotal: 100,
+            },
+            {
+              itemId: '2',
+              itemDescription: 'Description 2',
+              quantity: 20,
+              sizeString: '2',
+              priceLaborUnitDisplayValue: '2',
+              catalog: Catalog.Assemblies,
+              priceTotal: 200,
+            },
+            {
+              itemId: '3',
+              itemDescription: 'Description 3',
+              quantity: 30,
+              sizeString: '3',
+              priceLaborUnitDisplayValue: '3',
+              catalog: Catalog.TopazNaElectrical,
+              priceTotal: 300,
+            },
+          ],
+        });
+
+        getPricesToolbarItem.itemClicked({});
+
+        expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', <
+          PricingItem[]
+        >[
+          {
+            itemId: '1',
+            itemDescription: 'Description 1',
+            quantity: 10,
+            size: '1',
+            uom: 1,
+            source: 'BuildingData',
+            budget: 100,
+          },
+          {
+            itemId: '2',
+            itemDescription: 'Description 2',
+            quantity: 20,
+            size: '2',
+            uom: 2,
+            source: 'TopazId',
+            budget: 200,
+          },
+          {
+            itemId: '3',
+            itemDescription: 'Description 3',
+            quantity: 30,
+            size: '3',
+            uom: 3,
+            source: 'TopazId',
+            budget: 300,
+          },
+        ]);
+      });
+
+      it('should not show busy spinner if publish items for distributor pricing is success', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+        getPricesToolbarItem.itemClicked({});
+
+        const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+        expect(busyDirective.mepBusy).toBeFalsy();
+      });
+
+      it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
+        const router = TestBed.inject(Router);
+        spyOn(router, 'navigate');
+        const stateService = TestBed.inject(StateService);
+        stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
+        getPricesToolbarItem.itemClicked({});
+
+        expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
+      });
+
+      it('should not show busy spinner if publish items for distributor pricing is failure', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
+        getPricesToolbarItem.itemClicked({});
+
+        expect(fixture.componentInstance.isBusy).toBeFalsy();
+      });
+
+      it('should show error toast if publish items for distributor pricing is failure', () => {
+        const toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'error');
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate')
+          .withArgs('newSummary.pricing.getPriceRequestFailedMessage')
+          .and.returnValue('error');
+        const stateService = TestBed.inject(StateService);
+        stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
+        getPricesToolbarItem.itemClicked({});
+
+        expect(toastService.error).toHaveBeenCalledWith('error');
+      });
+    });
+  });
+
+  describe('Send For Quote', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let sendQuoteToolbarItem: MEPToolbarItem;
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      sendQuoteToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[1];
+    });
+
+    it('should hide send for quote button if no row selected from the grid', () => {
+      let emit: boolean;
+      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not hide send for quote button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(false);
+    });
+
+    describe('Item Clicked', () => {
+      beforeEach(() => {
+        fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: ['1', '2'] }] });
+        sendQuoteToolbarItem.itemClicked({});
+        fixture.detectChanges();
+      });
+
+      it('should show send for quote panel popup', () => {
+        const sendQuoteComponent = fixture.debugElement
+          .query(By.directive(SendQuoteComponent))
+          .injector.get(SendQuoteComponent);
+
+        expect(sendQuoteComponent.showSendQuotePanel).toBeTruthy();
+      });
+
+      it('should initialize new quote model', () => {
+        const sendQuoteComponent = fixture.debugElement
+          .query(By.directive(SendQuoteComponent))
+          .injector.get(SendQuoteComponent);
+
+        expect(sendQuoteComponent.sendQuoteModel).toEqual(<MantaEmailRequestModel>{
+          subject: '',
+          fromName: 'name',
+          fromAddress: 'test@example.com',
+          vendors: [{ vendorName: '', vendorEmail: '' }],
+          htmlContent: null,
+          attachments: [],
+        });
+      });
+
+      it('should hide quote panel when quote panel close button click', () => {
+        const sendQuoteComponent = fixture.debugElement
+          .query(By.directive(SendQuoteComponent))
+          .injector.get(SendQuoteComponent);
+        sendQuoteComponent.closeSendQuotePanel.emit({});
+        fixture.detectChanges();
+
+        expect(fixture.debugElement.query(By.directive(SendQuoteComponent))).toBeNull();
+      });
+
+      it('should emit event while contacts panel form changed', () => {
+        spyOn(fixture.componentInstance.quoteContactFormChanged, 'emit');
+        const sendQuoteComponent = fixture.debugElement
+          .query(By.directive(SendQuoteComponent))
+          .injector.get(SendQuoteComponent);
+        sendQuoteComponent.contactsPanelFormChanged.emit({});
+
+        expect(fixture.componentInstance.quoteContactFormChanged.emit).toHaveBeenCalledWith({});
+      });
+
+      describe('Create and send quote', () => {
+        beforeEach(() => {
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedCustomer$ = of(<Customer>{ accountName: 'Account Name' });
+          stateService.selectedEstimate$ = of(<Estimate>{
+            dueDate: new Date(1970, 1, 1),
+            id: 'estimate-id-1',
+            name: 'estimate-name-1',
+            estimateid: 'estimate-id-id-1',
+          });
+        });
+        it('should reload grid after create and send quote is success', () => {
+          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+          spyOn(estimateLineItemSummaryService, 'createAndSendQuote')
+            .withArgs(<QuoteCreateRequestModel>{
+              attachments: [],
+              customerName: 'Account Name',
+              dueDate: new Date(1970, 1, 1),
+              estimateId: 'estimate-id-1',
+              estimateLineItemIds: ['1', '2'],
+              estimateName: 'estimate-name-1',
+              estimateNumber: 'estimate-id-id-1',
+              fromAddress: 'From Address',
+              fromName: 'From Name',
+              htmlContent: 'Html Content',
+              quoteName: 'quote 1',
+              suppliers: [
+                {
+                  supplierName: 'supplier 1',
+                  supplierEmail: 'test1@example.com',
+                },
+              ],
+            })
+            .and.returnValue(of(''));
+          const toastService = TestBed.inject(ToastService);
+          spyOn(toastService, 'success');
+          const translocoService = TestBed.inject(TranslocoService);
+          spyOn(translocoService, 'translate')
+            .withArgs('newSummary.sendQuote.quoteRequestSuccessMessage')
+            .and.returnValue('success');
+          fixture.componentInstance.mepGrid = <any>{
+            dxGrid: {
+              instance: {
+                refresh: jasmine.createSpy('refresh'),
+              },
+            },
+          };
+
+          const sendQuoteComponent = fixture.debugElement
+            .query(By.directive(SendQuoteComponent))
+            .injector.get(SendQuoteComponent);
+          sendQuoteComponent.sendQuotePanel.emit({
+            attachments: [],
+            fromAddress: 'From Address',
+            fromName: 'From Name',
+            htmlContent: 'Html Content',
+            subject: 'quote 1',
+            vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
+          });
+
+          expect(toastService.success).toHaveBeenCalledWith('success');
+          expect(fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        });
+
+        it('should show error message after create and send quote is failure', () => {
+          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+          spyOn(estimateLineItemSummaryService, 'createAndSendQuote')
+            .withArgs(<QuoteCreateRequestModel>{
+              attachments: [],
+              customerName: 'Account Name',
+              dueDate: new Date(1970, 1, 1),
+              estimateId: 'estimate-id-1',
+              estimateLineItemIds: ['1', '2'],
+              estimateName: 'estimate-name-1',
+              estimateNumber: 'estimate-id-id-1',
+              fromAddress: 'From Address',
+              fromName: 'From Name',
+              htmlContent: 'Html Content',
+              quoteName: 'quote 1',
+              suppliers: [
+                {
+                  supplierName: 'supplier 1',
+                  supplierEmail: 'test1@example.com',
+                },
+              ],
+            })
+            .and.returnValue(throwError('error'));
+          const toastService = TestBed.inject(ToastService);
+          spyOn(toastService, 'error');
+          const translocoService = TestBed.inject(TranslocoService);
+          spyOn(translocoService, 'translate')
+            .withArgs('newSummary.sendQuote.quoteRequestFailedMessage')
+            .and.returnValue('error');
+          fixture.componentInstance.mepGrid = <any>{
+            dxGrid: {
+              instance: {
+                refresh: jasmine.createSpy('refresh'),
+              },
+            },
+          };
+
+          const sendQuoteComponent = fixture.debugElement
+            .query(By.directive(SendQuoteComponent))
+            .injector.get(SendQuoteComponent);
+          sendQuoteComponent.sendQuotePanel.emit({
+            attachments: [],
+            fromAddress: 'From Address',
+            fromName: 'From Name',
+            htmlContent: 'Html Content',
+            subject: 'quote 1',
+            vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
+          });
+
+          expect(toastService.error).toHaveBeenCalledWith('error');
+        });
+      });
+    });
+  });
+
+  describe('Notifications', () => {
+    it('should not show the notifications toolbar button if there are no notifications', () => {
+      const notificationChangeSubject = new BehaviorSubject([]);
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should show the notifications toolbar button if there are any notifications', () => {
+      const notificationChangeSubject = new BehaviorSubject([]);
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      notificationChangeSubject.next([{}]);
+      fixture.detectChanges();
+
+      const notificationsToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should not show the notifications toolbar on load', () => {
+      const notificationChangeSubject = new Subject<any[]>();
+      const notificationService = TestBed.inject(NotificationService);
+      notificationService.notifications$ = notificationChangeSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      let emit: boolean;
+      fixture.componentInstance.hideNotifications$.subscribe((result) => (emit = result));
+      expect(emit).toEqual(true);
+    });
+
+    it('should not show the clear notifications filter toolbar button if there are no notification filtered applied', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered missing labor items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(true);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered missing price items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(true);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(false);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show the clear notifications filter toolbar button if there are filtered price update items', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.areMissingLaborItemsFiltered$ = of(false);
+      summaryFacade.areMissingPriceItemsFiltered$ = of(false);
+      summaryFacade.arePricingUpdateItemsFiltered$ = of(true);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const notificationsFilteredToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'summary-notifications-filter-applied-toolbar-item'
+      );
+      let emit: boolean;
+      notificationsFilteredToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+      expect(emit).toEqual(false);
+    });
+
+    it('clearNotificationsFilter should clear the notifications', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const clearNotificationsFilterSpy = spyOn(summaryFacade, 'clearNotificationsFilter');
+
+      component.clearNotificationsFilter();
+      expect(clearNotificationsFilterSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Grouping Selection Changed', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let component: SummaryGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          option() {},
+          columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          getVisibleColumns() {},
+        },
+      };
+    });
+    it('should set group keys on datasource request options', () => {
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>{ allowUpdating: false });
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(component.requestOptions.groupKeys).toEqual(['itemType']);
+    });
+
+    it('should not edit the cell when grouping applied', () => {
+      const editing = { allowUpdating: true };
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>editing);
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+        { dataField: 'itemType', allowEditing: true },
+        { dataField: 'itemDescription', allowEditing: false },
+      ]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(editing.allowUpdating).toBeFalsy();
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'itemType',
+        'cssClass',
+        'read-only-cell'
+      );
+    });
+
+    it('should add readonly styles for editing fields when grouping is applied', () => {
+      const editing = { allowUpdating: true };
+      spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .withArgs('editing')
+        .and.returnValue(<any>editing);
+      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+        { dataField: 'itemType', allowEditing: true },
+        { dataField: 'itemDescription', allowEditing: false },
+      ]);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+      expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'itemType',
+        'cssClass',
+        'read-only-cell'
+      );
+      expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
   });
 });

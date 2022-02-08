@@ -4,6 +4,7 @@ import { Estimate } from './estimate';
 import { EstimateStatus } from './estimate-status';
 import { LaborUnits } from './labor-units';
 import { MeasurementSystem } from './measurement-system';
+import { SubJob } from './sub-job.model';
 
 // this model is used to bind the data to the edit and create estimate form
 export class EstimateViewModel implements Estimate {
@@ -35,4 +36,5 @@ export class EstimateViewModel implements Estimate {
   contentLanguage: string;
   version?: number;
   isModelBased: boolean;
+  subJobs?: SubJob[];
 }

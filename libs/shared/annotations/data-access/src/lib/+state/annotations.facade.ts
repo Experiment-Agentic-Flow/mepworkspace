@@ -11,7 +11,6 @@ import { Guid } from "guid-typescript";
 export class AnnotationsFacade {
 
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
-  annotationsTemplate$ = this.store.select(annotationsQuery.getAnnotationsTemplate);
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
@@ -38,10 +37,6 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
-
-  loadAnnotationsTemplate() {
-    this.store.dispatch(AnnotationActions.loadAnnotationsTemplate());
-  }
 
   createAnnotationGroup(payload: any) {
     if (payload) {

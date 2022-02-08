@@ -10,16 +10,13 @@ export class DistributorManagementFacade {
   myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(myDistributorsQuery.getApprovedDistributors);
 
-  isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
-  isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
-
   constructor(private store: Store<DistributorManagementPartialState>) {}
 
   loadMyDistributors() {
     this.store.dispatch(DistributorManagementActions.loadMyDistributors());
   }
 
-  deleteDistributor(id: string) {
-    this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
+  distributorDeleted(relationshipId: string) {
+    this.store.dispatch(DistributorManagementActions.distributorDeleted({ relationshipId: relationshipId }));
   }
 }

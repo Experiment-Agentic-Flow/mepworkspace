@@ -8,7 +8,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
 
-  abstract lcFeatures$: Observable<boolean>;
 
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
 
@@ -55,4 +54,5 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
+  abstract enableManualLinkedLengthTool$: Observable<boolean>;
 }

@@ -42,11 +42,9 @@ import { SummaryGridComponent } from './components/summary-grid/summary-grid.com
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
@@ -111,9 +109,7 @@ export const summaryRoutes: Route[] = [
     UniqueQuoteNameValidatorDirective,
     SummaryNewComponent,
     SummaryGridComponent,
-    SummaryToolbarComponent,
     SummaryNotificationsComponent,
-    SummaryHeaderComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,

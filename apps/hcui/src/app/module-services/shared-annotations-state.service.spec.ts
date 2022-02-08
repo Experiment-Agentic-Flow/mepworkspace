@@ -15,7 +15,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count } from '@hcworkspace/shared/autocount/model';
+import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 describe('SharedAnnotationStateService', () => {
 
@@ -83,7 +83,7 @@ describe('SharedAnnotationStateService', () => {
   const autocountFacadeStub = {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
-    changeMatchSelection() {},
+    updateSelectedMatches() {},
     updateCounts() {},
     activeDrawingSearches$: of(),
     isCountedUpdated$: of()
@@ -119,17 +119,6 @@ describe('SharedAnnotationStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     expect(subject).toBeTruthy();
-  });
-
-  describe('lcFeatures$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('setScaleOnDrawing', () => {
@@ -402,14 +391,22 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
 
-    it('should call the changeMatchSelection on the AutocountFacade when changeMatchSelection is called', () => {
+    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'changeMatchSelection');
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.changeMatchSelection('searchId', 'match', true);
+      const selectedMatches: SelectedMatch[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,
+        },
+      ];
 
-      expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
+      subject.updateSelectedMatches(selectedMatches);
+
+      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
     });
 
     it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {

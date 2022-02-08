@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
@@ -152,7 +152,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   isAutoCountRepeatSearchVisible = false;
-  allCountableAnnotations: Annotation[] = []; 
+  allCountableAnnotations: Annotation[] = [];
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -227,11 +227,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
       this.stateService.selectedDrawing$,
+      this.multiPageRunInprogress$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([annotations, scales, drawing]) => {
-        if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+      map(([annotations, scales, drawing, isMultiPageRun]) => { 
+        if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);    
         }
         return scales;
       })
@@ -320,7 +321,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
-        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {    
           const connectedLineTool = this.toolsProvider.connectedLine;
           connectedLineTool.tool['continuedRun'] = true;
           connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
@@ -473,8 +474,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.currentMultiPageRunInfo$,
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
+      .subscribe(([selectedDrawing, previousRunInfo]) => {    
+        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
   }
 
@@ -866,7 +867,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    this.stateService.changeMatchSelection(annotation.searchId, annotation.className, annotation.selected);
+    const selectedMatches: SelectedMatch[] = [
+      {
+        searchId: annotation.searchId,
+        className: annotation.className,
+        selected: annotation.selected,
+      },
+    ];
+
+    this.stateService.updateSelectedMatches(selectedMatches);
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
@@ -960,7 +969,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, objects: objects });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects) });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -983,7 +992,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       if (!isLinked) {
         annotationGroupSaveObjects.push({
-          annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
+          annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
           crudOperation: saveObject.crudOperation,
           actionType: actionType,
         });
@@ -995,7 +1004,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getUnlinkedAnnotationObjectsAsAnnotationGroup(
+  private getAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[]
   ): AnnotationGroup {
     const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
@@ -1023,7 +1032,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return annotationGroup;
   }
 
-  private getLinkedAnnotationObjectsAsAnnotationGroup(
+  private getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ): { annotationGroup: AnnotationGroup; quantity: number } {
@@ -1046,7 +1055,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
+    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
@@ -1054,7 +1063,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ) {
-    const group = this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, groupCount);
+    const group = this.getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(objects, groupCount);
 
     if (!group) {
       return;
@@ -1142,7 +1151,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
-  
+
   private toggleDebugToolsPanel() {
     // setTimeout is to prevent "Expression has changed after it was checked" error
     setTimeout(() => this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen);
@@ -1427,7 +1436,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
       return;
     }
-    
+
     this.stateService.updateCounts(
       this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)

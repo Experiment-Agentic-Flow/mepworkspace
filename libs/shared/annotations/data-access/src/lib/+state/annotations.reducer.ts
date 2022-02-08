@@ -3,7 +3,6 @@ import {
   AnnotationActionsUnion,
   cancelTakeoff,
   createAnnotationGroup,
-  loadAnnotationsTemplateSuccess,
   resetCurrentTakeoff,
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
@@ -22,7 +21,6 @@ import {
   toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
-  loadAnnotationsTemplate,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   updateAnnotationScale,
@@ -37,8 +35,6 @@ import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
-  annotationsTemplateLoaded: boolean;
-  annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
@@ -52,8 +48,6 @@ export interface AnnotationsState {
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
-  annotationsTemplate: null,
-  annotationsTemplateLoaded: false,
   currentAnnotation: null,
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
@@ -85,20 +79,6 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     }
     case updateCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: { ...state.currentAnnotation, ...action.payload } };
-      break;
-    }
-
-    case loadAnnotationsTemplate.type: {
-      state = initialState;
-      break;
-    }
-
-    case loadAnnotationsTemplateSuccess.type: {
-      state = {
-        ...state,
-        annotationsTemplate: action.payload,
-        annotationsTemplateLoaded: true
-      };
       break;
     }
 

@@ -61,22 +61,21 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
       httpTestingController.verify();
     });
 
-    it('should be a GET call to get distributors uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to get distributors uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       distributorManagementService.getMyDistributors().subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });
@@ -92,13 +91,13 @@ describe('DistributorManagementService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3/relationships');
+      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -138,7 +137,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to search distributors uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to search distributors uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -146,7 +145,6 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(searchUri);
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });
@@ -189,13 +187,12 @@ describe('DistributorManagementService', () => {
         () => {}
       );
 
-      const req = httpTestingController.expectOne(`${uri}/v3/1`);
+      const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);
       req.flush({});
 
       httpTestingController.verify();
       expect(emit).toEqual({});
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
   });
 
@@ -222,7 +219,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a POST call to submit connection uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a POST call to submit connection uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -230,7 +227,6 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(submitConnectionUri);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });

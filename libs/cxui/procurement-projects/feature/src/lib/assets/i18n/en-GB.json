@@ -7,9 +7,9 @@
     "createdOn": "Created On",
     "createdBy": "Created By",
     "address": "Address",
-    "distributors": "Distributors",
+    "suppliers": "Suppliers",
     "distributorsGrid": {
-      "name": "Distributor",
+      "name": "Supplier",
       "accountId": "Account ID"
     },
     "bomListGrid": {

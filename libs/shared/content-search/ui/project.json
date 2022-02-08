@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content-search/ui",
+  "sourceRoot": "libs/shared/content-search/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content-search/ui/tsconfig.lib.json",
+          "libs/shared/content-search/ui/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content-search/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content-search/ui/src/test.ts",
+        "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-search-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

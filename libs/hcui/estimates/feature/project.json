@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/estimates/feature",
+  "sourceRoot": "libs/hcui/estimates/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/estimates/feature/tsconfig.lib.json", "libs/hcui/estimates/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/estimates/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/estimates/feature/src/test.ts",
+        "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/estimates/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["testreports/hcui-estimates-feature"]
+    }
+  },
+  "generators": {},
+  "tags": ["scope:hcui", "type:feature"]
+}
