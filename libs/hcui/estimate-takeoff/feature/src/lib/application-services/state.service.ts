@@ -3,6 +3,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   ContentProvider,
   DiscriminatorIndustry,
+  EstimateLineItem,
   PhysicalDrawing,
   WbsNode,
   WorkBreakdownTree,
@@ -41,9 +42,11 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isLengthCountAssembliesEnabled$: Observable<boolean>;
+  abstract selectedLineItem$: Observable<EstimateLineItem>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);
+  abstract clearSelectedLineItem();
 }

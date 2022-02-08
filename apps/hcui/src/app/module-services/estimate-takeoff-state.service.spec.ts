@@ -7,10 +7,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry, EstimateLineItem, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -30,6 +31,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureReplaceLineItem$() {
       return of(false);
     },
+    get featureLengthCountAssemblies$() {
+      return EMPTY;
+    }
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -74,6 +78,12 @@ describe('EstimateTakeoffStateService', () => {
     loadNodes() {},
     getTreeIdColors() {},
   };
+  const estimateTakeoffFacadeStub = <any>{
+    get selectedLineItem$() {
+      return EMPTY;
+    },
+    clearSelectedLineItem() {},
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -106,6 +116,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
+        },
+        {
+          provide: EstimateTakeoffFacade,
+          useFactory: () => estimateTakeoffFacadeStub,
         },
       ],
     })
@@ -400,5 +414,38 @@ describe('EstimateTakeoffStateService', () => {
     service.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
+  });
+
+  it('should set isLengthCountAssembliesEnabled$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
+
+  it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
+    const selectedLineItem : EstimateLineItem = <any>{isAssembly: true};
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedLineItem));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = undefined;
+    service.selectedLineItem$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(selectedLineItem);
+  });
+
+  it('clearSelectedLineItem() should call EstimateTakeoffFacade clearSelectedLineItem', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const clearSelectedLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.clearSelectedLineItem();
+
+    expect(clearSelectedLineItemSpy).toHaveBeenCalledTimes(1);
   });
 });

@@ -11,16 +11,14 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
     selectedLineItem$: of(),
+    clearSelectedLineItem() {},
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TakeoffAddAssemblyComponent ],
-      providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-      ],
-    })
-    .compileComponents();
+      declarations: [TakeoffAddAssemblyComponent],
+      providers: [{ provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -31,5 +29,33 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onPanelClosed', () => {
+    it('should set isOpen to false', () => {
+      component.isOpen = true;
+      component.onPanelClosed();
+      expect(component.isOpen).toEqual(false);
+    });
+
+    it('isOpenChange should emit false', () => {
+      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');
+      component.onPanelClosed();
+      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
+      expect(isOpenChangeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call clearSelectedLineItem from EstimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const clearSelectedLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+      component.onPanelClosed();
+      expect(clearSelectedLineItemSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('takeoffCancelled should emit', () => {
+      const takeoffCancelledSpy = spyOn(component.takeoffCancelled, 'emit');
+      component.onPanelClosed();
+      expect(takeoffCancelledSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });
