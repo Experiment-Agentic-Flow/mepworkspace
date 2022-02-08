@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/data-access-msds",
+  "sourceRoot": "libs/teklamep/shared/data-access-msds/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/data-access-msds/tsconfig.lib.json",
+          "libs/teklamep/shared/data-access-msds/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/data-access-msds/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/data-access-msds/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/data-access-msds/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/data-access-msds/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/teklamep-shared-data-access-msds"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

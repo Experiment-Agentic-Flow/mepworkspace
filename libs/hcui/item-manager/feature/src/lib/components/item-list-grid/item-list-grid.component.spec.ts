@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemListGridComponent } from './item-list-grid.component';
@@ -13,50 +13,48 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 describe('ItemListGridComponent', () => {
   let fixture;
   let component;
-  let itemManagerFacadeStub;
-
-  const stateServiceStub = {
-    userId$: EMPTY,
-    customerWbsNodes$: of(),
-    deletedWbsNodes$: of(),
-  };
-
-  const gridConfig = <any>{
-    options: <any>{
-      editing: {
-        mode: undefined,
-      },
-      scrolling: {
-        showScrollbar: undefined,
-      },
-      filterRow: undefined,
-      paging: {
-        pageSize: undefined,
-      },
-      sorting: {
-        mode: undefined
-      },
-      onContentReady: undefined,
-      onEditorPreparing: undefined,
-      onToolbarPreparing: undefined,
-      onOptionChanged: undefined,
-      onSelectionChanged: undefined,
-      onRowRemoved: undefined,
-      columns: [
-        {
-          dataField: 'catalog',
-        },
-      ],
-      stateStoring: { storageKey: '' },
-    },
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    createToast(): any {},
-  };
 
   beforeEach(() => {
-    itemManagerFacadeStub = <any>{
+    const stateServiceStub = MockService(StateService, {
+      userId$: EMPTY,
+      priceAndLaborUnitFeatureEnabled$: EMPTY,
+    });
+
+    const gridConfig = <any>{
+      options: <any>{
+        editing: {
+          mode: undefined,
+        },
+        scrolling: {
+          showScrollbar: undefined,
+        },
+        filterRow: undefined,
+        paging: {
+          pageSize: undefined,
+        },
+        sorting: {
+          mode: undefined,
+        },
+        onContentReady: undefined,
+        onEditorPreparing: undefined,
+        onToolbarPreparing: undefined,
+        onOptionChanged: undefined,
+        onSelectionChanged: undefined,
+        onRowRemoved: undefined,
+        columns: [
+          {
+            dataField: 'catalog',
+          },
+        ],
+        stateStoring: { storageKey: '' },
+      },
+    };
+
+    const toastServiceStub: ToastService = <any>{
+      createToast(): any {},
+    };
+
+    const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of(),
       partList$: of([]),
@@ -64,33 +62,29 @@ describe('ItemListGridComponent', () => {
       selectedPartName$: of(),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
-      loadFolder() { },
-      saveFolder() { },
-      editFolder() { },
-      setSelectedItem() { },
+      loadFolder() {},
+      saveFolder() {},
+      editFolder() {},
+      setSelectedItem() {},
       loadItemList() {},
       loadItemListParts() {},
       setHeader(header: string) {},
-      setBreadcrumbs(breadcrumbs: string) { },
+      setBreadcrumbs(breadcrumbs: string) {},
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
       createCustomItem(customItem: CustomItemFormModel) {},
-      loadManufacturersList(){},
-      loadItemTypesList(){},
-      loadMaterialsList(){},
-      resetFolderState() { },
+      loadManufacturersList() {},
+      loadItemTypesList() {},
+      loadMaterialsList() {},
+      resetFolderState() {},
       editCustomItem() {},
     };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [
-        ItemListGridComponent,
-        MockComponent(MEPGridComponent),
-        MockDirective(MEPTemplateDirective),
-      ],
+      declarations: [ItemListGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -108,7 +102,7 @@ describe('ItemListGridComponent', () => {
         instance: {
           repaint: jasmine.createSpy('repaint'),
           refresh: jasmine.createSpy('refresh'),
-          deselectAll: jasmine.createSpy('deselectAll')
+          deselectAll: jasmine.createSpy('deselectAll'),
         },
       },
     };
@@ -187,7 +181,7 @@ describe('ItemListGridComponent', () => {
     expect(component.isAlive).toBeFalsy();
   });
 
-  it('reloadGridData should call mepGrid\'s refresh', () => {
+  it("reloadGridData should call mepGrid's refresh", () => {
     fixture.detectChanges();
 
     component.reloadGridData();
@@ -198,7 +192,7 @@ describe('ItemListGridComponent', () => {
   it('onSelectionChanged should emit to selectedItems', () => {
     component.itemListParts$ = of({} as any);
     const emitSpy = spyOn(component.selectedItems, 'emit');
-    const testObj = {selectedRowsData: [{}]};
+    const testObj = { selectedRowsData: [{}] };
 
     fixture.detectChanges();
 

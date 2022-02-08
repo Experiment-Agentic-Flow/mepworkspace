@@ -243,6 +243,25 @@ export class ToolsProvider {
     };
   }
 
+  get manualDrawingAlign() {
+    return {
+      id: 'manualDrawingAlign',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: 'Manual Align Drawing',
+      tool: { 
+        name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
+        pointStyleSVG: this.assetPath('gps_fixed.svg'),
+        drawingCompare: true
+      },
+      svgIcon: '',
+      enabled: true,
+      active: false,
+    };
+  }
+
   get rectangleWorkspace() {
     return {
       id: 'canvasRectangleWorkspace',
@@ -310,7 +329,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedCount'),
+      name: 'Linked Count',
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
@@ -360,27 +379,26 @@ export class ToolsProvider {
     };
   }
 
-  //  For spoofed connected line (HON-14064)
-  //  get linkedConnectedLine() {
-  //   return {
-  //     id: 'canvasToolLinkedLength',
-  //     type: TOOL_TYPE.annotation,
-  //     command: COMMAND.drawAnnotation,
-  //     category: TOOL_CATEGORY.annotations,
-  //     executeImmediately: true,
-  //     name: this.translocoService.translate('takeoff.footer.length'),
-  //     tool: {
-  //       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-  //       isAddition: false,
-  //       groupId: '',
-  //       hoverCursor: 'default',
-  //       takeoffId: ObjectUtils.generateGuid(),
-  //     },
-  //     svgIcon: this.assetPath('length.svg'),
-  //     enabled: true,
-  //     active: false
-  //   };
-  // }
+  get linkedConnectedLine() {
+    return {
+      id: 'canvasToolLinkedLength',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: 'Linked Length',
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        takeoffId: ObjectUtils.generateGuid(),
+      },
+      svgIcon: this.assetPath('length.svg'),
+      enabled: true,
+      active: false
+    };
+  }
 
   get autoCount() {
     return {

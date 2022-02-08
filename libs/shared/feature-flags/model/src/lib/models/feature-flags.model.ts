@@ -10,7 +10,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
@@ -46,6 +45,7 @@ export interface IFeatureToggle {
   TruEst_CX_Procurement: boolean;
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
+  TruEst_LengthCountAssemblies: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -63,7 +63,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
@@ -105,6 +104,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_DebugTools: boolean;
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
+  TruEst_LengthCountAssemblies: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -122,7 +122,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
-  TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
@@ -164,4 +163,5 @@ export const initialFeatureData: FeatureToggleData = {
   LC_DebugTools: false,
   TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
+  TruEst_LengthCountAssemblies: false,
 };

@@ -1,8 +1,9 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingCompareConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -17,12 +18,17 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
 
   revisedImageTransformValues: TransformValues;
   activeCommand: CanvasCommand = null;
-
+  manualAlignStep1Annotations: Annotation[] = [];
+  manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
+  manualAlignStep: ManualAlignStep = null;
+  isNextBtnEnabledStep1 = false;
+  isNextBtnEnabledStep2 = false;
 
   constructor(
     private canvasManager: CanvasManager,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private toolsProvider: ToolsProvider
   ) {}
 
   ngOnInit(): void {
@@ -48,12 +54,19 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
 
   onActivateManualAlignMode() {
     this.isInManualAlignMode = true;
+    this.manualAlignStep = ManualAlignStep.step1;
     // Setting isInManualAlignMode hides the toolbar but also changes size of the canvas. Need to wait for canvas component onCanvasResize() to run.
     setTimeout(() => this.canvasManager.activateManualAlignmentMode(), 150);
+    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
+  }
+
+  onActivateStep2ManualAlignMode() {
+    this.manualAlignStep = ManualAlignStep.step2;
+    this.canvasManager.activateStep2ManualAlignmentMode();
   }
 
   onDeactivateManualAlignMode() {
-    this.isInManualAlignMode = false;
+    this.resetManualAlignValues();
     this.onDeactivateDrawingCompareMode();
   }
 
@@ -63,6 +76,29 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
     }
     this.activeCommand = command;
     this.annotationsFacade.setActiveCanvasCommand(command);
+  }
+
+  onNotifyUser(event): void {
+    if (event?.data) {
+      if (this.manualAlignStep === ManualAlignStep.step1) {
+        this.manualAlignStep1Annotations = event.data.currentRun || [];
+        this.isNextBtnEnabledStep1 = this.manualAlignStep1Annotations.length === 2;
+      }
+      if (this.manualAlignStep === ManualAlignStep.step2) {
+        this.manualAlignStep2Annotations = event.data.currentRun || [];
+        this.isNextBtnEnabledStep2 = this.manualAlignStep2Annotations.length === 2;
+      }
+    }
+  }
+
+  private resetManualAlignValues() {
+    this.isInManualAlignMode = false;
+    this.manualAlignStep1Annotations = [];
+    this.manualAlignStep2Annotations = [];
+    this.isNextBtnEnabledStep1 = false;
+    this.isNextBtnEnabledStep2 = false;
+    this.manualAlignStep = null;
+    this.canvasManager.setManualAlignStep(null);
   }
 
 }

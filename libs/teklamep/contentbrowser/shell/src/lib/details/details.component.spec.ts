@@ -15,7 +15,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import {
   ComponentPropertyPathConstants,
   FileResponse,
@@ -26,6 +26,7 @@ import { FilterData } from '@hcworkspace/teklamep/shared/filters';
 import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -39,6 +40,7 @@ describe('DetailsComponent', () => {
       warning: undefined,
     },
     Entity: {
+      editEntity: undefined,
       selectedEntity: undefined,
       filters: undefined,
       isViewCreated: false,
@@ -119,18 +121,53 @@ describe('DetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  [
+    { files: [], getFilesCallTimes: 0 },
+    { files: [{ fileId: 'testFileId' }], getFilesCallTimes: 1 },
+  ].forEach((args) => {
+    it('ngOnInit with editMode', () => {
+      component.firstTimeEdit = false;
+      const fileObject: FileResponse = { items: [], itemCount: 1, missingCount: 0, requestCount: 1 };
+      const testEditEntity = {
+        componentId: 'componentId',
+        contributors: [{ provider: 'stabi', files: args.files }],
+      };
+      contentBrowserFacade.editEntity$ = new BehaviorSubject(testEditEntity);
+      spyOn(component as any, 'setError').and.callFake(() => {});
+      spyOn(component as any, 'setFilterProperties').and.callFake(() => {});
+      spyOn(component as any, 'initializeFilters').and.callFake(() => {});
+      spyOn(contentBrowserFacade.editEntity$, 'pipe').and.callThrough();
+      spyOn(service, 'getComponentFiles').and.returnValue(of(fileObject));
+      spyOn(service, 'setImageAndTrimbim');
+      spyOn(UserConfig, 'resetEditTrimbleId');
+      spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('testId');
+
+      component.ngOnInit();
+
+      expect(component.editProduct).toEqual(testEditEntity);
+      expect(component.firstTimeEdit).toBeTruthy();
+      expect((component as any).setError).toHaveBeenCalledTimes(1);
+      expect((component as any).setFilterProperties).toHaveBeenCalledTimes(1);
+      expect((component as any).initializeFilters).toHaveBeenCalledTimes(1);
+      expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(2);
+      expect(service.getComponentFiles).toHaveBeenCalledTimes(args.getFilesCallTimes);
+      expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(args.getFilesCallTimes);
+      expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('initializeFilters', () => {
     const valveMapper = new ValveMapper(null);
     spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});
     const testFilters = { ...mockedFilterProperties, manufacturers: [] };
     component.filterProperties = testFilters;
     const facadeSpy = spyOn(contentBrowserFacade, 'createView').and.callFake(() => {});
-    spyOn(component as any, 'createGategoryMapper').and.returnValue(valveMapper);
+    spyOn(component as any, 'createCategoryMapper').and.returnValue(valveMapper);
     component.initializeFilters();
     expect(component.filterManager).toBeDefined();
     expect(component.showListProperties.length).toBeGreaterThan(0);
     expect(component.showDetailProperties.length).toBeGreaterThan(0);
-    expect((component as any).createGategoryMapper).toHaveBeenCalledTimes(1);
+    expect((component as any).createCategoryMapper).toHaveBeenCalledTimes(1);
     expect(valveMapper.createCategoryFilters).toHaveBeenCalledTimes(1);
     expect(facadeSpy).toHaveBeenCalledWith(testFilters);
   });
@@ -169,11 +206,11 @@ describe('DetailsComponent', () => {
       class: DefaultMapper,
     },
   ].forEach((args) => {
-    it('createGategoryMapper', () => {
+    it('createCategoryMapper', () => {
       component.filterProperties = { ...mockedFilterProperties, productType: args.productType };
       component.filterManager = filterManager;
 
-      const result = (component as any).createGategoryMapper();
+      const result = (component as any).createCategoryMapper();
 
       expect(result instanceof args.class).toBeTruthy();
     });
@@ -218,11 +255,70 @@ describe('DetailsComponent', () => {
       ]
     )
     .it('loadCallback', async (data, expectedResult) => {
+      component.firstTimeEdit = false;
       component.filterProperties = mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
       const result = await component.loadCallback();
       expect(result).toEqual(expectedResult);
     });
+
+  [
+    {
+      data: {
+        data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
+        usedFilters: mockedFilterProperties,
+      },
+      expectedResult: {
+        entitiesResulted: [
+          { ...EntityListMocks.parsedValve, componentId: 'id2' },
+          { ...EntityListMocks.parsedValve, componentId: 'id1' },
+        ],
+        isNextPage: true,
+      },
+      editEntity: { ...EntityListMocks.parsedValve, componentId: 'id2' },
+      pagesize: 11,
+    },
+    {
+      data: {
+        data: [
+          { ...EntityListMocks.parsedValve, componentId: 'id1' },
+          { ...EntityListMocks.parsedValve, componentId: 'id1' },
+        ],
+        usedFilters: mockedFilterProperties,
+      },
+      expectedResult: {
+        entitiesResulted: [
+          { ...EntityListMocks.parsedValve, componentId: 'id2' },
+          { ...EntityListMocks.parsedValve, componentId: 'id1' },
+        ],
+        isNextPage: true,
+      },
+      editEntity: { ...EntityListMocks.parsedValve, componentId: 'id2' },
+      pagesize: 2,
+    },
+    {
+      data: {
+        data: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
+        usedFilters: mockedFilterProperties,
+      },
+      expectedResult: {
+        entitiesResulted: [{ ...EntityListMocks.parsedValve, componentId: 'id1' }],
+        isNextPage: true,
+      },
+      editEntity: { ...EntityListMocks.parsedValve, componentId: 'id1' },
+      pagesize: 11,
+    },
+  ].forEach((args) => {
+    it('loadCallback with editProduct', async () => {
+      component.pageSize = args.pagesize;
+      component.firstTimeEdit = true;
+      component.editProduct = args.editEntity;
+      component.filterProperties = mockedFilterProperties;
+      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(args.data));
+      const result = await component.loadCallback();
+      expect(result).toEqual(args.expectedResult);
+    });
+  });
 
   it('loadCallBack Error', async () => {
     component.currentError = { error: 'mock', message: 'mock' };

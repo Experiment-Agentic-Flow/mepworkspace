@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/estimates/data-access",
+  "sourceRoot": "libs/hcui/estimates/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/estimates/data-access/tsconfig.lib.json",
+          "libs/hcui/estimates/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/estimates/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/estimates/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/estimates/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/estimates/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-estimates-data-access"]
+    }
+  },
+  "generators": {},
+  "tags": ["scope:hcui", "type:data-access"]
+}

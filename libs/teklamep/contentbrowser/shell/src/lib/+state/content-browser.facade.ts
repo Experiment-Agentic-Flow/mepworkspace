@@ -18,6 +18,7 @@ export class ContentBrowserFacade {
   selectedFilterCategories$ = this.treeViewStore.select(contentBrowserSelectors.getSelectedFilterCategories);
   loadingState$ = this.treeViewStore.select(contentBrowserSelectors.getLoadingState);
   selectedEntity$ = this.entityStore.select(contentBrowserSelectors.getSelectedEntity);
+  editEntity$ = this.entityStore.select(contentBrowserSelectors.getEditEntity);
   isViewCreated$ = this.entityStore.select(contentBrowserSelectors.getViewCreatedStatus);
 
   constructor(
@@ -60,5 +61,9 @@ export class ContentBrowserFacade {
 
   displayWarning(warning: { name: string; type: string }): void {
     this.errorStore.dispatch(fromSharedState.displayWarning({ newWarning: warning }));
+  }
+
+  InitializeEditMode(trimbleId: string): void {
+    this.entityStore.dispatch(ContentBrowserActions.initializeEditMode({ trimbleId }));
   }
 }

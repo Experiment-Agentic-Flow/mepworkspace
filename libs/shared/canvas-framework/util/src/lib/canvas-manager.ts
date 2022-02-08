@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, ManualAlignStep, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -59,6 +59,7 @@ import { Subject } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 
 @Injectable({
   providedIn: 'root',
@@ -343,6 +344,7 @@ export class CanvasManager {
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
         this.connection,
         this.cursorEventsProcessor,
@@ -429,6 +431,10 @@ export class CanvasManager {
 
   setAdderModeOnCanvas(enabled: boolean) {
     ActiveCanvas.isInAdderMode = enabled;
+  }
+
+  setManualAlignStep(step: ManualAlignStep) {
+    ActiveCanvas.manualAlignStep = step;
   }
 
   toggleAddersAndElevationsMode() {
@@ -591,9 +597,19 @@ export class CanvasManager {
   }
 
   activateManualAlignmentMode() {
+    this.setManualAlignStep(ManualAlignStep.step1)
     this.drawingCompareProcessor.hideImage(ImageName.revised);
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
     this.fitImageToViewport(originalImage);
+  }
+
+  activateStep2ManualAlignmentMode() {
+    this.setManualAlignStep(ManualAlignStep.step2);
+    this.drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
+    this.drawingCompareProcessor.hideImage(ImageName.original);
+    const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
+    this.fitImageToViewport(revisedImage);
+    this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
@@ -603,7 +619,6 @@ export class CanvasManager {
     originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
     revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
 
-    // Ensure we set the viewport dimensions before fit to viewport
     this.fitImageToViewport(originalImageConfig.image);
 
     // By default fabric filters only process images up to 2048px (and will crop larger images)

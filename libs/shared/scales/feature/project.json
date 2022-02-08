@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/scales/feature",
+  "sourceRoot": "libs/shared/scales/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/scales/feature/tsconfig.lib.json", "libs/shared/scales/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/scales/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/scales/feature/src/test.ts",
+        "tsConfig": "libs/shared/scales/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/scales/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-scales-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

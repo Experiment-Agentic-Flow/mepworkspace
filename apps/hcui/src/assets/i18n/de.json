@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikelanbieter und Artikelpreis aus Ihrer Auswahl"
+      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Artikel gruppieren",
-      "addGrouping": "Gruppierung hinzufügen",
-      "clearAll": "Alle löschen",
       "drawing": "Zeichnung",
       "system": "System",
       "itemType": "Artikeltyp",
@@ -764,7 +761,8 @@
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
       "selectSizePlaceholder": "Abmessung auswählen",
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
-      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
+      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -1029,7 +1027,9 @@
     "quantityIs": "Menge ist",
     "catalogNumber": "Katalognummer",
     "itemSource": "Quelle",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",

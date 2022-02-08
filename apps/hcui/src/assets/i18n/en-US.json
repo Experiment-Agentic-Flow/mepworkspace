@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Updating Pricing",
-      "updatingPricingMessage": "Updating item distributor and item price from your selection"
+      "updatingPricingMessage": "Updating item supplier and price from your selection"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Items Grouping",
-      "addGrouping": "Add grouping",
-      "clearAll": "Clear All",
       "drawing": "Drawing",
       "system": "System",
       "itemType": "Item Type",
@@ -541,7 +538,7 @@
     "library": "Library",
     "customItemText": "Custom Items"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -601,7 +598,7 @@
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton":"Review on Drawing",
+      "reviewOnDrawingButton": "Review on Drawing",
       "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
@@ -763,7 +760,8 @@
       "replaceItemTooltip": "To replace an item, select a size of an item first",
       "selectSizePlaceholder": "Select size",
       "successReplace": "Successfully replaced item(s)",
-      "failedReplace": "Failed to replace item(s)"
+      "failedReplace": "Failed to replace item(s)",
+      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -1029,7 +1027,9 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalog Number",
     "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labor Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1644,7 +1644,7 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
-    "myDistributors": "My Distributors",
+    "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Attachments",

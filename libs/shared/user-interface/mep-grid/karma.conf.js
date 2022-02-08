@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-user-interface-mep-grid',
-      outputFile: 'shared-user-interface-mep-grid.xml'
+      outputFile: 'shared-user-interface-mep-grid.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
@@ -19,12 +19,12 @@ module.exports = function (config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 99,
-          branches: 95,
+          statements: 98,
+          branches: 94,
           functions: 95,
           lines: 100,
-        }
-      }
+        },
+      },
     },
   });
 };

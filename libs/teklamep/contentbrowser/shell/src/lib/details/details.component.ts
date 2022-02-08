@@ -24,6 +24,9 @@ import { ICategoryMapper } from './categories/category-mapper-interface';
 import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
+import { FloorFCUMapper } from './categories/floorFCU-mapper';
+import { RadiatorMapper } from './categories/radiator-mapper';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -44,6 +47,8 @@ export class DetailsComponent implements OnInit {
   pageSize = 11;
 
   product: any = undefined;
+  editProduct: any;
+  firstTimeEdit = false;
 
   currentError: any;
 
@@ -60,6 +65,21 @@ export class DetailsComponent implements OnInit {
     this.setError();
     this.setFilterProperties();
     this.initializeFilters();
+    if (UserConfig.TrimbleIdForEdit) {
+      this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
+        this.firstTimeEdit = true;
+        this.editProduct = editEntity;
+        const stabiContributors = this.dataService.getComponentContributors(editEntity, 'stabi');
+        const fileIds = stabiContributors.files.map((item) => item.fileId);
+        if (fileIds.length) {
+          this.dataService
+            .getComponentFiles(fileIds)
+            .pipe(first())
+            .subscribe((file) => this.dataService.setImageAndTrimbim(file, this.editProduct));
+        }
+      });
+      UserConfig.resetEditTrimbleId();
+    }
   }
 
   initializeFilters() {
@@ -73,7 +93,7 @@ export class DetailsComponent implements OnInit {
       this.contentBrowserFacade
     );
 
-    const categoryMapper = this.createGategoryMapper();
+    const categoryMapper = this.createCategoryMapper();
     categoryMapper.createCategoryFilters();
     this.showListProperties = categoryMapper.getListMap();
     this.showDetailProperties = categoryMapper.getDetailsMap();
@@ -102,7 +122,7 @@ export class DetailsComponent implements OnInit {
     });
   }
 
-  private createGategoryMapper(): ICategoryMapper {
+  private createCategoryMapper(): ICategoryMapper {
     switch (true) {
       case this.filterProperties.productType.toLocaleUpperCase().includes('VALVE'): {
         return new ValveMapper(this.filterManager);
@@ -110,6 +130,13 @@ export class DetailsComponent implements OnInit {
       case this.filterProperties.productType.toLocaleUpperCase().includes('PUMP'): {
         return new PumpMapper(this.filterManager);
       }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('FLOOR FCU'): {
+        return new FloorFCUMapper(this.filterManager);
+      }
+      case this.filterProperties.productType.toLocaleUpperCase().includes('RADIATOR'): {
+        return new RadiatorMapper(this.filterManager);
+      }
+
       default:
         return new DefaultMapper(this.filterManager);
     }
@@ -134,7 +161,13 @@ export class DetailsComponent implements OnInit {
     );
 
     this.currentIndex++;
-    const entities = JSON.stringify(result.usedFilters) === JSON.stringify(this.filterProperties) ? result.data : null;
+    let entities = JSON.stringify(result.usedFilters) === JSON.stringify(this.filterProperties) ? result.data : null;
+
+    if (this.firstTimeEdit) {
+      entities = entities.filter((entity) => entity.componentId !== this.editProduct.componentId);
+      entities =
+        entities.length === this.pageSize ? [this.editProduct, ...entities.slice(1)] : [this.editProduct, ...entities];
+    }
 
     return { entitiesResulted: entities, isNextPage: true };
   };
@@ -142,6 +175,7 @@ export class DetailsComponent implements OnInit {
   selectEntity(entity: any) {
     this.product = entity;
     if (entity) {
+      this.firstTimeEdit = false;
       if (entity.image || entity.trimbimUrl) {
         this.representationFiles = {
           trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
@@ -177,6 +211,7 @@ export class DetailsComponent implements OnInit {
   resetEntityList() {
     this.currentIndex = 1;
     this.product = undefined;
+    this.contentBrowserFacade.changeSelectedEntity(this.product);
     this.resetEntityListSubject.next();
   }
 

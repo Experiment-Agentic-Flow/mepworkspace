@@ -22,6 +22,7 @@ describe('Shared settings feature transloco scope', () => {
       'saveUserAppSettingsSuccess',
       'saveUserAppSettingsError',
       'stylesSettings',
+      'symbolPointsSettings',
       'segmentLength',
       'pointText',
       'showWhenSelected',
@@ -35,7 +36,6 @@ describe('Shared settings feature transloco scope', () => {
       'only'
     ];
     const symbolPointsKeys = [
-      'symbolPoints',
       'applyChanges',
       'search',
       'noDataFound',

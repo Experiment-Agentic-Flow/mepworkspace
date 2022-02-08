@@ -1,6 +1,6 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, ImageName, OriginalImageConfig, RevisedImageConfig, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -58,6 +58,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -308,6 +309,7 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
+        jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
@@ -2604,13 +2606,46 @@ describe('CanvasManager', () => {
       const getImageSpy = drawingCompareProcessor.getImageObject as jasmine.Spy;
       getImageSpy.and.returnValue(mockImage);
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
 
       canvasManager.activateManualAlignmentMode();
 
+      expect(stepSpy).toHaveBeenCalledWith(ManualAlignStep.step1);
       expect(hideImageSpy).toHaveBeenCalledWith(ImageName.revised);
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
       expect(fitImageSpy).toHaveBeenCalledWith(mockImage);
     });
   });
 
+  describe('activateStep2ManualAlignmentMode()', () => {
+    it('should hide the original image and the annotations from step 1, and show the revised image with no transformations', () => {
+      const mockImage = <any>{ opacity: 1, name: ImageName.revisedNoTransformations };
+      const hideImageSpy = drawingCompareProcessor.hideImage as jasmine.Spy;
+      const hideAnnotationsSpy = drawingCompareProcessor.hideAnnotations as jasmine.Spy;
+      const resetRevisedSpy = drawingCompareProcessor.resetRevisedImage as jasmine.Spy;
+      resetRevisedSpy.and.returnValue(mockImage);
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
+      const addImageSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+
+      canvasManager.activateStep2ManualAlignmentMode();
+
+      expect(stepSpy).toHaveBeenCalledWith(ManualAlignStep.step2);
+      expect(hideImageSpy).toHaveBeenCalledWith(ImageName.original);
+      expect(hideAnnotationsSpy).toHaveBeenCalledWith(ManualAlignStep.step1);
+      expect(resetRevisedSpy).toHaveBeenCalled();
+      expect(fitImageSpy).toHaveBeenCalledWith(mockImage);
+      expect(addImageSpy).toHaveBeenCalledWith(mockImage);
+    });
+  });
+
+  describe('setManualAlignStep()', () => {
+    it('should set the manual alignment step on the Active Canvas', () => {
+      ActiveCanvas.manualAlignStep = null;
+
+      canvasManager.setManualAlignStep(ManualAlignStep.step1);
+
+      expect(ActiveCanvas.manualAlignStep).toBe(ManualAlignStep.step1);
+    });
+  });
 });

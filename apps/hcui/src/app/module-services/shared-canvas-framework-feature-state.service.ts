@@ -15,7 +15,6 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-acces
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  lcFeatures$: Observable<boolean>;
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
@@ -24,7 +23,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean>;
+  enableManualLinkedCountTool$: Observable<boolean> = of(false);
+  enableManualLinkedLengthTool$: Observable<boolean> = of(false);
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
@@ -55,7 +55,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
     );
@@ -85,9 +84,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
-    );
-    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked) 
     );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)

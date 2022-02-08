@@ -18,6 +18,7 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from './takeoff-add-item-event-args.model';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -97,7 +98,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService
+    private estimateLineItemService: EstimateLineItemService,
+    private takeoffWbsService: TakeoffWbsBuilderService
   ) {}
 
   ngOnInit() {
@@ -292,10 +294,13 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
     }
 
+    //set any wbs tags on estimate line item
+    this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
     if (this.generateAutomaticFittings) {
-      this.estimateTakeoffFacade.buildLineItemWithAutomaticFittings(this.estimateLineItem, wbsNodes);
+      this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
-      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+      this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
 
     this.takeoffCommitted.emit();

@@ -44,8 +44,28 @@
         height: calc(100% - 42px);
       }
 
-      .item-to-replace-grid{
+      .item-to-replace-grid {
         padding: 12px;
+      }
+
+      .replace-checkbox {
+        padding-left: 12px;
+        margin-bottom: 17px;
+
+        .replace-checkbox-text {
+          left: 23px;
+          top: 0;
+          font-family: $primary-font;
+          font-size: 12px;
+          line-height: 18px;
+          letter-spacing: 0.0025em;
+          margin: 0 5px;
+          color: $col_black;
+        }
+
+        .dx-checkbox-container {
+          display: block;
+        }
       }
 
       .audittrail-item-replace-panel {

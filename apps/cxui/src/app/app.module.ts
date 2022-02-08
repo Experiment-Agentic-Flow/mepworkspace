@@ -66,9 +66,10 @@ import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { ApierrorComponent } from './apierror/apierror.component';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, ApierrorComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
