@@ -148,7 +148,7 @@ export class AnnotationDeleteProcessor {
       });
     } else {
        if ((connectedObjects[0].multiPageId && connectedObjects.length <= 3)
-         || (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId != 'PENDING')) {
+         || (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')) {
         CallbackHandler.invokeDeletePrevented({
           object,
           reason: 'cannotDeleteMultiDrawingLink',
