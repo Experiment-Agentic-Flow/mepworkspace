@@ -2,11 +2,8 @@
   <label class="toggle-label" for="toggle">
     {{ labelValue }}
   </label>
-  <!-- <form [formGroup]="form"> class="form-group" -->
-    <div>
-      <dx-switch id="toggle" [disabled]="isDisabled" [value]="value"
-        (onValueChanged)="switchValueChanged($event)">
-      </dx-switch>
-    </div>
-  <!-- </form> -->
+  <div>
+    <dx-switch id="toggle" [disabled]="isDisabled" [value]="value" (onValueChanged)="switchValueChanged($event)">
+    </dx-switch>
+  </div>
 </div>
