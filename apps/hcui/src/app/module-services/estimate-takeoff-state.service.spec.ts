@@ -78,12 +78,6 @@ describe('EstimateTakeoffStateService', () => {
     loadNodes() {},
     getTreeIdColors() {},
   };
-  const estimateTakeoffFacadeStub = <any>{
-    get selectedLineItem$() {
-      return EMPTY;
-    },
-    clearSelectedLineItem() {},
-  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -116,10 +110,6 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
-        },
-        {
-          provide: EstimateTakeoffFacade,
-          useFactory: () => estimateTakeoffFacadeStub,
         },
       ],
     })
@@ -425,27 +415,5 @@ describe('EstimateTakeoffStateService', () => {
     service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
-  });
-
-  it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
-    const selectedLineItem : EstimateLineItem = <any>{isAssembly: true};
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedLineItem));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = undefined;
-    service.selectedLineItem$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(selectedLineItem);
-  });
-
-  it('clearSelectedLineItem() should call EstimateTakeoffFacade clearSelectedLineItem', () => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const clearSelectedLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.clearSelectedLineItem();
-
-    expect(clearSelectedLineItemSpy).toHaveBeenCalledTimes(1);
   });
 });
