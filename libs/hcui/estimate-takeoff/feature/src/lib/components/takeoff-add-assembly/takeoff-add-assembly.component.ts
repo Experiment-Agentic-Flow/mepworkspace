@@ -115,6 +115,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
     this.stateService.toggleManageWbsSlider(true);
   }
+  
   ngOnDestroy() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();

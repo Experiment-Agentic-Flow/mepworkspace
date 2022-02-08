@@ -20,20 +20,15 @@
     height: 48px;
   }
 
-  .takeoff-item-detail {
+  .takeoff-assembly-details {
     padding: 0 15px 8px 15px;
     &#itemDescription {
       padding-top: 6px;
     }
-    .takeoff-item-detail-title {
+    .takeoff-assembly-details-title {
       font-size: 10px;
       line-height: 15px;
       color: $col_gray_8;
-    }
-    .takeoff-item-detail-content {
-      font-size: 14px;
-      font-weight: bold;
-      line-height: 21px;
     }
 
     #assemblyDescription {
