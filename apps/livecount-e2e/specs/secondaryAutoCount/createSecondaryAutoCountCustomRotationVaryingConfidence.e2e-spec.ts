@@ -4,12 +4,15 @@ import { AutoCountHelper } from '../../helpers/autoCount/autoCount.helper';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
 import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasNavigationToolbarPage } from '../../page-models/canvasNavigationToolbar.page';
+
 import * as CoordinatesResources from '../../resources/autoCount/autoCountCoordinates.resources.json';
 
 describe('Run Secondary Auto Count with Custom rotations and varying confidence then verify name and count returned on annotation side panel', () => {
   const _autoCountHelper = new AutoCountHelper();
   const _autoCountPage = new AutoCountPage();
+  const _annotationHelper = new AnnotationHelper();
   const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
   const _canvasNavigationToolbarPage = new CanvasNavigationToolbarPage();
 
@@ -31,8 +34,8 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
   });
 
   describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals', () => {
-    const primarySearchName = 'Primary A1 90 Rotation 90%';
-    const secondarySearchName = 'Secondary A1 90 Rotation 70%';
+    const primarySearchName = 'Primary A1 Custom Rotation 90%';
+    const secondarySearchName = 'Secondary A1 Custom Rotation 70%';
     const autoCountPrimarySearchIndex = 0;
 
     beforeAll(async () => {
@@ -40,7 +43,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
       await browser.sleep(50000);
       await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 228, 'Custom Rotations', 326, 48, 175);
       await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
-      await _autoCountPage.ClickDropDownSecondarySearchResultButton();
+      await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(0, 360, 25);
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(1);
     });
 
@@ -57,15 +60,16 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
   });
 
   describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 70 percent confidence, 45-360 range, 45 intervals', () => {
-    const primarySearchName = 'Primary A1 90 Rotation 60%';
-    const secondarySearchName = 'Secondary A1 90 Rotation 50%';
-    const autoCountPrimarySearchIndex = 1;
+    const primarySearchName = 'Primary A1 Custom Rotation 60%';
+    const secondarySearchName = 'Secondary A1 Custom Rotation 50%';
+    const autoCountPrimarySearchIndex = 2;
 
     beforeAll(async () => {
       await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArrayPrimary, yArrayPrimary, primarySearchName, 195, 'Custom Rotations', 326, 48, 175);
-      await browser.sleep(80000);
+      await browser.sleep(50000);
       await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 160, 'Custom Rotations', 326, 48, 175);
-      await _autoCountPage.ClickDropDownSecondarySearchResultButton();
+      await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
+      await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(1, 360, 25);
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(3);
     });
 
@@ -82,15 +86,16 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
   });
 
     describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals', () => {
-        const primarySearchName = 'Primary A1 90 Rotation 40%';
-        const secondarySearchName = 'Secondary A1 90 Rotation 30%';
-        const autoCountPrimarySearchIndex = 2;
+        const primarySearchName = 'Primary A1 Custom Rotation 40%';
+        const secondarySearchName = 'Secondary A1 Custom Rotation 30%';
+        const autoCountPrimarySearchIndex = 4;
 
       beforeAll(async () => {
         await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArrayPrimary, yArrayPrimary, primarySearchName, 128, 'Custom Rotations', 326, 48, 175);
-        await browser.sleep(80000);
+        await browser.sleep(50000);
         await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 95, 'Custom Rotations', 326, 48, 175);
-        await _autoCountPage.ClickDropDownSecondarySearchResultButton();
+        await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
+        await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(2, 360, 25);
         await _autoCountPage.WaitForReturnedAutoCountSearchResult(5);
       });
 

@@ -108,8 +108,6 @@ export class AutoCountHelper {
       customRotationStartValue,
       intervalSliderValue
     )
-    
-    await this.AutoCountPage.ClickCreateSearchButtonModalAutoCount(); 
 
   }
 

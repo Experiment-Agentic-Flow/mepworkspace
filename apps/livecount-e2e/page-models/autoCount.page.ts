@@ -39,8 +39,7 @@ export class AutoCountPage {
   AutoCountSidePanelPrimarySearchName = element.all(by.className('nameContainer'));
   AutoCountSidePanelPrimarySearchCount = element.all(by.className('searchItemMatches'));
   AutoCountSecondarySearchButton = element.all(by.className('ticons ticons-search')); 
-  DropDownSecondarySearchResultButton = element(by.css("div.dx-template-wrapper.dx-item-content.dx-accordion-item-title"));
-  
+ 
   
   public async ClickNewSearchSidePanelButton() {
     await this.EventHandler.Click(this.NewSearchButtonSidePanel);
@@ -179,15 +178,15 @@ export class AutoCountPage {
   }
 
   public async WaitForReturnedAutoCountSearchResult(SearchResultIndex) {
-    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),80000);
+    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),100000);
   }
 
   public async GetAutoCountSearchName(AutoCountPrimarySearchNameIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountPrimarySearchNameIndex)) 
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountPrimarySearchNameIndex)); 
   }
 
   public async GetAutoCountSearchCount(AutoCountPrimarySearchCountIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountPrimarySearchCountIndex)) 
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountPrimarySearchCountIndex)); 
   }
 
   public async ClickAutoCountSearchResult(AutoCountSearchNumberIndex) {
@@ -196,10 +195,6 @@ export class AutoCountPage {
 
   public async ClickSecondarySearchButton(AutoCountSecondarySearchIndex) {
     return await this.EventHandler.Click(this.AutoCountSecondarySearchButton.get(AutoCountSecondarySearchIndex));   
-  }
-
-  public async ClickDropDownSecondarySearchResultButton() {
-    return await this.EventHandler.Click(this.DropDownSecondarySearchResultButton);    
   }
 
 
