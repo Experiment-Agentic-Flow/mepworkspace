@@ -26,7 +26,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((selectedItem) => this.isOpen && this.estimateLineItem && !selectedItem),
+        filter((selectedItem) => this.isOpen && this.estimateLineItem && selectedItem == null),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
