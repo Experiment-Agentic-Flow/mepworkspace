@@ -664,6 +664,8 @@
       "totalLabor": "Total Labour",
       "noData": "No data",
       "noDataText": "There are no items to display.",
+      "count": "Count",
+      "length": "Length",
       "options": {
         "reset": "Reset",
         "contains": "Contains",
