@@ -27,6 +27,7 @@ import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from 
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
+  AnnotationSplitProcessor,
   CanvasManager,
   DeletePreventedCallbackData,
   SaveWorkspaceCallbackData,
@@ -109,6 +110,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
+  isSplitToastShown = false;
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
@@ -187,7 +189,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationSplitProcessor: AnnotationSplitProcessor
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -859,6 +862,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
+      case CANVAS_CALLBACK.activateSplitModeCallback:
+        this.onSplitModeActivated();
+        break;
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
         break;
@@ -1219,6 +1225,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
+
+  onSplitModeActivated(): void {
+    this.isSplitToastShown = true;
+  }
+  
+  onSplitModeCancelled(): void {
+    this.isSplitToastShown = false;
+    // ToDO: Implement cancel split functionality
+    // this.annotationSplitProcessor.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
