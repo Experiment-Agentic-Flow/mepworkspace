@@ -149,29 +149,33 @@ describe('AnnotationSplitProcessor', () => {
             { group: [annotation], crudOperation: 'save' },
             { group: [{ id: '1234', groupId: 'NEW_GUID' }], crudOperation: 'save' },
           ],
-          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split,isLinked:true }
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split}
         );
       });
 
-      it('should set isLinked to false if the selected annotation group has no takeoff id', () => {
+      it('should not save the objects if selectedAnnotation group is null', () => {
         spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
 
-        const annotation = { id: '456', groupId: '1234', takeoffId: '' };
-        const event = {
-          objects: [annotation],
-          group: [{ id: '1234', groupId: '1234', takeoffId: '' }, annotation],
-          selectedObject: {},
-        };
+        const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
+        const objectsToSplit =  [annotation];
+        const selectedGroup = null;
+          
 
-        annotationSplitProcessor.splitAnnotationGroup(event);
+        annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
-        expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-          [
-            { group: [annotation], crudOperation: 'save' },
-            { group: [{ id: '1234', groupId: 'NEW_GUID' }], crudOperation: 'save' },
-          ],
-          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split,isLinked:false }
-        );
+        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled()
+      });
+      
+      it('should not save the objects if selectedAnnotation group is empty', () => {
+        spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
+
+        const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
+        const objectsToSplit =  [annotation];
+        const selectedGroup = [];
+
+        annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
+
+        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled()
       });
     });
 

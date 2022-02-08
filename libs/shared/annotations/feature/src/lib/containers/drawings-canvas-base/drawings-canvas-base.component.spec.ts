@@ -2239,11 +2239,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         takeoffId = null;
       });
 
-      it(`should should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an 
+      it(`should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an 
           updated linked annotation group when splitting linked annotations`, () => {
-        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
-        const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
+        const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'test1' };
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: "12346" }];
+        const mockObject2 = <any>{ groupType: 'pointGroup', groupId: 'a2', id: 'test2',  };
         const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
 
         const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false, actionType: ActionType.split } };
@@ -2257,11 +2257,9 @@ describe('DrawingsCanvasBaseComponent', () => {
               { command: commandObject2, crudOperation: "save" },
             ],
             options: { actionType: ActionType.split },
-            isLinked: true
           }
         };
 
-        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false, actionType: ActionType.split } };
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
