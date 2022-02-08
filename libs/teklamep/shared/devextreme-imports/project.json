@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/devextreme-imports",
+  "sourceRoot": "libs/teklamep/shared/devextreme-imports/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/devextreme-imports/tsconfig.lib.json",
+          "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/devextreme-imports/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/devextreme-imports/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/devextreme-imports/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-devextreme-imports"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

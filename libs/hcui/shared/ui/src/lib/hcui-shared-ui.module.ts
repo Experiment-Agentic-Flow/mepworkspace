@@ -30,7 +30,7 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 @NgModule({
   imports: [
     CommonModule,
@@ -52,6 +52,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     DxToolbarModule,
     DxTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
+    NgxTrimDirectiveModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
