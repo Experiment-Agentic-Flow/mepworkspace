@@ -60,6 +60,22 @@
     "cacheMsError": "Der Cache muss zwischen 100 ms und 5000 ms liegen"
   },
   "keyboardShortcutsSettings": {
-    "keyboardShortcuts": "Tastenkombinationen"
+    "keyboardShortcuts": "Tastenkombinationen",
+    "pan": "Schwenken",
+    "select": "Selektieren",
+    "count": "Anzahl",
+    "length": "Länge",
+    "polygon": "Polygon",
+    "search": "Neue automatische Zählsuche",
+    "disconnect": "Getrennte Längenmessung",
+    "uncount": "Ungezählte Punkte",
+    "polar": "Polar-Modus aktivieren",
+    "undo": "Rückgängig machen",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
+    "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten"
   }
 }
