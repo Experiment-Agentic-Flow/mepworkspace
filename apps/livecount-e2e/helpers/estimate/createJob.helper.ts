@@ -41,7 +41,7 @@ export class CreateJobHelper {
     await this.JobsPage.DoubleClickJobRow();
     await browser.sleep(1500);
     await new AllDrawingsPage().UploadFile(drawingName);
-    await browser.sleep(8000); // need to fix
+    await browser.sleep(25000); // need to fix
     return this.Estimate;
   };
 
