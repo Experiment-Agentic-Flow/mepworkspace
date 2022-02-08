@@ -295,10 +295,15 @@
       "implicitDependencies": ["contentbrowser"]
     },
     "ctui": {
-      "projectType": "application",
       "root": "apps/ctui",
       "sourceRoot": "apps/ctui/src",
-      "prefix": "hcworkspace",
+      "projectType": "application",
+      "prefix": "mep",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
@@ -315,49 +320,106 @@
             "scripts": []
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/ctui/src/environments/environment.ts",
+                  "with": "apps/ctui/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "stg": {
               "budgets": [
                 {
-                  "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
-                },
-                {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb"
                 }
               ],
               "fileReplacements": [
                 {
                   "replace": "apps/ctui/src/environments/environment.ts",
-                  "with": "apps/ctui/src/environments/environment.prod.ts"
+                  "with": "apps/ctui/src/environments/environment.stg.ts"
                 }
               ],
-              "outputHashing": "all"
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
             },
-            "development": {
-              "buildOptimizer": false,
-              "optimization": false,
-              "vendorChunk": true,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true
+            "prod-eu": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/ctui/src/environments/environment.ts",
+                  "with": "apps/ctui/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-na": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/ctui/src/environments/environment.ts",
+                  "with": "apps/ctui/src/environments/environment.prod-na.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": ""
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
-          "configurations": {
-            "production": {
-              "browserTarget": "ctui:build:production"
-            },
-            "development": {
-              "browserTarget": "ctui:build:development"
-            }
+          "options": {
+            "browserTarget": "ctui:build"
           },
-          "defaultConfiguration": "development"
+          "configurations": {
+            "dev": {
+              "browserTarget": "ctui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "ctui:build:stg"
+            },
+            "prod-eu": {
+              "browserTarget": "ctui:build:prod-eu"
+            },
+            "prod-na": {
+              "browserTarget": "ctui:build:prod-na"
+            }
+          }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
@@ -370,10 +432,9 @@
           "options": {
             "tsConfig": [
               "apps/ctui/tsconfig.app.json",
-              "apps/ctui/tsconfig.spec.json",
-              "apps/ctui/tsconfig.editor.json"
+              "apps/ctui/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!apps/ctui/**/*"]
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -385,11 +446,11 @@
             "polyfills": "apps/ctui/src/polyfills.ts",
             "styles": [],
             "scripts": [],
-            "assets": []
-          }
+            "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
+          },
+          "outputs": ["testreports/ctui"]
         }
-      },
-      "tags": []
+      }
     },
     "ctui-e2e": {
       "root": "apps/ctui-e2e",
@@ -398,14 +459,12 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/ctui-e2e/protractor.conf.js"
+            "protractorConfig": "apps/ctui-e2e/protractor.conf.js",
+            "devServerTarget": "ctui:serve"
           },
           "configurations": {
             "production": {
               "devServerTarget": "ctui:serve:production"
-            },
-            "development": {
-              "devServerTarget": "ctui:serve:development"
             }
           },
           "defaultConfiguration": "development"

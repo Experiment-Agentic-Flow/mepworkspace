@@ -8,9 +8,23 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/ctui',
+      outputFile: 'ctui.xml',
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/ctui'),
+      dir: join(__dirname, '../../testreports/ctui/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 99,
+          functions: 99,
+          lines: 99,
+        },
+      },
     },
   });
 };
