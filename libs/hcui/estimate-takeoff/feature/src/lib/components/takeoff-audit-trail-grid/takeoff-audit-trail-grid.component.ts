@@ -29,6 +29,7 @@ import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   CatalogTranslated,
   EstimateLineItem,
+  ItemMeasureType,
   OriginTranslated,
   WbsNode,
   WorkBreakdownTree,
@@ -71,6 +72,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLineItemReplaceEnabled: boolean;
+  isLengthCountAssembliesEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -294,6 +296,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
+
+    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
+      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -326,6 +332,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (!featureLineItemAttachments) {
           this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
+      });
+
+    this.stateService.isLengthCountAssembliesEnabled$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isLengthCountAssembliesEnabled) => {
+          this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
+          this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
+          this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
       });
   }
 
@@ -377,6 +391,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId) {
+      e.component.cancelEditData();
+    }
+
+    const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
+    const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
+
+    if (e.dataField === 'quantity' && this.isLengthCountAssembliesEnabled && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
   }

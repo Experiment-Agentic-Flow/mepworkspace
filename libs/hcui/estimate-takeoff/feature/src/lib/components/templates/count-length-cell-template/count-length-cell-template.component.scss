@@ -1,0 +1,30 @@
+.quantity-template {
+    &.read-only-cell {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+  
+    .link-icon-container {
+      cursor: pointer;
+  
+      .svg-icon-link-filled {
+        display: none;
+      }
+  
+      &:hover {
+        .svg-icon-link {
+          display: none;
+        }
+  
+        .svg-icon-link-filled {
+          display: block;
+        }
+      }
+    }
+  }
+  
+  ::ng-deep .quantity-floating-tooltip {
+    z-index: 1503;
+    top: -50px !important;
+  }
+  
