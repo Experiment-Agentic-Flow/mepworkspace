@@ -79,6 +79,7 @@ describe('Shared settings feature transloco scope', () => {
       'undo',
       'copy',
       'paste',
+      'previous',
       'save',
       'cancel',
       'duplicateKeyValidationMessage',

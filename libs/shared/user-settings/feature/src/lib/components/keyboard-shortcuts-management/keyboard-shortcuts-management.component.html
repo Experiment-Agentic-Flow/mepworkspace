@@ -8,7 +8,8 @@
           *ngFor="let valueKey of keybinding.valueKeys">{{getControlValue(valueKey)}}</span>
       </div>
       <div>
-        <em *ngIf="isKeysEdited(keybinding.id) && isKeyValid(keybinding.id)" class="previous-shortcut">Previous:
+        <em *ngIf="isKeysEdited(keybinding.id) && isKeyValid(keybinding.id)"
+          class="previous-shortcut">{{t('previous')}}:
           {{keybinding.value}}</em>
         <span class="input-error-message" *ngIf="!isKeyValid(keybinding.id)">{{invalidKeys.get(keybinding.id)}}</span>
       </div>

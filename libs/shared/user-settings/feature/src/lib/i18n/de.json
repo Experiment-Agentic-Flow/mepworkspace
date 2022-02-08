@@ -73,6 +73,7 @@
     "undo": "Rückgängig machen",
     "copy": "Kopieren",
     "paste": "Einfügen",
+    "previous": "Früher",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",

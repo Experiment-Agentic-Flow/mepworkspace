@@ -27,7 +27,7 @@ describe('SettingsManagementComponent', () => {
   }
 
   @Component({ selector: '<mep-keyboard-shortcuts-management', template: '' })
-  class MockKeyboardShortcutsManagement {
+  class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
 
@@ -85,7 +85,7 @@ describe('SettingsManagementComponent', () => {
         TranslocoLocaleModule.init(),
         DevextremeTestDoublesModule
       ],
-      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent, MockKeyboardShortcutsManagement],
+      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent, MockKeyboardShortcutsManagementComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
@@ -164,18 +164,16 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      const event = { value: null };
       spyOn(component, 'saveSettings').and.callThrough();
 
-      component.onSaveKeyboardShortcuts(event);
+      component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
       expect(component.saveSettings).toHaveBeenCalled();
     });
-    
+
     it('should call onSaveKeyboardShortcuts', () => {
-      const event = { value: { keyboardShortcuts: <any>{} } };
       spyOn(component, 'saveSettings').and.callThrough();
 
-      component.onSaveKeyboardShortcuts(event);
+      component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
       expect(component.saveSettings).toHaveBeenCalled();
     });
   });
