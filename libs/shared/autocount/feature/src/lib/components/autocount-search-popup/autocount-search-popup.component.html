@@ -110,7 +110,11 @@
       <h4>{{ t('graphicalElement') }}</h4>
     </div>
     <div id="createSearchGraphicalElement">
-      <img id="createSearchGraphicalElementImage" [src]="imgDataURL" />
+      <img
+        id="createSearchGraphicalElementImage"
+        [src]="imgDataURL"
+        [ngStyle]="{ transform: 'rotate(' + drawingRotation + 'deg)' }"
+      />
     </div>
     <div class="dialog-buttons">
       <button id="createSearchEditSelectionButton" type="button" class="theme-button-outline" (click)="editSelection()">

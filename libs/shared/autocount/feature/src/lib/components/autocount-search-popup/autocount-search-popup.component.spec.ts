@@ -116,13 +116,13 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('init()', () => {
     it('should call getDataUrls', () => {
-      component.init('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea, 0);
 
       expect(cropImageService.getDataUrls).toHaveBeenCalled();
     });
 
     it('should set image data url', async () => {
-      await component.init('', {} as PatternSearchArea);
+      await component.init('', {} as PatternSearchArea, 0);
 
       expect(component.imgDataURL).toEqual(dataUrls[0]);
     });
@@ -130,19 +130,27 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('isSecondary()', () => {
     it('should return true if area has secondary area', () => {
-      component.init('', {
-        secondarySearchArea: {
-          searchId: 'parent-search-id',
-        },
-      } as PatternSearchArea);
+      component.init(
+        '',
+        {
+          secondarySearchArea: {
+            searchId: 'parent-search-id',
+          },
+        } as PatternSearchArea,
+        0
+      );
 
       expect(component.isSecondary()).toBe(true);
     });
 
     it('should return false if area does NOT have secondary area', () => {
-      component.init('', {
-        secondarySearchArea: undefined,
-      } as PatternSearchArea);
+      component.init(
+        '',
+        {
+          secondarySearchArea: undefined,
+        } as PatternSearchArea,
+        0
+      );
 
       expect(component.isSecondary()).toBe(false);
     });
@@ -150,9 +158,13 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('search()', () => {
     it('should emit close event without parent search id', () => {
-      component.init('', {
-        secondarySearchArea: { searchId: 'parent-search-id' },
-      } as PatternSearchArea);
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
       const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
@@ -164,12 +176,16 @@ describe('AutocountSearchPopupComponent', () => {
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
-      component.init('test-url', {
-        patternHeight: 4,
-        patternWidth: 5,
-        patternX: 6,
-        patternY: 7,
-      });
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+        },
+        0
+      );
       component.search();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
@@ -189,19 +205,23 @@ describe('AutocountSearchPopupComponent', () => {
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
-      component.init('test-url', {
-        patternHeight: 4,
-        patternWidth: 5,
-        patternX: 6,
-        patternY: 7,
-        secondarySearchArea: {
-          searchId: 'parent-search-id',
-          centerX: 8,
-          centerY: 9,
-          height: 2,
-          width: 3,
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+          secondarySearchArea: {
+            searchId: 'parent-search-id',
+            centerX: 8,
+            centerY: 9,
+            height: 2,
+            width: 3,
+          },
         },
-      });
+        0
+      );
       component.search();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
@@ -218,7 +238,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset image data url', () => {
-      component.init('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea, 0);
       component.imgDataURL = '_Test_Image_URL_';
 
       component.search();
@@ -227,7 +247,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset name', () => {
-      component.init('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea, 0);
       component.searchName = 'My Fixture';
 
       component.search();
@@ -248,9 +268,13 @@ describe('AutocountSearchPopupComponent', () => {
     it('if secondary, it should emit close event with parent search id', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
-      component.init('', {
-        secondarySearchArea: { searchId: 'parent-search-id' },
-      } as PatternSearchArea);
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
       component.cancel();
 
       expect(closedSpy).toHaveBeenCalledWith('parent-search-id');
@@ -310,9 +334,13 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('editSelection()', () => {
     it('should emit close event without parent search id', () => {
-      component.init('', {
-        secondarySearchArea: { searchId: 'parent-search-id' },
-      } as PatternSearchArea);
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
       const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
@@ -337,7 +365,7 @@ describe('AutocountSearchPopupComponent', () => {
         height: 2,
         width: 3,
       };
-      component.init('', { secondarySearchArea } as PatternSearchArea);
+      component.init('', { secondarySearchArea } as PatternSearchArea, 0);
 
       component.editSelection();
 

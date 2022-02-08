@@ -4,7 +4,7 @@ import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, SC
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
-import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
+import { AnnotationCanvas, Canvas, Point } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -520,7 +520,7 @@ export class CanvasManager {
       const imgCoordinates = image.calcCoords(true);
 
       // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
 
       const zoomedViewPortWidth = viewport.width / zoom;
       const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff
@@ -557,29 +557,6 @@ export class CanvasManager {
       }
     }
     return zoom;
-  }
-
-  private determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
-    // if rotated 0 or 360, top left is top left
-    if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
-      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
-    }
-    // if rotated 180, top left value found in bottom right
-    if (imgAbsRotation % 180 === 0) {
-      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
-    }
-    // if rotated 90 or -270, top left value found in bottom left
-    let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
-    if (rotatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
-    }
-    // if rotated -90 or 270, top left value found in top right
-    let negatedValues = rotatedValues.map((val) => -val);
-    if (negatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
-    }
-    // default
-    return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
   }
 
   loadDrawing(drawing: any) {
@@ -1832,11 +1809,10 @@ export class CanvasManager {
     resultsToSave.length = 0;
   }
 
-  calculateTopLeftForMatch(patternX: number, patternY: number) {
+  private calculateTopLeftForMatch(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
-    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -1850,6 +1826,10 @@ export class CanvasManager {
       y -= img.height / 2;
     }
     y += img.top;
+
+    const rotatePoint = Calculate.rotatePointAroundCenterImage(x, y, false);
+    x = rotatePoint.x;
+    y = rotatePoint.y;    
 
     return { x, y };
   }
