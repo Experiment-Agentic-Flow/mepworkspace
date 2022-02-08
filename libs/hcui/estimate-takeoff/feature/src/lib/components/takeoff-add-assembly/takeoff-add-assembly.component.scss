@@ -1,0 +1,44 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #addTakeoffAssemblySlider {
+    #sidePanel .title {
+      font-size: 18px;
+      color: $col_gray_8;
+      padding: 8px;
+      margin: 4px 0 0 0;
+    }
+  
+    .header {
+      background-color: $col_gray_light;
+      height: 48px;
+    }
+  
+    .takeoff-item-detail {
+      padding: 0 15px 8px 15px;
+      &#itemDescription {
+        padding-top: 6px;
+      }
+      .takeoff-item-detail-title {
+        font-size: 10px;
+        line-height: 15px;
+        color: $col_gray_8;
+      }
+      .takeoff-item-detail-content {
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 21px;
+      }
+  
+      #assemblyDescription {
+        height: 60px;
+        resize: none;
+      }
+    }
+
+    #closePanel {
+      background-color: $col_gray_light;
+      padding: 8px;
+      margin: 4px 0 0 0;
+      font-size: 20px;
+    }
+  }
