@@ -926,16 +926,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case 'saveGroups': {
         const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
 
-        let isLinked = false;
-
-        annotationGroupSaveObjects.forEach((saveObject) => {
-          if (this.isLinked(saveObject.annotationGroup)){
-            isLinked = true;
-            this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
-          }
-        });
-        
-        if (!isLinked && annotationGroupSaveObjects.length > 0) {
+        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))){
+          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
+        }
+        else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
         }
         
