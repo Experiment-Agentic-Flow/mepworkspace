@@ -825,8 +825,8 @@ export class CanvasManager {
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    let width = is90DegreesRotation ? secondarySearchArea.height:  secondarySearchArea.width;
-    let height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
+    const width = is90DegreesRotation ? secondarySearchArea.height:  secondarySearchArea.width;
+    const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
       options,
@@ -1846,10 +1846,8 @@ export class CanvasManager {
     y += img.top;
 
     const rotatePoint = Calculate.rotateCoordinatesAroundCenterImage(x, y, false);
-    x = rotatePoint.x;
-    y = rotatePoint.y;    
-
-    return { x, y };
+      
+    return { x: rotatePoint.x, y: rotatePoint.y };
   }
 
   drawReviewResults(results: ResultsToDraw) {
