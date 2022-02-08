@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/navigation/data-access",
+  "sourceRoot": "libs/shared/navigation/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/navigation/data-access/tsconfig.lib.json",
+          "libs/shared/navigation/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/navigation/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/navigation/data-access/src/test.ts",
+        "tsConfig": "libs/shared/navigation/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/navigation/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-navigation-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

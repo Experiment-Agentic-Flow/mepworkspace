@@ -538,7 +538,7 @@
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "L'annotation a été divisée avec succès",
       "failure": "L'annotation n'a pas été divisée avec succès"
@@ -598,7 +598,7 @@
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
       "uncountedResults": "résultats de recherche non comptés",
-      "reviewOnDrawingButton":"Révision du dessin",
+      "reviewOnDrawingButton": "Révision du dessin",
       "selectAllResults": "Sélectionner tous les résultats"
     },
     "autoCountToast": {
@@ -1027,7 +1027,9 @@
     "quantityIs": "La quantité est",
     "catalogNumber": " Référence catalogue",
     "itemSource": "Source de l'article",
-    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles.",
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",

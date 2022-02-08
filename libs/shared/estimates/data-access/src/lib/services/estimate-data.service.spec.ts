@@ -47,6 +47,42 @@ describe('EstimateDataService', () => {
 
       expect(emissions[0]).toEqual([<any>{ id: 'id1' }]);
     });
+
+    it('should make a httpClient GET request with "X-Application" in headers', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.applicationId = 'test-app-id';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimates().subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate/list',
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
+    });
+
+    it('should make a httpClient GET request with default application id in headers', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.applicationId = null;
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimates().subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate/list',
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(subject.defaultApplicationId);
+    });
   });
 
   describe('getEstimate', () => {
@@ -91,6 +127,43 @@ describe('EstimateDataService', () => {
       expect(req.request.method).toEqual('POST');
       expect(req.request.url).toEqual(config.estimateDataURI, null);
     });
+
+    it('should make a httpClient POST request with "No-Toast-On-Error" in headers', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      const subject = TestBed.inject(EstimateDataService);
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const emissions = [];
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate',
+        method: 'POST',
+      });
+
+      httpTestController.verify();
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+    });
+
+    it('should make a httpClient POST request with "X-Application" in headers', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.applicationId = 'test-app-id';
+      const subject = TestBed.inject(EstimateDataService);
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const emissions = [];
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/estimate',
+        method: 'POST',
+      });
+
+      httpTestController.verify();
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
+    });
   });
 
   describe('deleteEstimate()', () => {
@@ -123,6 +196,25 @@ describe('EstimateDataService', () => {
       testRequest.flush(estimateId);
 
       expect(deleteStatus).toBeTruthy();
+    });
+
+    it('should call deleteEstimate() and httpClient delete with "X-Application" header', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.applicationId = 'test-app-id';
+
+      const service: EstimateDataService = TestBed.inject(EstimateDataService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const estimateId: string = 'estimateId';      
+
+      const result = service.deleteEstimate(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.headers.get('X-Application')).toEqual(config.applicationId);
     });
   });
 

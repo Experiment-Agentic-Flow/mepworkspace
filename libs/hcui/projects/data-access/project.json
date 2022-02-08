@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/projects/data-access",
+  "sourceRoot": "libs/hcui/projects/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/projects/data-access/tsconfig.lib.json",
+          "libs/hcui/projects/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/projects/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/projects/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/projects/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-projects-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}
