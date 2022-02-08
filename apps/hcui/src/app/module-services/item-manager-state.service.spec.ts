@@ -48,6 +48,16 @@ describe('ItemManagerStateService', () => {
     );
   });
 
+  describe('priceAndLaborUnitFeatureEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_DEV_PriceLabourUnit: value } });
+        const subject = TestBed.inject(ItemManagerStateService);
+        expect(subject.priceAndLaborUnitFeatureEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('clearSelectedEstimate', () => {
       it(`should call clearSelectedEstimate on the estimate facade`, () => {
         const subject = TestBed.inject(ItemManagerStateService);
