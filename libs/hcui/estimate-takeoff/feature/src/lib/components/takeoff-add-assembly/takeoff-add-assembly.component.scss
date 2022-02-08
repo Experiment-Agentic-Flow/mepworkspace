@@ -1,6 +1,13 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #addTakeoffAssemblySlider {
+  .side-panel-right {
+    right: -600px;
+    &.open {
+      right: 0;
+    }
+  }
+
   #sidePanel .title {
     font-size: 18px;
     color: $col_gray_8;
