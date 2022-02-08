@@ -1707,4 +1707,35 @@ describe('MEPGridComponent', () => {
       expect(customComponent.isGroupingApplied).toBeTruthy();
     });
   });
+
+  describe('onRowUpdating', () => {
+    let fixture: ComponentFixture<MEPGridComponent>;
+    let component: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false },
+        trimValues: false
+      };
+      fixture.detectChanges();
+    });
+    
+    it('should trim the values', () => {
+      component.gridOptions.trimValues = true;
+      const event = { newData: { catalogNumber: '  dummy value with space   '} };
+      const key = Object.keys(event.newData)[0];
+      component.onRowUpdating(event);
+      expect(event.newData[key]).toBe('dummy value with space');
+    });
+
+    it('should not trim the values', () => {
+      const event = { newData: { catalogNumber: '  dummy value with space   '} };
+      const key = Object.keys(event.newData)[0];
+      component.onRowUpdating(event);
+      expect(event.newData[key]).toBe('  dummy value with space   ');
+    });
+  });
 });
