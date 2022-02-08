@@ -1,17 +1,32 @@
 import { Injectable } from "@angular/core";
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { Store } from "@ngrx/store";
-import { AnnotationsPartialState } from "./annotations.reducer";
-import * as AnnotationActions from './annotations.actions';
-import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup, AnnotationGroupSaveObject, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
+import { map } from "rxjs/operators";
+import * as AnnotationActions from './annotations.actions';
+import { AnnotationsPartialState } from "./annotations.reducer";
+import { annotationsQuery } from "./annotations.selectors";
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
 export class AnnotationsFacade {
-
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
-  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
+  annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+    map((group) => {
+      if (!group?.estimateLineItemId || !group.annotations) {
+        return undefined;
+      }
+
+      const annotations = this.annotationSerializer.ungroup(group);
+      const { countedLength, countedCount } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+
+      const isLengthBased = group.measureType === 'length';
+      return isLengthBased ? countedLength : countedCount;
+    })
+  );
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
@@ -21,9 +36,38 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
-  annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
-  annotationCount$ = this.store.select(annotationsQuery.getAnnotationCount);
-  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
+  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((group) => {
+      const groupType = group?.annotations[0].groupType;
+      if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
+        const annotations = this.annotationSerializer.ungroup(group);
+        const { countedLength } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        return parseFloat(countedLength.toFixed(2));
+      }
+    })
+  );
+  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((group) => {
+      if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
+        const annotations = this.annotationSerializer.ungroup(group);
+        const { countedCount, totalCount } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        return {
+          counted: countedCount,
+          totalCount,
+        };
+      }
+    })
+  );
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((group) => {
+      if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+        const annotations = this.annotationSerializer.ungroup(group);
+        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        return { countedSegments, totalCount: totalSegments };
+      }
+      return { countedSegments: 0, totalCount: 0 };
+    })
+  );
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
@@ -36,7 +80,12 @@ export class AnnotationsFacade {
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
 
-  constructor(private store: Store<AnnotationsPartialState>) { }
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationSerializer: AnnotationSerializer,
+    private store: Store<AnnotationsPartialState>
+  ) {}
 
   createAnnotationGroup(payload: any) {
     if (payload) {

@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -49,6 +49,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
@@ -367,7 +368,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       ActiveCanvas.isElevationMode = false;
 
       //count the final group of objects for saving
-      const groupCount = Utilities.getObjectGroupCounts(this.objectsToSave);
+      const groupCount = this.annotationQuantityProcessor.getObjectGroupCounts(this.objectsToSave);
       let drawingCounts = [];
       if (ActiveTool.tool.drawingCounts) {
         drawingCounts = ActiveTool.tool.drawingCounts;

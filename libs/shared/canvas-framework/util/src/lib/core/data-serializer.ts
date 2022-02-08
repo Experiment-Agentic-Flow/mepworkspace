@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -18,8 +18,9 @@ import Utilities from './utilities';
 })
 export default class DataSerializer {
   constructor(
-    private annotationSerializer: AnnotationSerializer,
     private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationSerializer: AnnotationSerializer,
     private utilities: Utilities
   ) {}
 
@@ -135,7 +136,7 @@ export default class DataSerializer {
 
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
     let objects = [];
-    let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
+    const groupCount = this.annotationQuantityProcessor.getObjectGroupCounts(groupedAnnotations);
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
