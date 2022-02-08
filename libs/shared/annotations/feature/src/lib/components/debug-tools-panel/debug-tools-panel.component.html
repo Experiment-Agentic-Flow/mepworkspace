@@ -13,5 +13,14 @@
       <ng-template #headerTitleTemplate>
         <h2 class="title">Debug Tools</h2>
       </ng-template>
+      <ng-template #panelContent>
+        <label>
+          takeoffId: <input [(ngModel)]="takeoffId">
+        </label>
+        <label>
+          drawingId: <input [(ngModel)]="drawingId">
+        </label>
+        <button (click)="addTakeoff()">addTakeoff</button>
+      </ng-template>
   </mep-slider-panel>
 </div>

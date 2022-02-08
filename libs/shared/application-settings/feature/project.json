@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/application-settings/feature",
+  "sourceRoot": "libs/shared/application-settings/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/application-settings/feature/tsconfig.lib.json",
+          "libs/shared/application-settings/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/application-settings/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/application-settings/feature/src/test.ts",
+        "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/application-settings/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-application-settings-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
