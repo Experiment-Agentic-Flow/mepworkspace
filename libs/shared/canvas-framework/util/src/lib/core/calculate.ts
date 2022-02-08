@@ -410,15 +410,15 @@ export default class Calculate {
 
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
-    const rotatePoint: Point = this.rotatePointAroundCenterImage(left, top, true);
+    const rotatedCoords = this.rotateCoordinatesAroundCenterImage(left, top, true);
 
-    let unsetX = rotatePoint.x - img.left;
+    let unsetX = rotatedCoords.x - img.left;
     if (img.originX === 'center') {
       unsetX += img.width / 2;
     }
     const x = unsetX * vectorRasterDpiRatio;
 
-    let unsetY = rotatePoint.y - img.top;
+    let unsetY = rotatedCoords.y - img.top;
     if (img.originY === 'center') {
       unsetY += img.height / 2;
     }
@@ -442,7 +442,7 @@ export default class Calculate {
     }
   }
 
-  public static rotatePointAroundCenterImage(left: number, top: number, rotateBack: boolean): Point {
+  public static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const imgCenter = this.getCenterImage(img);
     const origin: Point = new fabric.Point(imgCenter.x, imgCenter.y);
@@ -450,7 +450,8 @@ export default class Calculate {
     let angle = rotateBack ? -img.angle : img.angle;
     const angle_radians = fabric.util.degreesToRadians(angle);
 
-    return fabric.util.rotatePoint(point, origin, angle_radians);
+    const rotatePoint = fabric.util.rotatePoint(point, origin, angle_radians);
+    return { x: rotatePoint.x, y: rotatePoint.y };
   }
 
   public static determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
