@@ -80,6 +80,16 @@ describe('ContentDataService', () => {
     expect((service as any).createViewFilters).toHaveBeenCalledWith(testFilterProperties);
   });
 
+  it('getComponentById', async () => {
+    const id = 'testId';
+    spyOn((service as any).contentService, 'getProductById').and.callFake(() => {});
+
+    service.getComponentById(id);
+
+    expect((service as any).contentService.getProductById).toHaveBeenCalledTimes(1);
+    expect((service as any).contentService.getProductById).toHaveBeenCalledWith(id);
+  });
+
   it('getAllDisciplines', async () => {
     const testData = [
       {

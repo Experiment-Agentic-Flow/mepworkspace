@@ -260,18 +260,6 @@ export class LoginOrchestrationEffects {
   ));
 
   
-  loadAnnotationsTemplateSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(annotationsActions.loadAnnotationsTemplateSuccess),
-    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  ));
-
-  
-  loadAnnotationsTemplateError$ = createEffect(() => this.actions$.pipe(
-    ofType(annotationsActions.loadAnnotationsTemplateError),
-    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  ));
-
-  
   loadSymbolPoints$ = createEffect(() => this.actions$.pipe(
     ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())

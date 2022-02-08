@@ -16,8 +16,6 @@ import { LogsFacade } from '@hcworkspace/logger';
   providedIn: 'root',
 })
 export class DistributorPricingService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(
     @Inject(DistributorPricingDataAccessConfig) private env: DistributorPricingDataAccessConfig,
     private httpClient: HttpClient,
@@ -31,8 +29,7 @@ export class DistributorPricingService {
   ): Observable<PublishItemsForDistributorPricingResponse> {
     return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
       `${this.env.distributorPricingURI}/publishItems`,
-      { applicationId, aggregateId, pricingItems },
-      this.headers
+      { applicationId, aggregateId, pricingItems }
     );
   }
 
@@ -41,14 +38,13 @@ export class DistributorPricingService {
       correlationId,
       distributors,
     };
-    return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body, this.headers);
+    return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body);
   }
 
   notifyDistributorPricingStatus(correlationId: string): Observable<void> {
     return this.httpClient.post<void>(
       `${this.env.distributorPricingURI}/notifyStatus/${correlationId}`,
-      null,
-      this.headers
+      null
     );
   }
 
@@ -76,8 +72,7 @@ export class DistributorPricingService {
     const body = { id, distributorId };
     return this.httpClient.post<boolean>(
       this.env.distributorPricingURI + '/AcceptDistributorPrice',
-      body,
-      this.headers
+      body
     );
   }
 
@@ -85,25 +80,23 @@ export class DistributorPricingService {
     const body = { id };
     return this.httpClient.post<boolean>(
       this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice',
-      body,
-      this.headers
+      body
     );
   }
 
   applyPricingSelections(correlationId: string) {
     const body = { correlationId };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body, this.headers);
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body);
   }
 
   selectLowestPrice(correlationId: string): Observable<number> {
     const body = { correlationId };
-    return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body, this.headers);
+    return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body);
   }
 
   getPriceAvailableItemsCount(correlationId: string): Observable<number> {
     return this.httpClient.get<number>(
-      `${this.env.distributorPricingURI}/GetPriceAvailableItemsCount/${correlationId}`,
-      this.headers
+      `${this.env.distributorPricingURI}/GetPriceAvailableItemsCount/${correlationId}`
     );
   }
 

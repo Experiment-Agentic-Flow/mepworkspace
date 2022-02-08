@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Updating Pricing",
-      "updatingPricingMessage": "Updating item distributor and item price from your selection"
+      "updatingPricingMessage": "Updating item supplier and price from your selection"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -1027,7 +1027,9 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalogue Number",
     "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1642,7 +1644,7 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
-    "myDistributors": "My Distributors",
+    "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "sites": "Sites",
     "attachments": "Attachments",

@@ -72,7 +72,7 @@ describe('Apply Model Effects Test', () => {
     // Assert
     expect(effects.startApplyModel).toBeObservable(
       hot('-a', {
-        a: applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true }),
+        a: applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }),
       })
     );
   });
@@ -80,7 +80,7 @@ describe('Apply Model Effects Test', () => {
   it('PollApplyModel should dispatch ApplyModelSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
-    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true });
+    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
@@ -101,7 +101,7 @@ describe('Apply Model Effects Test', () => {
   it('PollApplyModel should dispatch ApplyModelFailed', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
-    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true });
+    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
@@ -121,7 +121,7 @@ describe('Apply Model Effects Test', () => {
   it('PollApplyModel should dispatch PollApplyModel - Return Code: InProgress', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
-    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true });
+    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
 
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -142,7 +142,7 @@ describe('Apply Model Effects Test', () => {
     jasmine.clock().tick(500);
     effects.pollApplyModel.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(
-        applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true })
+        applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
       )
     );
   });
@@ -150,7 +150,7 @@ describe('Apply Model Effects Test', () => {
   it('PollApplyModel should dispatch ApplyModelIgnore', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
-    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'Updating model', spinnerVisible: true });
+    const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
