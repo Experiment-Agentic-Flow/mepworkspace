@@ -5,7 +5,6 @@ import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { By } from '@angular/platform-browser';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -197,48 +196,6 @@ describe('ToolbarTemplatesComponent', () => {
       const link = fixture.debugElement.nativeElement.querySelector('.link') as HTMLAnchorElement;
 
       expect(link.href).toContain('/estimates/test');
-    }));
-
-    it('should emit the toolbarItemClicked event when duplicate is clicked', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.toolbarItems = [
-        {
-          location: 'after',
-          template: 'duplicateAction',
-          disableItem$: of(false),
-          tooltipText$: of('dont eat yellow snow'),
-        },
-      ];
-
-      fixture.detectChanges();
-      tick(100);
-
-      const duplicateButton = fixture.debugElement.nativeElement.querySelector('#duplicateButton') as HTMLElement;
-      duplicateButton.click();
-
-      expect(component.actionResult).toBe('duplicate');
-    }));
-
-    it('should emit the toolbarItemClicked event when attachments is clicked', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.toolbarItems = [
-        {
-          location: 'after',
-          template: 'attachmentsAction',
-          disableItem$: of(false),
-          tooltipText$: of('dont eat yellow snow'),
-        },
-      ];
-
-      fixture.detectChanges();
-      tick(100);
-
-      const attachmentsButton = fixture.debugElement.nativeElement.querySelector('#attachmentsButton') as HTMLElement;
-      attachmentsButton.click();
-
-      expect(component.actionResult).toBe('attachments');
     }));
   });
 
