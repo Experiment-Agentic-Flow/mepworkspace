@@ -247,5 +247,4 @@ interface SaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType?: ActionType;  
-  isLinked?: boolean;
 }
