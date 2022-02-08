@@ -930,8 +930,8 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    describe('onContentReady', () => {
-      it('should set popup content container overflow to visible', () => {
+    describe('Project select dropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         component.isPopUpVisible = true;
