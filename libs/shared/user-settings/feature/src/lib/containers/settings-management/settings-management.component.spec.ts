@@ -26,6 +26,11 @@ describe('SettingsManagementComponent', () => {
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
+  @Component({ selector: '<mep-keyboard-shortcuts-management', template: '' })
+  class MockKeyboardShortcutsManagement {
+    @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
+  }
+
   const settingsData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
     canvasSettings: {
       verticalLength: verticalLength.elevation,
@@ -69,6 +74,7 @@ describe('SettingsManagementComponent', () => {
       canvasSettings$: of(''),
       polarSettings$: of(''),
       performanceSettings$: of(''),
+      keyboardShortcuts$: of(''),
       saveUserSettings() { }
     };
     history.pushState({ tabName: '' }, '');
@@ -79,7 +85,7 @@ describe('SettingsManagementComponent', () => {
         TranslocoLocaleModule.init(),
         DevextremeTestDoublesModule
       ],
-      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent],
+      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent, MockKeyboardShortcutsManagement],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
@@ -154,6 +160,22 @@ describe('SettingsManagementComponent', () => {
       spyOn(component, 'saveSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
+
+    it('should call onSaveKeyboardShortcuts when no value', () => {
+      const event = { value: null };
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onSaveKeyboardShortcuts(event);
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
+    
+    it('should call onSaveKeyboardShortcuts', () => {
+      const event = { value: { keyboardShortcuts: <any>{} } };
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onSaveKeyboardShortcuts(event);
       expect(component.saveSettings).toHaveBeenCalled();
     });
   });

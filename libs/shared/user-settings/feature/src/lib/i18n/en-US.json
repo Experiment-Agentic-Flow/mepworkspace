@@ -60,6 +60,22 @@
     "cacheMsError": "Cache must be between 100 ms and 5000 ms"
   },
   "keyboardShortcutsSettings": {
-    "keyboardShortcuts": "Keyboard Shortcuts"
+    "keyboardShortcuts": "Keyboard Shortcuts",
+    "pan": "Pan",
+    "select": "Select",
+    "count": "Count",
+    "length": "Length",
+    "polygon": "Polygon",
+    "search": "New Auto Count Search",
+    "disconnect": "Disconnected Length Measurement",
+    "uncount": "Uncounted Points",
+    "polar": "Activate Polar Mode",
+    "undo": "Undo",
+    "copy": "Copy",
+    "paste": "Paste",
+    "save": "Save",
+    "cancel": "Cancel",
+    "duplicateKeyValidationMessage": "Shortcut is already assigned",
+    "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys"
   }
 }
