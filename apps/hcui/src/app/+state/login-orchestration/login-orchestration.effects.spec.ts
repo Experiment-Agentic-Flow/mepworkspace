@@ -342,30 +342,6 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-  describe('loadAnnotationsTemplateSuccess$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadAnnotationsTemplateSuccess action', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(<any>{}) });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadAnnotationsTemplateSuccess$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-  });
-
-  describe('loadAnnotationsTemplateError$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadAnnotationsTemplateError action', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError(<any>{}) });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadAnnotationsTemplateError$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-  });
-
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_FeatureFlag: true }) });

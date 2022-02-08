@@ -319,23 +319,6 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.url).toEqual(expectedURL);
       expect(mapSpy).toHaveBeenCalledWith(mockTopazItemResponse);
     });
-
-    it('should send a GET request to the component endpoint with No-Toast-On-Error header', () => {
-      const config = TestBed.inject(TopazDataAccessConfig);
-      config.topazURI = 'https://topazdomain/consumer/v3';
-      const subject = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const itemId = 'abc123';
-      let expectedMappedItem = null;
-      const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
-
-      subject.getItemDetails(itemId).subscribe((item) => (expectedMappedItem = item));
-      const expectedURL = `${config.topazURI}/Components/${itemId}`;
-      const testRequest = httpTestingController.expectOne(expectedURL);
-      testRequest.flush(mockTopazItemResponse);
-
-      expect(testRequest.request.headers.get('No-Toast-On-Error')).toBeTruthy();
-    });
   });
 
   describe('mapTopazToSearchResultViewModel()', () => {

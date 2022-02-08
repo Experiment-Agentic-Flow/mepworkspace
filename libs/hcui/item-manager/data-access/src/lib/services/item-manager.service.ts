@@ -26,7 +26,7 @@ export class ItemManagerService {
   }
 
   deleteFolder(folderId: string): Observable<string> {
-    return this.httpClient.delete<string>(`${this.config.itemManagerFolderURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
+    return this.httpClient.delete<string>(`${this.config.itemManagerFolderURI}/${folderId}`);
   }
 
   loadFavoriteLists(): Observable<FavoriteViewModel[]> {
@@ -87,17 +87,17 @@ export class ItemManagerService {
 
   deleteFavoriteList(favoriteId: string): Observable<any> {
     const url = `${this.config.favoriteURI}/${favoriteId}`;
-    return this.httpClient.delete(url, { headers: { "No-Toast-On-Error" : "true" }});
+    return this.httpClient.delete(url);
   }
 
   deleteFavoriteItem(favoriteId: string, favoriteItemId: string): Observable<any> {
     const url = `${this.config.favoriteURI}/${favoriteId}/items/${favoriteItemId}`;
-    return this.httpClient.delete(url, { headers: { "No-Toast-On-Error" : "true" }});
+    return this.httpClient.delete(url);
   }
 
   saveFavoriteItems(favoriteId: string, favoriteListItem: FavoriteItemViewModel): Observable<FavoriteItemViewModel[]> {
     const url = `${this.config.favoriteURI}/${favoriteId}/items`;
-    return this.httpClient.post<any>(url, [favoriteListItem],{ headers: { "No-Toast-On-Error" : "true" }});
+    return this.httpClient.post<any>(url, [favoriteListItem]);
   }
 
 }

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/single-option-list",
+  "sourceRoot": "libs/teklamep/shared/single-option-list/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/single-option-list/tsconfig.lib.json",
+          "libs/teklamep/shared/single-option-list/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/single-option-list/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/single-option-list/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/single-option-list/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/single-option-list/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-single-option-list"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}
