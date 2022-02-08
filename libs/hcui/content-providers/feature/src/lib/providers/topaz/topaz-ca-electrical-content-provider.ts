@@ -1,7 +1,7 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take, tap, takeUntil, switchMap } from 'rxjs/operators';
+import { filter, map, take, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
@@ -14,7 +14,6 @@ import { combineLatest } from 'rxjs';
 export class TopazCaElectricalContentProvider implements ContentProvider {
   providerKey = 'topaz-electrical-ca';
   contentSearchConfig: ContentSearchProviderConfig;
-  isPriceLabourUnitEnabled: boolean;
   constructor(
     topazContentSearchAdapter: TopazSearchAdapter,
     private translocoService: TranslocoService,
@@ -25,14 +24,13 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.licenseFacade.flagsLoaded$.pipe(filter(Boolean)),
+      this.licenseFacade.flagsLoaded$.pipe(
+        filter(Boolean),
+        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$)
+      ),
     ])
-      .pipe(
-        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$),
-        tap((isPriceLabourUnitEnabled) => (this.isPriceLabourUnitEnabled = isPriceLabourUnitEnabled)),
-        take(1)
-      )
-      .subscribe(() => {
+      .pipe(take(1))
+      .subscribe(([_, isPriceLabourUnitEnabled]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
@@ -40,7 +38,7 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                columnDefinitions: this.getGridColumns(isPriceLabourUnitEnabled),
               },
             },
           },
@@ -70,7 +68,7 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
     return [
       {
         dataField: 'canCatalogueNumber',
@@ -119,14 +117,14 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
         cellTextAlign: 'left',
         allowSorting: true,
-        visible: !this.isPriceLabourUnitEnabled,
+        visible: !isPriceLabourUnitEnabled,
       },
       {
         dataField: 'pricePerUnit',
         caption: this.translocoService.translate(`${scopeName}.topaz.priceUnit`),
         cellTextAlign: 'left',
         allowSorting: true,
-        visible: this.isPriceLabourUnitEnabled,
+        visible: isPriceLabourUnitEnabled,
       },
     ];
   }

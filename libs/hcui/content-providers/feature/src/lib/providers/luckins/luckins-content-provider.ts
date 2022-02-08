@@ -2,7 +2,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, tap, switchMap } from 'rxjs/operators';
+import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
@@ -14,7 +14,6 @@ import { combineLatest } from 'rxjs';
 export class LuckinsContentProvider implements ContentProvider {
   providerKey = 'luckins-uk';
   contentSearchConfig: ContentSearchProviderConfig;
-  isPriceLabourUnitEnabled: boolean;
 
   constructor(
     luckinsSearchAdapter: LuckinsSearchAdapter,
@@ -27,14 +26,13 @@ export class LuckinsContentProvider implements ContentProvider {
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.licenseFacade.flagsLoaded$.pipe(filter(Boolean)),
+      this.licenseFacade.flagsLoaded$.pipe(
+        filter(Boolean),
+        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$)
+      ),
     ])
-      .pipe(
-        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$),
-        tap((isPriceLabourUnitEnabled) => (this.isPriceLabourUnitEnabled = isPriceLabourUnitEnabled)),
-        take(1)
-      )
-      .subscribe(() => {
+      .pipe(take(1))
+      .subscribe(([_, isPriceLabourUnitEnabled]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.luckins.providerName`),
           providerKey: this.providerKey,
@@ -42,7 +40,7 @@ export class LuckinsContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                columnDefinitions: this.getGridColumns(isPriceLabourUnitEnabled),
               },
             },
           },
@@ -73,7 +71,7 @@ export class LuckinsContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
     return [
       {
         dataField: 'catalogueNumber',
@@ -103,12 +101,12 @@ export class LuckinsContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`),
-        visible: !this.isPriceLabourUnitEnabled,
+        visible: !isPriceLabourUnitEnabled,
       },
       {
         dataField: 'per',
         caption: this.translocoService.translate(`${scopeName}.luckins.priceUnit`),
-        visible: this.isPriceLabourUnitEnabled,
+        visible: isPriceLabourUnitEnabled,
       },
     ];
   }
