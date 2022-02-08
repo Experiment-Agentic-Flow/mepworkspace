@@ -70,14 +70,9 @@ export class CanvasSettingsComponent implements OnChanges {
       showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength],
       showVerticalLength: [this.canvasSettingsViewModel.showVerticalLength],
       showPointText: [this.canvasSettingsViewModel.showPointText],
-      outlineColor: [
-        { value: this.canvasSettingsViewModel.outlineColor, disabled: !this.canvasSettingsViewModel.showOutline },
-      ],
+      outlineColor: [this.canvasSettingsViewModel.outlineColor],
       strokeWidth: [
-        {
-          value: this.canvasSettingsViewModel.strokeWidth ? this.canvasSettingsViewModel.strokeWidth : 3,
-          disabled: !this.canvasSettingsViewModel.showOutline,
-        },
+        this.canvasSettingsViewModel.strokeWidth ? this.canvasSettingsViewModel.strokeWidth : 3,
         [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'), Validators.min(1)],
       ],
     });
@@ -114,13 +109,13 @@ export class CanvasSettingsComponent implements OnChanges {
   }
 
   displayStrokeWidthField() {
-    if (!this.isShowOutline) {
+    if (this.isShowOutline) {
+      this.getStrokeWidthControl().enable();
+    } else {
       if (this.getStrokeWidthControl().errors) {
         this.getStrokeWidthControl().setValue(3);
       }
       this.getStrokeWidthControl().disable({ onlySelf: true });
-    } else {
-      this.getStrokeWidthControl().enable();
     }
   }
 
