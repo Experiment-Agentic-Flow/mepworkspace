@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/contacts/data-access",
+  "sourceRoot": "libs/shared/contacts/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/contacts/data-access/tsconfig.lib.json",
+          "libs/shared/contacts/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/contacts/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/contacts/data-access/src/test.ts",
+        "tsConfig": "libs/shared/contacts/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/contacts/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-contacts-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

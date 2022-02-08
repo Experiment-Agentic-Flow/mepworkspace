@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/scales/model",
+  "sourceRoot": "libs/shared/scales/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/scales/model/tsconfig.lib.json", "libs/shared/scales/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/scales/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/scales/model/src/test.ts",
+        "tsConfig": "libs/shared/scales/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/scales/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-scales-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
