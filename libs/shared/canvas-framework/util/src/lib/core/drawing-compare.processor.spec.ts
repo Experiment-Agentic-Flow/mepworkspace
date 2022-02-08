@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { ImageName } from '@hcworkspace/shared/annotations/model';
+import { ImageName, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 
 describe('DrawingCompareProcessor', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
 
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     drawingCompareProcessor = TestBed.configureTestingModule({}).inject(DrawingCompareProcessor);
   });
 
@@ -19,11 +20,11 @@ describe('DrawingCompareProcessor', () => {
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
       const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
 
       const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformValues);
 
-      expect(ActiveCanvas.backgroundCanvas.getCenter).toHaveBeenCalled();
+      expect(centerSpy).toHaveBeenCalled();
 
       expect(originalImageConfig.color).toBe('#A10000');
       expect(originalImageConfig.url).toBe(drawingsConfig.originalDrawing.imagePath);
@@ -153,7 +154,7 @@ describe('DrawingCompareProcessor', () => {
   });
 
   describe('hideImage()', () => {
-    [{ opacity: .42, name: 'frodo' }, { opacity: .42 }].forEach(imageObject => {
+    [{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null].forEach(imageObject => {
       it(`should do nothing if there is no matching canvas image (image is: ${JSON.stringify(imageObject)})`, () => {
         const image = <any>{ opacity: .42, name: 'frodo' };
         (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([image]);
@@ -177,6 +178,30 @@ describe('DrawingCompareProcessor', () => {
     });
   });
 
+  describe('hideAnnotations()', () => {
+    it(`should not hide annotations if name values do not match`, () => {
+      const objects = [{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
+
+      drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
+
+      expect(ActiveCanvas.canvas.getObjects).toHaveBeenCalled();
+      expect(objects[0].opacity).toBe(.42);
+      expect(objects[1].opacity).toBe(.42);
+    });
+
+    it('should find the specified annotations in the canvas objects and set them to hidden', () => {
+      const objects = [{ opacity: 1, name: ManualAlignStep.step1 }, { opacity: .65, name: ManualAlignStep.step2 }];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
+
+      drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
+
+      expect(ActiveCanvas.canvas.getObjects).toHaveBeenCalled();
+      expect(objects[0].opacity).toBe(0);
+      expect(objects[1].opacity).toBe(.65);
+    });
+  });
+
   describe('getImageObject()', () => {
     it('should find the specified image in the canvas objects and return it', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
@@ -191,4 +216,54 @@ describe('DrawingCompareProcessor', () => {
     });
   });
 
+  describe('getCanvasCenter()', () => {
+    it('should return the center values of the canvas', () => {
+      const centerSpy = (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy);
+
+      const result = drawingCompareProcessor.getCanvasCenter();
+
+      expect(centerSpy).toHaveBeenCalled();
+      expect(result.top).toBe(0);
+      expect(result.left).toBe(0);
+    });
+  });
+
+  describe('resetRevisedImage()', () => {
+    it('should return a cloned version of the revised image with transformations removed', () => {
+      const revisedImage = new fabric.Image();
+      revisedImage.setOptions({
+        top: 0,
+        left: 0,
+        opacity: 0,
+        name: ImageName.revised
+      });
+
+      const getImageSpy = spyOn(drawingCompareProcessor, 'getImageObject').and.returnValue(revisedImage);
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+
+      const result = drawingCompareProcessor.resetRevisedImage();
+
+      expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
+      expect(centerSpy).toHaveBeenCalled();
+      expect(transformSpy.calls.all()[0].args[1]).toEqual([1,0,0,1,0,0]);
+
+      expect(result.opacity).toBe(1);
+      expect(result.name).toBe(ImageName.revisedNoTransformations);
+      expect(result.top).toBe(75);
+      expect(result.left).toBe(150);
+    });
+
+    it('should do nothing if the revised image is not found', () => {
+      const getImageSpy = spyOn(drawingCompareProcessor, 'getImageObject').and.returnValue(null);
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
+
+      const result = drawingCompareProcessor.resetRevisedImage();
+
+      expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
+      expect(centerSpy).not.toHaveBeenCalled();
+      expect(transformSpy).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -1,0 +1,405 @@
+{
+  "root": "apps/hcui/",
+  "sourceRoot": "apps/hcui/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/hcui",
+        "index": "apps/hcui/src/index/index.default.html",
+        "main": "apps/hcui/src/main.ts",
+        "polyfills": "apps/hcui/src/polyfills.ts",
+        "tsConfig": "apps/hcui/tsconfig.app.json",
+        "assets": [
+          "apps/hcui/src/favicon.ico",
+          "apps/hcui/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/estimation/images/menu",
+            "output": "/assets/images/menu"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/hcui/src/styles.scss"
+        ],
+        "scripts": [
+          "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+          "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
+          "node_modules/jquery/dist/jquery.min.js",
+          "node_modules/lodash/lodash.min.js",
+          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
+          "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        },
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "devextreme-aspnet-data-nojquery",
+          "jquery",
+          "flat"
+        ],
+        "aot": false,
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-local": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.prod-local.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-local-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.prod-local-eu.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/prod-eu/index.prod-eu.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "qa-bizet": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.qa-bizet.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "qa-beethoven": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.qa-beethoven.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "qa-phoenix": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.qa-phoenix.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "qa-quantum": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.qa-quantum.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "qa-willow": {
+          "fileReplacements": [
+            {
+              "replace": "apps/hcui/src/environments/environment.ts",
+              "with": "apps/hcui/src/environments/environment.qa-willow.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/hcui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "hcui:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "hcui:build:dev"
+        },
+        "stg": {
+          "browserTarget": "hcui:build:stg"
+        },
+        "prod": {
+          "browserTarget": "hcui:build:prod"
+        },
+        "prod-local": {
+          "browserTarget": "hcui:build:prod-local"
+        },
+        "prod-local-eu": {
+          "browserTarget": "hcui:build:prod-local-eu"
+        },
+        "prod-eu": {
+          "browserTarget": "hcui:build:prod-eu"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "hcui:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/hcui/src/test.ts",
+        "polyfills": "apps/hcui/src/polyfills.ts",
+        "tsConfig": "apps/hcui/tsconfig.spec.json",
+        "karmaConfig": "apps/hcui/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "scripts": [],
+        "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["testreports/hcui"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["apps/hcui/tsconfig.app.json", "apps/hcui/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "tags": []
+}

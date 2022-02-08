@@ -32,7 +32,9 @@ export class ItemListGridConfig {
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePer,
-      this.columnDefinitions.quantityIs
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
+      this.columnDefinitions.quantityIs,
     ];
   }
 }
