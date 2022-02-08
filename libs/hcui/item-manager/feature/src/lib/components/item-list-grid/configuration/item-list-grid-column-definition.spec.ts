@@ -3,15 +3,21 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ItemListGridColumnDefinition } from './item-list-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../../../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
 
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
-
+    const stateServiceStub = MockService(StateService, {
+      priceAndLaborUnitFeatureEnabled$: EMPTY,
+    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -88,6 +94,22 @@ describe('ItemListGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'priceUnit',
+        expected: {
+          dataField: 'priceQuantity',
+          allowEditing: false,
+          alignment: 'right',
+        },
+      },
+      {
+        propertyName: 'laborUnit',
+        expected: {
+          dataField: 'laborQuantity',
+          allowEditing: false,
+          alignment: 'right',
+        },
+      },
+      {
         propertyName: 'quantityIs',
         expected: {
           dataField: 'quantityIs',
@@ -96,7 +118,7 @@ describe('ItemListGridColumnDefinition', () => {
             component: ItemListQuantityIsCellTemplateComponent,
           },
           allowEditing: false,
-          width: 'auto'
+          width: 'auto',
         },
       },
       {
@@ -121,6 +143,50 @@ describe('ItemListGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('Price and labor unit feature flag is enabled', () => {
+    let columnDefinition: ItemListGridColumnDefinition;
+
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.priceAndLaborUnitFeatureEnabled$ = of(true);
+      columnDefinition = TestBed.inject(ItemListGridColumnDefinition);
+    });
+
+    it('should not display pricePer column', () => {
+      expect(columnDefinition.pricePer.visible).toBeFalsy();
+    });
+
+    it('should display priceUnit column', () => {
+      expect(columnDefinition.priceUnit.visible).toBeTruthy();
+    });
+
+    it('should display laborUnit column', () => {
+      expect(columnDefinition.laborUnit.visible).toBeTruthy();
+    });
+  });
+
+  describe('Price and labor unit feature flag is not enabled', () => {
+    let columnDefinition: ItemListGridColumnDefinition;
+
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.priceAndLaborUnitFeatureEnabled$ = of(false);
+      columnDefinition = TestBed.inject(ItemListGridColumnDefinition);
+    });
+
+    it('should not display pricePer column', () => {
+      expect(columnDefinition.pricePer.visible).toBeTruthy();
+    });
+
+    it('should display priceUnit column', () => {
+      expect(columnDefinition.priceUnit.visible).toBeFalsy();
+    });
+
+    it('should display laborUnit column', () => {
+      expect(columnDefinition.laborUnit.visible).toBeFalsy();
     });
   });
 });

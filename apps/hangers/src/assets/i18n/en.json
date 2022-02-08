@@ -3,7 +3,7 @@
 		"select": "Select",
 		"elementsSelected": "{{numberOfSelectedElements}} Elements selected",
 		"systemsElementsSelected": "{{numberOfSelectedSystems}} System(s), {{numberOfSelectedElements}} Elements selected",
-		"systemsOfSelectedElements": "Systems(s) of selected elements",
+		"systemsOfSelectedElements": "System(s) of selected elements",
 		"selectedElements": "Selected elements",
 		"currentView": "Current view",
 		"entireModel": "Entire model"

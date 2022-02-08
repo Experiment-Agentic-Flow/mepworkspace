@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/mep-license-v3/model",
+  "sourceRoot": "libs/shared/mep-license-v3/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/mep-license-v3/model/tsconfig.lib.json",
+          "libs/shared/mep-license-v3/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/mep-license-v3/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/mep-license-v3/model/src/test.ts",
+        "tsConfig": "libs/shared/mep-license-v3/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/mep-license-v3/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-mep-license-v3-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

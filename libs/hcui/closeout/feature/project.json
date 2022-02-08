@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/closeout/feature",
+  "sourceRoot": "libs/hcui/closeout/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/closeout/feature/tsconfig.lib.json", "libs/hcui/closeout/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/closeout/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/closeout/feature/src/test.ts",
+        "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["testreports/hcui-closeout-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
