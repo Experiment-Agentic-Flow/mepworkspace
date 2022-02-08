@@ -8,11 +8,11 @@ import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcwo
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { BusyDirective } from '@hcworkspace/utils-common';
-import { TranslocoPipe, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
 
 describe('TakeoffAddAssemblyComponent', () => {
@@ -43,7 +43,8 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ 
+      imports: [TranslocoTestingModule],
+      declarations: [
         TakeoffAddAssemblyComponent,
         SliderPanelComponent,
         MockDirective(CdkTrapFocus),
@@ -61,7 +62,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
-
       ],
     })
     .compileComponents();
@@ -75,6 +75,62 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set isOpen to false if an item is not selected and the slider is open', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(null);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      component.isOpen = true;
+      component.estimateLineItem = selectedLineItem;
+      fixture.detectChanges();
+
+      expect(component.isOpen).toEqual(false);
+    });
+
+    it('isOpenChange should emit isOpen if an item is not selected and the slider is open', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(null);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      component.isOpen = true;
+      component.estimateLineItem = selectedLineItem;
+      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');
+      fixture.detectChanges();
+
+      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
+      expect(isOpenChangeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set showBusy to false if an item is selected', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showBusy).toEqual(false);
+    });
+
+    it('should set estimateLineItem to the selected item if an item is selected', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem).toEqual(selectedLineItem);
+    });
   });
 
   describe('onPanelClosed', () => {
