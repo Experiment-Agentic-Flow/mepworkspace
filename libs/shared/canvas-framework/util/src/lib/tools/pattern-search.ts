@@ -167,13 +167,10 @@ export default class PatternSearchTool extends AnnotationTool {
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    let width = object.width;
-    let height = object.height;
-    if (Calculate.is90DegreesRotation(img.angle)) {
-      // transpose width and height
-      width = object.height;
-      height = object.width;
-    }
+    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
+    // transpose width and height for 90 degrees rotation
+    const width = is90DegreesRotation ? object.height:  object.width;
+    const height = is90DegreesRotation? object.width:  object.height;
 
     const patternWidth = width * vectorRasterDpiRatio;
     const patternHeight = height * vectorRasterDpiRatio;

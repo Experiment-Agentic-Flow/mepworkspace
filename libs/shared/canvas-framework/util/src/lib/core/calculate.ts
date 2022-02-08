@@ -428,6 +428,18 @@ export default class Calculate {
     return { x, y };
   }
 
+  public static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const imgCenter = this.getCenterImage(img);
+    const origin: Point = new fabric.Point(imgCenter.x, imgCenter.y);
+    const point: Point = new fabric.Point(left, top);
+    let angle = rotateBack ? -img.angle : img.angle;
+    const angle_radians = fabric.util.degreesToRadians(angle);
+
+    const rotatePoint = fabric.util.rotatePoint(point, origin, angle_radians);
+    return { x: rotatePoint.x, y: rotatePoint.y };
+  }
+
   private static getCenterImage(image: fabric.Image) {
     const imgCoordinates = image.calcCoords(true);
     const imgRotation = image.angle;
@@ -440,18 +452,6 @@ export default class Calculate {
     } else {
       return { x: imgTopLeftPosition.x + image.width / 2, y: imgTopLeftPosition.y + image.height / 2 };
     }
-  }
-
-  public static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const imgCenter = this.getCenterImage(img);
-    const origin: Point = new fabric.Point(imgCenter.x, imgCenter.y);
-    const point: Point = new fabric.Point(left, top);
-    let angle = rotateBack ? -img.angle : img.angle;
-    const angle_radians = fabric.util.degreesToRadians(angle);
-
-    const rotatePoint = fabric.util.rotatePoint(point, origin, angle_radians);
-    return { x: rotatePoint.x, y: rotatePoint.y };
   }
 
   public static determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
