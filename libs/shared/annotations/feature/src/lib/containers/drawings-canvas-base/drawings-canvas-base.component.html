@@ -269,6 +269,11 @@
 >
 </mep-annotation-merge-toast-component>
 
+<mep-annotation-split-toast
+  [isShown]="isSplitToastShown"
+  (splitToastCancelled)="onSplitModeCancelled()"
+></mep-annotation-split-toast>
+
 <mep-quantity-popup
   [showQuantityPopup]="showQuantityPopup"
   (quantitySubmitted)="onQuantitySubmitted($event)"
