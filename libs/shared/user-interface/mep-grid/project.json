@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-grid",
+  "sourceRoot": "libs/shared/user-interface/mep-grid/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/user-interface/mep-grid/tsconfig.lib.json",
+          "libs/shared/user-interface/mep-grid/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-grid/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-grid/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-grid/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-grid/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-grid"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

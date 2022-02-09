@@ -3,11 +3,12 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 
 @Component({
   selector: 'mep-selector',
@@ -15,7 +16,7 @@ import { select, Store } from '@ngrx/store';
   styleUrls: ['./selector.component.scss'],
 })
 export class SelectorComponent implements OnInit {
-  filterCategories: FilterCategory[] = [];
+  filterCategories: SearchFilterCategory[] = [];
   selectedFilterIds: string[] = [];
   hasPreviousSelection = false;
   showLoadingScreenOnTreeView = true;
@@ -36,11 +37,15 @@ export class SelectorComponent implements OnInit {
       this.showLoadingScreenOnTreeView = loadingState;
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
+    this.setError();
+    if (UserConfig.TrimbleIdForEdit) {
+      this.contentBrowserFacade.InitializeEditMode(UserConfig.TrimbleIdForEdit);
+      return;
+    }
 
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndDisciplines();
     }
-    this.setError();
   }
 
   itemExpanded(event: any) {

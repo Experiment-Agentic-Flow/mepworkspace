@@ -27,6 +27,7 @@ export class ToolsService implements OnDestroy {
   private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
+  private enableManualLinkedLengthTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enablePolarMode = false;
@@ -74,6 +75,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
       this.enableManualLinkedCountTool = enableManualLinkedCountTool;
+    });
+    stateService.enableManualLinkedLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
+      this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
     });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
@@ -676,9 +680,9 @@ export class ToolsService implements OnDestroy {
     if (this.enableManualLinkedCountTool) {
       tools.push(this.toolsProvider.linkedPointGroup);
     }
-    // if (this.enableLengthTool) {
-    //   tools.push(this.toolsProvider.linkedConnectedLine);
-    // }
+    if (this.enableManualLinkedLengthTool) {
+      tools.push(this.toolsProvider.linkedConnectedLine);
+    }
 
     return tools;
   }

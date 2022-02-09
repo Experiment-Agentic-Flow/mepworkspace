@@ -1,0 +1,29 @@
+{
+  "root": "libs/devextreme-test-doubles",
+  "sourceRoot": "libs/devextreme-test-doubles/src",
+  "projectType": "library",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/devextreme-test-doubles/src/test.ts",
+        "tsConfig": "libs/devextreme-test-doubles/tsconfig.spec.json",
+        "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js",
+        "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
+      },
+      "outputs": ["testreports/devextreme-test-doubles"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/devextreme-test-doubles/tsconfig.lib.json",
+          "libs/devextreme-test-doubles/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

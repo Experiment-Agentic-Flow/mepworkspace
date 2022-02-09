@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/mep-license/model",
+  "sourceRoot": "libs/shared/mep-license/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/mep-license/model/tsconfig.lib.json",
+          "libs/shared/mep-license/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/mep-license/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/mep-license/model/src/test.ts",
+        "tsConfig": "libs/shared/mep-license/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/mep-license/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-mep-license-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

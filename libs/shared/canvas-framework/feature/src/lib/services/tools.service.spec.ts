@@ -34,6 +34,7 @@ describe('ToolsService', () => {
     enableAddersElevation$: of(true),
     enableMultiPageRuns$: of(true),
     enableManualLinkedCountTool$: of(true),
+    enableManualLinkedLengthTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),

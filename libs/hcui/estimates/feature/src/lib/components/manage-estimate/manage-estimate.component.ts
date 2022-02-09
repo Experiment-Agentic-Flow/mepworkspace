@@ -248,6 +248,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateNameInput.nativeElement.focus();
   }
 
+  onContentReady(e) {
+    e.component.content().parentElement.style.overflow = 'visible';  
+  }
+
   public get showWarningForInvalidEstimateName() {
     return this.estimateForm.get('estimateName').invalid && this.isOnSubmit;
   }

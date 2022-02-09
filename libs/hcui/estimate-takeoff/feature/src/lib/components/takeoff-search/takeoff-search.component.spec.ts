@@ -24,6 +24,7 @@ describe('TakeoffSearchComponent', () => {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
     contentProviders$: EMPTY,
+    isLengthCountAssembliesEnabled$: EMPTY
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
