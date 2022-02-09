@@ -33,6 +33,21 @@ export class DistributorManagementEffects {
     )
   );
 
+  deleteDistributor$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(DistributorManagementActions.projectDistributorDeleted),
+    switchMap(action => {
+      return this.distributorManagementService.deleteDistributor(action.relationshipId).pipe(
+        map(() => DistributorManagementActions.projectDistributorDeleteSuccess({relationshipId :action.relationshipId})),
+        catchError(() => {
+          return of(DistributorManagementActions.projectDistributorDeleteFailure());
+        })
+      );
+    })
+  )
+);
+
+
   mapStatus(status: string): string {
     if (status === DistributorStatus.AuthorizedForApproval || status === DistributorStatus.ContractorRequested) {
       return DistributorStatus.Submitted;
