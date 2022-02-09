@@ -61,7 +61,7 @@ export class NewStyleComponent implements OnInit {
 
   ngOnInit(): void {
     this.createStyleForm = this.formBuilder.group({
-      name: [this.style?.name ?? '', [Validators.required, this.blankSpaceValidator]],
+      name: [this.style?.name ?? '', [Validators.required, Validators.pattern(/^(\s+\S+\s*)*(?!\s).*$/)]],
       pointStyle: [this.style?.pointStyle ?? null, Validators.required],
       linePattern: [this.style?.linePattern ?? null, [Validators.required]],
       pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
@@ -110,12 +110,6 @@ export class NewStyleComponent implements OnInit {
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
-  }
-
-  blankSpaceValidator(control: AbstractControl) {
-    const isBlankspace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
-
-    return isBlankspace ? { "required": true } : null;
   }
 
   get circleStyle() {

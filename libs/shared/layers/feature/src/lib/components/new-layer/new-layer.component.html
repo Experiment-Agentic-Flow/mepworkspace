@@ -8,7 +8,7 @@
                       placeholder="{{t('enterName')}}"  [mepUniqueItemName]="createLayerForm.get('name').value" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="activeLayers$"
                       formControlName="name">
                     <label class="theme-input-error-message"
-                        *ngIf="this.submitted && this.formControls.name.errors?.required">
+                        *ngIf="this.submitted && (this.formControls.name.errors?.required || this.formControls.name.errors?.pattern)">
                         {{t('nameRequired')}}
                     </label>
                     <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
