@@ -115,11 +115,11 @@ export class CanvasSettingsComponent implements OnChanges {
     this.canvasSettingsChangedEmitter();
   }
 
-  private getStrokeWidthControl() {
+  getStrokeWidthControl() {
     return this.canvasSettingsForm.get('strokeWidth');
   }
 
-  private canvasSettingsChangedEmitter() {
+  canvasSettingsChangedEmitter() {
     this.canvasSettingsChanged.emit({
       value: { canvasSettings: { ...this.canvasSettingsForm.value, showOutline: this.isShowOutline } },
     });
