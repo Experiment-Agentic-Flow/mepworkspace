@@ -214,6 +214,7 @@ export class AnnotationClipboard {
         groupObject = firstObject.polygon;
         break;
       }
+      case AnnotationsConstants.GROUP_TYPE.arrow:
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
         const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
         const clonedObjs = this._cloneObjects(entireGroup);
@@ -241,10 +242,7 @@ export class AnnotationClipboard {
 
   private updateValuesOnClonedObjects(clonedObjects: Array<any>) {
     switch (clonedObjects[0].groupType) {
-      case AnnotationsConstants.GROUP_TYPE.arrow: {
-        clonedObjects[0].arrow = clonedObjects[2];
-        break;
-      }
+      case AnnotationsConstants.GROUP_TYPE.arrow:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine:
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {

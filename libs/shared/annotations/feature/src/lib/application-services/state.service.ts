@@ -33,7 +33,8 @@ export abstract class StateService {
     abstract activeDrawingSearches$: Observable<SearchResult[]>;
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-    
+
+    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;

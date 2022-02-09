@@ -31,6 +31,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() availableScales: Scale[];
   @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
+  @Input() isMultiPageRunPanelOpen = false;
   @Input() calibrateDrawingButtonText: string;
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';

@@ -313,6 +313,31 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static get componentsQueryResultWithCorrectTrimbleIdTopazV3() {
+    return [
+      {
+        componentId: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        product: {
+          name: 'Cover 89',
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Diameter1Description: '89',
+                Diameter1: 89,
+                Length2: 39,
+                ExternalLength1: 38,
+                Type: 'Cover',
+              },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   static get componentsQueryResultWithoutTrimbleId() {
     return [
       this.roundEndpicedDiam16,
@@ -375,6 +400,29 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static get componentsQueryResultWithoutTrimbleIdTopazV3() {
+    return [
+      {
+        product: {
+          name: 'Cover 89',
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Diameter1Description: '89',
+                Diameter1: 89,
+                Length2: 39,
+                ExternalLength1: 38,
+              },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   static get softSelectedDiameterItem() {
     return [
       {
@@ -422,6 +470,25 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static get selectedItemsForFilteringTopazV3() {
+    return [
+      {
+        property: 'Type',
+        selectedValue: this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
+        }),
+      },
+      {
+        property: 'Diameter2Description',
+        selectedValue: this.generateDiameter({ value: '15' }),
+      },
+      {
+        property: 'Diameter3Description',
+        selectedValue: this.generateDiameter({ value: '15' }),
+      },
+    ];
+  }
+
   static get unselectedColumns() {
     return ['Diameter1Description', 'Diameter4Description'];
   }
@@ -459,6 +526,34 @@ export class PropertiesTableComponentMocks {
     };
   }
 
+  static get selectablePropertiesForFilteringTopazV3() {
+    return {
+      Type: [
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
+      ],
+      Diameter1Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+      ],
+      Diameter2Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+      ],
+      Diameter3Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 8 }),
+      ],
+      Diameter4Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+      ],
+    };
+  }
+
   static get expectedSelectablePropertiesForFiltering() {
     return {
       Type: [
@@ -492,6 +587,34 @@ export class PropertiesTableComponentMocks {
     };
   }
 
+  static get expectedSelectablePropertiesForFilteringTopazV3() {
+    return {
+      Type: [
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
+      ],
+      Diameter1Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+      Diameter2Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }), 
+      ],
+      Diameter3Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 8 }),
+      ],
+      Diameter4Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+    };
+  }
+
   static get expectedSelectablePropertiesWithDisableElement() {
     return {
       Type: [
@@ -522,6 +645,34 @@ export class PropertiesTableComponentMocks {
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 18 })
       ]
+    };
+  }
+
+  static get expectedSelectablePropertiesWithDisableElementTopazV3() {
+    return {
+      Type: [
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor,
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
+      ],
+      Diameter1Description: [
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+      Diameter2Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+      ],
+      Diameter3Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 8 }),
+      ],
+      Diameter4Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
     };
   }
 
@@ -565,6 +716,37 @@ export class PropertiesTableComponentMocks {
     };
   }
 
+  static get selectablePropsForFilterColumnsTopazV3() {
+    return {
+      Type: [
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCross,
+          disabled: true
+        })
+      ],
+      Diameter1Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+      Diameter2Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+      Diameter3Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 8 }),
+      ],
+      Diameter4Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
+      ]
+    };
+  }
+
   static get selectablePropsForFilterColumns2() {
     return {
       Type: [
@@ -597,6 +779,37 @@ export class PropertiesTableComponentMocks {
         this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 18 })
+      ]
+    };
+  }
+
+  static get selectablePropsForFilterColumns2TopazV3() {
+    return {
+      Type: [
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCross,
+          disabled: true
+        })
+      ],
+      Diameter1Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
+      ],
+      Diameter2Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+      ],
+      Diameter3Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 8, disabled: true })
+      ],
+      Diameter4Description: [
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true })
       ]
     };
   }
@@ -636,6 +849,62 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static get dataQueryResultForFilteringTopazV3() {
+    return [
+      {
+        productId: 'test',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter1Description: '15',
+                Diameter2Description: '15',
+                Diameter3Description: '15',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test2',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCross,
+                Diameter1Description: '18',
+                Diameter2Description: '18',
+                Diameter3Description: '18',
+                Diameter4Description: '18',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test3',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter1Description: '15',
+                Diameter2Description: '15',
+                Diameter3Description: '8',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   static get dataQueryResultWithoutDiam1Properties() {
     // returns an incomplete request; the last sheet misses Diameter1 and Diameter1Description properties
     return [
@@ -658,6 +927,59 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static get dataQueryResultWithoutDiam1PropertiesTopazV3() {
+    return [
+      {
+        productId: 'test',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter2Description: '15',
+                Diameter3Description: '15',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test2',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCross,
+                Diameter2Description: '18',
+                Diameter3Description: '18',
+                Diameter4Description: '18',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test3',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter2Description: '15',
+                Diameter3Description: '8',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   static get dataQueryResultWithoutDiam2Properties() {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
@@ -677,6 +999,61 @@ export class PropertiesTableComponentMocks {
           }
         }
       }
+    ];
+  }
+
+  static get dataQueryResultWithoutDiam2PropertiesTopazV3() {
+    return [
+      {
+        productId: 'test',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter1Description: '15',
+                Diameter2Description: '15',
+                Diameter3Description: '15',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test2',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCross,
+                Diameter1Description: '18',
+                Diameter3Description: '18',
+                Diameter2Description: '15',
+                Diameter4Description: '18',
+              },
+            },
+          },
+        ],
+      },
+      {
+        productId: 'test3',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                Type: this.typeCrossDistributor,
+                Diameter1Description: '15',
+                Diameter3Description: '8',
+                Diameter4Description: '15',
+              },
+            },
+          },
+        ],
+      },
     ];
   }
 

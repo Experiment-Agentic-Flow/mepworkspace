@@ -13,6 +13,7 @@ import { using } from 'jasmine-test-cases';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -172,6 +173,25 @@ describe('SelectorComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it('initialize with edit mode', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: [],
+        selectedFilterKeys: [],
+      },
+    });
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('someTrimbleId');
+    const spy = spyOn(contentBrowserFacade, 'InitializeEditMode').and.callFake(() => {});
+    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(setErrorSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should expand', () => {
     const testEvent = 'testEvent';
     const expectedResult = [testEvent];
@@ -224,7 +244,7 @@ describe('SelectorComponent', () => {
     });
 
   it('disableUiInteractions', () => {
-    component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true }];
+    component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true, id: 'id' }];
     component.showLoadingScreenOnTreeView = false;
 
     component.disableUiInteractions();

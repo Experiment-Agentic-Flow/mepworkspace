@@ -1,0 +1,7 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+
+#jobsContainer {
+  height: calc(100% - 1px);
+  background-color: $col_white;
+  padding: 16px 16px 0;
+}

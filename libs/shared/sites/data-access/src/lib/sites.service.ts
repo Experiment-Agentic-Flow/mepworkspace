@@ -6,19 +6,17 @@ import { Site } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class SitesService {
-  headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(@Inject(SitesConfig) private env: SitesConfig, private httpClient: HttpClient) {}
 
   getSites(): Observable<Site[]> {
-    return this.httpClient.get<Site[]>(this.env.sitesURI, this.headers);
+    return this.httpClient.get<Site[]>(this.env.sitesURI);
   }
 
   saveSite(site: Site): Observable<Site> {
-    return this.httpClient.put<Site>(this.env.sitesURI, site, this.headers);
+    return this.httpClient.put<Site>(this.env.sitesURI, site);
   }
 
   deleteSite(siteId: string) {
-    return this.httpClient.delete(`${this.env.sitesURI}/${siteId}`, this.headers);
+    return this.httpClient.delete(`${this.env.sitesURI}/${siteId}`);
   }
 }

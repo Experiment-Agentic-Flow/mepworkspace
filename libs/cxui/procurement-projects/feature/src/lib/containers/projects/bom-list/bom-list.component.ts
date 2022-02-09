@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { Observable, of } from 'rxjs';
 
 @Component({
@@ -14,7 +14,7 @@ export class BomListComponent implements OnInit {
   project = null;
   breadCrumbs$: Observable<Breadcrumb[]>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: ProjectsFacade) {}
+  constructor(private translocoService: TranslocoService, private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit(): void {
     this.projectsFacade.selectedProject$.subscribe((project) => {

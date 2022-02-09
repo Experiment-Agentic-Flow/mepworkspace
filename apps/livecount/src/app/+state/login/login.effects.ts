@@ -20,7 +20,7 @@ import {
   RequestTrial,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
@@ -28,9 +28,12 @@ import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class LoginEffects {
+  environmentFeatures = environment.features;
+
   constructor(
     private actions$: Actions,
     private window$: Window,
@@ -38,9 +41,9 @@ export class LoginEffects {
     private mepCredentialService: MepCredentialService,
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private estimatesFacade: EstimatesFacade,
   ) { }
-
 
   loggedOut$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
@@ -127,6 +130,15 @@ export class LoginEffects {
     ofType(EstimateActions.selectEstimate),
     tap(() => {
       this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+    })
+  ), { dispatch: false });
+
+  navigateFromEstimateSelectedToSubJobs$ = createEffect(() => this.actions$.pipe(
+    ofType(EstimateActions.selectEstimate),
+    withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map(estimate => estimate?.subJobs?.length))),
+    filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
+    tap(() => {
+        this.router.navigate(['jobs/subjobs']);
     })
   ), { dispatch: false });
 
