@@ -13,7 +13,7 @@ import * as LicenseActions from './license.actions';
 
 @Injectable()
 export class LicenseEffects {
-  maxPooledLicenseRenewalCounter = 0;
+  maxPooledLicenseRenewalLimit = 0;
 
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
@@ -97,13 +97,13 @@ export class LicenseEffects {
       return of(license.id).pipe(delay(refreshLicenseDelayMs));
     }),
     switchMap((licenseId) => {
-      if (this.maxPooledLicenseRenewalCounter > this.config.maxPooledLicenseRenewalCounter) {
+      if (this.maxPooledLicenseRenewalLimit > this.config.maxPooledLicenseRenewalLimit) {
         return of(LicenseActions.renewLicenseFailureCausedByInactivity());
       }
 
       return this.licenseService.renewLicense(licenseId).pipe(
         map((license) => {
-          this.maxPooledLicenseRenewalCounter++;
+          this.maxPooledLicenseRenewalLimit++;
           return LicenseActions.renewLicenseSuccess({ license });
         }),
         retryWhen((errors) => {
