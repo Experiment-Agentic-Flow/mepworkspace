@@ -57,32 +57,6 @@ const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnn
   return currentAnnotation?.annotations[0].groupType;
 });
 
-const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  if (isCountedAnnotation(currentAnnotation)) {
-    const totalCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle).length;
-    let previousElevation = 0;
-    const elevationPoints = currentAnnotation.annotations.filter((x) => {
-      if (
-        x.type === AnnotationsConstants.TYPE.circle &&
-        'elevation' in x &&
-        typeof x.elevation === 'number' &&
-        previousElevation !== x.elevation
-      ) {
-        previousElevation = x.elevation;
-        return x;
-      }
-    });
-
-    const countedAnnotations = currentAnnotation.annotations.filter(
-      (x) => x.type === AnnotationsConstants.TYPE.circle && x.counted === true
-    ).length;
-    return {
-      counted: countedAnnotations + elevationPoints.filter((x) => x.counted === true).length,
-      totalCount: totalCount + elevationPoints.length,
-    };
-  }
-});
-
 const getSelectedAnnotationStyleId = createSelector(
   getSelectedAnnotationGroup,
   (state) => state?.annotations[0]?.styleId
@@ -216,7 +190,6 @@ export const annotationsQuery = {
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
   getAnnotationType,
-  getAnnotationCount,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
   getSelectedAnnotationLayerId,
