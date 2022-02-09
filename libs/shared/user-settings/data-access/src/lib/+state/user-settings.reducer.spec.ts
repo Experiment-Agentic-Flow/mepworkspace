@@ -72,7 +72,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
   describe('LoadUserSettingsSuccess', () => {
     it('should call LoadUserSettingsSuccess', () => {
       const mockPayload = userData;
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, keyboardShortcuts: defaultKeybindings });
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, defaultKeyboardShortcuts: defaultKeybindings });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual({ ...mockPayload, keyboardShortcuts: defaultKeybindings });
@@ -80,7 +80,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     });
 
     it('should call LoadUserSettingsSuccess and assign default values', () => {
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: null, keyboardShortcuts: defaultKeybindings });
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: null, defaultKeyboardShortcuts: defaultKeybindings });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual({ ...defaultData, keyboardShortcuts: defaultKeybindings });
@@ -115,7 +115,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
         },
         keyboardShortcuts: defaultKeybindings
       }
-      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, keyboardShortcuts: defaultKeybindings});
+      const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, defaultKeyboardShortcuts: defaultKeybindings});
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual(settings);

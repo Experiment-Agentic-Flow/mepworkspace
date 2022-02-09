@@ -19,10 +19,10 @@ export class SharedSettingsEffects {
         return this.userSettingsService.getUserAppAndCustomerData().pipe(
           map((data: any) => {
             //Note: the reducer will initialize default values when we get null response
-            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data?.value, keyboardShortcuts: defaultKeyboardShortcuts[1] })
+            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data?.value, defaultKeyboardShortcuts: defaultKeyboardShortcuts[1] })
           }),
           catchError((error) => {
-            return of(UserSettingsActions.LoadUserSettingsFailure({ error, keyboardShortcuts: defaultKeyboardShortcuts[1] }));
+            return of(UserSettingsActions.LoadUserSettingsFailure({ error, defaultKeyboardShortcuts: defaultKeyboardShortcuts[1] }));
           })
         );
       })
