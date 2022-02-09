@@ -19,7 +19,7 @@ export class PropertyMapping {
     ['elbow', 'bend'],
     ['union', 'connection'],
     ['coupling', 'coupling'],
-    ['cross', 'deoubletee'],
+    ['cross', 'doubletee'],
     ['cap', 'endpiece'],
     ['reducer', 'reducer'],
     ['tee', 'tee'],

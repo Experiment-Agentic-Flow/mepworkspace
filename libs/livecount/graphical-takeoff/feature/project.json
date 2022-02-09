@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/livecount/graphical-takeoff/feature",
+  "sourceRoot": "libs/livecount/graphical-takeoff/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/livecount/graphical-takeoff/feature/tsconfig.lib.json",
+          "libs/livecount/graphical-takeoff/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/livecount/graphical-takeoff/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/graphical-takeoff/feature/src/test.ts",
+        "tsConfig": "libs/livecount/graphical-takeoff/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/graphical-takeoff/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/livecount-graphical-takeoff-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:livecount", "type:feature"]
+}

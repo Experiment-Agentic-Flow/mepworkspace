@@ -2,15 +2,15 @@
   "priceSettingsPage": {
     "priceSettings": "Paramètres de tarification",
     "getPrices": "Obtenir des prix",
-    "pickDistributors": "Sélectionner les distributeurs",
+    "pickDistributors": "Sélectionner les fournisseurs",
     "cancel": "Annuler",
     "getPricesTooltip": "Obtenir des prix",
-    "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
+    "getPricesDisableTooltip": "Pour obtenir les prix, sélectionnez d'abord les fournisseurs."
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification",
     "priceReceivingHeader": "Obtention des prix en cours",
-    "priceReceivingMessage": "L'obtention des prix du distributeur peut prendre quelques minutes",
+    "priceReceivingMessage": "L'obtention du prix du fournisseur peut prendre quelques minutes",
     "applySelections": "Appliquer les sélections",
     "applySelectionsTooltip": "Appliquer les sélections",
     "applySelectionsDisabledTooltip": "Pour appliquer les sélections, sélectionnez d'abord les prix",
