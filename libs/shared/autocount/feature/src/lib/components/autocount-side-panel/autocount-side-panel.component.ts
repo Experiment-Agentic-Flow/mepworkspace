@@ -34,6 +34,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
+  searches: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -57,33 +58,31 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
+     this.drawingRotation = drawing?.rotation;
+     this.generatePatternDataUrlForAllSearches(this.searches, this.drawingRotation);
       const url = drawing?.pngPath;
       if (url === this.url) {
         return;
       }
 
       this.url = url;
-      this.autocountFacade.loadSearchResults(this.url);
-      this.drawingRotation = drawing.rotation
+      this.autocountFacade.loadSearchResults(this.url);            
     });
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
-      if (Array.isArray(searches)) {
-        searches.forEach((search) => this.generatePatternDataUrl(search));
-      }
+      this.searches = searches;
+      this.generatePatternDataUrlForAllSearches(this.searches, this.drawingRotation)
 
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
 
-    combineLatest([this.stateService.activeDrawing$, this.searchResults$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([activeDrawing, searches]) => {
-        if (Array.isArray(searches) && this.drawingRotation !== activeDrawing?.rotation) {
-          this.drawingRotation = activeDrawing.rotation
-          searches.forEach((search) => this.generatePatternDataUrl(search));          
-        }
-      });
+  }
+
+  private generatePatternDataUrlForAllSearches(searches: SearchResult[], rotation: number) {
+    if (Array.isArray(searches)) {
+      searches.forEach((search) => this.generatePatternDataUrl(search, undefined, rotation));
+    }
   }
 
   private reloadPendingSearches(searches: SearchResult[]) {
@@ -162,11 +161,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.repeatSearchClicked.emit();
   }
 
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
+  async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0) {
     this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
       search,
       subSearchId,
-      this.drawingRotation
+      rotation
     );
   }
 

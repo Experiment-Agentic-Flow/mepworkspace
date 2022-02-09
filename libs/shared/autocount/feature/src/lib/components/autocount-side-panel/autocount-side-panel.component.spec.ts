@@ -467,8 +467,11 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, undefined);
+        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 0);
       }));
+
+      //it('should call cropImageService for pattern data URL generation if ')
+
     });
   });
 
