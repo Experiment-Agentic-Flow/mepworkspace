@@ -12,6 +12,7 @@
     (onHidden)="closePopUp()"
     (onShowing)="onShowing()"
     (onShown)="onShown()"
+    (onContentReady)="onContentReady($event)" 
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -196,7 +197,6 @@
               [multiple]="false"
               [clearable]="false"
               [searchable]="true"
-              appendTo="body"
               (change)="onSelectionChanged($event)"
               [class.ng-invalid]="showWarningForInvalidProject"
             >

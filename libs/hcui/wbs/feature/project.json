@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/wbs/feature",
+  "sourceRoot": "libs/hcui/wbs/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/wbs/feature/tsconfig.lib.json", "libs/hcui/wbs/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/wbs/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/wbs/feature/src/test.ts",
+        "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/wbs/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-wbs-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
