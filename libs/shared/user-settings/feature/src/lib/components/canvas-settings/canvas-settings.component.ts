@@ -72,8 +72,13 @@ export class CanvasSettingsComponent implements OnChanges {
       showPointText: [this.canvasSettingsViewModel.showPointText],
       outlineColor: [this.canvasSettingsViewModel.outlineColor],
       strokeWidth: [
-        this.canvasSettingsViewModel.strokeWidth ? this.canvasSettingsViewModel.strokeWidth : 3,
-        [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'), Validators.min(1)],
+        this.canvasSettingsViewModel.strokeWidth,
+        [
+          Validators.required,
+          Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'),
+          Validators.min(1),
+          Validators.max(50),
+        ],
       ],
     });
   }
@@ -104,28 +109,19 @@ export class CanvasSettingsComponent implements OnChanges {
 
   setIsShowOutlineToggled(event: boolean) {
     this.isShowOutline = event;
-    this.displayStrokeWidthField();
+    if (this.getStrokeWidthControl().errors) {
+      this.getStrokeWidthControl().setValue(this.canvasSettingsViewModel.strokeWidth);
+    }
     this.canvasSettingsChangedEmitter();
   }
 
-  displayStrokeWidthField() {
-    if (this.isShowOutline) {
-      this.getStrokeWidthControl().enable();
-    } else {
-      if (this.getStrokeWidthControl().errors) {
-        this.getStrokeWidthControl().setValue(3);
-      }
-      this.getStrokeWidthControl().disable({ onlySelf: true });
-    }
+  private getStrokeWidthControl() {
+    return this.canvasSettingsForm.get('strokeWidth');
   }
 
   private canvasSettingsChangedEmitter() {
     this.canvasSettingsChanged.emit({
       value: { canvasSettings: { ...this.canvasSettingsForm.value, showOutline: this.isShowOutline } },
     });
-  }
-
-  private getStrokeWidthControl() {
-    return this.canvasSettingsForm.get('strokeWidth');
   }
 }
