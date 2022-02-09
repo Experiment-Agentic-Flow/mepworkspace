@@ -487,12 +487,12 @@ export default class Calculate {
       return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
     }
     // if rotated 90 or -270, top left value found in bottom left
-    let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
+    const rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
     if (rotatedValues.includes(imgRotation)) {
       return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
     }
     // if rotated -90 or 270, top left value found in top right
-    let negatedValues = rotatedValues.map((val) => -val);
+    const negatedValues = rotatedValues.map((val) => -val);
     if (negatedValues.includes(imgRotation)) {
       return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
     }

@@ -140,7 +140,7 @@ describe('Calculate', () => {
   });
 
   describe('is90DegreesRotation', () => {
-    [ -270, -90, 90, 270].forEach((value) => {
+    [-270, -90, 90, 270].forEach((value) => {
       it(`should return true for ${value}`, () => {
         expect(Calculate.is90DegreesRotation(value)).toEqual(true);
       });
@@ -186,7 +186,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        angle: 0
+        angle: 0,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -204,7 +204,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        angle: 90
+        angle: 90,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -222,7 +222,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'left',
         originY: 'left',
-        angle: 0
+        angle: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -231,7 +231,6 @@ describe('Calculate', () => {
       expect(result.x).toBeCloseTo(156.4);
       expect(result.y).toBeCloseTo(2948.6);
     });
-
   });
 
   describe('getPatternCoordsFromCanvasCoords', () => {
@@ -267,7 +266,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        angle: 0
+        angle: 0,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -285,7 +284,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        angle: 90
+        angle: 90,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -303,7 +302,7 @@ describe('Calculate', () => {
         height: 2880,
         originX: 'left',
         originY: 'left',
-        angle: 0
+        angle: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -311,30 +310,29 @@ describe('Calculate', () => {
 
       expect(result).toEqual({ x: -218.75, y: 4601.5625 });
     });
-
   });
 
-  describe('determineTopLeft', ()=> {
+  describe('determineTopLeft', () => {
     let imgCoordinates;
     beforeEach(() => {
-      imgCoordinates = <any> {
-       tl: {
-         x:10,
-         y:20,
-       },
-       br: {
-         x:30,
-         y:40,
-       },
-       bl: {
-         x:50,
-         y:60,
-       },
-       tr: {
-         x: 70,
-         y:80
-       }
-      }       
+      imgCoordinates = <any>{
+        tl: {
+          x: 10,
+          y: 20,
+        },
+        br: {
+          x: 30,
+          y: 40,
+        },
+        bl: {
+          x: 50,
+          y: 60,
+        },
+        tr: {
+          x: 70,
+          y: 80,
+        },
+      };
     });
 
     [0, 360].forEach((value) => {
@@ -372,7 +370,5 @@ describe('Calculate', () => {
       expect(coords.x).toEqual(imgCoordinates.tl.x);
       expect(coords.y).toEqual(imgCoordinates.tl.y);
     });
-
-  }) 
-
+  });
 });

@@ -570,7 +570,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const coords = {x:10, y:20};
+      const coords = { x: 10, y: 20 };
       spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool(command as CanvasCommand);
@@ -582,7 +582,6 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
     });
 
-    
     it('should draw on canvas a rectangle for secondary search match', () => {
       const command = {
         tool: {
@@ -636,7 +635,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
-    
+
     [true, false].forEach((is90DegreesRotation) =>
       it('should call BuildRectangle for secondary search match', () => {
         const command = {
@@ -658,7 +657,7 @@ describe('CanvasManager', () => {
           stroke: '#ffa500',
           vertexStroke: '#ffa500',
         };
-        let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+        const rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
         rectangle.height = 95;
         rectangle.width = 120;
         rectangle.strokeWidth = 4;
@@ -709,7 +708,7 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      const coords = {x:10, y:20};
+      const coords = { x: 10, y: 20 };
       spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
@@ -720,7 +719,7 @@ describe('CanvasManager', () => {
     });
 
     it('should hide annotations on canvas (except workspaces) if the current tool is AutoCount', () => {
-      canvasManager.changeTool({ tool: {name: TOOLS.autoCount} } as CanvasCommand);
+      canvasManager.changeTool({ tool: { name: TOOLS.autoCount } } as CanvasCommand);
 
       expect(utilities.hideAnnotations).toHaveBeenCalledWith([
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
