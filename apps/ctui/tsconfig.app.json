@@ -6,5 +6,5 @@
     "resolveJsonModule": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "files": ["src/main.ts", "src/polyfills.ts"],
+  "files": ["src/main.ts", "src/polyfills.ts"]
 }
