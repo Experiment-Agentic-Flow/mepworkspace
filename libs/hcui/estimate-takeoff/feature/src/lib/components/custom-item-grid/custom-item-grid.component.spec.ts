@@ -215,6 +215,18 @@ describe('CustomItemGridComponent', () => {
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
     });
+
+    it('should set repaintChangesOnly on true', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.repaintChangesOnly).toEqual(true);
+    });
   });
 
   it('should deselect the row when deselectRow is true', () => {

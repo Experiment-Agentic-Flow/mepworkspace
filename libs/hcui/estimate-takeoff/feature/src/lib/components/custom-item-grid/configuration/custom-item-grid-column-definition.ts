@@ -39,7 +39,7 @@ export class CustomItemGridColumnDefinition {
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: false,
         }),
@@ -77,7 +77,7 @@ export class CustomItemGridColumnDefinition {
       validationRules: [
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: true,
         }),

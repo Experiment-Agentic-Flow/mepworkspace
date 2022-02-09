@@ -631,7 +631,7 @@
     "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
     "assemblyQuantityMessage": "La quantité ne peut pas être 0",
     "itemDescriptionRequired": "La description est requise",
-    "itemDescriptionMustBeUnique": "Veuillez entrer une description de l'article unique",
+    "itemDescriptionAndSizeMustBeUnique": "La combinaison de la description de l'article et de la dimension doit être unique. Veuillez entrer une description de l'article ou une dimension différente",
     "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "priceLaborValidationMessage": "L'Unité Main d'œuvre / Prix doit être un nombre supérieur à 0",
     "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
