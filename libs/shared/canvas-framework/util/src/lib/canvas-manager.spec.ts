@@ -571,7 +571,7 @@ describe('CanvasManager', () => {
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
       const coords = {x:10, y:20};
-      spyOn(Calculate, 'calculateTopLeftForMatch').and.returnValue(coords);
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -582,6 +582,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
     });
 
+    
     it('should draw on canvas a rectangle for secondary search match', () => {
       const command = {
         tool: {
@@ -627,14 +628,76 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const coords = {x:10, y:20};
-      spyOn(Calculate, 'calculateTopLeftForMatch').and.returnValue(coords);
+      const coords = { x: 10, y: 20 };
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
+    
+    [true, false].forEach((is90DegreesRotation) =>
+      it('should call BuildRectangle for secondary search match', () => {
+        const command = {
+          tool: {
+            name: 'autocount',
+            secondarySearchArea: {
+              searchId: 'searchId',
+              centerX: 1,
+              centerY: 2,
+              height: 3,
+              width: 4,
+            },
+          },
+          command: COMMAND.drawAnnotation,
+        };
+        const options = {
+          groupId: 'searchId',
+          groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+          stroke: '#ffa500',
+          vertexStroke: '#ffa500',
+        };
+        let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+        rectangle.height = 95;
+        rectangle.width = 120;
+        rectangle.strokeWidth = 4;
+        rectangle.aCoords = {
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        };
+        const spyBuildRectangle = spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+
+        const backgroundImage = {
+          left: 150,
+          top: 75,
+          width: 4032,
+          height: 2880,
+          originX: 'center',
+          originY: 'center',
+        } as fabric.Image;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+        const coords = { x: 10, y: 20 };
+        spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+        spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
+
+        canvasManager.changeTool(command as CanvasCommand);
+
+        let expectedWidth = is90DegreesRotation
+          ? command.tool.secondarySearchArea.height
+          : command.tool.secondarySearchArea.width;
+        expectedWidth = expectedWidth / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        let expectedHeight = is90DegreesRotation
+          ? command.tool.secondarySearchArea.width
+          : command.tool.secondarySearchArea.height;
+        expectedHeight = expectedHeight / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
+      })
+    );
 
     it('should set secondary search are in progress on active canvas service if the tool has defined secondarySearchArea', () => {
       const backgroundImage = {
@@ -647,7 +710,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       const coords = {x:10, y:20};
-      spyOn(Calculate, 'calculateTopLeftForMatch').and.returnValue(coords);
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
@@ -1998,7 +2061,7 @@ describe('CanvasManager', () => {
       spyOn(ObjectUtils, 'generateGuid');
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
       coords = { x: 10, y: 20 };
-      spyOn(Calculate, 'calculateTopLeftForMatch').and.returnValue(coords);
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
       backgroundImage = {
         left: 150,
         top: 75,
@@ -2258,7 +2321,7 @@ describe('CanvasManager', () => {
       it('should call calculateTopLeftForMatch with parent center coords', () => {
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(Calculate.calculateTopLeftForMatch as jasmine.Spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
+          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
         });
       });
 
@@ -2270,7 +2333,7 @@ describe('CanvasManager', () => {
 
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(Calculate.calculateTopLeftForMatch as jasmine.Spy).toHaveBeenCalledWith(result.centerX, result.centerY);
+          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(result.centerX, result.centerY);
         });
       });
 

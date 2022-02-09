@@ -821,7 +821,7 @@ export class CanvasManager {
       vertexStroke: '#ffa500',
     };
 
-    const coords = Calculate.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
+    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
@@ -1803,7 +1803,7 @@ export class CanvasManager {
         }
 
         // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-        const coords = Calculate.calculateTopLeftForMatch(x, y);
+        const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
 
         options.left = coords.x;
         options.top = coords.y;
@@ -1868,7 +1868,7 @@ export class CanvasManager {
         y = match.centerY;
       }
 
-      const coords = Calculate.calculateTopLeftForMatch(x, y);
+      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
       options.left = coords.x;
       options.top = coords.y;
       options.width = match.width;
