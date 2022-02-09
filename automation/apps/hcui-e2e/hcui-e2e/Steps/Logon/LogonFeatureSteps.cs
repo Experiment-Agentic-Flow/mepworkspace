@@ -28,7 +28,7 @@ namespace hcui_e2e.Steps.Logon
     private readonly ProjectHelper _projectHelper;
     private readonly UserSettingsPage _userSettingsPage;
     private readonly UserSettingsHelper _userSettingsHelper;
-    private readonly LogonPage _logonPage;
+    private readonly LogonHelper _logonHelper;
     private string tag;
     private string companyName;
     public LogonFeatureSteps(Hooks1 hook1)
@@ -43,7 +43,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverCAMech);
           _userSettingsPage = new UserSettingsPage(_webDriverCAMech);
           _userSettingsHelper = new UserSettingsHelper(_webDriverCAMech);
-          _logonPage = new LogonPage(_webDriverCAMech);
+          _logonHelper = new LogonHelper(_webDriverCAMech);
           companyName = CompanyData.CanadaMechanical;
           break;
         case "CAElec":
@@ -52,7 +52,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverCAElec);
           _userSettingsPage = new UserSettingsPage(_webDriverCAElec);
           _userSettingsHelper = new UserSettingsHelper(_webDriverCAElec);
-          _logonPage = new LogonPage(_webDriverCAElec);
+          _logonHelper = new LogonHelper(_webDriverCAElec);
           companyName = CompanyData.CanadaElectric;
           break;
         case "USMech":
@@ -61,7 +61,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverUSMech);
           _userSettingsPage = new UserSettingsPage(_webDriverUSMech);
           _userSettingsHelper = new UserSettingsHelper(_webDriverUSMech);
-          _logonPage = new LogonPage(_webDriverUSMech);
+          _logonHelper = new LogonHelper(_webDriverUSMech);
           companyName = CompanyData.USMechanical;
           break;
         case "USElec":
@@ -70,7 +70,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverUSElec);
           _userSettingsPage = new UserSettingsPage(_webDriverUSElec);
           _userSettingsHelper = new UserSettingsHelper(_webDriverUSElec);
-          _logonPage = new LogonPage(_webDriverUSElec);
+          _logonHelper = new LogonHelper(_webDriverUSElec);
           companyName = CompanyData.USElectric;
           break;
         case "CHMech":
@@ -79,7 +79,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverCHMech);
           _userSettingsPage = new UserSettingsPage(_webDriverCHMech);
           _userSettingsHelper = new UserSettingsHelper(_webDriverCHMech);
-          _logonPage = new LogonPage(_webDriverCHMech);
+          _logonHelper = new LogonHelper(_webDriverCHMech);
           companyName = CompanyData.SwissMechanical;
           break;
         case "CHElec":
@@ -88,7 +88,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverCHElec);
           _userSettingsPage = new UserSettingsPage(_webDriverCHElec);
           _userSettingsHelper = new UserSettingsHelper(_webDriverCHElec);
-          _logonPage = new LogonPage(_webDriverCHElec);
+          _logonHelper = new LogonHelper(_webDriverCHElec);
           companyName = CompanyData.SwissElectric;
           break;
         case "UKMech":
@@ -97,7 +97,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverUKMech);
           _userSettingsPage = new UserSettingsPage(_webDriverUKMech);
           _userSettingsHelper = new UserSettingsHelper(_webDriverUKMech);
-          _logonPage = new LogonPage(_webDriverUKMech);
+          _logonHelper = new LogonHelper(_webDriverUKMech);
           companyName = CompanyData.UKMechanical;
           break;
         case "UKElec":
@@ -106,7 +106,7 @@ namespace hcui_e2e.Steps.Logon
           _projectHelper = new ProjectHelper(_webDriverUKElec);
           _userSettingsPage = new UserSettingsPage(_webDriverUKElec);
           _userSettingsHelper = new UserSettingsHelper(_webDriverUKElec);
-          _logonPage = new LogonPage(_webDriverUKElec);
+          _logonHelper = new LogonHelper(_webDriverUKElec);
           companyName = CompanyData.UKElectric;
           break;
         default:
@@ -155,8 +155,8 @@ namespace hcui_e2e.Steps.Logon
     [Then(@"Estimator is redirected to login page")]
     public void ThenEstimatorIsRedirectedToLoginPage()
     {
-      bool textBoxDisplayed =_logonPage.IsUserNameTextBoxDisplayed();
-      textBoxDisplayed.ShouldBeTrue();
+      string URL = _logonHelper.GetUrl();
+      URL.Contains("https://stage.id.trimblecloud.com/");
     }
 
   }
