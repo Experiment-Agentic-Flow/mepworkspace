@@ -95,7 +95,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, keyboardShortcuts: defaultKeybindings }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, defaultKeyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -121,7 +121,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, keyboardShortcuts: defaultKeybindings }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: toReturnData.value, defaultKeyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -139,7 +139,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         (resultData = d)
       });
 
-      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: undefined, keyboardShortcuts: defaultKeybindings }));
+      expect(resultData).toEqual(UserSettingsActions.LoadUserSettingsSuccess({ payload: undefined, defaultKeyboardShortcuts: defaultKeybindings }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -154,7 +154,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
      const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
      expect(subject.loadUserSettings$).toBeObservable(hot('a', {
        a: UserSettingsActions.LoadUserSettingsFailure(
-         { error, keyboardShortcuts: defaultKeybindings }
+         { error, defaultKeyboardShortcuts: defaultKeybindings }
        )
      }));
     });
