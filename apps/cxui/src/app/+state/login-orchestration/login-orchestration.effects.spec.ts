@@ -8,7 +8,7 @@ import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-acc
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, SessionAcquired, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GetSession, SessionAcquired, MepAuthenticateFacade, Logout } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
@@ -78,26 +78,28 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should logout the user when maximun number of allowed renewal of pooled license occurs', () => {
     const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(authenticateFacade, 'logout');
+    authenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid' });
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
 
-    expect(subject.logout$).toBeObservable(actions$);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(subject.logout$).toBeObservable(
+      hot('a', { a: new Logout('uuid') })
+    );
   });
 
   it('should logout the user when the renewal of pooled license failed', () => {
     const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(authenticateFacade, 'logout');
+    authenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid' });
     const error = 'failure';
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
 
-    expect(subject.logout$).toBeObservable(actions$);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(subject.logout$).toBeObservable(
+      hot('a', { a: new Logout('uuid') })
+    );
   });
 
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {

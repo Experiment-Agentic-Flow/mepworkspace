@@ -4,5 +4,5 @@ export abstract class MepLicenseConfig {
   licenseURI: string;
   coreFeature: string;
   licenseType: LicenseType;
-  maxPooledLicenseRenewalCounter: number;
+  maxPooledLicenseRenewalLimit: number;
 }

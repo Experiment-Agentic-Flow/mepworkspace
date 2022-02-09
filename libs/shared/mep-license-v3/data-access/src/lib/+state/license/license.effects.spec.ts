@@ -134,7 +134,7 @@ describe('LicenseEffects', () => {
       subject.automaticPoolLicenseRefresh$.subscribe((action) => results.push(action));
       tick(5 * 60 * 1000);
 
-      expect(subject.maxPooledLicenseRenewalCounter).toEqual(0);
+      expect(subject.maxPooledLicenseRenewalLimit).toEqual(0);
       expect(results.length).toEqual(0);
 
       tick(15 * 60 * 1000);
@@ -142,7 +142,7 @@ describe('LicenseEffects', () => {
       expect(results.length).toEqual(1);
 
       expect(results[0]).toEqual(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
-      expect(subject.maxPooledLicenseRenewalCounter).toEqual(1);
+      expect(subject.maxPooledLicenseRenewalLimit).toEqual(1);
     }));
 
     it('should continue to monitor pool license for expiry after a license refresh occurs', fakeAsync(() => {
@@ -183,7 +183,7 @@ describe('LicenseEffects', () => {
       const licenseService = TestBed.inject(LicenseService);
       const mepLicenseConfig = TestBed.inject(MepLicenseConfig);
 
-      mepLicenseConfig.maxPooledLicenseRenewalCounter = 2;
+      mepLicenseConfig.maxPooledLicenseRenewalLimit = 2;
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
@@ -206,7 +206,7 @@ describe('LicenseEffects', () => {
       actions$ = of(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
 
       const subject = TestBed.inject(LicenseEffects);
-      subject.maxPooledLicenseRenewalCounter = mepLicenseConfig.maxPooledLicenseRenewalCounter + 1;
+      subject.maxPooledLicenseRenewalLimit = mepLicenseConfig.maxPooledLicenseRenewalLimit + 1;
       const results = [];
       subject.automaticPoolLicenseRefresh$.subscribe((action) => results.push(action));
       tick(5 * 60 * 1000);
