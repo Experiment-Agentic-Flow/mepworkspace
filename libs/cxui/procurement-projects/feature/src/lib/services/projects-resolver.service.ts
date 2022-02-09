@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { StateService } from '@hcworkspace/shared/projects/feature';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
@@ -10,7 +11,7 @@ import { mapTo, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
+  constructor(private actions$: Actions, private projectsFacade: CxuiProjectsFacade, private stateService: StateService) { }
 
   resolve() {
     this.stateService.license$.subscribe((license) => {
