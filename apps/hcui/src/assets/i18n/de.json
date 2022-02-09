@@ -611,6 +611,10 @@
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
     },
+    "annotationSplitToast": {
+      "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
+      "cancelButton": "Abbrechen"
+    },
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
