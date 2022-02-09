@@ -1,9 +1,10 @@
 import { initialState, ProjectsState, reducer as sharedProjectsReducer } from '@hcworkspace/shared/projects/data-access';
-import { Action, createReducer } from '@ngrx/store';
-
+import { Action, createReducer, on } from '@ngrx/store';
+import * as ProjectsActionTypes from './projects.actions';
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface CxuiProjectsState extends ProjectsState {
+ // myDistributors:  MyDistributor[],
 }
 
 export interface ProjectsPartialState {
@@ -12,10 +13,15 @@ export interface ProjectsPartialState {
 
 export const CxuiInitialState: CxuiProjectsState = {
   ...initialState,
+ // myDistributors: [],
 };
 
 const projectsReducer = createReducer(
   CxuiInitialState,
+  on(ProjectsActionTypes.projectDistributorDeleted, (state, action) => ({
+    ...state,
+    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
+  }))
 );
 
 export function reducer(state: CxuiProjectsState | undefined, action: Action) {

@@ -1,3 +1,4 @@
+import { MyDistributor } from './../../../../../content/distributor/management/model/src/lib/my-distributor.model';
 import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
@@ -10,6 +11,7 @@ export interface ProjectsState {
   selectedProjectId: string;
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
+  myDistributors: MyDistributor[];
 }
 
 export interface ProjectsPartialState {
@@ -22,6 +24,7 @@ export const initialState: ProjectsState = {
   selectedProjectId: undefined,
   connectLicenseId: '',
   selectedProjectUsers: undefined,
+  myDistributors: [],
 };
 
 export const reducer = createReducer(
