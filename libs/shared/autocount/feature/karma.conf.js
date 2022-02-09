@@ -19,7 +19,7 @@ module.exports = function (config) {
       thresholds: {
         global: {
           statements: 97,
-          branches: 97,
+          branches: 94,
           functions: 96,
           lines: 97,
         }

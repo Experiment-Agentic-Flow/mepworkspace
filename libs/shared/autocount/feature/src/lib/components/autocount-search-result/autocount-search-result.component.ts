@@ -60,7 +60,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.close.emit();
   }
 
-  init(searchId: string, subSearchId?: string, rotation?: number) {
+  init(searchId: string, subSearchId?: string, rotation: number = 0) {
     this.drawingRotation = rotation;
     this.unsubscribe$.next();
 
