@@ -102,6 +102,7 @@
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "manualAlignButton": "Manual Align",
+    "manualAlignAgainButton": "Manual Align Again",
     "copyAllAnnotationsButton": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must have a set scale and it must not contain any annotations.",
     "name": "Name",
@@ -110,6 +111,7 @@
     "noDrawings": "No Drawings",
     "noScaleSet": "No Scale Set",
     "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
+    "manualAlignSuccessToastMsg": "Drawings aligned using chosen reference points, ready to copy takeoff",
     "firstManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
     "secondManualAlignToastMsg": "Drawing 2: Select the same 2 points on the drawing to use as reference locations for alignment",
     "next": "Next"
