@@ -62,20 +62,20 @@ const sharedSettingsReducer = createReducer(
           showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
           adderValue:  action.payload.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
         },
-        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.keyboardShortcuts
+        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.defaultKeyboardShortcuts
       }
     }
     return {
       ...state,
       // Keyboard shortcuts are application specific hence we can't add them in defaultData
-      settings: settings ?? { ...defaultData, keyboardShortcuts: action.keyboardShortcuts },
+      settings: settings ?? { ...defaultData, keyboardShortcuts: action.defaultKeyboardShortcuts },
       isUserSettingsLoaded: true
     }
   }),
 
   on(SharedSettingsActions.LoadUserSettingsFailure, (state: SettingsState, action) => ({
     ...state,
-    settings: { ...defaultData, keyboardShortcuts: action.keyboardShortcuts },
+    settings: { ...defaultData, keyboardShortcuts: action.defaultKeyboardShortcuts },
     isUserSettingsLoaded: true
   }))
 );

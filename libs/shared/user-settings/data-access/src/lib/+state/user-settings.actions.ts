@@ -21,7 +21,7 @@ export class RequestLoadUserSettings implements Action {
 
 export const LoadUserSettingsSuccess = createAction(
   UserSettingsActionTypes.LoadUserSettingsSuccess,
-  props<{ payload: UserAppData, keyboardShortcuts?: KeyboardShortcuts }>()
+  props<{ payload: UserAppData, defaultKeyboardShortcuts?: KeyboardShortcuts }>()
 );
 
 export const LoadUserSettingsFailure = createAction(
