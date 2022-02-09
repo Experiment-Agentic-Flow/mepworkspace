@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/drawings/feature",
+  "sourceRoot": "libs/shared/drawings/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/drawings/feature/tsconfig.lib.json",
+          "libs/shared/drawings/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/drawings/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/drawings/feature/src/test.ts",
+        "tsConfig": "libs/shared/drawings/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/drawings/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-drawings-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

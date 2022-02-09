@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/gainsight/model",
+  "sourceRoot": "libs/shared/gainsight/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/gainsight/model/tsconfig.lib.json", "libs/shared/gainsight/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/gainsight/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/gainsight/model/src/test.ts",
+        "tsConfig": "libs/shared/gainsight/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/gainsight/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-gainsight-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

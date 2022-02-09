@@ -3,8 +3,8 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
-  defaultReplaceToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
@@ -102,12 +102,14 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
       },
     ];
+    this.gridOptions.trimValues = true;
   }
 
   setUpToolbarOptions(enabled) {
     this.gridOptions.toolbarOptions.items.unshift(
       {
-        ...defaultReplaceToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(map((rows) => rows == null || !(rows.length > 0))),
@@ -124,6 +126,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
           this.replaceSelectedRow();
         },
         visible: enabled,
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
       });
   }
 

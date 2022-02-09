@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/quickconnector/shell",
+  "sourceRoot": "libs/teklamep/quickconnector/shell",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/quickconnector/shell/tsconfig.lib.json",
+          "libs/teklamep/quickconnector/shell/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/quickconnector/shell/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/quickconnector/shell/src/test.ts",
+        "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-quickconnector-shell"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}

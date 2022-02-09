@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/sites/feature",
+  "sourceRoot": "libs/shared/sites/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/sites/feature/tsconfig.lib.json", "libs/shared/sites/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/sites/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/sites/feature/src/test.ts",
+        "tsConfig": "libs/shared/sites/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/sites/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-sites-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
