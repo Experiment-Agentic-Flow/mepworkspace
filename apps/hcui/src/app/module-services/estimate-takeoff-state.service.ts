@@ -6,7 +6,6 @@ import { map, takeWhile, filter } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  EstimateLineItem,
   PhysicalDrawing,
   WbsNode,
   WorkBreakdownTree,
@@ -20,7 +19,6 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -55,7 +53,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isLengthCountAssembliesEnabled$: Observable<boolean>;
-  selectedLineItem$: Observable<EstimateLineItem>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,

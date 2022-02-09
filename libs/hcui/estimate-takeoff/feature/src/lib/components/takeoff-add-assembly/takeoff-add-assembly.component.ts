@@ -1,12 +1,13 @@
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { combineLatest, of, Subject } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -28,6 +29,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
+  @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   private unsubscribe = new Subject();
 
   get assemblyDescriptionControl() {
@@ -77,7 +79,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => item != undefined),
+        filter((item) => item !== undefined),
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
@@ -86,6 +88,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.assemblyDescriptionControl.enable();
         this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         this.updateLaborAndPriceModel();
+        this.componentReady.emit({
+          estimateLineItem: lineItem,
+        });
       });
   }
 
