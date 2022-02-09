@@ -37,7 +37,7 @@ describe('Run Primary Auto Count with original rotation and 40 percent confidenc
   
   it('Run Primary Auto Count with original rotation and 40 percent confidence and measure performance', async () => {
 
-    const maxTimeForTestStepToExecute = 600000; //40 seconds
+    const maxTimeForTestStepToExecute = 600000; //600 seconds
 
     // get the time the test step started
     let startTimeMillSeconds = await _performanceMetricsUtil.getTimeHelper();
