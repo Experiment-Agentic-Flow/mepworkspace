@@ -7,7 +7,7 @@
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
               [mepUniqueItemName]="createStyleForm.get('name').value"  [sourceListToCompare]="styles$">
-            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
+            <label class="theme-input-error-message" *ngIf="this.submitted && (this.formControls.name.errors?.required || this.formControls.name.errors?.pattern)">
               {{t('nameRequired')}}
             </label>
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
