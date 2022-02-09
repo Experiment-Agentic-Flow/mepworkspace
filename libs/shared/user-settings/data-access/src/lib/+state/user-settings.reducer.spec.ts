@@ -5,7 +5,7 @@ import * as UserSettingsActions from '../+state/user-settings.actions';
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
-  const userData = { 'canvasSettings': { 'verticalLength': verticalLength.elevation, 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const userData = { 'canvasSettings': { 'verticalLength': verticalLength.elevation, 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, showOutline: true, outlineColor: '#fbad26', strokeWidth: 3, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
     canvasSettings: {
       verticalLength: verticalLength.adder,
@@ -17,7 +17,10 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       polarSettings: {
         polarCountEnabled: false,
         angleInterval: 45,
-      }
+      },
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 3
     },
     performanceSettings: defaultPerformanceData
   }
@@ -82,11 +85,14 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           polarSettings: {
             polarCountEnabled: false,
             angleInterval: 45,
-          }
+          },
+          showOutline: null,
+          outlineColor: null,
+          strokeWidth: null
         }
       }
       const settings = {
-        ...mockPayload,  
+        ...mockPayload,
         canvasSettings: {
           ...mockPayload.canvasSettings,
           verticalLength: defaultData.canvasSettings.verticalLength,
@@ -94,6 +100,9 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           showVerticalLength: defaultData.canvasSettings.showVerticalLength,
           showPointText: defaultData.canvasSettings.showPointText,
           adderValue:  defaultData.canvasSettings.adderValue,
+          showOutline: defaultData.canvasSettings.showOutline,
+          outlineColor: defaultData.canvasSettings.outlineColor,
+          strokeWidth: defaultData.canvasSettings.strokeWidth
         }
       }
       const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload });
