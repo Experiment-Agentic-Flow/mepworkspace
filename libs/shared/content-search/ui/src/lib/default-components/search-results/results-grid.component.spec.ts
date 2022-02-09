@@ -197,21 +197,6 @@ describe('ResultsGridComponent', () => {
       expect(columns[0].dataField).toEqual('cell-value-a');
       expect(columns[1].dataField).toEqual('cell-value-b');
     });
-
-    it('should hide the the grid columns if visibility set to false', () => {
-      component.config = <any>{
-        columnDefinitions: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-      };
-      component.showBeginYourSearchImage = false;
-      fixture.detectChanges();
-
-      const columns = fixture.debugElement
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((e) => e.injector.get(DxiColumnTestDoubleComponent));
-
-      expect(columns[0].visible).toEqual(true);
-      expect(columns[1].visible).toEqual(false);
-    });
   });
 
   describe('Paging', () => {

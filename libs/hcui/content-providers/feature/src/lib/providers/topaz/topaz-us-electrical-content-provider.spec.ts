@@ -138,7 +138,7 @@ describe('Topaz US Electrical Content Provider', () => {
         );
       });
 
-      it('should display the Price / Labor Unit column and hide the Price Unit column when Price Labor Unit feature disabled', () => {
+      it('should display the pricePerUnit column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDevPriceLabourUnit$ = of(false);
         const subject = TestBed.inject(TopazUsElectricalContentProvider);
@@ -150,20 +150,12 @@ describe('Topaz US Electrical Content Provider', () => {
               caption: 'contentProviders.topaz.priceLaborUnit',
               cellTextAlign: 'left',
               allowSorting: true,
-              visible: true,
-            },
-            {
-              dataField: 'pricePerUnit',
-              caption: 'contentProviders.topaz.priceUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
-              visible: false,
             },
           ])
         );
       });
 
-      it('should hide the Price / Labor Unit column and show the Price Unit column when Price Labor Unit feature enabled', () => {
+      it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDevPriceLabourUnit$ = of(true);
         const subject = TestBed.inject(TopazUsElectricalContentProvider);
@@ -172,17 +164,9 @@ describe('Topaz US Electrical Content Provider', () => {
           jasmine.arrayContaining([
             {
               dataField: 'pricePerUnit',
-              caption: 'contentProviders.topaz.priceLaborUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
-              visible: false,
-            },
-            {
-              dataField: 'pricePerUnit',
               caption: 'contentProviders.topaz.priceUnit',
               cellTextAlign: 'left',
               allowSorting: true,
-              visible: true,
             },
           ])
         );

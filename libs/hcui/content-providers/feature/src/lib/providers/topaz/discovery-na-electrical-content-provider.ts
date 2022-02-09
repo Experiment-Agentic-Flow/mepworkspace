@@ -118,17 +118,11 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       },
       {
         dataField: 'pricePerUnit',
-        caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
+        caption: this.translocoService.translate(
+          `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
+        ),
         cellTextAlign: 'left',
         allowSorting: true,
-        visible: !isPriceLabourUnitEnabled,
-      },
-      {
-        dataField: 'pricePerUnit',
-        caption: this.translocoService.translate(`${scopeName}.topaz.priceUnit`),
-        cellTextAlign: 'left',
-        allowSorting: true,
-        visible: isPriceLabourUnitEnabled,
       },
     ];
   }

@@ -100,13 +100,9 @@ export class LuckinsContentProvider implements ContentProvider {
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate(`${scopeName}.luckins.pricePer`),
-        visible: !isPriceLabourUnitEnabled,
-      },
-      {
-        dataField: 'per',
-        caption: this.translocoService.translate(`${scopeName}.luckins.priceUnit`),
-        visible: isPriceLabourUnitEnabled,
+        caption: this.translocoService.translate(
+          `${scopeName}.luckins.${isPriceLabourUnitEnabled ? 'priceUnit' : 'pricePer'}`
+        ),
       },
     ];
   }
