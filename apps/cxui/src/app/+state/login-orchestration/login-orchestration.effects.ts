@@ -94,7 +94,10 @@ export class LoginOrchestrationEffects {
 
   logout$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.renewLicenseFailureCausedByInactivity, LicenseActionTypes.renewLicenseFailure),
+      ofType(
+        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
+        LicenseActionTypes.renewLicenseFailure
+      ),
       tap(() => this.authenticateFacade.logout())
     ),
     { dispatch: false }
