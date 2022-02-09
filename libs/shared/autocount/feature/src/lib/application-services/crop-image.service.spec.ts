@@ -146,10 +146,12 @@ describe('CropImageService', () => {
   });
 
   describe('getDataUrls()', () => {
-    it('should create image url', async () => {
-      const dataUrls = await service.getDataUrls(areas, url, padding);
-      expect(dataUrls.length).toEqual(1);
-      expect(dataUrls[0]).toEqual(dataUrl);
+    [0, 90, 180, 270, 306].forEach((rotation) => {
+      it('should create image url', async () => {
+        const dataUrls = await service.getDataUrls(areas, url, padding, rotation);
+        expect(dataUrls.length).toEqual(1);
+        expect(dataUrls[0]).toEqual(dataUrl);
+      });
     });
 
     it('should invalidate cache on change url', async () => {
@@ -218,7 +220,19 @@ describe('CropImageService', () => {
       expect(dataUrls.length).toEqual(1);
     });
 
-    it('should not create data url when not change area', async () => {
+    it('should create data url when change rotation', async () => {
+      let dataUrls = await service.getDataUrls(areas, url, padding, 0);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+
+      spyOnToDataURL.calls.reset();
+
+      dataUrls = await service.getDataUrls(areas, url, padding, 90);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+    });
+
+    it('should not create data url when not change area and rotation', async () => {
       let dataUrls = await service.getDataUrls(areas, url, padding);
       expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
