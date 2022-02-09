@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/annotations/feature",
+  "sourceRoot": "libs/shared/annotations/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/annotations/feature/tsconfig.lib.json",
+          "libs/shared/annotations/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/annotations/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/annotations/feature/src/test.ts",
+        "tsConfig": "libs/shared/annotations/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/annotations/feature/karma.conf.js",
+        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes/hcui"]
+        }
+      },
+      "outputs": ["testreports/shared-annotations-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

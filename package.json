@@ -114,6 +114,7 @@
     "ngx-extended-pdf-viewer": "4.1.2",
     "ngx-feature-toggle": "7.2.1",
     "ngx-resize-observer": "1.0.2",
+    "ngx-trim-directive": "1.1.0",
     "npm": "6.12.1",
     "protractor-beautiful-reporter": "1.2.9",
     "protractor-firefox-support": "1.5.0",

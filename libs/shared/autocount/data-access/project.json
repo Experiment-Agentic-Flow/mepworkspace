@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/autocount/data-access",
+  "sourceRoot": "libs/shared/autocount/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/autocount/data-access/tsconfig.lib.json",
+          "libs/shared/autocount/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/autocount/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/autocount/data-access/src/test.ts",
+        "tsConfig": "libs/shared/autocount/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/autocount/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-autocount-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
