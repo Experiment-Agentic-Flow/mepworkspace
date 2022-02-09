@@ -3,7 +3,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   ContentProvider,
   DiscriminatorIndustry,
-  EstimateLineItem,
   PhysicalDrawing,
   WbsNode,
   WorkBreakdownTree,

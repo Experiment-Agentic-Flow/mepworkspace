@@ -20,7 +20,7 @@ import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add
 
 describe('TakeoffSearchComponent', () => {
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade , {
-    selectedLineItem$: of(undefined)
+    selectedLineItem$: of(<any>{})
   })
 
   const stateServiceStub = MockService(StateService, {
@@ -51,6 +51,13 @@ describe('TakeoffSearchComponent', () => {
       }).compileComponents();
     })
   );
+
+  beforeEach(() => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isLengthCountAssembliesEnabled$ = of(false);
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ });
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -336,7 +343,7 @@ describe('TakeoffSearchComponent', () => {
       stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-      
+
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();

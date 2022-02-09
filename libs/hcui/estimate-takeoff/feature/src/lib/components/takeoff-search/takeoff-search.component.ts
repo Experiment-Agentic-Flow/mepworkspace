@@ -3,8 +3,8 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -34,9 +34,8 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isAssemblySliderOpened = false;
-  private readonly unsubscribe$ = new Subject();
-
+  isLengthCountAssembliesEnabled$: Observable<boolean>;
+  selectedLineItem$ : Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -59,16 +58,8 @@ export class TakeoffSearchComponent implements OnInit {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
-    combineLatest([this.stateService.isLengthCountAssembliesEnabled$, this.estimateTakeoffFacade.selectedLineItem$])
-      .pipe(
-        filter(([, selectedLineItem]) => selectedLineItem !== undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([isLengthCountAssembliesEnabled, selectedLineItem]) => {
-        if (selectedLineItem.isAssembly && isLengthCountAssembliesEnabled) {
-          this.isAssemblySliderOpened = true;
-        }
-      });
+    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
@@ -77,7 +68,6 @@ export class TakeoffSearchComponent implements OnInit {
 
   onTakeoffItemOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      this.isAssemblySliderOpened = false;
       this.contentSearchOptions.api?.clearSelectedResults();
     }
     this.showAddTakeoffPanel$.next(isOpen);
@@ -98,9 +88,5 @@ export class TakeoffSearchComponent implements OnInit {
 
   onTakeoffItemCancelled() {
     this.takeoffCancelled.emit();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
