@@ -130,7 +130,7 @@ describe('LuckinsContentProvider', () => {
         );
       });
 
-      it('should display the Price Per column and hide the Price Unit column when Price Labor Unit feature disabled', () => {
+      it('should display the column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDevPriceLabourUnit$ = of(false);
         const subject = TestBed.inject(LuckinsContentProvider);
@@ -140,18 +140,12 @@ describe('LuckinsContentProvider', () => {
             {
               dataField: 'per',
               caption: 'contentProviders.luckins.pricePer',
-              visible: true,
-            },
-            {
-              dataField: 'per',
-              caption: 'contentProviders.luckins.priceUnit',
-              visible: false,
             },
           ])
         );
       });
 
-      it('should hide the Price Per column and show the Price Unit column when Price Labor Unit feature enabled', () => {
+      it('should display the column with caption as Price Unit when Price Labor Unit feature enabled', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDevPriceLabourUnit$ = of(true);
 
@@ -161,13 +155,7 @@ describe('LuckinsContentProvider', () => {
           jasmine.arrayContaining([
             {
               dataField: 'per',
-              caption: 'contentProviders.luckins.pricePer',
-              visible: false,
-            },
-            {
-              dataField: 'per',
               caption: 'contentProviders.luckins.priceUnit',
-              visible: true,
             },
           ])
         );
