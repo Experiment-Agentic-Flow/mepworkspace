@@ -1,35 +1,35 @@
 <div *transloco="let t; read: 'estimateTakeoff'">
   <div
-    class="quantity-template"
+    class="count-length-template"
     *dxTemplate="let cell of 'countLengthTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+    [title]="getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
       'read-only-cell': !!cell.data.annotationGroupId
     }"
   >
-  <ng-container *ngIf="!!cell.data.annotationGroupId; else unlinkedQuantity">
-    <div class="row">
-      <div
-        class="col-auto link-icon-container"
-        placement="top"
-        container="body"
-        ngbTooltip="{{ t('linkedAnnotation') }}"
-        tooltipClass="quantity-floating-tooltip"
-      >
-        <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
-        ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+    <ng-container *ngIf="!!cell.data.annotationGroupId && !!showAnnotation(cell); else unlinkedQuantity">
+      <div class="row">
+        <div
+          class="col-auto link-icon-container"
+          placement="top"
+          container="body"
+          ngbTooltip="{{ t('linkedAnnotation') }}"
+          tooltipClass="count-length-floating-tooltip"
+        >
+          <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
+          ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+        </div>
+        <div class="col text-truncate">
+          {{ getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
       </div>
-      <div class="col text-truncate">
-        {{ getCountOrLength(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-      </div>
-    </div>
-  </ng-container>
+    </ng-container>
 
-  <ng-template #unlinkedQuantity>
-    {{ getCountOrLength(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-  </ng-template>
+    <ng-template #unlinkedQuantity>
+      {{ getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+    </ng-template>
   </div>
 </div>

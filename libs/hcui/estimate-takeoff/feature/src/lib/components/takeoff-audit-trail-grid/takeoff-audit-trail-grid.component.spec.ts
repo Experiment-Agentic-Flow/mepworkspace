@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 
@@ -693,6 +693,38 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    [
+      {
+        name: 'count',
+        measureType: ItemMeasureType.Length,
+      },
+      {
+        name: 'length',
+        measureType: ItemMeasureType.Count,
+      },
+    ].forEach((testcase) => {
+      it('should not allow quantity to be edited when isLengthCountAssemblies feature is enabled and there are no values', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isLengthCountAssembliesEnabled$ = of(true);
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = <any>{
+          name: testcase.name,
+          dataField: 'quantity',
+          row: { data: { measureType: testcase.measureType } },
+          component: { cancelEditData() {} },
+        };
+        spyOn(editingEvent.component, 'cancelEditData');
+
+        mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+        expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+      });
     });
 
     it('should allow quantity to be edited when there are no attached annotations', () => {
@@ -1462,6 +1494,64 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
+    });
+  });
+
+  describe('isLengthCountAssembliesEnabled$', () => {
+    it('should set isLengthCountAssembliesEnabled to true when isLengthCountAssemblies feature enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+
+      fixture.detectChanges();
+
+      expect(component.isLengthCountAssembliesEnabled).toBeTruthy();
+    });
+
+    it('should set isLengthCountAssembliesEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(false);
+
+      fixture.detectChanges();
+
+      expect(component.isLengthCountAssembliesEnabled).toBeFalsy();
+    });
+
+    it('should hide `count` and `length` and display `quantity` column when isLengthCountAssembliesEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', true);
+    });
+
+    it('should display the `count` and `length` and hide `quantity` column when isLengthCountAssembliesEnabled$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', false);
     });
   });
 
