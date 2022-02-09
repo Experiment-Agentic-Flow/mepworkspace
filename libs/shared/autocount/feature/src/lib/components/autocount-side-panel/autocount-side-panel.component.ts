@@ -18,7 +18,6 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 })
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
-  @Input() drawingRotation: number;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
@@ -27,6 +26,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
+  private drawingRotation: number;
 
   private readonly unsubscribe = new Subject();
 
@@ -64,6 +64,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
       this.url = url;
       this.autocountFacade.loadSearchResults(this.url);
+      this.drawingRotation = drawing.rotation
     });
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
@@ -74,6 +75,15 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
+
+    combineLatest([this.stateService.activeDrawing$, this.searchResults$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([activeDrawing, searches]) => {
+        if (Array.isArray(searches) && this.drawingRotation !== activeDrawing.rotation) {
+          this.drawingRotation = activeDrawing.rotation
+          searches.forEach((search) => this.generatePatternDataUrl(search));          
+        }
+      });
   }
 
   private reloadPendingSearches(searches: SearchResult[]) {
@@ -153,7 +163,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
-    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(search, subSearchId);
+    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
+      search,
+      subSearchId,
+      this.drawingRotation
+    );
   }
 
   onSelectionChanged(e) {

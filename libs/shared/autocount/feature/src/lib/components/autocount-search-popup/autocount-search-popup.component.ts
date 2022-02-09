@@ -88,7 +88,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.url = url;
     this.area = area;
     this.drawingRotation = rotation;
-    return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
+    return this.cropImageService.getDataUrls([area], url, 0, rotation).then((item) => {
       this.imgDataURL = item[0];
     });
   }
