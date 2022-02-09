@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
