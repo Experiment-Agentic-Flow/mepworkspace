@@ -168,6 +168,18 @@ describe('DistributorPricingComponent', () => {
       pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
     });
 
+    it('should cancel the current pricing request when the user navigates away from the pricing flow completely', () => {
+      pricingFacade.isApplyingPrices$ = of(false);
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      // act
+      fixture.destroy(); // component unloaded on navigating out of feature
+
+      // assert
+      expect(pricingFacade.pricingRequestCancelled).toHaveBeenCalled();
+    });
+
     it('should cancel the current pricing request when the user navigates to a starting path and has not yet requested to apply any prices', () => {
       pricingFacade.isApplyingPrices$ = of(false);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
