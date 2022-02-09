@@ -44,14 +44,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.showBusy = false;
         this.estimateLineItem = lineItem;
-      });
-
-    this.estimateTakeoffFacade.selectedLineItem$
-      .pipe(
-        filter((item) => !!item),
-        take(1)
-      )
-      .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
         });
