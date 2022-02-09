@@ -18,6 +18,9 @@ import { StateMocks } from '../mocks/state.mocks';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DataProviderMock } from '../mocks/data.provider.mock';
+import { DiscoveryService } from '../discovery-service/discovery.service';
+import { MsdsService } from '../msds-service/msds.service';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
@@ -105,7 +108,9 @@ describe('QCEffects', () => {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
 
-    spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
+    const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
+
+    spyOn(service, 'getComponents').and.returnValue(
       of(DataProviderMock.entities)
     );
 
@@ -122,8 +127,10 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
-    
-    spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
+
+    const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
+
+    spyOn(service, 'getComponents').and.returnValue(
       cold('#', {}, { message: 'Error', stack: {} })
     );
 
