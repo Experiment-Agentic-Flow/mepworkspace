@@ -15,29 +15,22 @@ describe('ItemManagerFacade', () => {
     id: null,
     name: null,
     sortOrder: 0,
-    childFolders:[],
+    childFolders: [],
     partList: [],
     parentFolders: null,
     isItemList: false,
     parentId: null,
     version: null,
     origin: null,
-    discriminator: null
-
+    discriminator: null,
   };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-      ],
-      providers: [
-        ItemManagerFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$),
-      ]
+      imports: [StoreModule.forRoot({})],
+      providers: [ItemManagerFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
   });
 
@@ -46,8 +39,10 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
+      subject.loadFolder('test-folder-id', Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        ItemManagerActions.loadFolder('test-folder-id', Origin.ItemManager, Discriminator.US)
+      );
     });
   });
 
@@ -88,9 +83,9 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       const breadCrumbData = [
         {
-          name: "test",
-          path: "/mycontent"
-        }
+          name: 'test',
+          path: '/mycontent',
+        },
       ];
       subject.setBreadcrumbs(breadCrumbData);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setBreadCrumbs(breadCrumbData));
@@ -102,7 +97,7 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      const header = "Mock header";
+      const header = 'Mock header';
       subject.setHeader(header);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setHeader(header));
     });
@@ -113,8 +108,10 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US));
+      subject.loadItemList('test-list-id', Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        ItemManagerActions.loadItemList('test-list-id', Origin.ItemManager, Discriminator.US)
+      );
     });
   });
 
@@ -123,8 +120,8 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadItemListParts("test-list-id");
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.getItemListParts("test-list-id"));
+      subject.loadItemListParts('test-list-id');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.getItemListParts('test-list-id'));
     });
   });
 
@@ -135,7 +132,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       subject.loadFavoriteLists();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavoriteLists());
-    })
+    });
   });
 
   describe('Selected Item', () => {
@@ -166,8 +163,8 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.createCustomItem(<any>{description: "test"});
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.createCustomItem(<any>{description: "test"}));
+      subject.createCustomItem(<any>{ description: 'test' });
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.createCustomItem(<any>{ description: 'test' }));
     });
   });
 
@@ -176,8 +173,8 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.editCustomItem(<any>{description: "test"});
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editCustomItem(<any>{description: "test"}));
+      subject.editCustomItem(<any>{ description: 'test' });
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editCustomItem(<any>{ description: 'test' }));
     });
   });
 
@@ -188,7 +185,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       subject.loadMaterialsList();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadMaterialsList());
-    })
+    });
   });
 
   describe('loadItemTypesList', () => {
@@ -198,7 +195,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       subject.loadItemTypesList();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadItemTypesList());
-    })
+    });
   });
 
   describe('loadManufacturersList', () => {
@@ -208,7 +205,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       subject.loadManufacturersList();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadManufacturersList());
-    })
+    });
   });
 
   describe('resetFolderState', () => {
@@ -218,7 +215,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(ItemManagerFacade);
       subject.resetFolderState();
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.resetFolderState(initFolderInfo));
-    })
+    });
   });
 
   describe('addFavoriteListItem', () => {
@@ -226,14 +223,16 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      
-      subject.addFavoriteListItem("123456", <any>{sourceId: "test"});
-      
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addFavoriteListItem({
-        favoriteId: "123456",
-        favoriteListItem: <any>{sourceId: "test"}
-      }));
-    })
+
+      subject.addFavoriteListItem('123456', <any>{ sourceId: 'test' });
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ItemManagerActions.addFavoriteListItem({
+          favoriteId: '123456',
+          favoriteListItem: <any>{ sourceId: 'test' },
+        })
+      );
+    });
   });
 
   describe('loadFavorite', () => {
@@ -242,9 +241,9 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
 
-      subject.loadFavorite("123456");
+      subject.loadFavorite('123456');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavorite("123456"));
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadFavorite('123456'));
     });
   });
 
@@ -263,9 +262,9 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      
+
       subject.clearSelectedFavorite();
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.clearSelectedFavorite());
     });
   });
@@ -275,9 +274,9 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      
+
       subject.setIsFavoriteDataLoaded(true);
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setIsFavoriteDataLoaded(true));
     });
   });
@@ -287,11 +286,10 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      
-      subject.saveSeedData(<any>["123456"]);
-      
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveSeedData(<any>["123456"]));
 
+      subject.saveSeedData(<any>['123456']);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveSeedData(<any>['123456']));
     });
   });
   describe('deleteFavoriteItem', () => {
@@ -303,5 +301,4 @@ describe('ItemManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.deleteFavoriteItem('faveId', 'faveItemId'));
     });
   });
-
 });

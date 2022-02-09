@@ -1,11 +1,9 @@
 import {
   createToolbarItem,
   defaultAddToolbarItem,
-  defaultAttachmentsToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  defaultDuplicateToolbarItem,
   defaultEditToolbarItem,
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -67,18 +65,6 @@ describe('MEPToolbarItem', () => {
     const item = defaultSecondaryButtonToolbarItem;
 
     expect(item.template).toEqual('secondaryButtonAction');
-  });
-
-  it('should provide default configuration for create toolbar item', () => {
-    const item = defaultDuplicateToolbarItem;
-
-    expect(item.template).toEqual('duplicateAction');
-  });
-
-  it('should provide default configuration for attachments toolbar item', () => {
-    const item = defaultAttachmentsToolbarItem;
-
-    expect(item.template).toEqual('attachmentsAction');
   });
 
   it('should provide default configuration for link toolbar item', () => {

@@ -1,0 +1,15 @@
+<div class="annotationSplitToastContainer" *transloco="let t; read: 'graphicalTakeoff.annotationSplitToast'">
+    <mep-toast-notification id="annotationSplitToast" [isShown]="isShown" [toastType]="'snack-info'">
+
+        <ng-template #toastContent>
+            <div>{{ t('toastContent') }}</div>
+        </ng-template>
+
+        <ng-template #toastButtons>
+            <button id="cancelSplitButton" type="button" (click)="onToastCancelled()">
+                {{ t('cancelButton') }}
+            </button>
+        </ng-template>
+
+    </mep-toast-notification>
+</div>
