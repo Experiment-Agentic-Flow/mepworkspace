@@ -171,6 +171,7 @@ export enum CANVAS_CALLBACK {
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
+  activateSplitModeCallback = 'activateSplitModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback'

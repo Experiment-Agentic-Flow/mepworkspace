@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/application-settings",
+  "sourceRoot": "libs/application-settings/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/application-settings/tsconfig.lib.json", "libs/application-settings/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/application-settings/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/application-settings/src/test.ts",
+        "tsConfig": "libs/application-settings/tsconfig.spec.json",
+        "karmaConfig": "libs/application-settings/karma.conf.js"
+      },
+      "outputs": ["testreports/application-settings"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared"]
+}

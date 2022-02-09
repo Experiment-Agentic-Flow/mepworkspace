@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/annotations/model",
+  "sourceRoot": "libs/shared/annotations/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/annotations/model/tsconfig.lib.json",
+          "libs/shared/annotations/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/annotations/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/annotations/model/src/test.ts",
+        "tsConfig": "libs/shared/annotations/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/annotations/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-annotations-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
