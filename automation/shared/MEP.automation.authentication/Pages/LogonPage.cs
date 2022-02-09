@@ -32,7 +32,6 @@ namespace MEP.automation.authentication.Pages
     public void EnterSignInFormUserName(string usrName) => signInFormUserNameTextBox.ElementAt(1).SendKeys(usrName);
     public void EnterSignInFormPassword(string pwd) => signInFormPasswordTextBox.ElementAt(1).SendKeys(pwd);
     public void ClickSignInFormButton() => signInFormSubmitButton.ElementAt(1).Click();
-    public bool IsUserNameTextBoxDisplayed() => userNameTextbox.Displayed;
 
   }
 }

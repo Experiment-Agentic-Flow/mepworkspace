@@ -39,5 +39,6 @@ namespace MEP.automation.authentication.Helper
       }
       Thread.Sleep(20000);
     }
+    public string GetUrl() => Driver.Url;
   }
 }

@@ -23,7 +23,7 @@ namespace MEP.automation.authentication.Helper
       userSettingsPage.ClickSignOutButton();
       Thread.Sleep(500);
       userSettingsPage.ClickSignOutPromptCancelButton();
-      Thread.Sleep(1000);
+      Thread.Sleep(500);
     }
     public void ClickSignOutInSignoutPrompt()
     {
@@ -32,7 +32,7 @@ namespace MEP.automation.authentication.Helper
       userSettingsPage.ClickSignOutButton();
       Thread.Sleep(500);
       userSettingsPage.ClickSignOutPromptSignOutButton();
-      Thread.Sleep(3000);
+      Thread.Sleep(5000);
     }
   }
 }
