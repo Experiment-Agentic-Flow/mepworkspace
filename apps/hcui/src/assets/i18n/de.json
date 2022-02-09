@@ -763,7 +763,7 @@
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
       "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
       "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
-      "replaceIdenticalCustomItem": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
+      "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
