@@ -61,7 +61,7 @@ export class NewStyleComponent implements OnInit {
 
   ngOnInit(): void {
     this.createStyleForm = this.formBuilder.group({
-      name: [this.style?.name ?? '', [Validators.required, Validators.pattern(/^(\s+\S+\s*)*(?!\s).*$/)]],
+      name: [this.style?.name ?? '', Validators.required],
       pointStyle: [this.style?.pointStyle ?? null, Validators.required],
       linePattern: [this.style?.linePattern ?? null, [Validators.required]],
       pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
