@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content-search/data-access",
+  "sourceRoot": "libs/shared/content-search/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content-search/data-access/tsconfig.lib.json",
+          "libs/shared/content-search/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content-search/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content-search/data-access/src/test.ts",
+        "tsConfig": "libs/shared/content-search/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content-search/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-search-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

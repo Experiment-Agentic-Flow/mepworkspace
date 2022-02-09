@@ -70,6 +70,14 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('linkedConnectedLine', () => {
+    it('should use existing connectedLine tool and draw annotations', () => {
+      const canvasCommand = toolsProvider.linkedConnectedLine;
+      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
+      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.connectedLine);
+    });
+  });
+
   describe('debugTool', () => {
     it('should define COMMAND.toggleDebugTools', () => {
       const canvasCommand = toolsProvider.debugTool;

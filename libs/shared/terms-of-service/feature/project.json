@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/terms-of-service/feature",
+  "sourceRoot": "libs/shared/terms-of-service/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/terms-of-service/feature/tsconfig.lib.json",
+          "libs/shared/terms-of-service/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/terms-of-service/feature/src/test.ts",
+        "tsConfig": "libs/shared/terms-of-service/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/terms-of-service/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-terms-of-service-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
