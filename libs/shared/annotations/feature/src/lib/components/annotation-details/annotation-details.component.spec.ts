@@ -408,4 +408,50 @@ describe('AnnotationDetailsComponent', () => {
 
     expect(expectedSpy).toHaveBeenCalled();
   });
+
+  describe('canDisplayAreaAndPerimeter', () => {
+    ['circle', 'rectangle', 'connectedPolygon', 'areaAnnotation'].forEach((groupType) => {
+      fit(`should return true for groupType = '${groupType}'`, () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        
+        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [
+            {
+              groupType: groupType,
+            },
+          ],
+        });
+        
+        component.ngOnInit();
+        fixture.detectChanges();
+        const canDisplay = component.canDisplayAreaAndPerimeter();
+
+        expect(canDisplay).toBeTruthy();
+      });
+    });
+
+    ['arrow'].forEach((groupType) => {
+      fit(`should return false for groupType = '${groupType}'`, () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        
+        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [
+            {
+              groupType: groupType,
+            },
+          ],
+        });
+        
+        component.ngOnInit();
+        fixture.detectChanges();
+        const canDisplay = component.canDisplayAreaAndPerimeter();
+
+        expect(canDisplay).toBeFalsy();
+      });
+    });
+  });
 });
