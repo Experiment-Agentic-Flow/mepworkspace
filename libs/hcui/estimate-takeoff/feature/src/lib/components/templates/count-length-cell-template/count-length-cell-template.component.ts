@@ -17,18 +17,33 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     super();
   }
 
-  getCountOrLength(cellData) {
+  getCellText(cellData) {
     this.quantityToDisplay = null;
     const measureType = cellData.data.measureType;
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
 
-    if (measureType === ItemMeasureType.Count && columnName === 'count') {
-      this.quantityToDisplay = quantity;
-    } else if (measureType === ItemMeasureType.Length && columnName === 'length') {
+    if (
+      (measureType === ItemMeasureType.Count && columnName === 'count') ||
+      (measureType === ItemMeasureType.Length && columnName === 'length')
+    ) {
       this.quantityToDisplay = quantity;
     }
 
     return this.quantityToDisplay;
+  }
+
+  showAnnotation(cellData) {
+    const measureType = cellData.data.measureType;
+    const columnName = cellData.column.name;
+
+    if (
+      (measureType === ItemMeasureType.Count && columnName === 'length') ||
+      (measureType === ItemMeasureType.Length && columnName === 'count')
+    ) {
+      return false;
+    }
+
+    return true;
   }
 }
