@@ -52,6 +52,13 @@ describe('TakeoffSearchComponent', () => {
     })
   );
 
+  beforeEach(() => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isLengthCountAssembliesEnabled$ = of(false);
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ });
+  });
+
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
