@@ -29,8 +29,6 @@ import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer'
   providedIn: 'root',
 })
 export class EstimateLineItemService {
-  headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   auditTrailDataSource: DataSource;
 
   isCustomItemSubmitted$: Observable<boolean>;
@@ -52,9 +50,8 @@ export class EstimateLineItemService {
 
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
-      formData,
-      this.headers
-    );
+      formData
+      );
   }
 
   calculateAssemblyPriceLabor(
@@ -76,7 +73,7 @@ export class EstimateLineItemService {
     };
 
     const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request, this.headers);
+    return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
@@ -87,8 +84,7 @@ export class EstimateLineItemService {
 
     return this.httpClient.put(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      formData,
-      this.headers
+      formData
     );
   }
 
@@ -106,29 +102,25 @@ export class EstimateLineItemService {
 
     return this.httpClient.put(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
-      request,
-      this.headers
+      request
     );
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
     if (sizeString != null) {
       return this.httpClient.get<number>(
-        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`,
-        this.headers
-      );
+        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`
+      )
     }
     return this.httpClient.get<number>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`,
-      this.headers
-    );
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
+    )
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
     const formData = new FormData();
     formData.append('key', estimateLineItemId);
     const httpOptions = {
-      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
       body: formData,
     };
 
@@ -231,8 +223,7 @@ export class EstimateLineItemService {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
-        `&assemblyLineItemId=${assemblyLineItemId}`,
-      this.headers
+        `&assemblyLineItemId=${assemblyLineItemId}`
     );
   }
 
@@ -242,16 +233,14 @@ export class EstimateLineItemService {
 
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/duplicate`,
-      formData,
-      this.headers
+      formData
     );
   }
 
   createMultipleEstimateLineItems(estimateLineItems: EstimateLineItem[]) {
     return this.httpClient.post<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      estimateLineItems,
-      this.headers
+      estimateLineItems
     );
   }
 

@@ -17,8 +17,7 @@ export class UserSettingsService {
   ) { }
 
   getUserAppAndCustomerData(): Observable<UserAppData> {
-    const headers = new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId).set("No-Toast-On-Error" , "true");
-    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { headers });
+    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata');
   }
 
   saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {
@@ -27,7 +26,7 @@ export class UserSettingsService {
       .pipe(catchError(error => this.handleError('save User App & Customer Data', error)));
   }
 
-  private handleError(operation, error): Observable<any> {    
+  private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);

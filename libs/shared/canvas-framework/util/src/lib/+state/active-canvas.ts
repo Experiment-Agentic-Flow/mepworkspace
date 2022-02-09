@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
-import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
@@ -92,6 +92,8 @@ export default class ActiveCanvas {
   static adderValue = 0;
   static isInAdderMode = false;
   static isElevationMode = false;
+
+  static manualAlignStep: ManualAlignStep = null;
 
   static groupMode = true;
   static nextLinkedView: any = null;

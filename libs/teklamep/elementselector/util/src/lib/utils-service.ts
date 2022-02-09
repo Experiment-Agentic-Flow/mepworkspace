@@ -167,9 +167,15 @@ export class UtilsService {
     sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
 
     if (valueToAdd !== this.noPropValue) {
-      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
+      let measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
+      
+      if (!isNaN(valueToAdd) && selectableProperty.propertyName.includes('diameter')) {
+        displayValue += ' mm';
+        measureUnitToAdd = MeasureUnit.mm;
+      }
+
       return {
         value: valueToAdd,
         displayValue,

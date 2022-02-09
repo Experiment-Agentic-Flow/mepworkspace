@@ -25,6 +25,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
+  enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
@@ -85,12 +86,18 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
+    this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked) 
+    );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
+    );
+    this.enableStyles$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
     );
     this.enableLayers$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
@@ -112,7 +119,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       pluck('showVerticalLength'));
     this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showPointText'));
-
+  
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if(stylesEnabled) {

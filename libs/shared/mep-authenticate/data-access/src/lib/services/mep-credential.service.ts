@@ -64,9 +64,7 @@ export class MepCredentialService {
   }
 
   public refreshToken(token: string): Observable<SessionToken> {
-    return this.http.post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, null, {
-      headers: { 'No-Toast-On-Error': 'true' },
-    });
+    return this.http.post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, null);
   }
 
   private handleError() {
