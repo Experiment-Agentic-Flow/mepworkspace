@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CardModel, ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Component({
@@ -14,7 +14,7 @@ export class LandingPageComponent implements OnInit {
   cardModel: CardModel;
   projectDetails: ProjectDetailsModel;
 
-  constructor(private route: ActivatedRoute, private projectsFacade: ProjectsFacade) {}
+  constructor(private route: ActivatedRoute, private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit() {
     this.route.paramMap.subscribe((pMap) => {
