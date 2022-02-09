@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/utils/pipes/virtual-array",
+  "sourceRoot": "libs/teklamep/shared/utils/pipes/virtual-array/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.lib.json",
+          "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/pipes/virtual-array/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/utils/pipes/virtual-array/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/utils/pipes/virtual-array/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-utils-pipes-virtual-array"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/distributor/pricing/data-access",
+  "sourceRoot": "libs/shared/content/distributor/pricing/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content/distributor/pricing/data-access/tsconfig.lib.json",
+          "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/pricing/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/distributor/pricing/data-access/src/test.ts",
+        "tsConfig": "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/distributor/pricing/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-distributor-pricing-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

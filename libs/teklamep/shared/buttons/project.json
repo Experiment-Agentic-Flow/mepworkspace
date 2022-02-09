@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/buttons",
+  "sourceRoot": "libs/teklamep/shared/buttons/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/buttons/tsconfig.lib.json",
+          "libs/teklamep/shared/buttons/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/buttons/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/buttons/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/buttons/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/buttons/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/teklamep-shared-buttons"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}
