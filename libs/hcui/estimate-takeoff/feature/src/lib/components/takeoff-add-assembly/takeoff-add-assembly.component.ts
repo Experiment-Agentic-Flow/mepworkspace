@@ -79,7 +79,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => item !== undefined),
+        filter((item) => item != null),
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {

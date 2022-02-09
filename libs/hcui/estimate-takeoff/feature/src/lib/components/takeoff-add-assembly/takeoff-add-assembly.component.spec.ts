@@ -23,7 +23,7 @@ describe('TakeoffAddAssemblyComponent', () => {
   const translocoPipeStub = <any>{ transform() {} };
 
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
-    selectedLineItem$: of(),
+    selectedLineItem$: of(null),
     clearSelectedLineItem() {},
     updateSelectedLineItemDescription() {}
   });
