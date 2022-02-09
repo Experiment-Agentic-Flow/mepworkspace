@@ -23,7 +23,7 @@ export class NewLayerComponent implements OnInit {
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
-      name: [this.layer?.nodeName ?? '', [Validators.required, Validators.pattern(/^(\s+\S+\s*)*(?!\s).*$/)]],
+      name: [this.layer?.nodeName ?? '', [Validators.required]],
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;

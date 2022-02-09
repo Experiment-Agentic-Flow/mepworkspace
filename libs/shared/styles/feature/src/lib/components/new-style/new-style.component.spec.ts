@@ -151,32 +151,6 @@ describe('NewStyleComponent', () => {
       expect(component.createStyleForm.invalid).toEqual(false);
       expect(expectedSpy).toHaveBeenCalled();
     });
-
-    it('should not call createStyle if form required field contains only blank spaces', () => {
-
-      const style: Style = <any>{
-        name: '   ',
-        pointStyle: 1,
-        strokeWidth: 2,
-        highlighterWidth: 20,
-        linePattern: 'solid',
-        pointSize: 3,
-        pointText: 'test',
-        transparency: 0,
-        lineColor: '#002D5B'
-      };
-
-      component.createStyleForm.patchValue(style);
-  
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'createStyle');
-  
-      fixture.detectChanges();
-      component.onCreateOrEditStyle();
-  
-      expect(component.createStyleForm.invalid).toBeTruthy();
-      expect(expectedSpy).not.toHaveBeenCalled();
-    });
   
   });
 
