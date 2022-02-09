@@ -98,6 +98,7 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   arrowLine = 'arrow',
   calibrationLine = 'calibrationLine',
   connectedPolygon = 'connectedPolygon',
+  areaAnnotation = 'areaAnnotation',
   dimensionLine = 'dimensionLine',
   linkedView = 'linkedView',
   rectangleWorkspace = 'rectangleWorkspace',
