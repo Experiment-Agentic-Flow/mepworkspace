@@ -47,6 +47,7 @@ export class CreateJobHelper {
 
   public async CreateNewJobWithScaledDrawing(drawingName, drawingScale, view) {
     const estimate = await this.LoginCreateNewLiveCountJobUploadDrawing(drawingName);
+    await browser.sleep(10000);
     await new LeftHandMenuPage().ClickTakeoffLink();
     await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(drawingScale);
     await new CanvasNavigationToolbarPage().ClickCanvasNavigationToolbarButton(view);
