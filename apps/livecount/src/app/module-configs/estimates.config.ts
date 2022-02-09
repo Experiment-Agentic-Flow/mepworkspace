@@ -7,4 +7,5 @@ export const estimatesConfig: HcuiEstimatesConfig = {
   drawingsURI: environment.drawingsURI,
   systemURI: environment.systemURI,
   takeoffV2_URI: 'environment.takeoffV2_URI',
+  applicationId: environment.applicationId,
 };

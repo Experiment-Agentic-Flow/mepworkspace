@@ -83,7 +83,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       {
         ...defaultSecondaryButtonToolbarItem,
-        id: 'createEstimate',
+        id: 'createEstimateFromProjectsPage',
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();

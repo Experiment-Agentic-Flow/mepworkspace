@@ -11,11 +11,15 @@
   *ngIf="!isInManualAlignMode">
 </mep-auto-align-complete-toast>
 
-<mep-begin-manual-align-toast 
+<mep-manual-align-toast 
   *ngIf="isInManualAlignMode"
+  [manualAlignStep]="manualAlignStep"
+  [isNextBtnEnabledStep1]="isNextBtnEnabledStep1"
+  [isNextBtnEnabledStep2]="isNextBtnEnabledStep2"
   (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
-  [enableNextBtn]="annotations.length > 1">
-</mep-begin-manual-align-toast>
+  (activateStep2)="onActivateStep2ManualAlignMode()"
+  >
+</mep-manual-align-toast>
 
 <div id="takeoffMasterContainer" 
   [ngClass]="{
