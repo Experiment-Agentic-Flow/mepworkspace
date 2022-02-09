@@ -2,7 +2,8 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angu
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Subject } from 'rxjs';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
+import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -17,6 +18,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
+  @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
 
   estimateLineItem: EstimateLineItem;
   private unsubscribe = new Subject();
@@ -36,12 +38,23 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => item != undefined),
+        filter((item) => item !== undefined),
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
         this.showBusy = false;
         this.estimateLineItem = lineItem;
+      });
+
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        take(1)
+      )
+      .subscribe((lineItem) => {
+        this.componentReady.emit({
+          estimateLineItem: lineItem,
+        });
       });
   }
 
