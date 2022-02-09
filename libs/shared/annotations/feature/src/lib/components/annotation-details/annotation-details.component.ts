@@ -145,4 +145,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       this.updateNoteTextValue.next(event);
     }
   }
+
+  canDisplayAreaAndPerimeter() {
+    const groupType = this.annotationGroupDetails?.annotations[0].groupType;
+    return (
+      groupType === 'circle' ||
+      groupType === 'rectangle' ||
+      groupType === 'connectedPolygon' ||
+      groupType === 'areaAnnotation'
+    );
+  }
 }
