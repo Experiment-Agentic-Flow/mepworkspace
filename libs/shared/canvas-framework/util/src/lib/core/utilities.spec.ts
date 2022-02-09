@@ -81,12 +81,12 @@ describe('Utilities', () => {
     });
   });
 
-  describe('getObjectGroupCounts()', function () {
+  describe('getQuantities()', function () {
     it(`Should only add an annotation to the countedLength if
       length > 0
       groupType is not equal to pointGroup
       counted is true`, function () {
-      const groupCount = Utilities.getObjectGroupCounts([
+      const groupCount = Utilities.getQuantities([
         {groupType: 'connectedLine', type: "testline", length: -1, counted: true},
         {groupType: 'connectedLine', type: "testline", length: 1, counted: true},
         {groupType: 'pointGroup', type: "testline", length: 10, counted: true},
@@ -102,7 +102,7 @@ describe('Utilities', () => {
       length > 0
       groupType is not equal to pointGroup
       counted is true`, function () {
-      const groupCount = Utilities.getObjectGroupCounts([
+      const groupCount = Utilities.getQuantities([
         {groupType: 'connectedLine', type: "testline", length: 100, counted: true},
         {groupType: 'connectedLine', type: "circle", length: 1, counted: true}
       ]);

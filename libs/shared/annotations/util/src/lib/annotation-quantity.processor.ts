@@ -8,11 +8,11 @@ const TYPE = AnnotationsConstants.TYPE;
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  getAnnotationGroupCounts(annotationGroup: AnnotationGroup) {
-    // TODO: implement me
+  getGroupQuantities(annotationGroup: AnnotationGroup) {
+    return this.getQuantities(annotationGroup.annotations);
   }
 
-  getObjectGroupCounts(group: Annotation[]) {
+  getQuantities(annotations: Annotation[]) {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -22,11 +22,11 @@ export class AnnotationQuantityProcessor {
     let hasAdders = false;
     const adderCounts: number[] = [];
     let i = 0;
-    group = _.sortBy(group, 'ordinal'); //always count groups in an ordinal order
-    for (let obj in group) {
-      if (group.hasOwnProperty(obj)) {
+    annotations = _.sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
+    for (let obj in annotations) {
+      if (annotations.hasOwnProperty(obj)) {
         i++;
-        const thisObject = group[obj];
+        const thisObject = annotations[obj];
         const hasLength = thisObject.length && thisObject.length > 0;
         let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
 
@@ -52,8 +52,8 @@ export class AnnotationQuantityProcessor {
             thisObject.elevation !== null
           ) {
             let delta = 0;
-            if (group.length > 2 && i >= 2) {
-              delta = Math.abs(thisObject.elevation - group[i - 2].elevation);
+            if (annotations.length > 2 && i >= 2) {
+              delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
             } else {
               // first point elevation doesn't get added
             }

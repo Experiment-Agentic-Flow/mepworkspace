@@ -136,7 +136,7 @@ export default class DataSerializer {
 
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
     let objects = [];
-    const groupCount = this.annotationQuantityProcessor.getObjectGroupCounts(groupedAnnotations);
+    const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {

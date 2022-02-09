@@ -15,7 +15,6 @@ export class NotificationsSender implements OnDestroy {
 
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade
   ) {}
@@ -56,8 +55,7 @@ export class NotificationsSender implements OnDestroy {
         const uom = activeDrawingScale.drawingUoM.abbreviation;
         const drawingId = group.drawingId;
 
-        const annotations = this.annotationSerializer.ungroup(group); // TODO: use getAnnotationGroupCounts
-        const quantity = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        const quantity = this.annotationQuantityProcessor.getGroupQuantities(group);
 
         return {
           action: NOTIFICATION_COMMANDS.updateTakeoffData,

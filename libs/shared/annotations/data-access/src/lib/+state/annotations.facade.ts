@@ -20,8 +20,7 @@ export class AnnotationsFacade {
         return undefined;
       }
 
-      const annotations = this.annotationSerializer.ungroup(group);
-      const { countedLength, countedCount } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
 
       const isLengthBased = group.measureType === 'length';
       return isLengthBased ? countedLength : countedCount;
@@ -40,8 +39,7 @@ export class AnnotationsFacade {
     map((group) => {
       const groupType = group?.annotations[0].groupType;
       if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
-        const annotations = this.annotationSerializer.ungroup(group);
-        const { countedLength } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(group);
         return parseFloat(countedLength.toFixed(2));
       }
     })
@@ -49,8 +47,7 @@ export class AnnotationsFacade {
   annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((group) => {
       if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
-        const annotations = this.annotationSerializer.ungroup(group);
-        const { countedCount, totalCount } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
         return {
           counted: countedCount,
           totalCount,
@@ -61,8 +58,7 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((group) => {
       if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-        const annotations = this.annotationSerializer.ungroup(group);
-        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
+        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
         return { countedSegments, totalCount: totalSegments };
       }
       return { countedSegments: 0, totalCount: 0 };
@@ -83,7 +79,6 @@ export class AnnotationsFacade {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationSerializer: AnnotationSerializer,
     private store: Store<AnnotationsPartialState>
   ) {}
 

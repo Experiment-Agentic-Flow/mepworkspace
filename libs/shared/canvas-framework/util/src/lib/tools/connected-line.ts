@@ -368,7 +368,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       ActiveCanvas.isElevationMode = false;
 
       //count the final group of objects for saving
-      const groupCount = this.annotationQuantityProcessor.getObjectGroupCounts(this.objectsToSave);
+      const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
       let drawingCounts = [];
       if (ActiveTool.tool.drawingCounts) {
         drawingCounts = ActiveTool.tool.drawingCounts;
