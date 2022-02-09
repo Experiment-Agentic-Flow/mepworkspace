@@ -28,8 +28,8 @@ import {
   ProjectsEffects,
   projectsReducer,
   PROJECTS_FEATURE_KEY,
-  SharedProjectsDataAccessModule,
 } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProcurementProjectsDataAccessModule } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -131,13 +131,9 @@ import { ApierrorComponent } from './apierror/apierror.component';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    SharedProjectsDataAccessModule,
+    CxuiProcurementProjectsDataAccessModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     CxuiProcurementProjectsFeatureModule,
-    StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, {
-      initialState: projectsInitialState,
-    }),
-    EffectsModule.forFeature([ProjectsEffects]),
   ],
 
   bootstrap: [AppComponent],

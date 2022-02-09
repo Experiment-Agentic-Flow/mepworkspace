@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+
 import { MockService } from 'ng-mocks';
 import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
 import { of } from 'rxjs';
@@ -33,7 +34,7 @@ describe('LandingPageComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const projectsFacadeStub = MockService(ProjectsFacade, {
+      const projectsFacadeStub = MockService(CxuiProjectsFacade, {
         get selectedProject$() {
           return <any>of();
         },
@@ -51,7 +52,7 @@ describe('LandingPageComponent', () => {
         providers: [
           { provide: ActivatedRoute, useValue: activatedRouteMock },
           {
-            provide: ProjectsFacade,
+            provide: CxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
         ],
@@ -92,7 +93,7 @@ describe('LandingPageComponent', () => {
           return 'test123';
         },
       });
-      const projectsFacadeSub = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
