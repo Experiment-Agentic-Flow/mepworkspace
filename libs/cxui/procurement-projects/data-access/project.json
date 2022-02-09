@@ -2,7 +2,7 @@
   "projectType": "library",
   "root": "libs/cxui/procurement-projects/data-access",
   "sourceRoot": "libs/cxui/procurement-projects/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-devkit/build-angular:tslint",
