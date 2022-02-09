@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/drawings/data-access",
+  "sourceRoot": "libs/shared/drawings/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/drawings/data-access/tsconfig.lib.json",
+          "libs/shared/drawings/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/drawings/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/drawings/data-access/src/test.ts",
+        "tsConfig": "libs/shared/drawings/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/drawings/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-drawings-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
