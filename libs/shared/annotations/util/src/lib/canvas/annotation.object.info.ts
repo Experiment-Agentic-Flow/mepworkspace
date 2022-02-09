@@ -103,12 +103,7 @@ export class AnnotationObjectInfo {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
-
-    // Prevent user from splitting linked annotations until that functionality is implemented
-    if (AnnotationObjectInfo.prototype.isLinked(obj)) {
-      return false;
-    }
-
+    
     if (this.haveMultipageLink(group)) {
       return false;
     }
