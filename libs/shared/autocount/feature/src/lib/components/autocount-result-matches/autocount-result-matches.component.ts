@@ -15,7 +15,6 @@ export class AutocountResultMatchesComponent {
   @Input() searchId: string;
   @Input() subSearchId?: string;
   @Input() matches: MatchExtended[];
-  @Input() drawingRotation: number;
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
   @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
 

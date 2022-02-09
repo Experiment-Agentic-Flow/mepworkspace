@@ -239,8 +239,7 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"
-  [drawingRotation] = "activeDrawing.rotation"
+  [isOpen]="isAutoCountPanelOpen"  
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"

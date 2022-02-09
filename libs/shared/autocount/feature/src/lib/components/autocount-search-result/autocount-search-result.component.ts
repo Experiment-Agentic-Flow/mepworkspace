@@ -106,7 +106,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           patternY: match.centerY,
         },
       ] as PatternSearchArea[];
-      this.cropImageService.getDataUrls(patternSearchAreaArray, this.searchResult.url, 100).then((item) => {
+      this.cropImageService.getDataUrls(patternSearchAreaArray, this.searchResult.url, 100, this.drawingRotation).then((item) => {
         match.imgDataURL = item[0];
       });
     });
