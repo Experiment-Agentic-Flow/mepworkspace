@@ -25,13 +25,11 @@ export class NotificationsSender implements OnDestroy {
 
   initialize(sendMessageCallback: (message: NotificationMessage) => void) {
     this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
-      annotationGroupIds.forEach((groupId) => {
-        this.getTakeoffData(groupId)
-          .pipe(filter((data) => Boolean(data)))
-          .subscribe((data) => {
-            sendMessageCallback(data);
-          });
-      });
+      this.getTakeoffData(annotationGroupIds)
+        .pipe(filter((data) => Boolean(data)))
+        .subscribe((data) => {
+          sendMessageCallback(data);
+        });
     });
 
     this.drawingsFacade.selectedId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
@@ -42,42 +40,41 @@ export class NotificationsSender implements OnDestroy {
     });
   }
 
-  private getTakeoffData(groupId: string): Observable<NotificationMessage> {
+  private getTakeoffData(groupIds: string[]): Observable<NotificationMessage> {
     return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
-        const group = annotationGroups.find((x) => x.id === groupId);
-        const takeoffId = group?.estimateLineItemId;
-        if (!takeoffId) {
+        const takeoffIds = annotationGroups
+          .filter((x) => groupIds.includes(x.id) && x.estimateLineItemId)
+          .map((x) => x.estimateLineItemId);
+        if (takeoffIds.length < 1) {
           return;
         }
 
         const uom = activeDrawingScale.drawingUoM.abbreviation;
-        const drawingId = group.drawingId;
+        const drawingId = annotationGroups[0].drawingId;
 
-        const quantity = this.annotationQuantityProcessor.getGroupQuantities(group);
+        const counts = takeoffIds.map((takeoffId) => {
+          const measurements = annotationGroups
+            .filter((x) => x.estimateLineItemId === takeoffId)
+            .map((group) => {
+              const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
+              return {
+                measurementId: group.id,
+                pointCount: qty.countedCount,
+                segmentCount: qty.countedSegments,
+                length: qty.countedLength,
+                uom: uom,
+                area: 0,
+              };
+            });
+
+          return { takeoffId, measurements };
+        });
 
         return {
           action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: {
-            counts: [
-              {
-                takeoffId, // TODO: send multiple takeoffId at a time
-                measurements: [
-                  // TODO: send multiple measurements for the same takeoffId
-                  {
-                    measurementId: group.id,
-                    pointCount: quantity.countedCount,
-                    segmentCount: quantity.countedSegments,
-                    length: quantity.countedLength,
-                    uom: uom,
-                    area: 0,
-                  },
-                ],
-              },
-            ],
-            drawingId,
-          },
+          actionParams: { counts, drawingId },
         };
       })
     );
