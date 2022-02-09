@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, map, switchMap, take } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -10,6 +10,8 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
@@ -19,14 +21,20 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   constructor(
     private discoverySearchService: DiscoverySearchService,
     discoveryContentSearchAdapter: DiscoverySearchAdapter,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
   ) {
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
-        take(1)
-      )
-      .subscribe(() => {
+    combineLatest([
+      this.translocoService.events$.pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
+      ),
+      this.licenseFacade.flagsLoaded$.pipe(
+        filter(Boolean),
+        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$)
+      ),
+    ])
+      .pipe(take(1))
+      .subscribe(([_, isPriceLabourUnitEnabled]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
@@ -34,7 +42,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                columnDefinitions: this.getGridColumns(isPriceLabourUnitEnabled),
               },
             },
           },
@@ -64,7 +72,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
     return [
       {
         dataField: 'usCatalogueNumber',
@@ -110,7 +118,9 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       },
       {
         dataField: 'pricePerUnit',
-        caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
+        caption: this.translocoService.translate(
+          `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
+        ),
         cellTextAlign: 'left',
         allowSorting: true,
       },
