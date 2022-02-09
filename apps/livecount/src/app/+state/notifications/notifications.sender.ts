@@ -2,8 +2,8 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 
@@ -27,7 +27,11 @@ export class NotificationsSender implements OnDestroy {
   initialize(sendMessageCallback: (message: NotificationMessage) => void) {
     this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
       annotationGroupIds.forEach((groupId) => {
-        this.updateTakeoffData(groupId, sendMessageCallback);
+        this.getTakeoffData(groupId)
+          .pipe(filter((data) => Boolean(data)))
+          .subscribe((data) => {
+            sendMessageCallback(data);
+          });
       });
     });
 
@@ -39,23 +43,23 @@ export class NotificationsSender implements OnDestroy {
     });
   }
 
-  private updateTakeoffData(groupId: string, sendMessageCallback: (message: NotificationMessage) => void) {
-    // TODO: return observable
-    return this.annotationsFacade.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
-      const group = annotationGroups.find((x) => x.id === groupId);
-      const takeoffId = group?.estimateLineItemId;
-      if (!takeoffId) {
-        return;
-      }
+  private getTakeoffData(groupId: string): Observable<NotificationMessage> {
+    return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
+      take(1),
+      map(([annotationGroups, activeDrawingScale]) => {
+        const group = annotationGroups.find((x) => x.id === groupId);
+        const takeoffId = group?.estimateLineItemId;
+        if (!takeoffId) {
+          return;
+        }
 
-      this.drawingsFacade.activeDrawingScale$.pipe(take(1)).subscribe((scale) => {
-        const uom = scale.drawingUoM.abbreviation;
+        const uom = activeDrawingScale.drawingUoM.abbreviation;
         const drawingId = group.drawingId;
 
         const annotations = this.annotationSerializer.ungroup(group); // TODO: use getAnnotationGroupCounts
         const quantity = this.annotationQuantityProcessor.getObjectGroupCounts(annotations);
 
-        sendMessageCallback({
+        return {
           action: NOTIFICATION_COMMANDS.updateTakeoffData,
           actionParams: {
             counts: [
@@ -76,8 +80,8 @@ export class NotificationsSender implements OnDestroy {
             ],
             drawingId,
           },
-        });
-      });
-    });
+        };
+      })
+    );
   }
 }
