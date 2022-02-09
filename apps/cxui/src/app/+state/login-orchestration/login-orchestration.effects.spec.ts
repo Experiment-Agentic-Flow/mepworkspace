@@ -6,7 +6,7 @@ import { hot } from 'jasmine-marbles';
 
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, SessionAcquired, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
