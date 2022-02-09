@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/drawings/model",
+  "sourceRoot": "libs/shared/drawings/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/drawings/model/tsconfig.lib.json", "libs/shared/drawings/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/drawings/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/drawings/model/src/test.ts",
+        "tsConfig": "libs/shared/drawings/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/drawings/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-drawings-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

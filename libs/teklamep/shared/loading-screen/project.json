@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/loading-screen",
+  "sourceRoot": "libs/teklamep/shared/loading-screen/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/loading-screen/tsconfig.lib.json",
+          "libs/teklamep/shared/loading-screen/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/loading-screen/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/loading-screen/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/loading-screen/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/teklamep-shared-loading-screen"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

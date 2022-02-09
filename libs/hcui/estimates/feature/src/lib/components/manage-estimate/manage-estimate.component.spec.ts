@@ -930,6 +930,27 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
+    describe('Project select dropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.isPopUpVisible = true;
+        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'mapViewModelToFormFields');
+        spyOn(component, 'setAllowedIndustryForUpdate');
+
+        fixture.detectChanges();
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const contentContainer: any = popupInstance.instance.content().parentElement;
+
+        expect(contentContainer.style.overflow).toEqual('visible');
+      });
+    });
+
     describe('onSubmit', () => {
       it('should set isOnSubmit to true', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);

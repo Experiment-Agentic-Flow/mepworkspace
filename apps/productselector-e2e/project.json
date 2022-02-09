@@ -1,0 +1,35 @@
+{
+  "root": "apps/productselector-e2e",
+  "sourceRoot": "apps/productselector-e2e/src",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/productselector-e2e/protractor-local.conf.js",
+        "devServerTarget": "productselector:serve"
+      },
+      "configurations": {
+        "production": {
+          "protractorConfig": "apps/productselector-e2e/protractor-prod.conf.js",
+          "devServerTarget": "productselector:serve:production-e2e"
+        },
+        "dev": {
+          "protractorConfig": "apps/productselector-e2e/protractor-dev.conf.js",
+          "devServerTarget": "productselector:serve:dev-e2e"
+        },
+        "stg": {
+          "protractorConfig": "apps/productselector-e2e/protractor-stg.conf.js",
+          "devServerTarget": "productselector:serve:stg-e2e"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": "apps/productselector-e2e/tsconfig.e2e.json"
+      }
+    }
+  },
+  "tags": []
+}
