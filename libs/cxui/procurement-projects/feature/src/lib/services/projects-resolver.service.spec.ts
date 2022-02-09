@@ -7,7 +7,8 @@ import { MockService } from 'ng-mocks';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import { StateService } from '@hcworkspace/shared/projects/feature';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -38,7 +39,7 @@ describe('ProjectsResolverService', () => {
           useFactory: () => MockService(ProjectSharedFeatureStateServiceInterface, stateServiceStub),
         },
         { provide: Store, useFactory: () => storeStub },
-        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
+        { provide: CxuiProjectsFacade, useFactory: () => MockService(CxuiProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
       ],
     });
@@ -50,7 +51,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const projectsFacade = TestBed.inject(CxuiProjectsFacade);
     const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
 
@@ -63,7 +64,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('null license', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const projectsFacade = TestBed.inject(CxuiProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
 
