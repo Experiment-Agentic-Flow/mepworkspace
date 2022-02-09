@@ -10,6 +10,8 @@ describe('Calculate', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     spyOn(ActiveCanvas.polygonAreaText, 'set');
     spyOn(ActiveCanvas.polygonLengthText, 'set');
+
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
   });
 
   let polygon;
@@ -136,4 +138,241 @@ describe('Calculate', () => {
       expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
   });
+
+  describe('is90DegreesRotation', () => {
+    [ -270, -90, 90, 270].forEach((value) => {
+      it(`should return true for ${value}`, () => {
+        expect(Calculate.is90DegreesRotation(value)).toEqual(true);
+      });
+    });
+
+    [-360, -180, 0, 180, 360].forEach((value) => {
+      it(`should return false for ${value}`, () => {
+        expect(Calculate.is90DegreesRotation(value)).toEqual(false);
+      });
+    });
+  });
+
+  describe('getCanvasCoordsFromPatternCoords', () => {
+    let calcCoords;
+    beforeEach(() => {
+      const imgCoordinates = <any>{
+        tl: {
+          x: 10,
+          y: 20,
+        },
+        br: {
+          x: 30,
+          y: 40,
+        },
+        bl: {
+          x: 50,
+          y: 60,
+        },
+        tr: {
+          x: 70,
+          y: 80,
+        },
+      };
+      calcCoords = jasmine.createSpy('calcCoords').and.returnValue(imgCoordinates);
+    });
+
+    it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is not rotated', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        angle: 0
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+
+      expect(result).toEqual({ x: -1859.6, y: 1508.6 });
+    });
+
+    it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is rotated with 90 degrees', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        angle: 90
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+
+      expect(result).toEqual({ x: 2057.4, y: -1273.6 });
+    });
+
+    it('should calculate canvas top and left coordinates from pattern if origin is not center', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'left',
+        originY: 'left',
+        angle: 0
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
+
+      expect(result.x).toBeCloseTo(156.4);
+      expect(result.y).toBeCloseTo(2948.6);
+    });
+
+  });
+
+  describe('getPatternCoordsFromCanvasCoords', () => {
+    let calcCoords;
+    beforeEach(() => {
+      const imgCoordinates = <any>{
+        tl: {
+          x: 10,
+          y: 20,
+        },
+        br: {
+          x: 30,
+          y: 40,
+        },
+        bl: {
+          x: 50,
+          y: 60,
+        },
+        tr: {
+          x: 70,
+          y: 80,
+        },
+      };
+      calcCoords = jasmine.createSpy('calcCoords').and.returnValue(imgCoordinates);
+    });
+
+    it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is not rotated', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        angle: 0
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+
+      expect(result).toEqual({ x: 2931.25, y: 2351.5625 });
+    });
+
+    it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is rotated with 90 degrees', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        angle: 90
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+
+      expect(result).toEqual({ x: 2015.625, y: -3189.0625 });
+    });
+
+    it('should calculate pattern top and left coordinates form canvas coords if origin is not center', () => {
+      const backgroundImage = {
+        calcCoords,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'left',
+        originY: 'left',
+        angle: 0
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
+
+      expect(result).toEqual({ x: -218.75, y: 4601.5625 });
+    });
+
+  });
+
+  describe('determineTopLeft', ()=> {
+    let imgCoordinates;
+    beforeEach(() => {
+      imgCoordinates = <any> {
+       tl: {
+         x:10,
+         y:20,
+       },
+       br: {
+         x:30,
+         y:40,
+       },
+       bl: {
+         x:50,
+         y:60,
+       },
+       tr: {
+         x: 70,
+         y:80
+       }
+      }       
+    });
+
+    [0, 360].forEach((value) => {
+      it(`should return top left position if rotation is ${value}`, () => {
+        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
+        expect(coords.x).toEqual(imgCoordinates.tl.x);
+        expect(coords.y).toEqual(imgCoordinates.tl.y);
+      });
+    });
+
+    it(`should return bottom right position if rotation is 180`, () => {
+      const coords = Calculate.determineTopLeft(imgCoordinates, 180, 180);
+      expect(coords.x).toEqual(imgCoordinates.br.x);
+      expect(coords.y).toEqual(imgCoordinates.br.y);
+    });
+
+    [90, 450, 810, 1170, -270, -630, -990, -1350].forEach((value) => {
+      it(`should return bottom left position if rotation is ${value}`, () => {
+        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
+        expect(coords.x).toEqual(imgCoordinates.bl.x);
+        expect(coords.y).toEqual(imgCoordinates.bl.y);
+      });
+    });
+
+    [-90, 270].forEach((value) => {
+      it(`should return top right position if rotation is ${value}`, () => {
+        const coords = Calculate.determineTopLeft(imgCoordinates, value, value);
+        expect(coords.x).toEqual(imgCoordinates.tr.x);
+        expect(coords.y).toEqual(imgCoordinates.tr.y);
+      });
+    });
+
+    it(`should return top left position if rotation is not multiple of 90`, () => {
+      const coords = Calculate.determineTopLeft(imgCoordinates, 15, 15);
+      expect(coords.x).toEqual(imgCoordinates.tl.x);
+      expect(coords.y).toEqual(imgCoordinates.tl.y);
+    });
+
+  }) 
+
 });

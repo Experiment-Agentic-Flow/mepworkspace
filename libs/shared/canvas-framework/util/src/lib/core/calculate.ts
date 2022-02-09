@@ -405,7 +405,7 @@ export default class Calculate {
     }
   }
 
-  public static calculateTopLeftForMatch(patternX: number, patternY: number) {
+  public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
