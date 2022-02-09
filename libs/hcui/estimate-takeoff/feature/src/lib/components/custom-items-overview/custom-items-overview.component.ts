@@ -179,10 +179,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onReplacementSuccess() {
     this.customItemGrid.clearRowSelection();
-    this.refreshCustomItemGrid();
-  }
-
-  refreshCustomItemGrid() {
     this.customItemGrid.refreshGrid();
   }
 }
