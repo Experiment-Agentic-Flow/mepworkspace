@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/content-providers/model",
+  "sourceRoot": "libs/hcui/content-providers/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/content-providers/model/tsconfig.lib.json",
+          "libs/hcui/content-providers/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/content-providers/model/src/test.ts",
+        "tsConfig": "libs/hcui/content-providers/model/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/content-providers/model/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-content-providers-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:model"]
+}

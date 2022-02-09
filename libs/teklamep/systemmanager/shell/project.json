@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/systemmanager/shell",
+  "sourceRoot": "libs/teklamep/systemmanager/shell/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/systemmanager/shell/tsconfig.lib.json",
+          "libs/teklamep/systemmanager/shell/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/shell/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/systemmanager/shell/src/test.ts",
+        "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/teklamep-systemmanager-shell"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

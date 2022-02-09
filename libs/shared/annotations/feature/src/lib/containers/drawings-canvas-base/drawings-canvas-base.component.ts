@@ -27,6 +27,7 @@ import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from 
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
+  AnnotationSplitProcessor,
   CanvasManager,
   DeletePreventedCallbackData,
   SaveWorkspaceCallbackData,
@@ -109,6 +110,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isMergeToastShown = false;
+  isSplitToastShown = false;
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
@@ -187,7 +189,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationSplitProcessor: AnnotationSplitProcessor
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -227,11 +230,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.annotationGroups$,
       this.scalesService.scales$,
       this.stateService.selectedDrawing$,
+      this.multiPageRunInprogress$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([annotations, scales, drawing]) => {
-        if (annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+      map(([annotations, scales, drawing, isMultiPageRun]) => { 
+        if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);    
         }
         return scales;
       })
@@ -320,7 +324,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
-        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId) {
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {    
           const connectedLineTool = this.toolsProvider.connectedLine;
           connectedLineTool.tool['continuedRun'] = true;
           connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
@@ -473,8 +477,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.currentMultiPageRunInfo$,
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing.id !== previousRunInfo?.revisionId
+      .subscribe(([selectedDrawing, previousRunInfo]) => {    
+        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
   }
 
@@ -858,6 +862,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.activateMergeModeCallback:
         this.onMergeModeActivated();
         break;
+      case CANVAS_CALLBACK.activateSplitModeCallback:
+        this.onSplitModeActivated();
+        break;
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
         break;
@@ -968,7 +975,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, objects: objects });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects) });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -991,7 +998,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       if (!isLinked) {
         annotationGroupSaveObjects.push({
-          annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects),
+          annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
           crudOperation: saveObject.crudOperation,
           actionType: actionType,
         });
@@ -1003,7 +1010,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getUnlinkedAnnotationObjectsAsAnnotationGroup(
+  private getAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[]
   ): AnnotationGroup {
     const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
@@ -1031,7 +1038,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return annotationGroup;
   }
 
-  private getLinkedAnnotationObjectsAsAnnotationGroup(
+  private getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ): { annotationGroup: AnnotationGroup; quantity: number } {
@@ -1054,7 +1061,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
+    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
@@ -1062,7 +1069,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ) {
-    const group = this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, groupCount);
+    const group = this.getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(objects, groupCount);
 
     if (!group) {
       return;
@@ -1218,6 +1225,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isMergeToastShown = false;
     this.canvasManager.cancelMerge();
   }
+
+  onSplitModeActivated(): void {
+    this.isSplitToastShown = true;
+  }
+  
+  onSplitModeCancelled(): void {
+    this.isSplitToastShown = false;
+    // ToDO: Implement cancel split functionality
+    // this.annotationSplitProcessor.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;

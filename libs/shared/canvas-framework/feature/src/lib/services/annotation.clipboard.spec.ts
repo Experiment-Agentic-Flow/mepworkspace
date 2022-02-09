@@ -373,6 +373,81 @@ describe('AnnotationClipboard', () => {
         expect(clipBoardObjects[2].ordinal).toEqual(3);
         expect(clipBoardObjects[2].groupId).toEqual(groupId);
       });
+
+      it('should select entire group for arrow', () => {
+        const groupId = 'groupId';
+
+        (fabricCanvasMock.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+          x: e.clientX,
+          y: e.clientY,
+        }));
+
+        let arrow = [
+          {
+            type: 'circle',
+            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            ordinal: 1,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          },
+          {
+            type: 'line',
+            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            ordinal: 2,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          },
+          {
+            type: 'triangle',
+            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            ordinal: 3,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          },
+        ];
+        spyResult.activeObject = arrow[0];
+
+        spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+        spyResult.CanvasManager.getObjectsByGroupId = arrow;
+
+        annotationClipboard.copy();
+
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+
+        const clipboard = annotationClipboard.getClipboard();
+        expect(clipboard.type).toEqual('group');
+
+        const clipBoardObjects = clipboard.getObjects();
+        expect(clipBoardObjects.length).toEqual(3);
+        expect(clipBoardObjects[0].type).toEqual('circle');
+        expect(clipBoardObjects[0].ordinal).toEqual(1);
+        expect(clipBoardObjects[0].groupId).toEqual(groupId);
+        expect(clipBoardObjects[1].type).toEqual('line');
+        expect(clipBoardObjects[1].ordinal).toEqual(2);
+        expect(clipBoardObjects[1].groupId).toEqual(groupId);
+        expect(clipBoardObjects[2].type).toEqual('triangle');
+        expect(clipBoardObjects[2].ordinal).toEqual(3);
+        expect(clipBoardObjects[2].groupId).toEqual(groupId);
+      });
     });
 
     it('should select all circles and lines between first and last selected circles for highlighterLine', () => {
@@ -1007,6 +1082,87 @@ describe('AnnotationClipboard', () => {
       expect(savedObjects[0].takeoffId).toBeFalsy();
       expect(savedObjects[1].takeoffId).toBeFalsy();
       expect(savedObjects[2].takeoffId).toBeFalsy();
+    });
+
+    it('should update connections for arrow', () => {
+      const groupId = 'groupId';
+
+      const line = {
+        id: 2,
+        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        ordinal: 2,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      };
+
+      const triangle = {
+        id: 3,
+        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        ordinal: 3,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        connectionIds: [
+          {
+            attach: 'start',
+            lineId: line.id,
+          },
+        ],
+      };
+
+      const circle = {
+        id: 1,
+        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        ordinal: 1,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        connectionIds: [
+          {
+            attach: 'end',
+            lineId: line.id,
+          },
+        ],
+      };
+
+      const arrowLine = [circle, line, triangle];
+
+      spyResult.activeObject = _.cloneDeep(arrowLine);
+      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(arrowLine);
+      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(arrowLine);
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      const clipboard = annotationClipboard.getClipboard();
+      expect(clipboard.type).toEqual('group');
+
+      const clipboardObjects = clipboard.getObjects();
+      expect(clipboardObjects.length).toEqual(3);
+
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+      const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+
+      expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+      expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
     });
   });
 

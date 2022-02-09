@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/distributor/management/model",
+  "sourceRoot": "libs/shared/content/distributor/management/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content/distributor/management/model/tsconfig.lib.json",
+          "libs/shared/content/distributor/management/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/distributor/management/model/src/test.ts",
+        "tsConfig": "libs/shared/content/distributor/management/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/distributor/management/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-distributor-management-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

@@ -1,4 +1,4 @@
-import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
+import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 
 export interface IItemManagerObject {
   id: string; //unique
@@ -12,15 +12,14 @@ export interface BreadCrumb {
 }
 
 export enum Origin {
-  ItemManager = "ItemManager",
-  FavoriteList = "FavoriteList",
+  ItemManager = 'ItemManager',
+  FavoriteList = 'FavoriteList',
 }
 
 export enum Discriminator {
   US = 'US',
-  UK = 'UK'
+  UK = 'UK',
 }
-
 
 export class ItemManagerObject implements IItemManagerObject {
   id: string;
@@ -47,7 +46,7 @@ export const initFolderInfo = {
   parentFolders: [],
   childFolders: [],
   isItemList: false,
-  partList: []
+  partList: [],
 };
 
 export interface PartViewModel {
@@ -55,8 +54,10 @@ export interface PartViewModel {
   parentId: string;
   description: string;
   price: number;
+  priceQuantity: number;
   pricePer: string;
   labor: number;
+  laborQuantity: number;
   sizes: [];
   sizeString: string;
   material: string;

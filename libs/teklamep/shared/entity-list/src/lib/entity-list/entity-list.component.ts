@@ -92,7 +92,8 @@ export class EntityListComponent implements OnInit {
     let selectedItem = this.selectedRowItem ? event.data : null;
 
     if (selectedItem && event && event.component) {
-      const editProductIndex = Number(event.component.getRowIndexByKey(selectedItem.id)) + 1;
+      const editProductIndex =
+        Number(event.component.getRowIndexByKey(selectedItem[this.entitiesUniqueIdentifierPropertyName])) + 1;
       selectedItem = { ...selectedItem, index: editProductIndex };
     }
 
@@ -109,7 +110,9 @@ export class EntityListComponent implements OnInit {
     }
 
     // get edit element from data grid
-    let editProductIndex = event.component.getRowIndexByKey(this.editProduct.id);
+    let editProductIndex = event.component.getRowIndexByKey(
+      this.editProduct[this.entitiesUniqueIdentifierPropertyName]
+    );
     const preselectedRow = event.component.getRowElement(editProductIndex);
     let preselectRowData = null;
 
@@ -213,7 +216,7 @@ export class EntityListComponent implements OnInit {
             }
             if (result && result.entitiesResulted.length > 0) {
               index = result.entitiesResulted.findIndex((entity) => {
-                return entity.id === editProd.id;
+                return entity[entitiesUniqueIdentifier] === editProd[entitiesUniqueIdentifier];
               });
             }
 

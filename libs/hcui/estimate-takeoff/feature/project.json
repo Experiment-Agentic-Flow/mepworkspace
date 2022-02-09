@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/estimate-takeoff/feature",
+  "sourceRoot": "libs/hcui/estimate-takeoff/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/hcui/estimate-takeoff/feature/tsconfig.lib.json",
+          "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
+        "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["testreports/hcui-estimate-takeoff-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

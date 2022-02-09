@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/mep-license/data-access",
+  "sourceRoot": "libs/shared/mep-license/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/mep-license/data-access/tsconfig.lib.json",
+          "libs/shared/mep-license/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/mep-license/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/mep-license/data-access/src/test.ts",
+        "tsConfig": "libs/shared/mep-license/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/mep-license/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-mep-license-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

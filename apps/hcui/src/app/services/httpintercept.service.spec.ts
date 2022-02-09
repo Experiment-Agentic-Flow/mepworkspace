@@ -218,7 +218,7 @@ describe('HttpinterceptService', () => {
     expect(logSpy).not.toHaveBeenCalled();
   });
 
-  it('should log all non authentication related http request failures', () => {
+  it('should not log any non authentication related http request failures', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
@@ -240,7 +240,7 @@ describe('HttpinterceptService', () => {
       () => {}
     );
 
-    expect(logSpy).toHaveBeenCalled();
+    expect(logSpy).not.toHaveBeenCalled();
   });
 
   using

@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/shared/ui",
+  "sourceRoot": "libs/hcui/shared/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/shared/ui/tsconfig.lib.json", "libs/hcui/shared/ui/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/shared/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/shared/ui/src/test.ts",
+        "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/shared/ui/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["testreports/hcui-shared-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:ui"]
+}

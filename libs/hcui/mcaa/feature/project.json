@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/mcaa/feature",
+  "sourceRoot": "libs/hcui/mcaa/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/mcaa/feature/tsconfig.lib.json", "libs/hcui/mcaa/feature/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/mcaa/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/mcaa/feature/src/test.ts",
+        "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/mcaa/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-mcaa-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

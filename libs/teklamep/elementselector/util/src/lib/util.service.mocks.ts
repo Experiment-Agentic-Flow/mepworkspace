@@ -19,10 +19,10 @@ export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
     return {
       diameter1Description: [
-        this.generateDiameter({ value: '16', sortingValue: undefined }),
-        this.generateDiameter({ value: '50', sortingValue: '50' }),
-        this.generateDiameter({ value: '60', sortingValue: undefined }),
-        this.generateDiameter({ value: '89', sortingValue: '89' }),
+        this.generateDiameter({ value: '16', displayValue: '16 mm', sortingValue: undefined, measureUnit: MeasureUnit.mm}),
+        this.generateDiameter({ value: '50', displayValue: '50 mm', sortingValue: '50' , measureUnit:MeasureUnit.mm}),
+        this.generateDiameter({ value: '60', displayValue: '60 mm', sortingValue: undefined, measureUnit:MeasureUnit.mm }),
+        this.generateDiameter({ value: '89', displayValue: '89 mm',sortingValue: '89', measureUnit:MeasureUnit.mm}),
         this.generateDiameter({
           value: 'Flexible Pipe',
           sortingValue: undefined,
@@ -236,10 +236,150 @@ export class UtilServiceMocks {
     ];
   }
 
+  static get componentsTopazV3() {
+    return [
+      {
+        id: UtilServiceMocks.idDiam16RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: undefined,
+                diameter1Description: '16',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: UtilServiceMocks.idDiam89RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: '89',
+                diameter1Description: '89',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: undefined,
+                diameter1Description: 'Pipe',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: undefined,
+                diameter1Description: 'Flexible Pipe',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: UtilServiceMocks.idDiam16RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: undefined,
+                diameter1Description: '60',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: UtilServiceMocks.idDiam89RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: '50',
+                diameter1Description: '50',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: UtilServiceMocks.idDiam89RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: '15',
+                diameter1Description: 'DN15',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+      {
+        id: UtilServiceMocks.idDiam89RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: '1',
+                diameter1Description: '1mm',
+                subcategory: 'ROUNDED',
+                type: 'Therm 24500 3m',
+              },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   static get itemWithComponents() {
     return {
       category: 'endpiece',
       components: UtilServiceMocks.components,
+    };
+  }
+
+  static get itemWithComponentsTopazV3() {
+    return {
+      category: 'endpiece',
+      components: UtilServiceMocks.componentsTopazV3,
     };
   }
 
@@ -256,7 +396,25 @@ export class UtilServiceMocks {
             value: 'Cover',
           },
         ],
-        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description,
+        diameter1Description: Array.from(UtilServiceMocks.diameter1Description.diameter1Description).sortSelectableItem(),
+      },
+    };
+  }
+
+  static get selectableItemsTopazV3() {
+    return {
+      selectableItems: {
+        type: [
+          {
+            disabled: false,
+            displayValue: 'Therm 24500 3m',
+            measureUnit: 0,
+            softSelected: false,
+            sortingValue: undefined,
+            value: 'Therm 24500 3m',
+          },
+        ],
+        diameter1Description: Array.from(UtilServiceMocks.diameter1Description.diameter1Description).sortSelectableItem(),
       },
     };
   }
@@ -297,6 +455,28 @@ export class UtilServiceMocks {
         name: 'endpiece',
       },
     ];
+  }
+
+  static get itemWithOneComponentTopazV3() {
+    return {
+      category: UtilServiceMocks.category,
+      component: {
+        componentId: UtilServiceMocks.idDiam16RoundedCategory,
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter1: undefined,
+                diameter1Description: '16',
+                subcategory: 'ROUNDED',
+                type: 'Cover',
+              },
+            },
+          },
+        ],
+      },
+    };
   }
 
   static get itemWithOneComponent() {
