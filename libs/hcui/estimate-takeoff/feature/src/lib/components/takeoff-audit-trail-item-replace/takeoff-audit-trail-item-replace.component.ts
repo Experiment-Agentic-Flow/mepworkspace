@@ -47,7 +47,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   scopeRegistrationDelay = 1000;
-  isReplaceAllEnabled = this.isReplaceOnCustomItem;
+  isReplaceAllEnabled = false;
   filter: FilterOptions;
 
   constructor(
@@ -165,7 +165,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onReplaceItemClicked() {
     const requestData = {
-      isReplaceAllEnabled: this.isReplaceAllEnabled,
+      isReplaceAllEnabled: this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled,
       itemId: this.itemToReplace.itemId,
       itemToReplaceId: this.itemToReplace.id,
       sizeString: this.itemToReplace.sizeString,

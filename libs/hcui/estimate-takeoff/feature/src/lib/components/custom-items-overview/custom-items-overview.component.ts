@@ -170,7 +170,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemGridReplaceRowClicked(item: EstimateLineItem) {
     this.itemToReplace = cloneDeep(item);
-    //To replace is used itemId and on case of custom items all items are replaced
+    //reset the id which is not used on server: the itemId is used in case of custom items all items are replaced
     if (this.itemToReplace?.id?.length > 0) {
       this.itemToReplace.id = null;
     }

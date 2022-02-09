@@ -761,7 +761,7 @@
       "successReplace": "Successfully replaced item(s)",
       "failedReplace": "Failed to replace item(s)",
       "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
-      "replaceIdenticalCustomItem": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced."
+      "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced."
     },
     "footer": {
       "nextSummary": "Next: Summary"
