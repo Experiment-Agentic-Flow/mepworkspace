@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root'
@@ -52,4 +52,7 @@ export class AnnotationsService {
     return this.httpClient.post( `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`, scaleMultiplierRatio);
   }
 
+  getMultiPageRunProperties(estimateId: string, multiPageId: string) :Observable<MultiPageRunProperties> {
+    return this.httpClient.get<MultiPageRunProperties>(`${this.annotationsConfig.annotationsURI}/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
+  }
 }

@@ -1,4 +1,4 @@
-import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -28,6 +28,9 @@ import {
   setSelectedAnnotation,
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
+  loadMultiPageRunProperties,
+  loadMultiPageRunPropertiesSuccess,
+  loadMultiPageRunPropertiesError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -44,6 +47,8 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
+  multiPageRunProperties: MultiPageRunProperties;
+  isMultiPageRunPropertiesLoading: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -57,6 +62,8 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
+  multiPageRunProperties: null,
+  isMultiPageRunPropertiesLoading: false,
 };
 
 export interface AnnotationsPartialState {
@@ -266,7 +273,8 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case clearSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: null
+        selectedAnnotationGroupId: null,
+        multiPageRunProperties: null,
       };
       break;
     }
@@ -281,6 +289,30 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         selectedAnnotationIds: []
+      };
+      break;
+    }
+    case loadMultiPageRunProperties.type: {
+      state = {
+        ...state,
+        multiPageRunProperties: null,
+        isMultiPageRunPropertiesLoading: true,
+      };
+      break;
+    }
+    case loadMultiPageRunPropertiesSuccess.type: {
+      state = {
+        ...state,
+        multiPageRunProperties: action.multiPageRunProperties,
+        isMultiPageRunPropertiesLoading: false,
+      };
+      break;
+    }
+    case loadMultiPageRunPropertiesError.type:{
+      state = {
+        ...state,
+        multiPageRunProperties: null,
+        isMultiPageRunPropertiesLoading: false,
       };
       break;
     }
