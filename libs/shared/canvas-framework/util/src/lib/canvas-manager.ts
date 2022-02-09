@@ -612,6 +612,12 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
+  resetManualAlignment() {
+    this.drawingCompareProcessor.removeAllAnnotations();
+    this.drawingCompareProcessor.removeAllImages();
+    this.setManualAlignStep(null);
+  }
+
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(drawings, transformValues);
