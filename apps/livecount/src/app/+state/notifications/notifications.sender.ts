@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
@@ -28,7 +28,10 @@ export class NotificationsSender implements OnDestroy {
       this.getTakeoffData(annotationGroupIds)
         .pipe(filter((data) => Boolean(data)))
         .subscribe((data) => {
-          sendMessageCallback(data);
+          sendMessageCallback({
+            action: NOTIFICATION_COMMANDS.updateTakeoffData,
+            actionParams: data,
+          });
         });
     });
 
@@ -40,7 +43,7 @@ export class NotificationsSender implements OnDestroy {
     });
   }
 
-  private getTakeoffData(groupIds: string[]): Observable<NotificationMessage> {
+  private getTakeoffData(groupIds: string[]) {
     return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
@@ -72,10 +75,7 @@ export class NotificationsSender implements OnDestroy {
           return { takeoffId, measurements };
         });
 
-        return {
-          action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: { counts, drawingId },
-        };
+        return { counts, drawingId };
       })
     );
   }

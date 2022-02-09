@@ -1,20 +1,42 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
-import { NEVER, Subject } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
+import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
 describe('NotificationsSender', () => {
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
 
   beforeEach(() => {
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantityProcessor);
+
+    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.annotationsSaved$ = NEVER;
+    spyOnAllFunctions(annotationsFacade);
+
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.selectedId$ = NEVER;
     spyOnAllFunctions(drawingsFacade);
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AnnotationQuantityProcessor,
+          useValue: annotationQuantityProcessor,
+        },
+        {
+          provide: AnnotationsFacade,
+          useValue: annotationsFacade,
+        },
         {
           provide: DrawingsFacade,
           useValue: drawingsFacade,
@@ -38,14 +60,14 @@ describe('NotificationsSender', () => {
 
       selectedIdSubject.next('drawing-id1');
       expect(sendMessage).toHaveBeenCalledWith({
-        action: 'setDrawingActive',
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'drawing-id1' },
       });
 
       sendMessage.calls.reset();
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
-        action: 'setDrawingActive',
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'drawing-id2' },
       });
 
@@ -53,6 +75,98 @@ describe('NotificationsSender', () => {
       sendMessage.calls.reset();
       selectedIdSubject.next('drawing-id3');
       expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    describe('updateTakeoffData', () => {
+      it('should be sent when a linked group is saved', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          actionParams: {
+            counts: [
+              {
+                takeoffId: 'test-takeoff-id',
+                measurements: [
+                  {
+                    measurementId: 'test-group-id',
+                    pointCount: 2,
+                    segmentCount: 1,
+                    length: 12.34,
+                    uom: 'ft',
+                    area: 0,
+                  },
+                ],
+              },
+            ],
+            drawingId: undefined,
+          },
+        });
+      });
+
+      it('should not be sent when an unlinked group is saved', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: null,
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).not.toHaveBeenCalled();
+      });
     });
   });
 });
