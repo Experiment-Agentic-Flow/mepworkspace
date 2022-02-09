@@ -75,7 +75,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       const action = UserSettingsActions.LoadUserSettingsSuccess({ payload: mockPayload, keyboardShortcuts: defaultKeybindings });
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.settings).toEqual(mockPayload);
+      expect(result.settings).toEqual({ ...mockPayload, keyboardShortcuts: defaultKeybindings });
       expect(result.isUserSettingsLoaded).toBeTruthy();
     });
 

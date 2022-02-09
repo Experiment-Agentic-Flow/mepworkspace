@@ -61,7 +61,8 @@ const sharedSettingsReducer = createReducer(
           showVerticalLength: action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
           showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
           adderValue:  action.payload.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
-        }
+        },
+        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.keyboardShortcuts
       }
     }
     return {
