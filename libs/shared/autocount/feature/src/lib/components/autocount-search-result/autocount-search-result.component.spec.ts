@@ -357,7 +357,7 @@ describe('AutoCountSearchResultComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.init(searchResult.searchId);
+      component.init(searchResult.searchId, undefined, 0);
 
       for (let i = 1; i < searchResult.matches.length; i++) {
         const match = searchResult.matches[i];
@@ -370,7 +370,7 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100);
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100, 0);
       }
       expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));

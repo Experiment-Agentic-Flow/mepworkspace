@@ -79,7 +79,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.activeDrawing$, this.searchResults$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([activeDrawing, searches]) => {
-        if (Array.isArray(searches) && this.drawingRotation !== activeDrawing.rotation) {
+        if (Array.isArray(searches) && this.drawingRotation !== activeDrawing?.rotation) {
           this.drawingRotation = activeDrawing.rotation
           searches.forEach((search) => this.generatePatternDataUrl(search));          
         }

@@ -28,6 +28,8 @@ describe('CropImageService', () => {
 
     const canvasRenderingContext2dMock = {
       drawImage: jasmine.createSpy('canvas2D.drawImage'),
+      rotate: jasmine.createSpy('canvas2D.rotate'),
+      translate: jasmine.createSpy('canvas2D.translate'),
     };
 
     const canvas = {
@@ -52,7 +54,7 @@ describe('CropImageService', () => {
 
   describe('generatePatternDataUrl()', () => {
     let searchResult;
-    
+
     beforeEach(() => {
       searchResult = {
         searchId: 'searchId:1',
@@ -99,6 +101,7 @@ describe('CropImageService', () => {
       expect(service.getDataUrls).toHaveBeenCalledWith(
         [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
         searchResult.url,
+        0,
         0
       );
       expect(patternDataURL).toEqual(dataUrl);
@@ -135,6 +138,7 @@ describe('CropImageService', () => {
       expect(service.getDataUrls).toHaveBeenCalledWith(
         [{ patternWidth: 20, patternHeight: 31, patternX: 3, patternY: 4 }],
         searchResult.subSearches[1].url,
+        0,
         0
       );
       expect(patternDataURL).toEqual(dataUrl);
