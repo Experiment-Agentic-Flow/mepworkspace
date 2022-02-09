@@ -77,7 +77,6 @@ describe('CustomItemsOverviewComponent', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
         beforeEach(() => {
-          const stateService = TestBed.inject(StateService);
           fixture = TestBed.createComponent(CustomItemsOverviewComponent);
           fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
           fixture.detectChanges();
@@ -279,7 +278,6 @@ describe('CustomItemsOverviewComponent', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
       beforeEach(() => {
-        const stateService = TestBed.inject(StateService);
 
         fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffItemSliderOpened = true;
@@ -618,21 +616,6 @@ describe('CustomItemsOverviewComponent', () => {
     });
   });
 
-  it('should refresh custom item grid when refreshCustomItemGrid() is called', () => {
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    const customItemGrid = fixture.debugElement
-      .query(By.directive(CustomItemGridComponent))
-      .injector.get(CustomItemGridComponent);
-    customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const gridSpy = spyOn(customItemGrid, 'refreshGrid');
-
-    fixture.detectChanges();
-    component.refreshCustomItemGrid();
-
-    expect(gridSpy).toHaveBeenCalled();
-  });
-
   describe('Replace custom item', () => {
     it('should refresh custom item grid and clear the row selection when onReplacementSuccess() is called', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -642,7 +625,7 @@ describe('CustomItemsOverviewComponent', () => {
         .injector.get(CustomItemGridComponent);
       customItemGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
       const clearRowSelectionSpy = spyOn(customItemGrid, 'clearRowSelection');
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
+      const refreshCustomItemSpy = spyOn(customItemGrid, 'refreshGrid');
 
       fixture.detectChanges();
       component.onReplacementSuccess();
@@ -736,7 +719,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     it('should clear selection custom item grid when replace is success', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -750,7 +732,7 @@ describe('CustomItemsOverviewComponent', () => {
         .query(By.directive(TakeoffReplaceItemComponent))
         .injector.get(TakeoffReplaceItemComponent);
       const deselectSpy = spyOn(customItemGrid, 'clearRowSelection');
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
+      const refreshCustomItemSpy = spyOn(customItemGrid, 'refreshGrid');
       replacePanel.replacementSuccess.emit();
 
       expect(deselectSpy).toHaveBeenCalled();
@@ -759,7 +741,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     it('should refresh custom item grid when replace is success', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-      const component = fixture.componentInstance;
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -772,7 +753,7 @@ describe('CustomItemsOverviewComponent', () => {
       const replacePanel = fixture.debugElement
         .query(By.directive(TakeoffReplaceItemComponent))
         .injector.get(TakeoffReplaceItemComponent);
-      const refreshCustomItemSpy = spyOn(component, 'refreshCustomItemGrid');
+      const refreshCustomItemSpy = spyOn(customItemGrid, 'refreshGrid');
       replacePanel.replacementSuccess.emit();
 
       expect(refreshCustomItemSpy).toHaveBeenCalled();
