@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/symbol-points/data-access",
+  "sourceRoot": "libs/shared/symbol-points/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/symbol-points/data-access/tsconfig.lib.json",
+          "libs/shared/symbol-points/data-access/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/symbol-points/data-access/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/symbol-points/data-access/src/test.ts",
+        "tsConfig": "libs/shared/symbol-points/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/symbol-points/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-symbol-points-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

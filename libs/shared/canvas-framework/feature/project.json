@@ -1,0 +1,31 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/canvas-framework/feature",
+  "sourceRoot": "libs/shared/canvas-framework/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/canvas-framework/feature/tsconfig.lib.json",
+          "libs/shared/canvas-framework/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/canvas-framework/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/canvas-framework/feature/src/test.ts",
+        "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/canvas-framework/feature/karma.conf.js",
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes/hcui"]
+        }
+      },
+      "outputs": ["testreports/shared-canvas-framework-feature"]
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

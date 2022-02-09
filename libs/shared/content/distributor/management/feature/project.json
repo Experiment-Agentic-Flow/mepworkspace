@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/distributor/management/feature",
+  "sourceRoot": "libs/shared/content/distributor/management/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content/distributor/management/feature/tsconfig.lib.json",
+          "libs/shared/content/distributor/management/feature/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/feature/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/distributor/management/feature/src/test.ts",
+        "tsConfig": "libs/shared/content/distributor/management/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/distributor/management/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-distributor-management-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

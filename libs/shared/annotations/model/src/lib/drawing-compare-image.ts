@@ -19,7 +19,8 @@ export class ImageOptions {
 
 export enum ImageName {
   revised = 'revised',
-  original = 'original' 
+  original = 'original',
+  revisedNoTransformations = 'revisedNoTransformations'
 }
 
 // MDN matrix naming = [a,b,c,d,e,f]

@@ -538,7 +538,7 @@
     "library": "Library",
     "customItemText": "Custom Items"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -598,7 +598,7 @@
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton":"Review on Drawing",
+      "reviewOnDrawingButton": "Review on Drawing",
       "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
@@ -609,6 +609,10 @@
     },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
+      "cancelButton": "Cancel"
+    },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
       "cancelButton": "Cancel"
     },
     "split": {
@@ -1028,7 +1032,9 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalog Number",
     "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labor Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

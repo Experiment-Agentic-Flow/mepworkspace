@@ -610,6 +610,10 @@
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -1028,7 +1032,9 @@
     "quantityIs": "Quantity Is",
     "catalogNumber": "Catalogue Number",
     "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

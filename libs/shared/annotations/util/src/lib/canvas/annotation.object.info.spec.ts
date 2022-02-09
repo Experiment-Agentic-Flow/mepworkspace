@@ -231,17 +231,6 @@ describe('AnnotationObjectInfo', () => {
       });
     });
 
-    it(`should return false if the clicked object is a linked (aka takeoff) annotation`, () => {
-      const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
-      const clickedObject = { id: 'foo42', groupType: 'connectedLine', takeoffId: 'abc123' };
-      const group = [{ id: 'group1', groupType: 'connectedLine' }];
-
-      const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
-
-      expect(result).toBe(false);
-      expect(linkedSpy).toHaveBeenCalledWith(clickedObject);
-    });
-
     it(`should return false if there is a multipage link`, () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       const multiSpy = spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
