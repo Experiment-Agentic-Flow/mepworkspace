@@ -24,6 +24,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   manualAlignStep: ManualAlignStep = null;
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
+  isManualAlignEnded = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -63,6 +64,11 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   onActivateStep2ManualAlignMode() {
     this.manualAlignStep = ManualAlignStep.step2;
     this.canvasManager.activateStep2ManualAlignmentMode();
+  }
+
+  onEndManualAlign(): void {
+    this.isInManualAlignMode = false;
+    this.isManualAlignEnded = true;
   }
 
   onDeactivateManualAlignMode() {

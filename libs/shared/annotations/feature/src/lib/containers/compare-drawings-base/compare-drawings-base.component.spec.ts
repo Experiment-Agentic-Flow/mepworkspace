@@ -3,7 +3,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
-import { AutoAlignCompleteToastComponent } from '../../components/auto-align-complete-toast/auto-align-complete-toast.component';
+import { AlignmentSuccessToastComponent } from '../../components/auto-align-complete-toast/auto-align-complete-toast.component';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
@@ -27,7 +27,7 @@ describe('CompareDrawingsBaseComponent', () => {
       declarations: [ 
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
-        MockComponent(AutoAlignCompleteToastComponent),
+        MockComponent(AlignmentSuccessToastComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent)
       ],

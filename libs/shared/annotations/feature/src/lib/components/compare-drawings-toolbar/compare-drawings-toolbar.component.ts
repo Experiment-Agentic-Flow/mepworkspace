@@ -8,7 +8,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 export class CompareDrawingsToolbarComponent implements OnInit {
 
   @Input() originalDrawingName: string;
-  @Input() revisedDrawingName: string; 
+  @Input() revisedDrawingName: string;
+  @Input() manualAlignEnded: boolean; 
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
   @Output() activateManualAlignMode = new EventEmitter<any>();
