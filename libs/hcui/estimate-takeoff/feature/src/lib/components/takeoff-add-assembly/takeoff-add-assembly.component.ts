@@ -25,7 +25,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
-  wbsNodes$: Observable<WbsNode[]>;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -63,9 +62,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
       this.isManageWbsVisible = isManageWbsSliderOpen;
-      this.wbsNodes$ = this.stateService.customerWbsNodes$;
     });
 
     this.estimateTakeoffFacade.selectedLineItem$
