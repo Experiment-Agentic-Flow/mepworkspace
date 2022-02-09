@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/symbol-points/model",
+  "sourceRoot": "libs/shared/symbol-points/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/symbol-points/model/tsconfig.lib.json",
+          "libs/shared/symbol-points/model/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/symbol-points/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/symbol-points/model/src/test.ts",
+        "tsConfig": "libs/shared/symbol-points/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/symbol-points/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-symbol-points-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

@@ -46,6 +46,7 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { using } from 'jasmine-test-cases';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -357,7 +358,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
         MockComponent(MultiPageRunToastComponent),
-        MockComponent(CompareDrawingsToolbarComponent)
+        MockComponent(CompareDrawingsToolbarComponent),
+        MockComponent(AnnotationSplitToastComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -1732,6 +1734,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call onMergeModeActivated', () => {
         const event = { name: CANVAS_CALLBACK.activateMergeModeCallback };
         const activateSpy = spyOn(component, 'onMergeModeActivated');
+
+        component.onNotifyUser(event);
+
+        expect(activateSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('activateSplitModeCallback', () => {
+      it('should call onSplitModeActivated', () => {
+        const event = { name: CANVAS_CALLBACK.activateSplitModeCallback };
+        const activateSpy = spyOn(component, 'onSplitModeActivated');
 
         component.onNotifyUser(event);
 
@@ -3897,6 +3910,26 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onMergeModeCancelled();
 
       expect(component.cancelMerge).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSplitModeActivated', () => {
+    it('should set isSplitToastShown to true', () => {
+      component.isSplitToastShown = false;
+
+      component.onSplitModeActivated();
+
+      expect(component.isSplitToastShown).toBe(true);
+    });
+  });
+
+  describe('onSplitModeCancelled', () => {
+    it('should set isSplitToastShown to false', () => {
+      component.isSplitToastShown = true;
+
+      component.onSplitModeCancelled();
+
+      expect(component.isSplitToastShown).toBe(false);
     });
   });
 
