@@ -61,7 +61,7 @@ export class TakeoffSearchComponent implements OnInit {
 
     combineLatest([this.stateService.isLengthCountAssembliesEnabled$, this.estimateTakeoffFacade.selectedLineItem$])
       .pipe(
-        filter(([, selectedLineItem]) => selectedLineItem !== undefined),
+        filter(([, selectedLineItem]) => selectedLineItem != null),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([isLengthCountAssembliesEnabled, selectedLineItem]) => {
