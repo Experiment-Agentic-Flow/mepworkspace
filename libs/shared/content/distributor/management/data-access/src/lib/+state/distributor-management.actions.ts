@@ -25,12 +25,4 @@ export const distributorDeleted = createAction(
   props<{ relationshipId: string }>()
 );
 
-export const projectDistributorDeleted = createAction(
-  MyDistributorsActionTypes.ProjectDistributorDeleted,
-  props<{ relationshipId: string }>()
-);
-export const projectDistributorDeleteSuccess = createAction(
-  MyDistributorsActionTypes.ProjectDistributorDeleteSuccess,
-  props<{ relationshipId: string }>()
-);
-export const projectDistributorDeleteFailure = createAction(MyDistributorsActionTypes.ProjectDistributorDeleteFailure);
+
