@@ -441,15 +441,13 @@ export class AnnotationsEffects {
     })
   ));
 
-  selectedAnnotationProperties$ = createEffect(() => this.actions$.pipe(
+  setSelectedAnnotation$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.setSelectedAnnotation),
     withLatestFrom(
       this.annotationsFacade.selectedAnnotationGroup$,
       this.annotationsFacade.isMultiPageRunAnnotationSelected$),
     filter(([action, selectedAnnotationGroup, isMultiPageRun]) => isMultiPageRun && selectedAnnotationGroup !== null),
     concatMap(([action, selectedAnnotationGroup, isMultiPageRun]) => {
-      console.log('Multipage Run is Selected, isMultiPageRun: ', isMultiPageRun);
-      console.log('selectedAnnotationGroup: ', selectedAnnotationGroup);
       return of(AnnotationActions.loadMultiPageRunProperties(selectedAnnotationGroup.estimateId, selectedAnnotationGroup.multiPageId));
     })
   ));

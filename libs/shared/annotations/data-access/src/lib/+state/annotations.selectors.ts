@@ -62,7 +62,7 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
 });
 
 const getIsMultiPageRunAnnotationSelected = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  return currentAnnotation?.multiPageId ?? false;
+  return currentAnnotation?.multiPageId ? true : false;
 });
 
 const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
@@ -72,16 +72,19 @@ const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnn
 const getActiveMultiRunProperties = createSelector(getAnnotationsState, (state: AnnotationsState) => state.multiPageRunProperties);
 
 const getAnnotationLength = createSelector(getSelectedAnnotationGroup, getIsMultiPageRunAnnotationSelected, getActiveMultiRunProperties, (currentAnnotation, isMultiPageRun, activeMultiRunProperties) => {
-  console.log('getAnnotationLength');
   if (
     currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine ||
     currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
   ) {
     if (isMultiPageRun) {
-      return activeMultiRunProperties?.totalLength;
+      if (currentAnnotation.multiPageId === activeMultiRunProperties?.multiPageId) {
+        return activeMultiRunProperties.totalLength;
+      }
+      else {
+        return null;
+      }
     }
     else {
-      console.log('getAnnotationLength for non multipage');
       return parseFloat(getAnnotationTotalLength(currentAnnotation.annotations).toFixed(2));
     }
   }
@@ -93,7 +96,7 @@ const getAnnotationCount = createSelector(getSelectedAnnotationGroup, getIsMulti
       if (currentAnnotation.multiPageId === activeMultiRunProperties?.multiPageId) {
         return { ...activeMultiRunProperties.countDetail };
       } else {
-        return { counted: 0, totalCount: 0, };
+        return { counted: null, totalCount: null, };
       }
     } else {
       const totalCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle).length;
@@ -125,7 +128,7 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
   if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
     if (isMultiPageRun) {
       if (selectedAnnotation.multiPageId === activeMultiRunProperties?.multiPageId) {
-        return { countedSegments: activeMultiRunProperties?.segmentDetail?.counted, totalCount: activeMultiRunProperties?.segmentDetail?.totalCount };
+        return { countedSegments: activeMultiRunProperties.segmentDetail.counted, totalCount: activeMultiRunProperties.segmentDetail.totalCount };
       } else {
         return { countedSegments: 0, totalCount: 0 };
       }
@@ -162,7 +165,6 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
       return isCountedLine || isAdder || isElevation;
     })
     .reduce((totalLength, annotation) => {
-      console.log('total Length : ', totalLength);
       let length = totalLength;
       if (annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
         length += annotation.length;
