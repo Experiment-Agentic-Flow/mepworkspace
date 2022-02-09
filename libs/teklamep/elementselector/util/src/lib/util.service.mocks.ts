@@ -19,10 +19,10 @@ export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
     return {
       diameter1Description: [
-        this.generateDiameter({ value: '16', sortingValue: undefined }),
-        this.generateDiameter({ value: '50', sortingValue: '50' }),
-        this.generateDiameter({ value: '60', sortingValue: undefined }),
-        this.generateDiameter({ value: '89', sortingValue: '89' }),
+        this.generateDiameter({ value: '16', displayValue: '16 mm', sortingValue: undefined, measureUnit: MeasureUnit.mm}),
+        this.generateDiameter({ value: '50', displayValue: '50 mm', sortingValue: '50' , measureUnit:MeasureUnit.mm}),
+        this.generateDiameter({ value: '60', displayValue: '60 mm', sortingValue: undefined, measureUnit:MeasureUnit.mm }),
+        this.generateDiameter({ value: '89', displayValue: '89 mm',sortingValue: '89', measureUnit:MeasureUnit.mm}),
         this.generateDiameter({
           value: 'Flexible Pipe',
           sortingValue: undefined,
@@ -396,7 +396,7 @@ export class UtilServiceMocks {
             value: 'Cover',
           },
         ],
-        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description,
+        diameter1Description: Array.from(UtilServiceMocks.diameter1Description.diameter1Description).sortSelectableItem(),
       },
     };
   }
@@ -414,7 +414,7 @@ export class UtilServiceMocks {
             value: 'Therm 24500 3m',
           },
         ],
-        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description,
+        diameter1Description: Array.from(UtilServiceMocks.diameter1Description.diameter1Description).sortSelectableItem(),
       },
     };
   }
