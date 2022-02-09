@@ -6,9 +6,9 @@ import { hot } from 'jasmine-marbles';
 
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GetSession, SessionAcquired, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
@@ -20,12 +20,17 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
+
     const customerFacadeStub = <any>{
       get customer$() {
         return of();
       },
+    };
+
+    const authenticateFacadeStub = <any>{
+      logout() { },
     };
 
     TestBed.configureTestingModule({
@@ -33,6 +38,7 @@ describe('LoginOrchestrationEffects', () => {
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -68,6 +74,30 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
     );
+  });
+
+  it('should logout the user when maximun number of allowed renewal of pooled license occurs', () => {
+    const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const spy = spyOn(authenticateFacade, 'logout');
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
+
+    expect(subject.logout$).toBeObservable(actions$);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should logout the user when the renewal of pooled license failed', () => {
+    const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const spy = spyOn(authenticateFacade, 'logout');
+    const error = 'failure';
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
+
+    expect(subject.logout$).toBeObservable(actions$);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
