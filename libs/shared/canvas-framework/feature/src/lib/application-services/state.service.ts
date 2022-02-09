@@ -56,4 +56,5 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
+  abstract enableManualLinkedLengthTool$: Observable<boolean>;
 }
