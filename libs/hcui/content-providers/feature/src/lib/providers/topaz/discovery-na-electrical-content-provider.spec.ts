@@ -4,6 +4,7 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -21,6 +22,11 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     };
 
+    const licenseFacade = {
+      featureDevPriceLabourUnit$: of(true),
+      flagsLoaded$: of(true),
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -29,6 +35,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         DiscoveryNAElectricalContentProvider,
         { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -134,7 +141,9 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display the Price / Labor Unit column', () => {
+      it('should display the pricePerUnit column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevPriceLabourUnit$ = of(false);
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -142,6 +151,23 @@ describe('Discovery NA Electrical Content Provider', () => {
             {
               dataField: 'pricePerUnit',
               caption: 'contentProviders.topaz.priceLaborUnit',
+              cellTextAlign: 'left',
+              allowSorting: true,
+            },
+          ])
+        );
+      });
+
+      it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevPriceLabourUnit$ = of(true);
+        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+          jasmine.arrayContaining([
+            {
+              dataField: 'pricePerUnit',
+              caption: 'contentProviders.topaz.priceUnit',
               cellTextAlign: 'left',
               allowSorting: true,
             },
