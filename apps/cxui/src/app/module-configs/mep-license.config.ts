@@ -6,5 +6,5 @@ export const mepLicenseConfig: MepLicenseConfig = {
   licenseURI: environment.licenseURI,
   coreFeature: 'FEA-MEP-CORE',
   licenseType: LicenseType.EmsNamed,
-  maxPooledLicenseRenewalCounter: 3
+  maxPooledLicenseRenewalCounter: 12
 };
