@@ -88,6 +88,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.assemblyDescriptionControl.enable();
         this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         this.updateLaborAndPriceModel();
+      });
+
+      this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        take(1)
+      )
+      .subscribe((lineItem) => {
         this.componentReady.emit({
           estimateLineItem: lineItem,
         });
