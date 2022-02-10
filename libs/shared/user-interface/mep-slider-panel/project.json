@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-slider-panel",
+  "sourceRoot": "libs/shared/user-interface/mep-slider-panel/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/user-interface/mep-slider-panel/tsconfig.lib.json",
+          "libs/shared/user-interface/mep-slider-panel/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-slider-panel/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-slider-panel/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-slider-panel/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-slider-panel/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-slider-panel"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

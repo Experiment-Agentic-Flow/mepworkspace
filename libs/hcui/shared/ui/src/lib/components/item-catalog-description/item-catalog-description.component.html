@@ -16,6 +16,7 @@
         [class.invalid]="(description.errors && isFormSubmitted) || (isLineItemDescriptionUniqueError && !isFormSubmitted)"
         mepClearButton
         (change)="handleItemDescriptionChanged($event)"
+        trim="blur"
       />
     </div>
     <div class="theme-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
@@ -38,6 +39,7 @@
         [placeholder]="t('catalogNumberPlaceholder')"
         type="search"
         mepClearButton
+        trim="blur"
       />
     </div>
   </div>

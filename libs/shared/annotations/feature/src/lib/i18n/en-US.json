@@ -35,6 +35,7 @@
     "searchResults": "Count",
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
+    "areaAnnotation": "Area",
     "rectangle": "Rectangle",
     "circle": "Circle",
     "user": "User",
