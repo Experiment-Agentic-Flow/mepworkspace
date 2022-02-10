@@ -1,12 +1,12 @@
-import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectDistributorsGridComponent } from './project-distributors-grid.component';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { EMPTY, of } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
+import { ProjectDistributorsGridComponent } from './project-distributors-grid.component';
 
 describe('ProjectDistributorsGridComponent', () => {
   let component: ProjectDistributorsGridComponent;
@@ -22,7 +22,7 @@ describe('ProjectDistributorsGridComponent', () => {
       },
     });
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      loadMyDistributors() {},
+      loadMyDistributors() { },
       myDistributors$: EMPTY,
     });
 
@@ -92,15 +92,5 @@ describe('ProjectDistributorsGridComponent', () => {
     expect(loadMyDistributorsSpy).toHaveBeenCalled();
     expect(setupDistributorsSpy).toHaveBeenCalled();
     expect(setupDatasourceSpy).toHaveBeenCalled();
-  });
-
-  it('should call next on unsubscribe to terminate subscriptions', () => {
-    const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    const component = fixture.componentInstance;
-    const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
-
-    component.ngOnDestroy();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });
