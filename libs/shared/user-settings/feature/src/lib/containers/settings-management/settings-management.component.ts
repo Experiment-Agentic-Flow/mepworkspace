@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CanvasSettings, PerformanceSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts, PerformanceSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -17,6 +17,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettings$: Observable<CanvasSettings>;
   polarSettings$: Observable<PolarSettings>;
   performanceSettings$: Observable<PerformanceSettings>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
@@ -25,6 +26,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   enableSymbolPointsFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
+  keyboardShortcuts: KeyboardShortcuts;
 
   popupVisible: boolean;
   selectedTabIndex = 0;
@@ -39,6 +41,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
     this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
     this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
+    this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
     this.enableKeyboardShortcutsFeature$ = this.stateService.enableKeyboardShortcutsFeature$;
   }
 
@@ -52,6 +55,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.performanceSettings$.pipe(takeWhile(() => this.alive)).subscribe(performanceSettings => {
       this.performanceSettingsData = performanceSettings;
     });
+    this.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
+      this.keyboardShortcuts = shortcuts;
+    });
+
     combineLatest([this.stateService.enableAddersElevationFeature$,
     this.stateService.enablePolarModeSettingsfeature$,
     this.stateService.enableShowOnDrawingFeature$])
@@ -139,13 +146,19 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.saveSettings();
   }
 
+  onSaveKeyboardShortcuts({ keyboardShortcuts }) {
+    this.keyboardShortcuts = keyboardShortcuts;
+    this.saveSettings();
+  }
+
   saveSettings() {
     const objectToSave = {
       canvasSettings: {
         ...this.canvasSettingsData,
         polarSettings: { ...this.polarSettingsData }
       },
-      performanceSettings: this.performanceSettingsData
+      performanceSettings: this.performanceSettingsData,
+      keyboardShortcuts: this.keyboardShortcuts
     }
     this.sharedUserSettingsFacade.saveUserSettings(objectToSave);
   }

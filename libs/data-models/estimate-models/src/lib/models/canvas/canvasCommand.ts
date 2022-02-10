@@ -133,7 +133,10 @@ export enum KEY_BINDING_ACTION {
   polar = 'polar',
   endRun = 'endRun',
   cancelRun = 'cancelRun',
-  setElevation = 'setElevation'
+  setElevation = 'setElevation',
+  undo = 'undo',
+  copy = 'copy',
+  paste = 'paste'
 }
 
 export enum CANVAS_CALLBACK {
@@ -171,9 +174,11 @@ export enum CANVAS_CALLBACK {
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   activateMergeModeCallback = 'activateMergeModeCallback',
+  activateSplitModeCallback = 'activateSplitModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback'
+  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
