@@ -193,8 +193,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private estimateFacade: EstimatesFacade,
     private annotationSplitProcessor: AnnotationSplitProcessor
-    private estimateFacade: EstimatesFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -1133,6 +1133,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       adderValue: 10,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
+      subJobId: this.selectedSubJob?.id
     };
   }
 
