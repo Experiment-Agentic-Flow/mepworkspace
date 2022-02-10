@@ -18,8 +18,8 @@ export class ProjectsFacade {
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedProjectUsers$ = this.store.select(projectsQuery.getSelectedProjectUsers);
 
-  loadCustomerProjects(accountId: string) {
-    this.store.dispatch(ProjectsActions.loadProjects({ accountId }));
+  loadCustomerProjects() {
+    this.store.dispatch(ProjectsActions.loadProjects());
   }
 
   loadUsersForProject(projectId: string) {

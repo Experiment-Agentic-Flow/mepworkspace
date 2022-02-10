@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { of, throwError } from 'rxjs';
+import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchMap } from 'rxjs/operators';
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
@@ -13,6 +13,8 @@ import * as LicenseActions from './license.actions';
 
 @Injectable()
 export class LicenseEffects {
+  maxPooledLicenseRenewalLimit = 0;
+
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
@@ -75,21 +77,48 @@ export class LicenseEffects {
     )
   );
 
-  renewLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.renewLicense),
-      concatMap((action) => {
-        return this.licenseService.renewLicense(action.licenseId).pipe(
-          map((license) => {
-            return LicenseActions.renewLicenseSuccess({ license });
-          }),
-          catchError((error) => {
-            return of(LicenseActions.renewLicenseFailure(error));
-          })
-        );
-      })
-    )
-  );
+  automaticPoolLicenseRefresh$ = createEffect(() => this.actions$.pipe(
+    ofType(
+      LicenseActions.loadLicenseSuccess,
+      LicenseActions.renewLicenseSuccess
+    ),
+    map(action => action.license),
+    filter(license => {
+      const now = new Date();
+      return license.mepLicenseExpiry && license.mepLicenseExpiry > now;
+    }),
+    switchMap((license) => {
+      // Schedule a token refresh to occur 5 minutes before the token would expire
+      // or immediately if there are fewer than 5 minutes remaining at this point
+      const expiryThresholdMins = 5;
+      const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
+      const tokenExpiryTimeMs = new Date(license.mepLicenseExpiry).getTime() - new Date().getTime();
+      const refreshLicenseDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
+      return of(license.id).pipe(delay(refreshLicenseDelayMs));
+    }),
+    switchMap((licenseId) => {
+      if (this.maxPooledLicenseRenewalLimit > this.config.maxPooledLicenseRenewalLimit) {
+        return of(LicenseActions.renewLicenseFailureCausedByInactivity());
+      }
+
+      return this.licenseService.renewLicense(licenseId).pipe(
+        map((license) => {
+          this.maxPooledLicenseRenewalLimit++;
+          return LicenseActions.renewLicenseSuccess({ license });
+        }),
+        retryWhen((errors) => {
+          // Retry for a maximum of 5 times with a minute delay between each attempt.
+          return errors.pipe(
+            mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+            delay(60 * 1000)
+          );
+        }),
+        catchError((error) => {
+          return of(LicenseActions.renewLicenseFailure(error));
+        })
+      );
+    })
+  ));
 
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
@@ -112,5 +141,5 @@ export class LicenseEffects {
     private actions$: Actions,
     private licenseService: LicenseService,
     private featureFlagsService: MepFeatureService
-  ) {}
+  ) { }
 }
