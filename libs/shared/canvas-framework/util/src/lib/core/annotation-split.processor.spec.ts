@@ -149,8 +149,33 @@ describe('AnnotationSplitProcessor', () => {
             { group: [annotation], crudOperation: 'save' },
             { group: [{ id: '1234', groupId: 'NEW_GUID' }], crudOperation: 'save' },
           ],
-          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
+          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split}
         );
+      });
+
+      it('should not save the objects if selectedAnnotation group is null', () => {
+        spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
+
+        const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
+        const objectsToSplit =  [annotation];
+        const selectedGroup = null;
+          
+
+        annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
+
+        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled()
+      });
+      
+      it('should not save the objects if selectedAnnotation group is empty', () => {
+        spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
+
+        const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
+        const objectsToSplit =  [annotation];
+        const selectedGroup = [];
+
+        annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
+
+        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled()
       });
     });
 
