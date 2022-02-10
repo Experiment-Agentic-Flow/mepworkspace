@@ -7,6 +7,8 @@
     "content-data": "libs/content-data",
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
+    "ctui": "apps/ctui",
+    "ctui-e2e": "apps/ctui-e2e",
     "cxui": "apps/cxui",
     "cxui-e2e": "apps/cxui-e2e",
     "cxui-procurement-projects-data-access": "libs/cxui/procurement-projects/data-access",

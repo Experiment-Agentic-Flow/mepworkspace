@@ -21,7 +21,8 @@
     "material": "Material",
     "manufacturer": "Hersteller",
     "price": "Preis (£)",
-    "pricePer": "Preis / Arbeitseinheit"
+    "pricePer": "Preis / Arbeitseinheit",
+    "priceUnit": "Preis Einheit"
   },
   "luckinsIgh": {
     "providerName": "IGH",
@@ -30,7 +31,8 @@
     "material": "Material",
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
-    "pricePer": "Preis / Arbeitseinheit"
+    "pricePer": "Preis / Arbeitseinheit",
+    "priceUnit": "Preis Einheit"
   },
   "itemLibrary": {
     "providerName": "Artikelbibliothek",
@@ -53,7 +55,8 @@
     "manufacturer": "Hersteller",
     "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
-    "laborHours": "Arbeit (Std)"
+    "laborHours": "Arbeit (Std)",
+    "priceUnit": "Preis Einheit"
   },
   "favorites":{
     "providerName": "Favoriten",
