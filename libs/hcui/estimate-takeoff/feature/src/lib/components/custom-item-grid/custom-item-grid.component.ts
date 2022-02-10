@@ -102,6 +102,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
       },
     ];
+    this.gridOptions.trimValues = true;
   }
 
   setUpToolbarOptions(enabled) {

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/filters",
+  "sourceRoot": "libs/teklamep/shared/filters/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/teklamep/shared/filters/tsconfig.lib.json",
+          "libs/teklamep/shared/filters/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/filters/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/filters/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/filters/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/filters/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-filters"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}

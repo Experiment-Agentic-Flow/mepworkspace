@@ -76,6 +76,7 @@
     "previous": "Früher",
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "restoreToDefaults": "Auf Standardwerte zurücksetzen",
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten"
   }
