@@ -928,7 +928,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const disabledStates = [];
-      const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }, { id: '2' }] });
@@ -949,7 +949,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
@@ -965,7 +965,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -981,7 +981,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -997,7 +997,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
       fixture.detectChanges();
 
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -1022,7 +1022,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'duplicateAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -1055,7 +1055,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
       fixture.detectChanges();
@@ -1087,7 +1087,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
@@ -1120,7 +1120,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
@@ -1153,7 +1153,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -1169,7 +1169,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.featureLineItemAttachments$ = of(true);
       fixture.detectChanges();
 
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -1202,7 +1202,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.featureLineItemAttachments$ = of(false);
       fixture.detectChanges();
 
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged({ selectedRowKeys: [] });
       fixture.detectChanges();
@@ -1234,7 +1234,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const attachmentsSpy = spyOn(component, 'openAttachmentsPanel');
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'attachmentsAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -1388,7 +1388,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: testcase.selectedRowsData });
@@ -1406,7 +1406,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
@@ -1423,7 +1423,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
@@ -1440,7 +1440,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
@@ -1457,7 +1457,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
 
       expect(item.visible).toEqual(true);
     });
@@ -1469,7 +1469,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
 
       expect(item.visible).toEqual(false);
     });
@@ -1489,7 +1489,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
       fixture.detectChanges();
 
