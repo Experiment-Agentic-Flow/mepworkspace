@@ -31,6 +31,8 @@ describe('UserConfig', () => {
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
           openMode: 'testOpenMode',
+          preselectedComponentGroup: 'testPreselectedComponentGroup',
+          preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
           useTopazV3: true,
         },
@@ -155,6 +157,22 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?e2etrimbleid=${e2eTrimbleId}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.TrimbleIdForEdit).toEqual(expectedTrimbleId);
+    });
+
+  using
+    .cases(['componentGroup', 'componentGroup'], ['', undefined])
+    .it('Set preselected component group from URL', (componentGroup, expectedComponentGroup) => {
+      const params = new URL(`http://test.com/?componentgroup=${componentGroup}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.PreselectedComponentGroup).toEqual(expectedComponentGroup);
+    });
+
+  using
+    .cases(['productType', 'productType'], ['', undefined])
+    .it('Set preselected product type from URL', (productType, expectedProductType) => {
+      const params = new URL(`http://test.com/?producttype=${productType}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.PreselectedProductType).toEqual(expectedProductType);
     });
 
   using
