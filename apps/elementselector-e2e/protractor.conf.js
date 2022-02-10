@@ -8,7 +8,17 @@ exports.config = {
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
     browserName: 'chrome',
-    args: ['--headless', '--disable-gpu']
+    args: ['--headless', '--disable-gpu'],
+  },
+  chromeOptions: {
+    args: [
+      '--no-sandbox',
+      '--headless',
+      '--disable-gpu',
+      '--disable-dev-shm-using',
+      '--remote-debugging-port=9222',
+      '--disable-setuid-sandbox',
+    ],
   },
   directConnect: true,
   baseUrl: 'http://localhost:4200/',
@@ -16,12 +26,12 @@ exports.config = {
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 30000,
-    print: function() {}
+    print: function () {},
   },
   onPrepare() {
     require('ts-node').register({
-      project: require('path').join(__dirname, './tsconfig.e2e.json')
+      project: require('path').join(__dirname, './tsconfig.e2e.json'),
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
-  }
+  },
 };
