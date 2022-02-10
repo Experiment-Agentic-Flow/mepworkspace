@@ -1,0 +1,22 @@
+{
+  "Environment": {
+    "BaseUrl": "https://dev-hcui.trimbleplatform.ninja",
+    "USMech_UserName": "rso_us_mech@mailinator.com",
+    "USMech_Password": "Steven25%",
+    "USElec_UserName": "rso_us_elec@mailinator.com",
+    "USElec_Password": "Steven25%",
+    "CAMech_UserName": "rso_ca_mech@mailinator.com",
+    "CAMech_Password": "Steven25%",
+    "CAElec_UserName": "rso_ca_elec@mailinator.com",
+    "CAElec_Password": "Steven25%",
+    "UKMech_UserName": "rso_uk_mech@mailinator.com",
+    "UKMech_Password": "Steven25%",
+    "UKElec_UserName": "rso_uk_elec@mailinator.com",
+    "UKElec_Password": "Steven25%",
+    "CHMech_UserName": "rso_ch_mech@mailinator.com",
+    "CHMech_Password": "Steven25%",
+    "CHElec_UserName": "rso_ch_elec@mailinator.com",
+    "CHElec_Password": "Steven25%",
+    "UserAccountType": "default"
+  }
+}

@@ -123,6 +123,27 @@ describe('Decoration', () => {
             expect(decorations[0].hidden).toBe(false);
           });
 
+          it('show yellow arrow when linkDecoration', function () {
+           objWithDecorations.adder = 1;
+           objWithDecorations.text = '3';
+            Config.showAdderAndElevation = false;
+
+            objWithDecorations.decorations.length = 1;
+            decorations[0].specialType = DecorationSpecialTypes.linkDecoration;
+            decorations[0].persist = true;
+
+            objWithDecorations.showDecorations(true);
+
+            expect(ObjectUtils.remove).not.toHaveBeenCalled();
+            expect(objWithDecorations.canvas.add).toHaveBeenCalledWith(decorations[0]);
+
+            expect(decorations[0].visible).toBe(true);
+            expect(decorations[0].isVisible).toBe(true);
+            expect(decorations[0].hidden).toBe(false);
+        
+          });
+
+
           it('skip adder decoration', function () {
             objWithDecorations.adder = 1;
             Config.showAdderAndElevation = false;
@@ -424,6 +445,14 @@ describe('Decoration', () => {
       expect(lineSpy).toHaveBeenCalledTimes(2);
       expect(lineSpy.calls.first().args[0]).toEqual(line1Coords);
       expect(lineSpy.calls.mostRecent().args[0]).toEqual(line2Coords);
+    });
+  });
+
+  
+  describe('drawCrossPoint', () => {
+    it('should return two fabric Lines', () => {
+      const results = Decoration.drawLink("1",  { position: 'left', multiDrawingLink: <any>{}});
+      expect(results.text).toEqual("1");
     });
   });
 
