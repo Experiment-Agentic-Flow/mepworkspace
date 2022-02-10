@@ -655,7 +655,7 @@ describe('CustomItemsOverviewComponent', () => {
       expect(component.isReplaceTakeoffPanelOpen).toBeTruthy();
     });
 
-    it('should set id to null on the replace grouped custom items', () => {
+    it('should set id to first from list on the replace grouped custom items', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
@@ -672,8 +672,8 @@ describe('CustomItemsOverviewComponent', () => {
         .query(By.directive(TakeoffReplaceItemComponent))
         .injector.get(TakeoffReplaceItemComponent);
 
-      expect(component.itemToReplace).toEqual(<any>{ id: null });
-      expect(replacePanel.itemToReplace).toEqual(<any>{ id: null });
+      expect(component.itemToReplace).toEqual(<any>{ id: 'item-id1' });
+      expect(replacePanel.itemToReplace).toEqual(<any>{ id: 'item-id1' });
     });
 
     it('should set the item for replace on the replace custom item panel', () => {
