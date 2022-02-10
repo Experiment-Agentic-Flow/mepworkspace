@@ -17,7 +17,7 @@ export class ManualAlignToastComponent {
 
   @Output() manualAlignToastCancelled = new EventEmitter();
   @Output() activateStep2 = new EventEmitter();
-  @Output() endManualAlign = new EventEmitter();
+  @Output() runManualAlignment = new EventEmitter();
 
   onClickCancel() {
     this.manualAlignToastCancelled.emit();
@@ -27,7 +27,7 @@ export class ManualAlignToastComponent {
     this.activateStep2.emit();
   }
 
-  onEndManualAlign() {
-    this.endManualAlign.emit();
+  onRunManualAlignment() {
+    this.runManualAlignment.emit();
   }
 }

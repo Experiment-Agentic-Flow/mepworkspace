@@ -1,6 +1,6 @@
 <div class="compareDrawingsToastContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
     <mep-toast-notification 
-        id="alignSuccessToast" 
+        id="alignmentSuccessToast" 
         [isShown]="true" 
         [toastType]="'snack-success'">
         <ng-template #toastContent>
@@ -9,7 +9,7 @@
                     <i class="fa fa-check-circle" aria-hidden="true"></i>
                 </div>
                 <div class="text">
-                    {{ manualAlignEnded ? t('manualAlignSuccessToastMsg') : t('autoAlignSuccessToastMsg') }}
+                    {{ manualAlignmentEnded ? t('manualAlignSuccessToastMsg') : t('autoAlignSuccessToastMsg') }}
                 </div>
             </div>
         </ng-template>
