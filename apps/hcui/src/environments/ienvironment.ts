@@ -95,6 +95,7 @@ interface IEnvironmentFeatures {
   drawingExport: boolean;
   layers: boolean;
   autoCountTool: boolean;
+  areaTool: boolean;
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;

@@ -15,6 +15,7 @@ export class SharedUserSettingsFacade {
   polarSettings$ = this.store.select(userSettingsQuery.getPolarSettings);
   performanceSettings$ = this.store.select(userSettingsQuery.getPerformanceSettings);
   renderSettings$ = this.store.select(userSettingsQuery.getRenderSettings);
+  keyboardShortcuts$ = this.store.select(userSettingsQuery.getKeyboardShortcuts);
 
   loadUserSettings() {
     this.store.dispatch(sharedSettingsActions.LoadUserSettings());

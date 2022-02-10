@@ -48,6 +48,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -180,7 +181,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public get currentMultiPageRunInfo(): any {
     return this.currentMultiPageRunInfoSubject.getValue();
   }
-  
+
+  displayHoverPanel = false;
+  hoverInfo = null;
+  hoverPanelPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -194,7 +205,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
-    private annotationSplitProcessor: AnnotationSplitProcessor
+    private annotationSplitProcessor: AnnotationSplitProcessor,
+    private toastService: ToastService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -801,12 +813,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.continueRunCallBack:
         this.activateMultiPageRun(event.data.runInfo);
         this.canvasCallback.emit(event);
-        break;      
+        break;
       case CANVAS_CALLBACK.runContinuedSuccessfullyCallBack:
         this.onMultiPageRunCancelled();
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK.endRunCallBack:        
+      case CANVAS_CALLBACK.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
@@ -832,6 +844,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           case 'cannotDeleteLine': {
             this.deleteAnnotationGroup(object);
             break;
+          }
+          case 'cannotDeleteMultiDrawingLink': {
+            this.showToastMultiRunDeleteWarning();
+            break
           }
         }
         break;
@@ -878,6 +894,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.updateAnnotationReviewCallback:
         this.updateAnnotationReview(event.data.target);
         break;
+      case CANVAS_CALLBACK.displayTooltipCallBack:
+        this.toggleHoverPanel(event.data.tooltipInfo);
+        break;
     }
   }
 
@@ -910,6 +929,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   toggleQuantityPopup(state: boolean): void {
     this.showQuantityPopup = state;
   }
+  showToastMultiRunDeleteWarning() {
+    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
+  }
 
   onDataChanged(event: any) {
     if (!event.data) {
@@ -940,7 +962,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
-        this.saveAnnotationGroups(event.data.objects, event.data.options.actionType);
+        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
+
+        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))){
+          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
+        }
+        else if (annotationGroupSaveObjects.length > 0) {
+          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+        }
+        
         break;
       }
     }
@@ -985,7 +1015,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects) });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, data: this.getAnnotationObjectsAsAnnotationGroup(objects) });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -994,8 +1024,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  //Saves multiple annotationGroups in one transaction
-  private saveAnnotationGroups(saveObjects, actionType) {
+  //Get multiple annotationGroups in one transaction
+  private getAnnotationGroupSaveObjects(saveObjects, actionType) {
     const annotationGroupSaveObjects = [];
 
     saveObjects.forEach((saveObject) => {
@@ -1003,21 +1033,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (objects?.length < 1) {
         return;
       }
-
-      const isLinked = Boolean(objects[0].takeoffId);
-
-      if (!isLinked) {
-        annotationGroupSaveObjects.push({
-          annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
-          crudOperation: saveObject.crudOperation,
-          actionType: actionType,
-        });
-      }
+      
+      annotationGroupSaveObjects.push({
+        annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
+        crudOperation: saveObject.crudOperation,
+        actionType: actionType,
+      });
     });
 
-    if (annotationGroupSaveObjects.length > 0) {
-      this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-    }
+    return annotationGroupSaveObjects;
   }
 
   private getAnnotationObjectsAsAnnotationGroup(
@@ -1514,5 +1538,39 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setVisibilityForRepeatSearch(isAutoCountRepeatSearchVisible: boolean) {
     this.isAutoCountRepeatSearchVisible = isAutoCountRepeatSearchVisible;
     this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
+  }
+
+  toggleHoverPanel(event) {
+    this.displayHoverPanel = event.display;
+
+    if (event.display) {
+      const selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+
+      this.drawingsFacade.allDrawings$
+        .pipe(take(1))
+        .subscribe((drawings) => {
+          const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
+          selection.multiDrawingLink.linkDrawingName = drawing.name;
+        });
+
+      this.hoverInfo = selection;
+      this.hoverPanelPosition.left = event.coords.x + 'px';
+      this.hoverPanelPosition.top = event.coords.y + 'px';
+    } else {
+      this.hoverInfo = null;
+    }
+  }
+
+  onHoverPanelEvent(drawingId) {
+    this.drawingsFacade.allDrawings$
+      .pipe(take(1))
+      .subscribe((drawings) => {
+        const drawing = drawings.find(drawing => drawing.id === drawingId);
+        if (drawing) {
+          this.displayHoverPanel = false;
+          this.hoverInfo = null;
+          this.onSelectedDrawingChanged(drawing);
+        }
+      });
   }
 }
