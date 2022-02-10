@@ -38,6 +38,8 @@ describe('UserConfig', () => {
         'testBoundObject',
         'testTrimbleID',
         'testopenmode',
+        'testPreselectedComponentGroup',
+        'testPreselectedProductType',
         'testdiscipline',
         'inputObject',
         true,
@@ -49,6 +51,8 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
@@ -60,6 +64,8 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
@@ -71,6 +77,8 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
         Discipline.Piping.toLocaleLowerCase(),
         'wrongInputObjectName',
         false,
@@ -85,6 +93,8 @@ describe('UserConfig', () => {
         resultObject,
         trimbleId,
         openMode,
+        preselectedComponentGroup,
+        preselectedProductType,
         discipline,
         inputObjectName,
         isDisciplineGiven,
@@ -102,6 +112,8 @@ describe('UserConfig', () => {
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.OpenMode).toBe(openMode);
+        expect(UserConfig.PreselectedComponentGroup).toBe(preselectedComponentGroup);
+        expect(UserConfig.PreselectedProductType).toBe(preselectedProductType);
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);

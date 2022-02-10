@@ -128,4 +128,24 @@ describe('ContentBrowserFacade', () => {
     facade.InitializeEditMode(trimbleId);
     expect((store as any).dispatch).toHaveBeenCalledWith(ContentBrowserActions.initializeEditMode({ trimbleId }));
   });
+
+  it('LoadPreselectedComponentGroup', () => {
+    const componentGroup = 'id';
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.LoadPreselectedComponentGroup(componentGroup);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.loadPreselectedComponentGroupForDirectRouting({ componentGroup })
+    );
+  });
+
+  it('LoadPreselectedProductType', () => {
+    const productType = 'id';
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.LoadPreselectedProductType(productType);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.loadPreselectedProductTypeForDirectRouting({ productType })
+    );
+  });
 });
