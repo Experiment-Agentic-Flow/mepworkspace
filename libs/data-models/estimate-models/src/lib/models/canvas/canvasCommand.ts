@@ -133,7 +133,10 @@ export enum KEY_BINDING_ACTION {
   polar = 'polar',
   endRun = 'endRun',
   cancelRun = 'cancelRun',
-  setElevation = 'setElevation'
+  setElevation = 'setElevation',
+  undo = 'undo',
+  copy = 'copy',
+  paste = 'paste'
 }
 
 export enum CANVAS_CALLBACK {

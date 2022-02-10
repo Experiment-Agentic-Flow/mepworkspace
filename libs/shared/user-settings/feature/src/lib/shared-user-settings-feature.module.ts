@@ -16,6 +16,7 @@ import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxToo
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
+import { KeyboardShortcutsManagementComponent } from './components/keyboard-shortcuts-management/keyboard-shortcuts-management.component';
 
 export const userSettingsRoutes: Route[] = [
   {
@@ -45,7 +46,7 @@ export const userSettingsRoutes: Route[] = [
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent, KeyboardShortcutsManagementComponent],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [
     {
