@@ -4313,6 +4313,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId' }]);
+
       const multiLinkInfo = {
         multiDrawingLink: {
           linkRevisionId: '1',
