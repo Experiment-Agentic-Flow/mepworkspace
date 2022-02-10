@@ -216,6 +216,7 @@ export class CanvasManager {
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
           position: position,
+          multiDrawingLink :  object.multiDrawingLink,
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
