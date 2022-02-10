@@ -73,6 +73,8 @@ export default class Decoration {
     properties.fontFamily = 'WebDings';
     properties.fontSize = 20;
     properties.fill = '#FFBE00';
+    properties.backgroundColor = 'rgba(0, 0, 0, 0)';
+    properties.supportHover= true;
 
     var linkDecoration = new fabric.Text(text, properties);
     return linkDecoration;
@@ -152,6 +154,9 @@ export default class Decoration {
         } else if (decoration.persist && Config.showAdderAndElevation && [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(decoration.specialType)) {
           showDecoration = true;
         } else if (decoration.persist && Config.showPointText && decoration.specialType === DecorationSpecialTypes.textDecoration) {
+          showDecoration = true;
+        }
+        else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
           showDecoration = true;
         }
 
