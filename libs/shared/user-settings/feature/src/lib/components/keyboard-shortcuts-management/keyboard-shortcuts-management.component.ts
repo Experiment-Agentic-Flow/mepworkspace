@@ -2,7 +2,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, takeWhile } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -12,17 +13,17 @@ import { StateService } from '../../application-services/state.service';
 })
 
 export class KeyboardShortcutsManagementComponent {
-  alive = true;
   invalidKeys = new Map();
   keybindings = [];
   keyboardShortcuts: KeyboardShortcuts;
   previousShortcuts: KeyboardShortcuts;
   defaultKeyboardShortcuts: KeyboardShortcuts;
+  private unsubscribe = new Subject();
   
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
 
   constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade, private translocoService: TranslocoService, private stateService: StateService) {
-    this.sharedUserSettingsFacade.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
+    this.sharedUserSettingsFacade.keyboardShortcuts$.pipe(takeUntil(this.unsubscribe)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
       this.previousShortcuts = shortcuts; // for cancel need previousShortcuts from state
     }); 
@@ -35,7 +36,7 @@ export class KeyboardShortcutsManagementComponent {
     this.readKeyboardShortcuts(this.keyboardShortcuts);
   }
 
-  readKeyboardShortcuts(obj) {
+  readKeyboardShortcuts(obj: KeyboardShortcuts) {
     Object.keys(obj).forEach(initialKb => {
       const keybinding = {
         id: initialKb,
@@ -47,10 +48,10 @@ export class KeyboardShortcutsManagementComponent {
     });
   }
 
-  valueKeysFromValue(value) {
+  valueKeysFromValue(value: string) {
     return value.split('+');
   }
-
+ 
   setValueKeysFromValue(keybinding) {
     if (!keybinding.value) {
       keybinding.valueKeys = [];
@@ -60,14 +61,14 @@ export class KeyboardShortcutsManagementComponent {
     keybinding.previousValueKeys = [...keybinding.valueKeys];
   }
 
-  onFormControlKeydown(keyboardEvent, keybindingId) {
+  onFormControlKeydown(keyboardEvent: KeyboardEvent, keybindingId: string) {
     keyboardEvent.preventDefault();
     const inputKeys = new Set();
     if (keyboardEvent.ctrlKey) inputKeys.add('ctrl')
     if (keyboardEvent.shiftKey) inputKeys.add('Shift')
     if (keyboardEvent.altKey) inputKeys.add('alt')
-    if (keyboardEvent.escKey) inputKeys.add('Escape')
-    if (!['Control', 'Alt', 'Shift', ''].includes(keyboardEvent.key))
+    if (keyboardEvent.key === 'Escape') inputKeys.add('esc')
+    if (!['Control', 'Alt', 'Shift', '', 'Escape'].includes(keyboardEvent.key))
       inputKeys.add(keyboardEvent.key);
     const keybinding = this.keybindings.findIndex(kb => kb.id === keybindingId);
     this.keybindings[keybinding].valueKeys = [...inputKeys];
@@ -84,7 +85,7 @@ export class KeyboardShortcutsManagementComponent {
     this.saveKeyboardShortcuts.emit({ keyboardShortcuts: keyBindings });
   }
 
-  isKeyValid(keybindingId) {
+  isKeyValid(keybindingId: string) {
     this.invalidKeys.delete(keybindingId);
     if (this.isReservedKey(keybindingId)) {
       this.invalidKeys.set(keybindingId, this.translocoService.translate('settings.keyboardShortcutsSettings.reservedKeyValidationMessage'));
@@ -94,7 +95,7 @@ export class KeyboardShortcutsManagementComponent {
     return !this.invalidKeys.has(keybindingId);
   }
 
-  getControlValue(name) {
+  getControlValue(name: string) {
     return name.replace('ctrl', 'Control')
       .replace('shift', 'Shift')
       .replace('alt', 'Alt')
@@ -107,19 +108,19 @@ export class KeyboardShortcutsManagementComponent {
     this.readKeyboardShortcuts(this.previousShortcuts);
   }
 
-  isDuplicateKey(keybindingId) {
+  isDuplicateKey(keybindingId: string) {
     const valueKeys = this.keybindings.find(x => x.id === keybindingId).valueKeys;
     return this.keybindings
       .filter(x => x.id !== keybindingId)
       .some(other => JSON.stringify(other.valueKeys).toLowerCase() === JSON.stringify(valueKeys).toLowerCase())
   }
 
-  isReservedKey(keybindingId) {
+  isReservedKey(keybindingId: string) {
     const valueKeys = this.keybindings.find(x => x.id === keybindingId).valueKeys;
     return ['Enter', 'Delete', 'Space', ' '].indexOf(valueKeys[valueKeys.length - 1]) !== -1;
   }
 
-  isKeysEdited(keybindingId) {
+  isKeysEdited(keybindingId: string) {
     const keybinding = this.keybindings.find(x => x.id === keybindingId);
     return (JSON.stringify(keybinding.valueKeys) !== JSON.stringify(keybinding.previousValueKeys));
   }
@@ -130,6 +131,6 @@ export class KeyboardShortcutsManagementComponent {
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 }

@@ -6,6 +6,7 @@ import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 describe('SharedSettingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -26,13 +27,18 @@ describe('SharedSettingsStateService', () => {
     setDefaultMeasurementUnits() {}
   }
 
+  const sharedUserSettingsDataAccessStateServiceStub = {
+    defaultKeyboardShortcuts$: of()
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedUserSettingsStateService,
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: SharedUserSettingsDataAccessStateService, useFactory: () => sharedUserSettingsDataAccessStateServiceStub }
       ]
     });
   });
