@@ -107,8 +107,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   setUpToolbarOptions(enabled) {
     this.gridOptions.toolbarOptions.items.unshift({
-        ...defaultCustomButtonToolbarItem,
-        id: 'replace',
+      ...defaultCustomButtonToolbarItem,
+      id: 'replace',
+      disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
       tooltipText$: this.selectedRows
         .asObservable()
         .pipe(
@@ -122,7 +123,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         this.replaceSelectedRow();
       },
       visible: enabled,
-        imageSrc: 'assets/estimation/images/icon-replace.svg',
+      imageSrc: 'assets/estimation/images/icon-replace.svg',
     });
   }
 
