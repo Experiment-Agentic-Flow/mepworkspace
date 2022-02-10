@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -100,7 +101,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
     this.numberOfLineItems$ = this.estimateItemService
       .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
-      .pipe(map((numberOfLineItems) => numberOfLineItems - 1));
+      .pipe(
+        map((numberOfLineItems) => numberOfLineItems - 1),
+        filter((numberOfLineItems) => numberOfLineItems > 0 )
+      );
   }
 
   get toolbarOptions() {
