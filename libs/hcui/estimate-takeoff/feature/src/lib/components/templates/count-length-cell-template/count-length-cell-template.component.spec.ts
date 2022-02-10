@@ -116,7 +116,7 @@ describe('CountLengthCellTemplateComponent', () => {
       quantity: 3,
     },
   ].forEach((testcase) => {
-    it('should set title with quantity null when getCellText returns null', fakeAsync(() => {
+    it('should not display the title when getCellText returns null', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       const dataSourceRow = {
