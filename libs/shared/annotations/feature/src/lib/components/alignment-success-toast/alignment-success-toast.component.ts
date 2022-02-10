@@ -6,5 +6,5 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./alignment-success-toast.component.scss']
 })
 export class AlignmentSuccessToastComponent {
-  @Input() manualAlignmentEnded: boolean;
+  @Input() manualAlignmentComplete: boolean;
 }
