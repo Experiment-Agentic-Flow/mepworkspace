@@ -1,5 +1,5 @@
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { ProjectDistributorsGridColumnDefinition } from './configuration/project
   styleUrls: ['./project-distributors-grid.component.scss'],
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
 })
-export class ProjectDistributorsGridComponent implements OnInit {
+export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   readonly unsubscribe = new Subject();
 
