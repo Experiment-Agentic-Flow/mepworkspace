@@ -8,17 +8,9 @@ exports.config = {
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
     browserName: 'chrome',
-    args: ['--headless', '--disable-gpu'],
-  },
-  chromeOptions: {
-    args: [
-      '--no-sandbox',
-      '--headless',
-      '--disable-gpu',
-      '--disable-dev-shm-using',
-      '--remote-debugging-port=9222',
-      '--disable-setuid-sandbox',
-    ],
+    chromeOptions: {
+      args: ['--no-sandbox', '--headless', '--disable-gpu', '--disable-dev-shm-using', '--remote-debugging-port=9222', '--disable-setuid-sandbox']
+      }
   },
   directConnect: true,
   baseUrl: 'http://localhost:4200/',
