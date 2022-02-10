@@ -68,7 +68,7 @@ describe('DistributorsSelectComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
     });
 
-    it('should load approved distributor connections', () => {
+    it('should load approved distributor connections', (done) => {
       const approvedDistributorsSubject = new BehaviorSubject([]);
       const approvedDistributors = <any>[
         { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
@@ -79,12 +79,12 @@ describe('DistributorsSelectComponent', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       distributorManagementFacade.approvedDistributors$ = approvedDistributorsSubject.asObservable();
 
-      //component.ngOnInit();
       fixture.detectChanges();
-
+      (component.gridOptions.dataSource  as DataSource).load().then(() =>{
+        expect((component.gridOptions.dataSource as DataSource).items()).toEqual(approvedDistributors);
+        done();
+      });
       approvedDistributorsSubject.next(approvedDistributors);
-      
-      expect((component.gridOptions.dataSource as DataSource).items()).toEqual(approvedDistributors);
     });
 
     describe('configuration', () => {
