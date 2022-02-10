@@ -7,6 +7,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { StateService as ProjectFeatureStateServiceInterface } from '../../application-services/state.service';
 
 describe('ProjectDistributorsGridComponent', () => {
   let component: ProjectDistributorsGridComponent;
@@ -21,7 +22,7 @@ describe('ProjectDistributorsGridComponent', () => {
         return mockGridOptions;
       },
     });
-    const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
+    const stateService = MockService(ProjectFeatureStateServiceInterface, {
       loadMyDistributors() {},
       myDistributors$: EMPTY,
     });
@@ -32,7 +33,7 @@ describe('ProjectDistributorsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
-        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+        { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
       ],
     }).compileComponents();
   });
@@ -54,8 +55,8 @@ describe('ProjectDistributorsGridComponent', () => {
         { name: 'Second Distributor', distributorId: '2' },
       ];
 
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of(distributors);
+      const stateService = TestBed.inject(ProjectFeatureStateServiceInterface);
+      stateService.myDistributors$ = of(distributors);
 
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       fixture.detectChanges();
@@ -75,29 +76,10 @@ describe('ProjectDistributorsGridComponent', () => {
     });
   });
 
-  it('should call loadMyDistributors, setupGridOptions and setupDatasource on ngOnInit', () => {
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    const distributors = <any>[
-      { name: 'First Distributor', distributorId: '1' },
-      { name: 'Second Distributor', distributorId: '2' },
-    ];
-    const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    const component = fixture.componentInstance;
-    const loadMyDistributorsSpy = spyOn(distributorManagementFacade, 'loadMyDistributors');
-    const setupDistributorsSpy = spyOn(component, 'setupGridOptions');
-    const setupDatasourceSpy = spyOn(component, 'setupDatasource');
-
-    component.ngOnInit();
-
-    expect(loadMyDistributorsSpy).toHaveBeenCalled();
-    expect(setupDistributorsSpy).toHaveBeenCalled();
-    expect(setupDatasourceSpy).toHaveBeenCalled();
-  });
-
   it('should call next on unsubscribe to terminate subscriptions', () => {
     const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
     const component = fixture.componentInstance;
-    const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
+    const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
 
     component.ngOnDestroy();
 

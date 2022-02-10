@@ -4,8 +4,9 @@ import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-import { StateService } from '@hcworkspace/shared/projects/feature';
+import { StateService as ProjecFeatureStateServiceInterface } from './../application-services/state.service';
+import { StateService } from './../application-services/state.service';
+
 import { Store } from '@ngrx/store';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
@@ -35,8 +36,8 @@ describe('ProjectsResolverService', () => {
       providers: [
         ProjectsResolverService,
         {
-          provide: ProjectSharedFeatureStateServiceInterface,
-          useFactory: () => MockService(ProjectSharedFeatureStateServiceInterface, stateServiceStub),
+          provide: ProjecFeatureStateServiceInterface,
+          useFactory: () => MockService(ProjecFeatureStateServiceInterface, stateServiceStub),
         },
         { provide: Store, useFactory: () => storeStub },
         { provide: CxuiProjectsFacade, useFactory: () => MockService(CxuiProjectsFacade, projectsFacadeStub) },
