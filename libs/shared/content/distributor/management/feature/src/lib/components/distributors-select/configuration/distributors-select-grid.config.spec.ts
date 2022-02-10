@@ -16,7 +16,7 @@ describe('PriceSettingsDistributorsGridConfig', () => {
   });
 
   it('should provide the right columns to the distributors grid', () => {
-    const dataFields = ['name', 'distributorId', 'distributorAddress'];
+    const dataFields = ['name', 'distributorAddress'];
     const config = TestBed.inject(DistributorsSelectGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
