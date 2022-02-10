@@ -1544,6 +1544,17 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(annotationsFacade.deleteAnnotationGroupById).not.toHaveBeenCalled();
         })
       );
+      it('should call showToastMultiRunDeleteWarning when reason is cannotDeleteMultiDrawingLink', () => {
+        const data: DeletePreventedCallbackData = {
+          object: { groupId: 'test-group-id' },
+          reason: 'cannotDeleteMultiDrawingLink',
+        };
+        spyOn(component, 'showToastMultiRunDeleteWarning');
+        component.onNotifyUser({ name: CANVAS_CALLBACK.deletePreventedCallBack, data });
+
+        expect(annotationsFacade.deleteAnnotationGroupById).not.toHaveBeenCalled();
+        expect(component.showToastMultiRunDeleteWarning).toHaveBeenCalled();
+      });
     });
 
     describe('objectsSelectedCallBack', () => {
