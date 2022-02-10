@@ -1,22 +1,18 @@
 <div class="container-selector-buttons">
 
-  <hcworkspace-button
-      [label]="'footer.place' | transloco"
-      [isPrimary]="true"
+  <dx-button
+      [text]="'footer.place' | transloco"
       class="ok_button"
       (click)="sendPlaceRequest()"
-      [isDisabled]="!placeButtonEnableState"
-  >
-  </hcworkspace-button>
-
-  <hcworkspace-button
-      [label]="'footer.cancel' | transloco"
-      [isPrimary]="false"
+      [disabled]="!placeButtonEnableState">
+  </dx-button>
+  
+  <dx-button
+      [text]="'footer.cancel' | transloco"
       class="cancel_button"
       (click)="sendCancelRequest()"
-      [isDisabled]="!cancelButtonEnableState"
-  >
-  </hcworkspace-button>
+      [disabled]="!cancelButtonEnableState">
+  </dx-button>
   
   <div *ngIf="spinnerVisible" class="spinner-container" >
     <div>
@@ -25,12 +21,12 @@
     <p class="text">{{spinnerLabel | transloco}}</p>
   </div>
 
- <div [style.display]="warningVisible ? 'block': 'none'" >  <!-- Use display: none instead of *ngIf in order to load the warning icon only once -->
+  <div [style.display]="warningVisible ? 'block': 'none'" >  <!-- Use display: none instead of *ngIf in order to load the warning icon only once -->
     <div class="warning-container">
-    <div>
-      <img src="assets/images/error.svg" />
+      <div>
+        <img src="assets/images/error.svg" />
+      </div>
+      <p class="text text-warning">{{'footer.unableToProcessDistribution' | transloco}}</p>
     </div>
-    <p class="text text-warning">{{'footer.unableToProcessDistribution' | transloco}}</p>
-  </div>
   </div>
 </div>
