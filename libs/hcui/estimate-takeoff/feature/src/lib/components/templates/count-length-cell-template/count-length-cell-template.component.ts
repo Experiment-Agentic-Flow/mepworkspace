@@ -11,14 +11,12 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  quantityToDisplay: number;
-
   constructor() {
     super();
   }
 
   getCellText(cellData) {
-    this.quantityToDisplay = null;
+    let quantityToDisplay = null;
     const measureType = cellData.data.measureType;
     const columnName = cellData.column.name;
     const quantity = cellData.data.quantity;
@@ -27,10 +25,10 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
       (measureType === ItemMeasureType.Count && columnName === 'count') ||
       (measureType === ItemMeasureType.Length && columnName === 'length')
     ) {
-      this.quantityToDisplay = quantity;
+      quantityToDisplay = quantity;
     }
 
-    return this.quantityToDisplay;
+    return quantityToDisplay;
   }
 
   showAnnotation(cellData) {
