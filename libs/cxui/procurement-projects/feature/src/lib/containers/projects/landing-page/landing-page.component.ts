@@ -12,10 +12,12 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./landing-page.component.scss'],
 })
 export class LandingPageComponent implements OnInit, OnDestroy {
+
+  private readonly unsubscribe$ = new Subject<void>();
+
   projectId = null;
   cardModel: CardModel;
   projectDetails: ProjectDetailsModel;
-  readonly unsubscribe$ = new Subject();
 
   constructor(private route: ActivatedRoute, private projectsFacade: CxuiProjectsFacade) {}
 

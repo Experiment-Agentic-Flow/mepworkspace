@@ -12,9 +12,11 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./bom-list.component.scss'],
 })
 export class BomListComponent implements OnInit, OnDestroy {
-  project = null;
+
+  private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  readonly unsubscribe$ = new Subject();
+
+  project = null;
 
   constructor(private translocoService: TranslocoService, private projectsFacade: CxuiProjectsFacade) {}
 
