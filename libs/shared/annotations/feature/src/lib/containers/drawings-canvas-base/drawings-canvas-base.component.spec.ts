@@ -23,7 +23,7 @@ import {
   Scale,
   ScaleType
 } from '@hcworkspace/data-models/estimate-models';
-import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, HoverPanelComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -354,6 +354,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CompareDrawingsListComponent),
         MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
+        MockComponent(HoverPanelComponent),
         MockComponent(AnnotationSplitToastComponent)
       ],
       imports: [
@@ -2914,8 +2915,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' })
       const stateService = TestBed.inject(StateService);
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: "some-id" })
-      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable() ;      
-      
+      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
+
       fixture.detectChanges();
       component.ngOnInit();
 
@@ -2930,7 +2931,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' })
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(<any>{ id: "drawing-id" });
-      
+
       fixture.detectChanges();
       component.ngOnInit();
 
@@ -2948,7 +2949,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.canvasDrawingChanged.subscribe(d => emits.push(d));
 
         component.ngOnInit();
-        
+
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
         expect(emits.length).toEqual(1);
@@ -4081,7 +4082,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         {
           searchId: 'search-Id1',
           className: 'match1',
-          selected: false,          
+          selected: false,
         },
       ];
       component.onNotifyUser({
@@ -4283,7 +4284,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('multiPageRun', () => {   
+  describe('multiPageRun', () => {
 
     beforeEach(() => {
       component.multiPageRunInprogress$ = of(false);
@@ -4309,6 +4310,46 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onMultiPageRunCancelled();
       expect(component.isMultiPageRunPanelOpen).toBeFalsy();
       expect(operationSpy).toHaveBeenCalled();
+    });
+
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
+      const multiLinkInfo = {
+        multiDrawingLink: {
+          linkRevisionId: '1',
+          linkDrawingName: 'drawingId'
+        }
+      };
+      const data = {
+        tooltipInfo: {
+          display: true,
+          object: { multiDrawingLink: multiLinkInfo },
+          coords: { x: 1, y: 1 }
+        }
+      };
+      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      component.onNotifyUser(event);
+      expect(component.hoverInfo).toEqual(data.tooltipInfo.object);
+      expect(component.displayHoverPanel).toBeTruthy();
+    });
+
+    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', () => {
+      const data = { tooltipInfo: { display: false } };
+      const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
+      component.onNotifyUser(event);
+      expect(component.hoverInfo).toBe(null);
+      expect(component.displayHoverPanel).toBeFalsy();
+    });
+
+    it('should handle on Hover Panel Event', () => {
+      spyOn(component, 'onSelectedDrawingChanged');
+      component.onHoverPanelEvent('1');
+      expect(component.onSelectedDrawingChanged).toHaveBeenCalled();
+    });
+
+    it('should handle on Hover Panel Event with invalid drawing id', () => {
+      spyOn(component, 'onSelectedDrawingChanged');
+      component.onHoverPanelEvent('invalid-id');
+      expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
     });
   });
 });
