@@ -930,7 +930,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case 'saveGroups': {
-        this.saveAnnotationGroups(event.data.objects, event.data.options.actionType);
+        const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
+
+        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))){
+          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
+        }
+        else if (annotationGroupSaveObjects.length > 0) {
+          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+        }
+        
         break;
       }
     }
@@ -975,7 +983,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects) });
+        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, data: this.getAnnotationObjectsAsAnnotationGroup(objects) });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -984,8 +992,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  //Saves multiple annotationGroups in one transaction
-  private saveAnnotationGroups(saveObjects, actionType) {
+  //Get multiple annotationGroups in one transaction
+  private getAnnotationGroupSaveObjects(saveObjects, actionType) {
     const annotationGroupSaveObjects = [];
 
     saveObjects.forEach((saveObject) => {
@@ -993,21 +1001,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (objects?.length < 1) {
         return;
       }
-
-      const isLinked = Boolean(objects[0].takeoffId);
-
-      if (!isLinked) {
-        annotationGroupSaveObjects.push({
-          annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
-          crudOperation: saveObject.crudOperation,
-          actionType: actionType,
-        });
-      }
+      
+      annotationGroupSaveObjects.push({
+        annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
+        crudOperation: saveObject.crudOperation,
+        actionType: actionType,
+      });
     });
 
-    if (annotationGroupSaveObjects.length > 0) {
-      this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-    }
+    return annotationGroupSaveObjects;
   }
 
   private getAnnotationObjectsAsAnnotationGroup(
