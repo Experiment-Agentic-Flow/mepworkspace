@@ -1,7 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
-import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuProjectsConfig', () => {
@@ -9,6 +8,9 @@ describe('MenuProjectsConfig', () => {
     projects() {
       return <any>{ id: 'menuProjects' };
     },
+    myDistributors() {
+      return <any>{ id: 'menuMyDistributors' }
+    }
   };
 
   beforeEach(() => {
@@ -34,6 +36,18 @@ describe('MenuProjectsConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(1);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-    expect(emissions[0].menuBottom.length).toEqual(0);
   });
+
+  it('should get the projects menu with MyDistributors', () => {
+    const subject = TestBed.inject(MenuProjectsConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuBottom.length).toEqual(1);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMyDistributors');
+  });
+
 });
