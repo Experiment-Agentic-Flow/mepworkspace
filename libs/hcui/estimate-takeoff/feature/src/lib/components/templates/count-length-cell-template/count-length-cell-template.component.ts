@@ -22,8 +22,8 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const quantity = cellData.data.quantity;
 
     if (
-      (measureType === ItemMeasureType.Count && columnName === 'count') ||
-      (measureType === ItemMeasureType.Length && columnName === 'length')
+      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
+      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
     ) {
       quantityToDisplay = quantity;
     }
@@ -36,8 +36,8 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
     const columnName = cellData.column.name;
 
     if (
-      (measureType === ItemMeasureType.Count && columnName === 'length') ||
-      (measureType === ItemMeasureType.Length && columnName === 'count')
+      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
+      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
     ) {
       return false;
     }
