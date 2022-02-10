@@ -1,5 +1,5 @@
 import { Subject } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -12,7 +12,7 @@ import * as $ from 'jquery';
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
-export class BomListGridComponent implements OnInit {
+export class BomListGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   readonly unsubscribe = new Subject();
 

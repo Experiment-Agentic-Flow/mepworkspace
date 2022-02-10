@@ -109,6 +109,30 @@ describe('LandingPageComponent', () => {
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject);
     });
+
+    it('should not call mapToProjectDetails when selected project is null', () => {
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+      activatedRouteSub.paramMap = <any>of({
+        get(param) {
+          return 'test123';
+        },
+      });
+      const projectsFacadeSub = TestBed.inject(CxuiProjectsFacade);
+
+      spyOn(projectsFacadeSub, 'selectProject');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(null));
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      const functionSpy = spyOn(component, 'mapToProjectDetails');
+
+      fixture.detectChanges();
+
+      expect(component.projectId).toBe('test123');
+      expect(component.projectDetails).not.toBeNull();
+      expect(functionSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('mapToProjectDetails', () => {
