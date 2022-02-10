@@ -448,6 +448,14 @@ describe('Decoration', () => {
     });
   });
 
+  
+  describe('drawCrossPoint', () => {
+    it('should return two fabric Lines', () => {
+      const results = Decoration.drawLink("1",  { position: 'left', multiDrawingLink: <any>{}});
+      expect(results.text).toEqual("1");
+    });
+  });
+
   describe('updateDecorationText', () => {
     [
       {specialType: DecorationSpecialTypes.lengthDecoration, isChanged: true},
