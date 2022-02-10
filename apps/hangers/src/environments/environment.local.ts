@@ -4,6 +4,6 @@
 
 export const environment = {
     production: true,
-    apiUrl: 'https://localhost:44367/calculation/api/v1',
+    apiUrl: 'http://localhost:44366/calculation/api/v1',
 };
   

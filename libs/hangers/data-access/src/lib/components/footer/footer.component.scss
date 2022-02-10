@@ -17,17 +17,17 @@ $col_trimble_gray: #363545;
   height: 16px;
 }
 
-::ng-deep.container-selector-buttons {
+::ng-deep .container-selector-buttons {
   display: flex;
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
   margin-left: 20px;
   align-items: center;
-  max-width: 280px;
+  max-width: 300px;
   height: 32px;
 
   .ok_button {
     height: 24px;
-    width: 72px;
+    width: 68px;
     left: 14%;
     border-radius: 0%;
     border: 0;
@@ -57,7 +57,7 @@ $col_trimble_gray: #363545;
 
   .cancel_button {
     height: 24px;
-    width: 72px;
+    width: 68px;
     left: 17%;
     background-color: $col_gray_2;
     border-radius: 0%;
@@ -88,10 +88,7 @@ $col_trimble_gray: #363545;
   ::ng-deep circle {
     stroke-width: 15% !important;
   }
-
-  
 }
-
 
 .text {
   font-family: 'Segoe UI';
@@ -108,7 +105,7 @@ $col_trimble_gray: #363545;
 .spinner-container {
   display: flex;
   align-items: center;
-  padding-left: 40px;
+  padding-left: 10px;
 }
 
 .warning-container {
