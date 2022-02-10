@@ -1,6 +1,6 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -9,6 +9,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import DataSource from 'devextreme/data/data_source';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
@@ -68,6 +69,7 @@ describe('DistributorsSelectComponent', () => {
     });
 
     it('should load approved distributor connections', () => {
+      const approvedDistributorsSubject = new BehaviorSubject([]);
       const approvedDistributors = <any>[
         { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
         { distributorId: '2', name: 'example2', status: DistributorStatus.Approved },
@@ -75,12 +77,14 @@ describe('DistributorsSelectComponent', () => {
         { distributorId: '4', name: 'example4', status: DistributorStatus.Approved },
       ];
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.approvedDistributors$ = of(approvedDistributors);
+      distributorManagementFacade.approvedDistributors$ = approvedDistributorsSubject.asObservable();
 
-      component.ngOnInit();
+      //component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.gridOptions.dataSource).toEqual(approvedDistributors);
+      approvedDistributorsSubject.next(approvedDistributors);
+      
+      expect((component.gridOptions.dataSource as DataSource).items()).toEqual(approvedDistributors);
     });
 
     describe('configuration', () => {

@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, mergeMap, retry, retryWhen, switchMap, tap, timeout } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import {
@@ -21,11 +21,26 @@ export class DistributorManagementService {
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {
+    const timeoutErrorName = 'TimeoutError';
+    let retryCount = 0;
     return this.httpClient
-      .get<Paginated<MyDistributor>>(
-        this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100'
-      )
-      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100')
+      .pipe(
+        timeout(15000),
+        retryWhen((errors) =>
+          errors.pipe(
+            mergeMap((error) => {
+              if (error.name === timeoutErrorName && !retryCount) {
+                retryCount++;
+                return of(error);
+              } else {
+                return throwError(error);
+              }
+            })
+          )
+        ),
+        map((pagedDistributorResponse) => pagedDistributorResponse.items)
+      );
   }
 
   searchDistributors(
