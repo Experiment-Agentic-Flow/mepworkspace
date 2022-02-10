@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/takeoff/ui",
+  "sourceRoot": "libs/hcui/takeoff/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/hcui/takeoff/ui/tsconfig.lib.json", "libs/hcui/takeoff/ui/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/ui/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-takeoff-ui"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:ui"]
+}

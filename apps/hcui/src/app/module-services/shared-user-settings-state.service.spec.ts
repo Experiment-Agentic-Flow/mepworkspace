@@ -5,6 +5,7 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-acces
 import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedUserSettingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -167,6 +168,29 @@ describe('SharedUserSettingsStateService', () => {
         expect(subject.enableKeyboardShortcutsFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should return defaultKeyboardShortcuts', () => {
+    const result = [];
+    const defaultKeyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'p',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: 'c',
+      [KEY_BINDING_ACTION.length]: 'l',
+      [KEY_BINDING_ACTION.polygon]: 'a',
+      [KEY_BINDING_ACTION.search]: 'f',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+    }
+    const subject = TestBed.inject(SharedUserSettingsStateService);
+    subject.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
+
+    subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
+    expect(result[0]).toEqual(defaultKeyboardShortcuts);
   });
 
 });

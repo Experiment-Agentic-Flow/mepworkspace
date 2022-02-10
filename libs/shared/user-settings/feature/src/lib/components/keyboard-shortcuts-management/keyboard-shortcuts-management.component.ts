@@ -2,6 +2,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-keyboard-shortcuts-management',
@@ -10,21 +12,26 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 
 export class KeyboardShortcutsManagementComponent {
+  alive = true;
   invalidKeys = new Map();
   keybindings = [];
   keyboardShortcuts: KeyboardShortcuts;
   previousShortcuts: KeyboardShortcuts;
+  defaultKeyboardShortcuts: KeyboardShortcuts;
   
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
 
-  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade, private translocoService: TranslocoService) {
-    this.sharedUserSettingsFacade.keyboardShortcuts$.subscribe(shortcuts => {
+  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade, private translocoService: TranslocoService, private stateService: StateService) {
+    this.sharedUserSettingsFacade.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
       this.previousShortcuts = shortcuts; // for cancel need previousShortcuts from state
     }); 
    }
 
   ngOnInit(): void {
+    this.stateService.defaultKeyboardShortcuts$.pipe(take(1)).subscribe(shortcuts => {
+      this.defaultKeyboardShortcuts = shortcuts;
+    });
     this.readKeyboardShortcuts(this.keyboardShortcuts);
   }
 
@@ -115,5 +122,14 @@ export class KeyboardShortcutsManagementComponent {
   isKeysEdited(keybindingId) {
     const keybinding = this.keybindings.find(x => x.id === keybindingId);
     return (JSON.stringify(keybinding.valueKeys) !== JSON.stringify(keybinding.previousValueKeys));
+  }
+
+  restoreToDefaults() {
+    this.keybindings = [];
+    this.readKeyboardShortcuts(this.defaultKeyboardShortcuts);
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }

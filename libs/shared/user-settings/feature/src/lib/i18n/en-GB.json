@@ -76,6 +76,7 @@
     "previous": "Previous",
     "save": "Save",
     "cancel": "Cancel",
+    "restoreToDefaults": "Restore to Defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys"
   }

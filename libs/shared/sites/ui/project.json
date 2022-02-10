@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/sites/ui",
+  "sourceRoot": "libs/shared/sites/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/sites/ui/tsconfig.lib.json", "libs/shared/sites/ui/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/sites/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/sites/ui/src/test.ts",
+        "tsConfig": "libs/shared/sites/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/sites/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-sites-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

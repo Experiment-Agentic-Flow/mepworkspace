@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -28,6 +29,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     const sharedUserSettingsFacadeStub = {
         keyboardShortcuts$: of(keyboardShortcuts)
     };
+    const stateServiceStub = {
+        defaultKeyboardShortcuts$: of()
+    }
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -36,6 +40,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacadeStub },
+                { provide: StateService, useFactory: () => stateServiceStub },
             ]
         })
             .compileComponents();
@@ -149,10 +154,28 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     describe('cancel', () => {
-        it('should call cancel and return default key shortcuts', () => {
+        it('should call cancel and return previous key shortcuts', () => {
             const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
             component.cancel();
 
+            expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
+        });
+    });
+
+    it('should get defaultKeyboardShortcuts from stateService', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.defaultKeyboardShortcuts$ = of(keyboardShortcuts);
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.previousShortcuts).toEqual(keyboardShortcuts);
+    });
+
+    describe('restoreToDefaults', () => {
+        it('should call restoreToDefaults', () => {
+            const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
+            component.restoreToDefaults();
+            
             expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
         });
     });
