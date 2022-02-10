@@ -8,6 +8,7 @@ import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +26,7 @@ export class SharedUserSettingsStateService extends StateService {
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
-  defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
+  defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
 
 
   constructor(
@@ -50,6 +51,7 @@ export class SharedUserSettingsStateService extends StateService {
       pluck('estimationSettings','defaultMeasurementUnits')
     );
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
+    this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();
