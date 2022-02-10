@@ -33,7 +33,8 @@
     "material": "Matériel",
     "manufacturer": "Fabricant",
     "price": "Prix (£)",
-    "pricePer": "Unité Main d'œuvre / Prix"
+    "pricePer": "Unité Main d'œuvre / Prix",
+    "priceUnit": "Unité de prix"
   },
   "luckinsIgh": {
     "providerName": "IGH",
@@ -42,7 +43,8 @@
     "material": "Matériel",
     "manufacturer": "Fabricant",
     "price": "Prix (CHF)",
-    "pricePer": "Unité Main d'œuvre / Prix"
+    "pricePer": "Unité Main d'œuvre / Prix",
+    "priceUnit": "Unité de prix"
   },
   "topaz": {
     "providerName": "Trade Service",
@@ -53,9 +55,10 @@
     "manufacturer": "Fabricant",
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
-    "laborHours": "Main d'oeuvre (Heures)"
+    "laborHours": "Main d'oeuvre (Heures)",
+    "priceUnit": "Unité de prix"
   },
-  "favorites":{
+  "favorites": {
     "providerName": "Favoris",
     "catalogNumber": "Référence catalogue",
     "description": "Description de l'article",
