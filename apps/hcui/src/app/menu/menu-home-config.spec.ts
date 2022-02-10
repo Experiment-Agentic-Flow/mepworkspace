@@ -12,7 +12,6 @@ import { MenuHomeConfig } from './menu-home-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
-import { LogsFacade } from '@hcworkspace/logger';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 const config: ApplicationSettingsConfig = <any>{
@@ -44,10 +43,6 @@ describe('MenuHomeConfig', () => {
     },
   };
 
-  let logsFacade: LogsFacade = <any>{
-    saveLog() {},
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
@@ -63,7 +58,6 @@ describe('MenuHomeConfig', () => {
           provide: LicenseFacade,
           useFactory: () => MockService(LicenseFacade, { featureDistributorManagement$: of(false) }),
         },
-        { provide: LogsFacade, useFactory: () => logsFacade },
       ],
     });
   });
@@ -146,7 +140,7 @@ describe('MenuHomeConfig', () => {
         emissions.push(v);
       });
 
-      const myDistMenuExists = emissions[0].menuBottom.find((item) => item.id === 'menuMyDistributors') != undefined;
+      const myDistMenuExists = emissions[0].menuBottom.find((item) => item.id === 'menuMyDistributors') !== undefined;
       expect(myDistMenuExists).toEqual(testCase.expected);
     })
   );
