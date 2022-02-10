@@ -33,7 +33,8 @@
     "material": "Material",
     "manufacturer": "Manufacturer",
     "price": "Price (£)",
-    "pricePer": "Price / Labour Unit"
+    "pricePer": "Price / Labour Unit",
+    "priceUnit": "Price Unit"
   },
   "luckinsIgh": {
     "providerName": "IGH",
@@ -42,7 +43,8 @@
     "material": "Material",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price / Labour Unit"
+    "pricePer": "Price / Labour Unit",
+    "priceUnit": "Price Unit"
   },
   "topaz": {
     "providerName": "Trade Service",
@@ -53,9 +55,10 @@
     "manufacturer": "Manufacturer",
     "priceLaborUnit": "Price / Labour Unit",
     "price": "Price",
-    "laborHours": "Labour (Hours)"
+    "laborHours": "Labour (Hours)",
+    "priceUnit": "Price Unit"
   },
-  "favorites":{
+  "favorites": {
     "providerName": "Favourites",
     "catalogNumber": "Catalogue Number",
     "description": "Item Description",

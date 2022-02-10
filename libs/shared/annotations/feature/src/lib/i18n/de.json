@@ -35,6 +35,7 @@
     "searchResults": "Anzahl",
     "connectedLine": "Länge",
     "connectedPolygon": "Polygon",
+    "areaAnnotation": "Bereich",
     "rectangle": "Rechteck",
     "circle": "Zirkel",
     "user": "Benutzer",
@@ -130,7 +131,8 @@
       "toastContent": "Wählen Sie die nächste Zeichnung für die fortgesetzte Messung aus",
       "multiPageRunInprogress" : "Mehrseitige Lauf in Bearbeitung",
       "cancelButton": "Abbrechen",
-      "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab"
+      "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab",
+      "deleteWarning": "Sie können einen Punkt, der mit einem Lauf auf einer anderen Zeichnung verknüpft ist, nicht löschen"
     }
   }
 }
