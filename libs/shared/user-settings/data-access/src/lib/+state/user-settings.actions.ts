@@ -1,5 +1,5 @@
 import { Action, createAction, props } from '@ngrx/store';
-import { UserAppData } from '@hcworkspace/shared/user-settings/model';
+import { UserAppData, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 export enum UserSettingsActionTypes {
   LoadUserSettings = '[Settings] Load User Settings',
@@ -21,7 +21,7 @@ export class RequestLoadUserSettings implements Action {
 
 export const LoadUserSettingsSuccess = createAction(
   UserSettingsActionTypes.LoadUserSettingsSuccess,
-  props<{ payload: UserAppData }>()
+  props<{ payload: UserAppData, defaultKeyboardShortcuts?: KeyboardShortcuts }>()
 );
 
 export const LoadUserSettingsFailure = createAction(
