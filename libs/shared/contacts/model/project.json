@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/contacts/model",
+  "sourceRoot": "libs/shared/contacts/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/contacts/model/tsconfig.lib.json", "libs/shared/contacts/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/contacts/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/contacts/model/src/test.ts",
+        "tsConfig": "libs/shared/contacts/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/contacts/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-contacts-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

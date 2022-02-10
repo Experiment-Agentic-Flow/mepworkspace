@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/sites/model",
+  "sourceRoot": "libs/shared/sites/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/sites/model/tsconfig.lib.json", "libs/shared/sites/model/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/sites/model/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/sites/model/src/test.ts",
+        "tsConfig": "libs/shared/sites/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/sites/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-sites-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

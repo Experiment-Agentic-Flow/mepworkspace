@@ -17,10 +17,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
   defaultDeleteToolbarItem,
-  defaultDuplicateToolbarItem,
-  defaultAttachmentsToolbarItem,
   MEPToolbarItem,
-  defaultReplaceToolbarItem,
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
@@ -176,7 +174,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultAttachmentsToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'attachments',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -191,9 +190,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
+        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon'
       },
       {
-        ...defaultReplaceToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0) || rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -210,9 +211,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: this.isLineItemReplaceEnabled,
+        imageSrc: 'assets/estimation/images/icon-replace.svg'
       },
       {
-        ...defaultDuplicateToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -227,6 +230,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
+        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon'
       },
       {
         ...defaultDeleteToolbarItem,

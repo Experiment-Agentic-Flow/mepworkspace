@@ -1,0 +1,36 @@
+{
+  "root": "apps/quickconnector-e2e",
+  "sourceRoot": "apps/quickconnector-e2e/src",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/quickconnector-e2e/protractor-local.conf.js",
+        "devServerTarget": "quickconnector:serve"
+      },
+      "configurations": {
+        "production": {
+          "protractorConfig": "apps/quickconnector-e2e/protractor-prod.conf.js",
+          "devServerTarget": "quickconnector:serve:production"
+        },
+        "dev": {
+          "protractorConfig": "apps/quickconnector-e2e/protractor-dev.conf.js",
+          "devServerTarget": "quickconnector:serve:dev"
+        },
+        "stg": {
+          "protractorConfig": "apps/quickconnector-e2e/protractor-stg.conf.js",
+          "devServerTarget": "quickconnector:serve:stg"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": "apps/quickconnector-e2e/tsconfig.e2e.json",
+        "exclude": ["**/node_modules/**", "!apps/quickconnector-e2e/**/*"]
+      }
+    }
+  },
+  "tags": []
+}
