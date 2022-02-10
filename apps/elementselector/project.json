@@ -8,9 +8,9 @@
   "root": "apps/elementselector",
   "sourceRoot": "apps/elementselector/src",
   "prefix": "hcworkspace",
-  "targets": {
+  "architect": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
+      "builder": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/elementselector",
         "index": "apps/elementselector/src/index/index.html",
@@ -221,7 +221,7 @@
       "defaultConfiguration": ""
     },
     "serve": {
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "builder": "@angular-devkit/build-angular:dev-server",
       "options": {
         "browserTarget": "elementselector:build"
       },
@@ -247,20 +247,20 @@
       }
     },
     "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "builder": "@angular-devkit/build-angular:extract-i18n",
       "options": {
         "browserTarget": "elementselector:build"
       }
     },
     "lint": {
-      "executor": "@angular-devkit/build-angular:tslint",
+      "builder": "@angular-devkit/build-angular:tslint",
       "options": {
         "tsConfig": ["apps/elementselector/tsconfig.app.json", "apps/elementselector/tsconfig.spec.json"],
         "exclude": ["**/node_modules/**"]
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "builder": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "apps/elementselector/src/test.ts",
         "tsConfig": "apps/elementselector/tsconfig.spec.json",
