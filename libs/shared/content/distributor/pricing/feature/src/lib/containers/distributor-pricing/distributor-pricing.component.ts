@@ -16,7 +16,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
   private unsubscribe = new Subject();
   private startingBreadcrumb: Breadcrumb[] = [];
-
+  private hasAppliedPrices = false;
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
   constructor(
@@ -40,7 +40,11 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.setupCancelPricingRequestStream();
+    this.distributorPricingFacade.isApplyingPrices$.pipe(
+      takeUntil(this.unsubscribe)
+    ).subscribe(hasAppliedPrices => {
+      this.hasAppliedPrices = hasAppliedPrices;
+    });
 
     this.urlChange.next(this.router.url);
   }
@@ -71,21 +75,11 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
     return [];
   }
 
-  private setupCancelPricingRequestStream() {
-    const isNavigatingToStartRoute$ = this.router.events.pipe(
-      filter((event) => event instanceof NavigationStart && this.startingBreadcrumb.some(start => start.path === event.url)),
-      mapTo(true)
-    );
-    isNavigatingToStartRoute$.pipe(
-      withLatestFrom(this.distributorPricingFacade.isApplyingPrices$),
-      filter(([isNavigatingToStart, isApplyingSelections]) => isNavigatingToStart && !isApplyingSelections),
-      takeUntil(this.unsubscribe),
-    ).subscribe(_ => {
-      this.distributorPricingFacade.pricingRequestCancelled();
-    })
-  }
-
   ngOnDestroy() {
+    if(!this.hasAppliedPrices)
+    {
+      this.distributorPricingFacade.pricingRequestCancelled();
+    }
     this.unsubscribe.next();
   }
 }
