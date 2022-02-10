@@ -2,7 +2,7 @@
   *ngIf="!isInManualAlignMode"
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
-  [manualAlignmentEnded]="isManualAlignmentEnded"
+  [manualAlignmentComplete]="isManualAlignmentComplete"
   (deactivateDrawingCompareMode)="onDeactivateDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
 >
@@ -10,7 +10,7 @@
 
 <mep-alignment-success-toast 
   *ngIf="!isInManualAlignMode"
-  [manualAlignmentEnded]="isManualAlignmentEnded">
+  [manualAlignmentComplete]="isManualAlignmentComplete">
 </mep-alignment-success-toast>
 
 <mep-manual-align-toast 

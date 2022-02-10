@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AlignmentSuccessToastComponent } from './alignment-success-toast.component';
 
-import { AlignmentSuccessToastComponent } from './auto-align-complete-toast.component';
 
 describe('AlignmentSuccessToastComponent', () => {
   let component: AlignmentSuccessToastComponent;
