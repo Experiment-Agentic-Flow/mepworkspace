@@ -1,0 +1,72 @@
+@import "trimbleThemes/hcui/theme";
+
+.container {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 52px 0;
+  grid-template-rows: repeat(6, 20px);
+  grid-template-columns: repeat(2, minmax(30%, 30%));
+  padding: 25px 25px 35px 15px;
+  min-height: 470px;
+  margin: 0px;
+  @media only screen and (max-width: 995px) {
+    grid-template-columns: repeat(2, minmax(30%, 50%));
+  }
+  @media only screen and (max-width: 425px) {
+    grid-template-columns: 100%;
+    grid-template-rows: repeat(12, 20px);
+  }
+}
+
+.keyboard-shortcuts {
+  padding: 0 16px;
+  max-width: 292px;
+}
+
+.shortcut-label {
+  color: $col_gray_8;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.shortcut-content {
+  color: $col_gray_dark_3;
+}
+
+.shortcuts {
+  margin-top: 4px;
+  margin-bottom: 2px;
+  border-radius: 2px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400px;
+
+  span:not(:last-child):after {
+    content: " + ";
+    color: $col_gray_5;
+  }
+  span:last-child:not(:first-child) {
+    text-transform: lowercase;
+  }
+}
+
+.previous-shortcut {
+  font-size: 10px;
+}
+
+.buttons-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 40px 15px;
+  button {
+    margin-left: 12px !important;
+  }
+}
+
+.input-error-message {
+  color: $col_red;
+  font-size: 10px;
+}
