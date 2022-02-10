@@ -40,7 +40,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     performanceSettings: defaultPerformanceData,
     keyboardShortcuts: undefined
   }
- 
+
   beforeEach(() => { });
 
   describe('default', () => {
@@ -103,9 +103,9 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
             polarCountEnabled: false,
             angleInterval: 45,
           },
-         showOutline: null,
-         outlineColor: null,
-         strokeWidth: null
+          showOutline: null,
+          outlineColor: null,
+          strokeWidth: null
         },
         keyboardShortcuts: defaultKeybindings
       }
