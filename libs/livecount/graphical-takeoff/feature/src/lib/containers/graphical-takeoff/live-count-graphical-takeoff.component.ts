@@ -30,8 +30,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: { name: CANVAS_CALLBACK, data: any}) {
     switch (e.name) {
       case CANVAS_CALLBACK.endRunCallBack:
-        console.log("Saving fake linked annotations: ");
-        console.log(e.data);
         this.saveLinkedAnnotationObjects(e.data);
         break;
       case CANVAS_CALLBACK.saveAnnotationGroupsCallBack:

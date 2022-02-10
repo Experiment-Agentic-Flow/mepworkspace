@@ -41,17 +41,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('onCanvasCallback', () => {
-    it('should log event.objects with an endRunCallback', () => {
-      spyOn(console, 'log');
-      const updateGroup = <any>{ 
-        annotations: [
-          { takeoffId: 'test-takeoff-id' }
-        ]
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup});
-  
-      expect(console.log).toHaveBeenCalledWith(updateGroup);
-    });
 
     it('should call saveLinkedAnnotationObjects when the callback is endRunCallback and the annotation group is linked', () => {
       spyOn(component, 'saveLinkedAnnotationObjects');
