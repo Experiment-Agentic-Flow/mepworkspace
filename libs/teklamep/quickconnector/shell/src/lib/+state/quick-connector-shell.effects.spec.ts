@@ -108,6 +108,8 @@ describe('QCEffects', () => {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
 
+    spyOnProperty(UserConfig, 'UseTopazV3', 'get').and.returnValue(false);
+
     const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
 
     spyOn(service, 'getComponents').and.returnValue(
@@ -127,6 +129,8 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
+
+    spyOnProperty(UserConfig, 'UseTopazV3', 'get').and.returnValue(false);
 
     const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
 
