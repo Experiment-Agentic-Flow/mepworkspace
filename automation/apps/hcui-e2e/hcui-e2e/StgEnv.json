@@ -1,0 +1,22 @@
+{
+  "Environment": {
+    "BaseUrl": "https://stg-hcui.trimbleplatform.ninja",
+    "USMech_UserName": "USMechanical@trimbleautomation.com",
+    "USMech_Password": "A955ddFvKduhwrayOQMO4zEMwmsxiBww",
+    "USElec_UserName": "USElectrical@trimbleautomation.com",
+    "USElec_Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE",
+    "CAMech_UserName": "CAMechanical@trimbleautomation.com",
+    "CAMech_Password": "dnXK7IvoSZQc5CTveVihW01bFbkey31O",
+    "CAElec_UserName": "CAElectrical@trimbleautomation.com",
+    "CAElec_Password": "oGG6DbLjVQXyAfSpwCvUDJfwEXWu3vjx",
+    "UKMech_UserName": "UKMechanical@trimbleautomation.com",
+    "UKMech_Password": "CGp4pmDGkykELlmuSSIyu8UvnrdYKrpT",
+    "UKElec_UserName": "UKElectrical@trimbleautomation.com",
+    "UKElec_Password": "3yqN5QevLZdX5X3F26AmGple8m7WjcMo",
+    "CHMech_UserName": "CHMechanical@trimbleautomation.com",
+    "CHMech_Password": "3UEocuGibF791VIDHwYtQMMBQsNnZk24",
+    "CHElec_UserName": "CHElectrical@trimbleautomation.com",
+    "CHElec_Password": "3zSYhy8cMA6vg1BeHgga1MOxI3hvtO2T",
+    "UserAccountType": "automation"
+  }
+}

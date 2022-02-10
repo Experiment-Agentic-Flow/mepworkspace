@@ -111,7 +111,7 @@ describe('ProjectsComponent', () => {
       const expectedToolbarItems = [
         {
           ...defaultSecondaryButtonToolbarItem,
-          id: 'createEstimate',
+          id: 'createEstimateFromProjectsPage',
           text: 'Create Estimate',
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
@@ -245,7 +245,7 @@ describe('ProjectsComponent', () => {
       const expectedToolbarItems = [
         {
           ...defaultSecondaryButtonToolbarItem,
-          id: 'createEstimate',
+          id: 'createEstimateFromProjectsPage',
           text: 'Create Estimate',
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();

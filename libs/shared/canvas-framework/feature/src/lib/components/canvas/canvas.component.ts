@@ -76,6 +76,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
   @Output() toggleCanvasRefresh = new EventEmitter<any>();
+  @Output() canvasResized = new EventEmitter<any>();
 
   changeLog: string[] = [];
   currentRotation = 0;
@@ -180,6 +181,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
       this.setCanvasViewPort();
+      this.canvasResized.emit();
     }, 100);
   }
 
