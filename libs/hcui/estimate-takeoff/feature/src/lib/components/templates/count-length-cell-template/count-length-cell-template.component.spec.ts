@@ -158,7 +158,6 @@ describe('CountLengthCellTemplateComponent', () => {
     },
   ].forEach((testcase) => {
     it('should set `read-only-cell` ngClass when annotation exists', fakeAsync(() => {
-      debugger;
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       const dataSourceRow = {
