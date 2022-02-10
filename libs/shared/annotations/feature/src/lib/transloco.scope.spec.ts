@@ -24,6 +24,7 @@ describe('Shared annotations feature transloco scope', () => {
       "searchResults",
       "connectedLine",
       "connectedPolygon",
+      "areaAnnotation",
       "rectangle",
       "circle",
       "user",

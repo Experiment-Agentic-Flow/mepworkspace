@@ -1,0 +1,27 @@
+{
+  "root": "apps/contentbrowser-e2e",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/contentbrowser-e2e/protractor.conf.js",
+        "devServerTarget": "contentbrowser:serve"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "contentbrowser:serve:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["apps/contentbrowser-e2e/tsconfig.e2e.json"],
+        "exclude": ["**/node_modules/**", "!apps/contentbrowser-e2e/**/*"]
+      }
+    }
+  },
+  "tags": [],
+  "implicitDependencies": ["contentbrowser"]
+}

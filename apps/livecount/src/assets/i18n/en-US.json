@@ -57,6 +57,10 @@
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -80,6 +84,7 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
+      "area": "Area",
       "dimension": "Dimension",
       "arrow": "Arrow",
       "rectangleWorkspace": "Rectangular Workspace",
