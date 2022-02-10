@@ -6,6 +6,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
 import { StateService } from './../../application-services/state.service';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 @Component({
   selector: 'mep-cxui-project-distributors-grid',
   templateUrl: './project-distributors-grid.component.html',
@@ -17,9 +18,17 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private gridConfig: ProjectDistributorsGridConfig, private stateService: StateService) {}
+  constructor(
+    private gridConfig: ProjectDistributorsGridConfig,
+    private stateService: StateService,
+    private cxuiProjectsFacade: CxuiProjectsFacade
+  ) {}
 
   ngOnInit(): void {
+    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
+      this.cxuiProjectsFacade.loadProjectDistributors(distributors);
+    });
+
     this.setupGridOptions();
     this.setupDatasource();
   }
@@ -30,7 +39,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
+    this.cxuiProjectsFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
     });
   }

@@ -8,6 +8,7 @@ import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService as ProjectFeatureStateServiceInterface } from '../../application-services/state.service';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 
 describe('ProjectDistributorsGridComponent', () => {
   let component: ProjectDistributorsGridComponent;
@@ -27,6 +28,11 @@ describe('ProjectDistributorsGridComponent', () => {
       myDistributors$: EMPTY,
     });
 
+    const cxuiProjectsFacadeStub = MockService(CxuiProjectsFacade, {
+      loadProjectDistributors() {},
+      myDistributors$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ProjectDistributorsGridComponent, MockComponent(MEPGridComponent)],
@@ -34,6 +40,7 @@ describe('ProjectDistributorsGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
         { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
+        { provide: CxuiProjectsFacade, useFactory: () => cxuiProjectsFacadeStub },
       ],
     }).compileComponents();
   });
@@ -57,6 +64,9 @@ describe('ProjectDistributorsGridComponent', () => {
 
       const stateService = TestBed.inject(ProjectFeatureStateServiceInterface);
       stateService.myDistributors$ = of(distributors);
+
+      const cxuiProjectsFacade = TestBed.inject(CxuiProjectsFacade);
+      cxuiProjectsFacade.myDistributors$ = of(distributors);
 
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       fixture.detectChanges();

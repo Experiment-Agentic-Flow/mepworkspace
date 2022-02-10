@@ -7,7 +7,6 @@ import { CxuiProjectsFacade } from './projects.facade';
 
 @Injectable()
 export class CxuiProjectsEffects extends ProjectsEffects {
-
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected toastService: ToastService,
@@ -15,6 +14,6 @@ export class CxuiProjectsEffects extends ProjectsEffects {
     protected projectsService: ProjectsService,
     protected projectsFacade: CxuiProjectsFacade
   ) {
-    super(actions$, toastService, translocoService, projectsService, projectsFacade)
+    super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }
 }
