@@ -22,7 +22,7 @@
       <button *ngIf="manualAlignStep === ManualAlignStep.step1" id="manualAlignNextButton" type="button" [disabled]="!isNextBtnEnabledStep1" (click)="onActivateStep2()">
         {{ t('next') }}
       </button>
-      <button *ngIf="manualAlignStep === ManualAlignStep.step2" id="manualAlignNextButton" type="button" [disabled]="!isNextBtnEnabledStep2" (click)="onEndManualAlign()">
+      <button *ngIf="manualAlignStep === ManualAlignStep.step2" id="manualAlignNextButton" type="button" [disabled]="!isNextBtnEnabledStep2" (click)="onRunManualAlignment()">
         {{ t('next') }}
       </button>
     </ng-template>
