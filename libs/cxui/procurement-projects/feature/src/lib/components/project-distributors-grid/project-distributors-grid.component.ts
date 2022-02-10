@@ -13,8 +13,10 @@ import { ProjectDistributorsGridColumnDefinition } from './configuration/project
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
 })
 export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
+
+  private readonly unsubscribe$ = new Subject<void>();
+
   gridOptions: MEPGridOptions;
-  readonly unsubscribe = new Subject();
 
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
@@ -33,12 +35,12 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
     });
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }
