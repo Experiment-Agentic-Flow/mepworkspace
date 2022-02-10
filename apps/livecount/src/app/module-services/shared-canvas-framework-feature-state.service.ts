@@ -27,6 +27,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLengthTool$: Observable<boolean>;
   enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAreaTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
@@ -91,6 +92,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableAreaTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
