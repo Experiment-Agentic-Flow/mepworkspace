@@ -114,7 +114,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     describe('onFormControlKeydown', () => {
         it('should onFormControlKeydown if keyboardEvent is ctrlKey ', () => {
             component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['c'] }];
-            const event = { preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'pan');
 
@@ -122,22 +122,22 @@ describe('KeyboardShortcutsManagementComponent', () => {
         });
         it('should onFormControlKeydown if keyboardEvent is shiftKey', () => {
             component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['Shift'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: true, altKey: false, key: 'Shift' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: true, altKey: false, key: 'Shift' }
             component.onFormControlKeydown(event, 'pan');
 
             expect(component.onFormControlKeydown).toBeTruthy();
         });
         it('should onFormControlKeydown if keyboardEvent is altKey', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
             expect(spy).toHaveBeenCalledTimes(1);
         });
-        it('should onFormControlKeydown if keyboardEvent is escKey', () => {
+        it('should onFormControlKeydown if keyboardEvent is Escape', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, escKey: true, key: 'Escape' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'Escape' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
@@ -145,7 +145,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         });
         it('should onFormControlKeydown if keyboardEvent is s', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
