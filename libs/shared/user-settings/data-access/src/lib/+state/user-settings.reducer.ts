@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths,verticalLength, PointTexts } from '@hcworkspace/shared/user-settings/model';
+import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths, VerticalLengths,verticalLength, PointTexts, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -25,7 +25,7 @@ export const defaultPerformanceData: PerformanceSettings = {
   isKeepCaching: false,
   cacheDuration: 500
 };
-const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
+const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings, keyboardShortcuts: KeyboardShortcuts } = {
   canvasSettings: {
     verticalLength: verticalLength.adder,
     adderValue: 0,
@@ -38,7 +38,8 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
       angleInterval: 45,
     }
   },
-  performanceSettings: defaultPerformanceData
+  performanceSettings: defaultPerformanceData,
+  keyboardShortcuts: null
 }
 
 const sharedSettingsReducer = createReducer(
@@ -60,19 +61,21 @@ const sharedSettingsReducer = createReducer(
           showVerticalLength: action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
           showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
           adderValue:  action.payload.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
-        }
+        },
+        keyboardShortcuts: action.payload.keyboardShortcuts ?? action.defaultKeyboardShortcuts
       }
     }
     return {
       ...state,
-      settings: settings ?? defaultData,
+      // Keyboard shortcuts are application specific hence we can't add them in defaultData
+      settings: settings ?? { ...defaultData, keyboardShortcuts: action.defaultKeyboardShortcuts },
       isUserSettingsLoaded: true
     }
   }),
 
   on(SharedSettingsActions.LoadUserSettingsFailure, (state: SettingsState, action) => ({
     ...state,
-    settings: defaultData,
+    settings: { ...defaultData, keyboardShortcuts: action.defaultKeyboardShortcuts },
     isUserSettingsLoaded: true
   }))
 );
