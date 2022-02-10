@@ -1,7 +1,7 @@
-  <!-- dev hover link works-->
-  <div id="hoverPanelDiv" [ngStyle]="position" *ngIf="display" class="card shadow">
-    <div class="card-body" style="padding: .25rem;">
-      <button id="btnFollowTakeoffLink" class="btn btn-link" (click)="followLink()">{{displayName}}</button>
-    </div>
+<!-- dev hover link works-->
+<div id="hoverPanelDiv" [ngStyle]="position" *ngIf="display" class="card shadow">
+  <div class="card-body">
+    <i id='hoverPanelLink' class="fa fa-link"></i>
+    <a id="btnFollowTakeoffLink" (click)="followLink()">{{displayName}}</a>
   </div>
-
+</div>

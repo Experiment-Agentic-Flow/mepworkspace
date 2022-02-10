@@ -66,7 +66,24 @@ describe('Shared settings feature transloco scope', () => {
       'cacheMsError'
     ];
     const keyboardShortcutsSettingsKeys = [
-      'keyboardShortcuts'
+      'keyboardShortcuts',
+      'pan',
+      'select',
+      'count',
+      'length',
+      'polygon',
+      'search',
+      'disconnect',
+      'uncount',
+      'polar',
+      'undo',
+      'copy',
+      'paste',
+      'previous',
+      'save',
+      'cancel',
+      'duplicateKeyValidationMessage',
+      'reservedKeyValidationMessage'
     ];
     const selectionOutlineSettingsKeys = [
       'selectionOutline',
