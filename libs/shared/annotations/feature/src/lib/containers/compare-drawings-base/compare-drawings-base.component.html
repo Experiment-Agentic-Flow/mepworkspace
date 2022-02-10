@@ -18,6 +18,7 @@
   [isNextBtnEnabledStep2]="isNextBtnEnabledStep2"
   (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
   (activateStep2)="onActivateStep2ManualAlignMode()"
+  (runManualAlignment)="onRunManualAlignment()"
   >
 </mep-manual-align-toast>
 
@@ -36,5 +37,6 @@
     [isInDrawingCompareMode]="true"
     [canvasCommand]="activeCommand"
     (notificationEvent)="onNotifyUser($event)"
+    (canvasResized)="onCanvasResized()"
   ></mep-canvas>
 </div>
