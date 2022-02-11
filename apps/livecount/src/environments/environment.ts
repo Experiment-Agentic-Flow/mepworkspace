@@ -91,6 +91,7 @@ export const environment: IEnvironment = {
     fakeLinked: false,
     debugTools: false,
     subJobs: true,
+    selectionOutline: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

@@ -153,7 +153,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left' });
+        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink  });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
 
@@ -418,7 +418,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       if (args.continueRun) {
         let multiPageGroupId = this.objectsToSave[this.objectsToSave.length - 1].multiPageId ?? this.objectsToSave[this.objectsToSave.length - 1].groupId;
-        
+
         this.objectsToSave.forEach((obj) => {
           obj.multiPageId = multiPageGroupId;
         });
@@ -462,7 +462,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
-          multiPageId: multiPageGroupId,          
+          multiPageId: multiPageGroupId,
         };
 
         CallbackHandler.invoke({

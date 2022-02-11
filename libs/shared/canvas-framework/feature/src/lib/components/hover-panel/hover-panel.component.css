@@ -1,0 +1,18 @@
+.card-body {
+  padding: 16px;
+}
+
+#hoverPanelDiv {
+  color: #0063a3;
+  font-family: Open Sans;
+  font-weight: 400;
+}
+
+#hoverPanelLink {
+  margin-right: 8px;
+}
+
+a:hover {
+  text-decoration: underline !important;
+  cursor: pointer;
+}

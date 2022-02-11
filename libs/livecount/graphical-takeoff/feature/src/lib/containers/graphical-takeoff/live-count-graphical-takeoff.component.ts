@@ -13,7 +13,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
-  annotationGroups: AnnotationGroup[];
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
 
@@ -27,10 +26,16 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.cancelCurrentTakeoff();
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK; annotationGroup: AnnotationGroup }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK.endRunCallBack: {
-        this.saveAnnotationGroup(e.annotationGroup);
+        this.saveAnnotationGroup(e.data);
+        break;
+      }
+      case CANVAS_CALLBACK.saveAnnotationGroupsCallBack: {
+        if (e.data.length > 0) {
+          this.annotationsFacade.saveAnnotationGroups(e.data);
+        }
         break;
       }
     }
