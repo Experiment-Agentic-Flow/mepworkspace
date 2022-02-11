@@ -38,6 +38,7 @@ import { TakeoffSelectedReplacementItemGridComponent } from './components/takeof
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { TakeoffAddAssemblyComponent } from './components/takeoff-add-assembly/takeoff-add-assembly.component';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -129,7 +130,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUiModule,
     SharedDrawingsFeatureModule,
     DxTooltipModule,
-    DxCheckBoxModule
+    DxCheckBoxModule,
+    HcuiSharedFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,
