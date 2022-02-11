@@ -41,6 +41,7 @@ import { TakeoffAddAssemblyComponent } from './components/takeoff-add-assembly/t
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -135,6 +136,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxCheckBoxModule,
     AngularSvgIconModule,
     NgbTooltipModule,
+    HcuiSharedFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

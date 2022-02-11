@@ -72,6 +72,7 @@ export interface CanvasObject {
   y1?: number;
   y2?: number;
   multiPageId?: string;
+  subJobId?: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {
