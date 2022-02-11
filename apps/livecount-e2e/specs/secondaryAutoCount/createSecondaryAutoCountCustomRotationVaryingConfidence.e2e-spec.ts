@@ -9,7 +9,7 @@ import { CanvasNavigationToolbarPage } from '../../page-models/canvasNavigationT
 
 import * as CoordinatesResources from '../../resources/autoCount/autoCountCoordinates.resources.json';
 
-describe('Run Secondary Auto Count with Custom rotations and varying confidence then verify name and count returned on annotation side panel', () => {
+describe('Run Secondary Auto Count with Custom rotations and varying confidence from Primary Auto Count then verify name and count returned on annotation side panel', () => {
   const _autoCountHelper = new AutoCountHelper();
   const _autoCountPage = new AutoCountPage();
   const _annotationHelper = new AnnotationHelper();
@@ -43,6 +43,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
       await browser.sleep(50000);
       await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 228, 'Custom Rotations', 326, 48, 175);
       await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
+      await browser.sleep(2000);
       await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(0, 360, 25);
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(1);
     });
@@ -69,6 +70,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
       await browser.sleep(50000);
       await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 160, 'Custom Rotations', 326, 48, 175);
       await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
+      await browser.sleep(2000);
       await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(1, 360, 25);
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(3);
     });
@@ -95,6 +97,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
         await browser.sleep(50000);
         await _autoCountHelper.CreateSecondaryAutoCountSearchWithParameters(autoCountPrimarySearchIndex, autoCountSecondarySearchIndex, xArraySecondary, yArraySecondary, secondarySearchName, 95, 'Custom Rotations', 326, 48, 175);
         await _canvasNavigationToolbarPage.ClickCanvasNavigationToolbarButton('actualSize');
+        await browser.sleep(2000);
         await _annotationHelper.moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(2, 360, 25);
         await _autoCountPage.WaitForReturnedAutoCountSearchResult(5);
       });
