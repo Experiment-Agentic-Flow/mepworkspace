@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/navigation/model';
@@ -9,7 +9,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
-export class MyDistributorsMenuService {
+export class MyDistributorsMenuService implements OnDestroy {
   unsubscribe$ = new Subject();
   distributorManagement$: Observable<Menu[]>;
 
