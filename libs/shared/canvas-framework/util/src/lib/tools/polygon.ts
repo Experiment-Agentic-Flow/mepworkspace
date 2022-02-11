@@ -162,7 +162,7 @@ export default class PolygonTool {
       Calculate.setAndRenderPolygonArea(polygon);
       objectsToSave.push(polygon);
 
-      const notify = (polygon as any).groupType === 'areaAnnotation';
+      const notify = (polygon as any).groupType === GROUP_TYPE.areaAnnotation;
 
       dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify });
 
@@ -243,7 +243,7 @@ export default class PolygonTool {
       return function (eventArg: any) {
         if (
           ActiveTool.tool &&
-          (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === 'areaAnnotation')
+          (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
         ) {
           handler(eventArg);
         }
