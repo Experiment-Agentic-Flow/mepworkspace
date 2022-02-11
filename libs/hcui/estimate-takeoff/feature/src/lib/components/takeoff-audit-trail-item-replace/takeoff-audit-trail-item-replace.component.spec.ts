@@ -605,13 +605,32 @@ describe('TakeoffReplaceItemComponent', () => {
         itemId: '2',
         sizeString: '1',
       };
+      const selectedReplacementItem = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size',
+      };
+      component.selectedReplacementItem = selectedReplacementItem;
       component.isReplaceOnCustomItem = true;
       const requestData = {
         isReplaceAllEnabled: true,
         itemId: '2',
         itemToReplaceId: '1234',
         sizeString: '1',
-        selectedLineItem: undefined,
+        selectedLineItem: selectedReplacementItem,
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
