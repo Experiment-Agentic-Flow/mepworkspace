@@ -1518,24 +1518,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
   }
 
-  toggleHoverPanel(event) {
-    this.displayHoverPanel = event.display;
+  private toggleHoverPanel(event) {
+    this.displayHoverPanel = false;
+    this.hoverInfo = null;
 
     if (event.display) {
-      const selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+      this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+        const hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+        const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
+        hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
 
-      this.drawingsFacade.allDrawings$
-        .pipe(take(1))
-        .subscribe((drawings) => {
-          const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
-          selection.multiDrawingLink.linkDrawingName = drawing.name;
-        });
-
-      this.hoverInfo = selection;
-      this.hoverPanelPosition.left = event.coords.x + 'px';
-      this.hoverPanelPosition.top = event.coords.y + 'px';
-    } else {
-      this.hoverInfo = null;
+        this.displayHoverPanel = true;
+        this.hoverInfo = hoverInfo;
+        this.hoverPanelPosition.left = event.coords.x + 'px';
+        this.hoverPanelPosition.top = event.coords.y + 'px';
+      });
     }
   }
 
