@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
@@ -25,7 +25,8 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   manualAlignStep: ManualAlignStep = null;
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
-  isManualAlignmentComplete = false;
+  showAlignmentSuccessToast = true;
+  drawingCompareMode: DrawingCompareMode = null;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -44,6 +45,8 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
       tx: 42.748760,
       ty: 43.631375
     };
+
+    this.drawingCompareMode = DrawingCompareMode.auto;
   }
 
   ngAfterViewInit() {
@@ -57,10 +60,12 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   onActivateManualAlignMode() {
     // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
     this.isInManualAlignMode = true;
+    this.drawingCompareMode = DrawingCompareMode.manual;
+    this.showAlignmentSuccessToast = false;
   }
 
   onRunManualAlignment() {
-    this.isManualAlignmentComplete = true;
+    this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
   }
 

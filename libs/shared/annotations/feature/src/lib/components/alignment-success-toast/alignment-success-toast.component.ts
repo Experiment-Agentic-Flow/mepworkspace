@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-alignment-success-toast',
@@ -6,5 +7,7 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./alignment-success-toast.component.scss']
 })
 export class AlignmentSuccessToastComponent {
-  @Input() manualAlignmentComplete: boolean;
+  @Input() drawingCompareMode: boolean;
+  
+  DrawingCompareMode: any = DrawingCompareMode;
 }
