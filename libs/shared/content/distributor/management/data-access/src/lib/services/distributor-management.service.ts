@@ -22,16 +22,17 @@ export class DistributorManagementService {
 
   getMyDistributors(): Observable<MyDistributor[]> {
     const timeoutErrorName = 'TimeoutError';
-    let retryCount = 0;
+    const timeoutMS = 15000;
+    let timeoutRetried = false;
     return this.httpClient
       .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100')
       .pipe(
-        timeout(15000),
+        timeout(timeoutMS),
         retryWhen((errors) =>
           errors.pipe(
             mergeMap((error) => {
-              if (error.name === timeoutErrorName && !retryCount) {
-                retryCount++;
+              if (error.name === timeoutErrorName && !timeoutRetried) {
+                timeoutRetried = true;
                 return of(error);
               } else {
                 return throwError(error);
