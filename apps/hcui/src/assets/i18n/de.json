@@ -1562,6 +1562,12 @@
     "quantityPlaceholder": "Menge eingeben",
     "quantityZeroValidationMessage": "Menge kann nicht 0 sein"
   },
+  "lengthCountAssembly": {
+    "length": "Länge",
+    "count": "Anzahl",
+    "lengthPlaceholder": "Länge eingeben",
+    "countPlaceholder": "Anzahl eingeben"
+  },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
     "price": "Preis",
