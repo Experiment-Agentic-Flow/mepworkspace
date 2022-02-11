@@ -16,6 +16,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('SharedAnnotationStateService', () => {
 
@@ -98,6 +99,7 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
+        provideMockStore({}),
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
