@@ -53,7 +53,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     data: {
-      menuType: menuType.projects,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
