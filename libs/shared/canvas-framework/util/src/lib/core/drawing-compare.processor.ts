@@ -72,6 +72,26 @@ export class DrawingCompareProcessor {
     });
   }
 
+  removeAllAnnotations() {
+    const objects = ActiveCanvas.canvas.getObjects();
+    for (let i = objects.length - 1; i >= 0; i--) {
+      const obj = objects[i];
+      if (obj?.name in ManualAlignStep) {
+        ActiveCanvas.canvas.remove(obj);
+      }
+    }
+  }
+
+  removeAllImages() {
+    const objects = ActiveCanvas.backgroundCanvas.getObjects();
+    for (let i = objects.length - 1; i >= 0; i--) {
+      const obj = objects[i];
+      if (obj?.name in ImageName) {
+        ActiveCanvas.backgroundCanvas.remove(obj);
+      }
+    }
+  }
+
   /* Used in manual align to show the revised image without any transformations */
   resetRevisedImage(): fabric.Image {
     let imageObject = this.getImageObject(ImageName.revised);

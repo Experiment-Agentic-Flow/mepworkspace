@@ -14,9 +14,10 @@ import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
 })
 export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
-  gridOptions: MEPGridOptions;
 
-  readonly unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
+
+  gridOptions: MEPGridOptions;
 
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
