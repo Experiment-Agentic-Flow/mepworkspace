@@ -79,5 +79,14 @@
     "restoreToDefaults": "Restore to Defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Selection Outline",
+    "showOutline": "Show Outline",
+    "outlineColor": "Outline Colour",
+    "strokeWidth": "Stroke Width",
+    "strokeWidthPlaceholderText": "Enter Stroke Width",
+    "strokeWidthRequired": "Stroke Width is required",
+    "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
   }
 }
