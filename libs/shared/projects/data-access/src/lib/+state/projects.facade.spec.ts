@@ -37,9 +37,9 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.loadCustomerProjects('asdf');
+    subject.loadCustomerProjects();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({ accountId: 'asdf' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects());
   });
 
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {

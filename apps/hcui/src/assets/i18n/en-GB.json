@@ -610,6 +610,10 @@
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -630,7 +634,7 @@
     "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
     "assemblyQuantityMessage": "Quantity cannot be 0",
     "itemDescriptionRequired": "Description is required",
-    "itemDescriptionMustBeUnique": "Please enter a unique item description",
+    "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
     "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
     "priceLaborValidationMessage": "Price/Labour Unit must be a number greater than 0",
     "changeNotSavedMessage": "Changes could not be saved",
@@ -820,6 +824,7 @@
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate drawing because there are annotations or takeoffs",
       "polygon": "Polygon",
+      "area": "Area",
       "dimension": "Dimension",
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",

@@ -17,6 +17,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
 import { StyleSelectorComponent } from './components/style-selector/style-selector.component';
 import { PointStyleTemplateComponent } from './components/styles-overview/configuration/templates/point-style-template/point-style-template.component';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
 @NgModule({
   imports: [
@@ -34,7 +35,8 @@ import { PointStyleTemplateComponent } from './components/styles-overview/config
     SharedUiModule,
     AngularSvgIconModule,
     FormsModule,
-    SharedCanvasFrameworkFeatureModule
+    SharedCanvasFrameworkFeatureModule,
+    NgxTrimDirectiveModule
   ],
   declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
   exports: [StylesOverviewComponent, StyleSelectorComponent],

@@ -57,6 +57,7 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
+    areaTool: false,
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
@@ -65,7 +66,8 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
-    debugTools: false
+    debugTools: false,
+    selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
 
