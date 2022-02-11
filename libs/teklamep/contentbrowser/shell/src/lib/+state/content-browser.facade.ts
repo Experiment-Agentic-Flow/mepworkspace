@@ -66,4 +66,12 @@ export class ContentBrowserFacade {
   InitializeEditMode(trimbleId: string): void {
     this.entityStore.dispatch(ContentBrowserActions.initializeEditMode({ trimbleId }));
   }
+
+  LoadPreselectedComponentGroup(componentGroup: string): void {
+    this.entityStore.dispatch(ContentBrowserActions.loadPreselectedComponentGroupForDirectRouting({ componentGroup }));
+  }
+
+  LoadPreselectedProductType(productType: string): void {
+    this.entityStore.dispatch(ContentBrowserActions.loadPreselectedProductTypeForDirectRouting({ productType }));
+  }
 }
