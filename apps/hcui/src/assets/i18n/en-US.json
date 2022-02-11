@@ -1562,6 +1562,12 @@
     "quantityPlaceholder": "Enter Quantity",
     "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
+  "lengthCountAssembly": {
+    "length": "Length",
+    "count": "Count",
+    "lengthPlaceholder": "Enter length",
+    "countPlaceholder": "Enter count"
+  },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",
     "price": "Price",

@@ -31,6 +31,7 @@ import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -66,6 +67,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     AutoFocusDirective,
     AccordionComponent,
     PricingLaborComponent,
+    LengthCountAssemblyComponent,
   ],
 
   exports: [
@@ -79,6 +81,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     AutoFocusDirective,
     PricingLaborComponent,
     AccordionComponent,
+    LengthCountAssemblyComponent
   ],
 })
 export class HcuiSharedUiModule {}
