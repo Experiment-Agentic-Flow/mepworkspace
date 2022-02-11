@@ -27,7 +27,7 @@ export class SharedUserSettingsStateService extends StateService {
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
-
+  enableSelectionOutlineFeature$: Observable<boolean>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -52,6 +52,7 @@ export class SharedUserSettingsStateService extends StateService {
     );
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
+    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline));
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

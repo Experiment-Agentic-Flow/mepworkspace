@@ -38,7 +38,10 @@ describe('SettingsManagementComponent', () => {
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
       showVerticalLength: VerticalLengths.showAlways,
-      showPointText: PointTexts.showAlways
+      showPointText: PointTexts.showAlways,
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 3
     },
     polarSettings: {
       polarCountEnabled: true,
@@ -154,7 +157,7 @@ describe('SettingsManagementComponent', () => {
       component.onPerformanceSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
     });
-    
+
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
       spyOn(component, 'saveSettings').and.callThrough();

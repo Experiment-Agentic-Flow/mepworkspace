@@ -13,6 +13,7 @@ export abstract class StateService {
     abstract enablePerformanceFeature$: Observable<boolean>;
     abstract enableKeyboardShortcutsFeature$: Observable<boolean>;
     abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
+    abstract enableSelectionOutlineFeature$: Observable<boolean>;
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
     abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);
