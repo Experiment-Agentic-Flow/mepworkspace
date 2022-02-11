@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
+  <mep-slider-panel
+    id="addTakeoffAssemblySlider"
+    [canTrapFocus]="true"
+    [panelWidth]="581"
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="panelTopPosition"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="true"
+    [isHeaderHidden]="false"
+    [showMepBusy]="showBusy"
+    mepBusySize="medium"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('takeoffAssembly') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <form autocomplete="off" [formGroup]="addAssemblyForm">
+        <div class="takeoff-assembly-details" id="itemDescription">
+          <div class="takeoff-assembly-details-title">
+            {{ t('assemblyDescription') }}
+            <span class="dx-field-item-required-mark">&nbsp;*</span>
+          </div>
+          <div class="takeoff-assembly-details-edit">
+            <textarea
+              id="assemblyDescription"
+              class="theme-input input-with-clear"
+              name="assemblyDescription"
+              formControlName="assemblyDescriptionFormControl"
+              [placeholder]="t('assemblyDescription')"
+              title="{{ assemblyDescriptionControl.value }}"
+              [class.invalid]="assemblyDescriptionControl.errors"
+              maxlength="100"
+              mepClearButton
+              (focusout)="onAssemblyDescriptionEndEdit()"
+            >
+            </textarea>
+            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
+              {{ t('descriptionRequired') }}
+            </div>
+            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
+              {{ t('assemblyDescriptionNotUnique') }}
+            </div>
+          </div>
+        </div>
+
+        <mep-wbs-extended-selection
+          #wbsExtendedSelection
+          [form]="addAssemblyForm"
+          (manageWbsOptionClicked)="onManageWbsClicked()"
+        >
+        </mep-wbs-extended-selection>
+
+        <div *ngIf="isServerSideCalculationsEnabled">
+          <mep-price-and-labor
+            [(priceLaborQuantity)]="priceLaborQuantity"
+            [isPriceLaborUnitColumnVisible]="false"
+            [currencySymbol]="currencySymbol"
+            [isTotalsCalculationsEnabled]="false"
+            [isEditable]="false"
+          ></mep-price-and-labor>
+        </div>
+        <div *ngIf="!isServerSideCalculationsEnabled">
+          <mep-pricing-labor
+            #pricingLabor
+            [(priceLaborQuantity)]="priceLaborQuantity"
+            [currencySymbol]="currencySymbol"
+            [showPriceLaborUnitColumn]="false"
+            [isTotalsCalculationsEnabled]="false"
+            [editable]="false"
+          ></mep-pricing-labor>
+        </div>
+      </form>
+    </ng-template>
+
+    <ng-template #panelFooter> </ng-template>
+  </mep-slider-panel>
+
+  <mep-manage-extended-wbs
+    *ngIf="isManageWbsVisible"
+    [isSliderOpened]="isManageWbsVisible"
+    [panelHeight]="panelHeight + '40px'"
+    [panelTopPosition]="panelTopPosition"
+  ></mep-manage-extended-wbs>
+</ng-container>

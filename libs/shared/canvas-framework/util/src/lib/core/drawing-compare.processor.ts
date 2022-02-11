@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageName, OriginalImageConfig, RevisedImageConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig, TransformValues } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
+import * as _ from 'lodash';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ export class DrawingCompareProcessor {
   constructor() {}
 
   configureImages(drawings: DrawingCompareConfig, transformValues: TransformValues): ImageConfig[] {
-    const center = ActiveCanvas.backgroundCanvas.getCenter();
+    const center = this.getCanvasCenter();
     const originalImageConfig = new OriginalImageConfig(center.top, center.left, drawings.originalDrawing.imagePath);
     const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformValues);
     return [originalImageConfig, revisedImageConfig];
@@ -62,6 +63,60 @@ export class DrawingCompareProcessor {
     imageObject.opacity = 0;
   }
 
+  hideAnnotations(step: ManualAlignStep) {
+    const objects = ActiveCanvas.canvas.getObjects();
+    objects.forEach(obj => {
+      if (obj?.name === step) {
+        obj.opacity = 0;
+      }
+    });
+  }
+
+  removeAllAnnotations() {
+    const objects = ActiveCanvas.canvas.getObjects();
+    for (let i = objects.length - 1; i >= 0; i--) {
+      const obj = objects[i];
+      if (obj?.name in ManualAlignStep) {
+        ActiveCanvas.canvas.remove(obj);
+      }
+    }
+  }
+
+  removeAllImages() {
+    const objects = ActiveCanvas.backgroundCanvas.getObjects();
+    for (let i = objects.length - 1; i >= 0; i--) {
+      const obj = objects[i];
+      if (obj?.name in ImageName) {
+        ActiveCanvas.backgroundCanvas.remove(obj);
+      }
+    }
+  }
+
+  /* Used in manual align to show the revised image without any transformations */
+  resetRevisedImage(): fabric.Image {
+    let imageObject = this.getImageObject(ImageName.revised);
+    if (!imageObject) {
+      return;
+    }
+    imageObject = _.cloneDeep(imageObject);
+    const identityMatrix: TransformValues = {
+      a: 1,
+      b: 0,
+      c: 0,
+      d: 1,
+      tx: 0,
+      ty: 0
+    };
+    const { a, b, c, d, tx, ty } = identityMatrix;
+    (fabric.util as any).applyTransformToObject(imageObject, [a, b, c, d, tx, ty]);
+    const center = this.getCanvasCenter();
+    imageObject.top = center.top;
+    imageObject.left = center.left;
+    imageObject.opacity = 1;
+    imageObject.name = ImageName.revisedNoTransformations;
+    return imageObject as fabric.Image;
+  }
+
   getImageObject(imageName: ImageName): fabric.Image {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
     const imageObject = objects.find(obj => obj?.name === imageName);
@@ -70,5 +125,9 @@ export class DrawingCompareProcessor {
 
   addImageToCanvas(image: fabric.Image) {
     ActiveCanvas.backgroundCanvas.add(image);
+  }
+
+  getCanvasCenter() {
+    return ActiveCanvas.backgroundCanvas.getCenter();
   }
 }

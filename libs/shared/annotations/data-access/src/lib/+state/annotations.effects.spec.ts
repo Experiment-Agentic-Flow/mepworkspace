@@ -28,7 +28,6 @@ describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
 
   let annotationsService: AnnotationsService = <any>{
-    getAnnotationsTemplate() {},
     saveAnnotationGroup(group) {},
     loadAnnotationsForDrawing(drawingId) {},
     deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
@@ -136,49 +135,6 @@ const mockStyle = {
   it('should be created', () => {
     const annotationsEffects = TestBed.inject(AnnotationsEffects);
     expect(annotationsEffects).toBeTruthy();
-  });
-
-  describe('loadAnnotationsTemplate$', () => {
-    it('should call getAnnotationsTemplate() method and dispatch loadAnnotationsTemplateSuccess() action when service result is valid and return a json string object', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() });
-
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const template = <any>{
-        id: 'id',
-        linePattern: 'pattern',
-        stroke: '',
-        type:"triangle",
-        version:'1',
-        originX:"center",
-        originY:"center",
-        left: '240.67',
-        top: '115.68',
-        width:20,
-        height:20,
-        fill:"#A51D25"
-      };
-
-      const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(of(template));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(template)}));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call getAnnotationsTemplate() method and dispatch loadAnnotationsTemplateError when the service errors', () => {
-        actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() });
-        annotationsService = TestBed.inject(AnnotationsService);
-
-        const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(throwError("Load template error"));
-        const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-        expect(annotationsEffects.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError("") }));
-
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('loadAnnotationsForDrawing$', () => {

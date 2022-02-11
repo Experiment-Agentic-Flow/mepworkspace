@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/terms-of-service/ui",
+  "sourceRoot": "libs/shared/terms-of-service/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/terms-of-service/ui/tsconfig.lib.json",
+          "libs/shared/terms-of-service/ui/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/terms-of-service/ui/src/test.ts",
+        "tsConfig": "libs/shared/terms-of-service/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/terms-of-service/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-terms-of-service-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

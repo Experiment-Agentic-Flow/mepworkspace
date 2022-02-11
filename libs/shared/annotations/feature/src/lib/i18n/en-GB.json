@@ -35,6 +35,7 @@
     "searchResults": "Count",
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
+    "areaAnnotation": "Area",
     "rectangle": "Rectangle",
     "circle": "Circle",
     "user": "User",
@@ -110,7 +111,8 @@
     "noDrawings": "No Drawings",
     "noScaleSet": "No Scale Set",
     "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
-    "beginManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
+    "firstManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
+    "secondManualAlignToastMsg": "Drawing 2: Select the same 2 points on the drawing to use as reference locations for alignment",
     "next": "Next"
   },
   "quantityPopup": {
@@ -127,7 +129,8 @@
       "toastContent": "Select the next drawing for the continued measurement",
       "multiPageRunInprogress" : "Multi-page run in progress",
       "cancelButton": "Cancel",
-      "noScale": "The scale has not been set for this drawing. Please select a scale"
+      "noScale": "The scale has not been set for this drawing. Please select a scale",
+      "deleteWarning": "You cannot delete a linked point to a run on another drawing"
     }
   }
 }

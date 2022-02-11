@@ -12,20 +12,6 @@ export const updateCurrentAnnotationGroup = createAction(
     (payload: Partial<AnnotationGroup>) => ({payload})
 );
 
-export const loadAnnotationsTemplate = createAction(
-  '[Annotations] Load Annotation Templates'
-);
-
-export const loadAnnotationsTemplateSuccess = createAction(
-  '[Annotations] Load Annotation Templates Success',
-  (payload: Annotation) => ({payload})
-);
-
-export const loadAnnotationsTemplateError = createAction(
-  '[Annotations] Load Annotation Templates Error',
-  (payload: any) => ({payload})
-);
-
 export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 );
@@ -215,9 +201,6 @@ export const annotationAdderElevationValueChanged = createAction(
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
-  loadAnnotationsTemplate,
-  loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError,
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,

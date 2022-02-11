@@ -35,7 +35,8 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { AutoAlignCompleteToastComponent } from './components/auto-align-complete-toast/auto-align-complete-toast.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { BeginManualAlignToastComponent } from './components/begin-manual-align-toast/begin-manual-align-toast.component';
+import { ManualAlignToastComponent } from './components/manual-align-toast/manual-align-toast.component';
+import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
 
 @NgModule({
   imports: [
@@ -81,7 +82,8 @@ import { BeginManualAlignToastComponent } from './components/begin-manual-align-
     CompareDrawingsBaseComponent,
     MultiPageRunToastComponent,
     DebugToolsPanelComponent,
-    BeginManualAlignToastComponent
+    ManualAlignToastComponent,
+    AnnotationSplitToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

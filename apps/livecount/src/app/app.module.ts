@@ -81,6 +81,8 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
+import { StateService as SharedUserSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/user-settings/data-access';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
@@ -211,6 +213,7 @@ import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-servic
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
