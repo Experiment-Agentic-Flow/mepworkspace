@@ -1553,6 +1553,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', true);
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', false);
     });
+
+    it('should hide `count` and `length` and display `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'showInColumnChooser', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', true);
+    });
+
+    it('should display the `count` and `length` and hide `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
+      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'showInColumnChooser', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', false);
+    });
   });
 
   it('should set estimateWbsTrees when ngOnInit is called', () => {

@@ -341,9 +341,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isLengthCountAssembliesEnabled$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isLengthCountAssembliesEnabled) => {
-          this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
-          this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
-          this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isLengthCountAssembliesEnabled);
       });
   }
 
