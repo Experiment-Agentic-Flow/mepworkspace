@@ -1,7 +1,7 @@
 import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const loadProjects = createAction('[Projects] Load Customer Projects', props<{ accountId: string }>());
+export const loadProjects = createAction('[Projects] Load Customer Projects');
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
