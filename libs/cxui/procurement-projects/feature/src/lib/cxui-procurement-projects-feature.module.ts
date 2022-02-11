@@ -31,7 +31,7 @@ export const projectRoutes: Route[] = [
     pathMatch: 'full',
     component: BomListComponent,
     data: {
-      menuType: 'Projects',
+      menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
   },
@@ -70,4 +70,4 @@ export const projectRoutes: Route[] = [
     },
   ],
 })
-export class CxuiProcurementProjectsFeatureModule {}
+export class CxuiProcurementProjectsFeatureModule { }
