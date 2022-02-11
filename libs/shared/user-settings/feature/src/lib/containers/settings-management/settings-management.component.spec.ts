@@ -26,7 +26,7 @@ describe('SettingsManagementComponent', () => {
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: '<mep-keyboard-shortcuts-management', template: '' })
+  @Component({ selector: 'mep-keyboard-shortcuts-management', template: '' })
   class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
