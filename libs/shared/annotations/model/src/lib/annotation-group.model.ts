@@ -11,6 +11,7 @@ export interface AnnotationGroup {
   workspaceId?: string;
   user?: AnnotationUser;
   multiPageId?: string;
+  subJobId?: string;
 }
 
 export interface AnnotationUser {
