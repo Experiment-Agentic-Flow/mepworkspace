@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -9,6 +9,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { annotationsQuery } from './annotations.selectors';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -22,6 +23,10 @@ describe('AnnotationsFacade', () => {
     spyOnAllFunctions(annotationQuantityProcessor);
     (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
       countedLength: 12.3456789,
+      totalSegments: 2,
+      countedSegments: 1,
+      totalLength: 23.45678,
+      adderCounts: [],
       countedCount: 3,
       totalCount: 4,
     });
@@ -362,6 +367,34 @@ describe('AnnotationsFacade', () => {
     }));
   });
 
+  describe('annotationLength$', () => {
+    [GROUP_TYPE.dimensionLine, GROUP_TYPE.connectedLine].forEach((groupType) =>
+      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, (done) => {
+        const group = {
+          annotations: [{ groupType }],
+        } as AnnotationGroup;
+        fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+        const subject = TestBed.inject(AnnotationsFacade);
+        subject.annotationLength$.subscribe((result) => {
+          expect(result).toEqual(12.35);
+          done();
+        });
+      })
+    );
+
+    it('if selected group is null, should return undefined', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationLength$.subscribe((result) => {
+        expect(result).toEqual(undefined);
+        done();
+      });
+    });
+  });
+
   describe('annotationCount$', () => {
     it('if selected group is takeoff, should return its counted count and total count', (done) => {
       (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
@@ -401,6 +434,32 @@ describe('AnnotationsFacade', () => {
         done();
       });
     });
+  });
+
+  describe('selectedAnnotationSegmentsCount$', () => {
+    it('should return segments of a selected connected line', (done) => {
+      const group = {
+        annotations: [{ groupType: GROUP_TYPE.connectedLine }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
+        expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
+        done();
+      });
+    });
+
+    it('if selected group is null, should return 0', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
+        expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
+        done();
+      });
+    })
   });
 
   describe('annotationSegmentsCount$', () => {
