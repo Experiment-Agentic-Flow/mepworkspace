@@ -166,5 +166,15 @@ describe('SharedSettingsStateService', () => {
       })
     );
   });
-  
+
+  describe('enableSelectionOutlineFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SelectionOutline: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enableSelectionOutlineFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

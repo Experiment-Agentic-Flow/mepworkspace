@@ -6,7 +6,7 @@ import * as UserSettingsActions from '../+state/user-settings.actions';
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
-  const userData = { 'canvasSettings': { 'verticalLength': verticalLength.elevation, 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const userData = { 'canvasSettings': { 'verticalLength': verticalLength.elevation, 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected,  showVerticalLength: VerticalLengths.showAlways, showPointText: PointTexts.showAlways, 'showOnCanvas': true, showOutline: true, outlineColor: '#fbad26', strokeWidth: 3, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
   const defaultKeybindings: KeyboardShortcuts = <any>{
     [KEY_BINDING_ACTION.pan]: 'p',
     [KEY_BINDING_ACTION.select]: 's',
@@ -32,12 +32,15 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       polarSettings: {
         polarCountEnabled: false,
         angleInterval: 45,
-      }
+      },
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 3
     },
     performanceSettings: defaultPerformanceData,
     keyboardShortcuts: undefined
   }
- 
+
   beforeEach(() => { });
 
   describe('default', () => {
@@ -99,12 +102,15 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           polarSettings: {
             polarCountEnabled: false,
             angleInterval: 45,
-          }
+          },
+          showOutline: null,
+          outlineColor: null,
+          strokeWidth: null
         },
         keyboardShortcuts: defaultKeybindings
       }
       const settings = {
-        ...mockPayload,  
+        ...mockPayload,
         canvasSettings: {
           ...mockPayload.canvasSettings,
           verticalLength: defaultData.canvasSettings.verticalLength,
@@ -112,6 +118,9 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           showVerticalLength: defaultData.canvasSettings.showVerticalLength,
           showPointText: defaultData.canvasSettings.showPointText,
           adderValue:  defaultData.canvasSettings.adderValue,
+          showOutline: defaultData.canvasSettings.showOutline,
+          outlineColor: defaultData.canvasSettings.outlineColor,
+          strokeWidth: defaultData.canvasSettings.strokeWidth
         },
         keyboardShortcuts: defaultKeybindings
       }
