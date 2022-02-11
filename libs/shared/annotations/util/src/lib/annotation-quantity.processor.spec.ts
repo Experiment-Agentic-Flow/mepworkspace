@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Annotation } from 'libs/shared/annotations/model/src/lib/annotation.model';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
 import { AnnotationsConstants } from './config/annotation-constants';
@@ -9,6 +10,28 @@ describe('AnnotationQuantityProcessor', () => {
 
   beforeEach(() => {
     annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+  });
+
+  describe('getGroupQuantities', () => {
+    it('should return quantities of annotations', () => {
+      const mockQuantities = {
+        totalCount: 1,
+        countedCount: 2,
+        totalSegments: 3,
+        countedSegments: 4,
+        totalLength: 5,
+        countedLength: 6,
+        adderCounts: [],
+      };
+      spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue(mockQuantities);
+      const annotations = [] as Annotation[];
+      const group = { annotations } as AnnotationGroup;
+
+      const result = annotationQuantityProcessor.getGroupQuantities(group);
+
+      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith(annotations);
+      expect(result).toBe(mockQuantities);
+    });
   });
 
   describe('getQuantities()', () => {
