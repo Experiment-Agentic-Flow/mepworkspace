@@ -151,6 +151,7 @@ describe('NewStyleComponent', () => {
       expect(component.createStyleForm.invalid).toEqual(false);
       expect(expectedSpy).toHaveBeenCalled();
     });
+  
   });
 
   describe('editStyle', () => {

@@ -1,7 +1,7 @@
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { MockComponent } from 'ng-mocks';
 import { ProjectsComponent } from './projects.component';
 
@@ -19,7 +19,7 @@ describe('ProjectsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent)],
       providers: [
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: CxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
@@ -37,7 +37,7 @@ describe('ProjectsComponent', () => {
 
   describe('onChildGridRowDblClick', () => {
     it('should call selectProject on the projectsFacade and navigate to projects/{projectId}', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacade = TestBed.inject(CxuiProjectsFacade);
       projectsFacade.selectProject = jasmine.createSpy('selectProject');
 
       const fixture = TestBed.createComponent(ProjectsComponent);
