@@ -11,7 +11,8 @@ export class AppPage {
   navigateTo(token: string, environment: string) {
     let url = browser.baseUrl + '?';
     url += environment ? `environment=${environment}&` : this.stringEmpty;
-    url += token ? `e2etoken=${token}`: this.stringEmpty;
+    url += token ? `e2etoken=${token}&`: this.stringEmpty;
+    url += `useTopazV3=true`;
 
     return browser.driver.get(url) as Promise<any>;
   }
