@@ -447,4 +447,25 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toEqual(['sub job 1', 'sub job 2']);
     });
   });
+
+  describe('selectedSubJob$', () => {
+    it('should provide the selected sub job from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getSelectedSubJob) {
+          return of(['sub job 1']);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedSubJob$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(['sub job 1']);
+    });
+  });
 });

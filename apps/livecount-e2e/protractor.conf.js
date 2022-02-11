@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    './specs/logon/logon.e2e-spec.ts',
+      './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -117,6 +117,17 @@ exports.config = {
     // './performance/canvas/launchCanvas1000Annotations.e2e-spec.ts',
     // './performance/canvas/launchCanvas2500Annotations.e2e-spec.ts',
     // './performance/canvas/launchCanvas5000Annotations.e2e-spec.ts',
+    // './performance/autoCount/openPrimaryAutoCountSearch500Results.e2e-spec.ts',
+    // './performance/autoCount/openPrimaryAutoCountSearch1000Results.e2e-spec.ts',
+    // './performance/autoCount/openPrimaryAutoCountSearch2500Results.e2e-spec.ts',
+    // './performance/autoCount/openPrimaryAutoCountSearch5000Results.e2e-spec.ts',
+    // './performance/autoCount/closePrimaryAutoCountSearch5000Results.e2e-spec.ts',
+    // './performance/autoCount/closePrimaryAutoCountSearch2500Results.e2e-spec.ts',
+    // './performance/autoCount/closePrimaryAutoCountSearch1000Results.e2e-spec.ts',
+    // './performance/autoCount/closePrimaryAutoCountSearch500Results.e2e-spec.ts',
+    // './performance/autoCount/createPrimaryAutoCount80ConfidenceOriginalRotation.e2e-spec.ts',
+    // './performance/autoCount/createPrimaryAutoCount60ConfidenceOriginalRotation.e2e-spec.ts',
+    // './performance/autoCount/createPrimaryAutoCount40ConfidenceOriginalRotation.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -156,6 +156,7 @@ describe('CanvasComponent', () => {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: {},
+      subJobId: ''
     };
 
     component.activeAnnotations = {};
@@ -167,6 +168,7 @@ describe('CanvasComponent', () => {
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
     spyOn(component.toggleCanvasRefresh, 'emit');
+    spyOn(component.canvasResized, 'emit');
     clearAnnotationsSpy = spyOn(component, 'clearAnnotations').and.callThrough();
     spyOn(component, 'loadAnnotations').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
@@ -409,6 +411,7 @@ describe('CanvasComponent', () => {
         'activeIndustry',
         'activeLayer',
         'keybindings',
+        'subJobId'
       ];
       options.forEach((opt) => {
         expect(component.options[opt]).toEqual('');
@@ -475,7 +478,7 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.width).toEqual(4242);
   });
 
-  it('onCanvasResize() should respond to window resize events and call the setCanvasViewport method', fakeAsync(() => {
+  it('onCanvasResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
     component.onCanvasResize(null);
 
     flush();
@@ -483,9 +486,10 @@ describe('CanvasComponent', () => {
 
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
+    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
-  it('handleResize() should respond to canvas resize events and call the setCanvasViewport() method', fakeAsync(() => {
+  it('handleResize() should respond to canvas resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
     component.handleResize();
 
     flush();
@@ -493,6 +497,7 @@ describe('CanvasComponent', () => {
 
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
+    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
   it('calculateCanvasSize() should return height and width values', () => {
