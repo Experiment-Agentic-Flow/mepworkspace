@@ -51,15 +51,6 @@ describe('MyDistributorsMenuService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call unsubscribe when ngOnDestroy is called', () => {
-    const subject = TestBed.inject(MyDistributorsMenuService);
-
-    const unsubscribeSpy = spyOn(subject.unsubscribe$, 'next');
-
-    subject.ngOnDestroy();
-    expect(unsubscribeSpy).toHaveBeenCalled();
-  });
-
   [
     { region: 'US', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
     { region: 'US', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: true },
