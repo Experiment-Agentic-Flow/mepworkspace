@@ -606,6 +606,13 @@ describe('TakeoffReplaceItemComponent', () => {
         sizeString: '1',
       };
       component.isReplaceOnCustomItem = true;
+      const requestData = {
+        isReplaceAllEnabled: true,
+        itemId: '2',
+        itemToReplaceId: '1234',
+        sizeString: '1',
+        selectedLineItem: undefined,
+      };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
@@ -613,7 +620,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      expect(replaceLineItemSpy).toHaveBeenCalled();
+      expect(replaceLineItemSpy).toHaveBeenCalledWith(requestData);
     });
 
     it('should show translated message when replace line item is successfully', () => {
