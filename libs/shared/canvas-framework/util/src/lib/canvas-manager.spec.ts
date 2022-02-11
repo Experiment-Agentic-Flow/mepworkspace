@@ -2689,4 +2689,16 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('resetManualAlignment()', () => {
+    it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas', () => {
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
+
+      canvasManager.resetManualAlignment();
+
+      expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
+      expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
+      expect(stepSpy).toHaveBeenCalledWith(null);
+    });
+  });
+
 });

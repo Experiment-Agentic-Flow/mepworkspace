@@ -54,11 +54,12 @@ describe('ProjectsEffects', () => {
     const mockProject3 = { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] } };
     const mockProject4 = { id: 'proj4', name: 'Project 4' };
 
-    it("should fetch all projects for the user and the users roles, filter the results to match user's company and map the user Roles into teh projects list and dispatch loadProjectsSuccess", () => {
+    it("should fetch all projects for the user (regardless of company) and the users roles and map the user Roles into the projects list and dispatch loadProjectsSuccess", () => {
       const service = TestBed.inject(ProjectsService);
 
       const expectedResult = [
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
+        { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'USER' },
       ];
       service.getAllProjects = jasmine
@@ -75,36 +76,7 @@ describe('ProjectsEffects', () => {
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
-
-      //Assert
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
-      expect(service.getCurrentUserRoleForAllProjects).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: expectedResult }));
-    });
-
-    it('should ignore projects with no license info', () => {
-      const service = TestBed.inject(ProjectsService);
-
-      const expectedResult = [
-        { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
-        { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'USER' },
-      ];
-      service.getAllProjects = jasmine
-        .createSpy('getAllProjects')
-        .and.returnValue(of([mockProject1, mockProject2, mockProject3, mockProject4]));
-      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(
-        of([
-          { id: 'proj1', role: 'ADMIN' },
-          { id: 'proj2', role: 'USER' },
-          { id: 'proj3', role: 'USER' },
-        ])
-      );
-      let result;
-      effects.loadProjects$.subscribe((action) => (result = action));
-
-      //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
+      actions$.next(ProjectsActions.loadProjects());
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
@@ -117,6 +89,7 @@ describe('ProjectsEffects', () => {
 
       const expectedResult = [
         { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'ADMIN' },
+        { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: undefined },
       ];
       service.getAllProjects = jasmine
@@ -132,7 +105,7 @@ describe('ProjectsEffects', () => {
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
+      actions$.next(ProjectsActions.loadProjects());
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
@@ -156,7 +129,7 @@ describe('ProjectsEffects', () => {
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
+      actions$.next(ProjectsActions.loadProjects());
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
@@ -178,7 +151,7 @@ describe('ProjectsEffects', () => {
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
+      actions$.next(ProjectsActions.loadProjects());
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);
@@ -198,7 +171,7 @@ describe('ProjectsEffects', () => {
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.loadProjects({ accountId: 'abc42' }));
+      actions$.next(ProjectsActions.loadProjects());
 
       //Assert
       expect(service.getAllProjects).toHaveBeenCalledTimes(1);

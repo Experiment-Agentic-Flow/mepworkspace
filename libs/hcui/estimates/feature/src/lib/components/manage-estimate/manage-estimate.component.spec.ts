@@ -64,17 +64,17 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     applicationId$: of(),
-    resetUsedWorkBreakdowns() {},
+    resetUsedWorkBreakdowns() { },
     get allUserProjects$() {
       return of(allUserProjects);
     },
-    setProjectId(id: string) {},
+    setProjectId(id: string) { },
   };
 
   const estimatesFacadeStub = {
-    createEstimate() {},
-    editEstimate() {},
-    manageEstimateWithNewProject() {},
+    createEstimate() { },
+    editEstimate() { },
+    manageEstimateWithNewProject() { },
     isActionResultSuccessfull$: of(true),
   };
 
@@ -108,6 +108,14 @@ describe('ManageEstimateComponent', () => {
     fixture.detectChanges();
 
     expect(component.isOnSubmit).toBeFalsy();
+  });
+
+  it('should set default isFormSubmitted = false', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isFormSubmitted).toBeFalsy();
   });
 
   it('should set default isAlive = true', () => {
@@ -841,7 +849,7 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.selectProject')
             .and.returnValue(<any>'Select project')
             .withArgs('mepEstimates.createNewProject')
-          .and.returnValue(<any>'Create project');
+            .and.returnValue(<any>'Create project');
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
           );
@@ -882,7 +890,7 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.selectProject')
             .and.returnValue(<any>'Select project')
             .withArgs('mepEstimates.createNewProject')
-          .and.returnValue(<any>'Create project');
+            .and.returnValue(<any>'Create project');
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
@@ -930,6 +938,27 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
+    describe('Project select dropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.isPopUpVisible = true;
+        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'mapViewModelToFormFields');
+        spyOn(component, 'setAllowedIndustryForUpdate');
+
+        fixture.detectChanges();
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const contentContainer: any = popupInstance.instance.content().parentElement;
+
+        expect(contentContainer.style.overflow).toEqual('visible');
+      });
+    });
+
     describe('onSubmit', () => {
       it('should set isOnSubmit to true', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -941,6 +970,37 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(component.isOnSubmit).toBe(true);
+      });
+
+      it('should exit the method if isFormSubmitted is true', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'mapFormFieldsToViewModel');
+        fixture.detectChanges();
+
+        component.isOnSubmit = false;
+        component.isFormSubmitted = true;
+        component.onSubmit();
+
+        expect(component.isOnSubmit).toBe(false);
+        expect(component.mapFormFieldsToViewModel).toHaveBeenCalledTimes(0);
+      });
+
+      it('should set isFormSubmitted to true if it is a new estimate', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        fixture.detectChanges();
+
+        component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = true;
+        component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
+
+        component.onSubmit();
+
+        expect(component.isFormSubmitted).toBe(true);
       });
 
       it('should not close the dialog if the form is invalid', () => {
@@ -1047,7 +1107,7 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => {});
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => { });
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1067,7 +1127,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => {});
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => { });
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -2177,8 +2237,8 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
-      .withArgs('mepEstimates.createNewProject')
-      .and.returnValue(<any>{ createProject: 'CreateProject' });
+        .withArgs('mepEstimates.createNewProject')
+        .and.returnValue(<any>{ createProject: 'CreateProject' });
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2196,8 +2256,8 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.createNewProject')
-          .and.returnValue(<any>{ createProject: 'CreateProject' });
+        .withArgs('mepEstimates.createNewProject')
+        .and.returnValue(<any>{ createProject: 'CreateProject' });
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2460,8 +2520,8 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.estimateProjectSelector = <any> {
-        close(){}
+      component.estimateProjectSelector = <any>{
+        close() { }
       }
       const closeSpy = spyOn(component.estimateProjectSelector, 'close');
 
@@ -2488,7 +2548,7 @@ describe('ManageEstimateComponent', () => {
 
     spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
     component.applicationId = ApplicationType.LiveCount;
-    
+
     expect(component.isEstimateDataFormInvalid()).toBeFalsy();
 
   });
