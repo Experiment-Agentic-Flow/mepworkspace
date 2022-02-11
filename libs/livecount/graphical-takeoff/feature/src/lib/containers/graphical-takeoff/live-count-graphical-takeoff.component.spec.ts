@@ -6,6 +6,7 @@ import { MockService } from 'ng-mocks';
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let component: LiveCountGraphicalTakeoffComponent;
@@ -14,20 +15,19 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const stateServiceStub = MockService(StateService, {
-      cancelCurrentTakeoff: () => {}
+      cancelCurrentTakeoff: () => {},
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [ LiveCountGraphicalTakeoffComponent ],
+      declarations: [LiveCountGraphicalTakeoffComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-      ]
-    })
-    .compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -41,72 +41,63 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('onCanvasCallback', () => {
-
-    it('should call saveLinkedAnnotationObjects when the callback is endRunCallback and the annotation group is linked', () => {
-      spyOn(component, 'saveLinkedAnnotationObjects');
-      const updateGroup = <any>{ 
-        annotations: [
-          { takeoffId: 'test-takeoff-id' }
-        ]
+    it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
+      spyOn(component, 'saveAnnotationGroup');
+      const updateGroup = <any>{
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup});
-  
-      expect(component.saveLinkedAnnotationObjects).toHaveBeenCalledWith(updateGroup);
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.endRunCallBack, data: updateGroup });
+
+      expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
     it('should call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
-      const updateGroup = <any>{ 
-        annotations: [
-          { takeoffId: 'test-takeoff-id' }
-        ]
+      const updateGroup = <any>{
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: [updateGroup]});
-  
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: [updateGroup] });
+
       expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
     });
 
     it('should not call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack if annotations group length is 0', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
-      const updateGroups = []
-      
-      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: updateGroups});
-  
+      const updateGroups = [];
+
+      component.onCanvasCallback({ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: updateGroups });
+
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('updateAnnotationGroup', () => {
     it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
-      const updateGroup = <any>{ 
-        annotations: [
-          { takeoffId: 'test-takeoff-id' }
-        ]
-      };
-      component.updateAnnotationGroup({annotationGroup: updateGroup, quantity: null});
-  
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(updateGroup);
+      const annotationGroup = {
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
+      } as AnnotationGroup;
+      component.updateAnnotationGroup({ annotationGroup: annotationGroup });
+
+      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
     });
   });
 
-  describe('saveLinkedAnnotationObjects', () => {
+  describe('saveAnnotationGroup', () => {
     it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
-      const updateGroup = <any>{ 
-        annotations: [
-          { takeoffId: 'test-takeoff-id' }
-        ]
-      };
-      component.saveLinkedAnnotationObjects(updateGroup);
-  
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(updateGroup);
+      const group = {
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
+      } as AnnotationGroup;
+      component.saveAnnotationGroup(group);
+
+      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
     });
-  })
+  });
 
   describe('onActivateDrawingCompareMode()', () => {
     it('should activate drawing compare mode, configure the drawings to use, and hide the nav sidebar', () => {
