@@ -69,11 +69,15 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  splitPointGroup(objectsToSplit, group) {
+  splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = [];
 
-    group.forEach(obj => {
+    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
+      return;
+    }
+   
+    selectedAnnotationGroup.forEach(obj => {
       if (!objectsToSplit.includes(obj)) {
           this.setNewGroupProperties(obj, newGroupId);
           newGroup.push(obj);
@@ -84,7 +88,7 @@ export class AnnotationSplitProcessor {
 
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
     if (newGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split});
     }
   }
 

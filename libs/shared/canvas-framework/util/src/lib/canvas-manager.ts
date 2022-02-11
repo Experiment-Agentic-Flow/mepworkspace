@@ -217,6 +217,7 @@ export class CanvasManager {
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
           position: position,
+          multiDrawingLink :  object.multiDrawingLink,
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
@@ -612,6 +613,12 @@ export class CanvasManager {
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
     this.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
+  }
+
+  resetManualAlignment() {
+    this.drawingCompareProcessor.removeAllAnnotations();
+    this.drawingCompareProcessor.removeAllImages();
+    this.setManualAlignStep(null);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {

@@ -1,3 +1,4 @@
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { defaultPerformanceData, SettingsState } from './user-settings.reducer';
 import { userSettingsQuery } from './user-settings.selectors';
@@ -149,5 +150,25 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
         cacheDuration: 1234,
       }));
     });
+  });
+
+  it('getKeyboardShortcuts should return a stored KeyboardShortcuts', () => {
+    storeState.userSettings.settings.keyboardShortcuts = <any>{
+      [KEY_BINDING_ACTION.pan]: 'p',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: 'c',
+      [KEY_BINDING_ACTION.length]: 'l',
+      [KEY_BINDING_ACTION.polygon]: 'a',
+      [KEY_BINDING_ACTION.search]: 'f',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+    };
+    const result = userSettingsQuery.getKeyboardShortcuts(storeState);
+
+    expect(result).toEqual(storeState.userSettings.settings.keyboardShortcuts);
   });
 });
