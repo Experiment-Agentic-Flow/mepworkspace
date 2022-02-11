@@ -35,6 +35,7 @@ export class EstimatesFacade {
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
   isMetric$ = this.store.select(estimatesQuery.getIsMetric);
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
+  selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();

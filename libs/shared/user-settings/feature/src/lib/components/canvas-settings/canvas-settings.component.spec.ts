@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
@@ -9,6 +9,9 @@ import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
+import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -20,7 +23,10 @@ describe('CanvasSettingsComponent', () => {
     showOnCanvas: true,
     showSegmentLength: SegmentLengths.showWhenSelected,
     showVerticalLength: VerticalLengths.showAlways,
-    showPointText: PointTexts.showAlways
+    showPointText: PointTexts.showAlways,
+    showOutline: true,
+    outlineColor: '#fbad26',
+    strokeWidth: 3
   }
 
   const stateServiceStub = {
@@ -29,9 +35,12 @@ describe('CanvasSettingsComponent', () => {
     },
     get enableShowOnDrawingFeature$() {
       return of(true);
+    },
+    get enableSelectionOutlineFeature$() {
+      return of(true);
     }
   };
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -39,9 +48,10 @@ describe('CanvasSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
-        FormsModule, ReactiveFormsModule
+        FormsModule, ReactiveFormsModule,
+        TranslocoTestingModule
       ],
-      declarations: [CanvasSettingsComponent],
+      declarations: [CanvasSettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -75,26 +85,6 @@ describe('CanvasSettingsComponent', () => {
       component.ngOnChanges({ canvasSettingsViewModel1: new SimpleChange(true, '', undefined) });
       expect(component.createFormObject).not.toHaveBeenCalled();
     });
-
-    it('should call formValuesChanges when form is not valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
-      fixture.detectChanges();
-      component.canvasSettingsForm.controls['adderValue'].setValue(12);
-      component.canvasSettingsForm.controls['showOnCanvas'].setValue(true);
-      expect(component.formValuesChanges).toHaveBeenCalled();
-    }));
-
-    it('should call formValuesChanges when form is valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
-      fixture.detectChanges();
-      component.canvasSettingsForm.controls['adderValue'].setValue(12);
-      component.canvasSettingsForm.controls['showOnCanvas'].setValue(true);
-      component.canvasSettingsForm.controls['verticalLength'].setValue('Adder');
-      expect(component.formValuesChanges).toHaveBeenCalled();
-    }));
-
   });
 
   describe('onVerticalLengthChange()', () => {
@@ -104,7 +94,10 @@ describe('CanvasSettingsComponent', () => {
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
       showVerticalLength: VerticalLengths.showAlways,
-      showPointText: PointTexts.showAlways
+      showPointText: PointTexts.showAlways,
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 3
     }
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
@@ -123,11 +116,14 @@ describe('CanvasSettingsComponent', () => {
         showOnCanvas: true,
         showSegmentLength: SegmentLengths.showWhenSelected,
         showVerticalLength: VerticalLengths.showAlways,
-        showPointText: PointTexts.showNever
+        showPointText: PointTexts.showNever,
+        showOutline: true,
+        outlineColor: '#fbad26',
+        strokeWidth: 3
       }
       component.canvasSettingsViewModel = canvasSettings;
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
-      
+
       component.onVerticalLengthChange({ target: { value: 'Adder' } });
       expect(component.canvasSettingsForm.value.verticalLength).toEqual('Adder');
     });
@@ -136,10 +132,53 @@ describe('CanvasSettingsComponent', () => {
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
       component.canvasSettingsForm.value.adderValue = null;
       component.canvasSettingsForm.controls['verticalLength'].setValue('Elevation');
-     
+
       component.onVerticalLengthChange({ target: { value: 'Elevation' } });
       expect(component.canvasSettingsForm.value.verticalLength).toEqual('Elevation');
     });
   });
 
+  it('should set stroke width value as viewmodel data if strokeWidth control has error', () => {
+    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
+    component.canvasSettingsForm.controls['strokeWidth'].setValue(0);
+
+    component.setIsShowOutlineToggled(true);
+    expect(component.canvasSettingsForm.value.strokeWidth).toBe(3);
+    expect(component.canvasSettingsChangedEmitter).toHaveBeenCalled();
+  });
+
+  it('should set stroke width value based on form if strokeWidth control has no error', () => {
+    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
+    component.canvasSettingsForm.controls['strokeWidth'].setValue(5);
+
+    component.setIsShowOutlineToggled(true);
+    expect(component.canvasSettingsForm.value.strokeWidth).toBe(5);
+    expect(component.canvasSettingsChangedEmitter).toHaveBeenCalled();
+  });
+
+  it('should return if form is invalid on valueChanges', () => {
+    const canvasSettings = {
+      verticalLength: verticalLength.adder,
+      adderValue: 0,
+      showOnCanvas: true,
+      showSegmentLength: SegmentLengths.showWhenSelected,
+      showVerticalLength: VerticalLengths.showAlways,
+      showPointText: PointTexts.showNever,
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 0
+    }
+
+    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    component.canvasSettingsViewModel = canvasSettings;
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
+
+    spyOn(component.canvasSettingsForm.valueChanges, 'subscribe').and.returnValue(null);
+    component.canvasSettingsForm.patchValue(canvasSettings);
+
+    expect(component.canvasSettingsForm.invalid).toEqual(true);
+    expect(component.canvasSettingsChangedEmitter).not.toHaveBeenCalled();
+  });
 });

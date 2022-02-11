@@ -189,6 +189,10 @@ describe('ContentService', () => {
   it('getProductClassifications', async () => {
     const classifyBy = 'testClassification';
     const resultData = 'someData';
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
     const viewBodyFilters: ViewBodyFilter[] = [
       {
         property: 'Property',
@@ -202,7 +206,10 @@ describe('ContentService', () => {
 
     const result = await service.getProductClassifications(classifyBy, viewBodyFilters).toPromise();
 
-    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([
+      ...viewBodyFilters,
+      providerBodyFilter,
+    ]);
     expect((service as any).helpers.getProductClassificationUrl).toHaveBeenCalledWith(classifyBy);
     expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
@@ -211,6 +218,10 @@ describe('ContentService', () => {
   it('getProductClassificationsWithDefaultBodyFilters', async () => {
     const classifyBy = 'testClassification';
     const resultData = 'someData';
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
 
     spyOn((service as any).helpers, 'createViewBodyParameters').and.callFake(() => {});
     spyOn((service as any).helpers, 'httpPost').and.returnValue(of(resultData));
@@ -218,7 +229,7 @@ describe('ContentService', () => {
 
     const result = await service.getProductClassifications(classifyBy).toPromise();
 
-    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([]);
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([providerBodyFilter]);
     expect((service as any).helpers.getProductClassificationUrl).toHaveBeenCalledWith(classifyBy);
     expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
