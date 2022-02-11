@@ -1566,7 +1566,11 @@
     "length": "Länge",
     "count": "Anzahl",
     "lengthPlaceholder": "Länge eingeben",
-    "countPlaceholder": "Anzahl eingeben"
+    "countPlaceholder": "Anzahl eingeben",
+    "lengthValidationRangeMessage": "Länge muss eine Zahl zwischen -9.999.999.999.999 und 9.999.999.999.999 sein",
+    "lengthZeroValidationMessage": "Länge kann nicht 0 sein",
+    "countValidationRangeMessage": "Anzahl muss eine Zahl zwischen -9.999.999.999.999 und 9.999.999.999.999 sein",
+    "countZeroValidationMessage": "Anzahl kann nicht 0 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",

@@ -1,8 +1,8 @@
-<form 
-  id="lengthCountForm" 
-  class="length-count-form" 
-  [formGroup]="lengthCountForm" 
-  autocomplete="off" 
+<form
+  id="lengthCountForm"
+  class="length-count-form"
+  [formGroup]="lengthCountForm"
+  autocomplete="off"
   *transloco="let t"
 >
   <div class="row length-count-form-inputs">
@@ -11,33 +11,55 @@
         >{{ t('lengthCountAssembly.length') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <dx-number-box
-        #lengthInput 
+        #lengthInput
         id="lengthInput"
         class="length-input"
         formControlName="length"
         format="#,##0.##"
         [placeholder]="t('lengthCountAssembly.lengthPlaceholder')"
-        valueChangeEvent="keyup" 
+        valueChangeEvent="keyup"
         mepClearButton
-        >
+      >
       </dx-number-box>
+      <div
+        id="lengthValidationError"
+        class="theme-input-error-message"
+        *ngIf="length.invalid && length.errors && (length.dirty || length.touched)"
+      >
+        {{
+          length.errors.equalsZero
+            ? t('lengthCountAssembly.lengthZeroValidationMessage')
+            : t('lengthCountAssembly.lengthValidationRangeMessage')
+        }}
+      </div>
     </div>
 
     <div class="form-group col-12 col-md-6">
       <label class="count-label" for="countInput"
         >{{ t('lengthCountAssembly.count') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
-      <dx-number-box 
-        #countInput 
+      <dx-number-box
+        #countInput
         id="countInput"
         class="count-input"
-        formControlName="count" 
+        formControlName="count"
         format="#,##0.##"
         [placeholder]="t('lengthCountAssembly.countPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
-        >
+      >
       </dx-number-box>
+      <div
+        id="countValidationError"
+        class="theme-input-error-message"
+        *ngIf="count.invalid && count.errors && (count.dirty || count.touched)"
+      >
+        {{
+          count.errors.equalsZero
+            ? t('lengthCountAssembly.countZeroValidationMessage')
+            : t('lengthCountAssembly.countValidationRangeMessage')
+        }}
+      </div>
     </div>
   </div>
 </form>
