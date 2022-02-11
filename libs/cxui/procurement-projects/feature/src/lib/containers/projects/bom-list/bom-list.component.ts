@@ -1,23 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of } from 'rxjs';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { Observable, of, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-bom-list',
   templateUrl: './bom-list.component.html',
   styleUrls: ['./bom-list.component.scss'],
 })
-export class BomListComponent implements OnInit {
-  project = null;
+export class BomListComponent implements OnInit, OnDestroy {
+
+  private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: ProjectsFacade) {}
+  project = null;
+
+  constructor(private translocoService: TranslocoService, private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit(): void {
-    this.projectsFacade.selectedProject$.subscribe((project) => {
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.project = project;
       this.breadCrumbs$ = of(this.setupBreadCrumb());
     });
@@ -38,5 +42,9 @@ export class BomListComponent implements OnInit {
         path: '/bomlist',
       },
     ];
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
