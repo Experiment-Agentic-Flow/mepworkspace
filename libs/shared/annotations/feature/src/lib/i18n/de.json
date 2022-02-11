@@ -103,6 +103,7 @@
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
     "manualAlignButton": "Manuell ausrichten",
+    "manualAlignAgainButton": "Erneut manuell ausrichten",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung muss einen bestimmten Maßstab haben und darf keine Anmerkungen enthalten.",
     "name": "Name",
@@ -111,6 +112,7 @@
     "noDrawings": "Keine Zeichnungen",
     "noScaleSet": "Kein Massstab gesetzt",
     "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
+    "manualAlignSuccessToastMsg": "Zeichnungen anhand der gewählten Bezugspunkte ausgerichtet, bereit zum Kopieren der Mengenermittlung",
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter"
