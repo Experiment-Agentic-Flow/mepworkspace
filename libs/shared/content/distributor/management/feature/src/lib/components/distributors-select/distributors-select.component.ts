@@ -1,12 +1,14 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { skip, take } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-distributors-select',
@@ -32,12 +34,12 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   }
 
   private setupDataSource() {
+    this.gridOptions.dataSource = new DataSource(
+      new CustomStore({
+        load: () => this.distributorManagementFacade.approvedDistributors$.pipe(skip(1), take(1)).toPromise(),
+      })
+    );
     this.distributorManagementFacade.loadMyDistributors();
-    this.distributorManagementFacade.approvedDistributors$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((approvedDistributors) => {
-        this.gridOptions.dataSource = approvedDistributors;
-      });
   }
 
   private setupGridOptions(): MEPGridOptions {
