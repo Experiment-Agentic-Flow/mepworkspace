@@ -10,7 +10,6 @@ import { SearchResponse } from '../models/search-response.model';
   providedIn: 'root',
 })
 export class AssemblySearchService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
   constructor(private config: AssembliesDataAccessConfig, private httpClient: HttpClient) {}
 
   search(
@@ -25,7 +24,7 @@ export class AssemblySearchService {
     const sanitizedSearchText = new HttpUrlEncodingCodec().encodeValue(searchWord.replace(/[\['"*<>|;:=^,\]]+/g, ''));
 
     const url = `${this.config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}&api-version=3`;
-    return this.httpClient.get<SearchResponse<AssemblyDetail>>(url, this.headers);
+    return this.httpClient.get<SearchResponse<AssemblyDetail>>(url);
   }
 
   searchAssembly(assemblyId): Observable<AssemblyDetail> {

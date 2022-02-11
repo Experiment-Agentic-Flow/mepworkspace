@@ -29,14 +29,10 @@ export class ProjectsEffects {
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
           map(([projects, roles]) => {
-            const filteredProjects: ProjectResponse[] = projects.filter(proj => {
-              return proj.license?.accounts.some(a => a.accountId === action.accountId);
-            });
-
-            filteredProjects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
+            projects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
 
             return ProjectsActions.loadProjectsSuccess({
-              projects: filteredProjects
+              projects: projects
             });
           }),
           catchError((error) => {

@@ -35,6 +35,7 @@
     "searchResults": "Anzahl",
     "connectedLine": "Länge",
     "connectedPolygon": "Polygon",
+    "areaAnnotation": "Bereich",
     "rectangle": "Rechteck",
     "circle": "Zirkel",
     "user": "Benutzer",
@@ -110,7 +111,8 @@
     "noDrawings": "Keine Zeichnungen",
     "noScaleSet": "Kein Massstab gesetzt",
     "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
-    "beginManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
+    "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
+    "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
     "next": "Weiter"
   },
   "quantityPopup": {
@@ -127,7 +129,8 @@
       "toastContent": "Wählen Sie die nächste Zeichnung für die fortgesetzte Messung aus",
       "multiPageRunInprogress" : "Mehrseitige Lauf in Bearbeitung",
       "cancelButton": "Abbrechen",
-      "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab"
+      "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab",
+      "deleteWarning": "Sie können einen Punkt, der mit einem Lauf auf einer anderen Zeichnung verknüpft ist, nicht löschen"
     }
   }
 }

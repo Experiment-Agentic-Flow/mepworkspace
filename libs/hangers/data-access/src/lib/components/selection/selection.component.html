@@ -4,7 +4,7 @@
       <dx-drop-down-button
         [splitButton]="true"
         [useSelectMode]="false"
-        text="Select"
+        [text]="'selection.select' | transloco"
         displayExpr="Name"
         valueExpr="ID"
         [items]="options"
@@ -12,10 +12,12 @@
       ></dx-drop-down-button>
     </div>
     <div class="selection-label" *ngIf="isSystemSelected; else noSystem"> 
-        ({{ numberOfSelectedSystems }} systems, {{ numberOfSelectedElements }} elements selected)
+        {{ 'selection.systemsElementsSelected' | transloco:
+          { numberOfSelectedSystems: numberOfSelectedSystems, numberOfSelectedElements: numberOfSelectedElements }
+        }}
     </div>
     <ng-template #noSystem>
-       ({{ numberOfSelectedElements }} elements selected)
+        {{ 'selection.elementsSelected' | transloco: { numberOfSelectedElements: numberOfSelectedElements } }}
     </ng-template>
   </div>
 </div>

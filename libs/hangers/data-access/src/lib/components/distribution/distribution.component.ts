@@ -10,6 +10,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 import { UpdateTableId } from '../../+state/hangers-initialize.actions';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-hangers-distribution',
@@ -28,7 +29,7 @@ export class DistributionComponent implements OnInit {
   connected$ = new BehaviorSubject<boolean>(false);
   connState: boolean;
 
-  constructor(protected store: Store<HangersState>) {}
+  constructor(protected store: Store<HangersState>, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.getTable();
@@ -76,7 +77,7 @@ export class DistributionComponent implements OnInit {
     if (event.row.rowType === 'data') {
       event.items = [
         {
-          text: 'Edit',
+          text: this.translocoService.translate('distribution.edit'),
           onItemClick: function () {
             event.component.editRow(event.row.rowIndex);
           },
@@ -84,7 +85,7 @@ export class DistributionComponent implements OnInit {
       ];
       if (this.table.distributionDimensionsList.length < this.MaxTableSize - 1) {
         event.items.push({
-          text: 'Insert',
+          text: this.translocoService.translate('distribution.insert'),
           onItemClick: function () {
             event.component.addRow();
           },
@@ -92,7 +93,7 @@ export class DistributionComponent implements OnInit {
       }
       if (this.table.distributionDimensionsList.length > this.MinTableSize) {
         event.items.push({
-          text: 'Delete',
+          text: this.translocoService.translate('distribution.delete'),
           onItemClick: function () {
             event.component.deleteRow(event.row.rowIndex);
           },

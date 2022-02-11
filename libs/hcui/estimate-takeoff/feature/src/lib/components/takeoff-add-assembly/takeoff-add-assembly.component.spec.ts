@@ -1,0 +1,301 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder, FormControl } from '@angular/forms';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
+
+describe('TakeoffAddAssemblyComponent', () => {
+  let component: TakeoffAddAssemblyComponent;
+  let fixture: ComponentFixture<TakeoffAddAssemblyComponent>;
+
+  const formBuilder: FormBuilder = new FormBuilder();
+  const translocoPipeStub = <any>{ transform() {} };
+
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+    selectedLineItem$: of(null),
+    clearSelectedLineItem() {},
+    updateSelectedLineItemDescription() {}
+  });
+
+  const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
+    assemblyItemExists() {
+      return of(false);
+    }
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    isManageWbsSliderOpened$: of(false),
+    featureServerSideCalculations$: of(undefined),
+    currencySymbol$: of(undefined),
+    toggleManageWbsSlider() {}
+  });
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [
+        TakeoffAddAssemblyComponent,
+        SliderPanelComponent,
+        MockDirective(CdkTrapFocus),
+        MockDirective(SpinnerDirective),
+        MockDirective(BusyDirective),
+        MockComponent(PricingLaborComponent),
+        MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+       ],
+      providers: [
+        { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
+      ],
+    })
+    .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set isOpen to false if an item is not selected and the slider is open', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(null);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      component.isOpen = true;
+      component.estimateLineItem = selectedLineItem;
+      fixture.detectChanges();
+
+      expect(component.isOpen).toEqual(false);
+    });
+
+    it('isOpenChange should emit isOpen if an item is not selected and the slider is open', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(null);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      component.isOpen = true;
+      component.estimateLineItem = selectedLineItem;
+      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');
+      fixture.detectChanges();
+
+      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
+      expect(isOpenChangeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set showBusy to false if an item is selected', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showBusy).toEqual(false);
+    });
+
+    it('should set estimateLineItem to the selected item if an item is selected', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.estimateLineItem).toEqual(selectedLineItem);
+    });
+  });
+
+  describe('onPanelClosed', () => {
+    it('should set isOpen to false', () => {
+      component.isOpen = true;
+      component.onPanelClosed();
+      expect(component.isOpen).toEqual(false);
+    });
+
+    it('isOpenChange should emit false', () => {
+      const isOpenChangeSpy = spyOn(component.isOpenChange, 'emit');
+      component.onPanelClosed();
+      expect(isOpenChangeSpy).toHaveBeenCalledWith(false);
+      expect(isOpenChangeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call clearSelectedLineItem from EstimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const clearSelectedLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+      component.onPanelClosed();
+      expect(clearSelectedLineItemSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('takeoffCancelled should emit', () => {
+      const takeoffCancelledSpy = spyOn(component.takeoffCancelled, 'emit');
+      component.onPanelClosed();
+      expect(takeoffCancelledSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('uniqueAssemblyDescriptionValidatorFn', () => {
+    it('should fail the validation when a description is not unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toEqual({ duplicatedDescription: true });
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should pass the validation when a description is unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should not validate when estimate id or description are null', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: null };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should not validate when API throws error', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+  });
+
+  describe('WBS', () => {
+    it('should add workBreakdowns control on addTakeoffForm', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      expect(component.addAssemblyForm.controls.workBreakdowns).toBeDefined();
+    });
+  });
+
+  it('should update the labor and price when estimateLineItem changes', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+      unitPrice: 10,
+      labor: 10,
+      quantity: 10,
+      priceLaborUnitDisplayValue: '10 M',
+      priceLaborUnit: 10,
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.priceLaborQuantity.labor.labor).toEqual(10);
+    expect(component.priceLaborQuantity.price.price).toEqual(10);
+    expect(component.priceLaborQuantity.priceLaborUnit).toEqual(10);
+    expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
+    expect(component.priceLaborQuantity.quantity).toEqual(10);
+  });
+
+  it('should open manage wbs slider onManageWbsClicked', () => {
+    const stateService = TestBed.inject(StateService);
+    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onManageWbsClicked();
+
+    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should trim the description onAssemblyDescriptionEndEdit', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const updateDescriptionSpy = spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    const descriptionControlStub = new FormControl('  description  ', []);
+    descriptionControlStub.setValue = jasmine.createSpy('setValue');
+    spyOnProperty(component, 'assemblyDescriptionControl').and.returnValue(descriptionControlStub);
+
+    fixture.detectChanges();
+
+    component.onAssemblyDescriptionEndEdit();
+
+    expect(descriptionControlStub.setValue).toHaveBeenCalled();
+    expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
+  })
+});

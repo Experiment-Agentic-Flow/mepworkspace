@@ -1,23 +1,28 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CardModel, ProjectDetailsModel } from '@hcworkspace/cxui/procurement-projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-landing-page',
   templateUrl: './landing-page.component.html',
   styleUrls: ['./landing-page.component.scss'],
 })
-export class LandingPageComponent implements OnInit {
+export class LandingPageComponent implements OnInit, OnDestroy {
+
+  private readonly unsubscribe$ = new Subject<void>();
+
   projectId = null;
   cardModel: CardModel;
   projectDetails: ProjectDetailsModel;
 
-  constructor(private route: ActivatedRoute, private projectsFacade: ProjectsFacade) {}
+  constructor(private route: ActivatedRoute, private projectsFacade: CxuiProjectsFacade) {}
 
   ngOnInit() {
-    this.route.paramMap.subscribe((pMap) => {
+    this.route.paramMap.pipe(takeUntil(this.unsubscribe$)).subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
 
@@ -25,8 +30,10 @@ export class LandingPageComponent implements OnInit {
       this.projectsFacade.selectProject(this.projectId);
     }
 
-    this.projectsFacade.selectedProject$.subscribe((selectedProject) => {
-      this.mapToProjectDetails(selectedProject);
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      if (selectedProject) {
+        this.mapToProjectDetails(selectedProject);
+      }
     });
 
     this.cardModel = {
@@ -47,5 +54,9 @@ export class LandingPageComponent implements OnInit {
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
       address: currentProjectDetails.address?.text,
     };
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
