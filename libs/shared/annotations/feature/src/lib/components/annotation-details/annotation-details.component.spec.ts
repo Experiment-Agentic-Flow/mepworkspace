@@ -411,7 +411,7 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('canDisplayAreaAndPerimeter', () => {
     ['circle', 'rectangle', 'connectedPolygon', 'areaAnnotation'].forEach((groupType) => {
-      fit(`should return true for groupType = '${groupType}'`, () => {
+      it(`should return true for groupType = '${groupType}'`, () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
@@ -433,7 +433,7 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     ['arrow'].forEach((groupType) => {
-      fit(`should return false for groupType = '${groupType}'`, () => {
+      it(`should return false for groupType = '${groupType}'`, () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
