@@ -4021,7 +4021,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onQuantitySubmitted()', () => {
-    it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
+    it('should call onQuantitySubmitted when click on save button of quantity popup', fakeAsync(() => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
       { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
       const fakeEvent = {
@@ -4031,10 +4031,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
       const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
+      component.annotationGroups = [];
       component.onQuantitySubmitted(6);
 
       expect(toggleQuantityPopupSpy).toHaveBeenCalled();
-    });
+
+      tick();
+    }));
   });
 
   describe('onQuantityCanceled()', () => {
