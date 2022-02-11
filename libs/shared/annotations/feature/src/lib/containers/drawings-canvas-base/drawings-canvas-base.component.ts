@@ -1550,7 +1550,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         .pipe(take(1))
         .subscribe((drawings) => {
           const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
-          if(drawing) selection.multiDrawingLink.linkDrawingName = drawing.name;
+          selection.multiDrawingLink.linkDrawingName = drawing.name;
         });
 
       this.hoverInfo = selection;
