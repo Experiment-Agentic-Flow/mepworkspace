@@ -48,18 +48,17 @@ export class NotificationsSender implements OnDestroy {
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
         const takeoffIds = annotationGroups
-          .filter((x) => groupIds.includes(x.id) && x.estimateLineItemId)
-          .map((x) => x.estimateLineItemId);
+          .filter((group) => groupIds.includes(group.id) && group.estimateLineItemId)
+          .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;
         }
 
         const uom = activeDrawingScale.drawingUoM.abbreviation;
-        const drawingId = annotationGroups[0].drawingId;
 
         const counts = takeoffIds.map((takeoffId) => {
           const measurements = annotationGroups
-            .filter((x) => x.estimateLineItemId === takeoffId)
+            .filter((group) => group.estimateLineItemId === takeoffId)
             .map((group) => {
               const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
               return {
@@ -75,7 +74,7 @@ export class NotificationsSender implements OnDestroy {
           return { takeoffId, measurements };
         });
 
-        return { counts, drawingId };
+        return counts;
       })
     );
   }
