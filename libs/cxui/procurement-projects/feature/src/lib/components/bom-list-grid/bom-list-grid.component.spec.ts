@@ -42,16 +42,6 @@ describe('BomListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call next on unsubscribe to terminate subscriptions', () => {
-    const fixture = TestBed.createComponent(BomListGridComponent);
-    const component = fixture.componentInstance;
-    const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
-
-    component.ngOnDestroy();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
-  });
-
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
       const fixture = TestBed.createComponent(BomListGridComponent);

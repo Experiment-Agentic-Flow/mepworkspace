@@ -168,37 +168,25 @@ describe('DistributorPricingComponent', () => {
       pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
     });
 
-    it('should cancel the current pricing request when the user navigates to a starting path and has not yet requested to apply any prices', () => {
+    it('should cancel the current pricing request when the user navigates away and has not yet requested to apply any prices', () => {
       pricingFacade.isApplyingPrices$ = of(false);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
       // act
-      routerNavigateSubject.next(new NavigationStart(1, startPath));
+      fixture.destroy(); // component will be destroyed when navigating away from feature
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).toHaveBeenCalled();
     });
 
-    it('should NOT cancel the current pricing request when the user navigates and we are in the proccess of applying prices', () => {
+    it('should NOT cancel the current pricing request when the user navigates away and has selected to apply prices', () => {
       pricingFacade.isApplyingPrices$ = of(true);
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
       // act
-      routerNavigateSubject.next(new NavigationStart(1, startPath));
-
-      // assert
-      expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();
-    });
-
-    it('should NOT cancel the current pricing request when the user navigates to an internal feature path and we are in the proccess of applying prices', () => {
-      pricingFacade.isApplyingPrices$ = of(true);
-      const fixture = TestBed.createComponent(DistributorPricingComponent);
-      fixture.detectChanges();
-
-      // act
-      routerNavigateSubject.next(new NavigationStart(1, '/pricing-feature-path'));
+      fixture.destroy(); // component will be destroyed when navigating away from feature
 
       // assert
       expect(pricingFacade.pricingRequestCancelled).not.toHaveBeenCalled();

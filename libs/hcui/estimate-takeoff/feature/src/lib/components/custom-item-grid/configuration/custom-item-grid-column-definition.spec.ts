@@ -38,8 +38,13 @@ describe('CustomItemGridColumnDefinition', () => {
           alignment: 'left',
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: ['customItemExists'],
-          asyncValidationRuleData: [{ data: { itemId: 'item-id', estimateId: 'estimate-id' }, value: 'new-value' }],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value']],
+          asyncValidationRuleData: [
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
+              value: 'new-value',
+            },
+          ],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
         },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
@@ -58,6 +63,14 @@ describe('CustomItemGridColumnDefinition', () => {
             templateName: 'sizeEditCellTemplate',
             component: SizeEditCellTemplateComponent,
           },
+          asyncValidationFunctions: ['customItemExists'],
+          asyncValidationRuleData: [
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '6x1' },
+              value: '6x1',
+            },
+          ],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'description', '6x1']],
         },
       },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },

@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -33,12 +34,13 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$:  Observable<boolean>;
-
+  isLengthCountAssembliesEnabled$: Observable<boolean>;
+  selectedLineItem$ : Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private takeoffContentService: TakeoffContentService
+    private takeoffContentService: TakeoffContentService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   onContentSearchReady(options: ContentSearchOptions) {
@@ -50,13 +52,14 @@ export class TakeoffSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'takeoff.addTakeoffButton'
-    );
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+
     this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
