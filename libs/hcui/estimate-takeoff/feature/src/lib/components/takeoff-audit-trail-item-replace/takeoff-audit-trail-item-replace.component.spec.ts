@@ -599,6 +599,23 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(replaceLineItemSpy).toHaveBeenCalled();
     });
 
+    it('should call replaceEstimateLineItem when replace item on custom item', () => {
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+        sizeString: '1',
+      };
+      component.isReplaceOnCustomItem = true;
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      fixture.detectChanges();
+
+      fixture.componentInstance.onReplaceItemClicked();
+
+      expect(replaceLineItemSpy).toHaveBeenCalled();
+    });
+
     it('should show translated message when replace line item is successfully', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -739,7 +756,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       let emittedResult = null;
       component.numberOfLineItems$.subscribe((result) => emittedResult = result);
-      
+
       expect(getItemsCountSpy).toHaveBeenCalled();
       expect(emittedResult).toEqual(2);
     });
@@ -760,6 +777,27 @@ describe('TakeoffReplaceItemComponent', () => {
       const itemCheckBox = fixture.debugElement.query(By.css('.replace-checkbox')).nativeElement;
 
       expect(itemCheckBox).toBeDefined();
+    });
+
+    it('should display text without the checkbox when the count of line item is greater than 0 and is replace on custom item', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+
+      component.itemToReplace = <any>{
+        id: '1234',
+        itemId: '2',
+      };
+      component.isReplaceOnCustomItem = true;
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(2));
+      fixture.detectChanges();
+
+      const divCheckBox = fixture.debugElement.query(By.css('.replace-checkbox')).nativeElement;
+      const checkBox = fixture.debugElement.query(By.css('#replaceCheckbox'));
+
+      expect(divCheckBox).toBeDefined();
+      expect(checkBox).toBeNull();
     });
 
     it('should not display the checkbox when the count of line item is 0', () => {

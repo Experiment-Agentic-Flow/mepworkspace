@@ -46,14 +46,10 @@
           >
           </mep-takeoff-item-to-replace-grid>
       </div>
-<!-- <div class="error-help">
-<p ng-if="customerDetailsForm.userPhoneNo.$invalid &&!customerDetailsForm.userPhoneNo.$pristine">Phone number is required</p>
-<p ng-hide="customerDetailsForm.userPhoneNo.$invalid &&!customerDetailsForm.userPhoneNo.$pristine" style="visibility:hidden;" >Phone number is required</p>
-</div> -->
       <div
         class="replace-checkbox small-checkbox"
         *ngIf="(numberOfLineItems$ | async) as numberOfItems">
-        <dx-check-box *ngIf="!isReplaceOnCustomItem" [value]="false" (onValueChanged)="onReplaceCheckboxChange($event)"></dx-check-box>
+        <dx-check-box id="replaceCheckbox" *ngIf="!isReplaceOnCustomItem" [value]="false" (onValueChanged)="onReplaceCheckboxChange($event)"></dx-check-box>
         <span class="replace-checkbox-text">{{ t(isReplaceOnCustomItem ? 'replaceCustomItemsText' : 'replaceCheckboxText', { numberOfLineItems: numberOfItems } )}}</span>
       </div>
       <h2>{{ t('selectedReplacementItemTitle') }}</h2>
