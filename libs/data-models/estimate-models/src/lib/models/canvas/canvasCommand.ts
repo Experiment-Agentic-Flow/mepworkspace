@@ -174,7 +174,8 @@ export enum CANVAS_CALLBACK {
   activateSplitModeCallback = 'activateSplitModeCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback'
+  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
