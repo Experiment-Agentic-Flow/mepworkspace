@@ -2,9 +2,10 @@ import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/mod
 import { annotationsQuery } from './annotations.selectors';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsState } from './annotations.reducer';
 
 describe('Annotations Selectors', () => {
-  let storeState;
+  let storeState: { annotations: AnnotationsState };
   beforeEach(() => {
     storeState = {
       annotations: {
@@ -13,12 +14,26 @@ describe('Annotations Selectors', () => {
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: true,
         activeCommand: <any>{},
-        isAnnotationScaleUpdated: false
-      }
+        isAnnotationScaleUpdated: false,
+        annotationsSaved: {
+          annotationGroupIds: [],
+          correlationId: '',
+        },
+      } as AnnotationsState
     };
   });
 
   describe('Annotation Selectors', () => {
+    it('getAnnotationsSaved should return annotationsSaved', () => {
+      const annotationsSaved = {
+        annotationGroupIds: ['group1-id', 'group2-id'],
+        correlationId: 'correlation-id',
+      };
+      storeState.annotations.annotationsSaved = annotationsSaved;
+      const result = annotationsQuery.getAnnotationsSaved(storeState);
+      expect(result).toBe(annotationsSaved);
+    });
+
     it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
       const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
       expect(result).toBe(true);
@@ -112,7 +127,7 @@ describe('Annotations Selectors', () => {
 
   it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
     const updatedState = storeState;
-    updatedState.isAnnotationScaleUpdated = false;
+    updatedState.annotations.isAnnotationScaleUpdated = false;
     const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
     expect(result).toBe(false);
   });
