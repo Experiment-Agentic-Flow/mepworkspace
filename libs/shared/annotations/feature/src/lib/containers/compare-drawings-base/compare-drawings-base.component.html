@@ -16,12 +16,11 @@
 <mep-manual-align-toast 
   *ngIf="isInManualAlignMode"
   [manualAlignStep]="manualAlignStep"
-  [drawingCompareMode]="drawingCompareMode"
   [isNextBtnEnabledStep1]="isNextBtnEnabledStep1"
   [isNextBtnEnabledStep2]="isNextBtnEnabledStep2"
   (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
   (activateStep2)="onActivateStep2ManualAlignMode()"
-  (runManualAlignment)="onRunManualAlignment()"
+  (manualAlignmentComplete)="onManualAlignmentComplete()"
   >
 </mep-manual-align-toast>
 
