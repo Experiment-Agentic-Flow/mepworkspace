@@ -4354,10 +4354,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId' }]);
 
       const multiLinkInfo = {
+        multiDrawingLink: {
           linkRevisionId: '1',
           linkDrawingName: 'drawingId'
+        }
       };
-      
       const data = {
         tooltipInfo: {
           display: true,
