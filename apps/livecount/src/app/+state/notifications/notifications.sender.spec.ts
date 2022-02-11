@@ -112,24 +112,21 @@ describe('NotificationsSender', () => {
 
         expect(sendMessage).toHaveBeenCalledWith({
           action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: {
-            counts: [
-              {
-                takeoffId: 'test-takeoff-id',
-                measurements: [
-                  {
-                    measurementId: 'test-group-id',
-                    pointCount: 2,
-                    segmentCount: 1,
-                    length: 12.34,
-                    uom: 'ft',
-                    area: 0,
-                  },
-                ],
-              },
-            ],
-            drawingId: undefined,
-          },
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'test-group-id',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 0,
+                },
+              ],
+            },
+          ],
         });
       });
 
