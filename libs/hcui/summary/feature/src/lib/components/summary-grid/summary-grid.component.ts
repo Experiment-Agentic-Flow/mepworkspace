@@ -20,7 +20,6 @@ import {
   CustomizeExcelCellOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
-  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -507,12 +506,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         itemClicked: () => {
           this.downloadBom();
         },
-        templateCssClass: 'theme-button-outline',
-        text: this.translocoService.translate('summary.footer.downloadBom'),
+        iconOnly: true,
+        templateCssClass: 'ticons ticons-file_download',
+        tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'summary-send-for-quote',
         itemClicked: () => {
           if (!this.isQuotePanelVisible) {
@@ -520,8 +520,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             this.toggleQuotePanelVisible(true);
           }
         },
-        templateCssClass: 'theme-button-outline',
-        text: this.translocoService.translate('newSummary.sendQuote.sendForQuote'),
+        imageSrc: 'assets/images/send_quote.svg',
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0 ? 'newSummary.sendQuote.sendForQuote' : 'newSummary.sendQuote.sendForQuoteDisabled'
+            );
+          })
+        ),
       },
       {
         ...defaultCustomButtonToolbarItem,
