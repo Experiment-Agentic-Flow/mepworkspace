@@ -4348,36 +4348,36 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(operationSpy).toHaveBeenCalled();
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId' }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      const multiLinkInfo = {
-        multiDrawingLink: {
-          linkRevisionId: '1',
-          linkDrawingName: 'drawingId'
-        }
+      const multiDrawingLink = {
+          linkRevisionId: 'drawingId',
       };
       const data = {
         tooltipInfo: {
           display: true,
-          object: { multiDrawingLink: multiLinkInfo },
+          object: { multiDrawingLink },
           coords: { x: 1, y: 1 }
         }
       };
       const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(data.tooltipInfo.object);
+      expect(component.hoverInfo).toEqual({ multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' }});
       expect(component.displayHoverPanel).toBeTruthy();
-    });
+    }));
 
-    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', () => {
+    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
       const data = { tooltipInfo: { display: false } };
       const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(null);
       expect(component.displayHoverPanel).toBeFalsy();
-    });
+    }));
 
     it('should handle on Hover Panel Event', () => {
       spyOn(component, 'onSelectedDrawingChanged');
