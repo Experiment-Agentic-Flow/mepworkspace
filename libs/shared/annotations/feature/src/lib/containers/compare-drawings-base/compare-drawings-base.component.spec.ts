@@ -332,10 +332,10 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onRunManualAlignment()', () => {
+  describe('onManualAlignmentComplete()', () => {
     it('should set isInManualAlignMode to false', () => {
       component.isInManualAlignMode = true;
-      component.onRunManualAlignment();
+      component.onManualAlignmentComplete();
       expect(component.isInManualAlignMode).toBe(false);
       expect(component.showAlignmentSuccessToast).toBe(true);
       

@@ -64,7 +64,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
     this.showAlignmentSuccessToast = false;
   }
 
-  onRunManualAlignment() {
+  onManualAlignmentComplete() {
     this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
   }
@@ -78,7 +78,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
       this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     }
 
-    // If we ended manual alignment using onRunManualAlignment()
+    // If we ended manual alignment using onManualAlignmentComplete()
     if (!this.isInManualAlignMode && this.isManualAlignModeInitialized) {
       // For now we fake the manual alignment results by resetting all values and canvas objects and starting over with our view of automatic alignment
       this.canvasManager.endRun(false);
