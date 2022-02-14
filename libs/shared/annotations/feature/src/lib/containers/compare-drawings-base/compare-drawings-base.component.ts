@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
@@ -25,6 +25,8 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   manualAlignStep: ManualAlignStep = null;
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
+  showAlignmentSuccessToast = true;
+  drawingCompareMode: DrawingCompareMode = null;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -43,6 +45,8 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
       tx: 42.748760,
       ty: 43.631375
     };
+
+    this.drawingCompareMode = DrawingCompareMode.auto;
   }
 
   ngAfterViewInit() {
@@ -56,12 +60,12 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   onActivateManualAlignMode() {
     // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
     this.isInManualAlignMode = true;
+    this.drawingCompareMode = DrawingCompareMode.manual;
+    this.showAlignmentSuccessToast = false;
   }
 
-  onRunManualAlignment() {
-    // Do stuff with manual alignment annotations here, then deactivate manual alignment
-
-    // See comments in onCanvasResized()
+  onManualAlignmentComplete() {
+    this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
   }
 
@@ -74,7 +78,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
       this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     }
 
-    // If we ended manual alignment using onRunManualAlignment()
+    // If we ended manual alignment using onManualAlignmentComplete()
     if (!this.isInManualAlignMode && this.isManualAlignModeInitialized) {
       // For now we fake the manual alignment results by resetting all values and canvas objects and starting over with our view of automatic alignment
       this.canvasManager.endRun(false);

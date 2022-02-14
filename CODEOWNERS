@@ -80,6 +80,7 @@ libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
 libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
+libs/livecount/	                                                  @@Panthers @@Phoenix @@Galaxy
 libs/logger/	                                                    @@EstimationGroup
 libs/luckinsmodule/	                                              @@EstimationGroup
 libs/persist/                                                     @@EstimationGroup
