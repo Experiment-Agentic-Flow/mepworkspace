@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { map, take } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 
@@ -9,13 +12,22 @@ import { NotificationMessage } from './models/notification-message';
   providedIn: 'root',
 })
 export class NotificationsHandler {
-  constructor(private annotationsFacade: AnnotationsFacade, private toolsProvider: ToolsProvider) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private estimatesFacade: EstimatesFacade,
+    private toolsProvider: ToolsProvider
+  ) {}
 
   handle(message: NotificationMessage) {
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
         this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.updateJob: {
+        const { id, name, systemOfMeasurement, industry } = message.actionParams;
+        this.updateJob(id, name, systemOfMeasurement, industry);
         break;
       }
       default: {
@@ -47,5 +59,32 @@ export class NotificationsHandler {
         throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
       }
     }
+  }
+
+  private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
+    const estimate$ = this.estimatesFacade.allEstimates$.pipe(
+      map((estimates) => estimates.find((estimate) => estimate.id === id))
+    );
+
+    estimate$.pipe(take(1)).subscribe((estimate) => {
+      const measurementSystem =
+        systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+      const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
+
+      if (estimate) {
+        const anyChanges =
+          estimate.name !== name ||
+          estimate.industry !== industryEnum ||
+          estimate.measurementSystem !== measurementSystem;
+
+        if (anyChanges) {
+          estimate.name = name;
+          estimate.industry = industryEnum;
+          estimate.measurementSystem = measurementSystem;
+
+          this.estimatesFacade.editEstimate(estimate);
+        }
+      }
+    });
   }
 }

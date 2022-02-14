@@ -1,18 +1,27 @@
 import { TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { NEVER, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
   let annotationsFacade: AnnotationsFacade;
   let notificationsHandler: NotificationsHandler;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
+
+    estimatesFacade = MockService(EstimatesFacade);
+    spyOnAllFunctions(estimatesFacade);
+    estimatesFacade.allEstimates$ = NEVER;
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -20,6 +29,10 @@ describe('NotificationsHandler', () => {
         {
           provide: AnnotationsFacade,
           useValue: annotationsFacade,
+        },
+        {
+          provide: EstimatesFacade,
+          useValue: estimatesFacade,
         },
       ],
     }).inject(NotificationsHandler);
@@ -77,6 +90,153 @@ describe('NotificationsHandler', () => {
           });
         }).toThrow();
         expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('updateJob', () => {
+      it('should do nothing if estimates are not loaded', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job-id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if the job is not found by Id', () => {
+        const estimate = {
+          id: 'estimate-id',
+          name: 'estimate_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name_updated',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        estimatesFacade.allEstimates$.lift;
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if the job is not changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should update job if its name is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'estimate_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name_updated',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name_updated',
+          industry: DiscriminatorIndustry.Electrical.toString(),
+          measurementSystem: MeasurementSystem.UsScale.toString(),
+        } as Estimate);
+      });
+
+      it('should update job if its industry is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Mechanical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Mechanical.toString(),
+          measurementSystem: MeasurementSystem.UsScale.toString(),
+        } as Estimate);
+      });
+
+      it('should update job if its measurement system is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Not_Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical.toString(),
+          measurementSystem: MeasurementSystem.MetricScale.toString(),
+        } as Estimate);
       });
     });
   });
