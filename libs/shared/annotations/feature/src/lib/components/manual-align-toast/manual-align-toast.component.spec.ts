@@ -46,10 +46,10 @@ describe('ManualAlignToastComponent', () => {
     });
   });
 
-  describe('onRunManualAlignment', () => {
-    it('should emit a runManualAlignment event', () => {
-      const runSpy = spyOn(component.runManualAlignment, 'emit');
-      component.onRunManualAlignment();
+  describe('onManualAlignmentComplete', () => {
+    it('should emit a manualAlignmentComplete event', () => {
+      const runSpy = spyOn(component.manualAlignmentComplete, 'emit');
+      component.onManualAlignmentComplete();
       expect(runSpy).toHaveBeenCalled();
     });
   });
