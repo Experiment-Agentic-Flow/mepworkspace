@@ -1,5 +1,5 @@
 import { Subject } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -12,10 +12,10 @@ import * as $ from 'jquery';
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
-export class BomListGridComponent implements OnInit {
-  gridOptions: MEPGridOptions;
-  readonly unsubscribe = new Subject();
+export class BomListGridComponent implements OnInit, OnDestroy  {
 
+  gridOptions: MEPGridOptions;
+  private readonly unsubscribe$ = new Subject<void>();
   constructor(private gridConfig: BomListGridConfig, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
@@ -39,10 +39,6 @@ export class BomListGridComponent implements OnInit {
     this.gridOptions.dataSource = [];
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
-  }
-
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
@@ -57,5 +53,9 @@ export class BomListGridComponent implements OnInit {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

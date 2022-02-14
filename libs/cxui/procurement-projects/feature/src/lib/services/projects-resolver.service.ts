@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
-import { StateService } from '@hcworkspace/shared/projects/feature';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
+import { StateService } from './../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +16,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
   resolve() {
     this.stateService.license$.subscribe((license) => {
       this.projectsFacade.setCustomersConnectLicenseId(license?.accountId, license?.sku);
-      this.projectsFacade.loadCustomerProjects(license?.accountId);
+      this.projectsFacade.loadCustomerProjects();
+      this.stateService.loadMyDistributors();
     });
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess), mapTo(true));

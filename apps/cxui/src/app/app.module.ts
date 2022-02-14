@@ -30,7 +30,10 @@ import {
   PROJECTS_FEATURE_KEY,
 } from '@hcworkspace/shared/projects/data-access';
 import { CxuiProcurementProjectsDataAccessModule } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
+
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -90,6 +93,11 @@ import { ApierrorComponent } from './apierror/apierror.component';
     },
     {
       provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsStateService,
+    },
+
+    {
+      provide: ProjectFeatureStateServiceInterface,
       useExisting: ProjectsStateService,
     },
     {
