@@ -51,8 +51,8 @@
     </div>
     
     <div id="keyboardShortcuts-settings" *ngIf="enableKeyboardShortcutsFeature$ | async">
-      <div *dxTemplate="let tab of 'keyboardShortcuts'">
-        keyboard Shortcuts
+      <div *dxTemplate="let tab of 'keyboardShortcuts'" class="keyboard-shortcuts">
+        <mep-keyboard-shortcuts-management (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"></mep-keyboard-shortcuts-management>
       </div>
     </div>
     <div id="performance-settings" *ngIf="enablePerformanceFeature$ | async">
