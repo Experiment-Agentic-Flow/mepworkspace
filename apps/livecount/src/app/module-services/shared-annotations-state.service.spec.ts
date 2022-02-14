@@ -1,26 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { hot } from 'jasmine-marbles';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedAnnotationStateService', () => {
+  let notificationsHandler: NotificationsHandler;
 
   beforeEach(() => {
     const autocountFacade = MockService(AutocountFacade);
@@ -36,7 +37,8 @@ describe('SharedAnnotationStateService', () => {
     const licenseFacade = MockService(LicenseFacade);
     licenseFacade.featureFlagData$ = of();
 
-    const notificationsHandler = MockService(NotificationsHandler);
+    notificationsHandler = MockService(NotificationsHandler);
+    spyOnAllFunctions(notificationsHandler);
 
     const scalesFacade = MockService(ScalesFacade);
 
@@ -340,7 +342,7 @@ describe('SharedAnnotationStateService', () => {
         {
           searchId: 'search-Id1',
           className: 'match1',
-          selected: false,          
+          selected: false,
         },
       ];
 
