@@ -264,6 +264,10 @@
       "quoteRequestSuccessMessage": "Demande d'offre envoyée",
       "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
     },
+    "sendProcurement": {
+      "sendToProcurement": "Envoyer à Supplier Xchange",
+      "sendToProcurementDisabled": "Pour envoyer à Supplier Xchange, aucun article ne doit être sélectionné car tous les articles sont envoyés"
+    },
     "pricing": {
       "getPrice": "Obtenir des prix",
       "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
