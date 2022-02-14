@@ -147,7 +147,7 @@ describe('CropImageService', () => {
 
   describe('getDataUrls()', () => {
     [0, 90, 180, 270, 306].forEach((rotation) => {
-      it('should create image url', async () => {
+      it(`should create image url for rotation = "${rotation}"`, async () => {
         const dataUrls = await service.getDataUrls(areas, url, padding, rotation);
         expect(dataUrls.length).toEqual(1);
         expect(dataUrls[0]).toEqual(dataUrl);
@@ -155,15 +155,15 @@ describe('CropImageService', () => {
     });
 
     it('should invalidate cache on change url', async () => {
-      const sypInvalidateCache = spyOn<any>(service, 'invalidateCache');
+      const spyInvalidateCache = spyOn<any>(service, 'invalidateCache');
       await service.getDataUrls(areas, url, padding);
-      expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
 
-      sypInvalidateCache.calls.reset();
+      spyInvalidateCache.calls.reset();
 
       //change url
       await service.getDataUrls(areas, url + '_', padding);
-      expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
     });
 
     it('should not invalidate cache when url remains the same', async () => {

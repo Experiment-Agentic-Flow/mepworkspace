@@ -58,8 +58,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
-      this.drawingRotation = drawing?.rotation;
-      this.generatePatternDataUrlForAllSearches(this.searches, this.drawingRotation, drawing?.pngPath);
+      this.drawingRotation = drawing?.rotation ?? 0;
+      this.generatePatternDataUrlForAllSearches(this.searches, drawing?.pngPath);
       const url = drawing?.pngPath;
       if (url === this.url) {
         return;
@@ -71,16 +71,16 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
       this.searches = searches;
-      this.generatePatternDataUrlForAllSearches(this.searches, this.drawingRotation, this.url);
+      this.generatePatternDataUrlForAllSearches(this.searches, this.url);
 
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
   }
 
-  private generatePatternDataUrlForAllSearches(searches: SearchResult[], rotation: number, url: string) {
+  private generatePatternDataUrlForAllSearches(searches: SearchResult[], url: string) {
     if (Array.isArray(searches) && searches.length > 0 && searches[0].url === url) {
-      searches.forEach((search) => this.generatePatternDataUrl(search, undefined, rotation));
+      searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
     }
   }
 
@@ -160,11 +160,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.repeatSearchClicked.emit();
   }
 
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0) {
+  async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
     this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
       search,
       subSearchId,
-      rotation
+      this.drawingRotation
     );
   }
 
