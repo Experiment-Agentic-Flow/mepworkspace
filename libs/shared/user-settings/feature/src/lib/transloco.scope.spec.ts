@@ -82,6 +82,7 @@ describe('Shared settings feature transloco scope', () => {
       'previous',
       'save',
       'cancel',
+      'restoreToDefaults',
       'duplicateKeyValidationMessage',
       'reservedKeyValidationMessage'
     ];

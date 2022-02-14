@@ -45,6 +45,7 @@ import { CompareDrawingsListComponent } from '../../components/compare-drawings-
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { using } from 'jasmine-test-cases';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -57,6 +58,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
+  let estimatesFacade: EstimatesFacade;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -329,6 +331,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }]);
 
+    estimatesFacade = MockService(EstimatesFacade);
+    estimatesFacade.selectedSubJob$ = of();
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -371,6 +376,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade }
       ]
     }).compileComponents();
 
@@ -2001,7 +2007,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null
+            multiPageId: null,
+            subJobId: null
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2056,6 +2063,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: mockCanvasObjects
           });
+          component.annotationGroups = <any>[{ id: '1' }];
+
           component.onDataChanged(fakeEvent);
 
           expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
@@ -2213,6 +2222,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
 
           const clearSelectedAnnotationIdsSpy = spyOn(annotationsFacadeStub, 'clearSelectedAnnotationIds').and.callThrough();
+          component.annotationGroups = <any>[{ id: '1' }];
 
           component.onDataChanged(fakeEvent);
 
@@ -2233,6 +2243,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           spyOn(component, 'toggleQuantityPopup').and.callThrough();
           component.isIsometric = true;
+          component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
           expect(component.showQuantityPopup).toBeTruthy();
@@ -2251,6 +2262,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
           spyOn(component, 'toggleQuantityPopup').and.callThrough();
           component.isIsometric = true;
+          component.annotationGroups = <any>[{ id: '1' }];
           component.onDataChanged(fakeEvent);
 
           expect(component.showQuantityPopup).toBeFalsy();
@@ -2315,7 +2327,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null
+            multiPageId: null,
+            subJobId: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2423,7 +2436,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null
+            multiPageId: null,
+            subJobId: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2488,7 +2502,8 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null
+            multiPageId: null,
+            subJobId: null
           },
           crudOperation: "delete",
           actionType: "merge"
@@ -2640,6 +2655,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
+      
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
@@ -2662,6 +2680,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(<any>[]);
 
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedSubJob$ = of(undefined);
       // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
       component.startSubscriptions();
 
@@ -2680,6 +2700,23 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.startSubscriptions();
 
       expect(setSpy).not.toHaveBeenCalled();
+    });
+
+    it('should filter annotation Groups based on selected sub job Id', () => {
+      spyOn(component, 'updateAnnotationFilterCategories');
+      spyOn(component, 'onAnnotationFilterChange');
+      component.drawingChanged = false;
+      const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
+      const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
+      annotationsFacade.annotationGroups$ = of(groups);
+      
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedSubJob$ = of({id:'1', name: 'subJob 1'});
+      component.startSubscriptions();
+
+      expect(setSpy).not.toHaveBeenCalled();
+      expect(component.annotationGroups.length).toEqual(1);
+
     });
   });
 
