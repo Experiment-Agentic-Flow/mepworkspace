@@ -1,102 +1,50 @@
 import { TestBed } from '@angular/core/testing';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { hot } from 'jasmine-marbles';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedAnnotationStateService', () => {
   let notificationsHandler: NotificationsHandler;
 
-  const estimatesFacadeStub = {
-    selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of(),
-    isMetric$: of()
-  }
-  const drawingFacadeStub = {
-    loaded$: of(),
-    selectedDrawing$: of(),
-    isDigitalDrawing$: of(),
-    activeDrawingScale$: of(),
-    allCalibratedDrawingScales$: of(),
-    selectedId$: of(),
-    scalesLoaded$: of(),
-    allDrawingScales$: of(),
-    selectedScaleId$: of(),
-    selectedScale$: of(),
-    suggestedScale$: of(),
-    allDrawings$: of(),
-    allScales$: of(),
-    allLayers$: of(),
-    selectedDrawingIds$: of(),
-    pendingConversions$: of(),
-    conversionResults$: of(),
-    loadAll() { },
-    loadAllScales() { },
-    selectDrawing() { },
-    clearSelectedDrawing() { },
-    editDrawingName() { },
-    editDrawingOrder() { },
-    editDrawingRotation() { },
-    editDrawingScale() { },
-    selectDrawingScale() { },
-    setCalibratedDrawingScale() { },
-    saveCalibratedDrawingScale() { },
-    uploadDrawingBatch() { },
-    queryDrawings() { },
-    setSelectedDrawingIds() { },
-    clearSelectedDrawingIds() { },
-  }
-
-  const scalesFacadeStub = {
-    scales$: of()
-  }
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
-
-  const userSettingsFacade = <any>{
-    canvasSettings$: of()
-  }
-
-  const stylesFacadeStub = {
-    activeStyleId$: of(),
-    activeStyle$: of(),
-    setActiveStyle(){}
-  }
-
-  const layersFacadeStub = {
-    activeLayer$: of(),
-    activeLayerId$: of(),
-    setActiveLayer(){}
-  }
-
-  const autocountFacadeStub = {
-    setSelectedSearchId() {},
-    selectedSearchId$: of(),
-    updateSelectedMatches() {},
-    updateCounts() {},
-    activeDrawingSearches$: of(),
-    isCountedUpdated$: of()
-  };
-
   beforeEach(() => {
+    const autocountFacade = MockService(AutocountFacade);
+
+    const drawingFacade = MockService(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of();
+
+    const estimatesFacade = MockService(EstimatesFacade);
+
+    const layersFacade = MockService(LayersFacade);
+    layersFacade.setActiveLayer = () => {};
+
+    const licenseFacade = MockService(LicenseFacade);
+    licenseFacade.featureFlagData$ = of();
+
     notificationsHandler = MockService(NotificationsHandler);
     spyOnAllFunctions(notificationsHandler);
+
+    const scalesFacade = MockService(ScalesFacade);
+
+    const stylesFacade = MockService(StylesFacade);
+
+    const userSettingsFacade = MockService(SharedUserSettingsFacade);
 
     TestBed.configureTestingModule({
       imports: [
@@ -104,17 +52,17 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacade },
+        { provide: DrawingsFacade, useFactory: () => drawingFacade },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: LayersFacade, useFactory:() => layersFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: NotificationsHandler, useFactory: () => notificationsHandler },
+        { provide: ScalesFacade, useFactory: () => scalesFacade },
         { provide: SharedDrawingsStateService, useValue: {} },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
-        { provide: LayersFacade, useFactory:() => layersFacadeStub },
-        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
-        { provide: NotificationsHandler, useValue: notificationsHandler },
+        { provide: StylesFacade, useFactory:() => stylesFacade },
       ],
     });
   });
