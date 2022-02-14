@@ -58,7 +58,7 @@ describe('LengthCountAssemblyComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('lengthCountAssembly.lengthValidationRangeMessage', undefined, 'en')
+      .withArgs('sharedUi.lengthCountAssembly.lengthValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-lengthValidationRangeMessage');
     component.lengthCountForm.get('length').markAsTouched();
     component.length.setValue(-99999999999999999999999);
@@ -74,7 +74,7 @@ describe('LengthCountAssemblyComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
+      .withArgs('sharedUi.lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
       .and.returnValue('translated-lengthZeroValidationMessage');
     component.lengthCountForm.get('length').markAsTouched();
     component.length.setValue(0);
@@ -110,7 +110,7 @@ describe('LengthCountAssemblyComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
+      .withArgs('sharedUi.lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-countValidationRangeMessage');
     component.lengthCountForm.get('count').markAsTouched();
     component.count.setValue(-99999999999999999999999);
@@ -126,7 +126,7 @@ describe('LengthCountAssemblyComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('lengthCountAssembly.countZeroValidationMessage', undefined, 'en')
+      .withArgs('sharedUi.lengthCountAssembly.countZeroValidationMessage', undefined, 'en')
       .and.returnValue('translated-countZeroValidationMessage');
     component.lengthCountForm.get('count').markAsTouched();
     component.count.setValue(0);

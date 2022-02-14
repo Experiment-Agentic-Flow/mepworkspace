@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
@@ -32,6 +32,7 @@ import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
@@ -83,5 +84,20 @@ import { LengthCountAssemblyComponent } from './components/length-count-assembly
     AccordionComponent,
     LengthCountAssemblyComponent
   ],
+
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader
+      },
+      multi: true
+    }
+  ]
 })
-export class HcuiSharedUiModule {}
+export class HcuiSharedUiModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}

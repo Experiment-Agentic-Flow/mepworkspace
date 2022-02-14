@@ -3,12 +3,12 @@
   class="length-count-form"
   [formGroup]="lengthCountForm"
   autocomplete="off"
-  *transloco="let t"
+  *transloco="let t; read:'sharedUi.lengthCountAssembly'"
 >
   <div class="row length-count-form-inputs">
     <div class="col-12 col-md-6">
       <label class="length-label" for="lengthInput"
-        >{{ t('lengthCountAssembly.length') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >{{ t('length') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <dx-number-box
         #lengthInput
@@ -16,7 +16,7 @@
         class="length-input"
         formControlName="length"
         [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
-        [placeholder]="t('lengthCountAssembly.lengthPlaceholder')"
+        [placeholder]="t('lengthPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
       >
@@ -28,15 +28,15 @@
       >
         {{
           length.errors.equalsZero
-            ? t('lengthCountAssembly.lengthZeroValidationMessage')
-            : t('lengthCountAssembly.lengthValidationRangeMessage')
+            ? t('lengthZeroValidationMessage')
+            : t('lengthValidationRangeMessage')
         }}
       </div>
     </div>
 
     <div class="form-group col-12 col-md-6">
       <label class="count-label" for="countInput"
-        >{{ t('lengthCountAssembly.count') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >{{ t('count') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <dx-number-box
         #countInput
@@ -44,7 +44,7 @@
         class="count-input"
         formControlName="count"
         format="#,##0.##"
-        [placeholder]="t('lengthCountAssembly.countPlaceholder')"
+        [placeholder]="t('countPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
       >
@@ -56,8 +56,8 @@
       >
         {{
           count.errors.equalsZero
-            ? t('lengthCountAssembly.countZeroValidationMessage')
-            : t('lengthCountAssembly.countValidationRangeMessage')
+            ? t('countZeroValidationMessage')
+            : t('countValidationRangeMessage')
         }}
       </div>
     </div>
