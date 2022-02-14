@@ -458,12 +458,12 @@ describe('EstimateLineItemService', () => {
 
       let emittedResult = null;
       subject
-        .customItemExists('item-id', 'estimate-id', 'item-description')
+        .customItemExists('item-id', 'estimate-id', 'item-description', 'size-string')
         .subscribe((result) => (emittedResult = result));
 
       const expectedUrl =
         config.estimateLineItemURI +
-        '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
+        '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -841,7 +841,7 @@ describe('EstimateLineItemService', () => {
   it('should get the count of estimate line items when the size is not null', () => {
     const estimateId = '1234';
     const lineItemId = '1';
-    const sizeString = "1/2";
+    const sizeString = '1/2';
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
