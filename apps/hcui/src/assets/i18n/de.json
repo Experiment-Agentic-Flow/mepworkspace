@@ -1654,5 +1654,15 @@
     "sites": "Standorte",
     "attachments": "Anhänge",
     "projects": "Projekte"
+  },
+  "assemblyDetails": {
+    "header": "Baugruppeninformationen",
+    "description": "Beschreibung der Baugruppe",
+    "noItems": "Keine Baugruppenelemente gefunden",
+    "size": "Abmessung",
+    "base": "Basis",
+    "howMany": "Wie viele",
+    "howOften": "Wie oft",
+    "quantity": "Menge"
   }
 }

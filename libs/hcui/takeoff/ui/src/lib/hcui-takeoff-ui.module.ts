@@ -14,6 +14,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 
 @NgModule({
   imports: [
@@ -34,11 +35,13 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
+    AssemblyLengthCountDetailsComponent,
   ],
   exports: [
     AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
+    AssemblyLengthCountDetailsComponent,
   ],
 })
 export class HcuiTakeoffUiModule {}
