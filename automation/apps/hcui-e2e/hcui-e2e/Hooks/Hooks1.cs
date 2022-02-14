@@ -46,6 +46,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("USMech")]
     public static void AfterFeatureUSMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUSMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUSMech.Dispose();
       WebDriverUSMech.Quit();
     }
@@ -65,6 +67,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("USElec")]
     public static void AfterFeatureUSElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUSElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUSElec.Dispose();
       WebDriverUSElec.Quit();
     }
@@ -84,6 +88,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CAMech")]
     public static void AfterFeatureCAMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCAMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCAMech.Dispose();
       WebDriverCAMech.Quit();
     }
@@ -103,6 +109,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CAElec")]
     public static void AfterFeatureCAElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCAElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCAElec.Dispose();
       WebDriverCAElec.Quit();
     }
@@ -122,6 +130,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("UKMech")]
     public static void AfterFeatureUKMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUKMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUKMech.Dispose();
       WebDriverUKMech.Quit();
     }
@@ -141,6 +151,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("UKElec")]
     public static void AfterFeatureUKElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUKElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUKElec.Dispose();
       WebDriverUKElec.Quit();
     }
@@ -160,6 +172,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CHMech")]
     public static void AfterFeatureCHMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCHMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCHMech.Dispose();
       WebDriverCHMech.Quit();
     }
@@ -179,6 +193,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CHElec")]
     public static void AfterFeatureCHElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCHElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCHElec.Dispose();
       WebDriverCHElec.Quit();
     }
