@@ -9,7 +9,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { KEY_BINDING_ACTION, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -67,7 +67,8 @@ describe('SharedAnnotationStateService', () => {
   }
 
   const userSettingsFacade = <any>{
-    canvasSettings$: of()
+    canvasSettings$: of(),
+    keyboardShortcuts$: of()
   }
 
   const stylesFacadeStub = {
@@ -418,6 +419,30 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
+    const result = [];
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'ctrl',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: '1',
+      [KEY_BINDING_ACTION.length]: 'w',
+      [KEY_BINDING_ACTION.polygon]: 'e',
+      [KEY_BINDING_ACTION.search]: 'r',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+    }
+    const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
+    settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.keyboardShortcuts$.subscribe((res) => result.push(res));
+    expect(result[0]).toEqual(keyboardShortcuts);
   });
 
 });

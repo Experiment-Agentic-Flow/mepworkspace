@@ -61,7 +61,7 @@ export class KeyboardShortcutsManagementComponent {
     if (keyboardEvent.altKey) inputKeys.add('alt')
     if (keyboardEvent.escKey) inputKeys.add('Escape')
     if (!['Control', 'Alt', 'Shift', ''].includes(keyboardEvent.key))
-      inputKeys.add(keyboardEvent.key);
+      inputKeys.add(this.eventKeyToUserKey(keyboardEvent.key));
     const keybinding = this.keybindings.findIndex(kb => kb.id === keybindingId);
     this.keybindings[keybinding].valueKeys = [...inputKeys];
   }
@@ -115,5 +115,42 @@ export class KeyboardShortcutsManagementComponent {
   isKeysEdited(keybindingId) {
     const keybinding = this.keybindings.find(x => x.id === keybindingId);
     return (JSON.stringify(keybinding.valueKeys) !== JSON.stringify(keybinding.previousValueKeys));
+  }
+
+  eventKeyToUserKey(eventKey) {
+    if (eventKey.length !== 1) {
+      return eventKey;
+    }
+
+    switch (eventKey) {
+      case '~': return '`';
+      case '!': return '1';
+      case '@': return '2';
+      case '#': return '3';
+      case '$': return '4';
+      case '%': return '5';
+      case '^': return '6';
+      case '&': return '7';
+      case '*': return '8';
+      case '(': return '9';
+      case ')': return '0';
+      case '_': return '-';
+      case '+': return '=';
+
+      case '{': return '[';
+      case '}': return ']';
+
+      case ':': return ';';
+      case '"': return '\'';
+      case '|': return '\\';
+
+      case '<': return ',';
+      case '>': return '.';
+      case '?': return '/';
+
+      case ' ': return 'Space';
+
+      default: return eventKey.toLowerCase();
+    }
   }
 }
