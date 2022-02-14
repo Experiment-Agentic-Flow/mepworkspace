@@ -95,7 +95,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   it('should configure gridOptions', () => {
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => {
-      if (key === 'assemblyDetails.noItems') {
+      if (key === 'takeoffUi.assemblyDetails.noItems') {
         return <any>'No assembly items found.';
       }
 
@@ -218,30 +218,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual([]);
       expect(component.assemblyItems).toBeUndefined();
-    });
-  });
-
-  describe('customize assemblies', () => {
-    it('should emit an assembly changed event when a item is updated', () => {
-      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
-      component = fixture.componentInstance;
-      component.assemblyItems = undefined;
-
-      const spyItemChanged = spyOn(component.assemblyItemChanged, 'emit');
-
-      const rowUpdateArgs = {
-        newData: { quantity: 10 },
-        oldData: { quantity: 20 },
-        data: { id: '1', quantity: 123, quantityManuallyChanged: false },
-      };
-      component.deselectRow = of(false);
-
-      fixture.detectChanges();
-
-      component.onRowUpdated(rowUpdateArgs);
-
-      expect(spyItemChanged).toHaveBeenCalledWith(rowUpdateArgs.data);
-      expect(rowUpdateArgs.data.quantityManuallyChanged).toEqual(true);
     });
   });
 

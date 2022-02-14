@@ -16,8 +16,8 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     dataField: 'itemDescription',
-    caption: this.translocoService.translate('assemblyDetails.description'),
-    width: '40%',
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.description'),
+    width: '34%',
   });
 
   sizeString = createColumnOptions({
@@ -26,16 +26,16 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     dataField: 'sizeString',
-    caption: this.translocoService.translate('assemblyDetails.size'),
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.size'),
     width: '12%',
   });
 
   base = createColumnOptions({
-    alignment: 'right',
+    alignment: 'left',
     allowEditing: true,
     allowResizing: false,
     allowSorting: false,
-    caption: this.translocoService.translate('assemblyDetails.base'),
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.base'),
     dataField: 'base',
     width: '12%',
   });
@@ -45,13 +45,13 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowEditing: true,
     allowResizing: false,
     allowSorting: false,
-    caption: this.translocoService.translate('assemblyDetails.howMany'),
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.howMany'),
     dataField: 'quantity',
     customCellTemplate: {
       templateName: 'assemblyquantitycelltemplate',
       component: AssemblyQuantityCellTemplateComponent,
     },
-    width: '12%',
+    width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
@@ -66,10 +66,10 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowEditing: true,
     allowResizing: false,
     allowSorting: false,
-    caption: this.translocoService.translate('assemblyDetails.howOften'),
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
     dataField: 'howOften',
     calculateDisplayValue: '',
-    width: '12%',
+    width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
@@ -84,7 +84,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
-    caption: this.translocoService.translate('assemblyDetails.quantity'),
+    caption: this.translocoService.translate('takeoffUi.assemblyDetails.quantity'),
     cellTemplate: 'precisionOneCell',
     dataField: 'total',
     width: '12%',

@@ -20,8 +20,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() deselectRow: Observable<boolean>;
 
-  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
-
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
   gridOptions: MEPGridOptions;
@@ -45,7 +43,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
     }
-    this.assemblyDetailsHeading = this.translocoService.translate('assemblyDetails.header');
+    this.assemblyDetailsHeading = this.translocoService.translate('takeoffUi.assemblyDetails.header');
 
     if (this.deselectRow) {
       this.deselectRow
@@ -60,7 +58,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (!changes) return;
+    if (!changes) {
+      return;
+    }
 
     if (changes.assemblyItems) {
       this.gridOptions.dataSource = changes.assemblyItems.currentValue;
@@ -73,7 +73,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   onRowUpdated = (event) => {
     event.data.quantityManuallyChanged = true;
-    this.assemblyItemChanged.emit(event.data);
   };
 
   ngOnDestroy(): void {
@@ -94,7 +93,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('assemblyDetails.noItems');
+    this.gridOptions.noDataText = this.translocoService.translate('takeoffUi.assemblyDetails.noItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
 

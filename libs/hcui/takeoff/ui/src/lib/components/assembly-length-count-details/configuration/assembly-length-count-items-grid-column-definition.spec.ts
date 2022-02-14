@@ -24,7 +24,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           dataField: 'itemDescription',
-          width: '40%',
+          width: '34%',
         },
       },
       {
@@ -41,7 +41,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
       {
         column: 'base',
         expected: {
-          alignment: 'right',
+          alignment: 'left',
           allowEditing: true,
           allowResizing: false,
           allowSorting: false,
@@ -57,7 +57,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           dataField: 'quantity',
-          width: '12%',
+          width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
             {
@@ -76,7 +76,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowSorting: false,
           dataField: 'howOften',
           calculateDisplayValue: '',
-          width: '12%',
+          width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
             {
