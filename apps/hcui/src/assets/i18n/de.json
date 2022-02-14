@@ -670,6 +670,8 @@
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+      "count": "Anzahl",
+      "length": "Länge",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",
