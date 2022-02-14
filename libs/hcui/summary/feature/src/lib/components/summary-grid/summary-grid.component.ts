@@ -520,7 +520,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             this.toggleQuotePanelVisible(true);
           }
         },
-        imageSrc: 'assets/images/send_quote.svg',
+        imageSrc: 'assets/images/send-quote.svg',
         tooltipText$: this.selectedRows$.asObservable().pipe(
           map((rows) => {
             return this.translocoService.translate(
