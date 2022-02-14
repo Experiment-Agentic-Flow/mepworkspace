@@ -29,6 +29,12 @@
     .margin-top {
         margin-top: 5px;
     }
+    .color-picker-text {
+      margin-left: 16px;
+    }
+    .selection-outline-header {
+      margin-bottom: 0px;
+    }
 }
 
 .label-weight {
@@ -59,4 +65,33 @@
 :host .canvas-settings ::ng-deep  .dx-state-disabled .dx-widget, .dx-state-disabled.dx-widget {
     background-color: $col_gray_1;
     border: 1px solid $col_gray_3;
+}
+
+.color-picker-box {
+  width: 35px;
+  height: 35px;
+  border: 1px solid $col_gray_2;
+  color: transparent;
+  cursor: pointer;
+}
+
+.toggle-button {
+  display: inline-block;
+}
+
+::ng-deep .color-picker .preset-area .preset-color {
+  margin: 0.5px !important;
+  border-radius: 0 !important;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
 }

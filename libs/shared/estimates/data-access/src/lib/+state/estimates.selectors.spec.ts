@@ -90,6 +90,7 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
+        selectedSubJob: {id: '1'}
       },
     };
   });
@@ -330,5 +331,12 @@ describe('Estimates Selectors', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('getSelectedSubJob() should return selected sub job', () => {
+      const result = estimatesQuery.getSelectedSubJob(storeState);
+
+      expect(result).toEqual(storeState.estimates.selectedSubJob);
+    });
+
   });
 });

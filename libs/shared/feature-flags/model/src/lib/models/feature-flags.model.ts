@@ -32,6 +32,7 @@ export interface IFeatureToggle {
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
@@ -46,6 +47,7 @@ export interface IFeatureToggle {
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -86,6 +88,7 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
@@ -105,6 +108,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -145,6 +149,7 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management: false,
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
+  TruEst_LC_AreaAnnotation: false,
   TruEst_LC_Filters: false,
   TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
@@ -164,4 +169,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
   TruEst_LengthCountAssemblies: false,
+  TruEst_LC_SelectionOutline: false,
 };

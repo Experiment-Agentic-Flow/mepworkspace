@@ -215,6 +215,18 @@ describe('CustomItemGridComponent', () => {
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
     });
+
+    it('should set repaintChangesOnly on true', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = <any>{};
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.repaintChangesOnly).toEqual(true);
+    });
   });
 
   it('should deselect the row when deselectRow is true', () => {
@@ -496,7 +508,7 @@ describe('CustomItemGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: testcase.selectedRowsData });
@@ -515,7 +527,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
@@ -533,7 +545,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
@@ -552,7 +564,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
 
       expect(item.visible).toEqual(true);
     });
@@ -566,7 +578,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
 
       expect(item).toEqual(undefined);
     });
@@ -589,7 +601,7 @@ describe('CustomItemGridComponent', () => {
 
       component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
       fixture.detectChanges();
 

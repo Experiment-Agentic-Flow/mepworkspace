@@ -183,6 +183,22 @@ export class ToolsProvider {
     };
   }
 
+  get area() {
+    return {
+      id: 'canvasToolArea',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.area'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation },
+      svgIcon: this.assetPath('area.svg'),
+      enabled: true,
+      active: false,
+      hotkey: KEY_BINDING_ACTION.polygon,
+    };
+  }
+
   get dimensionLine() {
     return {
       id: 'canvasToolDimensionLine',
@@ -314,6 +330,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
@@ -370,6 +387,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
         hoverCursor: 'default',
       },
       svgIcon: this.assetPath('length.svg'),

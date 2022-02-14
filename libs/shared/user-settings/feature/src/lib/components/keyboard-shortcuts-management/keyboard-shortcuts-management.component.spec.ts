@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -28,6 +29,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     const sharedUserSettingsFacadeStub = {
         keyboardShortcuts$: of(keyboardShortcuts)
     };
+    const stateServiceStub = {
+        defaultKeyboardShortcuts$: of()
+    }
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -36,6 +40,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacadeStub },
+                { provide: StateService, useFactory: () => stateServiceStub },
             ]
         })
             .compileComponents();
@@ -109,7 +114,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     describe('onFormControlKeydown', () => {
         it('should onFormControlKeydown if keyboardEvent is ctrlKey ', () => {
             component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['c'] }];
-            const event = { preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'pan');
 
@@ -117,22 +122,22 @@ describe('KeyboardShortcutsManagementComponent', () => {
         });
         it('should onFormControlKeydown if keyboardEvent is shiftKey', () => {
             component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['Shift'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: true, altKey: false, key: 'Shift' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: true, altKey: false, key: 'Shift' }
             component.onFormControlKeydown(event, 'pan');
 
             expect(component.onFormControlKeydown).toBeTruthy();
         });
         it('should onFormControlKeydown if keyboardEvent is altKey', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
             expect(spy).toHaveBeenCalledTimes(1);
         });
-        it('should onFormControlKeydown if keyboardEvent is escKey', () => {
+        it('should onFormControlKeydown if keyboardEvent is Escape', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, escKey: true, key: 'Escape' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'Escape' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
@@ -140,7 +145,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         });
         it('should onFormControlKeydown if keyboardEvent is s', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-            const event = { preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' }
+            const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' }
             const spy = spyOn(event, 'preventDefault');
             component.onFormControlKeydown(event, 'select');
 
@@ -149,10 +154,28 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     describe('cancel', () => {
-        it('should call cancel and return default key shortcuts', () => {
+        it('should call cancel and return previous key shortcuts', () => {
             const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
             component.cancel();
 
+            expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
+        });
+    });
+
+    it('should get defaultKeyboardShortcuts from stateService', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.defaultKeyboardShortcuts$ = of(keyboardShortcuts);
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.previousShortcuts).toEqual(keyboardShortcuts);
+    });
+
+    describe('restoreToDefaults', () => {
+        it('should call restoreToDefaults', () => {
+            const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
+            component.restoreToDefaults();
+            
             expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
         });
     });
