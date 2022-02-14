@@ -651,7 +651,7 @@ describe('GraphicalTakeoffComponent', () => {
         const drawingCanvasBaseComponent = fixture.debugElement
           .query(By.directive(DrawingsCanvasBaseComponent))
           .injector.get(DrawingsCanvasBaseComponent);
-        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       }));
@@ -806,7 +806,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
       }));

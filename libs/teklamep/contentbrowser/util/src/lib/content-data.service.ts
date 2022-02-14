@@ -207,6 +207,51 @@ export class ContentDataService {
   }
 
   /**
+   * Get all disciplines based on component group
+   * @param filters
+   */
+  getDisciplinesByComponentGroup(comonentGroup: string): Promise<any> {
+    const bodyFilters = this.createViewFilters({
+      additionalFilters: [],
+      discipline: stringEmpty,
+      manufacturers: [],
+      productType: stringEmpty,
+      componentGroup: comonentGroup,
+    });
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+  }
+
+  /**
+   * Get all disciplines based on product type
+   * @param filters
+   */
+  getDisciplinesByProductType(productType: string): Promise<any> {
+    const bodyFilters = this.createViewFilters({
+      additionalFilters: [],
+      discipline: stringEmpty,
+      manufacturers: [],
+      productType: productType,
+      componentGroup: stringEmpty,
+    });
+    return this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, bodyFilters);
+  }
+
+  /**
+   * Get all componentGroups based on product type
+   * @param filters
+   */
+  getComponentGroupsByProductType(productType: string): Promise<any> {
+    const bodyFilters = this.createViewFilters({
+      additionalFilters: [],
+      discipline: stringEmpty,
+      manufacturers: [],
+      productType: productType,
+      componentGroup: stringEmpty,
+    });
+    return this.getProductClassificationsItems(PropertyConstants.ComponentGroup, bodyFilters);
+  }
+
+  /**
    * Get all manufacturers based on filters
    * @param filters
    */
@@ -267,7 +312,7 @@ export class ContentDataService {
     return await this.contentService
       .getProductClassifications(classifyBy, bodyFilters)
       .toPromise()
-      .then((result) => result.classifications.items);
+      .then((result) => result?.classifications.items);
   }
 
   private getFilteredDataByManufacturerOrDiscipline(
