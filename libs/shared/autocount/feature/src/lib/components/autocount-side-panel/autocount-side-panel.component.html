@@ -59,8 +59,8 @@
             <ul id="subSearchesList">
               <li
                 *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
-                (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId, drawingRotation)"
-                (mouseout)="generatePatternDataUrl(searchResult, undefined, drawingRotation)"
+                (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
+                (mouseout)="generatePatternDataUrl(searchResult, undefined)"
               >
                 <div class="searchItemContainer">
                   <div
