@@ -637,7 +637,7 @@ describe('CanvasManager', () => {
     });
 
     [true, false].forEach((is90DegreesRotation) =>
-      it('should call BuildRectangle for secondary search match', () => {
+    it(`should call BuildRectangle for secondary search match: is90DegreesRotation is ${is90DegreesRotation}`, () => {
         const command = {
           tool: {
             name: 'autocount',
