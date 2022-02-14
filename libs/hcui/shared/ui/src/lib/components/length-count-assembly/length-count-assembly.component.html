@@ -15,7 +15,7 @@
         id="lengthInput"
         class="length-input"
         formControlName="length"
-        format="#,##0.##"
+        [format]="isImperialMeasurement ? '#,##0.##': '#,##0.###'"
         [placeholder]="t('lengthCountAssembly.lengthPlaceholder')"
         valueChangeEvent="keyup"
         mepClearButton
