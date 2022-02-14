@@ -20,6 +20,28 @@
     height: 48px;
   }
 
+  .takeoff-assembly-details {
+    padding: 0 15px 8px 15px;
+    &#itemDescription {
+      padding-top: 6px;
+    }
+    .takeoff-assembly-details-title {
+      font-size: 10px;
+      line-height: 15px;
+      color: $col_gray_8;
+    }
+
+    #assemblyDescription {
+      height: 60px;
+      resize: none;
+    }
+
+    .clear-button {
+      top: 74px!important;
+      right: 4%;
+    }
+  }
+
   #closePanel {
     background-color: $col_gray_light;
     padding: 8px;

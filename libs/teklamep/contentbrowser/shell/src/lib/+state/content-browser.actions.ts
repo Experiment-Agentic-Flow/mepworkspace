@@ -40,6 +40,21 @@ export const loadFilterCategoriesForDirectRoutingSuccess = createAction(
   props<{ selectionElementChildren: SearchFilterCategory[] }>()
 );
 
+export const loadBreadcrumbsForDirectRouting = createAction(
+  '[Direct Routing] LOAD_BREADCRUMBS_FOR_DIRECT_ROUTING',
+  props<{ discipline: string; componentGroup: string; productType: string }>()
+);
+
+export const loadPreselectedComponentGroupForDirectRouting = createAction(
+  '[Direct Routing] LOAD_PRESELECTED_COMPONENT_GROUP_FOR_DIRECT_ROUTING',
+  props<{ componentGroup: string }>()
+);
+
+export const loadPreselectedProductTypeForDirectRouting = createAction(
+  '[Direct Routing] LOAD_PRESELECTED_PRODUCT_TYPE_FOR_DIRECT_ROUTING',
+  props<{ productType: string }>()
+);
+
 export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTITY', props<{ selectedEntity: any }>());
 
 export const changeEditEntity = createAction('[Entity] CHANGE_EDIT_ENTITY', props<{ editEntity: any }>());
@@ -79,11 +94,6 @@ export const changeFilterPropertiesForDirectRouting = createAction(
 );
 
 export const initializeEditMode = createAction('[Edit] INITIALIZE_EDIT_MODE', props<{ trimbleId: string }>());
-
-export const loadBreadcrumbsForDirectRouting = createAction(
-  '[Direct Routing] LOAD_BREADCRUMBS_FOR_DIRECT_ROUTING',
-  props<{ discipline: string; componentGroup: string; productType: string }>()
-);
 
 export const createView = createAction('[Entity] CREATE_VIEW', props<{ filters: FilterProperties }>());
 

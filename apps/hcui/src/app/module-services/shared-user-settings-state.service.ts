@@ -4,9 +4,11 @@ import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { Observable, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,14 +25,16 @@ export class SharedUserSettingsStateService extends StateService {
   isEUContent$: Observable<boolean>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   enableKeyboardShortcutsFeature$: Observable<boolean>;
+  defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableSelectionOutlineFeature$: Observable<boolean>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService
   ) {
-    super();
+  super();
     const environmentFeatures = environment.features;
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
@@ -46,6 +50,7 @@ export class SharedUserSettingsStateService extends StateService {
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
+    this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
     this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline));
   }
   public loadAllSymbolPoints() {

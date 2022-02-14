@@ -1,4 +1,5 @@
 import { MeasurementUnits } from "@hcworkspace/data-models/estimate-models";
+import { KeyboardShortcuts } from "@hcworkspace/shared/user-settings/model";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
@@ -11,6 +12,7 @@ export abstract class StateService {
     abstract enableStylesFeature$ : Observable<boolean>;
     abstract enablePerformanceFeature$: Observable<boolean>;
     abstract enableKeyboardShortcutsFeature$: Observable<boolean>;
+    abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract enableSelectionOutlineFeature$: Observable<boolean>;
     abstract loadAllSymbolPoints();
     abstract loadSelectedSymbolPointIds();
