@@ -54,8 +54,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
-  navBindings: { 'pan': string, 'select': string };
-  debugTools: CanvasCommand[];;
+  debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
   enableLayersFeature$: Observable<boolean>;
