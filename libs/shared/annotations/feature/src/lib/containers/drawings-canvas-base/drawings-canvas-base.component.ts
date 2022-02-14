@@ -35,6 +35,7 @@ import {
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -112,6 +113,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
+  keyboardShortcuts: KeyboardShortcuts;
+  public navBindings;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -221,6 +224,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
+    this.navBindings = {
+      'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
+      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select]
+    };
   }
   getScalesData() {
     this.scales$ = combineLatest([
@@ -477,6 +484,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {    
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
+    this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
+      this.keyboardShortcuts = shortcuts;
+    });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -1089,11 +1099,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   getDefaultKeybindings() {
     const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.pan] = this.keyboardShortcuts.pan;
+    bindings[KEY_BINDING_ACTION.select] = this.keyboardShortcuts.select;
+    bindings[KEY_BINDING_ACTION.count] = this.keyboardShortcuts.count;
+    bindings[KEY_BINDING_ACTION.length] = this.keyboardShortcuts.length;
+    bindings[KEY_BINDING_ACTION.polygon] = this.keyboardShortcuts.polygon;
     bindings[KEY_BINDING_ACTION.search] = 'f';
     bindings[KEY_BINDING_ACTION.disconnect] = 'g';
     bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
