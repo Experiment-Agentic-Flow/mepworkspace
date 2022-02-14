@@ -16,8 +16,11 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { MockService } from 'ng-mocks';
 
 describe('SharedAnnotationStateService', () => {
+  let notificationsHandler: NotificationsHandler;
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
@@ -92,6 +95,9 @@ describe('SharedAnnotationStateService', () => {
   };
 
   beforeEach(() => {
+    notificationsHandler = MockService(NotificationsHandler);
+    spyOnAllFunctions(notificationsHandler);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -108,6 +114,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
         { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
+        { provide: NotificationsHandler, useValue: notificationsHandler },
       ],
     });
   });
@@ -387,7 +394,7 @@ describe('SharedAnnotationStateService', () => {
         {
           searchId: 'search-Id1',
           className: 'match1',
-          selected: false,          
+          selected: false,
         },
       ];
 
