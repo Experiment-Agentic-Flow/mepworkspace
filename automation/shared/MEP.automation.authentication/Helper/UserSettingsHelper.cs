@@ -26,6 +26,7 @@ namespace MEP.automation.authentication.Helper
     public void ClickSignOutInSignoutPrompt()
     {
       UserSettingsPage userSettingsPage = new UserSettingsPage(Driver);
+      userSettingsPage.ClickUserSettings();
       userSettingsPage.ClickSignOutButton();
       Thread.Sleep(500);
       userSettingsPage.ClickSignOutPromptSignOutButton();

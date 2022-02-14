@@ -86,14 +86,14 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="01 CA Mech Logon to application")]
+        [Xunit.SkippableFactAttribute(DisplayName="CA Mech Logon to application")]
         [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "01 CA Mech Logon to application")]
-        public virtual void _01CAMechLogonToApplication()
+        [Xunit.TraitAttribute("Description", "CA Mech Logon to application")]
+        public virtual void CAMechLogonToApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("01 CA Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CA Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -124,14 +124,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="02 CA Mech Signout and cancel")]
+        [Xunit.SkippableFactAttribute(DisplayName="CA Mech Signout and cancel")]
         [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "02 CA Mech Signout and cancel")]
-        public virtual void _02CAMechSignoutAndCancel()
+        [Xunit.TraitAttribute("Description", "CA Mech Signout and cancel")]
+        public virtual void CAMechSignoutAndCancel()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("02 CA Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CA Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 8
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -160,47 +160,6 @@ this.ScenarioInitialize(scenarioInfo);
 #line hidden
 #line 11
   testRunner.Then("Estimator remains in projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="03 CA Mech Signout from application")]
-        [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "03 CA Mech Signout from application")]
-        public virtual void _03CAMechSignoutFromApplication()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("03 CA Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
-#line 13
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            bool isScenarioIgnored = default(bool);
-            bool isFeatureIgnored = default(bool);
-            if ((tagsOfScenario != null))
-            {
-                isScenarioIgnored = tagsOfScenario.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((this._featureTags != null))
-            {
-                isFeatureIgnored = this._featureTags.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((isScenarioIgnored || isFeatureIgnored))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 14
-  testRunner.Given("Estimator click on user setting icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 15
- testRunner.When("Estimator click signout in prompt dialog", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 16
-  testRunner.Then("Estimator is redirected to login page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
