@@ -1,9 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -11,18 +13,69 @@ import { takeUntil } from 'rxjs/operators';
 export class NotificationsSender implements OnDestroy {
   private unsubscribe = new Subject();
 
-  constructor(private drawingsFacade: DrawingsFacade) {}
+  constructor(
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationsFacade: AnnotationsFacade,
+    private drawingsFacade: DrawingsFacade
+  ) {}
 
   ngOnDestroy() {
     this.unsubscribe.next();
   }
 
-  initialize(sendMessage: (message: NotificationMessage) => void) {
+  initialize(sendMessageCallback: (message: NotificationMessage) => void) {
+    this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
+      this.getTakeoffData(annotationGroupIds)
+        .pipe(filter((data) => Boolean(data)))
+        .subscribe((data) => {
+          sendMessageCallback({
+            action: NOTIFICATION_COMMANDS.updateTakeoffData,
+            actionParams: data,
+          });
+        });
+    });
+
     this.drawingsFacade.selectedId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
-      sendMessage({
+      sendMessageCallback({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId },
       });
     });
+  }
+
+  private getTakeoffData(groupIds: string[]) {
+    return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
+      take(1),
+      map(([annotationGroups, activeDrawingScale]) => {
+        const takeoffIds = annotationGroups
+          .filter((group) => groupIds.includes(group.id) && group.estimateLineItemId)
+          .map((group) => group.estimateLineItemId);
+        if (takeoffIds.length < 1) {
+          return;
+        }
+
+        const uom = activeDrawingScale.drawingUoM.abbreviation;
+
+        const counts = takeoffIds.map((takeoffId) => {
+          const measurements = annotationGroups
+            .filter((group) => group.estimateLineItemId === takeoffId)
+            .map((group) => {
+              const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
+              return {
+                measurementId: group.id,
+                pointCount: qty.countedCount,
+                segmentCount: qty.countedSegments,
+                length: qty.countedLength,
+                uom: uom,
+                area: 0,
+              };
+            });
+
+          return { takeoffId, measurements };
+        });
+
+        return counts;
+      })
+    );
   }
 }

@@ -97,7 +97,7 @@ export const environment: IEnvironment = {
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
-  logRocketKey: 'nrtgow/livecountnextdev',
+  logRocketKey: 'nrtgow/livecount2local',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices',
 };
