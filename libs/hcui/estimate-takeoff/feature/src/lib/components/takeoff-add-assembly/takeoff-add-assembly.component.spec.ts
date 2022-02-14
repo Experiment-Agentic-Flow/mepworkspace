@@ -300,17 +300,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
   })
 
-  it('should update the assembly item in state when the assembly item is changed', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
-
-    const subject = TestBed.createComponent(TakeoffAddAssemblyComponent).componentInstance;
-    const assemblyItem = <any>{ id: '1', quantity: 2 };
-    subject.onAssemblyItemChanged(assemblyItem);
-
-    expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
-  });
-
   it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureServerSideCalculations$=of(true);

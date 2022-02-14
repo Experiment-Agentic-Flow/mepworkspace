@@ -57,11 +57,16 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     );
     this.addAssemblyForm.addControl('workBreakdowns', new FormGroup({}));
 
-    combineLatest([this.stateService.featureServerSideCalculations$, this.stateService.currencySymbol$])
+    combineLatest([
+      this.stateService.featureServerSideCalculations$,
+      this.stateService.currencySymbol$,
+      this.stateService.userId$,
+    ])
       .pipe(take(1))
-      .subscribe(([serverCalcsEnabled, currencySymbol]) => {
+      .subscribe(([serverCalcsEnabled, currencySymbol, userId]) => {
         this.isServerSideCalculationsEnabled = serverCalcsEnabled;
         this.currencySymbol = currencySymbol;
+        this.userId = userId;
       });
 
     this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
@@ -101,18 +106,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
           estimateLineItem: lineItem,
         });
       });
-
-      combineLatest([
-        this.stateService.featureServerSideCalculations$,
-        this.stateService.currencySymbol$,
-        this.stateService.userId$,
-      ])
-        .pipe(take(1))
-        .subscribe(([serverCalcsEnabled, currencySymbol, userId]) => {
-          this.isServerSideCalculationsEnabled = serverCalcsEnabled;
-          this.currencySymbol = currencySymbol;
-          this.userId = userId;
-        });
   }
 
   onAssemblyDescriptionEndEdit() {
@@ -149,10 +142,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     this.isOpenChange.emit(this.isOpen);
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.takeoffCancelled.emit();
-  }
-
-  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
   }
 
   private updateLaborAndPriceModel() {
