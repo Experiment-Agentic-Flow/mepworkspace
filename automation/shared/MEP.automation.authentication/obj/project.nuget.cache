@@ -1,10 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "0FUPYgjlhAIjqTKIm1L+OMtWJqGHv+J5c5sW2Qqt3ZF1gPTgtrP107QJBBCkKeZKpFg0t0XlneaqeC//PuU6FQ==",
+  "dgSpecHash": "WNZ3rzHLvIhjLS2XTU9wf+KPjE5FLhdG3GC8b96zg7uZvMI4JMyAmgSuioJfbW2W2p6ZKgsuFhWK0lUcJQbT2A==",
   "success": true,
   "projectFilePath": "C:\\Selenium\\Selenium_Repo\\mepworkspace\\automation\\shared\\MEP.automation.authentication\\MEP.automation.authentication.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\hrengar\\.nuget\\packages\\coverlet.collector\\3.0.2\\coverlet.collector.3.0.2.nupkg.sha512",
+    "C:\\Users\\hrengar\\.nuget\\packages\\dotnetseleniumextras.waithelpers\\3.11.0\\dotnetseleniumextras.waithelpers.3.11.0.nupkg.sha512",
     "C:\\Users\\hrengar\\.nuget\\packages\\microsoft.codecoverage\\16.9.4\\microsoft.codecoverage.16.9.4.nupkg.sha512",
     "C:\\Users\\hrengar\\.nuget\\packages\\microsoft.net.test.sdk\\16.9.4\\microsoft.net.test.sdk.16.9.4.nupkg.sha512",
     "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder\\microsoft.netcore.platforms\\1.1.0\\microsoft.netcore.platforms.1.1.0.nupkg.sha512",

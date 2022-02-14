@@ -1,6 +1,6 @@
 @UKElec @smoke
 Feature: UKElecLogonFeature
-	
+
 Scenario: UK Elec Logon to application
 	When Estimator choose company and click continue button
   Then Estimator is redirected to projects page

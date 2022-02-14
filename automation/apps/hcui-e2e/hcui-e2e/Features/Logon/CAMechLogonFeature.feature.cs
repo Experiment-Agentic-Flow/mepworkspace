@@ -86,14 +86,14 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CA Mech Logon to application")]
+        [Xunit.SkippableFactAttribute(DisplayName="01 CA Mech Logon to application")]
         [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CA Mech Logon to application")]
-        public virtual void CAMechLogonToApplication()
+        [Xunit.TraitAttribute("Description", "01 CA Mech Logon to application")]
+        public virtual void _01CAMechLogonToApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CA Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("01 CA Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -124,14 +124,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CA Mech Signout and cancel")]
+        [Xunit.SkippableFactAttribute(DisplayName="02 CA Mech Signout and cancel")]
         [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CA Mech Signout and cancel")]
-        public virtual void CAMechSignoutAndCancel()
+        [Xunit.TraitAttribute("Description", "02 CA Mech Signout and cancel")]
+        public virtual void _02CAMechSignoutAndCancel()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CA Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("02 CA Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 8
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -165,14 +165,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CA Mech Signout from application")]
+        [Xunit.SkippableFactAttribute(DisplayName="03 CA Mech Signout from application")]
         [Xunit.TraitAttribute("FeatureTitle", "CAMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CA Mech Signout from application")]
-        public virtual void CAMechSignoutFromApplication()
+        [Xunit.TraitAttribute("Description", "03 CA Mech Signout from application")]
+        public virtual void _03CAMechSignoutFromApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CA Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("03 CA Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 13
 this.ScenarioInitialize(scenarioInfo);
 #line hidden

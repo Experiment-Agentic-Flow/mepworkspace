@@ -5,9 +5,7 @@ using MEP.automation.company.Helper;
 using MEP.automation.project.Helper;
 using OpenQA.Selenium;
 using Shouldly;
-using System;
 using TechTalk.SpecFlow;
-using Xunit;
 using CompanyData = hcui_e2e.TestData.Company;
 
 namespace hcui_e2e.Steps.Logon
