@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/cxui/procurement-projects/data-access'),
+      dir: join(__dirname, '../../../../testreports/cxui-procurement-projects-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

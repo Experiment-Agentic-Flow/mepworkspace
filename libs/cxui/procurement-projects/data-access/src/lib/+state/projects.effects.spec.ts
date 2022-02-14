@@ -7,14 +7,13 @@ import { Observable, of, ReplaySubject } from 'rxjs';
 import { CxuiProjectsEffects } from './projects.effects';
 import { CxuiProjectsFacade } from './projects.facade';
 
-
 describe('ProjectsEffects', () => {
   let actions$: Observable<any>;
   let effects: CxuiProjectsEffects;
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -44,5 +43,4 @@ describe('ProjectsEffects', () => {
     const effects = TestBed.inject(CxuiProjectsEffects);
     expect(effects).toBeTruthy();
   });
-
 });

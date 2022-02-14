@@ -1,17 +1,19 @@
-import { createAction, props } from '@ngrx/store';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { createAction } from '@ngrx/store';
 
-export enum ProjectsActionTypes {
-  ProjectDistributorDeleted ="[DistributorManagement] Project Distributor Deleted",
-  ProjectDistributorDeleteSuccess = '[DistributorManagement] Project Distributor Delete Success',
-  ProjectDistributorDeleteFailure = '[DistributorManagement] Project Distributor Delete Failure',
-}
+export const loadProjectDistributors = createAction(
+  '[Projects] Load Distributors',
+  (distributors: MyDistributor[]) => ({ distributors })
+);
 
 export const projectDistributorDeleted = createAction(
-  ProjectsActionTypes.ProjectDistributorDeleted,
-  props<{ relationshipId: string }>()
+  '[Projects] Distributor Deleted',
+  (relationshipId: string) => ({ relationshipId })
 );
-export const projectDistributorDeleteSuccess = createAction(
-  ProjectsActionTypes.ProjectDistributorDeleteSuccess,
-  props<{ relationshipId: string }>()
-);
-export const projectDistributorDeleteFailure = createAction(ProjectsActionTypes.ProjectDistributorDeleteFailure);
+
+// export const projectDistributorDeleteSuccess = createAction(
+//   '[Projects] Distributor Delete Success',
+//   (relationshipId: string) => ({ relationshipId })
+// );
+
+// export const projectDistributorDeleteFailure = createAction('[Projects] Distributor Delete Failure');

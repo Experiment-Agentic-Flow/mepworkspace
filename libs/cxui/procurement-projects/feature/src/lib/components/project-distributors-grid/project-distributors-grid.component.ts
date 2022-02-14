@@ -1,15 +1,16 @@
-import { custom } from 'devextreme/ui/dialog';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { custom } from 'devextreme/ui/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
+import { StateService } from './../../application-services/state.service';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
 
 @Component({
   selector: 'mep-cxui-project-distributors-grid',
@@ -17,9 +18,10 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
   styleUrls: ['./project-distributors-grid.component.scss'],
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
 })
-export class ProjectDistributorsGridComponent implements OnInit {
+export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   gridOptions: MEPGridOptions;
-  readonly unsubscribe = new Subject();
   deleteTooltipText$ = new BehaviorSubject(
     this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip')
   );
@@ -29,12 +31,16 @@ export class ProjectDistributorsGridComponent implements OnInit {
 
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
-    private distributorManagementFacade: DistributorManagementFacade,
+    private stateService: StateService,
+    private cxuiProjectsFacade: CxuiProjectsFacade,
     private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
-    this.distributorManagementFacade.loadMyDistributors();
+    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
+      this.cxuiProjectsFacade.loadProjectDistributors(distributors);
+    });
+
     this.setupGridOptions();
     this.setupDatasource();
   }
@@ -61,7 +67,7 @@ export class ProjectDistributorsGridComponent implements OnInit {
       if (result) {
         result.show().then((dialogResult: any) => {
           if (dialogResult) {
-            this.distributorManagementFacade.distributorDeleted(distributor.relationshipId);
+            this.cxuiProjectsFacade.projectDistributorDeleted(distributor.relationshipId);
             this.mepGrid.dxGrid.instance.deselectAll();
           }
         });
@@ -107,12 +113,12 @@ export class ProjectDistributorsGridComponent implements OnInit {
   }
 
   setupDatasource(): void {
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+    this.cxuiProjectsFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
     });
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }
