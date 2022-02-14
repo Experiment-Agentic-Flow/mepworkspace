@@ -19,10 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(
-    private translocoService: TranslocoService,
-    private estimateItemService: EstimateLineItemService
-  ) { }
+  constructor(private translocoService: TranslocoService, private estimateItemService: EstimateLineItemService) {}
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -42,7 +39,7 @@ export class CustomItemGridColumnDefinition {
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('estimateTakeoff.itemDescriptionMustBeUnique'),
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: false,
         }),
@@ -77,6 +74,14 @@ export class CustomItemGridColumnDefinition {
         templateName: 'sizeEditCellTemplate',
         component: SizeEditCellTemplateComponent,
       },
+      validationRules: [
+        createAsyncRule({
+          type: 'async',
+          message: this.translocoService.translate('estimateTakeoff.itemDescriptionAndSizeMustBeUnique'),
+          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          reevaluate: true,
+        }),
+      ],
     });
   }
 
@@ -136,9 +141,10 @@ export class CustomItemGridColumnDefinition {
     });
   }
 
-  private validateItemDescriptionUnique (event) {
-    return this.estimateItemService.customItemExists(event.data.itemId, event.data.estimateId, event.value)
-      .pipe(map(result => !result))
+  private validateItemDescriptionUnique(event) {
+    return this.estimateItemService
+      .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+      .pipe(map((result) => !result))
       .toPromise();
-  };
+  }
 }

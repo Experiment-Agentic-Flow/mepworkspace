@@ -98,6 +98,7 @@ export default class Constants {
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
     addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
     activateMergeModeCallback: 'activateMergeModeCallback',
+    activateSplitModeCallback: 'activateSplitModeCallback',
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
     toggleDebugToolsCallback: 'toggleDebugToolsCallback'

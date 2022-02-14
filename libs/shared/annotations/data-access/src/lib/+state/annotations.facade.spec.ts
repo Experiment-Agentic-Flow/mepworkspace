@@ -1,20 +1,55 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsFacade } from './annotations.facade';
-import { provideMockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
-import { annotationsQuery } from './annotations.selectors';
-import * as annotationsActions from './annotations.actions';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import * as annotationsActions from './annotations.actions';
+import { AnnotationsFacade } from './annotations.facade';
+import { annotationsQuery } from './annotations.selectors';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsFacade', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantityProcessor);
+    (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+      countedLength: 12.3456789,
+      totalSegments: 2,
+      countedSegments: 1,
+      totalLength: 23.45678,
+      adderCounts: [],
+      countedCount: 3,
+      totalCount: 4,
+    });
+
     TestBed.configureTestingModule({
-      providers: [AnnotationsFacade, provideMockStore()],
+      providers: [
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        AnnotationsFacade,
+        provideMockStore()
+      ],
     });
   });
+
+  function fakeSelector(selector, fakeResult: Observable<any>) {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((_selector) => {
+      if (_selector === selector) {
+        return fakeResult;
+      }
+      return EMPTY;
+    });
+  }
 
   it('should be created', () => {
     const subject = TestBed.inject(AnnotationsFacade);
@@ -215,6 +250,77 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('currentLineItemQuantity$', () => {
+    it('should return undefined if currentAnnotation is null', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentLineItemQuantity$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return undefined if currentAnnotation is not linked', (done) => {
+      const group = {
+        estimateLineItemId: null,
+        annotations: [],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentLineItemQuantity$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return undefined if currentAnnotation has no annotations', (done) => {
+      const group = {
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: null,
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentLineItemQuantity$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return counted length if currentAnnotation is linked length', (done) => {
+      const group = {
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+        measureType: 'length',
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentLineItemQuantity$.subscribe((result) => {
+        expect(result).toBe(12.3456789);
+        done();
+      });
+    });
+
+    it('should return counted count if currentAnnotation is linked count', (done) => {
+      const group = {
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+        measureType: 'count',
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.currentLineItemQuantity$.subscribe((result) => {
+        expect(result).toBe(3);
+        done();
+      });
+    });
+  });
+
   describe('annotationType$', () => {
     it('should return current annotation Type', () => {
       const mockStore = TestBed.inject(Store);
@@ -234,59 +340,140 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('annotationLength$', () => {
-    it('should return current annotation length', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationLength) {
-          return of(25.12);
-        }
-        return EMPTY;
-      });
+    it('should return undefined when no group is selected', (done) => {
+      const group = undefined as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup,of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationLength$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
 
-      const emits = [];
-      subject.annotationLength$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(25.12);
+    [].forEach(groupType => it(`should return counted length with 2 decimals if group type is ${groupType}`, (done) => {
+      const group = {
+        annotations: [
+          { groupType },
+        ],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup,of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationLength$.subscribe((result) => {
+        expect(result).toBe(3);
+        done();
+      });
+    }));
+  });
+
+  describe('annotationLength$', () => {
+    [GROUP_TYPE.dimensionLine, GROUP_TYPE.connectedLine].forEach((groupType) =>
+      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, (done) => {
+        const group = {
+          annotations: [{ groupType }],
+        } as AnnotationGroup;
+        fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+        const subject = TestBed.inject(AnnotationsFacade);
+        subject.annotationLength$.subscribe((result) => {
+          expect(result).toEqual(12.35);
+          done();
+        });
+      })
+    );
+
+    it('if selected group is null, should return undefined', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationLength$.subscribe((result) => {
+        expect(result).toEqual(undefined);
+        done();
+      });
     });
   });
 
   describe('annotationCount$', () => {
-    it('should return current annotation count', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationCount) {
-          return of({ counted: 2, totalCount: 2 });
-        }
-        return EMPTY;
-      });
+    it('if selected group is takeoff, should return its counted count and total count', (done) => {
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+      const group = {
+        annotations: [],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.annotationCount$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual({ counted: 2, totalCount: 2 });
+      subject.annotationCount$.subscribe((result) => {
+        expect(result).toEqual({ counted: 3, totalCount: 4 });
+        done();
+      });
     });
+
+    it('if selected group is NOT takeoff, should return undefined', (done) => {
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(false);
+      const group = {
+        annotations: [],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationCount$.subscribe((result) => {
+        expect(result).toEqual(undefined);
+        done();
+      });
+    });
+
+    it('if selected group is null, should return undefined', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.annotationCount$.subscribe((result) => {
+        expect(result).toEqual(undefined);
+        done();
+      });
+    });
+  });
+
+  describe('selectedAnnotationSegmentsCount$', () => {
+    it('should return segments of a selected connected line', (done) => {
+      const group = {
+        annotations: [{ groupType: GROUP_TYPE.connectedLine }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
+        expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
+        done();
+      });
+    });
+
+    it('if selected group is null, should return 0', (done) => {
+      const group = null as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
+        expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
+        done();
+      });
+    })
   });
 
   describe('annotationSegmentsCount$', () => {
-    it('should return current annotation segments count', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationSegmentsCount) {
-          return of({ countedSegments: 2, totalCount: 2 });
-        }
-        return EMPTY;
-      });
+    it('should return undefined when no group is selected', (done) => {
+      const group = undefined as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup,of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.selectedAnnotationSegmentsCount$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual({ countedSegments: 2, totalCount: 2 });
+      subject.annotationLength$.subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
     });
   });
-
 
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {

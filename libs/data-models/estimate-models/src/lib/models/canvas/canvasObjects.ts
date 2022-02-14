@@ -72,6 +72,7 @@ export interface CanvasObject {
   y1?: number;
   y2?: number;
   multiPageId?: string;
+  subJobId?: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {
@@ -98,6 +99,7 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   arrowLine = 'arrow',
   calibrationLine = 'calibrationLine',
   connectedPolygon = 'connectedPolygon',
+  areaAnnotation = 'areaAnnotation',
   dimensionLine = 'dimensionLine',
   linkedView = 'linkedView',
   rectangleWorkspace = 'rectangleWorkspace',

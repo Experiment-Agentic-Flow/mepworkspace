@@ -76,7 +76,17 @@
     "previous": "Précédent",
     "save": "Enregistrer",
     "cancel": "Annuler",
+    "restoreToDefaults": "Restaurer les valeurs par défaut",
     "duplicateKeyValidationMessage": "Le raccourci est déjà attribué",
     "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Sélection de la bordure",
+    "showOutline": "Afficher la bordure",
+    "outlineColor": "Couleur de la bordure",
+    "strokeWidth": "Largeur de trait",
+    "strokeWidthPlaceholderText": "Entrer la largeur de trait",
+    "strokeWidthRequired": "Une largeur de trait est requise",
+    "strokeWidthValidation": "La largeur de trait doit être comprise entre 1 et 50"
   }
 }
