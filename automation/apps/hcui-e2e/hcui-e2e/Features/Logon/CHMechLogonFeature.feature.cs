@@ -86,14 +86,14 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CH Mech Logon to application")]
+        [Xunit.SkippableFactAttribute(DisplayName="01 CH Mech Logon to application")]
         [Xunit.TraitAttribute("FeatureTitle", "CHMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CH Mech Logon to application")]
-        public virtual void CHMechLogonToApplication()
+        [Xunit.TraitAttribute("Description", "01 CH Mech Logon to application")]
+        public virtual void _01CHMechLogonToApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CH Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("01 CH Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -124,14 +124,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CH Mech Signout and cancel")]
+        [Xunit.SkippableFactAttribute(DisplayName="02 CH Mech Signout and cancel")]
         [Xunit.TraitAttribute("FeatureTitle", "CHMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CH Mech Signout and cancel")]
-        public virtual void CHMechSignoutAndCancel()
+        [Xunit.TraitAttribute("Description", "02 CH Mech Signout and cancel")]
+        public virtual void _02CHMechSignoutAndCancel()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CH Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("02 CH Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 8
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -165,14 +165,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CH Mech Signout from application")]
+        [Xunit.SkippableFactAttribute(DisplayName="03 CH Mech Signout from application")]
         [Xunit.TraitAttribute("FeatureTitle", "CHMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CH Mech Signout from application")]
-        public virtual void CHMechSignoutFromApplication()
+        [Xunit.TraitAttribute("Description", "03 CH Mech Signout from application")]
+        public virtual void _03CHMechSignoutFromApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CH Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("03 CH Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 13
 this.ScenarioInitialize(scenarioInfo);
 #line hidden

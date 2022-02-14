@@ -18,21 +18,17 @@ namespace MEP.automation.authentication.Helper
 
     public void ClickCancelInSignoutPrompt()
     {
-      Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
       UserSettingsPage userSettingsPage = new UserSettingsPage(Driver);
       userSettingsPage.ClickSignOutButton();
       Thread.Sleep(500);
       userSettingsPage.ClickSignOutPromptCancelButton();
-      Thread.Sleep(500);
     }
     public void ClickSignOutInSignoutPrompt()
     {
-      Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
       UserSettingsPage userSettingsPage = new UserSettingsPage(Driver);
       userSettingsPage.ClickSignOutButton();
       Thread.Sleep(500);
       userSettingsPage.ClickSignOutPromptSignOutButton();
-      Thread.Sleep(5000);
     }
   }
 }

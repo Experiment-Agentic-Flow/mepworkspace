@@ -36,7 +36,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUSMech()
     {
       WebDriverUSMech = new ChromeDriver();
-      WebDriverUSMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUSMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUSMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUSMech.Manage().Window.Maximize();
   
@@ -55,7 +55,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUSElec()
     {
       WebDriverUSElec = new ChromeDriver();
-      WebDriverUSElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUSElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUSElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUSElec.Manage().Window.Maximize();
 
@@ -74,7 +74,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCAMech()
     {
       WebDriverCAMech = new ChromeDriver();
-      WebDriverCAMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCAMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCAMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCAMech.Manage().Window.Maximize();
 
@@ -93,7 +93,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCAElec()
     {
       WebDriverCAElec = new ChromeDriver();
-      WebDriverCAElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCAElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCAElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCAElec.Manage().Window.Maximize();
 
@@ -112,7 +112,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUKMech()
     {
       WebDriverUKMech = new ChromeDriver();
-      WebDriverUKMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(200);
+      WebDriverUKMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUKMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUKMech.Manage().Window.Maximize();
 
@@ -131,7 +131,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUKElec()
     {
       WebDriverUKElec = new ChromeDriver();
-      WebDriverUKElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUKElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUKElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUKElec.Manage().Window.Maximize();
 
@@ -150,7 +150,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCHMech()
     {
       WebDriverCHMech = new ChromeDriver();
-      WebDriverCHMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCHMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCHMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCHMech.Manage().Window.Maximize();
 
@@ -169,7 +169,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCHElec()
     {
       WebDriverCHElec = new ChromeDriver();
-      WebDriverCHElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCHElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCHElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCHElec.Manage().Window.Maximize();
 
