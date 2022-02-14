@@ -136,4 +136,16 @@ describe('LengthCountAssemblyComponent', () => {
 
     expect(countErrorDiv.innerText).toContain('translated-countZeroValidationMessage');
   });
+
+  it('should return undefined if the form does not have a length key', () => {
+    component.lengthCountForm = formBuilder.group({});
+
+    expect(component.length).toEqual(undefined);
+  });
+
+  it('should return undefined if the form does not have a count key', () => {
+    component.lengthCountForm = formBuilder.group({});
+
+    expect(component.count).toEqual(undefined);
+  });
 });

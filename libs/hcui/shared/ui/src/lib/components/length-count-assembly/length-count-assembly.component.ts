@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -7,6 +7,8 @@ import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/fo
   styleUrls: ['./length-count-assembly.component.scss']
 })
 export class LengthCountAssemblyComponent implements OnInit {
+
+  @Input() isImperialMeasurement: boolean;
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
