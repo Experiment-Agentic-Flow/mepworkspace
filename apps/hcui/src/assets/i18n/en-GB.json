@@ -1654,5 +1654,15 @@
     "sites": "Sites",
     "attachments": "Attachments",
     "projects": "Projects"
+  },
+  "assemblyDetails": {
+    "header": "Assembly Details",
+    "description": "Assembly Description",
+    "noItems": "No assembly items found",
+    "size": "Size",
+    "base": "Base",
+    "howMany": "How Many",
+    "howOften": "How Often",
+    "quantity": "Quantity"
   }
 }
