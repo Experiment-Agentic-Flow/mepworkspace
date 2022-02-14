@@ -520,11 +520,30 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             this.toggleQuotePanelVisible(true);
           }
         },
-        imageSrc: 'assets/images/send_quote.svg',
+        imageSrc: 'assets/images/send-quote.svg',
         tooltipText$: this.selectedRows$.asObservable().pipe(
           map((rows) => {
             return this.translocoService.translate(
               rows.length > 0 ? 'newSummary.sendQuote.sendForQuote' : 'newSummary.sendQuote.sendForQuoteDisabled'
+            );
+          })
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.stateService.isProcurementEnabled$.pipe(map((procurementFeature) => !procurementFeature)),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length > 0)),
+        id: 'summary-send-to-procurement',
+        itemClicked: () => {
+          //!MW!
+        },
+        imageSrc: 'assets/images/send-procurement.svg',
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0
+                ? 'newSummary.sendProcurement.sendToProcurementDisabled'
+                : 'newSummary.sendProcurement.sendToProcurement'
             );
           })
         ),
