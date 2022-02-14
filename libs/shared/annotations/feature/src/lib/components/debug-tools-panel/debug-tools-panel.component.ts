@@ -8,11 +8,13 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./debug-tools-panel.component.scss'],
 })
 export class DebugToolsPanelComponent {
-  takeoffId = 'debug-takeoffId';
   drawingId = 'debug-drawingId';
+  takeoffId = 'debug-takeoffId';
+  takeoffModes = ['Length', 'Count', 'Area'];
+  takeoffMode = this.takeoffModes[0];
 
   constructor(private stateService: StateService) {
-    stateService.selectedDrawing$.pipe(take(1)).subscribe(drawing => {
+    stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
       this.drawingId = drawing.id;
     });
   }
@@ -24,7 +26,7 @@ export class DebugToolsPanelComponent {
       action: 'addTakeoff',
       actionParams: {
         takeoffId: this.takeoffId,
-        takeoffMode: 'Length',
+        takeoffMode: this.takeoffMode,
         drawingId: this.drawingId,
         systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
         systemName: 'No System',
