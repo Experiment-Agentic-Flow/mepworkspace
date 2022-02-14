@@ -11,7 +11,6 @@ export interface ProjectsState {
   selectedProjectId: string;
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
-  myDistributors: MyDistributor[];
 }
 
 export interface ProjectsPartialState {
@@ -24,7 +23,6 @@ export const initialState: ProjectsState = {
   selectedProjectId: undefined,
   connectLicenseId: '',
   selectedProjectUsers: undefined,
-  myDistributors: [],
 };
 
 export const reducer = createReducer(
