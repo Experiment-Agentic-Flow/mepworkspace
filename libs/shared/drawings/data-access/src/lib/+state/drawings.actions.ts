@@ -10,6 +10,7 @@ import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
+  DrawingEffectsInit = '[Drawings] Init',
   LoadDrawings = '[Drawings] Load Drawings',
   BeginConversion = '[Drawings] Begin Conversion',
   BeginConversionError = '[Drawings] Begin Conversion Error',
