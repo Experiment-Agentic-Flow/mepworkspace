@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { map, take } from 'rxjs/operators';
@@ -10,7 +12,11 @@ import { NotificationMessage } from './models/notification-message';
   providedIn: 'root',
 })
 export class NotificationsHandler {
-  constructor(private estimatesFacade: EstimatesFacade) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private estimatesFacade: EstimatesFacade,
+    private toolsProvider: ToolsProvider
+  ) {}
 
   handle(message: NotificationMessage) {
     switch (message.action) {
@@ -32,13 +38,27 @@ export class NotificationsHandler {
   }
 
   private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
-    console.warn('addTakeoff handler not implemented', {
-      takeoffId,
-      takeoffMode,
-      drawingId,
-      layerId,
-      layerName,
-    });
+    const tool = this.getToolByTakeoffMode(takeoffMode);
+    tool.tool.takeoffId = takeoffId;
+
+    this.annotationsFacade.setActiveCanvasCommand(tool);
+  }
+
+  private getToolByTakeoffMode(takeoffMode) {
+    switch (takeoffMode) {
+      case 'Length': {
+        return this.toolsProvider.connectedLine;
+      }
+      case 'Count': {
+        return this.toolsProvider.pointGroup;
+      }
+      // case 'Area': {
+      //   return this.toolsProvider.area;
+      // }
+      default: {
+        throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
+      }
+    }
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
