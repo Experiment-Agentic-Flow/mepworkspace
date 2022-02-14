@@ -73,6 +73,7 @@ describe('Shared annotations feature transloco scope', () => {
       "compareButton",
       "cancelButton",
       "manualAlignButton",
+      "manualAlignAgainButton",
       "copyAllAnnotationsButton",
       "drawingCompareSelectionHint",
       "name",
@@ -80,7 +81,8 @@ describe('Shared annotations feature transloco scope', () => {
       "uploaded",
       "noDrawings",
       "noScaleSet",
-      "autoAlignSuccessToastMsg"
+      "autoAlignSuccessToastMsg",
+      "manualAlignSuccessToastMsg"
     ];
 
     it('should check translation strings for en-US', async () => {

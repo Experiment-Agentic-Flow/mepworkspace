@@ -33,10 +33,10 @@ import { MultiPageRunToastComponent } from './components/multi-page-run-toast/mu
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { AutoAlignCompleteToastComponent } from './components/auto-align-complete-toast/auto-align-complete-toast.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { ManualAlignToastComponent } from './components/manual-align-toast/manual-align-toast.component';
 import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
+import { AlignmentSuccessToastComponent } from './components/alignment-success-toast/alignment-success-toast.component';
 
 @NgModule({
   imports: [
@@ -78,7 +78,7 @@ import { AnnotationSplitToastComponent } from './components/annotation-split-toa
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
-    AutoAlignCompleteToastComponent,
+    AlignmentSuccessToastComponent,
     CompareDrawingsBaseComponent,
     MultiPageRunToastComponent,
     DebugToolsPanelComponent,

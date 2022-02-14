@@ -38,14 +38,28 @@ describe('NotificationEffects', () => {
     });
   });
 
-  describe('constructor', () => {
-    it('should initialize notificationsSender to dispatch "sendMessage" actions', () => {
+  describe('connected$', () => {
+    it('should send connectionReady on SIGNALR_CONNECTED and initialize notifications sender once', () => {
       const store = TestBed.inject(Store);
       const dispatch = spyOn(store, 'dispatch');
 
+      actions$ = hot('-a-b-|', { a: createAction(SIGNALR_CONNECTED), b: createAction(SIGNALR_CONNECTED) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
-      expect(notificationsSender.initialize).toHaveBeenCalled();
+      expect(notificationEffects.connected$).toBeObservable(
+        hot('-a-b-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.connectionReady,
+            actionParams: {},
+          }),
+          b: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.connectionReady,
+            actionParams: {},
+          }),
+        })
+      );
+
+      expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
 
       const sendMessage = (notificationsSender.initialize as jasmine.Spy).calls.mostRecent().args[0];
       const message: NotificationMessage = {
@@ -57,23 +71,6 @@ describe('NotificationEffects', () => {
         NotificationsActions.sendMessage({
           action: NOTIFICATION_COMMANDS.deleteMeasurement,
           actionParams: { measurementId: 'test-groupId' },
-        })
-      );
-    });
-  });
-
-  describe('connected$', () => {
-    it('should send connectionReady on SIGNALR_CONNECTED', () => {
-      actions$ = hot('-a-|', { a: createAction(SIGNALR_CONNECTED) });
-
-      notificationEffects = TestBed.inject(NotificationEffects);
-
-      expect(notificationEffects.connected$).toBeObservable(
-        hot('-a-|', {
-          a: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.connectionReady,
-            actionParams: {},
-          }),
         })
       );
     });
