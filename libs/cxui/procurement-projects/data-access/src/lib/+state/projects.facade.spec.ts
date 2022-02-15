@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { BomModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of, EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import * as ProjectsActions from './projects.actions';
 import { CxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { myProjectsQuery } from './projects.selectors';
-import * as ProjectsActions from './projects.actions';
 
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
@@ -59,6 +60,52 @@ describe('ProjectsFacade', () => {
       subject.loadProjectDistributors([]);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjectDistributors([]));
+    });
+  });
+  describe('boms', () => {
+    it('should dispatch an action to load boms', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(CxuiProjectsFacade);
+
+      subject.loadBoms();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadBoms());
+    });
+
+    it('should return list of boms', () => {
+      const bomList: BomModel[] = [
+        {
+          bomName: 'test BOM',
+          bomDescription: 'Description of the test BOM',
+          sourceType: 'Estimation MEP',
+          createDate: new Date(),
+          createdBy: 'John',
+          lastUpdatedDate: new Date(),
+          projectId: null,
+        },
+        {
+          bomName: 'BOM 1234',
+          bomDescription: 'wonderful serenity',
+          sourceType: 'Estimation MEP',
+          createDate: new Date(),
+          createdBy: 'Caroline',
+          lastUpdatedDate: new Date(),
+          projectId: null,
+        },
+      ];
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === myProjectsQuery.getBoms) {
+          return of(bomList);
+        }
+        return EMPTY;
+      });
+      const facade = new CxuiProjectsFacade(store);
+      let expectedBoms = [];
+
+      facade.boms$.subscribe((boms) => (expectedBoms = boms));
+
+      expect(expectedBoms).toEqual(bomList);
     });
   });
 });
