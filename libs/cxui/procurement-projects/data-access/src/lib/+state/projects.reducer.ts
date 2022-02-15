@@ -2,7 +2,7 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import {
   initialState,
   ProjectsState,
-  reducer as sharedProjectsReducer,
+  reducer as sharedProjectsReducer
 } from '@hcworkspace/shared/projects/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProjectsActionTypes from './projects.actions';
@@ -27,6 +27,10 @@ const projectsReducer = createReducer(
   on(ProjectsActionTypes.loadProjectDistributors, (state, action) => ({
     ...state,
     myDistributors: action.distributors,
+  })),
+  on(ProjectsActionTypes.deleteProjectDistributor, (state, action) => ({
+    ...state,
+    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   }))
 );
 

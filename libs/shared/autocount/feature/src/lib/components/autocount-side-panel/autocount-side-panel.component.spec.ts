@@ -450,7 +450,8 @@ describe('AutocountSidePanelComponent', () => {
         expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
 
-      it(`should call cropImageService for pattern data URL generation`, fakeAsync(() => {
+      it(`should call cropImageService for pattern data URL generation with active drawing rotation`, fakeAsync(() => {
+        stateService.activeDrawing$ = of({ pngPath: 'test-Url', rotation: 90 } as Drawing);
         const searchResult = {
           searchId: 'searchId:1',
           url: 'test-Url',
@@ -467,7 +468,28 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined);
+        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
+      }));
+
+      it(`should not call cropImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
+        stateService.activeDrawing$ = of({ pngPath: 'test-path', rotation: 90 } as Drawing);
+        const searchResult = {
+          searchId: 'searchId:1',
+          url: 'test-Url',
+          width: 10,
+          height: 11,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        } as SearchResult;
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+
+        initComponent();
+        flush();
+
+        expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
     });
   });
@@ -520,7 +542,6 @@ describe('AutocountSidePanelComponent', () => {
 
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({ searchId: searchResult.searchId });
     }));
-
   });
 
   describe('deleteSearchResult()', () => {
@@ -702,7 +723,7 @@ describe('AutocountSidePanelComponent', () => {
       expect(showAutoCountSearchResultSpy).not.toHaveBeenCalled();
       expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
     });
-  
+
     it('should emit onShowSearchResult', fakeAsync(() => {
       const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
 
