@@ -8,6 +8,14 @@ let jasmineReporters = require('/usr/lib/node_modules/jasmine-reporters');
 
 exports.config = {
   allScriptsTimeout: 30000,
+
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  // PLEASE DO NOT DELETE
+  suites: {
+    Integration: './src/integration/*.e2e-spec.ts',
+  },
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
   SELENIUM_PROMISE_MANAGER: false,
   capabilities: {
     browserName: 'chrome',
