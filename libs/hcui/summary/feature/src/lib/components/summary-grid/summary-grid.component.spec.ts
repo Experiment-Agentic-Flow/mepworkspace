@@ -1346,7 +1346,7 @@ describe('SummaryGridComponent', () => {
     });
 
     [
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: false },
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: true },
       { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
       { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
       { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: false },
