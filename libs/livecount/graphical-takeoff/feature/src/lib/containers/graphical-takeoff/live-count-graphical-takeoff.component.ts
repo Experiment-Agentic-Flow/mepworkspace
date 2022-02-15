@@ -9,16 +9,15 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'mep-lc-graphical-takeoff',
   templateUrl: './live-count-graphical-takeoff.component.html',
-  styleUrls: ['./live-count-graphical-takeoff.component.scss']
+  styleUrls: ['./live-count-graphical-takeoff.component.scss'],
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
-
   readonly unsubscribe = new Subject();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
 
   constructor(
-    private stateService: StateService,    
+    private stateService: StateService,
     private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade
   ) {}
@@ -27,30 +26,26 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.cancelCurrentTakeoff();
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK, data: any}) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK.endRunCallBack:
-        this.saveLinkedAnnotationObjects(e.data);
+      case CANVAS_CALLBACK.endRunCallBack: {
+        this.saveAnnotationGroup(e.data);
         break;
-      case CANVAS_CALLBACK.saveAnnotationGroupsCallBack:
+      }
+      case CANVAS_CALLBACK.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
           this.annotationsFacade.saveAnnotationGroups(e.data);
         }
-      // TODO: Implement cancelRun in LiveCount graphical takeoff  
-      // case CANVAS_CALLBACK.cancelRunCallBack:
-      //   this.cancelRun();
-      //   break;
+        break;
+      }
     }
   }
 
-  updateAnnotationGroup({ annotationGroup, quantity }) {
-    // This updateAnnotationGroup is emitted up with new quantity for LINKED annotations
-    // For now this is just saving the annotations and not doing anything to link them
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  updateAnnotationGroup({ annotationGroup }) {
+    this.saveAnnotationGroup(annotationGroup);
   }
 
-  saveLinkedAnnotationObjects(annotationGroup: AnnotationGroup) {
-    annotationGroup.estimateLineItemId = annotationGroup.annotations[0]?.takeoffId;
+  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
@@ -69,5 +64,4 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
-
 }

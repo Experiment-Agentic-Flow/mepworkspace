@@ -10,7 +10,7 @@ import { AnnotationsConstants } from '../config/annotation-constants';
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationObjectInfo {  
+export class AnnotationObjectInfo {
 
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
@@ -31,12 +31,16 @@ export class AnnotationObjectInfo {
   isLinked(obj: Annotation) {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
-  
+
+  isMultiPageRun(obj: AnnotationGroup) {
+    return obj?.multiPageId ? true : false;
+  }
+
   private isPotentialCount(annotation: Annotation): boolean {
     const potentialCountGroupTypes = [
       AnnotationsConstants.GROUP_TYPE.pointGroup,
       AnnotationsConstants.GROUP_TYPE.searchResults,
-    ];  
+    ];
     return potentialCountGroupTypes.includes(annotation.groupType);
   }
 
@@ -103,12 +107,12 @@ export class AnnotationObjectInfo {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
-    
+
     if (this.haveMultipageLink(group)) {
       return false;
     }
 
-    switch(obj.groupType.toLowerCase()) {
+    switch (obj.groupType.toLowerCase()) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
         // Prevent split on first or last points in length run
         if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
@@ -142,7 +146,7 @@ export class AnnotationObjectInfo {
     const allowedTypes = [
       AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
       AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(), 
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
     ];
 
     return group.every(obj => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
@@ -154,7 +158,7 @@ export class AnnotationObjectInfo {
   getAbsoluteCoords(obj: any) {
     let left = 0;
     let top = 0;
-    
+
     if (obj) {
       const offset = this.getAbsoluteCoordsOffset(obj);
       left = obj.left + offset.left;
