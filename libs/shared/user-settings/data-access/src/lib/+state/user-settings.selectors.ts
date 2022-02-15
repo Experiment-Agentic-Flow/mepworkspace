@@ -21,6 +21,8 @@ export const getRenderSettings = createSelector(getPerformanceSettings, (perform
   return performanceSettings as CanvasRenderSettings;
 });
 
+export const getKeyboardShortcuts = createSelector(getUserSettings, (state) => state.keyboardShortcuts);
+
 export const userSettingsQuery = {
   getIsUserSettingsLoaded,
   getUserSettings,
@@ -28,4 +30,5 @@ export const userSettingsQuery = {
   getPolarSettings,
   getPerformanceSettings,
   getRenderSettings,
+  getKeyboardShortcuts
 };

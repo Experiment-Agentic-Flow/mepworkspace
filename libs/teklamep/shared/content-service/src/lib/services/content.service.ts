@@ -121,7 +121,7 @@ export class ContentService implements IContentService {
   /**
    * Get the component based on trimble id
    * @param id component id
-   * @returns 
+   * @returns
    */
   getProductById(id: string): Observable<any> {
     return this.helpers.httpGet(this.helpers.getComponentUrl(id));
@@ -163,7 +163,11 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-    const bodyParameters = this.helpers.createViewBodyParameters(bodyFilters);
+    const providerBodyFilter: ViewBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
   }
 

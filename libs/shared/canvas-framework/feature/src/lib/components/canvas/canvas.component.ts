@@ -131,6 +131,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+      subJobId: this.userSettings ? this.userSettings.subJobId : ''
       };
 
     this.canvasManager.init(this.options);

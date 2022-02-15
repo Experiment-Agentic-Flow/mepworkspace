@@ -1,4 +1,3 @@
-import { Subject } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
@@ -14,7 +13,6 @@ import * as $ from 'jquery';
 })
 export class BomListGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
-  readonly unsubscribe = new Subject();
 
   constructor(private gridConfig: BomListGridConfig, private translocoService: TranslocoService) {}
 
@@ -37,10 +35,6 @@ export class BomListGridComponent implements OnInit {
 
   setupDatasource(): void {
     this.gridOptions.dataSource = [];
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
   }
 
   private addNoDataText(event: any) {

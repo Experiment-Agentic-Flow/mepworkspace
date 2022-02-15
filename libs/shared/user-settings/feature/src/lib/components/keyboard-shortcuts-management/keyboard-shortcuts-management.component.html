@@ -1,0 +1,28 @@
+<div *transloco="let t; read: 'settings.keyboardShortcutsSettings'">
+  <div class="container">
+    <div class="keyboard-shortcuts" *ngFor="let keybinding of keybindings; let i = index">
+      <span class="theme-input-label shortcut-label"> {{t(keybinding.id)}}</span>
+      <div class="shortcuts form-control theme-input" (keydown)="onFormControlKeydown($event, keybinding.id)"
+        tabIndex="0">
+        <span class="shortcut-content"
+          *ngFor="let valueKey of keybinding.valueKeys">{{getControlValue(valueKey)}}</span>
+      </div>
+      <div>
+        <em *ngIf="isKeysEdited(keybinding.id) && isKeyValid(keybinding.id)"
+          class="previous-shortcut">{{t('previous')}}:
+          {{keybinding.value}}</em>
+        <span class="input-error-message" *ngIf="!isKeyValid(keybinding.id)">{{invalidKeys.get(keybinding.id)}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons-section">
+    <button class="t-button ghost-button" (click)="restoreToDefaults()">{{t('restoreToDefaults')}}</button>
+    <button class="btn btn-secondary" (click)="cancel()">
+      {{t('cancel')}}
+    </button>
+    <button class="btn btn-primary" (click)="save()">
+      {{t('save')}}
+    </button>
+    </div>
+</div>
