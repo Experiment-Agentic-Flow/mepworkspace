@@ -61,7 +61,7 @@ describe('MyDistributorsMenuService', () => {
     { region: 'CA', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: false, expected: false },
     { region: 'CA', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: true, expected: false },
     { region: 'UK', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
-    { region: 'UK', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: true },
+    { region: 'UK', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: false },
     { region: 'CH', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
     { region: 'CH', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: false },
   ].forEach((testCase) =>

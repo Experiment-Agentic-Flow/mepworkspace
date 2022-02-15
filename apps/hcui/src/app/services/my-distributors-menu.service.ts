@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Injectable, OnDestroy } from '@angular/core';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from '../menu/menu-definition';
 import { CompanySettingsService } from '@hcworkspace/application-settings';
@@ -9,7 +9,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
-export class MyDistributorsMenuService {
+export class MyDistributorsMenuService implements OnDestroy {
+  unsubscribe$ = new Subject();
   distributorManagement$: Observable<Menu[]>;
 
   constructor(
@@ -25,15 +26,15 @@ export class MyDistributorsMenuService {
         const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
         switch (viewTypeIndustry) {
           case ContentViewType.NAElectrical:
-          case ContentViewType.UK:
             return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
-
+          case ContentViewType.UK:          
           case ContentViewType.NAMechanical:
           case ContentViewType.Swiss:
           default:
             return [];
         }
-      })
+      }),
+      takeUntil(this.unsubscribe$)
     );
   }
 
@@ -51,5 +52,9 @@ export class MyDistributorsMenuService {
       case 'CH':
         return ContentViewType.Swiss;
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
