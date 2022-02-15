@@ -11,7 +11,7 @@ const getApprovedDistributors = createSelector(getMyDistributors, (distributors)
 );
 const getBoms = createSelector(getProjectsState, (state) => state.boms);
 
-export const myProjectsQuery = {
+export const projectsQuery  = {
   getMyDistributors,
   getApprovedDistributors,
   getBoms,

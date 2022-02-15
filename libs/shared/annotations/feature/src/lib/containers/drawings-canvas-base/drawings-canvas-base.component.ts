@@ -140,7 +140,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   /*Canvas*/
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK, data: any }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
@@ -879,7 +879,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.pngPath;
-        this.autoCountSearchPopupComponent.init(url, event.data);
+        this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
       case CANVAS_CALLBACK.addersOrElevationsModeCallback:
@@ -1015,7 +1015,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, data: this.getAnnotationObjectsAsAnnotationGroup(objects) });
+        this.canvasCallback.emit({
+          name: CANVAS_CALLBACK.endRunCallBack,
+          data: this.getAnnotationObjectsAsAnnotationGroup(objects),
+        });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1047,52 +1050,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private getAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[]
   ): AnnotationGroup {
-    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
+    const partialGroup = this.annotationSerializer.groupObjects(objects);
     const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
-    let annotationGroup;
+    let annotationGroup: AnnotationGroup;
 
     if (existingGroup) {
       const groupClone = _.cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
         ...partialGroup,
-      } as AnnotationGroup;
+      };
     } else {
       annotationGroup = {
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
-        measureType: null,
-        estimateLineItemId: null,
-        multiPageId: objects[0].multiPageId || null,
-        subJobId: this.selectedSubJob?.id || null,
+        estimateLineItemId: objects[0].takeoffId,
+        multiPageId: objects[0].multiPageId,
+        subJobId: this.selectedSubJob?.id,
         ...partialGroup,
       } as AnnotationGroup;
     }
 
     return annotationGroup;
-  }
-
-  private getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(
-    objects: (Annotation & { rawShape: string })[],
-    groupCount: { countedLength: number; countedCount: number }
-  ): { annotationGroup: AnnotationGroup; quantity: number } {
-    const estimateLineItemId = objects[0].takeoffId;
-    const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
-    if (!existingGroup) {
-      return;
-    }
-
-    const groupClone = _.cloneDeep(existingGroup);
-    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
-    const annotationGroup = {
-      ...groupClone,
-      ...partialGroup,
-    };
-
-    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
-
-    return { annotationGroup: annotationGroup, quantity: quantity };
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
@@ -1104,14 +1084,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ) {
-    const group = this.getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(objects, groupCount);
-
-    if (!group) {
+    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+    if (!annotationGroup) {
       return;
     }
 
-    const annotationGroup = group.annotationGroup;
-    const quantity = group.quantity;
+    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
 
     this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
   }
@@ -1441,7 +1419,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.resetActiveTool();
     }
     this.stateService.setSelectedSearchId(subSearchId || searchId);
-    this.autoCountSearchResultComponent.init(searchId, subSearchId);
+    this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.isAutoCountSearchResultVisibleSubject.next(true);
   }
 
@@ -1540,24 +1518,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
   }
 
-  toggleHoverPanel(event) {
-    this.displayHoverPanel = event.display;
+  private toggleHoverPanel(event) {
+    this.displayHoverPanel = false;
+    this.hoverInfo = null;
 
     if (event.display) {
-      const selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+      this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+        const hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+        const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
+        hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
 
-      this.drawingsFacade.allDrawings$
-        .pipe(take(1))
-        .subscribe((drawings) => {
-          const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
-          selection.multiDrawingLink.linkDrawingName = drawing.name;
-        });
-
-      this.hoverInfo = selection;
-      this.hoverPanelPosition.left = event.coords.x + 'px';
-      this.hoverPanelPosition.top = event.coords.y + 'px';
-    } else {
-      this.hoverInfo = null;
+        this.displayHoverPanel = true;
+        this.hoverInfo = hoverInfo;
+        this.hoverPanelPosition.left = event.coords.x + 'px';
+        this.hoverPanelPosition.top = event.coords.y + 'px';
+      });
     }
   }
 

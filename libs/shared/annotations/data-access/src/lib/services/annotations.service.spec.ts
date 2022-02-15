@@ -159,4 +159,21 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('getMultiPageRunProperties', () => {
+    it('should call the annotations service with the estimateId and multiPageId to get its properties', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const estimateId ='estimate-id';
+      const multiPageId ='multiPageId-id';
+      subject.getMultiPageRunProperties(estimateId, multiPageId).subscribe();
+
+      const req = httpTestingController.expectOne(uri + `/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
 });

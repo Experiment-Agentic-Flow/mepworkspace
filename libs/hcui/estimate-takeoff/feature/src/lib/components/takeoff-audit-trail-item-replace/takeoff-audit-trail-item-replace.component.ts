@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -25,6 +26,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() isReplaceOnCustomItem = false;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
@@ -81,7 +83,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
-    
+
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
@@ -99,7 +101,10 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
     this.numberOfLineItems$ = this.estimateItemService
       .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
-      .pipe(map((numberOfLineItems) => numberOfLineItems - 1));
+      .pipe(
+        map((numberOfLineItems) => numberOfLineItems - 1),
+        filter((numberOfLineItems) => numberOfLineItems > 0 )
+      );
   }
 
   get toolbarOptions() {
@@ -164,7 +169,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onReplaceItemClicked() {
     const requestData = {
-      isReplaceAllEnabled: this.isReplaceAllEnabled,
+      isReplaceAllEnabled: this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled,
       itemId: this.itemToReplace.itemId,
       itemToReplaceId: this.itemToReplace.id,
       sizeString: this.itemToReplace.sizeString,
