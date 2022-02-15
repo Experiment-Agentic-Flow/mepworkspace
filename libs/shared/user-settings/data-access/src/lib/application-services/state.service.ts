@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
 
 export abstract class StateService {
-  abstract loadScales();
+  abstract defaultKeyboardShortcuts$: Observable<any>;
 }

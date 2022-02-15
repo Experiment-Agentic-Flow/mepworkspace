@@ -1,17 +1,31 @@
 import { Injectable } from "@angular/core";
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { Store } from "@ngrx/store";
-import { AnnotationsPartialState } from "./annotations.reducer";
-import * as AnnotationActions from './annotations.actions';
-import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup, AnnotationGroupSaveObject, Annotation } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
+import { map } from "rxjs/operators";
+import * as AnnotationActions from './annotations.actions';
+import { AnnotationsPartialState } from "./annotations.reducer";
+import { annotationsQuery } from "./annotations.selectors";
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
 export class AnnotationsFacade {
-
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
-  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentLineItemQuantity);
+  annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+    map((group) => {
+      if (!group?.estimateLineItemId || !group.annotations) {
+        return undefined;
+      }
+
+      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
+
+      const isLengthBased = group.measureType === 'length';
+      return isLengthBased ? countedLength : countedCount;
+    })
+  );
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
@@ -21,9 +35,50 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
-  annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
-  annotationCount$ = this.store.select(annotationsQuery.getAnnotationCount);
-  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
+  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return detail.properties?.totalLength;
+      } else {
+        const groupType = group?.annotations[0].groupType;
+        if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
+          const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return parseFloat(countedLength.toFixed(2));
+        }
+      }
+    })
+  );
+  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return detail.properties?.countDetail;
+      } else {
+        if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
+          const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return {
+            counted: countedCount,
+            totalCount,
+          };
+        }
+      }
+    })
+  );
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return { countedSegments: detail.properties?.segmentDetail.counted, totalCount: detail.properties?.segmentDetail.totalCount };
+      } else {
+        if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+          const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return { countedSegments, totalCount: totalSegments };
+        }
+      }
+      return { countedSegments: 0, totalCount: 0 };
+    })
+  );
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
@@ -37,7 +92,11 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
 
-  constructor(private store: Store<AnnotationsPartialState>) { }
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private store: Store<AnnotationsPartialState>
+  ) { }
 
   createAnnotationGroup(payload: any) {
     if (payload) {
@@ -112,19 +171,19 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
 
-  selectedAnnotationStyleChanged(styleId: string){
+  selectedAnnotationStyleChanged(styleId: string) {
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 
-  setSelectedAnnotationIds(annotationIds: string[]){
+  setSelectedAnnotationIds(annotationIds: string[]) {
     this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
   }
 
-  clearSelectedAnnotationIds(){
+  clearSelectedAnnotationIds() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
   }
 
-  includeInCount(counted: boolean){
+  includeInCount(counted: boolean) {
     this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
 
@@ -143,7 +202,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 
-  selectedAnnotationLayerChanged(layerId: string){
+  selectedAnnotationLayerChanged(layerId: string) {
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
   }
 

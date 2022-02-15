@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ToastNotificationComponent } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
 import { ManualAlignToastComponent } from './manual-align-toast.component';
 
 describe('ManualAlignToastComponent', () => {
@@ -8,7 +11,11 @@ describe('ManualAlignToastComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManualAlignToastComponent ]
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [ ManualAlignToastComponent, MockComponent(ToastNotificationComponent) ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     })
     .compileComponents();
   });
@@ -36,6 +43,14 @@ describe('ManualAlignToastComponent', () => {
       const activateSpy = spyOn(component.activateStep2, 'emit');
       component.onActivateStep2();
       expect(activateSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onManualAlignmentComplete', () => {
+    it('should emit a manualAlignmentComplete event', () => {
+      const runSpy = spyOn(component.manualAlignmentComplete, 'emit');
+      component.onManualAlignmentComplete();
+      expect(runSpy).toHaveBeenCalled();
     });
   });
 });

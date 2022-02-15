@@ -1,6 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 .distributor-pricing-container {
+  position: relative;
   height: 100%;
   .content {
     height: calc(100vh - 149px);
