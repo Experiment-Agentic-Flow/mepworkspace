@@ -179,4 +179,35 @@ describe('KeyboardShortcutsManagementComponent', () => {
             expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
         });
     });
+
+    describe('eventKeyToUserKey', function () {
+        [
+            { event: '~', expected: '`' },
+            { event: '!', expected: '1' },
+            { event: '@', expected: '2' },
+            { event: '#', expected: '3' },
+            { event: '$', expected: '4' },
+            { event: '%', expected: '5' },
+            { event: '^', expected: '6' },
+            { event: '&', expected: '7' },
+            { event: '*', expected: '8' },
+            { event: '(', expected: '9' },
+            { event: ')', expected: '0' },
+            { event: '_', expected: '-' },
+            { event: '+', expected: '=' },
+            { event: '{', expected: '[' },
+            { event: '}', expected: ']' },
+            { event: ':', expected: ';' },
+            { event: '"', expected: '\'' },
+            { event: '|', expected: '\\' },
+            { event: '<', expected: ',' },
+            { event: '>', expected: '.' },
+            { event: '?', expected: '/' },
+            { event: ' ', expected: 'Space' }
+        ].forEach(testCase => it(`should convert ${JSON.stringify(testCase.event)} event into ${JSON.stringify(testCase.expected)}`, function () {
+            const result = component.eventKeyToUserKey(testCase.event);
+
+            expect(result).toEqual(testCase.expected);
+        }));
+    });
 });

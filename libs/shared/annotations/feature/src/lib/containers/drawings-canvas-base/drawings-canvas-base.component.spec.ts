@@ -279,7 +279,21 @@ describe('DrawingsCanvasBaseComponent', () => {
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches'),
       updateCounts: jasmine.createSpy('updateCounts'),
       isCountedUpdated$: of(),
-      activeDrawingSearches$: of([])
+      activeDrawingSearches$: of([]),
+      keyboardShortcuts$: of({
+        [KEY_BINDING_ACTION.pan]: 'p',
+        [KEY_BINDING_ACTION.select]: 's',
+        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.length]: 'l',
+        [KEY_BINDING_ACTION.polygon]: 'a',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'shift',
+        [KEY_BINDING_ACTION.polar]: 'ctrl',
+        [KEY_BINDING_ACTION.undo]: 'esc',
+        [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+        [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+      })
     };
 
     scalesService = <any>{
@@ -1792,7 +1806,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
-          pngPath: 'test-url'
+          pngPath: 'test-url',
+          rotation: 90
         } as Drawing;
         const area: PatternSearchArea = {
           patternHeight: 5,
@@ -1810,7 +1825,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { ...area },
         });
 
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
       });
 
       it('should display autocount search popup for the active drawing', (done) => {
@@ -3678,10 +3693,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should initialize search result dialog', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
+        component.activeDrawing.rotation = 90;
 
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId'});
 
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId');
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId', 90);
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {

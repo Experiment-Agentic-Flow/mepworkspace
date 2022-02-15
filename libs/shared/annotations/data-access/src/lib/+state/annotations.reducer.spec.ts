@@ -18,8 +18,8 @@ describe('Annotations Reducer', () => {
     it('should create a new annotation group in the state', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
         id: '111',
-        annotations:[],
-        drawingId:'222',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
@@ -114,10 +114,10 @@ describe('Annotations Reducer', () => {
       };
 
       initialState.currentAnnotation = {
-        id:'999',
+        id: '999',
         drawingId: '111',
         estimateId: '222',
-        estimateLineItemId:'333',
+        estimateLineItemId: '333',
         measureType: 'count',
         annotations: [mockPayload]
       }
@@ -132,8 +132,8 @@ describe('Annotations Reducer', () => {
     it('should set annotationGroups in state if loadDrawingAnnotationsSuccess action is executed', () => {
       const mockNewAnnotationGroup: AnnotationGroup[] = [{
         id: '111',
-        annotations:[],
-        drawingId:'222',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count'
@@ -150,8 +150,8 @@ describe('Annotations Reducer', () => {
     it('should set the saved annotation in annotationGroups', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
         id: '111',
-        annotations:[],
-        drawingId:'222',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count'
@@ -168,7 +168,7 @@ describe('Annotations Reducer', () => {
 
   describe('deleteAnnotationGroupByEstimateLineItemId', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true};
+      const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemId('payload');
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -179,7 +179,7 @@ describe('Annotations Reducer', () => {
 
   describe('deleteAnnotationGroupByEstimateLineItemIdError', () => {
     it('should set isAnnotationGroupError to true and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true};
+      const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemIdError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -190,18 +190,19 @@ describe('Annotations Reducer', () => {
   describe('deleteAnnotationGroupByEstimateLineItemIdSuccess', () => {
     it('should remove the deleted annotation group with the passed in id when deleteAnnotationGroupByEstimateLineItemIdSuccess action is executed', () => {
 
-      const state = {...initialState, annotationGroups: [{
+      const state = {
+        ...initialState, annotationGroups: [{
           id: '111',
-          annotations:[],
-          drawingId:'222',
+          annotations: [],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
           measureType: 'count',
         },
         {
           id: '156',
-          annotations:[],
-          drawingId:'222',
+          annotations: [],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
           measureType: 'count',
@@ -215,8 +216,8 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([{
         id: '111',
-        annotations:[],
-        drawingId:'222',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count'
@@ -228,7 +229,7 @@ describe('Annotations Reducer', () => {
 
   describe('deleteAnnotationGroupById', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true};
+      const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupById('payload');
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -239,7 +240,7 @@ describe('Annotations Reducer', () => {
 
   describe('deleteAnnotationGroupByIdError', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true};
+      const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupByIdError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -251,24 +252,25 @@ describe('Annotations Reducer', () => {
   describe('deleteAnnotationGroupByIdSuccess', () => {
     it('should remove the deleted annotation group with the passed in group id when deleteAnnotationGroupByIdSuccess action is executed', () => {
 
-      const state = {...initialState, annotationGroups: [{
-        id: '111',
-        annotations:[],
-        drawingId:'222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-        measureType: 'count',
-      },
-      {
-        id: '156',
-        annotations:[],
-        drawingId:'222',
-        estimateId: '333',
-        estimateLineItemId: '123456',
-        measureType: 'count'
-      }],
-      isAnnotationGroupDeleted: false
-    };
+      const state = {
+        ...initialState, annotationGroups: [{
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          measureType: 'count',
+        },
+        {
+          id: '156',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '123456',
+          measureType: 'count'
+        }],
+        isAnnotationGroupDeleted: false
+      };
 
 
       const action = annotationsActions.deleteAnnotationGroupByIdSuccess("111");
@@ -277,8 +279,8 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual([
         {
           id: '156',
-          annotations:[],
-          drawingId:'222',
+          annotations: [],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
           measureType: 'count'
@@ -293,8 +295,8 @@ describe('Annotations Reducer', () => {
     it('should add a new non-takeoff annotation group in annotationGroups', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
         id: '111',
-        annotations:[],
-        drawingId:'222',
+        annotations: [],
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
         measureType: null
@@ -314,22 +316,24 @@ describe('Annotations Reducer', () => {
         id: 'g1',
         annotations: <any>[
           { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
-          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242 },
           { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
         ],
-        drawingId:'222',
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
         measureType: null
       }
 
-      const state = <any>{...initialState, annotationGroups: [
-        {
-          ...mockNewAnnotationGroup,
-          annotations: [ { id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
-        },
-        { ...mockNewAnnotationGroup, id: 'g2' },
-      ]};
+      const state = <any>{
+        ...initialState, annotationGroups: [
+          {
+            ...mockNewAnnotationGroup,
+            annotations: [{ id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 }],
+          },
+          { ...mockNewAnnotationGroup, id: 'g2' },
+        ]
+      };
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -365,8 +369,8 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: '111',
-            annotations:[],
-            drawingId:'222',
+            annotations: [],
+            drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
             measureType: null
@@ -377,8 +381,8 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: '112',
-            annotations:[],
-            drawingId:'222',
+            annotations: [],
+            drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
             measureType: null
@@ -391,16 +395,16 @@ describe('Annotations Reducer', () => {
       const mockNewAnnotationGroups = [
         {
           id: '111',
-          annotations:[],
-          drawingId:'222',
+          annotations: [],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
           measureType: null
         },
         {
           id: '112',
-          annotations:[],
-          drawingId:'222',
+          annotations: [],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
           measureType: null
@@ -422,46 +426,48 @@ describe('Annotations Reducer', () => {
           id: 'g1',
           annotations: <any>[
             { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
-            { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+            { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242 },
             { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
           ],
-          drawingId:'222',
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
           measureType: null
-      },
-      {
-        id: 'g2',
-        annotations: <any>[
-          { id: "a12", type: "line", groupType: "arrow", groupId: "g1" },
-          { id: "a22", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
-          { id: "a32", type: "circle", groupType: "arrow", groupId: "g1" }
-        ],
-        drawingId:'222',
-        estimateId: '333',
-        estimateLineItemId: null,
-        measureType: null
-      }
-    ]
-
-    const annotationGroupSaveObjects = [
-      { annotationGroup: { ...annotationGroups[0]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
-      { annotationGroup: { ...annotationGroups[1]}, crudOperation: CrudOperation.save, actionType: ActionType.split },
-    ]
-
-
-
-      const state = <any>{...initialState, annotationGroups: [
-        {
-          ...annotationGroups[0],
-          annotations: [ { id: "aold", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
         },
         {
-          ...annotationGroups[1],
-          annotations: [ { id: "a1old", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
-        },
-        { ...annotationGroups[0], id: 'g3' },
-      ]};
+          id: 'g2',
+          annotations: <any>[
+            { id: "a12", type: "line", groupType: "arrow", groupId: "g1" },
+            { id: "a22", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242 },
+            { id: "a32", type: "circle", groupType: "arrow", groupId: "g1" }
+          ],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: null,
+          measureType: null
+        }
+      ]
+
+      const annotationGroupSaveObjects = [
+        { annotationGroup: { ...annotationGroups[0] }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+        { annotationGroup: { ...annotationGroups[1] }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+      ]
+
+
+
+      const state = <any>{
+        ...initialState, annotationGroups: [
+          {
+            ...annotationGroups[0],
+            annotations: [{ id: "aold", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 }],
+          },
+          {
+            ...annotationGroups[1],
+            annotations: [{ id: "a1old", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 }],
+          },
+          { ...annotationGroups[0], id: 'g3' },
+        ]
+      };
 
       const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -484,8 +490,8 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: '111',
-            annotations: [<any>{id:'5678'} ],
-            drawingId:'222',
+            annotations: [<any>{ id: '5678' }],
+            drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
             measureType: null
@@ -496,8 +502,8 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: '112',
-            annotations: [<any>{id:'1234'} ],
-            drawingId:'222',
+            annotations: [<any>{ id: '1234' }],
+            drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
             measureType: null
@@ -507,16 +513,18 @@ describe('Annotations Reducer', () => {
         }
       ]
 
-      const state = <any>{...initialState, annotationGroups: [
-        {...annotationGroupSaveObjects[0].annotationGroup},
-        {...annotationGroupSaveObjects[1].annotationGroup},
-      ]};
+      const state = <any>{
+        ...initialState, annotationGroups: [
+          { ...annotationGroupSaveObjects[0].annotationGroup },
+          { ...annotationGroupSaveObjects[1].annotationGroup },
+        ]
+      };
 
       const mockNewAnnotationGroups = [
         {
           id: '112',
-          annotations:[<any>{id:'1234'} ],
-          drawingId:'222',
+          annotations: [<any>{ id: '1234' }],
+          drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
           measureType: null
@@ -574,22 +582,24 @@ describe('Annotations Reducer', () => {
         id: 'g1',
         annotations: <any>[
           { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
-          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+          { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242 },
           { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
         ],
-        drawingId:'222',
+        drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
         measureType: null
       }
 
-      const state = <any>{...initialState, annotationGroups: [
-        {
-          ...mockNewAnnotationGroup,
-          annotations: [ { id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
-        },
-        { ...mockNewAnnotationGroup, id: 'g2' },
-      ]};
+      const state = <any>{
+        ...initialState, annotationGroups: [
+          {
+            ...mockNewAnnotationGroup,
+            annotations: [{ id: "a1", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 }],
+          },
+          { ...mockNewAnnotationGroup, id: 'g2' },
+        ]
+      };
 
       const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -630,7 +640,7 @@ describe('Annotations Reducer', () => {
 
   describe('annotationsError', () => {
     it('should set isAnnotationGroupError to true', () => {
-      const state = <any>{...initialState, isAnnotationGroupError: false};
+      const state = <any>{ ...initialState, isAnnotationGroupError: false };
       const action = annotationsActions.annotationsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -640,7 +650,7 @@ describe('Annotations Reducer', () => {
 
   describe('toggleCanvasRefresh', () => {
     it('should set isCanvasRefreshEnabled using the payload value', () => {
-      const state = <any>{...initialState, isCanvasRefreshEnabled: false};
+      const state = <any>{ ...initialState, isCanvasRefreshEnabled: false };
       const action = annotationsActions.toggleCanvasRefresh(false);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -656,24 +666,24 @@ describe('Annotations Reducer', () => {
         type: TOOL_TYPE.annotation,
         category: TOOL_CATEGORY.annotations
       };
-      const state = {...initialState};
+      const state = { ...initialState };
       const action = annotationsActions.setActiveCanvasCommand(newCommand);
-      const result: AnnotationsState =  annotationsReducer(state,action);
+      const result: AnnotationsState = annotationsReducer(state, action);
       expect(result.activeCommand.id).toBe('1');
     });
   })
 
-  describe('clear activeCanvasCommand', ()=>{
-    it('should remove an active command if clearActiveCanvasCommand action is executed', ()=> {
-      const state = {...initialState, activeCommand: <any>{}};
-      const result: AnnotationsState =  annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
+  describe('clear activeCanvasCommand', () => {
+    it('should remove an active command if clearActiveCanvasCommand action is executed', () => {
+      const state = { ...initialState, activeCommand: <any>{} };
+      const result: AnnotationsState = annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
       expect(result.activeCommand).toEqual(null);
     })
   })
 
   describe('updateAnnotationScale', () => {
     it('should set isAnnotationScaleUpdated as false when updateAnnotationScale action is executed', () => {
-      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const state = <any>{ ...initialState, isAnnotationScaleUpdated: true };
       const action = annotationsActions.updateAnnotationScale('mock-id', 2);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -683,7 +693,7 @@ describe('Annotations Reducer', () => {
 
   describe('updateAnnotationScaleSuccess', () => {
     it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleSuccess action is executed', () => {
-      const state = <any>{...initialState, isAnnotationScaleUpdated: false};
+      const state = <any>{ ...initialState, isAnnotationScaleUpdated: false };
       const action = annotationsActions.updateAnnotationScaleSuccess('mock-id', 2);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -693,7 +703,7 @@ describe('Annotations Reducer', () => {
 
   describe('updateAnnotationScaleFailure', () => {
     it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleFailure action is executed', () => {
-      const state = <any>{...initialState, isAnnotationScaleUpdated: true};
+      const state = <any>{ ...initialState, isAnnotationScaleUpdated: true };
       const action = annotationsActions.updateAnnotationScaleFailure(<any>{});
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
@@ -730,6 +740,28 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.selectedAnnotationIds).toEqual([]);
+    });
+  });
+
+  describe('multiPageRunProperties', () => {
+    it('loadMultiPageRunProperties should set isMultiPageRunPropertiesLoading as true', () => {
+      const action = annotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id-1');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isMultiPageRunPropertiesLoading).toBeTruthy();
+    });
+
+    it('loadMultiPageRunPropertiesSuccess should set multiPageRunProperties & isMultiPageRunPropertiesLoading as false', () => {
+      const action = annotationsActions.loadMultiPageRunPropertiesSuccess(<any>{ multiPageId: 'multi-page-id-1' });
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.multiPageRunProperties).toEqual(<any>{ multiPageId: 'multi-page-id-1' });
+      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
+    });
+
+    it('loadMultiPageRunPropertiesError should set multiPageRunProperties as null & isMultiPageRunPropertiesLoading as false', () => {
+      const action = annotationsActions.loadMultiPageRunPropertiesError();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.multiPageRunProperties).toBeNull();
+      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
     });
   });
 });

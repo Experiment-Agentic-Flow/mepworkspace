@@ -1,5 +1,4 @@
-import { Subject } from 'rxjs';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -13,7 +12,6 @@ import * as $ from 'jquery';
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
 export class BomListGridComponent implements OnInit {
-  
   gridOptions: MEPGridOptions;
 
   constructor(private gridConfig: BomListGridConfig, private translocoService: TranslocoService) {}

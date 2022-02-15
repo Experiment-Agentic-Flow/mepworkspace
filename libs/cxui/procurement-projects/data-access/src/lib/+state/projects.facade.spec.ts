@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of, EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import * as ProjectsActions from './projects.actions';
 import { CxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
-import { myProjectsQuery } from './projects.selectors';
-import * as ProjectsActions from './projects.actions';
+import { projectsQuery } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
@@ -37,7 +37,7 @@ describe('ProjectsFacade', () => {
       ];
 
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myProjectsQuery.getMyDistributors) {
+        if (selector === projectsQuery.getMyDistributors) {
           return of(dummyDistributors);
         }
         return EMPTY;
@@ -59,6 +59,17 @@ describe('ProjectsFacade', () => {
       subject.loadProjectDistributors([]);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjectDistributors([]));
+    });
+  });
+
+  describe('distributorDeleted', () => {
+    it('should dispatch an action to projectDistributorDeleted', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(CxuiProjectsFacade);
+      subject.deleteProjectDistributor('relationshipId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProjectDistributor('relationshipId'));
     });
   });
 });
