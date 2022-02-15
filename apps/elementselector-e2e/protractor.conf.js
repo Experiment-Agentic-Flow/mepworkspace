@@ -8,6 +8,7 @@ let jasmineReporters = require('/usr/lib/node_modules/jasmine-reporters');
 
 exports.config = {
   allScriptsTimeout: 30000,
+  specs: ['./src/**/*.e2e-spec.ts'],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
