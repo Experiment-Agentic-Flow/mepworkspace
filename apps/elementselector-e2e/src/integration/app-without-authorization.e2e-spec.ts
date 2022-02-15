@@ -8,9 +8,10 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 const flowpathsOpenMode = 'forflowpaths';
 const fittingsOpenMode = 'forfittings';
-const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
-const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
+const pipeTrimbleId = 'acf46bff-3c00-4817-b311-0aff99b3bae4';
+const fittingTrimbleId = '78b23e03-d051-4eed-870f-eadaf42fd6fc';
 const classAttribute = 'class';
+const accessToken ='';
 const browserWaitHelper = new BrowserWaitHelper();
 
 describe('Element Selector Without Authorization', async () => {
@@ -23,7 +24,7 @@ describe('Element Selector Without Authorization', async () => {
 
   describe('Fittings category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', fittingsOpenMode, fittingTrimbleId);
+      await page.navigateTo(accessToken, fittingsOpenMode, fittingTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
@@ -46,7 +47,7 @@ describe('Element Selector Without Authorization', async () => {
 
   describe('Pipes category', async () => {
     beforeAll(async () => {
-      await page.navigateTo('', flowpathsOpenMode, pipeTrimbleId);
+      await page.navigateTo(accessToken, flowpathsOpenMode, pipeTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
