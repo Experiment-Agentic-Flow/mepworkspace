@@ -1,5 +1,5 @@
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { myProjectsQuery } from './projects.selectors';
+import { projectsQuery } from './projects.selectors';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
@@ -30,7 +30,7 @@ describe('DistributorManagement Selectors', () => {
       },
     ];
 
-    const result = myProjectsQuery.getApprovedDistributors({
+    const result = projectsQuery.getApprovedDistributors({
       ...storeState,
       projects: {
         ...storeState.projects,
