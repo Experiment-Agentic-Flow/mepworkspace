@@ -766,7 +766,8 @@
       "selectSizePlaceholder": "Select size",
       "successReplace": "Successfully replaced item(s)",
       "failedReplace": "Failed to replace item(s)",
-      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail"
+      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
+      "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced."
     },
     "footer": {
       "nextSummary": "Next: Summary"

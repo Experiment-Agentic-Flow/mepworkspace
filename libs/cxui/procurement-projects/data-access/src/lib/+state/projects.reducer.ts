@@ -33,11 +33,15 @@ const projectsReducer = createReducer(
     myDistributors: action.distributors,
   })),
 
+  on(ProjectsActionTypes.deleteProjectDistributor, (state, action) => ({
+    ...state,
+    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
+  })),
+
   on(CxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
     boms: action.boms
   })),
-
 );
 
 export function reducer(state: CxuiProjectsState | undefined, action: Action) {

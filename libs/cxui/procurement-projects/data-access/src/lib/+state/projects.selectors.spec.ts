@@ -1,6 +1,6 @@
 import { BomModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { myProjectsQuery } from './projects.selectors';
+import { projectsQuery } from './projects.selectors';
 
 describe('CxuiProjects Selectors', () => {
   let storeState: any = null;
@@ -32,7 +32,7 @@ describe('CxuiProjects Selectors', () => {
         },
       ];
 
-      const result = myProjectsQuery.getApprovedDistributors({
+      const result = projectsQuery.getApprovedDistributors({
         ...storeState,
         projects: {
           ...storeState.projects,
@@ -43,7 +43,7 @@ describe('CxuiProjects Selectors', () => {
       expect(result).toEqual([distributors[2]]);
     });
   });
-  
+
   it('getBoms() should return the boms', () => {
     const dummyBoms = <BomModel[]>[
       {
@@ -58,8 +58,8 @@ describe('CxuiProjects Selectors', () => {
     ];
 
     storeState.projects.boms = dummyBoms;
-    const result = myProjectsQuery.getBoms(storeState);
-
+    const result = projectsQuery.getBoms(storeState);
+   
     expect(result).toEqual(dummyBoms);
   });
 });

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, ManualAlignStep, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
-import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
+import { AnnotationCanvas, Canvas, Point } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -73,6 +73,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -347,6 +348,7 @@ export class CanvasManager {
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
+        this.annotationQuantityProcessor,
         this.connection,
         this.cursorEventsProcessor,
         this.dataSerializer,
@@ -525,7 +527,7 @@ export class CanvasManager {
       const imgCoordinates = image.calcCoords(true);
 
       // top-left of the drawing is actually found in different location names depending on rotation
-      const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+      const imgTopLeftPosition = Calculate.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
 
       const zoomedViewPortWidth = viewport.width / zoom;
       const zoomedTakeoffListWidth = absoluteOffsetX / zoom; // the list of items that have been taken-off on left side in old graphical takeoff
@@ -562,29 +564,6 @@ export class CanvasManager {
       }
     }
     return zoom;
-  }
-
-  private determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
-    // if rotated 0 or 360, top left is top left
-    if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
-      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
-    }
-    // if rotated 180, top left value found in bottom right
-    if (imgAbsRotation % 180 === 0) {
-      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
-    }
-    // if rotated 90 or -270, top left value found in bottom left
-    let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
-    if (rotatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
-    }
-    // if rotated -90 or 270, top left value found in top right
-    let negatedValues = rotatedValues.map((val) => -val);
-    if (negatedValues.includes(imgRotation)) {
-      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
-    }
-    // default
-    return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
   }
 
   loadDrawing(drawing: any) {
@@ -851,14 +830,19 @@ export class CanvasManager {
       vertexStroke: '#ffa500',
     };
 
-    const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
+    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
+
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
+    const width = is90DegreesRotation? secondarySearchArea.height:  secondarySearchArea.width;
+    const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
       options,
       coords.y,
       coords.x,
-      secondarySearchArea.width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
-      secondarySearchArea.height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
+      width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
+      height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
     );
 
     this.utilities.setObjectSpecialStyle(rectangle);
@@ -1828,7 +1812,7 @@ export class CanvasManager {
         }
 
         // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-        const coords = this.calculateTopLeftForMatch(x, y);
+        const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
 
         options.left = coords.x;
         options.top = coords.y;
@@ -1850,28 +1834,6 @@ export class CanvasManager {
     if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
 
     resultsToSave.length = 0;
-  }
-
-  calculateTopLeftForMatch(patternX: number, patternY: number) {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
-    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
-
-    let x = patternX / vectorRasterDpiRatio;
-
-    if (img.originX === 'center') {
-      x -= img.width / 2;
-    }
-    x += img.left;
-
-    let y = img.height - patternY / vectorRasterDpiRatio;
-    if (img.originY === 'center') {
-      y -= img.height / 2;
-    }
-    y += img.top;
-
-    return { x, y };
   }
 
   drawReviewResults(results: ResultsToDraw) {
@@ -1915,7 +1877,7 @@ export class CanvasManager {
         y = match.centerY;
       }
 
-      const coords = this.calculateTopLeftForMatch(x, y);
+      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
       options.left = coords.x;
       options.top = coords.y;
       options.width = match.width;

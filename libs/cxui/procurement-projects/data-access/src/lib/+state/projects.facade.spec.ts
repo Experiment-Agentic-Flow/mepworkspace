@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import * as ProjectsActions from './projects.actions';
 import { CxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
-import { myProjectsQuery } from './projects.selectors';
+import { projectsQuery } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
@@ -38,7 +38,7 @@ describe('ProjectsFacade', () => {
       ];
 
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myProjectsQuery.getMyDistributors) {
+        if (selector === projectsQuery.getMyDistributors) {
           return of(dummyDistributors);
         }
         return EMPTY;
@@ -62,6 +62,7 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjectDistributors([]));
     });
   });
+
   describe('boms', () => {
     it('should dispatch an action to load boms', () => {
       const storeMock = TestBed.inject(Store);
@@ -95,7 +96,7 @@ describe('ProjectsFacade', () => {
         },
       ];
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myProjectsQuery.getBoms) {
+        if (selector === projectsQuery.getBoms) {
           return of(bomList);
         }
         return EMPTY;
@@ -106,6 +107,17 @@ describe('ProjectsFacade', () => {
       facade.boms$.subscribe((boms) => (expectedBoms = boms));
 
       expect(expectedBoms).toEqual(bomList);
+    });
+  });
+
+  describe('distributorDeleted', () => {
+    it('should dispatch an action to projectDistributorDeleted', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(CxuiProjectsFacade);
+      subject.deleteProjectDistributor('relationshipId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProjectDistributor('relationshipId'));
     });
   });
 });

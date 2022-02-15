@@ -3,13 +3,13 @@ import { reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
   describe('loadProjectMyDistributors ', () => {
-    it('Should  set myDistributors', () => {
+    it('Should set myDistributors', () => {
       const initialState = {
         myDistributors: undefined,
       };
       const distributors = <any>[
-        { name: 'First Distributor', distributorId: '1' },
-        { name: 'Second Distributor', distributorId: '2' },
+        { name: 'First Distributor', relationshipId: '1' },
+        { name: 'Second Distributor', relationshipId: '2' },
       ];
 
       // Act
@@ -18,7 +18,27 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.myDistributors.length).toEqual(2);
-      expect(newState.myDistributors[0]).toEqual(<any>{ name: 'First Distributor', distributorId: '1' });
+      expect(newState.myDistributors[0]).toEqual(<any>{ name: 'First Distributor', relationshipId: '1' });
+    });
+  });
+
+  describe('projectDistributorDeleted ', () => {
+    it('Should delete distribuitor from state', () => {
+
+      const distributors = <any>[
+        { name: 'First Distributor', relationshipId:'1' },
+        { name: 'Second Distributor', relationshipId:'2'},
+      ];
+      const initialState = {
+        myDistributors: distributors,
+      };
+      // Act
+      const action = CxuiProjectsActions.deleteProjectDistributor('1');
+      const newState = reducer(<any>initialState, action);
+
+      // Assert
+      expect(newState.myDistributors.length).toEqual(1);
+      expect(newState.myDistributors[0]).toEqual(<any>{ name: 'Second Distributor', relationshipId:'2' });
     });
   });
 
