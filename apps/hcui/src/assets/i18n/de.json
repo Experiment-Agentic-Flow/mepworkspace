@@ -255,6 +255,7 @@
       "noVendor": "Kein Lieferant",
       "noQuoteRequest": "Keine Angebotsanfrage",
       "sendForQuote": "Als Angebot senden",
+      "sendForQuoteDisabled": "Um eine Angebotsanfrage zu senden, wählen Sie zuerst einen oder mehrere Artikel",
       "additionalAttachments": "Zusätzliche Anhänge",
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
