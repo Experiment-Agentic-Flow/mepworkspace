@@ -69,6 +69,10 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
           if (dialogResult) {
             this.cxuiProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
             this.mepGrid.dxGrid.instance.deselectAll();
+            this.toolbarItemDisabled$.next(true);
+            this.deleteTooltipText$.next(
+              this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip')
+            );
           }
         });
       }

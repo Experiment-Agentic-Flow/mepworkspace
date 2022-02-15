@@ -144,6 +144,7 @@ describe('ProjectDistributorsGridComponent', () => {
 
       component.deleteDistributor(testDistributor[0]);
       expect(confirmSpy).toHaveBeenCalled();
+
     });
 
     it('should not display confirmation if distributor  is not selected ', () => {
