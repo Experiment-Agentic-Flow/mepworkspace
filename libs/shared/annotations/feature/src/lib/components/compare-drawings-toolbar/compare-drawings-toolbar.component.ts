@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -8,12 +9,14 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 export class CompareDrawingsToolbarComponent implements OnInit {
 
   @Input() originalDrawingName: string;
-  @Input() revisedDrawingName: string; 
+  @Input() revisedDrawingName: string;
+  @Input() drawingCompareMode: boolean; 
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
   @Output() activateManualAlignMode = new EventEmitter<any>();
 
-  drawingNamesText: string;
+  drawingNamesText: string;  
+  DrawingCompareMode: any = DrawingCompareMode;
 
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {

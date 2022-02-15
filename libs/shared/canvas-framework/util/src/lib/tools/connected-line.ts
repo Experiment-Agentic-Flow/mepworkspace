@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -49,6 +49,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
@@ -152,7 +153,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left' });
+        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink  });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
 
@@ -367,7 +368,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       ActiveCanvas.isElevationMode = false;
 
       //count the final group of objects for saving
-      const groupCount = Utilities.getObjectGroupCounts(this.objectsToSave);
+      const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
       let drawingCounts = [];
       if (ActiveTool.tool.drawingCounts) {
         drawingCounts = ActiveTool.tool.drawingCounts;
@@ -417,7 +418,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
       if (args.continueRun) {
         let multiPageGroupId = this.objectsToSave[this.objectsToSave.length - 1].multiPageId ?? this.objectsToSave[this.objectsToSave.length - 1].groupId;
-        
+
         this.objectsToSave.forEach((obj) => {
           obj.multiPageId = multiPageGroupId;
         });
@@ -461,7 +462,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
-          multiPageId: multiPageGroupId,          
+          multiPageId: multiPageGroupId,
         };
 
         CallbackHandler.invoke({

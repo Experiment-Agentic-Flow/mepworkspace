@@ -42,6 +42,14 @@ export class SelectorComponent implements OnInit {
       this.contentBrowserFacade.InitializeEditMode(UserConfig.TrimbleIdForEdit);
       return;
     }
+    if (UserConfig.PreselectedComponentGroup) {
+      this.contentBrowserFacade.LoadPreselectedComponentGroup(UserConfig.PreselectedComponentGroup);
+      return;
+    }
+    if (UserConfig.PreselectedProductType) {
+      this.contentBrowserFacade.LoadPreselectedProductType(UserConfig.PreselectedProductType);
+      return;
+    }
 
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndDisciplines();

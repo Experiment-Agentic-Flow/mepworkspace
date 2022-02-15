@@ -1,6 +1,6 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { AnnotationGroup, Annotation, CrudOperation, ActionType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 
@@ -347,6 +347,20 @@ describe('Annotations Reducer', () => {
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
+    it('should update annotationsSaved', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+      const mockNewAnnotationGroup = {
+        id: 'test-groupId',
+      } as AnnotationGroup;
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId'],
+        correlationId: 'new-guid',
+      });
+    });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {
@@ -525,7 +539,41 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
+  
+    it('should update annotationsSaved', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+      const saveObjects = [
+        {
+          annotationGroup: {
+            id: 'deleted-group-id',
+          },
+          crudOperation: CrudOperation.delete,
+          actionType: ActionType.merge
+        },
+        {
+          annotationGroup: {
+            id: 'saved-group1-id',
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge
+        },
+        {
+          annotationGroup: {
+            id: 'saved-group2-id',
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.merge
+        }
+      ] as AnnotationGroupSaveObject[];
 
+      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjects);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        correlationId: 'new-guid',
+      });
+    });
   });
 
   describe('updateAnnotationGroupSuccess', () => {
@@ -563,6 +611,20 @@ describe('Annotations Reducer', () => {
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
+    it('should update annotationsSaved', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+      const mockNewAnnotationGroup = {
+        id: 'test-groupId',
+      } as AnnotationGroup;
+
+      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId'],
+        correlationId: 'new-guid',
+      });
+    });
   });
 
   describe('updateAnnotationGroup', () => {

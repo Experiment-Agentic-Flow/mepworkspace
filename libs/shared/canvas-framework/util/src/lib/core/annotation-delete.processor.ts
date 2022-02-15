@@ -19,7 +19,7 @@ export class AnnotationDeleteProcessor {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private utilities: Utilities
-  ) {}
+  ) { }
 
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
@@ -147,7 +147,8 @@ export class AnnotationDeleteProcessor {
         ObjectUtils.destroy(obj);
       });
     } else {
-      if (object.multiDrawingLink) {
+       if ((connectedObjects[0].multiPageId && connectedObjects.length <= 3)
+         || (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')) {
         CallbackHandler.invokeDeletePrevented({
           object,
           reason: 'cannotDeleteMultiDrawingLink',

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, ManualAlignStep, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -73,6 +73,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -216,6 +217,7 @@ export class CanvasManager {
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
           position: position,
+          multiDrawingLink :  object.multiDrawingLink,
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
@@ -346,6 +348,7 @@ export class CanvasManager {
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
+        this.annotationQuantityProcessor,
         this.connection,
         this.cursorEventsProcessor,
         this.dataSerializer,
@@ -610,6 +613,12 @@ export class CanvasManager {
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
     this.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
+  }
+
+  resetManualAlignment() {
+    this.drawingCompareProcessor.removeAllAnnotations();
+    this.drawingCompareProcessor.removeAllImages();
+    this.setManualAlignStep(null);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {

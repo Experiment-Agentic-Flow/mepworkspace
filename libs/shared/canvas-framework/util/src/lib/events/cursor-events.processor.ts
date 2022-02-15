@@ -6,6 +6,7 @@ import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants, { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
 
 @Injectable({
@@ -63,7 +64,7 @@ export class CursorEventsProcessor {
 
     if (!ActiveRun.inProgress) {
       let tooltipInfo = {};
-      if (target?.selectable && target.supportHover) {
+      if ((target?.selectable && target.supportHover) || (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover)) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           object: target,
