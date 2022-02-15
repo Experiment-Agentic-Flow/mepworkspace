@@ -67,9 +67,9 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(CxuiProjectsFacade);
-      subject.projectDistributorDeleted('relationshipId');
+      subject.deleteProjectDistributor('relationshipId');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.projectDistributorDeleted('relationshipId'));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProjectDistributor('relationshipId'));
     });
   });
 });

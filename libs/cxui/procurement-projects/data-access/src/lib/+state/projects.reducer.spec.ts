@@ -33,7 +33,7 @@ describe('Projects Reducer', () => {
         myDistributors: distributors,
       };
       // Act
-      const action = CxuiProjectsActions.projectDistributorDeleted('1');
+      const action = CxuiProjectsActions.deleteProjectDistributor('1');
       const newState = reducer(<any>initialState, action);
 
       // Assert

@@ -17,7 +17,7 @@ export class CxuiProjectsFacade extends ProjectsFacade {
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(ProjectsActions.loadProjectDistributors(distributors));
   }
-  projectDistributorDeleted(relationshipId: string) {
-    this.store.dispatch(ProjectsActions.projectDistributorDeleted(relationshipId));
+  deleteProjectDistributor(relationshipId: string) {
+    this.store.dispatch(ProjectsActions.deleteProjectDistributor(relationshipId));
   }
 }
