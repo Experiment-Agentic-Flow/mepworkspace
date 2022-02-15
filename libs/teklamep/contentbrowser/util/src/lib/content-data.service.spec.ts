@@ -39,7 +39,10 @@ describe('ContentDataService', () => {
   });
 
   it('getInitialData', async () => {
-    const disciplineSpy = spyOn(service, 'getAllDisciplines').and.returnValue(Promise.resolve([mockedSearchFilter]));
+    const disciplineSpy = spyOn(service, 'getAllDisciplines').and.returnValue(Promise.resolve(['discipline']));
+    const convertToFilterCategorySpy = spyOn(service as any, 'convertToFilterCategory').and.returnValue(
+      mockedSearchFilter
+    );
     const manufacturersSpy = spyOn(service, 'getAllManufacturers').and.returnValue(
       Promise.resolve([mockedSearchFilter])
     );
@@ -48,6 +51,7 @@ describe('ContentDataService', () => {
 
     expect(initialData.length).toBeGreaterThan(0);
     expect(disciplineSpy).toHaveBeenCalledTimes(1);
+    expect(convertToFilterCategorySpy).toHaveBeenCalledTimes(1);
     expect(manufacturersSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -184,6 +188,7 @@ describe('ContentDataService', () => {
   });
 
   it('getAllManufacturers', async () => {
+    const disciplines = ['Piping'];
     const testData = [
       {
         id: 'test_1',
@@ -200,22 +205,23 @@ describe('ContentDataService', () => {
     ];
     const spy = spyOn(service as any, 'getProductClassificationsItems').and.returnValue(Promise.resolve(testData));
 
-    const testGetAllManufacturers = await service.getAllManufacturers();
+    const testGetAllManufacturers = await service.getAllManufacturers(disciplines);
 
     expect(testGetAllManufacturers.length).toBeGreaterThan(0);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 
   it('getManufacturerOrDisciplineFilteredList', async () => {
-    const testData = ['Valves', 'Accessories'];
+    const testData = ['Valves', 'Pipes', 'Accessories', 'Pipe Fittings'];
 
     const spy = spyOn(service as any, 'getFilteredDataByManufacturerOrDiscipline').and.returnValue(
       Promise.resolve(testData)
     );
 
     const testGetFilteredList = await service.getManufacturerOrDisciplineFilteredList(['Manufacturer', 'Belimo']);
-    expect(testGetFilteredList[0].filterValue).toEqual('Valves');
-    expect(testGetFilteredList.length).toBe(1);
+    expect(testGetFilteredList[1].filterValue).toEqual('Valves');
+    expect(testGetFilteredList[0].filterValue).toEqual('Accessories');
+    expect(testGetFilteredList.length).toBe(2);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
