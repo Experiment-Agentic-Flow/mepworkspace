@@ -194,7 +194,15 @@ describe('SharedAnnotationStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
+  
+  it('Should call  canDeleteLinkedAnnotations to toBeFalsy', () => {
+   
+    const subject = TestBed.inject(SharedAnnotationStateService);
 
+    subject.canDeleteLinkedAnnotations({takeoffId:'test'});
+
+    expect(subject.canDeleteLinkedAnnotations({takeoffId:'test'})).toBeFalsy();
+  });
 
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
