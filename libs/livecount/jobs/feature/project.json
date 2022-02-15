@@ -18,7 +18,7 @@
         "tsConfig": "libs/livecount/jobs/feature/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/jobs/feature/karma.conf.js"
       },
-      "outputs": ["testreports/livecount-graphical-takeoff-feature"]
+      "outputs": ["testreports/livecount-jobs-feature"]
     }
   },
   "generators": {

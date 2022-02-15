@@ -1,4 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 
@@ -404,17 +405,43 @@ export default class Calculate {
     }
   }
 
-  static getPatternCoordsFromCanvasCoords(left: number, top: number) {
+  public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
     const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
 
-    let unsetX = left - img.left;
+    let x = patternX / vectorRasterDpiRatio;
+
+    if (img.originX === 'center') {
+      x -= img.width / 2;
+    }
+    x += img.left;
+
+    let y = img.height - patternY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= img.height / 2;
+    }
+    y += img.top;
+
+    const rotatedPoint = this.rotateCoordinatesAroundCenterImage(x, y, false);
+      
+    return { x: rotatedPoint.x, y: rotatedPoint.y };
+  }
+
+  static getPatternCoordsFromCanvasCoords(left: number, top: number) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    const rotatedCoords = this.rotateCoordinatesAroundCenterImage(left, top, true);
+
+    let unsetX = rotatedCoords.x - img.left;
     if (img.originX === 'center') {
       unsetX += img.width / 2;
     }
     const x = unsetX * vectorRasterDpiRatio;
 
-    let unsetY = top - img.top;
+    let unsetY = rotatedCoords.y - img.top;
     if (img.originY === 'center') {
       unsetY += img.height / 2;
     }
@@ -422,5 +449,58 @@ export default class Calculate {
     const y = (img.height - unsetY) * vectorRasterDpiRatio;
 
     return { x, y };
+  }
+
+  private static rotateCoordinatesAroundCenterImage(left: number, top: number, rotateBack: boolean) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const imgCenter = this.getCenterImage(img);
+    const origin = new fabric.Point(imgCenter.x, imgCenter.y);
+    const point = new fabric.Point(left, top);
+    const angle = rotateBack ? -img.angle : img.angle;
+    const angle_radians = fabric.util.degreesToRadians(angle);
+
+    const rotatePoint = fabric.util.rotatePoint(point, origin, angle_radians);
+    return { x: rotatePoint.x, y: rotatePoint.y };
+  }
+
+  private static getCenterImage(image: fabric.Image) {
+    const imgCoordinates = image.calcCoords(true);
+    const imgRotation = image.angle;
+    const imgAbsRotation = Math.abs(imgRotation);
+    const imgTopLeftPosition = this.determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+
+    if (this.is90DegreesRotation(imgAbsRotation)) {
+      // transpose width and height
+      return { x: imgTopLeftPosition.x + image.height / 2, y: imgTopLeftPosition.y + image.width / 2 };
+    } else {
+      return { x: imgTopLeftPosition.x + image.width / 2, y: imgTopLeftPosition.y + image.height / 2 };
+    }
+  }
+
+  public static determineTopLeft(imgCoordinates: any, imgRotation: number, imgAbsRotation: number) {
+    // if rotated 0 or 360, top left is top left
+    if (imgRotation === 0 || imgAbsRotation % 360 === 0) {
+      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
+    }
+    // if rotated 180, top left value found in bottom right
+    if (imgAbsRotation % 180 === 0) {
+      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
+    }
+    // if rotated 90 or -270, top left value found in bottom left
+    const rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
+    if (rotatedValues.includes(imgRotation)) {
+      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
+    }
+    // if rotated -90 or 270, top left value found in top right
+    const negatedValues = rotatedValues.map((val) => -val);
+    if (negatedValues.includes(imgRotation)) {
+      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
+    }
+    // default
+    return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
+  }
+
+  public static is90DegreesRotation(rotation: number): boolean {
+    return rotation % 360 !== 0 && rotation % 180 !== 0 && rotation % 90 === 0;
   }
 }

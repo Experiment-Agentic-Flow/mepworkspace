@@ -60,11 +60,5 @@
     "previousSearchesLabel": "Previous Searches",
     "drawingsLabel": "Drawings",
     "repeatSearchesToaster": "Auto Count initiated, results can be found in the side panel when the search is complete"
-  },
-  "deleteConfirmation": {
-    "title": "Confirm changes",
-    "content": "Permanently Delete Item?",
-    "confirmButton": "Yes, Delete",
-    "cancelButton": "Cancel"
   }
 }
