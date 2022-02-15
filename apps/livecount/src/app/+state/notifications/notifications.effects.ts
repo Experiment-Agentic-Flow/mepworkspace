@@ -24,17 +24,15 @@ import { NotificationsSender } from './notifications.sender';
 
 @Injectable()
 export class NotificationEffects {
+  private initializedSender = false;
+
   constructor(
     private actions$: Actions<HubAction>,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private notificationsHandler: NotificationsHandler,
-    notificationsSender: NotificationsSender,
-    store: Store<any>
-  ) {
-    notificationsSender.initialize((message) => {
-      store.dispatch(NotificationsActions.sendMessage(message));
-    });
-  }
+    private notificationsSender: NotificationsSender,
+    private store: Store<any>
+  ) {}
 
   initRealtime$ = createEffect(() =>
     this.actions$.pipe(
@@ -77,6 +75,12 @@ export class NotificationEffects {
     this.actions$.pipe(
       ofType(SIGNALR_CONNECTED),
       mergeMap((_) => {
+        if (!this.initializedSender) {
+          this.notificationsSender.initialize((message) => {
+            this.store.dispatch(NotificationsActions.sendMessage(message));
+          });
+          this.initializedSender = true;
+        }
         return of(
           NotificationsActions.sendMessage({
             action: NOTIFICATION_COMMANDS.connectionReady,
