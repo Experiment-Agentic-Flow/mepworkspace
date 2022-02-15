@@ -12,10 +12,9 @@ import * as $ from 'jquery';
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
-export class BomListGridComponent implements OnInit, OnDestroy  {
-
+export class BomListGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
-  private readonly unsubscribe$ = new Subject<void>();
+
   constructor(private gridConfig: BomListGridConfig, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
@@ -53,9 +52,5 @@ export class BomListGridComponent implements OnInit, OnDestroy  {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
