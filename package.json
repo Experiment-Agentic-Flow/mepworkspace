@@ -67,7 +67,6 @@
     "@nrwl/angular": "13.1.2",
     "@technology/webgl-viewer": "file:./webgl-viewer",
     "@technology/webgl-viewer-plugin-trimbim": "file:./webgl-viewer-plugin-trimbim",
-    "@trimble/signalr": "file:./trimbleSignalR/dist",
     "@twebcomponents/tc-emb-api": "file:./tc-emb-api",
     "@types/fabric": "4.5.6",
     "angular-svg-icon": "8.0.0",
