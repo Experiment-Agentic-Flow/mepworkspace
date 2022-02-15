@@ -9,7 +9,7 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   TransformValues,
 } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -81,6 +81,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -355,6 +356,7 @@ export class CanvasManager {
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
+        this.annotationQuantityProcessor,
         this.connection,
         this.cursorEventsProcessor,
         this.dataSerializer,

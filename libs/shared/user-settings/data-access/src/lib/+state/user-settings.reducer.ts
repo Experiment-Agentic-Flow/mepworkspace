@@ -36,7 +36,10 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
-    }
+    },
+    showOutline: true,
+    outlineColor: '#fbad26',
+    strokeWidth: 3
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null
@@ -61,6 +64,9 @@ const sharedSettingsReducer = createReducer(
           showVerticalLength: action.payload.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
           showPointText: action.payload.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
           adderValue:  action.payload.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
+          showOutline: action.payload.canvasSettings.showOutline ?? defaultData.canvasSettings.showOutline,
+          outlineColor: action.payload.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
+          strokeWidth: action.payload.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
         },
         keyboardShortcuts: action.payload.keyboardShortcuts ?? action.defaultKeyboardShortcuts
       }

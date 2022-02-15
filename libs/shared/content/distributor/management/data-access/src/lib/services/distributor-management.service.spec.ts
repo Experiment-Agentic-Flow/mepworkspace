@@ -1,4 +1,4 @@
-import { TestBed, getTestBed } from '@angular/core/testing';
+import { TestBed, getTestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 
@@ -103,6 +103,28 @@ describe('DistributorManagementService', () => {
       expect(errors[0].statusText).toEqual(message);
       httpTestingController.verify();
     });
+
+    it('should retry the request ONCE when a timeout occurs on getting MyDistributors', fakeAsync(() => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      distributorManagementService.getMyDistributors().subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+      
+      tick(15001); // First request timeout
+      let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(requests[0].cancelled).toBeTruthy();
+      expect(requests[1]).toBeDefined();
+      
+      tick(15001); // Second request timeout
+      requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(requests.length).toEqual(0);
+      expect(errors.length).toEqual(1);
+    }));
   });
 
   describe('Search Distributors', () => {
