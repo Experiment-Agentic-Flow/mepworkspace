@@ -1,19 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { util } from 'fabric/fabric-impl';
+import {
+  AnnotationObjectStyler,
+  AnnotationQuantityProcessor,
+  AnnotationSerializer,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
-import DataSerializer from "./data-serializer";
+import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 
 describe('DataSerializer', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSerializer: AnnotationSerializer;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantityProcessor);
+
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
@@ -27,6 +39,14 @@ describe('DataSerializer', () => {
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AnnotationObjectStyler,
+          useValue: annotationObjectStyler,
+        },
+        {
+          provide: AnnotationQuantityProcessor,
+          useValue: annotationQuantityProcessor,
+        },
         {
           provide: AnnotationSerializer,
           useValue: annotationSerializer,
@@ -93,216 +113,252 @@ describe('DataSerializer', () => {
   });
 
   describe('getSaveAnnotationsCommandData', () => {
-    
-    it('should call getObjectGroupCounts', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{});
+    it('should call getQuantities', () => {
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{});
 
-      dataSerializer.getSaveAnnotationsCommandData([{id: "1234"}],[{id: "5678"}],{});
+      dataSerializer.getSaveAnnotationsCommandData([{ id: '1234' }], [{ id: '5678' }], {});
 
-      expect(Utilities.getObjectGroupCounts).toHaveBeenCalled();
+      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalled();
     });
 
     it('should call setObjectSpecialStyle passing in the annotation and setting counted to false and reducing countedCount by one if uncount is true', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
-      spyOn(dataSerializer,'serializeObject').and.returnValue(<any>[])
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
+      spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([{id: "1234", counted: true, groupId: "1234" }],[{id: "5678"},{id: "1234"}],{unCount: true});
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [{ id: '1234', counted: true, groupId: '1234' }],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true }
+      );
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalledWith({id: "1234", counted: false, groupId: "1234" })
+      expect(dataSerializer.serializeObject).toHaveBeenCalledWith({ id: '1234', counted: false, groupId: '1234' });
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
       expect(returnedCommand.groupCount.countedCount).toEqual(4);
     });
 
     it('should set shadow to null, if annotation has a shadow', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
-      spyOn(dataSerializer,'serializeObject').and.returnValue(<any>[])
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
+      spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
 
+      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {} };
+      spyOn(annotation1, 'set');
 
-      const annotation1 = {id: "1234", counted: true, groupId: "1234" , shadow: true, set(){}}
-      spyOn(annotation1,"set");
-
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([annotation1],[{id: "5678"},{id: "1234"}],{unCount: true});
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true }
+      );
 
       expect(annotation1.set).toHaveBeenCalledWith('shadow', null);
     });
 
     it('should set ordinal if recalcOrdinal is true', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
-      spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
 
+      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
+      spyOn(annotation1, 'set');
 
-      const annotation1 = {id: "1234", counted: true, groupId: "1234" , shadow: true, set(){}, ordinal: 0}
-      spyOn(annotation1,"set");
-
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([annotation1],[{id: "5678"},{id: "1234"}],{unCount: true, recalcOrdinal: true});
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
 
       expect(returnedCommand.objects[0].ordinal).toEqual(1);
     });
 
     it('should set the multiDrawingLink properties if multiDrawingLink is true', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
-
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
 
       const annotation1 = {
-        id: "1234", 
-        counted: true, 
-        groupId: "1234" , 
-        shadow: true, 
-        drawingId: "draw_1",
-        set(){}, 
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
         ordinal: 0,
         multiDrawingLink: {
           thisLength: 0,
           thisCount: 0,
           allCounts: {
-            "test": {
-              revisionId: "draw_1",
+            test: {
+              revisionId: 'draw_1',
               length: 0,
               count: 0,
-              segment: 0
-            }
-          }
-        }
+              segment: 0,
+            },
+          },
+        },
+      };
+      spyOn(annotation1, 'set');
 
-      }
-      spyOn(annotation1,"set");
-
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([annotation1],[{id: "5678"},{id: "1234"}],{unCount: true, recalcOrdinal: true});
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
         thisLength: 10.1,
         thisCount: 4,
         allCounts: {
-          "test": {
-            revisionId: "draw_1",
+          test: {
+            revisionId: 'draw_1',
             length: 10.1,
             count: 4,
-            segment: 8
-          }
-        }
+            segment: 8,
+          },
+        },
       });
     });
 
     it('should not set allCounts properties if multiDrawingLink is true but the drawingId doesnt match the revisionId', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
-
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
 
       const annotation1 = {
-        id: "1234", 
-        counted: true, 
-        groupId: "1234" , 
-        shadow: true, 
-        drawingId: "draw_1",
-        set(){}, 
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
         ordinal: 0,
         multiDrawingLink: {
           thisLength: 0,
           thisCount: 0,
           allCounts: {
-            "test": {
-              revisionId: "not_draw_id",
+            test: {
+              revisionId: 'not_draw_id',
               length: 0,
               count: 0,
-              segment: 0
-            }
-          }
-        }
+              segment: 0,
+            },
+          },
+        },
+      };
+      spyOn(annotation1, 'set');
 
-      }
-      spyOn(annotation1,"set");
-
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([annotation1],[{id: "5678"},{id: "1234"}],{unCount: true, recalcOrdinal: true});
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
 
       expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
         thisLength: 10.1,
         thisCount: 4,
         allCounts: {
-          "test": {
-            revisionId: "not_draw_id",
+          test: {
+            revisionId: 'not_draw_id',
             length: 0,
             count: 0,
-            segment: 0
-          }
-        }
+            segment: 0,
+          },
+        },
       });
     });
 
     it('should return a command object with all properties set', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
 
       const annotation1 = {
-        id: "1234", 
-        counted: true, 
-        groupId: "1234" , 
-        shadow: true, 
-        drawingId: "draw_1",
-        set(){}, 
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
         ordinal: 0,
         multiDrawingLink: {
           thisLength: 0,
           thisCount: 0,
           allCounts: {
-            "test": {
-              revisionId: "draw_1",
+            test: {
+              revisionId: 'draw_1',
               length: 0,
               count: 0,
-              segment: 0
-            }
-          }
-        }
+              segment: 0,
+            },
+          },
+        },
+      };
+      spyOn(annotation1, 'set');
 
-      }
-      spyOn(annotation1,"set");
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([annotation1],[{id: "5678"},{id: "1234"}],{unCount: true, recalcOrdinal: true});
-
-      expect(returnedCommand.objects[0]).toEqual(jasmine.objectContaining(
-          { 
-            id: '1234', counted: false, groupId: '1234', shadow: true, drawingId: 'draw_1', ordinal: 1, 
-            multiDrawingLink: { 
-              thisLength: 10.1, thisCount: 4, 
-              allCounts: { 
-                test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8 } 
-              } 
-            }
-          } 
-        ));
-        expect(returnedCommand.options).toEqual(<any>{ unCount: true, recalcOrdinal: true });
-        expect(returnedCommand.groupCount).toEqual(<any>{ countedCount: 4, countedLength: 10.1, countedSegments: 8 });     
+      expect(returnedCommand.objects[0]).toEqual(
+        jasmine.objectContaining({
+          id: '1234',
+          counted: false,
+          groupId: '1234',
+          shadow: true,
+          drawingId: 'draw_1',
+          ordinal: 1,
+          multiDrawingLink: {
+            thisLength: 10.1,
+            thisCount: 4,
+            allCounts: {
+              test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8 },
+            },
+          },
+        })
+      );
+      expect(returnedCommand.options).toEqual(<any>{ unCount: true, recalcOrdinal: true });
+      expect(returnedCommand.groupCount).toEqual(<any>{ countedCount: 4, countedLength: 10.1, countedSegments: 8 });
     });
   });
 
   describe('saveAnnotationGroups', () => {
     it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
-      spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{objects:[{id:"12345"}], options: {test: "test123"} });
+      spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{
+        objects: [{ id: '12345' }],
+        options: { test: 'test123' },
+      });
 
       const annotationGroupSaveObjects = [
         {
-          group: [{groupId: "test1"}, {groupId: "test1"}],
-          crudOperation: "save"
-        }
-      ]
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
+          group: [{ groupId: 'test1' }, { groupId: 'test1' }],
+          crudOperation: 'save',
+        },
+      ];
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects,saveOptions);
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
       expect(callbackArgs.data.objects).toEqual([
         {
-          command:{
-            objects:[{id:"12345"}], 
-            options: {test: "test123"} 
+          command: {
+            objects: [{ id: '12345' }],
+            options: { test: 'test123' },
           },
-          crudOperation: "save"
-        }
+          crudOperation: 'save',
+        },
       ]);
-      expect(callbackArgs.data.options).toEqual({actionType: ActionType.split});
-    
+      expect(callbackArgs.data.options).toEqual({ actionType: ActionType.split });
     });
   });
 });

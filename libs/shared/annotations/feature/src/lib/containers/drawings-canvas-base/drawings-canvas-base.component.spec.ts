@@ -1983,7 +1983,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
 
         it(`should use a new annotation group when creating non-takeoff annotations`, () => {
-          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId, multiPageId: null };
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
@@ -2004,11 +2004,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             id: 'a1',
             drawingId: 'c3',
             estimateId: 'b2',
-            measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
             multiPageId: null,
-            subJobId: null
+            subJobId: undefined,
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2057,7 +2056,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
           const fakeEvent = {
             action: 'save',
-            data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false } },
+            data: { objects: mockCanvasObjects, options: { runEnded: true, isNew: false }, groupCount: {} },
           };
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
@@ -2068,7 +2067,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.onDataChanged(fakeEvent);
 
           expect(annotationsFacadeStub.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-          expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
         });
 
         it('should emit canvasAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
@@ -2140,32 +2138,36 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack, data: expectedGroup });
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
 
-        })
+        });
 
-        it('should NOT emit canvasAnnotationsUpdated if the takeoff id does not correspond to an ELI id in annotationGroups', () => {
+        it('should retain estimateLineItemId for a new linked group', () => {
+          const groupId = 'test-group-id';
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: <any>[
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ]
+            annotations: [
+              { id: '1', takeoffId, groupId },
+              { id: '2', takeoffId, groupId },
+              { id: '3', takeoffId, groupId },
+            ] as Annotation[]
           });
-          component.annotationGroups = <any>[{ estimateLineItemId: 'not' + takeoffId }];
+          component.annotationGroups = <any>[{ id: 'not' + groupId, estimateLineItemId: 'not' + takeoffId }];
 
           component.onDataChanged({
             action: 'save',
             data: {
               objects: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
+                { id: '1', takeoffId, groupId },
+                { id: '2', takeoffId, groupId },
+                { id: '3', takeoffId, groupId },
               ],
               groupCount: { countedLength: 456.25 },
-              options: { runEnded: false, isNew: false },
+              options: { runEnded: true, isNew: true },
             },
           });
 
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
+          expect(component.canvasCallback.emit).toHaveBeenCalled();
+          const canvasCallbackData = (component.canvasCallback.emit as jasmine.Spy).calls.mostRecent().args[0];
+          expect(canvasCallbackData.name).toBe(CANVAS_CALLBACK.endRunCallBack);
+          expect(canvasCallbackData.data.estimateLineItemId).toBe(takeoffId);
         });
 
         it('should set the quantity to the countedCount if the countedLength is 0', () => {
@@ -2324,11 +2326,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             id: 'a2',
             drawingId: 'c3',
             estimateId: 'b2',
-            measureType: null,
-            estimateLineItemId: null,
+            estimateLineItemId: undefined,
             annotations: mockCanvasObjects,
             multiPageId: null,
-            subJobId: null
+            subJobId: undefined,
           },
           crudOperation: "save",
           actionType: "split"
@@ -2419,7 +2420,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'a1',
           drawingId: 'c8',
           estimateId: 'b9',
-          measureType: null,
           estimateLineItemId: null,
           annotations: [],
           user: { id: 'asdf1', name: 'pirithous' }
@@ -2433,11 +2433,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             id: 'a2',
             drawingId: 'c3',
             estimateId: 'b2',
-            measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
             multiPageId: null,
-            subJobId: null
+            subJobId: undefined,
           },
           crudOperation: "save",
           actionType: "split"
@@ -2471,7 +2470,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           }
         };
 
-        const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false, actionType: ActionType.split } };
         const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
@@ -2485,7 +2483,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'a1',
           drawingId: 'c8',
           estimateId: 'b9',
-          measureType: null,
           estimateLineItemId: null,
           annotations: [],
           user: { id: 'asdf1', name: 'pirithous' }
@@ -2499,11 +2496,10 @@ describe('DrawingsCanvasBaseComponent', () => {
             id: 'a2',
             drawingId: 'c3',
             estimateId: 'b2',
-            measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
             multiPageId: null,
-            subJobId: null
+            subJobId: undefined,
           },
           crudOperation: "delete",
           actionType: "merge"
@@ -4025,7 +4021,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onQuantitySubmitted()', () => {
-    it('should call onQuantitySubmitted when click on save button of quantity popup', () => {
+    it('should call onQuantitySubmitted when click on save button of quantity popup', fakeAsync(() => {
       const mockObject = <any>[{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: null },
       { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId: 'test', rawShape: JSON.stringify({ id: '2' }) }];
       const fakeEvent = {
@@ -4035,10 +4031,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
       const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
+      component.annotationGroups = [];
       component.onQuantitySubmitted(6);
 
       expect(toggleQuantityPopupSpy).toHaveBeenCalled();
-    });
+
+      tick();
+    }));
   });
 
   describe('onQuantityCanceled()', () => {
@@ -4349,36 +4348,36 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(operationSpy).toHaveBeenCalled();
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', () => {
+    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true', fakeAsync(() => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: '1', name: 'drawingId' }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      const multiLinkInfo = {
-        multiDrawingLink: {
-          linkRevisionId: '1',
-          linkDrawingName: 'drawingId'
-        }
+      const multiDrawingLink = {
+          linkRevisionId: 'drawingId',
       };
       const data = {
         tooltipInfo: {
           display: true,
-          object: { multiDrawingLink: multiLinkInfo },
+          object: { multiDrawingLink },
           coords: { x: 1, y: 1 }
         }
       };
       const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(data.tooltipInfo.object);
+      expect(component.hoverInfo).toEqual({ multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' }});
       expect(component.displayHoverPanel).toBeTruthy();
-    });
+    }));
 
-    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', () => {
+    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
       const data = { tooltipInfo: { display: false } };
       const event = { name: CANVAS_CALLBACK.displayTooltipCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.hoverInfo).toBe(null);
       expect(component.displayHoverPanel).toBeFalsy();
-    });
+    }));
 
     it('should handle on Hover Panel Event', () => {
       spyOn(component, 'onSelectedDrawingChanged');
