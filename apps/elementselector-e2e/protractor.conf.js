@@ -13,7 +13,7 @@ exports.config = {
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
-    Integration: './src/integration/*.e2e-spec.ts',
+    ElmentSelector: './src/integration/*.e2e-spec.ts',
   },
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
