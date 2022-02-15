@@ -6,14 +6,14 @@ export const loadProjectDistributors = createAction(
   (distributors: MyDistributor[]) => ({ distributors })
 );
 
-export const projectDistributorDeleted = createAction(
-  '[Projects] Distributor Deleted',
+export const deleteProjectDistributor = createAction(
+  '[Projects] Delete Distributor',
   (relationshipId: string) => ({ relationshipId })
 );
 
-// export const projectDistributorDeleteSuccess = createAction(
-//   '[Projects] Distributor Delete Success',
+// export const deleteProjectDistributorSuccess = createAction(
+//   '[Projects] Delete Distributor Success',
 //   (relationshipId: string) => ({ relationshipId })
 // );
 
-// export const projectDistributorDeleteFailure = createAction('[Projects] Distributor Delete Failure');
+// export const deleteProjectDistributorFailure = createAction('[Projects] Delete Distributor Failure');

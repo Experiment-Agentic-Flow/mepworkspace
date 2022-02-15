@@ -32,7 +32,7 @@ describe('ProjectDistributorsGridComponent', () => {
 
     const cxuiProjectsFacadeStub = MockService(CxuiProjectsFacade, {
       loadProjectDistributors() {},
-      projectDistributorDeleted() {},
+      deleteProjectDistributor() {},
       myDistributors$: EMPTY,
     });
 
@@ -122,7 +122,7 @@ describe('ProjectDistributorsGridComponent', () => {
     it('should display confirmation before deleting', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       const cxuiProjectsFacadeStub = <CxuiProjectsFacade>TestBed.inject(CxuiProjectsFacade);
-      spyOn(cxuiProjectsFacadeStub, 'projectDistributorDeleted');
+      spyOn(cxuiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -149,7 +149,7 @@ describe('ProjectDistributorsGridComponent', () => {
     it('should not display confirmation if distributor  is not selected ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       const cxuiProjectsFacadeStub = <CxuiProjectsFacade>TestBed.inject(CxuiProjectsFacade);
-      spyOn(cxuiProjectsFacadeStub, 'projectDistributorDeleted');
+      spyOn(cxuiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -175,7 +175,7 @@ describe('ProjectDistributorsGridComponent', () => {
     it('should not display confirmation when  click cancel ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       const cxuiProjectsFacadeStub = <CxuiProjectsFacade>TestBed.inject(CxuiProjectsFacade);
-      spyOn(cxuiProjectsFacadeStub, 'projectDistributorDeleted');
+      spyOn(cxuiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -201,7 +201,7 @@ describe('ProjectDistributorsGridComponent', () => {
     it('should not display confirmation if showDeleteConfirmationDialog  is null', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       const cxuiProjectsFacadeStub = <CxuiProjectsFacade>TestBed.inject(CxuiProjectsFacade);
-      spyOn(cxuiProjectsFacadeStub, 'projectDistributorDeleted');
+      spyOn(cxuiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {

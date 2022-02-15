@@ -67,7 +67,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
       if (result) {
         result.show().then((dialogResult: any) => {
           if (dialogResult) {
-            this.cxuiProjectsFacade.projectDistributorDeleted(distributor.relationshipId);
+            this.cxuiProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
             this.mepGrid.dxGrid.instance.deselectAll();
           }
         });
