@@ -8,7 +8,7 @@
   "root": "apps/elementselector",
   "sourceRoot": "apps/elementselector/src",
   "prefix": "hcworkspace",
-  "architect": {
+  "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "options": {

@@ -2,7 +2,7 @@
   "root": "apps/elementselector-e2e",
   "sourceRoot": "apps/elementselector-e2e/src",
   "projectType": "application",
-  "architect": {
+  "targets": {
     "e2e": {
       "executor": "@angular-devkit/build-angular:protractor",
       "options": {
