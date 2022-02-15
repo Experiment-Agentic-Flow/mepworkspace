@@ -1792,7 +1792,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
-          pngPath: 'test-url'
+          pngPath: 'test-url',
+          rotation: 90
         } as Drawing;
         const area: PatternSearchArea = {
           patternHeight: 5,
@@ -1810,7 +1811,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { ...area },
         });
 
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
       });
 
       it('should display autocount search popup for the active drawing', (done) => {
@@ -3678,10 +3679,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should initialize search result dialog', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
+        component.activeDrawing.rotation = 90;
 
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
+        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId'});
 
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId');
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId, 'subSearchId', 90);
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
