@@ -1,5 +1,5 @@
-import { reducer } from './projects.reducer';
 import * as CxuiProjectsActions from './projects.actions';
+import { reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
   describe('loadProjectMyDistributors ', () => {
@@ -19,6 +19,21 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.myDistributors.length).toEqual(2);
       expect(newState.myDistributors[0]).toEqual(<any>{ name: 'First Distributor', distributorId: '1' });
+    });
+  });
+
+  describe('load boms ', () => {
+    it('Should  set bomList on loadBomsSuccess', () => {
+      const initialState = {
+        boms: undefined,
+      };
+      const bomsResponse = <any>[{ bomName: 'Test BOM' }];
+
+      const action = CxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
+      const result = reducer(<any>initialState, action);
+
+      expect(result.boms.length).toEqual(1);
+      expect(result.boms[0]).toEqual(<any>{ bomName: 'Test BOM' });
     });
   });
 });
