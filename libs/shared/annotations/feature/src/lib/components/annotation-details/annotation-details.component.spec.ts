@@ -410,10 +410,15 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('canDisplayAreaAndPerimeter', () => {
-    ['circle', 'rectangle', 'connectedPolygon', 'areaAnnotation'].forEach((groupType) => {
+    [
+      AnnotationsConstants.GROUP_TYPE.circle,
+      AnnotationsConstants.GROUP_TYPE.rectangle,
+      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+    ].forEach((groupType) => {
       it(`should return true for groupType = '${groupType}'`, () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        
+
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
           id: '123',
           user: { id: 'id', name: 'test' },
@@ -423,7 +428,7 @@ describe('AnnotationDetailsComponent', () => {
             },
           ],
         });
-        
+
         component.ngOnInit();
         fixture.detectChanges();
         const canDisplay = component.canDisplayAreaAndPerimeter();
@@ -432,10 +437,10 @@ describe('AnnotationDetailsComponent', () => {
       });
     });
 
-    ['arrow'].forEach((groupType) => {
+    [AnnotationsConstants.GROUP_TYPE.arrow].forEach((groupType) => {
       it(`should return false for groupType = '${groupType}'`, () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        
+
         annotationsFacade.selectedAnnotationGroup$ = of(<any>{
           id: '123',
           user: { id: 'id', name: 'test' },
@@ -445,7 +450,7 @@ describe('AnnotationDetailsComponent', () => {
             },
           ],
         });
-        
+
         component.ngOnInit();
         fixture.detectChanges();
         const canDisplay = component.canDisplayAreaAndPerimeter();
