@@ -39,6 +39,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Output() takeoffCommitted = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
 
+  @ViewChild(CustomItemGridComponent) customItemGrid: CustomItemGridComponent;
+
   activeDrawing = null;
   itemsDataSource: DataSource;
   isAlive = true;
@@ -129,6 +131,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     });
   }
 
+  onReplaceCustomItemPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.itemToReplace = undefined;
+    }
+  }
+
   onTakeoffPanelComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(eventArgs);
   }
@@ -163,6 +171,15 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCustomItemGridReplaceRowClicked(item: EstimateLineItem) {
     this.itemToReplace = cloneDeep(item);
+    //reset with the first, the itemId is used on server in case of custom items all items are replaced
+    if (this.itemToReplace?.id?.length > 0) {
+      this.itemToReplace.id = item.id[0];
+    }
     this.isReplaceTakeoffPanelOpen = true;
+  }
+
+  onReplacementSuccess() {
+    this.customItemGrid.clearRowSelection();
+    this.customItemGrid.refreshGrid();
   }
 }

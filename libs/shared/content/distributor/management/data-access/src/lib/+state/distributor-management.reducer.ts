@@ -29,7 +29,7 @@ const reducer = createReducer(
   on(DistributorManagementActions.distributorDeleted, (state, action) => ({
     ...state,
     myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
-  }))
+  })),
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {
