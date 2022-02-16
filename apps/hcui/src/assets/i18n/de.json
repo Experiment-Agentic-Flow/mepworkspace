@@ -141,7 +141,7 @@
     },
     "distributorPricing": {
       "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikelanbieter und Artikelpreis aus Ihrer Auswahl"
+      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -207,9 +207,6 @@
       }
     },
     "grouping": {
-      "itemsGrouping": "Artikel gruppieren",
-      "addGrouping": "Gruppierung hinzufügen",
-      "clearAll": "Alle löschen",
       "drawing": "Zeichnung",
       "system": "System",
       "itemType": "Artikeltyp",
@@ -258,6 +255,7 @@
       "noVendor": "Kein Lieferant",
       "noQuoteRequest": "Keine Angebotsanfrage",
       "sendForQuote": "Als Angebot senden",
+      "sendForQuoteDisabled": "Um eine Angebotsanfrage zu senden, wählen Sie zuerst einen oder mehrere Artikel",
       "additionalAttachments": "Zusätzliche Anhänge",
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
@@ -614,6 +612,10 @@
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
     },
+    "annotationSplitToast": {
+      "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
+      "cancelButton": "Abbrechen"
+    },
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
@@ -635,7 +637,7 @@
     "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
     "assemblyQuantityMessage": "Menge kann nicht 0 sein",
     "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
-    "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein",
+    "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",
     "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
     "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
     "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
@@ -669,6 +671,8 @@
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+      "count": "Anzahl",
+      "length": "Länge",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",
@@ -764,7 +768,9 @@
       "replaceItemTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst die Grösse eines Artikels aus",
       "selectSizePlaceholder": "Abmessung auswählen",
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
-      "failedReplace": "Artikel konnte(n) nicht ersetzt werden"
+      "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
+      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
+      "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
@@ -821,6 +827,7 @@
       "annotate": "Kommentieren",
       "nextSummary": "Weiter: Zusammenfassung",
       "polygon": "Polygon",
+      "area": "Bereich",
       "dimension": "Abmessung",
       "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
       "polygonWorkspace": "Polygon-Arbeitsbereich",
@@ -1029,7 +1036,9 @@
     "quantityIs": "Menge ist",
     "catalogNumber": "Katalognummer",
     "itemSource": "Quelle",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",

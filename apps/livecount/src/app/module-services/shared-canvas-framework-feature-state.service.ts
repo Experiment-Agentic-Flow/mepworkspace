@@ -9,22 +9,25 @@ import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-mo
 import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
+  enableArrowTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
+  enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
+  enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAreaTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
@@ -39,11 +42,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
   showPointText$: Observable<string>;
+  selectedDrawing$: Observable<Drawing>;
+  enableDebugTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade,  private drawingsFacade: DrawingsFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
@@ -60,6 +66,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
+    this.enableArrowTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
+    );
     this.enableHighlighterTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
     );
@@ -72,15 +81,27 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
     );
+    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
+    );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
+    );
+    this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked) 
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
+    this.enableAreaTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
+    );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
+    );
+    this.enableStyles$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
     );
     this.enableLayers$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
@@ -89,6 +110,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
+    this.enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.LC_DebugTools || environmentFeatures.debugTools));
+    
     this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
         pluck('scale', 'scaleType')
@@ -100,7 +123,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       pluck('showVerticalLength'));
     this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
       pluck('showPointText'));
-
+  
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if(stylesEnabled) {

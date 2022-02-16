@@ -6,6 +6,9 @@ import Connection from "./connection";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
 import { AttachPoint } from "../models/attach-point";
 import { AnnotationAddPointProcessor } from "./annotation-add-point.processor";
+import CallbackHandler from "./callback-handler";
+import Constants from "../config/constants";
+import { CANVAS_OBJECT_GROUP_TYPE } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +18,6 @@ export class AnnotationSplitProcessor {
   constructor(
       private dataSerializer: DataSerializer,
       private utilities: Utilities,
-      private connection: Connection,
       private annotationObjectInfo: AnnotationObjectInfo,
       private annotationAddPointProcessor: AnnotationAddPointProcessor
   ) { }
@@ -24,14 +26,27 @@ export class AnnotationSplitProcessor {
     if (!event){
       return;
     }
-
+    
     const selectedObject = event.selectedObject;
     if (!selectedObject){
       return;
     }
 
+    
     const selectedAnnotationGroup = event.group;
     if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
+      return;
+    }
+
+    // Prevent user from splitting linked length annotations until that functionality is implemented
+    if (Boolean(selectedAnnotationGroup[0].takeoffId) 
+        && selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine) {
+      // Show the Toast
+      CallbackHandler.invoke({
+        name: Constants.CALLBACK.activateSplitModeCallback,
+        type: 'notify',
+      });
+
       return;
     }
 
@@ -54,11 +69,15 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  splitPointGroup(objectsToSplit, group) {
+  splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = [];
 
-    group.forEach(obj => {
+    if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
+      return;
+    }
+   
+    selectedAnnotationGroup.forEach(obj => {
       if (!objectsToSplit.includes(obj)) {
           this.setNewGroupProperties(obj, newGroupId);
           newGroup.push(obj);
@@ -69,11 +88,12 @@ export class AnnotationSplitProcessor {
 
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
     if (newGroup.length > 0){
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split});
     }
   }
 
   splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
+    
     //Split into 2 annotation groups
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
 
@@ -149,6 +169,7 @@ export class AnnotationSplitProcessor {
   }
 
   splitConnectedLineAtPointOnLine(line, annotationGroup, clickLocation) {
+    
     const groupWithNewPoint = this.annotationAddPointProcessor.addPointToLine(annotationGroup, line, clickLocation, false);
 
     const lineIndex = groupWithNewPoint.indexOf(line);
@@ -156,4 +177,9 @@ export class AnnotationSplitProcessor {
 
     this.splitConnectedLineAtACirclePoint(circleToSplitFrom, groupWithNewPoint);
   }
+
+  //TODO: Implement Cancel Split Functionality
+  /* cancelSplit(): void {
+    console.log('Cancel Split Operation');
+  } */
 }

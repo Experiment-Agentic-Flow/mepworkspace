@@ -1,7 +1,7 @@
 import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const loadProjects = createAction('[Projects] Load Customer Projects', props<{ accountId: string }>());
+export const loadProjects = createAction('[Projects] Load Customer Projects');
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Customer Projects Success',
@@ -49,6 +49,8 @@ export const deleteProject = createAction('[Projects] Delete Project', (payload:
 export const deleteProjectSuccess = createAction('[Projects] Delete Project Success', (payload: string) => ({
   payload,
 }));
+
+export const deleteProjectFinished = createAction('[Projects] Delete Project Finished');
 
 export const deleteProjectError = createAction('[Projects] Delete Project Error');
 

@@ -10,11 +10,12 @@ import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -25,6 +26,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() isReplaceOnCustomItem = false;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
@@ -34,6 +36,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
   selectedLineItem$: Observable<EstimateLineItem>;
+  numberOfLineItems$: Observable<number>;
   selectedReplacementItem: EstimateLineItem;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
@@ -45,6 +48,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   scopeRegistrationDelay = 1000;
+  isReplaceAllEnabled = false;
+  filter: FilterOptions;
 
   constructor(
     private stateService: StateService,
@@ -61,13 +66,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        const filter: FilterOptions = {
+        this.filter = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
           authorizationToken: accessToken,
-          filterOptions: filter,
+          filterOptions: this.filter,
         };
         this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
           this.itemsDataSource,
@@ -78,7 +83,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
-    
+
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
@@ -93,6 +98,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         }
       }
     });
+
+    this.numberOfLineItems$ = this.estimateItemService
+      .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
+      .pipe(
+        map((numberOfLineItems) => numberOfLineItems - 1),
+        filter((numberOfLineItems) => numberOfLineItems > 0 )
+      );
   }
 
   get toolbarOptions() {
@@ -102,6 +114,14 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   clickOnOutsideOfSliderPanel(event: MouseEvent) {
     if (event.currentTarget === event.target) {
       this.onClose();
+    }
+  }
+
+  onReplaceCheckboxChange(event) {
+    if(event.value) {
+      this.isReplaceAllEnabled = true;
+    } else {
+      this.isReplaceAllEnabled = false;
     }
   }
 
@@ -148,8 +168,16 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceItemClicked() {
+    const requestData = {
+      isReplaceAllEnabled: this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled,
+      itemId: this.itemToReplace.itemId,
+      itemToReplaceId: this.itemToReplace.id,
+      sizeString: this.itemToReplace.sizeString,
+      selectedLineItem: this.selectedReplacementItem,
+    };
+
     this.estimateItemService
-      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedReplacementItem)
+      .replaceEstimateLineItem(requestData)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(
         () => {

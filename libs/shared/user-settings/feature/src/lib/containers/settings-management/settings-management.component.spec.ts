@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, PolarSettings, SegmentLengths, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PolarSettings, SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 
@@ -26,14 +26,22 @@ describe('SettingsManagementComponent', () => {
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
+  @Component({ selector: 'mep-keyboard-shortcuts-management', template: '' })
+  class MockKeyboardShortcutsManagementComponent {
+    @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
+  }
+
   const settingsData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
     canvasSettings: {
-      verticalLength: '',
+      verticalLength: verticalLength.elevation,
       adderValue: 0,
       showOnCanvas: true,
       showSegmentLength: SegmentLengths.showWhenSelected,
       showVerticalLength: VerticalLengths.showAlways,
-      showPointText: PointTexts.showAlways
+      showPointText: PointTexts.showAlways,
+      showOutline: true,
+      outlineColor: '#fbad26',
+      strokeWidth: 3
     },
     polarSettings: {
       polarCountEnabled: true,
@@ -69,6 +77,7 @@ describe('SettingsManagementComponent', () => {
       canvasSettings$: of(''),
       polarSettings$: of(''),
       performanceSettings$: of(''),
+      keyboardShortcuts$: of(''),
       saveUserSettings() { }
     };
     history.pushState({ tabName: '' }, '');
@@ -79,7 +88,7 @@ describe('SettingsManagementComponent', () => {
         TranslocoLocaleModule.init(),
         DevextremeTestDoublesModule
       ],
-      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent],
+      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent, MockKeyboardShortcutsManagementComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
@@ -148,12 +157,26 @@ describe('SettingsManagementComponent', () => {
       component.onPerformanceSettingsChanged(event);
       expect(component.saveSettings).toHaveBeenCalled();
     });
-    
+
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
       spyOn(component, 'saveSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
+
+    it('should call onSaveKeyboardShortcuts when no value', () => {
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
+
+    it('should call onSaveKeyboardShortcuts', () => {
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
       expect(component.saveSettings).toHaveBeenCalled();
     });
   });
@@ -178,7 +201,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = [];
@@ -193,7 +215,6 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
     spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(true));
     spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
-    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
     component.tabs = <any>[{ name: 'userSettings' }];
@@ -305,4 +326,26 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
+  describe('Symbol Points feature', () => {
+    it('should not enable symbol points features tab when enableSymbolPointsFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.tabs = [];
+
+      expect(component.tabs.length).toEqual(0);
+    });
+
+    it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(true));
+
+      fixture.detectChanges();
+      const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
+
+      expect(symbolPointsElement).toBeDefined();
+    });
+  });
 });

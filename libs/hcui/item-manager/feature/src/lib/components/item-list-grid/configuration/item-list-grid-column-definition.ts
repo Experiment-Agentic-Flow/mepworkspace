@@ -1,14 +1,20 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
 import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ItemListGridColumnDefinition {
-
-  constructor(private translocoService: TranslocoService) {}
+  private isPriceAndLaborUnitFeatureEnabled = false;
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+    this.stateService.priceAndLaborUnitFeatureEnabled$
+      .pipe(take(1))
+      .subscribe((enabled) => (this.isPriceAndLaborUnitFeatureEnabled = enabled));
+  }
 
   get id(): MEPColumnOptions {
     return createColumnOptions({
@@ -94,6 +100,27 @@ export class ItemListGridColumnDefinition {
       dataField: 'pricePer',
       allowEditing: false,
       caption: this.translocoService.translate('itemList.pricePer'),
+      visible: !this.isPriceAndLaborUnitFeatureEnabled,
+    });
+  }
+
+  get priceUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'priceQuantity',
+      alignment: 'right',
+      allowEditing: false,
+      caption: this.translocoService.translate('itemList.priceUnit'),
+      visible: this.isPriceAndLaborUnitFeatureEnabled,
+    });
+  }
+
+  get laborUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'laborQuantity',
+      alignment: 'right',
+      allowEditing: false,
+      caption: this.translocoService.translate('itemList.laborUnit'),
+      visible: this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
 
@@ -106,7 +133,7 @@ export class ItemListGridColumnDefinition {
         component: ItemListQuantityIsCellTemplateComponent,
       },
       caption: this.translocoService.translate('itemList.quantityIs'),
-      width: 'auto'
+      width: 'auto',
     });
   }
 

@@ -4,6 +4,7 @@ import { TakeoffItemToReplaceGridColumnDefinition } from '../../takeoff-item-to-
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { ReplaceSizeHeaderCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { ReplaceSizeCellTemplateComponent } from '../../templates/replace-size-cell-template/replace-size-cell-template.component';
 
 @Injectable()
 export class TakeoffSelectedReplacementItemGridColumnDefinition extends TakeoffItemToReplaceGridColumnDefinition {
@@ -17,6 +18,10 @@ export class TakeoffSelectedReplacementItemGridColumnDefinition extends TakeoffI
     customHeaderCellTemplate: {
       templateName: 'replaceSizeHeaderCellTemplate',
       component: ReplaceSizeHeaderCellTemplateComponent,
+    },
+    customCellTemplate: {
+      templateName: 'replaceSizeCellTemplate',
+      component: ReplaceSizeCellTemplateComponent,
     },
     customEditCellTemplate: {
       templateName: 'replaceSizeEditCellTemplate',

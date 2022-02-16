@@ -11,9 +11,9 @@ import { DxDataGridComponent } from 'devextreme-angular';
   providers: [
     {
       provide: DxDataGridComponent,
-      useExisting: forwardRef(() => DxDataGridTestDoubleComponent)
-    }
-  ]
+      useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
+    },
+  ],
 })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
@@ -43,23 +43,23 @@ export class DxDataGridTestDoubleComponent {
   @Output() onToolbarPreparing = new EventEmitter<any>();
 
   instance = {
-    option() { }, //: jasmine.createSpy('option'),
-    on() { },
-    columnOption() { },
-    cellValue() { },
-    addRow() { },
-    deleteRow() { },
-    filter() { },
-    clearFilter() { },
-    clearGrouping() { },
+    option() {}, //: jasmine.createSpy('option'),
+    on() {},
+    columnOption() {},
+    cellValue() {},
+    addRow() {},
+    deleteRow() {},
+    filter() {},
+    clearFilter() {},
+    clearGrouping() {},
     getDataSource() {
-      return { load() { } };
+      return { load() {} };
     },
-    saveEditData() { },
+    saveEditData() {},
     hasEditData() {
       return false;
     },
-    totalCount() { },
+    totalCount() {},
     getVisibleRows() {
       return [{ row: { rowIndex: null }, rowIndex: null }];
     },
@@ -67,13 +67,15 @@ export class DxDataGridTestDoubleComponent {
       return 0;
     },
     getVisibleColumns() {
-      return []
-    }
+      return [];
+    },
+    beginUpdate() {},
+    endUpdate() {},
   };
 
   summary = {};
 
-  constructor() { }
+  constructor() {}
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })

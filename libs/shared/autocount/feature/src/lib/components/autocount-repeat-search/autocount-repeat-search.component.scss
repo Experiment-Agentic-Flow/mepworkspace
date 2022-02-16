@@ -19,14 +19,16 @@
 #autoCountRepeatSearchCommentLabel {
   font-weight: normal;
   color: $col_black;
+  font-size: 14px;
 }
 
 #autoCountRepeatSearchContainer {
   .autoCountRepeatSearchList {
-    border: 1px solid;
+    border: 1px solid $col_gray_2;
+    height: 300px;
   }
 
-  label {
+  .header-list {
     font-weight: 600;
     color: $col_black;
   }
@@ -37,11 +39,16 @@
     display: flex;
     justify-content: flex-end;
   }
-}
 
-:host ::ng-deep #autoCountRepeatSearchListContainer {
-  .dx-checkbox-icon {
-    width: 15px;
-    height: 15px;
+  .items-container {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .select-item {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding-left: 12px;
   }
 }

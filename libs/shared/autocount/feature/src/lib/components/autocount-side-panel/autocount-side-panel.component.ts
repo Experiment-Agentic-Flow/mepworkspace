@@ -1,10 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -24,6 +26,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
+  private drawingRotation: number;
 
   private readonly unsubscribe = new Subject();
 
@@ -31,11 +34,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
+  searches: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
-    private cropImageService: CropImageService
+    private cropImageService: CropImageService,
+    private searchResultService: SearchResultService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
@@ -53,7 +58,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
-      const url = drawing?.rasterImagePath;
+      this.drawingRotation = drawing?.rotation ?? 0;
+      this.generatePatternDataUrlForAllSearches(this.searches, drawing?.pngPath);
+      const url = drawing?.pngPath;
       if (url === this.url) {
         return;
       }
@@ -63,13 +70,18 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     });
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
-      if (Array.isArray(searches)) {
-        searches.forEach((search) => this.generatePatternDataUrl(search));
-      }
+      this.searches = searches;
+      this.generatePatternDataUrlForAllSearches(this.searches, this.url);
 
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
+  }
+
+  private generatePatternDataUrlForAllSearches(searches: SearchResult[], url: string) {
+    if (Array.isArray(searches) && searches.length > 0 && searches[0].url === url) {
+      searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
+    }
   }
 
   private reloadPendingSearches(searches: SearchResult[]) {
@@ -126,42 +138,12 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   onShowSearchResult(searchResult: SearchResult) {
     if (searchResult.isDone) {
-      searchResult.matches.forEach((match) => {
-        const patternSearchAreaArray = [
-          {
-            patternHeight: match.height,
-            patternWidth: match.width,
-            patternX: match.centerX,
-            patternY: match.centerY,
-          },
-        ] as PatternSearchArea[];
-        this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
-          match.imgDataURL = item[0];
-        });
-      });
-
       this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
     }
   }
 
   onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
     if (subSearchResult.isDone) {
-      subSearchResult.matches.forEach((match) => {
-        if (!match.imgDataURL) {
-          const patternSearchAreaArray = [
-            {
-              patternHeight: match.height,
-              patternWidth: match.width,
-              patternX: match.centerX,
-              patternY: match.centerY,
-            },
-          ] as PatternSearchArea[];
-          this.cropImageService.getDataUrls(patternSearchAreaArray, subSearchResult.url, 100).then((item) => {
-            match.imgDataURL = item[0];
-          });
-        }
-      });
-
       this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
     }
   }
@@ -179,7 +161,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
-    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(search, subSearchId);
+    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
+      search,
+      subSearchId,
+      this.drawingRotation
+    );
   }
 
   onSelectionChanged(e) {
@@ -194,5 +180,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
   }
 }

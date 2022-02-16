@@ -5,6 +5,7 @@
     [gridStoreKey]="gridStoreKey"
     (createCustomItem)="onCreateCustomItemClicked()"
     (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
+    (replaceSelectedRowClicked)="onCustomItemGridReplaceRowClicked($event)"
   ></mep-custom-item-grid>
 </div>
 
@@ -44,3 +45,12 @@
   (takeoffCancelled)="onTakeoffCancelled()"
 >
 </mep-takeoff-item>
+
+  <mep-takeoff-replace-item
+    *ngIf="isReplaceTakeoffPanelOpen"
+	  [itemToReplace]="itemToReplace"
+    [(isOpen)]="isReplaceTakeoffPanelOpen"
+    [isReplaceOnCustomItem]="true"
+    (isOpenChange)="onReplaceCustomItemPanelOpenChange($event)"
+    (replacementSuccess)="onReplacementSuccess()"
+  ></mep-takeoff-replace-item>

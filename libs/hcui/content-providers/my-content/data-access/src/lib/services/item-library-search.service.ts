@@ -9,8 +9,6 @@ import { FolderViewModel } from '../models/folder-view.model';
   providedIn: 'root',
 })
 export class ItemLibrarySearchService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(
     @Inject(MyContentDataAccessConfig) private config: MyContentDataAccessConfig,
     private httpClient: HttpClient
@@ -33,7 +31,7 @@ export class ItemLibrarySearchService {
 
   getItemDetails(itemId: string): Observable<ItemLibrarySearchResultsViewModel> {
     const url = `${this.config.itemLibraryURI}/${itemId}`;
-    return this.httpClient.get<ItemLibrarySearchResultsViewModel>(url, this.headers);
+    return this.httpClient.get<ItemLibrarySearchResultsViewModel>(url);
   }
 
   getChildFolders(parentId?: string): Observable<FolderViewModel[]> {

@@ -1,0 +1,26 @@
+{
+  "root": "libs/logger",
+  "sourceRoot": "libs/logger/src",
+  "projectType": "library",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/logger/src/test.ts",
+        "tsConfig": "libs/logger/tsconfig.spec.json",
+        "karmaConfig": "libs/logger/karma.conf.js"
+      },
+      "outputs": ["testreports/logger"]
+    },
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/logger/tsconfig.lib.json", "libs/logger/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**"]
+      }
+    }
+  },
+  "generators": {},
+  "tags": ["scope:shared", "type:util"]
+}

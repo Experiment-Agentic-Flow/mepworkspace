@@ -1,4 +1,3 @@
-import { OrchestrationEffects } from './+state/orchestration.effects';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -23,8 +22,18 @@ import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-lice
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
+import {
+  initialState as projectsInitialState,
+  ProjectsConfig,
+  ProjectsEffects,
+  projectsReducer,
+  PROJECTS_FEATURE_KEY,
+} from '@hcworkspace/shared/projects/data-access';
+import { CxuiProcurementProjectsDataAccessModule } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
+
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -39,6 +48,7 @@ import { DataPersistence } from '@nrwl/angular';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -59,9 +69,10 @@ import { ProjectsStateService } from './module-services/projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { ApierrorComponent } from './apierror/apierror.component';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, ApierrorComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
@@ -83,6 +94,15 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsStateService,
+    },
+
+    {
+      provide: ProjectFeatureStateServiceInterface,
+      useExisting: ProjectsStateService,
+    },
+    {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
     },
   ],
   imports: [
@@ -119,7 +139,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    SharedProjectsDataAccessModule.forRoot(projectsConfig),
+    CxuiProcurementProjectsDataAccessModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     CxuiProcurementProjectsFeatureModule,
   ],

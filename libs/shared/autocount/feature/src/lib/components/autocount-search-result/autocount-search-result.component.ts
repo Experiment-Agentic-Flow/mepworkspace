@@ -1,9 +1,19 @@
 import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import {
+  Match,
+  MatchExtended,
+  SearchResult,
+  ResultsToDraw,
+  SecondarySearchArea,
+  PatternSearchArea,
+  SelectedMatch,
+} from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { map, skip, take, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
+import { CropImageService } from '../../application-services/crop-image.service';
+import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -16,7 +26,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
-  filteredMatches: Match[] = [];
+  filteredMatches: MatchExtended[] = [];
   searchId: string;
   subSearchId: string;
   dateTimeFormat: string;
@@ -27,9 +37,18 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private currentSearchConfidence = 1;
   private currentConfidence = 1;
   private readonly unsubscribe$ = new Subject<void>();
+  private selectedMatches$: Observable<SelectedMatch[]>;
+  private matches: MatchExtended[] = [];
+  drawingRotation = 0;
 
-  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private searchResultService: SearchResultService,
+    private translocoService: TranslocoService,
+    private cropImageService: CropImageService
+  ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
+    this.selectedMatches$ = this.autocountFacade.selectedMatches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
 
@@ -41,7 +60,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.close.emit();
   }
 
-  init(searchId: string, subSearchId?: string) {
+  init(searchId: string, subSearchId?: string, rotation: number = 0) {
+    this.drawingRotation = rotation;
     this.unsubscribe$.next();
 
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
@@ -56,43 +76,51 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
         }
 
-        this.sortAndFilterMatches(this.searchResult);
+        this.matches = this.searchResult.matches.map((match) => ({ ...match }));
+        this.sortAndFilterMatches(this.matches);
+        this.addImages(this.filteredMatches);
 
-        this.searchResult.matches.forEach((match) => (match.selected = true));
         this.allResultsSelected = true;
-
         this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
-        if (this.currentSearchConfidence !== this.currentConfidence) {
-          this.onChangedSearchConfidence(this.currentConfidence);
-        }
+        this.updateSelectedMatches(this.currentConfidence);
       }
     });
 
-    //TODO: have to be discussed in the team
-    this.searchResult$.pipe(skip(1), takeUntil(this.unsubscribe$)).subscribe((searchResult) => {
-      if (searchResult) {
-        this.searchResult = searchResult;
-
-        if (subSearchId) {
-          this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+    this.selectedMatches$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedMatches) => {
+      selectedMatches.forEach((matchSelected) => {
+        const match = this.filteredMatches.find((match) => match.className === matchSelected.className);
+        if (match) {
+          match.selected = matchSelected.selected;
         }
-
-        this.sortAndFilterMatches(this.searchResult);
-      }
+      });
     });
   }
 
-  private sortAndFilterMatches(searchResult: SearchResult) {
-    searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+  private addImages(matches: MatchExtended[]) {
+    matches.forEach((match) => {
+      const patternSearchAreaArray = [
+        {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        },
+      ] as PatternSearchArea[];
+      this.cropImageService.getDataUrls(patternSearchAreaArray, this.searchResult.url, 100, this.drawingRotation).then((item) => {
+        match.imgDataURL = item[0];
+      });
+    });
+  }
 
-    this.filteredMatches = searchResult.matches.filter((match) => !match.counted);
+  private sortAndFilterMatches(matches: MatchExtended[]) {
+    this.filteredMatches = matches.filter((match) => !match.counted);
+    this.filteredMatches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
     this.remainingSelectionCount = this.filteredMatches.length;
   }
 
   selectAll(state: boolean) {
-    this.filteredMatches.forEach((match) => {
-      match.selected = state;
-    });
+    const confidence = state ? this.currentSearchConfidence : 101; //(100+1 to ensure deselect also matches with confidence 100)
+    this.updateSelectedMatches(confidence);
   }
 
   isValidDate(date?: string): boolean {
@@ -102,7 +130,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.searchResult.matches,
+      matches: this.matches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -112,10 +140,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onChangedSearchConfidence(confidence: number) {
-    this.filteredMatches.forEach((match) => {
-      const matchConfidence = match.confidence * 100;
-      match.selected = matchConfidence >= confidence;
-    });
+    this.updateSelectedMatches(confidence);
   }
 
   onDrawSearchResults() {
@@ -143,5 +168,27 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   onUpdateMatchesList(updatedMatches: number) {
     this.remainingSelectionCount = updatedMatches;
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
+  }
+
+  private updateSelectedMatches(confidence: number) {
+    const selectedMatches = this.buildSelectedMatches(confidence);
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
+  }
+
+  private buildSelectedMatches(confidence: number): SelectedMatch[] {
+    const selectedMatches: SelectedMatch[] = [];
+    this.filteredMatches.forEach((match) => {
+      const matchConfidence = match.confidence * 100;
+      selectedMatches.push({
+        searchId: this.searchResult.searchId,
+        className: match.className,
+        selected: matchConfidence >= confidence,
+      });
+    });
+    return selectedMatches;
   }
 }

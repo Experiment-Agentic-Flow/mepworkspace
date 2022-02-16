@@ -20,7 +20,7 @@
         <ng-template ng-loadingspinner-tmp>
           <span></span>
         </ng-template>
-        <ng-template ng-footer-tmp>
+        <ng-template ng-footer-tmp *ngIf="!isMultiPageRunPanelOpen">
           <button id="btnCalibrateDrawingButton" class="t-button ghost-button" (click)="onCalibrateClicked($event)">
             <i class="ticons ticons-create small-icon"></i>
             <span>{{calibrateDrawingButtonText}}</span>
@@ -59,7 +59,7 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="takeoffTools"
-        [keybindings]="keybindings"
+        [keybindings]="takeoffBindings"
         [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
         (toolSelectedEvent)="onToolSelected($event)"
       >
@@ -72,7 +72,7 @@
         [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
         [isIsometric]= "isIsometric"
-        [keybindings]="keybindings"
+        [keybindings]="nonTakeoffBindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -99,6 +99,26 @@
       >
       </canvas-toolbar>
     </div>
+  </div>
+  <div class="control-section" *ngIf="linkedTakeoffTools.length > 0">
+    <div class="inner-container">
+      <canvas-toolbar
+        [readOnly]="!_selectedScaleId"
+        [tools]="linkedTakeoffTools"
+        [keybindings]="keybindings"
+        (toolSelectedEvent)="onToolSelected($event)"
+      >
+      </canvas-toolbar>
+    </div>
+  </div>
+
+  <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
+    <canvas-toolbar 
+      [tools]="debugTools" 
+      [keybindings]="keybindings" 
+      (toolSelectedEvent)="onToolSelected($event)"
+      [isDebugToolsEnabled]="isDebugToolsEnabled">
+    </canvas-toolbar>
   </div>
  </div>
 

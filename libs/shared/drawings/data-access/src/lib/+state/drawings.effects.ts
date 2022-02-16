@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect, OnInitEffects } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take, throttleTime, sampleTime, tap } from 'rxjs/operators';
+import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take, throttleTime, sampleTime, tap, filter } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import {
   LoadDrawings,
@@ -68,35 +68,55 @@ import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import { Store } from '@ngrx/store';
 
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingsEffects {
+export class DrawingsEffects implements OnInitEffects {
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
+    private store: Store<any>,
     private translocoService: TranslocoService,
     private trimbleConversionService: TrimbleConversionService,
+    private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
   ) { }
+
+  ngrxOnInitEffects() {
+    // The following subscription is added after effects are initialized, because it depends on state
+    // being initialized. If state is not initialized, it cannot subscribe to selectors from state (for example,
+    // stateService.useTrimbleConversionService$ cannot read feature flags from license state).
+    this.stateService.useTrimbleConversionService$
+      .pipe(
+        filter((use) => use),
+        take(1)
+      )
+      .subscribe(() => {
+        this.trimbleNotificationsService.startConnection();
+        this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+        });
+        this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+        });
+      });
+    return { type: DrawingsActionTypes.DrawingEffectsInit };
+  }
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
       switchMap((action: any) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-          withLatestFrom(this.stateService.enableAutoCount$),
-          map(([data, isAutoCountEnabled]) => {
+          map((data) => {
             data = data.map((d) => {
-              if (isAutoCountEnabled) {
-                // mock raster image path until conversion to png is implemented
-                d.rasterImagePath = `https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png?drawingId=${d.id}`;
-              }
               d.isDigitalDrawing = true;
               return d;
             });

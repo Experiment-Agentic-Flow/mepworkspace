@@ -1,23 +1,24 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
+import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -28,7 +29,6 @@ export class SharedAnnotationStateService extends StateService {
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
-  lcFeatures$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   addCanvasCommand$: Observable<any>
@@ -46,10 +46,9 @@ export class SharedAnnotationStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
-  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
@@ -59,8 +58,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  changeMatchSelection(searchId: string, className: string, isSelected: boolean) {
-    this.autocountFacade.changeMatchSelection(searchId, className, isSelected);
+  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+    this.autocountFacade.updateSelectedMatches(selectedMatches);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -72,7 +71,7 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private sharedDrawingsStateService: SharedDrawingsStateService,
+    private notificationsHandler: NotificationsHandler,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade,
@@ -82,7 +81,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.lcFeatures$ = of(true);
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allScales$ = this.drawingsFacade.allScales$;
@@ -118,8 +116,12 @@ export class SharedAnnotationStateService extends StateService {
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-      map(([style, layerId]) => {
+    this.selectedOrDefaultStyle$ = combineLatest([
+      this.featureLayers$,
+      this.stylesFacade.activeStyle$,
+      this.layersFacade.activeLayerId$,
+    ]).pipe(
+      map(([layersEnabled, style, layerId]) => {
         return {
           fill: style.fillColor,
           stroke: style.lineColor,
@@ -131,12 +133,13 @@ export class SharedAnnotationStateService extends StateService {
           styleId: style.id,
           circleStyle: style.pointStyle,
           radius: style.pointSize,
-          layerId: layerId,
+          layerId: layersEnabled ? layerId : 'default',
           transparency: style.transparency,
           pointText: style.pointText,
-          opacity: style.opacity
+          opacity: style.opacity,
         };
-      }));
+      })
+    );
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -144,10 +147,22 @@ export class SharedAnnotationStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
+    this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
   }
+
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+
+  handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
+    if (!NOTIFICATION_COMMANDS[message.action]) {
+      throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
+    }
+    this.notificationsHandler.handle({
+      action: message.action as NOTIFICATION_COMMANDS,
+      actionParams: message.actionParams,
+    });
   }
 }

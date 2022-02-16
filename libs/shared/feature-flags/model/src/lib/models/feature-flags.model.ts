@@ -10,7 +10,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
@@ -19,6 +18,7 @@ export interface IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
+  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
@@ -32,6 +32,7 @@ export interface IFeatureToggle {
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
@@ -43,6 +44,10 @@ export interface IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
+  TruEst_DEV_PriceLabourUnit: boolean;
+  TruEst_LC_FakeLinked: boolean;
+  TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -60,7 +65,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
-  TruEst_LC_Features: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
@@ -69,6 +73,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
+  TruEst_LC_ArrowAnnotation: boolean;
   TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
@@ -83,6 +88,7 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
@@ -98,6 +104,11 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
+  LC_DebugTools: boolean;
+  TruEst_DEV_PriceLabourUnit: boolean;
+  TruEst_LC_FakeLinked: boolean;
+  TruEst_LengthCountAssemblies: boolean;
+  TruEst_LC_SelectionOutline: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -115,7 +126,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
-  TruEst_LC_Features: false,
   TruEst_ImportFavourites: false,
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
@@ -124,6 +134,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_Dimension: false,
+  TruEst_LC_ArrowAnnotation: false,
   TruEst_LC_Highlighter: false,
   TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
@@ -138,6 +149,7 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management: false,
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
+  TruEst_LC_AreaAnnotation: false,
   TruEst_LC_Filters: false,
   TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
@@ -153,4 +165,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_MultiPageRuns: false,
   TruEst_LC_DetachedWindows: false,
   TruEst_CX_Procurement: false,
+  LC_DebugTools: false,
+  TruEst_DEV_PriceLabourUnit: false,
+  TruEst_LC_FakeLinked: false,
+  TruEst_LengthCountAssemblies: false,
+  TruEst_LC_SelectionOutline: false,
 };

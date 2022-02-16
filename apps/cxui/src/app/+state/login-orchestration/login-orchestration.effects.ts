@@ -1,21 +1,23 @@
 import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { map, mergeMap, tap, switchMap, withLatestFrom } from 'rxjs/operators';
 
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
+  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade, private authenticateFacade: MepAuthenticateFacade) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.sameCustomerSelection, LicenseActionTypes.loadLicenseSuccess),
+        ofType(LicenseActionTypes.sameCustomerSelection),
         tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
@@ -90,6 +92,16 @@ export class LoginOrchestrationEffects {
         return LicenseActionTypes.loadLicense({ customerId: customer.id });
       })
     )
+  );
+
+  logout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
+        LicenseActionTypes.renewLicenseFailure
+      ),
+      withLatestFrom(this.authenticateFacade.sessionToken$),
+      switchMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid))))
   );
 
   getAcceptanceTermsStatus$ = createEffect(() =>

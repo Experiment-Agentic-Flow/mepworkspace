@@ -1,9 +1,8 @@
-import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
   createAnnotationGroup,
-  loadAnnotationsTemplateSuccess,
   resetCurrentTakeoff,
   saveAnnotationGroupSuccess,
   updateCurrentAnnotationGroup,
@@ -22,7 +21,6 @@ import {
   toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
-  loadAnnotationsTemplate,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   updateAnnotationScale,
@@ -30,6 +28,9 @@ import {
   setSelectedAnnotation,
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
+  loadMultiPageRunProperties,
+  loadMultiPageRunPropertiesSuccess,
+  loadMultiPageRunPropertiesError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -37,8 +38,6 @@ import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
-  annotationsTemplateLoaded: boolean;
-  annotationsTemplate: any;
   currentAnnotation: AnnotationGroup;
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
@@ -48,12 +47,16 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
+  multiPageRunProperties: MultiPageRunProperties;
+  isMultiPageRunPropertiesLoading: boolean;
+  annotationsSaved: {
+    annotationGroupIds: string[],
+    correlationId: string,
+  }
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
-  annotationsTemplate: null,
-  annotationsTemplateLoaded: false,
   currentAnnotation: null,
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
@@ -63,6 +66,12 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
+  multiPageRunProperties: null,
+  isMultiPageRunPropertiesLoading: false,
+  annotationsSaved: {
+    annotationGroupIds: [],
+    correlationId: ''
+  }
 };
 
 export interface AnnotationsPartialState {
@@ -85,20 +94,6 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     }
     case updateCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: { ...state.currentAnnotation, ...action.payload } };
-      break;
-    }
-
-    case loadAnnotationsTemplate.type: {
-      state = initialState;
-      break;
-    }
-
-    case loadAnnotationsTemplateSuccess.type: {
-      state = {
-        ...state,
-        annotationsTemplate: action.payload,
-        annotationsTemplateLoaded: true
-      };
       break;
     }
 
@@ -127,11 +122,17 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       if ( oldIndex > -1 ) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
-      state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
+      state = {
+        ...newState,
+        annotationGroups:[ ...newState.annotationGroups, action.payload],
+        annotationsSaved: buildAnnotationsSaved([action.payload.id]),
+        isCanvasRefreshEnabled: false,
+      };
       break;
     }
     case saveAnnotationGroupsSuccess.type:{
       const updatedGroups = [...state.annotationGroups]
+      const savedGroupIds: string[] = [];
 
       action.payload.forEach(saveObject => {
         const existingIndex = updatedGroups.findIndex(existingGroup => saveObject.annotationGroup.id === existingGroup.id);
@@ -139,19 +140,20 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         if (existingIndex > -1){
           if (saveObject.crudOperation === CrudOperation.delete){
             updatedGroups.splice(existingIndex,1);
+          } else {
+            updatedGroups[existingIndex] = saveObject.annotationGroup;
+            savedGroupIds.push(saveObject.annotationGroup.id);
           }
-          else{
-            updatedGroups.splice(existingIndex,1,saveObject.annotationGroup);
-          }
-        }
-        else if (saveObject.crudOperation !== CrudOperation.delete){
+        } else if (saveObject.crudOperation !== CrudOperation.delete){
           updatedGroups.push(saveObject.annotationGroup);
+          savedGroupIds.push(saveObject.annotationGroup.id);
         }
       });
 
       state = {
         ...state,
         annotationGroups:[ ...updatedGroups],
+        annotationsSaved: buildAnnotationsSaved(savedGroupIds),
         isCanvasRefreshEnabled: false
       };
       break;
@@ -210,13 +212,15 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case updateAnnotationGroupSuccess.type: {
-      const groupIndex = state.annotationGroups.findIndex(x => x.id === action.payload.id);
+      const group = action.payload;
       const updatedList = [...state.annotationGroups];
-      updatedList[groupIndex] = action.payload;
+      const groupIndex = updatedList.findIndex(x => x.id === group.id);
+      updatedList[groupIndex] = group;
 
       state = {
         ...state,
         annotationGroups: updatedList,
+        annotationsSaved: buildAnnotationsSaved([group.id]),
         isAnnotationGroupUpdated: true,
         isCanvasRefreshEnabled: false
       };
@@ -286,7 +290,8 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case clearSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: null
+        selectedAnnotationGroupId: null,
+        multiPageRunProperties: null,
       };
       break;
     }
@@ -304,6 +309,37 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
+    case loadMultiPageRunProperties.type: {
+      state = {
+        ...state,
+        multiPageRunProperties: null,
+        isMultiPageRunPropertiesLoading: true,
+      };
+      break;
+    }
+    case loadMultiPageRunPropertiesSuccess.type: {
+      state = {
+        ...state,
+        multiPageRunProperties: action.multiPageRunProperties,
+        isMultiPageRunPropertiesLoading: false,
+      };
+      break;
+    }
+    case loadMultiPageRunPropertiesError.type:{
+      state = {
+        ...state,
+        multiPageRunProperties: null,
+        isMultiPageRunPropertiesLoading: false,
+      };
+      break;
+    }
   }
   return state;
+}
+
+function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotationsSaved'] {
+  return {
+    annotationGroupIds: groupIds,
+    correlationId: Guid.create().toString(),
+  };
 }

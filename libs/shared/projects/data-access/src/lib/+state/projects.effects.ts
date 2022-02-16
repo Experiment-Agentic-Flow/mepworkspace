@@ -1,21 +1,23 @@
-import { map, switchMap, catchError, concatMap } from 'rxjs/operators';
-import { combineLatest, forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as ProjectsActions from './projects.actions';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { ProjectsService } from '../services/projects.service';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
+import * as ProjectsActions from './projects.actions';
+import { ProjectsFacade } from './projects.facade';
 
 @Injectable()
 export class ProjectsEffects {
 
   constructor(
-    private actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private projectsService: ProjectsService
+    protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected projectsService: ProjectsService,
+    protected projectsFacade: ProjectsFacade
   ) { }
 
   loadProjects$ = createEffect(() =>
@@ -27,14 +29,10 @@ export class ProjectsEffects {
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
           map(([projects, roles]) => {
-            const filteredProjects: ProjectResponse[] = projects.filter(proj => {
-              return proj.license?.accounts.some(a => a.accountId === action.accountId);
-            });
-
-            filteredProjects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
+            projects.map(p => p.currentUserRole = roles.find(r => r.id === p.id)?.role);
 
             return ProjectsActions.loadProjectsSuccess({
-              projects: filteredProjects
+              projects: projects
             });
           }),
           catchError((error) => {

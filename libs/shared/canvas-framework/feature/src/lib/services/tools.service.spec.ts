@@ -20,10 +20,11 @@ describe('ToolsService', () => {
   };
 
   const stateService: StateService = {
-    lcFeatures$: of(true),
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
+    enableArrowTool$: of(true),
+    enableAreaTool$: of(true),
     enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
@@ -33,6 +34,8 @@ describe('ToolsService', () => {
     enableAutoCountTool$: of(true),
     enableAddersElevation$: of(true),
     enableMultiPageRuns$: of(true),
+    enableManualLinkedCountTool$: of(true),
+    enableManualLinkedLengthTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
@@ -42,7 +45,9 @@ describe('ToolsService', () => {
     enableInsertPoint$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
-    showPointText$: of()
+    showPointText$: of(),
+    enableDebugTool$: of(),
+    selectedDrawing$: of(),
   };
 
   let toolsProvider: ToolsProvider;
@@ -244,6 +249,7 @@ describe('ToolsService', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
       stateService.enableDimensionTool$ = of(true);
       stateService.enableHighlighterTool$ = of(true);
+      stateService.enableArrowTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
@@ -252,6 +258,7 @@ describe('ToolsService', () => {
         toolsProvider.rectangle,
         toolsProvider.circle,
         toolsProvider.stickyNote,
+        toolsProvider.arrow,
         toolsProvider.highlighterLine,
         toolsProvider.highlighter,
         toolsProvider.dimensionLine,
@@ -262,6 +269,12 @@ describe('ToolsService', () => {
       stateService.enableDimensionTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.dimensionLine);
+    });
+
+    it('should not include arrow if not enabled', () => {
+      stateService.enableArrowTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.arrow);
     });
 
     it('should not include highlighter if not enabled', () => {
@@ -305,10 +318,11 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
-      expect(tools).toEqual([toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
+      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -327,6 +341,12 @@ describe('ToolsService', () => {
       stateService.enableAutoCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
+    });
+
+    it('should not include area if not enabled', () => {
+      stateService.enableAreaTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.area);
     });
   });
 
@@ -406,10 +426,10 @@ describe('ToolsService', () => {
             styleId: 'default',
             pointText: 'point-text',
             opacity: 0,
-          },
+        },
         },
       });
-    });
+      });
 
     it(
       'should return searchResults tool if the object has the groupType ="' +
@@ -451,7 +471,7 @@ describe('ToolsService', () => {
               opacity: 0,
             },
           },
-        });
+    });
       }
     );
   });
@@ -515,6 +535,20 @@ describe('ToolsService', () => {
       const result = subject.getStyleEditableObjectTypes();
 
       expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getDebugTools()', () => {
+    it('should include debug tool', () => {
+      stateService.enableDebugTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.debugTool);
+    });
+
+    it('should not include debug tool', () => {
+      stateService.enableDebugTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.debugTool);
     });
   });
 });

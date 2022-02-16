@@ -15,6 +15,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CompareDrawingsBaseComponent } from 'libs/shared/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -22,6 +23,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
+      const navigationFacadeStub = MockService(NavigationFacade);
+      
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
@@ -57,6 +60,7 @@ describe('GraphicalTakeoffComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
+          { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         ],
       }).compileComponents();
     })
@@ -647,7 +651,7 @@ describe('GraphicalTakeoffComponent', () => {
         const drawingCanvasBaseComponent = fixture.debugElement
           .query(By.directive(DrawingsCanvasBaseComponent))
           .injector.get(DrawingsCanvasBaseComponent);
-        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       }));
@@ -802,7 +806,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
       }));
@@ -842,24 +846,34 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('Activate Drawing Compare Mode', () => {
-
-    it('should activate the drawing compare mode', () => {
+  describe('onActivateDrawingCompareMode()', () => {
+    it('should activate drawing compare mode, configure the drawings to use, and hide the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onActivateDrawingCompareMode();
-      expect(component.isDrawingCompareMode).toBeTruthy();
+      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
+
+      component.onActivateDrawingCompareMode(drawings);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawings);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
     });
   });
 
-  describe('Deactivate Drawing Compare Mode', () => {
-    it('should not activate the drawing compare mode', () => {
+  describe('onDeactivateDrawingCompareMode()', () => {
+    it('should deactivate drawing compare mode, reset the drawings to use, and show the nav sidebar', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
+
       component.onDeactivateDrawingCompareMode();
-      expect(component.isDrawingCompareMode).toBeFalsy();
+
+      expect(component.isDrawingCompareMode).toBe(false);
+      expect(component.drawingCompareConfig).toBeFalsy();
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
     });
   });
 });

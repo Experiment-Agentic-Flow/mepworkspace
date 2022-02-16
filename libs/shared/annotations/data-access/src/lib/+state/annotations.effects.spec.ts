@@ -1,4 +1,4 @@
-import { ToolsService} from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   COMMAND,
@@ -28,24 +28,24 @@ describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
 
   let annotationsService: AnnotationsService = <any>{
-    getAnnotationsTemplate() {},
-    saveAnnotationGroup(group) {},
-    loadAnnotationsForDrawing(drawingId) {},
-    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) {},
-    saveNonTakeoffAnnotationGroup() {},
-    deleteAnnotationGroupById() {},
-    updateAnnotationsOnScaleChange() {},
-    getDrawingsWithAnnotations(estimateId) {},
-    saveAnnotationGroups(annotationGroups){}
+    saveAnnotationGroup(group) { },
+    loadAnnotationsForDrawing(drawingId) { },
+    deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId) { },
+    saveNonTakeoffAnnotationGroup() { },
+    deleteAnnotationGroupById() { },
+    updateAnnotationsOnScaleChange() { },
+    getDrawingsWithAnnotations(estimateId) { },
+    saveAnnotationGroups(annotationGroups) { },
+    getMultiPageRunProperties(estimateid, multiPageId) {}
   };
 
   const annotationsFacade = {
-    currentAnnotation$: of(<AnnotationGroup> { }),
+    currentAnnotation$: of(<AnnotationGroup>{}),
     selectedAnnotationGroup$: of()
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() {},
+    saveLog() { },
   };
 
   const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand', 'buildSimpleCommand']);
@@ -60,19 +60,19 @@ describe('AnnotationEffects', () => {
     cssIcon: 'icon',
     enabled: true
   };
-const mockStyle = {
-  lineColor:'',
-  fillColor:'',
-  strokeWidth:'',
-  pointStyle:'',
-  pointColor:'',
-  pointSize:'',
-  highlighterColor:'',
-  highlighterWidth:'',
-  pointText:'',
-  id:'',
-}
-  const mockStartRunCommand = <CanvasCommand> {
+  const mockStyle = {
+    lineColor: '',
+    fillColor: '',
+    strokeWidth: '',
+    pointStyle: '',
+    pointColor: '',
+    pointSize: '',
+    highlighterColor: '',
+    highlighterWidth: '',
+    pointText: '',
+    id: '',
+  }
+  const mockStartRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
     command: COMMAND.changeTool,
@@ -81,10 +81,10 @@ const mockStyle = {
     name: 'name',
     cssIcon: 'icon',
     enabled: true,
-    tool: { style: mockStyle}
+    tool: { style: mockStyle }
   }
 
-  const mockEndRunCommand = <CanvasCommand> {
+  const mockEndRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
     command: COMMAND.endRun,
@@ -138,49 +138,6 @@ const mockStyle = {
     expect(annotationsEffects).toBeTruthy();
   });
 
-  describe('loadAnnotationsTemplate$', () => {
-    it('should call getAnnotationsTemplate() method and dispatch loadAnnotationsTemplateSuccess() action when service result is valid and return a json string object', () => {
-      actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() });
-
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const template = <any>{
-        id: 'id',
-        linePattern: 'pattern',
-        stroke: '',
-        type:"triangle",
-        version:'1',
-        originX:"center",
-        originY:"center",
-        left: '240.67',
-        top: '115.68',
-        width:20,
-        height:20,
-        fill:"#A51D25"
-      };
-
-      const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(of(template));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateSuccess(template)}));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call getAnnotationsTemplate() method and dispatch loadAnnotationsTemplateError when the service errors', () => {
-        actions$ = hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() });
-        annotationsService = TestBed.inject(AnnotationsService);
-
-        const serviceSpy = spyOn(annotationsService, 'getAnnotationsTemplate').and.returnValue(throwError("Load template error"));
-        const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-        expect(annotationsEffects.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplateError("") }));
-
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('loadAnnotationsForDrawing$', () => {
     it('should call loadAnnotationsForDrawing and dispatch loadDrawingAnnotationsSuccess() action when service result is valid', () => {
       const annotationGroup: AnnotationGroup[] = [{
@@ -189,18 +146,18 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: 'line-item-id',
         measureType: 'count',
-        annotations:[ <any>{
+        annotations: [<any>{
           id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version: 1,
-            left: 240.67,
-            top: 115.68,
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
+          linePattern: 'pattern',
+          stroke: '',
+          type: "triangle",
+          version: 1,
+          left: 240.67,
+          top: 115.68,
+          width: 20,
+          height: 20,
+          fill: "#A51D25"
+        }
         ]
       }];
 
@@ -212,7 +169,7 @@ const mockStyle = {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup)}));
+      expect(annotationsEffects.loadAnnotationsForDrawing$).toBeObservable(hot('a', { a: AnnotationsActions.loadDrawingAnnotationsSuccess(annotationGroup) }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -224,18 +181,18 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: 'line-item-id',
         measureType: 'count',
-        annotations:[ {
+        annotations: [{
           id: 'id',
-            linePattern: 'pattern',
-            stroke: '',
-            type:"triangle",
-            version:'1',
-            left: '240.67',
-            top: '115.68',
-            width:20,
-            height:20,
-            fill:"#A51D25"
-          }
+          linePattern: 'pattern',
+          stroke: '',
+          type: "triangle",
+          version: '1',
+          left: '240.67',
+          top: '115.68',
+          width: 20,
+          height: 20,
+          fill: "#A51D25"
+        }
         ]
       }];
 
@@ -260,7 +217,7 @@ const mockStyle = {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId')}));
+      expect(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$).toBeObservable(hot('a', { a: AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('lineItemId') }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -281,25 +238,25 @@ const mockStyle = {
 
       const annotationGroupSaveObjects = [
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split
         },
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id2',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split
@@ -308,10 +265,10 @@ const mockStyle = {
 
 
       const expected =
-      [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: { id: '', name: '' }},  crudOperation: CrudOperation.save, actionType: ActionType.split },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup,  user: { id: '', name: '' }}, crudOperation: CrudOperation.save, actionType: ActionType.split },
-      ]
+        [
+          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+        ]
 
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
@@ -331,25 +288,25 @@ const mockStyle = {
 
       const annotationGroupSaveObjects = [
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge
         },
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id2',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge
@@ -358,10 +315,10 @@ const mockStyle = {
 
 
       const expected =
-      [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: { id: '', name: '' }},  crudOperation: CrudOperation.save, actionType: ActionType.merge },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup,  user: { id: '', name: '' }}, crudOperation: CrudOperation.save, actionType: ActionType.merge },
-      ]
+        [
+          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.merge },
+          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.merge },
+        ]
 
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
@@ -381,25 +338,25 @@ const mockStyle = {
 
       const annotationGroupSaveObjects = [
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.addPoint
         },
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id2',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.addPoint
@@ -408,10 +365,10 @@ const mockStyle = {
 
 
       const expected =
-      [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: { id: '', name: '' }},  crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup,  user: { id: '', name: '' }}, crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
-      ]
+        [
+          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
+          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } }, crudOperation: CrudOperation.save, actionType: ActionType.addPoint },
+        ]
 
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
@@ -431,14 +388,14 @@ const mockStyle = {
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
 
       const annotationGroupSaveObjects = [
-       
+
       ]
 
 
       const expected =
-      [
-       
-      ]
+        [
+
+        ]
 
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
@@ -459,25 +416,25 @@ const mockStyle = {
 
       const annotationGroupSaveObjects = [
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split
         },
         {
-          annotationGroup:{
+          annotationGroup: {
             id: 'id2',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}]
+            annotations: [<any>{ id: "test" }]
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split
@@ -485,10 +442,10 @@ const mockStyle = {
       ]
 
       const expected =
-      [
-        { annotationGroup:{...annotationGroupSaveObjects[0].annotationGroup,  user: {   id: 'abc42',name: 'weasley' }},  crudOperation: CrudOperation.save, actionType: ActionType.split },
-        { annotationGroup:{...annotationGroupSaveObjects[1].annotationGroup, user: {   id: 'abc42',name: 'weasley' }}, crudOperation: CrudOperation.save, actionType: ActionType.split },
-      ]
+        [
+          { annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+          { annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } }, crudOperation: CrudOperation.save, actionType: ActionType.split },
+        ]
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
@@ -513,7 +470,7 @@ const mockStyle = {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}],
+            annotations: [<any>{ id: "test" }],
             user: {
               id: 'def43',
               name: 'potter'
@@ -529,7 +486,7 @@ const mockStyle = {
             estimateId: 'estimateId',
             estimateLineItemId: null,
             measureType: null,
-            annotations:[<any>{id: "test"}],
+            annotations: [<any>{ id: "test" }],
             user: {
               id: 'def43',
               name: 'potter'
@@ -554,7 +511,7 @@ const mockStyle = {
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError and dispatch an error toast when the service errors and actiontype is split', () => {
-      const expected = <any> [
+      const expected = <any>[
         {
           annotationGroup: {
             id: 'test',
@@ -587,7 +544,7 @@ const mockStyle = {
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError and dispatch an error toast when the service errors and actiontype is merge', () => {
-      const expected = <any> [
+      const expected = <any>[
         {
           annotationGroup: {
             id: 'test',
@@ -620,7 +577,7 @@ const mockStyle = {
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and actiontype is not split or merge', () => {
-      const expected = <any> [
+      const expected = <any>[
         {
           annotationGroup: {
             id: 'test',
@@ -654,8 +611,8 @@ const mockStyle = {
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
-      const expected = <any> [
-        
+      const expected = <any>[
+
       ]
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
@@ -681,7 +638,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}]
+        annotations: [<any>{ id: "test" }]
       };
 
       const expected = {
@@ -706,7 +663,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}]
+        annotations: [<any>{ id: "test" }]
       };
 
       const expected = {
@@ -737,7 +694,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}],
+        annotations: [<any>{ id: "test" }],
         user: {
           id: 'def43',
           name: 'potter'
@@ -758,7 +715,7 @@ const mockStyle = {
     });
 
     it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
-      const expected = <any> {
+      const expected = <any>{
         id: 'test',
         user: { id: '', name: '' }
       }
@@ -777,7 +734,7 @@ const mockStyle = {
 
   describe('createAnnotationGroup$', () => {
 
-     it('should start the current takeoff', () => {
+    it('should start the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockStartRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
 
@@ -825,7 +782,7 @@ const mockStyle = {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.endRun$).toBeObservable(
-          hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
+        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
       );
     })
   })
@@ -838,7 +795,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:<any>[{id: "test"}],
+        annotations: <any>[{ id: "test" }],
       };
 
       const expected = {
@@ -863,7 +820,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}]
+        annotations: [<any>{ id: "test" }]
       };
 
       const expected = {
@@ -894,7 +851,7 @@ const mockStyle = {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}],
+        annotations: [<any>{ id: "test" }],
         user: {
           id: 'def43',
           name: 'potter'
@@ -915,7 +872,7 @@ const mockStyle = {
     });
 
     it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', () => {
-      const expected = <any> {
+      const expected = <any>{
         id: 'test',
         user: { id: '', name: '' }
       }
@@ -1281,4 +1238,48 @@ const mockStyle = {
     });
 
   });
+
+  describe('setSelectedAnnotation$', () => {
+    it('should dispatch loadMultiPageRunProperties action when an annotation is multipagerun', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', estimateId: 'estimate-id', multiPageId: 'multi-page-id' });
+      annotationFacade.isMultiPageRunAnnotationSelected$ = of(true);
+
+      actions$ = hot('a', { a: AnnotationsActions.setSelectedAnnotation('annotation-id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setSelectedAnnotation$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') })
+      );
+    });
+  });
+
+  describe('loadMultiPageRunAnnotationProperties$', () => {
+    it('should dispatch loadMultiPageRunPropertiesSuccess action on getMultiPageRunProperties success', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(of(<any>{}));
+
+      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id','multi-page-id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesSuccess(<any>{}) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch loadMultiPageRunPropertiesError action on getMultiPageRunProperties failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(throwError("Get MultiPageRunProperties error"));
+
+      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id','multi-page-id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
+        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
 });
+
+
+

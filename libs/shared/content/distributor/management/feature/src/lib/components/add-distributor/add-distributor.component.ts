@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
+import { map, take, tap, filter, switchMap } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
@@ -10,7 +10,6 @@ import { AddDistributorGridConfig } from './configuration/add-distributor-grid.c
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import {
-  Distributor,
   DistributorDistance,
   DistributorIndustry,
   DistributorStatus,
@@ -19,6 +18,7 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -30,17 +30,17 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private unsubscribe$ = new Subject();
-  private selectedRows$ = new BehaviorSubject<Distributor[]>([]);
+  private selectedRows$ = new BehaviorSubject<SearchedDistributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;
   searchCriteriaForm: FormGroup;
   industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
-    { description: '1 mile', distance: 1609 },
-    { description: '5 miles', distance: 8047 },
-    { description: '10 miles', distance: 16093 },
-    { description: '15 miles', distance: 24140 },
-    { description: 'over 15 miles', distance: 100000 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within1Mile`), distance: 1609 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within5Miles`), distance: 8047 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within10Miles`), distance: 16093 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within15Miles`), distance: 24140 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.anyDistance`), distance: 804672 },
   ];
 
   get zipCodeControl() {
@@ -117,17 +117,14 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       })
       .catch(() => {
         this.showBusy = false;
-        return {
-          data: [],
-          totalCount: 0,
-        };
+        return { data: [], totalCount: 0 };
       });
   };
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
-    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+    options.onSelectionChanged = (e: { selectedRowsData: SearchedDistributor[] }) => {
       this.selectedRows$.next(e.selectedRowsData);
     };
     options.onToolbarPreparing = (e) =>
@@ -152,16 +149,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
             return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
           })
         ),
-        itemClicked: (e) => {
-          this.selectedRows$.pipe(take(1)).subscribe((distributor) => {
-            this.dialog.open(RequestConnectionDialogComponent, {
-              width: 353,
-              closeButton: false,
-              enableClose: false,
-              data: { distributor: distributor[0] },
-            });
-          });
-        },
+        itemClicked: (e) => this.onAddConnectionButtonClicked(),
       },
     ];
 
@@ -191,6 +179,26 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       load: this.loadDistributors,
     });
     this.gridOptions.dataSource = customStore as any;
+  }
+
+  private onAddConnectionButtonClicked() {
+    this.selectedRows$
+      .pipe(
+        switchMap((distributor) => {
+          const requestDialogue = this.dialog.open(RequestConnectionDialogComponent, {
+            width: 353,
+            closeButton: false,
+            enableClose: false,
+            data: { distributor: distributor[0] },
+          });
+          return requestDialogue.afterClosed$;
+        }),
+        take(1),
+        filter((success) => success)
+      )
+      .subscribe(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
+      });
   }
 
   ngOnDestroy() {

@@ -1,19 +1,19 @@
 {
-  "myDistributors": "My Distributors",
-  "addDistributor": "Add Distributor",
+  "myDistributors": "My Suppliers",
+  "addDistributor": "Add Supplier",
   "distributorsGrid": {
-    "deleteDistributorSuccess": "Successfully removed distributor",
-    "deleteDistributorFailure": "Failed to remove distributor",
-    "deleteTooltip": "Remove Distributor",
-    "disableDeleteTooltip": "Select a distributor to remove",
-    "disableDeleteTooltipOnSubmittedStatus": "Submitted distributors cannot be removed",
-    "distributorId": "Distributor ID",
-    "distributorName": "Distributor Name",
-    "distributorAddress": "Distributor Address",
+    "deleteDistributorSuccess": "Successfully removed supplier",
+    "deleteDistributorFailure": "Failed to remove supplier",
+    "deleteTooltip": "Remove Supplier",
+    "disableDeleteTooltip": "Select a supplier to remove",
+    "disableDeleteTooltipOnSubmittedStatus": "Submitted suppliers cannot be removed",
+    "distributorId": "Supplier ID",
+    "distributorName": "Supplier Name",
+    "distributorAddress": "Supplier Address",
     "statusChangeDate": "Status Change Date",
     "status": "Status",
-    "noDataInfographicTitle": "No Distributor Connections",
-    "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started"
+    "noDataInfographicTitle": "No Supplier Connections",
+    "noDataInfographicMessage": "Please setup new supplier connections in<br>&quot;My Suppliers&quot; to get started"
   },
   "addDistributors": {
     "searchCriteria": "Search Criteria",
@@ -29,38 +29,42 @@
     },
     "search": "Search",
     "beginYourSearchTextTitle": "Enter Search Criteria",
-    "beginYourSearchTextMessage": "Please enter search criteria to find distributors",
+    "beginYourSearchTextMessage": "Please enter search criteria to find suppliers",
     "addConnection": "Add Connection",
     "addConnectionDisabledTooltip": "To add a connection, select a row first",
     "noResultsText": "No results found",
     "submitRequestSuccess": "Successfully sent new connection request",
-    "submitRequestFailure": "Failed to send new connection request"
+    "submitRequestFailure": "Failed to send new connection request",
+    "within1Mile": "within 1 mile",
+    "within5Miles": "within 5 miles",
+    "within10Miles": "within 10 miles",
+    "within15Miles": "within 15 miles",
+    "anyDistance": "any distance"
   },
   "requestDistributorConnectionDialog": {
-    "title": "Request Distributor Connection",
+    "title": "Request Supplier Connection",
     "activeAccount": "Active Account",
     "activeAccountOptions": {
       "yes": "Yes",
       "no": "No"
     },
     "accountNumber": "Account Number",
-    "distributorMessage": "Message To Distributors",
+    "distributorMessage": "Message To Suppliers",
     "distributorMessagePlaceholder": "Type to write message",
-    "generalMessage": "The distributor will review your request",
-    "noActiveAccountMessage": "If you do not have an account with the distributor there can be a delay in processing time.",
+    "generalMessage": "The supplier will review your request",
+    "noActiveAccountMessage": "If you do not have an account with the supplier there can be a delay in processing time.",
     "cancel": "Cancel",
     "send": "Send"
   },
   "noDistributorConnections": {
     "title": "Let's get started!",
-    "message": "Click \"Add Distributor\" to find & add distributors."
+    "message": "Click \"Add Supplier\" to find & add suppliers."
   },
   "status": {
     "submitted": "Submitted",
     "approved": "Approved",
     "rejected": "Rejected",
     "available": "Available",
-    "requested": "Requested",
-    "authorized": "Authorised"
+    "unknown": "Unknown"
   }
 }

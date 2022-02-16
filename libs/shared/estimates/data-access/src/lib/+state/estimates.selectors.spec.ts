@@ -90,6 +90,7 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
+        selectedSubJob: {id: '1'}
       },
     };
   });
@@ -303,5 +304,39 @@ describe('Estimates Selectors', () => {
         expect(result).toBeFalsy();
       });
     });
+
+    it('getSubJobs should return the sub jobs of the selected estimate', () => {
+      storeState.estimates.estimateList[1].subJobs = [
+        { id: 'subjobId 1', name: 'sub job 1' },
+        { id: 'subjobId 2', name: 'sub job 2' },
+      ];
+
+      const result = estimatesQuery.getSubJobs(storeState);
+      expect(result).toEqual(<any>[
+        { id: 'subjobId 1', name: 'sub job 1' },
+        { id: 'subjobId 2', name: 'sub job 2' },
+      ]);
+    });
+
+    it('getSubJobs should return empty array if no sub jobs', () => {
+      storeState.estimates.estimateList[1].subJobs = null;
+      const result = estimatesQuery.getSubJobs(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('getSubJobs should return empty array if selected estimate is not defined', () => {
+      storeState.estimates.selectedId = undefined;
+      const result = estimatesQuery.getSubJobs(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('getSelectedSubJob() should return selected sub job', () => {
+      const result = estimatesQuery.getSelectedSubJob(storeState);
+
+      expect(result).toEqual(storeState.estimates.selectedSubJob);
+    });
+
   });
 });

@@ -1,13 +1,12 @@
 import { Scale } from "@hcworkspace/data-models/estimate-models";
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
-import { Count, SearchResult } from "@hcworkspace/shared/autocount/model";
+import { Count, SearchResult, SelectedMatch } from "@hcworkspace/shared/autocount/model";
 
 export abstract class StateService {
-    abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
     abstract allLayers$: Observable<LayerNode[]>;
@@ -34,9 +33,9 @@ export abstract class StateService {
     abstract activeDrawingSearches$: Observable<SearchResult[]>;
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-    
-    abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract deleteDrawing(drawingId: string);
+    abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
+
+    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
@@ -44,6 +43,6 @@ export abstract class StateService {
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
     abstract setSelectedSearchId(searchId:string);      
-    abstract changeMatchSelection(searchId: string, className: string, isSelected: boolean);
+    abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
 }

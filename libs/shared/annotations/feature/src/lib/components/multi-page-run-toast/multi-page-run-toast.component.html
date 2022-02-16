@@ -1,7 +1,7 @@
 <div class="multiRunToastContainer" *transloco="let t; read: 'sharedAnnotations.multiPageRun.toast'">
   <mep-toast-notification id="multiRunToast" [isShown]="isShown">
     <ng-template #toastContent>
-      <div>{{ t('toastContent') }}</div>
+      <div>{{ isDrawingSelected && selectedScaleId ? t('multiPageRunInprogress'): isDrawingSelected && !selectedScaleId  ? t('noScale') : t('toastContent') }}</div>
     </ng-template>
 
     <ng-template #toastButtons>

@@ -16,6 +16,7 @@
     "saveUserAppSettingsSuccess": "Erfolgreich gespeichert",
     "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen",
     "stylesSettings": "Stile",
+    "symbolPointsSettings": "Symbol Punkte",
     "segmentLength": "Segmentlänge",
     "pointText": "Punkttext",
     "showWhenSelected": "Bei Auswahl anzeigen",
@@ -29,7 +30,6 @@
     "only": "[only]"
   },
   "symbolPoints": {
-    "symbolPoints": "Symbol Punkte",
     "applyChanges": "Änderungen anwenden",
     "search": "Suchen",
     "noDataFound": "Keine Daten gefunden",
@@ -60,6 +60,33 @@
     "cacheMsError": "Der Cache muss zwischen 100 ms und 5000 ms liegen"
   },
   "keyboardShortcutsSettings": {
-    "keyboardShortcuts": "Tastenkombinationen"
+    "keyboardShortcuts": "Tastenkombinationen",
+    "pan": "Schwenken",
+    "select": "Selektieren",
+    "count": "Anzahl",
+    "length": "Länge",
+    "polygon": "Polygon",
+    "search": "Neue automatische Zählsuche",
+    "disconnect": "Getrennte Längenmessung",
+    "uncount": "Ungezählte Punkte",
+    "polar": "Polar-Modus aktivieren",
+    "undo": "Rückgängig machen",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "previous": "Früher",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "restoreToDefaults": "Auf Standardwerte zurücksetzen",
+    "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
+    "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Auswahl-Umriss",
+    "showOutline": "Umriss anzeigen",
+    "outlineColor": "Umriss-Farbe",
+    "strokeWidth": "Strichstärke",
+    "strokeWidthPlaceholderText": "Strichstärke eingeben",
+    "strokeWidthRequired": "Strichstärke ist erforderlich",
+    "strokeWidthValidation": "Strichstärke muss eine Zahl zwischen 1 und 50 sein"
   }
 }

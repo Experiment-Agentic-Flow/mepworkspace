@@ -3,7 +3,7 @@ import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
-    expect(fromProjects.loadProjects({ accountId: 'asdf' }).type).toBe(
+    expect(fromProjects.loadProjects().type).toBe(
       '[Projects] Load Customer Projects'
     );
   });
@@ -95,6 +95,12 @@ describe('Projects Actions', () => {
   it('should return deleteProjectFailure action', () => {
     expect(fromProjects.deleteProjectError().type).toBe(
       '[Projects] Delete Project Error'
+    );
+  });
+
+  it('should return deleteProjectFinished action', () => {
+    expect(fromProjects.deleteProjectFinished().type).toBe(
+      '[Projects] Delete Project Finished'
     );
   });
 

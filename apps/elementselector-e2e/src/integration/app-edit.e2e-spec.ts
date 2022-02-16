@@ -11,8 +11,8 @@ let page: AppPage;
 const browserWaitHelper = new BrowserWaitHelper();
 const flowpathsOpenMode = 'forflowpaths';
 const fittingsOpenMode = 'forfittings';
-const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
-const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
+const pipeTrimbleId = 'acf46bff-3c00-4817-b311-0aff99b3bae4';
+const fittingTrimbleId = '78b23e03-d051-4eed-870f-eadaf42fd6fc';
 const valveTrimbleId = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
 const pumpTrimbleId = '0b3c3ecf-6d08-4dc2-8101-c9fa707be429';
 const wrongTrimbleId = 'wrong_id';
@@ -170,7 +170,7 @@ describe('Element Selector Edit', () => {
     });
 
     it('Test that properties reset when changing the productline', async () => {
-      const productLine = page.getManufacturer(1);
+      const productLine = page.getManufacturer(3);
       await browserWaitHelper.waitForElementToBeClickable(productLine);
 
       await productLine.click();
