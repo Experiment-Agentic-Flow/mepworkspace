@@ -163,7 +163,7 @@ import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from 
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig, ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
 import { HcuiProjectsFeatureModule, StateService as ProjectsHcuiFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -187,6 +187,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
+import { StateService as SharedUserSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/user-settings/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -203,7 +205,7 @@ import {
   HcuiAttachmentsFeatureModule,
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
+import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
@@ -262,6 +264,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
@@ -337,6 +340,10 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -370,7 +377,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
-    SharedProjectsDataAccessModule.forRoot(projectsConfig),
+    HcuiProjectsDataAccessModule,
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),

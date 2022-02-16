@@ -51,6 +51,7 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     dimensionTool: false,
+    arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
@@ -64,6 +65,7 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
+    areaTool: false,
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
@@ -72,6 +74,8 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
+    debugTools: false,
+    selectionOutline: false,
   },
   logRocketKey: 'nrtgow/truest',
 
@@ -90,7 +94,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',

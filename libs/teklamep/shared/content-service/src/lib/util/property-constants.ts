@@ -37,18 +37,21 @@ export class PropertyConstants {
   static diameter3 = 'diameter3';
   static diameter4Description = 'diameter4Description';
   static diameter4 = 'diameter4';
+  static productHeight = "height"
   static height1Description = 'height1Description';
   static height1 = 'height1';
   static height2Description = 'height2Description';
   static height2 = 'height2';
   static height3Description = 'height3Description';
   static height3 = 'height3';
+  static productWidth = "width"
   static width1Description = 'width1Description';
   static width1 = 'width1';
   static width2Description = 'width2Description';
   static width2 = 'width2';
   static width3Description = 'width3Description';
   static width3 = 'width3';
+  static productLength = "length";
   static length1 = 'length1';
   static length2 = 'length2';
   static externalLength1 = 'externalLength1';
@@ -62,6 +65,8 @@ export class PropertyConstants {
   static portToPortLength = 'portToPortLength';
   static temperatureRange = 'temperatureRange';
   static pressureStage = 'pressureStage';
+  static lengthAndHeight = 'lengthXHeight';
+  static lengthWidthHeight = 'lengthXWidthXHeight';
 
   //stabi filters
   private static baseStabiExtension = 'stabi.';
@@ -70,52 +75,191 @@ export class PropertyConstants {
   static stabiFilterDiameter3Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter3Description}`;
   static stabiFilterDiameter4Description = `${PropertyConstants.baseStabiExtension}${PropertyConstants.diameter4Description}`;
   static stabiFilterProductSeries = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productSeries}`;
+  static stabiFilterPressureStage = `${PropertyConstants.baseStabiExtension}${PropertyConstants.pressureStage}`;
 }
 
 export class ComponentPropertyPathConstants {
   //---------Product properties--------
   private static baseProductPath = 'product.';
-  static ComponentGroupPath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ComponentGroup}`;
-  static ManufacturerNamePath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ManufacturerName}`;
-  static ProductClassPath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductClass}`;
-  static ProductLinePath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductLine}`;
-  static ProductNamePath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductName}`;
-  static ProductTypePath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ProductType}`;
-  static ContinentCodePath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ContinentCode}`;
-  static TradeDisciplinesPath = `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.TradeDisciplines}`;
+  static ComponentGroupPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ComponentGroup}`,
+    contributorName: null,
+  };
+  static ManufacturerNamePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ManufacturerName}`,
+    contributorName: null,
+  };
+  static ProductClassPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}class`,
+    contributorName: null,
+  };
+  static ProductLinePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}line`,
+    contributorName: null,
+  };
+  static ProductNamePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}name`,
+    contributorName: null,
+  };
+  static ProductTypePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}type`,
+    contributorName: null,
+  };
+  static ContinentCodePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.ContinentCode}`,
+    contributorName: null,
+  };
+  static TradeDisciplinesPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.TradeDisciplines}`,
+    contributorName: null,
+  };
 
-  //---------Catalog properties--------
+  //---------Stabi Catalog properties--------
   private static baseCatalogPath = 'data.templateAttributes.';
-  static diameter1DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1Description}`;
-  static diameter1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1}`;
-  static diameter1NominalPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1Nominal}`;
-  static diameter2DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter2Description}`;
-  static diameter2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter2}`;
-  static diameter3DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter3Description}`;
-  static diameter3Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter3}`;
-  static diameter4DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4Description}`;
-  static diameter4Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4}`;
-  static height1DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height1Description}`;
-  static height1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height1}`;
-  static height2DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height2Description}`;
-  static height2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height2}`;
-  static height3DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height3Description}`;
-  static height3Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height3}`;
-  static width1DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width1Description}`;
-  static width1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width1}`;
-  static width2DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width2Description}`;
-  static width2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width2}`;
-  static width3DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3Description}`;
-  static width3Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3}`;
-  static length1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length1}`;
-  static length2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length2}`;
-  static externalLength1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength1}`;
-  static externalLength2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength2}`;
-  static minimumMediumTemperaturePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.minimumMediumTemperature}`;
-  static maximumMediumTemperaturePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumMediumTemperature}`;
-  static connectionType1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.connectionType1}`;
-  static maximumPressureDifferencePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumPressureDifference}`;
-  static controlTypePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.controlType}`;
-  static productSeriesPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productSeries}`;
-  static pressureStagePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.pressureStage}`;
+  private static stabiContributor = 'stabi';
+  static diameter1DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter1NominalPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter1Nominal}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter2DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter2Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter2Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter2}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter3DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter3Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter3Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter3}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter4DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static diameter4Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.diameter4}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static productHeightPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productHeight}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height1DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height1Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height2DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height2Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height2Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height2}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height3DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height3Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static height3Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.height3}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static productWidthPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productWidth}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width1DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width1Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width2DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width2Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width2Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width2}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width3DescriptionPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3Description}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static width3Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static productLengthPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productLength}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static length1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static length2Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length2}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static externalLength1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static externalLength2Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength2}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static minimumMediumTemperaturePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.minimumMediumTemperature}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static maximumMediumTemperaturePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumMediumTemperature}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static connectionType1Path: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.connectionType1}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static maximumPressureDifferencePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumPressureDifference}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static controlTypePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.controlType}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static productSeriesPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productSeries}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static pressureStagePath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.pressureStage}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+}
+
+export interface PropertyPath {
+  path: string;
+  contributorName: string;
 }

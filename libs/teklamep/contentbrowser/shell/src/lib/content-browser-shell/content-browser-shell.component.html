@@ -1,7 +1,8 @@
 <ng-container *transloco="let t">
   <div class="shell-container">
     <div class="navbar-area">
-      <mep-navbar-selector class="navbar-selector"
+      <mep-navbar-selector
+        class="navbar-selector"
         [breadcrumbs]="breadCrumbs"
         (selectedItem)="selectionIndexChanged($event)"
       ></mep-navbar-selector>
@@ -11,7 +12,7 @@
     </div>
     <div class="app-buttons-area">
       <hcworkspace-ok-cancel-buttons
-        [primaryButtonTextName]="t('place')"
+        [primaryButtonTextName]="t(primaryButtonTextName)"
         [secondaryButtonTextName]="t('close')"
         [primaryButtonEnableState]="isPrimaryButtonEnabled"
         (primaryMethod)="placeItem()"

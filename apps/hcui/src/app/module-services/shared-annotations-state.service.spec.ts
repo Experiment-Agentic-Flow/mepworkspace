@@ -9,13 +9,13 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { KEY_BINDING_ACTION, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count } from '@hcworkspace/shared/autocount/model';
+import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 describe('SharedAnnotationStateService', () => {
 
@@ -51,7 +51,6 @@ describe('SharedAnnotationStateService', () => {
     loadAllScales() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
-    deleteDrawing() {},
     editDrawingName() {},
     editDrawingOrder() {},
     editDrawingRotation() {},
@@ -84,7 +83,7 @@ describe('SharedAnnotationStateService', () => {
   const autocountFacadeStub = {
     setSelectedSearchId() {},
     selectedSearchId$: of(),
-    changeMatchSelection() {},
+    updateSelectedMatches() {},
     updateCounts() {},
     activeDrawingSearches$: of(),
     isCountedUpdated$: of()
@@ -120,17 +119,6 @@ describe('SharedAnnotationStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
     expect(subject).toBeTruthy();
-  });
-
-  describe('lcFeatures$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('setScaleOnDrawing', () => {
@@ -169,31 +157,6 @@ describe('SharedAnnotationStateService', () => {
     subject.loadAllScales();
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-
-
-  it('should call deleteDrawing on the drawingsFacade when deleteDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.deleteDrawing = () => { };
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.deleteDrawing('test');
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
-    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
-    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
-
-    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.canDeleteDrawing('test');
-
-    expect(serviceSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
@@ -428,14 +391,22 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
 
-    it('should call the changeMatchSelection on the AutocountFacade when changeMatchSelection is called', () => {
+    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'changeMatchSelection');
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.changeMatchSelection('searchId', 'match', true);
+      const selectedMatches: SelectedMatch[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,
+        },
+      ];
 
-      expect(facadeSpy).toHaveBeenCalledWith('searchId', 'match', true);
+      subject.updateSelectedMatches(selectedMatches);
+
+      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
     });
 
     it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
@@ -460,5 +431,29 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
+    const result = [];
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'ctrl',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: '1',
+      [KEY_BINDING_ACTION.length]: 'w',
+      [KEY_BINDING_ACTION.polygon]: 'e',
+      [KEY_BINDING_ACTION.search]: 'r',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+    }
+    const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
+    settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.keyboardShortcuts$.subscribe((res) => result.push(res));
+    expect(result[0]).toEqual(keyboardShortcuts);
   });
 });

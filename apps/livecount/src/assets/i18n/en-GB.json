@@ -1,4 +1,5 @@
 {
+  "dateTimeFormat": "dd/MM/yyyy, HH:mm",
   "save": "Save",
   "cancel": "Cancel",
   "name": "Name",
@@ -56,6 +57,10 @@
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -79,7 +84,9 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
+      "area": "Area",
       "dimension": "Dimension",
+      "arrow": "Arrow",
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
@@ -162,5 +169,19 @@
     "save": "Save",
     "industryResetSuccessfully": "Industry successfully reset",
     "industryResetError": "An error occurred, please try again."
+  },
+  "subJob": {
+    "selectSubJob": "Select Sub Job",
+    "continueWithMasterJob": "Continue with Master Job"
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    }
   }
 }

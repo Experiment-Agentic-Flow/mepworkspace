@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -10,20 +10,6 @@ export const createAnnotationGroup = createAction(
 export const updateCurrentAnnotationGroup = createAction(
     '[Annotations] Update Current AnnotationGroup',
     (payload: Partial<AnnotationGroup>) => ({payload})
-);
-
-export const loadAnnotationsTemplate = createAction(
-  '[Annotations] Load Annotation Templates'
-);
-
-export const loadAnnotationsTemplateSuccess = createAction(
-  '[Annotations] Load Annotation Templates Success',
-  (payload: Annotation) => ({payload})
-);
-
-export const loadAnnotationsTemplateError = createAction(
-  '[Annotations] Load Annotation Templates Error',
-  (payload: any) => ({payload})
 );
 
 export const cancelTakeoff = createAction(
@@ -212,12 +198,23 @@ export const annotationAdderElevationValueChanged = createAction(
   (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
 );
 
+export const loadMultiPageRunProperties = createAction(
+  '[Annotations] Load MultiPageRun Annotation Properties',
+  (estimateId: string, multiPageId: string) => ({ estimateId, multiPageId })
+);
+
+export const loadMultiPageRunPropertiesSuccess = createAction(
+  '[Annotations] Load MultiPageRun Annotation Properties Success',
+  (multiPageRunProperties: MultiPageRunProperties) => ({ multiPageRunProperties})
+);
+
+export const loadMultiPageRunPropertiesError = createAction(
+  '[Annotations] Load MultiPageRun Annotation Properties Error'
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
-  loadAnnotationsTemplate,
-  loadAnnotationsTemplateSuccess,
-  loadAnnotationsTemplateError,
   cancelTakeoff,
   resetCurrentTakeoff,
   saveAnnotationGroup,
@@ -257,7 +254,10 @@ const allAnnotationActions = union({
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
   annotationLayerChanged,
-  annotationAdderElevationValueChanged
+  annotationAdderElevationValueChanged,
+  loadMultiPageRunProperties,
+  loadMultiPageRunPropertiesSuccess,
+  loadMultiPageRunPropertiesError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -29,7 +29,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let calcCanvasSizeSpy: any;
-  let canvasResizedSpy: any;
+  let setCanvasViewPortSpy: any;
   let clearAnnotationsSpy: any;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
@@ -156,17 +156,19 @@ describe('CanvasComponent', () => {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: {},
+      subJobId: ''
     };
 
     component.activeAnnotations = {};
     component.masterContainerElement = {};
 
-    canvasResizedSpy = spyOn(component, 'canvasResized');
+    setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
     spyOn(component.toggleCanvasRefresh, 'emit');
+    spyOn(component.canvasResized, 'emit');
     clearAnnotationsSpy = spyOn(component, 'clearAnnotations').and.callThrough();
     spyOn(component, 'loadAnnotations').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
@@ -409,6 +411,7 @@ describe('CanvasComponent', () => {
         'activeIndustry',
         'activeLayer',
         'keybindings',
+        'subJobId'
       ];
       options.forEach((opt) => {
         expect(component.options[opt]).toEqual('');
@@ -475,24 +478,26 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.width).toEqual(4242);
   });
 
-  it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync(() => {
+  it('onCanvasResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
     component.onCanvasResize(null);
 
     flush();
     fixture.detectChanges();
 
-    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
+    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
-  it('handleResize() should respond to canvas resize events and call the canvasResized() method', fakeAsync(() => {
+  it('handleResize() should respond to canvas resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
     component.handleResize();
 
     flush();
     fixture.detectChanges();
 
-    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
+    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
   it('calculateCanvasSize() should return height and width values', () => {
@@ -506,12 +511,12 @@ describe('CanvasComponent', () => {
     expect(result.width).toEqual(4242);
   });
 
-  it('canvasResized() should get a viewport value and call setViewport()', () => {
+  it('setCanvasViewPort() should set a viewport value and call setViewport()', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
 
-    component.canvasResized();
+    component.setCanvasViewPort();
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
@@ -571,17 +576,14 @@ describe('CanvasComponent', () => {
   });
 
   it('should set the viewport on drawingLoadedCallback', () => {
-    component.currentViewport = { width: 235, height: 576 };
-
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
       name: CANVAS_CALLBACK.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
-
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 235, height: 576 });
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 
   it('should log to console if callback is not handled', () => {

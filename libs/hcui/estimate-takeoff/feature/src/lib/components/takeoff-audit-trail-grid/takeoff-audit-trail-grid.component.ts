@@ -17,10 +17,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
   defaultDeleteToolbarItem,
-  defaultDuplicateToolbarItem,
-  defaultAttachmentsToolbarItem,
   MEPToolbarItem,
-  defaultReplaceToolbarItem,
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
@@ -29,6 +27,7 @@ import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   CatalogTranslated,
   EstimateLineItem,
+  ItemMeasureType,
   OriginTranslated,
   WbsNode,
   WorkBreakdownTree,
@@ -71,6 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLineItemReplaceEnabled: boolean;
+  isLengthCountAssembliesEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -171,14 +171,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-
-    this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
   }
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultAttachmentsToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'attachments',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -193,9 +192,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
+        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon'
       },
       {
-        ...defaultReplaceToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0) || rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -212,9 +213,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: this.isLineItemReplaceEnabled,
+        imageSrc: 'assets/estimation/images/icon-replace.svg'
       },
       {
-        ...defaultDuplicateToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -229,6 +232,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
+        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon'
       },
       {
         ...defaultDeleteToolbarItem,
@@ -296,6 +300,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
+
+    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
+      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -328,6 +336,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (!featureLineItemAttachments) {
           this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
+      });
+
+    this.stateService.isLengthCountAssembliesEnabled$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isLengthCountAssembliesEnabled) => {
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isLengthCountAssembliesEnabled);
       });
   }
 
@@ -381,6 +402,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId) {
       e.component.cancelEditData();
     }
+
+    const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
+    const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
+
+    if (e.dataField === 'quantity' && this.isLengthCountAssembliesEnabled && (isLengthColumn || isCountColumn)) {
+      e.component.cancelEditData();
+    }
   }
 
   onRowRemoved(e) {
@@ -413,14 +441,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           color: categoryColor,
         };
     }
-  };
-
-  getDrawingName = (rowData) => {
-    // Do not check for drawingName === 'No drawing' since drawingName can be a translated value like 'Aucun dessin' (and magic strings are bad practice anyways).
-    if (!rowData.drawingName || rowData.estimateId === rowData.drawingId) {
-      return this.translocoService.translate('estimateTakeoff.grid.noDrawing');
-    }
-    return rowData.drawingName;
   };
 
   clearRowSelection() {

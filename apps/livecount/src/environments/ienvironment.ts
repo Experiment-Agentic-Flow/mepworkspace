@@ -50,6 +50,7 @@ interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
+  arrowTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
@@ -63,6 +64,7 @@ interface IEnvironmentFeatures {
   drawingExport: boolean;
   layers: boolean;
   autoCountTool: boolean;
+  areaTool: boolean;
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
@@ -72,6 +74,10 @@ interface IEnvironmentFeatures {
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
+  fakeLinked: boolean;
+  debugTools: boolean;
+  subJobs: boolean;
+  selectionOutline: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

@@ -20,6 +20,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/devextreme-test-doubles';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
@@ -46,6 +47,7 @@ describe('ContextMenuComponent', () => {
       enableMultiPageRuns$: of(true),
       enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder'}),
+      selectedDrawing$: of()
     };
 
     annotationClipboard = MockService(AnnotationClipboard);
@@ -299,7 +301,36 @@ describe('ContextMenuComponent', () => {
 
           });
         });
+        describe('selectedDrawing$', () => {
+          it('should return isIsometric as true when scale type is NoScale ', () => {
+            const stateServiceStub = TestBed.inject(StateService);
+            stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: { id: '123', scaleType: ScaleType.NoScale } });
 
+            fixture = TestBed.createComponent(ContextMenuComponent);
+            component = fixture.componentInstance;
+            fixture.detectChanges();
+
+            expect(component.isIsometric).toBeTruthy();
+          });
+          it('should return isIsometric as false when selectedDrawing$ is undefined ', () => {
+            const stateServiceStub = TestBed.inject(StateService);
+            stateServiceStub.selectedDrawing$ = of(<any>undefined);
+
+            fixture = TestBed.createComponent(ContextMenuComponent);
+            component = fixture.componentInstance;
+            fixture.detectChanges();
+            expect(component.isIsometric).toBeFalsy();
+          });
+          it('should return isIsometric as false when scale is undefined', () => {
+            const stateServiceStub = TestBed.inject(StateService);
+            stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: undefined });
+
+            fixture = TestBed.createComponent(ContextMenuComponent);
+            component = fixture.componentInstance;
+            fixture.detectChanges();
+            expect(component.isIsometric).toBeFalsy();
+          });
+        });
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 

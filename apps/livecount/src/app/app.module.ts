@@ -16,6 +16,7 @@ import { estimatesConfig } from './module-configs/estimates.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 
 import { EstimatesStateService } from './module-services/estimates-state.service';
+import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -50,6 +51,8 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-licens
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
+import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import {
   DrawingsNavigationService,
@@ -78,6 +81,8 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
+import { StateService as SharedUserSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/user-settings/data-access';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
@@ -121,6 +126,8 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
 import { termsConfig } from './module-configs/terms.config';
+import { LivecountGraphicalTakeoffDataAccessModule } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent, ApierrorComponent],
@@ -149,6 +156,7 @@ import { termsConfig } from './module-configs/terms.config';
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
+    LivecountGraphicalTakeoffDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
@@ -185,6 +193,8 @@ import { termsConfig } from './module-configs/terms.config';
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
+    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: LiveCountGraphicalTakeoffDataAccessStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
@@ -203,6 +213,7 @@ import { termsConfig } from './module-configs/terms.config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    { provide: SharedUserSettingsDataAccessStateServiceInterface, useExisting: SharedUserSettingsDataAccessStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },

@@ -33,7 +33,7 @@
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
-              {{ searchResult.name }}
+              {{ getSearchTitle(searchResult) }}
             </div>
             <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
               <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
@@ -60,7 +60,7 @@
               <li
                 *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
                 (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
-                (mouseout)="generatePatternDataUrl(searchResult)"
+                (mouseout)="generatePatternDataUrl(searchResult, undefined)"
               >
                 <div class="searchItemContainer">
                   <div
@@ -68,7 +68,7 @@
                     class="nameContainer"
                     (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
                   >
-                    {{ subSearchResult.name }}
+                    {{ getSearchTitle(subSearchResult) }}
                   </div>
                   <div class="actionsContainer">
                     <span
@@ -104,7 +104,7 @@
       <button
         id="repeatSearchButton"
         type="button"
-        class="theme-button-primary"
+        class="theme-button-secondary"
         [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
         (click)="onRepeatSearchClicked()"
       >

@@ -1,4 +1,5 @@
 ﻿{
+  "dateFormat": "MM/dd/yyyy",
   "boms": "BOMs",
   "projectDetails": {
     "startDate": "Start Date",
@@ -6,10 +7,26 @@
     "createdOn": "Created On",
     "createdBy": "Created By",
     "address": "Address",
-    "distributors": "Distributors",
+    "suppliers": "Suppliers",
     "distributorsGrid": {
-      "name": "Distributor",
-      "accountId": "Account ID"
+      "name": "Supplier",
+      "accountId": "Account ID",
+      "deleteEnabledTooltip":"Delete Supplier",
+      "deleteDisabledTooltip":"To delete a supplier, select a row first",
+      "deleteDialogTitleText":"Delete Supplier?",
+      "deleteDialogMessageText":"This will remove this supplier from this project.",
+      "deleteCancelButton":"Cancel",
+      "deleteYesButton":"Yes, Delete"
+    },
+    "bomListGrid": {
+      "bomName": "BOM Name",
+      "bomDescription": "BOM Description",
+      "sourceType": "Source Type",
+      "createDate": "Created On",
+      "createdBy": "Created By",
+      "lastUpdatedDate": "Last Updated",
+      "noData": "No data",
+      "dateFormat": "MM/dd/yyyy"
     }
   },
   "projects": "Projects",

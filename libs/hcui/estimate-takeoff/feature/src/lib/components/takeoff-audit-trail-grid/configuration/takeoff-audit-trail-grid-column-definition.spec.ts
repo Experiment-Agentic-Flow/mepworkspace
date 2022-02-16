@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -10,10 +10,12 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
@@ -26,7 +28,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: of(),
       isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of()
+      featureLineItemAttachments$: of(),
+      allDrawings$: of(),
+      selectedEstimatePhysicalDrawings$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -87,6 +91,36 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'count',
+        expected: {
+          dataField: 'quantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+        },
+      },
+      {
+        propertyName: 'length',
+        expected: {
+          dataField: 'quantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
         },
       },
       {
@@ -185,6 +219,23 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'drawing',
+        expected: {
+          dataField: 'drawingId',
+          filterOperations: ['contains'],
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'origin',
+        expected: {
+          dataField: 'origin',
+          allowSorting: true,
           allowFiltering: true,
         },
       },
@@ -347,24 +398,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     expect(result).toEqual('workBreakdown2');
   });
 
-  it('should set origin column visible:true when isAutomaticFittingsEnabled$ is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(true);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeTruthy();
-  });
-
-  it('should set origin column visible:false when isAutomaticFittingsEnabled$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAutomaticFittingsEnabled$ = of(false);
-
-    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-    expect(definitions.origin.visible).toBeFalsy();
-  });
-
   describe('attachments', () => {
     it('should hide the attachments columns when attachments are not enabled', () => {
       const stateService = TestBed.inject(StateService);
@@ -398,6 +431,142 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const result = definitions.originFilterExpression(Origin.Model3D);
 
       expect(result).toEqual(['Origin', '=', '3D Model']);
+    });
+  });
+
+  describe('drawingCalculateDisplayValue', () => {
+    it('should display the drawingName from physicalDrawings for a line item with origin = Model3D', () => {
+      const selectedEstimatePhysicalDrawings: PhysicalDrawing[] = [
+        {
+          id: '10',
+          name: 'Physical Drawing 1',
+        },
+        {
+          id: '20',
+          name: 'Physical Drawing 2',
+        },
+      ];
+      const lineItem = {
+        origin : Origin.Model3D,
+        drawingId: '20'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of([]);
+      stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(selectedEstimatePhysicalDrawings[1].name);
+    });
+
+    it('should display the drawingName from drawings state if it exists', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+        {
+          id: '2',
+          name: 'Drawing2',
+        },
+        {
+          id: '3',
+          name: 'Drawing3',
+        },
+      ];
+      const lineItem = {
+        origin : Origin.Manual,
+        drawingId: '2'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of(drawings);
+      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(drawings[1].name);
+    });
+
+    it('should display No drawing if drawing was deleted', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+      ];
+      const lineItem = {
+        origin : Origin.Manual,
+        drawingId: '20'
+      }
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of(drawings);
+      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('No drawing');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('No drawing');
+    });
+  });
+
+  describe('drawingFilterExpression', () => {
+    [
+      { value: 't', expectedQuery: [['drawingId', '=', '2'], 'or', ['drawingId', '=', '3']] },
+      {
+        value: 'rawing',
+        expectedQuery: [
+          [
+            ['!', ['drawingId', '=', '1']],
+            'and',
+            ['!', ['drawingId', '=', '2']],
+            'and',
+            ['!', ['drawingId', '=', '3']],
+            'and',
+            ['!', ['drawingId', '=', '4']],
+          ],
+          'or',
+          ['drawingId', '=', '1'],
+          'or',
+          ['drawingId', '=', '4'],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return a query with all drawing ids which contain in name the searched value', () => {
+        const drawings: Drawing[] = [
+          <any>{
+            id: '1',
+            name: 'Drawing 1',
+            estimateId: '4',
+          },
+          {
+            id: '2',
+            name: 'Auto',
+            estimateId: '4',
+          },
+          {
+            id: '3',
+            name: 'Note',
+            estimateId: '4',
+          },
+          {
+            id: '4',
+            name: 'No drawing',
+            estimateId: '4',
+          },
+        ];
+        const stateService = TestBed.inject(StateService);
+        stateService.allDrawings$ = of(drawings);
+        stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
+
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.drawingFilterExpression(testCase.value);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
     });
   });
 });

@@ -1,12 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, mergeMap, retry, retryWhen, switchMap, tap, timeout } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {
-  Distributor,
   MyDistributor,
   Paginated,
   SearchedDistributor,
@@ -16,21 +14,34 @@ import {
   providedIn: 'root',
 })
 export class DistributorManagementService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private distributorManagementURI: string;
 
-  constructor(
-    @Inject(DistributorManagementConfig) env: DistributorManagementConfig,
-    customerFacade: CustomerFacade,
-    private httpClient: HttpClient
-  ) {
+  constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
     this.distributorManagementURI = env.distributorManagementURI + '/v3';
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {
+    const timeoutErrorName = 'TimeoutError';
+    const timeoutMS = 15000;
+    let timeoutRetried = false;
     return this.httpClient
-      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships', this.headers)
-      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100')
+      .pipe(
+        timeout(timeoutMS),
+        retryWhen((errors) =>
+          errors.pipe(
+            mergeMap((error) => {
+              if (error.name === timeoutErrorName && !timeoutRetried) {
+                timeoutRetried = true;
+                return of(error);
+              } else {
+                return throwError(error);
+              }
+            })
+          )
+        ),
+        map((pagedDistributorResponse) => pagedDistributorResponse.items)
+      );
   }
 
   searchDistributors(
@@ -48,19 +59,17 @@ export class DistributorManagementService {
     queryParams.push(`PageSize=${pageSize}`);
 
     const url = `${this.distributorManagementURI}/locations?${queryParams.join('&')}`;
-    return this.httpClient.get<Paginated<SearchedDistributor>>(url, this.headers);
+    return this.httpClient.get<Paginated<SearchedDistributor>>(url);
   }
 
-  deleteDistributor(id: string) {
-    return this.httpClient.delete(`${this.distributorManagementURI}/${id}`, this.headers);
+  deleteDistributor(relationshipId: string) {
+    return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`);
   }
 
-  submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
+  submitConnectionRequest(distributorId: string) {
     const body = {
-      ...distributor,
-      accountNumber: accountNumber,
-      distributorMessage: distributorMessage,
+      distributorId,
     };
-    return this.httpClient.post<Distributor>(this.distributorManagementURI + '/newConnection', body, this.headers);
+    return this.httpClient.post<MyDistributor>(this.distributorManagementURI + '/relationships', body);
   }
 }

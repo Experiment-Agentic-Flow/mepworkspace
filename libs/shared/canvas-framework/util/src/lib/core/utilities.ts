@@ -13,13 +13,14 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants, { CURSORS, MODES } from '../config/constants';
+import Constants, { CURSORS, MODES, TOOLS } from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import Calculate from './calculate';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -175,6 +176,10 @@ export default class Utilities {
       ActiveCanvas.canvas.remove(...rectangles);
     }
 
+    if (ActiveTool.tool.name === TOOLS.autoCount) {
+      this.showAnnotations();
+    }
+
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     ActiveRun.inProgress = false;
@@ -184,7 +189,9 @@ export default class Utilities {
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
     }
+
     this.enableAll();
+
     CallbackHandler.invoke({
       name: Constants.CALLBACK.toolChangedCallBack,
       type: 'notify',
@@ -200,6 +207,40 @@ export default class Utilities {
         this.setObjectSelectionBehavior(objects[obj]);
       }
     }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  static showAnnotations() {
+    const objects = ActiveCanvas.canvas.getObjects() as any[];
+
+    objects.forEach((object) => {
+      object.set({ visible: true, hidden: false });
+
+      if (object.decorations) {
+        object.showDecorations(true);
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * hide annotations on canvas except provided group types.
+   * @param exceptGroupTypes except group types
+   */
+  hideAnnotations(exceptGroupTypes: string[]) {
+    const objects = ActiveCanvas.canvas.getObjects() as any[];
+
+    objects.forEach((object) => {
+      if (!exceptGroupTypes.includes(object.groupType)) {
+        object.set({ visible: false, hidden: true });
+
+        if (object.decorations) {
+          object.showDecorations(false);
+        }
+      }
+    });
+
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -365,103 +406,6 @@ export default class Utilities {
     return { rawLength: lineRawLength, length: lineLength };
   }
 
-  static getObjectGroupCounts(group: any) {
-    var count = 0;
-    var countedCount = 0;
-    var length = 0;
-    var countedLength = 0;
-    var segments = 0;
-    var countedSegments = 0;
-    var hasAdders = false;
-    var selAdderValue = 0;
-    var adderCounts: Array<number> = [];
-    var i = 0;
-    group = _.sortBy(group, 'ordinal'); //always count groups in an ordinal order
-    for (var obj in group) {
-      if (group.hasOwnProperty(obj)) {
-        i++;
-        let thisObject = group[obj];
-        let hasLength = thisObject.length && thisObject.length > 0;
-        let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-
-        if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
-          addCountedLength = false;
-        }
-
-        if (addCountedLength && thisObject.counted === true) {
-          length += thisObject.length;
-          countedLength += thisObject.length;
-        }
-
-        if (!thisObject.elevation) {
-          thisObject.elevation = 0;
-        }
-
-        //only start counting elevation at the second circle
-        if (i >= 2) {
-          if (
-            thisObject.type === 'circle' &&
-            thisObject.groupType === 'connectedLine' &&
-            thisObject.elevation !== undefined &&
-            thisObject.elevation !== null
-          ) {
-            var delta = 0;
-            if (group.length > 2 && i >= 2) {
-              delta = Math.abs(thisObject.elevation - group[i - 2].elevation);
-            } else {
-              //  delta = Math.abs(thisObject.elevation); first point elevation doesn't get added
-            }
-            length += delta;
-            if (thisObject.counted) {
-              countedLength += delta;
-              //if point is at an elevation change it counts as 2
-              if (delta > 0) countedCount++; //elevation change points count as 2
-            }
-          }
-        }
-
-        if (
-          thisObject.type === 'circle' &&
-          thisObject.groupType === 'connectedLine' &&
-          thisObject.adder &&
-          thisObject.adder > 0
-        ) {
-          hasAdders = true;
-          if (adderCounts[thisObject.adder]) adderCounts[thisObject.adder] += thisObject.adder;
-          else adderCounts[thisObject.adder] = thisObject.adder;
-
-          selAdderValue = thisObject.adder;
-          length += thisObject.adder;
-          countedLength += thisObject.adder;
-        }
-
-        if (thisObject.type === 'circle') {
-          count++;
-          if (thisObject.counted) {
-            countedCount++;
-          }
-        }
-        if (thisObject.type === 'line') {
-          segments++;
-          if (thisObject.counted) {
-            countedSegments++;
-          }
-        }
-      }
-    }
-
-    var groupCount = {
-      totalCount: count,
-      countedCount: countedCount,
-      totalSegments: segments,
-      countedSegments: countedSegments,
-      totalLength: length,
-      countedLength: countedLength,
-      adderCounts: adderCounts,
-    };
-    return groupCount;
-  }
-
   static getCMUoM(value: any) {
     if (value.name === 'Centimeters') {
       return true;
@@ -546,7 +490,7 @@ export default class Utilities {
     this.clearCanvasTextObjects();
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           ActiveCanvas.circleAreaText.set({
             left: object.left,
@@ -555,7 +499,7 @@ export default class Utilities {
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
         }
-        
+
         if (!!object.length) {
           ActiveCanvas.circleLengthText.set({
             left: object.left,
@@ -568,7 +512,7 @@ export default class Utilities {
     }
 
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
-      if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
+      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
@@ -712,7 +656,7 @@ export default class Utilities {
 
   cloneDistinct(obj) {
     let result;
-    obj.clone(cloned => {
+    obj.clone((cloned) => {
       result = cloned;
       result.id = ObjectUtils.generateGuid();
     });

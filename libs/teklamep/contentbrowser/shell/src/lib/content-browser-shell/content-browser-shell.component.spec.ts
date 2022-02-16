@@ -4,10 +4,10 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { ErrorState, UserInfoState } from '@hcworkspace/teklamep/shared/state';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -125,6 +125,7 @@ describe('ContentBrowserShellComponent', () => {
       user: undefined,
     },
     Entity: {
+      editEntity: undefined,
       selectedEntity: undefined,
       filters: undefined,
       isViewCreated: false,
@@ -147,9 +148,6 @@ describe('ContentBrowserShellComponent', () => {
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(ContentBrowserShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -175,15 +173,18 @@ describe('ContentBrowserShellComponent', () => {
   });
 
   it('ngOnInit', () => {
+    expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('testId');
 
     component.ngOnInit();
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.primaryButtonTextName).toEqual('edit');
   });
 
   using
@@ -296,6 +297,7 @@ describe('ContentBrowserShellComponent', () => {
     store.setState({
       ...mockedState,
       Entity: {
+        editEntity: undefined,
         selectedEntity: testObject,
         filters: undefined,
         isViewCreated: true,
@@ -309,11 +311,12 @@ describe('ContentBrowserShellComponent', () => {
   it('setSelectedItem null object', () => {
     component.isPrimaryButtonEnabled = true;
 
-    const testObject = null;
+    const testObject = { componentId: 'id' };
 
     store.setState({
       ...mockedState,
       Entity: {
+        editEntity: undefined,
         selectedEntity: testObject,
         filters: undefined,
         isViewCreated: true,
@@ -322,7 +325,7 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(component.isPrimaryButtonEnabled).toBeTruthy();
     expect((component as any).selectedItem).toEqual(testObject);
-    expect(component.parsedValue).toEqual('{"trimble_id":""}');
+    expect(component.parsedValue).toEqual('{"trimble_id":"id"}');
   });
 
   it('change selection index', () => {

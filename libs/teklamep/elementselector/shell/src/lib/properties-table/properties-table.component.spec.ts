@@ -28,6 +28,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { PropertiesTableComponentMocks } from './properties-table.component.mocks';
 import { QueryList } from '@angular/core';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   ErrorState,
   TreeViewState,
@@ -101,8 +102,8 @@ describe('PropertiesTableComponent', () => {
   ];
 
   const testEditComponent = {
-    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
-    isComponentLoading: false
+    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344', componentId: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
+    isComponentLoading: false,
   };
 
   const property: Property = {
@@ -281,7 +282,9 @@ describe('PropertiesTableComponent', () => {
 
     expect((component as any).initialPreselection).toBe(true);
     expect((component as any).editElement).toEqual(testEditComponent.editComponent);
-    expect((component as any).editcomponentId).toBe(testEditComponent.editComponent.id);
+    expect((component as any).editcomponentId).toBe(
+      UserConfig.UseTopazV3 ? testEditComponent.editComponent.componentId : testEditComponent.editComponent.id
+    );
   });
 
   it('test preselect element edit mode - initial preselection false', () => {
@@ -783,13 +786,17 @@ describe('PropertiesTableComponent', () => {
       [
         PropertiesTableComponentMocks.softSelectedItem,
         PropertiesTableComponentMocks.selectedDiameterItem,
-        PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleId,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleIdTopazV3
+          : PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleId,
         '46365c0c-9c48-49c4-a3d2-6db6165399a9',
       ],
       [
         PropertiesTableComponentMocks.softSelectedItem,
         PropertiesTableComponentMocks.selectedDiameterItem,
-        PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleId,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleIdTopazV3
+          : PropertiesTableComponentMocks.componentsQueryResultWithoutTrimbleId,
         '',
       ]
     )
@@ -841,19 +848,35 @@ describe('PropertiesTableComponent', () => {
   using
     .cases(
       [
-        PropertiesTableComponentMocks.selectedItemsForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectedItemsForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectedItemsForFiltering,
         PropertiesTableComponentMocks.unselectedColumns,
-        PropertiesTableComponentMocks.selectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectablePropertiesForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectablePropertiesForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.expectedSelectablePropertiesForFilteringTopazV3
+          : PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.dataQueryResultForFilteringTopazV3
+          : PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
       ],
       [[], [], {}, {}, []],
       [
-        PropertiesTableComponentMocks.selectedItemsForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectedItemsForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectedItemsForFiltering,
         PropertiesTableComponentMocks.unselectedColumns,
-        PropertiesTableComponentMocks.selectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
-        PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectablePropertiesForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectablePropertiesForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElementTopazV3
+          : PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.dataQueryResultWithoutDiam1PropertiesTopazV3
+          : PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties,
       ]
     )
     .it(
@@ -874,19 +897,35 @@ describe('PropertiesTableComponent', () => {
   using
     .cases(
       [
-        PropertiesTableComponentMocks.selectedItemsForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectedItemsForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectedItemsForFiltering,
         PropertiesTableComponentMocks.selectedColumns,
-        PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.selectablePropsForFilterColumns,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.expectedSelectablePropertiesForFilteringTopazV3
+          : PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectablePropsForFilterColumnsTopazV3
+          : PropertiesTableComponentMocks.selectablePropsForFilterColumns,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.dataQueryResultForFilteringTopazV3
+          : PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties,
       ],
       [[], [], {}, {}, []],
       [
-        PropertiesTableComponentMocks.selectedItemsForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectedItemsForFilteringTopazV3
+          : PropertiesTableComponentMocks.selectedItemsForFiltering,
         PropertiesTableComponentMocks.selectedColumns,
-        PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
-        PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.expectedSelectablePropertiesForFilteringTopazV3
+          : PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.selectablePropsForFilterColumns2TopazV3
+          : PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
+        UserConfig.UseTopazV3
+          ? PropertiesTableComponentMocks.dataQueryResultWithoutDiam2PropertiesTopazV3
+          : PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties,
       ]
     )
     .it(
@@ -906,11 +945,11 @@ describe('PropertiesTableComponent', () => {
   it('test if focus is passes', () => {
     spyOn(component, 'passFocus').and.callThrough();
     spyOn(PropertiesTableComponentMocks.divMock, 'focus');
-    spyOn(document, 'getElementById').and.returnValue(({
+    spyOn(document, 'getElementById').and.returnValue({
       getElementsByClassName: () => {
         return PropertiesTableComponentMocks.collectionMock;
       },
-    } as unknown) as HTMLElement);
+    } as unknown as HTMLElement);
 
     component.passFocus(0);
     jasmine.clock().tick(50);

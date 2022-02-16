@@ -5,18 +5,19 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
   BeginConversion,
   BeginConversionError,
@@ -73,6 +74,7 @@ describe('DrawingsEffects', () => {
 
   let drawingsService: DrawingsService;
   let trimbleConversionService: TrimbleConversionService;
+  let trimbleNotificationsService: TrimbleNotificationsService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
 
@@ -89,13 +91,17 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableAutoCount$ = of(false);
 
     drawingsService = MockService(DrawingsService);
 
     const toastServiceStub = MockService(ToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
+
+    trimbleNotificationsService = MockService(TrimbleNotificationsService);
+    trimbleNotificationsService.drawingCreated$ = NEVER;
+    trimbleNotificationsService.conversionError$ = NEVER;
+    spyOnAllFunctions(trimbleNotificationsService);
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(key) {
@@ -141,11 +147,61 @@ describe('DrawingsEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
         { provide: StateService, useFactory: () => stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
       ],
+    });
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    describe('if using trimble conversion service', () => {
+      beforeEach(() => {
+        stateService.useTrimbleConversionService$ = of(true);
+      });
+
+      it('should start notifications connection', () => {
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+      });
+
+      it('should dispatch DrawingCreated on drawingCreated$ notifications', () => {
+        const drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+        trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
+
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+        drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did1', 'eid1', false));
+
+        drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did2', 'eid2', true));
+      });
+
+      it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
+        const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string; }>()
+        trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
+
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+        conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did1', ''));
+
+        conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did2', ''));
+      });
     });
   });
 

@@ -5,3 +5,10 @@ export * from './lib/annotation.model';
 export * from './lib/annotation-filter-state.model';
 
 export * from './lib/calibration-known-length.model';
+
+export * from './lib/drawing-compare-config';
+export * from './lib/drawing-compare-image';
+
+export * from './lib/multi-page-run-properties.model';
+export * from './lib/manual-align-mode';
+export * from './lib/drawing-compare-mode';

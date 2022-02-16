@@ -11,10 +11,10 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -33,52 +33,52 @@ export class AnnotationsEffects {
   ) { }
 
 
-   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
-     ofType(AnnotationActions.createAnnotationGroup),
-       withLatestFrom(this.stylesFacade.activeStyle$),
-       concatMap(([action, activeStyle]) => {
-         const {
-           lineColor: stroke,
-           fillColor: fill,
-           strokeWidth,
-           pointStyle: circleStyle,
-           pointColor: vertexStroke,
-           pointSize: radius,
-           highlighterColor,
-           highlighterWidth,
-           pointText,
-           id: styleId,
-           opacity
-         } = activeStyle;
+  createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.createAnnotationGroup),
+    withLatestFrom(this.stylesFacade.activeStyle$),
+    concatMap(([action, activeStyle]) => {
+      const {
+        lineColor: stroke,
+        fillColor: fill,
+        strokeWidth,
+        pointStyle: circleStyle,
+        pointColor: vertexStroke,
+        pointSize: radius,
+        highlighterColor,
+        highlighterWidth,
+        pointText,
+        id: styleId,
+        opacity
+      } = activeStyle;
 
-         const commandRequest: CanvasCommandRequest = {
-         command: COMMAND.startRun,
-         commandArgs: {
-           type: action.payload.measureType,
-           id: action.payload.id,
-           style: {
-             stroke,
-             strokeWidth,
-             fill,
-             circleStyle,
-             vertexStroke,
-             radius,
-             highlighterColor,
-             highlighterWidth,
-             pointText,
-             styleId,
-             opacity
-            }
-          },
-         message: ''
-       };
-       return this.toolsService.buildCommand(commandRequest).pipe(
-         map((data: CanvasCommand) => {
-           return AnnotationActions.setActiveCanvasCommand(data);
-         })
-       );
-     })
-   ));
+      const commandRequest: CanvasCommandRequest = {
+        command: COMMAND.startRun,
+        commandArgs: {
+          type: action.payload.measureType,
+          id: action.payload.id,
+          style: {
+            stroke,
+            strokeWidth,
+            fill,
+            circleStyle,
+            vertexStroke,
+            radius,
+            highlighterColor,
+            highlighterWidth,
+            pointText,
+            styleId,
+            opacity
+          }
+        },
+        message: ''
+      };
+      return this.toolsService.buildCommand(commandRequest).pipe(
+        map((data: CanvasCommand) => {
+          return AnnotationActions.setActiveCanvasCommand(data);
+        })
+      );
+    })
+  ));
 
   cancelTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.cancelTakeoff.type),
@@ -107,22 +107,6 @@ export class AnnotationsEffects {
       return this.toolsService.buildCommand(cancelCommandRequest).pipe(
         mergeMap((data: CanvasCommand) => {
           return [AnnotationActions.setActiveCanvasCommand(data)];
-        })
-      );
-    })
-  ));
-
-  loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.loadAnnotationsTemplate.type),
-    concatMap(action => {
-      return this.annotationsService.getAnnotationsTemplate().pipe(
-        map(retrievedTemplates => {
-          return AnnotationActions.loadAnnotationsTemplateSuccess(retrievedTemplates);
-        }),
-        catchError(_ => {
-          return of(
-            AnnotationActions.loadAnnotationsTemplateError("")
-          );
         })
       );
     })
@@ -255,13 +239,13 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload.length > 0){
-            switch(action.payload[0].actionType){
-              case ActionType.split:{
+          if (action.payload.length > 0) {
+            switch (action.payload[0].actionType) {
+              case ActionType.split: {
                 this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
                 break;
-          }
-              case ActionType.merge:{
+              }
+              case ActionType.merge: {
                 this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
                 break;
               }
@@ -270,13 +254,13 @@ export class AnnotationsEffects {
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          if (action.payload.length > 0){
-            switch(action.payload[0].actionType){
-              case ActionType.split:{
+          if (action.payload.length > 0) {
+            switch (action.payload[0].actionType) {
+              case ActionType.split: {
                 this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
                 break;
-          }
-              case ActionType.merge:{
+              }
+              case ActionType.merge: {
                 this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
                 break;
               }
@@ -448,12 +432,39 @@ export class AnnotationsEffects {
       const commandArgs = {
         groupId: selectedAnnotationGroup.id,
         selectedAnnotationIds,
-        adderOrElevation:  action.adderOrElevation,
+        adderOrElevation: action.adderOrElevation,
         adderElevationValue: action.value,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  setSelectedAnnotation$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.setSelectedAnnotation),
+    withLatestFrom(
+      this.annotationsFacade.selectedAnnotationGroup$,
+      this.annotationsFacade.isMultiPageRunAnnotationSelected$),
+    filter(([action, selectedAnnotationGroup, isMultiPageRun]) => isMultiPageRun && selectedAnnotationGroup !== null),
+    concatMap(([action, selectedAnnotationGroup, isMultiPageRun]) => {
+      return of(AnnotationActions.loadMultiPageRunProperties(selectedAnnotationGroup.estimateId, selectedAnnotationGroup.multiPageId));
+    })
+  ));
+
+  loadMultiPageRunAnnotationProperties$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.loadMultiPageRunProperties),
+    concatMap(action => {
+      return this.annotationsService.getMultiPageRunProperties(action.estimateId, action.multiPageId).pipe(
+        map((multiPageRunProperties: MultiPageRunProperties) => {
+          return AnnotationActions.loadMultiPageRunPropertiesSuccess(multiPageRunProperties);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.loadMultiPageRunPropertiesError()
+          );
+        })
+      );
     })
   ));
 }

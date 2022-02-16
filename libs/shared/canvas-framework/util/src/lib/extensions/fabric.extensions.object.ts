@@ -49,7 +49,9 @@ export class FabricExtensionsObject {
           'userName',
           'version',
           'workspaceId',
-          'pointText'
+          'pointText',
+          'multiPageId',
+          'subJobId'
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };

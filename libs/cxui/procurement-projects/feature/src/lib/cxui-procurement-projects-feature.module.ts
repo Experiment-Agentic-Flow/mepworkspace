@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { ProjectsResolverService, SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CardComponent } from './components/card/card.component';
@@ -15,6 +15,9 @@ import { ProjectDistributorsGridComponent } from './components/project-distribut
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomListComponent } from './containers/projects/bom-list/bom-list.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
+import { ProjectsResolverService } from './services/projects-resolver.service';
+
 
 export const projectRoutes: Route[] = [
   {
@@ -28,7 +31,7 @@ export const projectRoutes: Route[] = [
     pathMatch: 'full',
     component: BomListComponent,
     data: {
-      menuType: 'Projects',
+      menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
   },
@@ -56,6 +59,7 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     CardComponent,
     BomListComponent,
+    BomListGridComponent,
   ],
   exports: [],
   providers: [
@@ -66,4 +70,4 @@ export const projectRoutes: Route[] = [
     },
   ],
 })
-export class CxuiProcurementProjectsFeatureModule {}
+export class CxuiProcurementProjectsFeatureModule { }

@@ -31,6 +31,8 @@ describe('UserConfig', () => {
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
           openMode: 'testOpenMode',
+          preselectedComponentGroup: 'testPreselectedComponentGroup',
+          preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
           useTopazV3: true,
         },
@@ -38,6 +40,8 @@ describe('UserConfig', () => {
         'testBoundObject',
         'testTrimbleID',
         'testopenmode',
+        'testPreselectedComponentGroup',
+        'testPreselectedProductType',
         'testdiscipline',
         'inputObject',
         true,
@@ -49,6 +53,21 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
+        Discipline.Piping.toLocaleLowerCase(),
+        'inputObject',
+        false,
+        true,
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        OpenMode.ForFlowpaths,
+        undefined,
+        undefined,
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
@@ -60,17 +79,8 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         OpenMode.ForFlowpaths,
-        Discipline.Piping.toLocaleLowerCase(),
-        'inputObject',
-        false,
-        false,
-      ],
-      [
-        {},
         undefined,
         undefined,
-        undefined,
-        OpenMode.ForFlowpaths,
         Discipline.Piping.toLocaleLowerCase(),
         'wrongInputObjectName',
         false,
@@ -85,6 +95,8 @@ describe('UserConfig', () => {
         resultObject,
         trimbleId,
         openMode,
+        preselectedComponentGroup,
+        preselectedProductType,
         discipline,
         inputObjectName,
         isDisciplineGiven,
@@ -102,12 +114,13 @@ describe('UserConfig', () => {
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.OpenMode).toBe(openMode);
+        expect(UserConfig.PreselectedComponentGroup).toBe(preselectedComponentGroup);
+        expect(UserConfig.PreselectedProductType).toBe(preselectedProductType);
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
         expect(UserConfig.UseTopazV3).toBe(useTopazV3);
         expect(resultObjectName).toBe(resultObject);
-
         expect(UserConfig.StringEmpty).toEqual('');
       }
     );
@@ -147,6 +160,22 @@ describe('UserConfig', () => {
     });
 
   using
+    .cases(['componentGroup', 'componentGroup'], ['', undefined])
+    .it('Set preselected component group from URL', (componentGroup, expectedComponentGroup) => {
+      const params = new URL(`http://test.com/?componentgroup=${componentGroup}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.PreselectedComponentGroup).toEqual(expectedComponentGroup);
+    });
+
+  using
+    .cases(['productType', 'productType'], ['', undefined])
+    .it('Set preselected product type from URL', (productType, expectedProductType) => {
+      const params = new URL(`http://test.com/?producttype=${productType}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.PreselectedProductType).toEqual(expectedProductType);
+    });
+
+  using
     .cases(['testAccessToken', 'testAccessToken'], ['', undefined])
     .it('Set e2etoken from URL', (e2eAccessToken, expectedAccessToken) => {
       const params = new URL(`http://test.com/?e2etoken=${e2eAccessToken}`);
@@ -154,9 +183,19 @@ describe('UserConfig', () => {
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
 
-  using.cases([true, true], ['', false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
+  using.cases([true, true], [false, false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
     const params = new URL(`http://test.com/?usetopazv3=${UseTopaV3}`);
     UserConfig.setBoundObject(params);
     expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
+  });
+
+  it('resetEditTrimbleId', () => {
+    const tirmbleId = 'someTrimbleId';
+    (UserConfig as any).editTrimbleId = tirmbleId;
+    expect(UserConfig.TrimbleIdForEdit).toEqual(tirmbleId);
+
+    UserConfig.resetEditTrimbleId();
+
+    expect(UserConfig.TrimbleIdForEdit).toEqual('');
   });
 });

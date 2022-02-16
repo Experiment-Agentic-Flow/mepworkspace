@@ -16,6 +16,7 @@ describe('Shared annotations feature transloco scope', () => {
       "highlighter",
       "highlighterLine",
       "stickyNote",
+      "arrow",
       "rectangleWorkspace",
       "polygonWorkspace",
       "dimensionLine",
@@ -23,6 +24,7 @@ describe('Shared annotations feature transloco scope', () => {
       "searchResults",
       "connectedLine",
       "connectedPolygon",
+      "areaAnnotation",
       "rectangle",
       "circle",
       "user",
@@ -71,6 +73,7 @@ describe('Shared annotations feature transloco scope', () => {
       "compareButton",
       "cancelButton",
       "manualAlignButton",
+      "manualAlignAgainButton",
       "copyAllAnnotationsButton",
       "drawingCompareSelectionHint",
       "name",
@@ -78,7 +81,8 @@ describe('Shared annotations feature transloco scope', () => {
       "uploaded",
       "noDrawings",
       "noScaleSet",
-      "autoAlignSuccessToastMsg"
+      "autoAlignSuccessToastMsg",
+      "manualAlignSuccessToastMsg"
     ];
 
     it('should check translation strings for en-US', async () => {

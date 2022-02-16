@@ -10,6 +10,7 @@ export interface DropDownButtonItem {
 export interface MEPToolbarItem extends dxToolbarItem {
   showPopupOnClick?: boolean;
   popupTemplateRef?: any;
+  htmlTemplateRef?: any;
   disableItem$?: Observable<boolean>;
   hideItem$?: Observable<boolean>;
   tooltipText$?: Observable<string>;
@@ -18,7 +19,8 @@ export interface MEPToolbarItem extends dxToolbarItem {
   items?: DropDownButtonItem[];
   id?: string;
   url?: string;
-  imgSrc?: string
+  imageSrc?: string;
+  iconOnly?: boolean;
   itemClicked?: (e: any) => void;
 }
 
@@ -54,6 +56,10 @@ export const defaultCustomButtonToolbarItem: MEPToolbarItem = createToolbarItem(
   template: 'customAction',
 });
 
+export const defaultCustomHtmlToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'customHtmlAction',
+});
+
 export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
  template: 'secondaryButtonAction'
 });
@@ -64,17 +70,4 @@ export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
 
 export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'linkAction',
-});
-
-// HON-12955: Replace the below actions with customButton in relevant consumer code
-export const defaultDuplicateToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'duplicateAction',
-});
-
-export const defaultAttachmentsToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'attachmentsAction',
-});
-
-export const defaultReplaceToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'replaceAction',
 });

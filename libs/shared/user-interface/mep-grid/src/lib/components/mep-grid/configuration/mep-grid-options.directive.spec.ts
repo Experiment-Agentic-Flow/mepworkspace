@@ -43,7 +43,7 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
-        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual(['groupIndex']);
+        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual([]);
       });
     });
 

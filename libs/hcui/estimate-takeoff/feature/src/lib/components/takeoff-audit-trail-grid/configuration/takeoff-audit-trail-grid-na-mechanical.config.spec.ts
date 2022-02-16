@@ -22,30 +22,32 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
     };
+
     const columnDefinitionsStub = {
-      catalogNumber: { dataField: 'catalogNumber' },
-      itemDescription: { dataField: 'itemDescription' },
-      size: { dataField: 'sizeString' },
-      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
-      drawing: { dataField: 'drawingName' },
-      quantity: { dataField: 'quantity' },
-      attachments: { dataField: 'attachments' },
-      price: { dataField: 'unitPrice' },
-      discountMultiplier: { dataField: 'discountMultiplier' },
-      netPrice: { dataField: 'netPrice' },
-      labor: { dataField: 'labor' },
-      pricePerUnit: { dataField: 'priceLaborUnit' },
-      totalPrice: { dataField: 'priceTotal' },
-      totalLabor: { dataField: 'laborTotal' },
-      origin: { dataField: 'origin' },
-      source: { dataField: 'source' },
-    };
+      catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
+      itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
+      size: { dataField: 'sizeString', name: 'sizeString' },
+      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1', name: 'wbs-extended-1' }, { dataField: 'wbs-extended-2', name: 'wbs-extended-2' }],
+      drawing: { dataField: 'drawingId', name: 'drawingId' },
+      quantity: { dataField: 'quantity', name: 'quantity' },
+      count: { dataField: 'quantity', name: 'count' },
+      length: { dataField: 'quantity',name: 'length' },
+      attachments: { dataField: 'attachments', name: 'attachments' },
+      price: { dataField: 'unitPrice', name: 'unitPrice' },
+      discountMultiplier: { dataField: 'discountMultiplier', name: 'discountMultiplier' },
+      netPrice: { dataField: 'netPrice', name: 'netPrice' },
+      labor: { dataField: 'labor', name: 'labor' },
+      pricePerUnit: { dataField: 'priceLaborUnit', name: 'priceLaborUnit' },
+      totalPrice: { dataField: 'priceTotal', name: 'priceTotal' },
+      totalLabor: { dataField: 'laborTotal', name: 'laborTotal' },
+      origin: { dataField: 'origin', name: 'origin' },
+      source: { dataField: 'catalog', name: 'catalog' },
+    }
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridNaMechanicalConfig,
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -59,12 +61,15 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
   });
 
   it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
-    const dataFields = [
+    const columnNames = [
       'catalogNumber',
       'itemDescription',
       'sizeString',
-      'workBreakdown1',
-      'drawingName',
+      'wbs-extended-1',
+      'wbs-extended-2',
+      'drawingId',
+      'length',
+      'count',
       'quantity',
       'attachments',
       'unitPrice',
@@ -77,9 +82,13 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'origin',
       'catalog',
     ];
+
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
 
-    dataFields.every(field => config.options.columns.map(c => c.dataField).includes(field));
+    expect(config.options.columns.length).toEqual(columnNames.length);
+    columnNames.forEach((name, index) => {
+      expect(config.options.columns[index].name).toEqual(name);
+    });
   });
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {

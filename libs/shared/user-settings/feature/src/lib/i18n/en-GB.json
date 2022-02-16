@@ -16,6 +16,7 @@
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
     "stylesSettings": "Styles",
+    "symbolPointsSettings": "Symbol Points",
     "segmentLength": "Segment Length",
     "pointText": "Point Text",
     "showWhenSelected": "Show when selected",
@@ -29,7 +30,6 @@
     "only": "only"
   },
   "symbolPoints": {
-    "symbolPoints": "Symbol Points",
     "applyChanges": "Apply Changes",
     "search": "Search",
     "noDataFound": "No data found",
@@ -60,6 +60,33 @@
     "cacheMsError": "Cache must be between 100 ms and 5000 ms"
   },
   "keyboardShortcutsSettings": {
-    "keyboardShortcuts": "Keyboard Shortcuts"
+    "keyboardShortcuts": "Keyboard Shortcuts",
+    "pan": "Pan",
+    "select": "Select",
+    "count": "Count",
+    "length": "Length",
+    "polygon": "Polygon",
+    "search": "New Auto Count Search",
+    "disconnect": "Disconnected Length Measurement",
+    "uncount": "Uncounted Points",
+    "polar": "Activate Polar Mode",
+    "undo": "Undo",
+    "copy": "Copy",
+    "paste": "Paste",
+    "previous": "Previous",
+    "save": "Save",
+    "cancel": "Cancel",
+    "restoreToDefaults": "Restore to Defaults",
+    "duplicateKeyValidationMessage": "Shortcut is already assigned",
+    "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys"
+  },
+  "selectionOutlineSettings": {
+    "selectionOutline": "Selection Outline",
+    "showOutline": "Show Outline",
+    "outlineColor": "Outline Colour",
+    "strokeWidth": "Stroke Width",
+    "strokeWidthPlaceholderText": "Enter Stroke Width",
+    "strokeWidthRequired": "Stroke Width is required",
+    "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
   }
 }

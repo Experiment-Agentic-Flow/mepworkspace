@@ -13,7 +13,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com raluca_lapusneanu@trimble.com matthew_dexter@trimble.com
 @@@Phoenix                christopher_s_johnson@trimble.com kevin_hoffman@trimble.com mihir_kale@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
-@@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
+@@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 
 
@@ -33,11 +33,13 @@ libs/teklamep/				   @@DaVinci
 apps/hcui-e2e/                 @@QAGroup
 apps/livecount-e2e/            @@QAPanthersGroup
 apps/cxui-e2e/                 @@QAGroup
+apps/ctui-e2e/                 @@QAGroup
 
 apps/hcui/                                                        @@EstimationGroup
 apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
 apps/cxui/                                                        @@Beethoven
+apps/ctui/                                                        @@Beethoven
 
 assets/estimation/                                                @@EstimationGroup
 
@@ -54,6 +56,7 @@ libs/hcui/estimate-takeoff/	                                      @@Quantum @@Be
 libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-audit-trail-item-replace/	@@Quantum
 libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-selected-replacement-item-grid/	@@Quantum
 libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-item-to-replace-grid/	@@Quantum
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-add-assembly/	@@Quantum
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
@@ -66,6 +69,7 @@ libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
 libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
 libs/hcui/shared/ui/src/lib/components/item-quantity/	            @@Quantum	@@Beethoven
+libs/hcui/shared/ui/src/lib/components/length-count-assembly/     @@Quantum
 libs/hcui/shared/ui/src/lib/components/measure-type/	            @@Phoenix
 libs/hcui/shared/ui/src/lib/components/mep-grid/	                @@Willow
 libs/hcui/shared/ui/src/lib/components/pricing-labor/	            @@Beethoven
@@ -78,6 +82,7 @@ libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
 libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
+libs/livecount/	                                                  @@Panthers @@Phoenix @@Galaxy
 libs/logger/	                                                    @@EstimationGroup
 libs/luckinsmodule/	                                              @@EstimationGroup
 libs/persist/                                                     @@EstimationGroup

@@ -1,11 +1,12 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
@@ -48,6 +49,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
@@ -76,7 +78,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
@@ -139,6 +141,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         //update the first point with the continued run info if this is a continued run
         circle.multiDrawingLink = {
           linkRevisionId: ActiveTool.tool.runInfo.revisionId,
+          linkGroupId: ActiveTool.tool.runInfo.groupId,
           linkDrawingName: ActiveTool.tool.runInfo.drawingName,
           linkPointId: ActiveTool.tool.runInfo.linkPointId,
           linkLength: ActiveTool.tool.runInfo.length,
@@ -150,8 +153,10 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left' });
+        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink  });
         this.decoration.attach(circle, linkText, true);
+        circle.showDecorations(true);
+
       }
     } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
       const connections: ObjectConnection[] = [
@@ -177,6 +182,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.lineInProgress.counted = !DisconnectUtils.isDisconnectActive();
     //set style of uncounted circle
     circle.counted = !UncountUtils.isUncountActive();
+    circle.multiPageId = this.options.multiPageId;
 
     this.objectsToSave.push(circle);
     this.lines.push(this.lineInProgress);
@@ -362,7 +368,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       ActiveCanvas.isElevationMode = false;
 
       //count the final group of objects for saving
-      const groupCount = Utilities.getObjectGroupCounts(this.objectsToSave);
+      const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
       let drawingCounts = [];
       if (ActiveTool.tool.drawingCounts) {
         drawingCounts = ActiveTool.tool.drawingCounts;
@@ -403,21 +409,26 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.objectsToSave[0].multiDrawingLink.thisCount = groupCount.countedCount;
         this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
         this.objectsToSave[0].supportHover = true;
-
         //if more than one drawing in the continued run group we need the counts
-
         //if not continuing the run further consume the continued run localstorage info.
-        if (!args.continueRun)
+        if (!args.continueRun) {
           CallbackHandler.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
+        }
       }
 
       if (args.continueRun) {
-        //add multiDrawingLink to last circle in the run
+        let multiPageGroupId = this.objectsToSave[this.objectsToSave.length - 1].multiPageId ?? this.objectsToSave[this.objectsToSave.length - 1].groupId;
 
+        this.objectsToSave.forEach((obj) => {
+          obj.multiPageId = multiPageGroupId;
+        });
+
+        //add multiDrawingLink to last circle in the run
         this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
           linkRevisionId: 'PENDING',
           linkDrawingName: 'PENDING',
           linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
           linkLength: 0,
           linkCount: 0,
           thisRevisionId: ActiveCanvas.drawingId,
@@ -451,6 +462,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
           opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
+          multiPageId: multiPageGroupId,
         };
 
         CallbackHandler.invoke({
@@ -599,6 +611,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.additionStarts = group.length;
         this.checkedDetailScale = true;
         this.options.counted = true;
+        this.options.multiPageId = lastCircle.multiPageId;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
@@ -706,7 +719,6 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   private setContinuedRunValues(runInfo: any) {
     const continuedRunOptions = {
-      groupId: runInfo.groupId,
       groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
       layer: runInfo.layer,
       layerId: runInfo.layerId,
@@ -721,6 +733,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       workspaceId: '',
       elevation: 0,
       opacity: runInfo.opacity,
+      multiPageId: runInfo.multiPageId,
     };
     return continuedRunOptions;
   }

@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/distributor/shared/ui",
+  "sourceRoot": "libs/shared/content/distributor/shared/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/shared/content/distributor/shared/ui/tsconfig.lib.json",
+          "libs/shared/content/distributor/shared/ui/tsconfig.spec.json"
+        ],
+        "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/shared/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/distributor/shared/ui/src/test.ts",
+        "tsConfig": "libs/shared/content/distributor/shared/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/distributor/shared/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-content-distributor-shared-ui"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

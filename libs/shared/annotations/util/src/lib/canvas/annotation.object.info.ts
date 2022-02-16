@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
@@ -11,6 +11,7 @@ import { AnnotationsConstants } from '../config/annotation-constants';
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
+
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
       return false;
@@ -29,6 +30,38 @@ export class AnnotationObjectInfo {
 
   isLinked(obj: Annotation) {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
+  }
+
+  isMultiPageRun(obj: AnnotationGroup) {
+    return obj?.multiPageId ? true : false;
+  }
+
+  private isPotentialCount(annotation: Annotation): boolean {
+    const potentialCountGroupTypes = [
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+    ];
+    return potentialCountGroupTypes.includes(annotation.groupType);
+  }
+
+  private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
+    const potentialCountedAnnoations = [];
+
+    annotations.forEach((annoation) => {
+      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annoation)) {
+        potentialCountedAnnoations.push(annoation);
+      }
+    });
+
+    return potentialCountedAnnoations;
+  }
+
+  public getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {
+    const annotations: Annotation[] = [];
+    annotationGroups.forEach((annotationGroup) => {
+      annotations.push(...annotationGroup.annotations);
+    });
+    return this.getCountableAnnotationsByGroupTypes(annotations);
   }
 
   static isWorkspace(obj: { groupType: string }) {
@@ -75,16 +108,11 @@ export class AnnotationObjectInfo {
       return false;
     }
 
-    // Prevent user from splitting linked annotations until that functionality is implemented
-    if (AnnotationObjectInfo.prototype.isLinked(obj)) {
-      return false;
-    }
-
     if (this.haveMultipageLink(group)) {
       return false;
     }
 
-    switch(obj.groupType.toLowerCase()) {
+    switch (obj.groupType.toLowerCase()) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
         // Prevent split on first or last points in length run
         if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
@@ -118,7 +146,7 @@ export class AnnotationObjectInfo {
     const allowedTypes = [
       AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
       AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(), 
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
     ];
 
     return group.every(obj => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
@@ -130,7 +158,7 @@ export class AnnotationObjectInfo {
   getAbsoluteCoords(obj: any) {
     let left = 0;
     let top = 0;
-    
+
     if (obj) {
       const offset = this.getAbsoluteCoordsOffset(obj);
       left = obj.left + offset.left;

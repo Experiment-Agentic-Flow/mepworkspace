@@ -1,13 +1,15 @@
-<div id="landingPage" fxFlex fxLayout="row" fxFlexFill fxLayoutAlign="none">
-  <div id="projectDetails" fxFlex="25">
-    <mep-project-details></mep-project-details>
-  </div>
+<div id="landing-container" fxFlexFill>
+  <div id="landingPage" fxFlex fxLayout="row" fxLayoutAlign="none">
+    <div id="projectDetails">
+      <mep-project-details [projectDetails]="projectDetails"></mep-project-details>
+    </div>
 
-  <div class="cards-container" fxFlex>
-    <div id="featureCards" fxLayout="row wrap" fxLayoutGap="41px grid">
-      <div fxFlex.xs="100%" fxFlex.sm="100%" fxFlex.md="50%" fxFlex.lg="33%" fxFlex.xl="25%" >
-        <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
-       <mep-card [cardModel]="cardModel"></mep-card>
+    <div class="cards-container" fxFlex>
+      <div id="featureCards" fxLayout="row wrap" fxLayoutGap="41px grid">
+        <div fxFlex.xs="100%" fxFlex.sm="100%" fxFlex.md="50%" fxFlex.lg="33%" fxFlex.xl="25%">
+          <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
+          <mep-card [cardModel]="cardModel"></mep-card>
+        </div>
       </div>
     </div>
   </div>

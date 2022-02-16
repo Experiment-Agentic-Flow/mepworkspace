@@ -1,7 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import {
+  CalibrationKnownLength,
+  ImageName,
+  ManualAlignStep,
+  OriginalImageConfig,
+  RevisedImageConfig,
+  SCALE_TO_BE_CALIBRATED_ID,
+} from '@hcworkspace/shared/annotations/model';
+import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -15,7 +22,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import Calculate from './core/calculate';
@@ -57,17 +64,21 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
@@ -105,6 +116,9 @@ describe('CanvasManager', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+
+    drawingCompareProcessor = MockService(DrawingCompareProcessor);
+    spyOnAllFunctions(drawingCompareProcessor);
 
     fabricExtensionsService = MockService(FabricExtensionsService);
     spyOnAllFunctions(fabricExtensionsService);
@@ -152,7 +166,6 @@ describe('CanvasManager', () => {
     spyOn(ActiveTool, 'changeProperties');
 
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
-    spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     CallbackHandler.invoke = () => {};
@@ -170,8 +183,10 @@ describe('CanvasManager', () => {
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
+    spyOn(Utilities, 'enableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
+    spyOn(Utilities, 'showAnnotations');
 
     spyResults = {
       Selector: {
@@ -209,6 +224,7 @@ describe('CanvasManager', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
@@ -221,12 +237,13 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
       ],
     }).inject(CanvasManager);
   });
-  
+
   let initOptions;
   beforeEach(() => {
     initOptions = {
@@ -263,11 +280,13 @@ describe('CanvasManager', () => {
         annotationDeleteProcessor,
         annotationMergeProcessor,
         annotationObjectInfo,
+        annotationQuantityProcessor,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         dataSerializer,
         decoration,
+        drawingCompareProcessor,
         fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
@@ -300,10 +319,12 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterLineTool),
         jasmine.any(RectangleWorkspaceTool),
         jasmine.any(PointGroupTool),
+        jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
+        jasmine.any(ArrowLineTool),
       ]);
     });
 
@@ -344,6 +365,14 @@ describe('CanvasManager', () => {
 
       expect(Config.showPointText).toBeTruthy();
     });
+
+    it('should call setTextureSize to (re)set the default fabric texture size', () => {
+      spyOn(canvasManager, 'setTextureSize');
+
+      canvasManager.init(initOptions);
+
+      expect(canvasManager.setTextureSize).toHaveBeenCalledWith(2048);
+    });
   });
 
   describe('bindConnectedObjects', () => {
@@ -383,9 +412,6 @@ describe('CanvasManager', () => {
 
   describe('changeMode', () => {
     beforeEach(() => {
-      spyOn(canvasManager, 'filterSearchResults');
-      spyOn(canvasManager, 'showAnnotations');
-      spyOn(canvasManager, 'enableAll');
       spyOn(canvasManager, 'disableAll');
     });
 
@@ -393,9 +419,10 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = false;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
-      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith('select');
       expect(ActiveMode.mode.name).toEqual('select');
     });
@@ -404,9 +431,10 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.pan };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = false;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
-      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
       expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
@@ -415,9 +443,10 @@ describe('CanvasManager', () => {
       const mode = { name: MODES.select };
       ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
+      ActiveTool.tool.name = 'is_not_AutoCount';
 
       canvasManager.changeMode(mode);
-      expect(canvasManager.showAnnotations).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
       expect(ActiveMode.mode.name).toEqual(MODES.select);
@@ -444,6 +473,7 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
       spyOn(canvasManager, 'cancelRun');
+      spyOn(canvasManager, 'disableAll');
       spyOn(ActiveTool, 'setDefaultTool');
     });
 
@@ -551,6 +581,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      const coords = { x: 10, y: 20 };
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
@@ -606,12 +638,76 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      const coords = { x: 10, y: 20 };
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool(command as CanvasCommand);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(rectangle);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
+
+    [true, false].forEach((is90DegreesRotation) =>
+    it(`should call BuildRectangle for secondary search match: is90DegreesRotation is ${is90DegreesRotation}`, () => {
+        const command = {
+          tool: {
+            name: 'autocount',
+            secondarySearchArea: {
+              searchId: 'searchId',
+              centerX: 1,
+              centerY: 2,
+              height: 3,
+              width: 4,
+            },
+          },
+          command: COMMAND.drawAnnotation,
+        };
+        const options = {
+          groupId: 'searchId',
+          groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+          stroke: '#ffa500',
+          vertexStroke: '#ffa500',
+        };
+        const rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+        rectangle.height = 95;
+        rectangle.width = 120;
+        rectangle.strokeWidth = 4;
+        rectangle.aCoords = {
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        };
+        const spyBuildRectangle = spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+
+        const backgroundImage = {
+          left: 150,
+          top: 75,
+          width: 4032,
+          height: 2880,
+          originX: 'center',
+          originY: 'center',
+        } as fabric.Image;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+        const coords = { x: 10, y: 20 };
+        spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+        spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
+
+        canvasManager.changeTool(command as CanvasCommand);
+
+        let expectedWidth = is90DegreesRotation
+          ? command.tool.secondarySearchArea.height
+          : command.tool.secondarySearchArea.width;
+        expectedWidth = expectedWidth / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        let expectedHeight = is90DegreesRotation
+          ? command.tool.secondarySearchArea.width
+          : command.tool.secondarySearchArea.height;
+        expectedHeight = expectedHeight / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
+      })
+    );
 
     it('should set secondary search are in progress on active canvas service if the tool has defined secondarySearchArea', () => {
       const backgroundImage = {
@@ -623,12 +719,36 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      const coords = { x: 10, y: 20 };
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
 
       canvasManager.changeTool({ tool: { secondarySearchArea: {} } } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(true);
+    });
+
+    it('should hide annotations on canvas (except workspaces) if the current tool is AutoCount', () => {
+      canvasManager.changeTool({ tool: { name: TOOLS.autoCount } } as CanvasCommand);
+
+      expect(utilities.hideAnnotations).toHaveBeenCalledWith([
+        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      ]);
+      expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
+      expect(ActiveRun.inProgress).toBeTruthy();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should not hide annotations on canvas if the current tool is not AutoCount', () => {
+      canvasManager.changeTool({ tool: { name: 'connectedLine' } } as CanvasCommand);
+
+      expect(utilities.hideAnnotations).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
+      expect(ActiveRun.inProgress).toBeTruthy();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
     });
   });
 
@@ -836,7 +956,7 @@ describe('CanvasManager', () => {
 
       canvasManager.setViewport(viewport);
 
-      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
+      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
         expect(canvas.setDimensions).toHaveBeenCalledWith({
           width: viewport.width,
           height: viewport.height,
@@ -845,48 +965,54 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('fitToViewport', () => {
-    it('if no background image is set, should do nothing', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+  describe('fitToViewport()', () => {
+    it('should call fitImageToViewport() with the background image', () => {
+      const expected = { angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = expected;
+      spyOn(canvasManager, 'fitImageToViewport');
+
       canvasManager.fitToViewport();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+
+      expect(canvasManager.fitImageToViewport).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('fitImageToViewport()', () => {
+    it('should do nothing if there is no image to use', () => {
+      canvasManager.fitImageToViewport(null);
+
+      expect(ActiveCanvas.setZoom).not.toHaveBeenCalled();
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
 
-    describe('if background image is set', () => {
-      it('if centering drawing, should pan and zoom so that the background image fits the viewport', () => {
-        const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-          (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-
-          return {
-            tl: { x: -1866, y: -1365 },
-            tr: { x: 2166, y: -1365 },
-            bl: { x: -1866, y: 1515 },
-            br: { x: 2166, y: 1515 },
-          };
-        });
-        ActiveCanvas.backgroundCanvas.backgroundImage = {
-          calcCoords,
-          angle: 0,
-          width: 4032,
-          height: 2880,
-        } as any as fabric.Image;
-        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-
-        canvasManager.fitToViewport();
-
-        const expectedZoom = 0.31145833333333334;
-        const expectedPanX = -2693.076923076923;
-        const expectedPanY = -1365;
-
-        const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-        expect(zoom).toBeCloseTo(expectedZoom);
-
-        const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-        expect(pan.x).toBeCloseTo(expectedPanX);
-        expect(pan.y).toBeCloseTo(expectedPanY);
+    it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
+      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+        return {
+          tl: { x: -1866, y: -1365 },
+          tr: { x: 2166, y: -1365 },
+          bl: { x: -1866, y: 1515 },
+          br: { x: 2166, y: 1515 },
+        };
       });
+
+      const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+
+      canvasManager.fitImageToViewport(mockImage);
+
+      const expectedZoom = 0.31145833333333334;
+      const expectedPanX = -2693.076923076923;
+      const expectedPanY = -1365;
+
+      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+      expect(zoom).toBeCloseTo(expectedZoom);
+
+      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+      expect(pan.x).toBeCloseTo(expectedPanX);
+      expect(pan.y).toBeCloseTo(expectedPanY);
     });
   });
 
@@ -1097,12 +1223,10 @@ describe('CanvasManager', () => {
 
   describe('cleanupCalibration()', () => {
     it('should enable annotations on canvas', () => {
-      spyOn(canvasManager, 'enableAll');
-
       canvasManager.cleanupCalibration();
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(canvasManager.enableAll).toHaveBeenCalled();
+      expect(Utilities.enableAll).toHaveBeenCalled();
     });
   });
 
@@ -1218,10 +1342,8 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
-
     });
     it('should not call bindObjectDecorations ', () => {
-
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
       canvasManager.togglePointText(true);
       spyOn(canvasManager, 'bindObjectDecorations');
@@ -1230,7 +1352,13 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
+    });
+  });
 
+  describe('toggleDebugTools', () => {
+    it('should invoke CallbackHandler with toggleDebugTools', () => {
+      canvasManager.toggleDebugTools();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleDebugToolsCallback);
     });
   });
 
@@ -1328,6 +1456,7 @@ describe('CanvasManager', () => {
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
+
   describe('updateObjectLabel', () => {
     const GROUP_ID = 'gid';
     let groupObj1: { groupId: string; id: string; label: string; set: any; dirty: boolean };
@@ -1541,9 +1670,16 @@ describe('CanvasManager', () => {
       );
 
       spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: value > 0 ? '+' : '' + value + uom , set: jasmine.createSpy('decoration.set') }, options)
+        Object.assign(
+          {
+            specialType: 'textDecoration',
+            text: value > 0 ? '+' : '' + value + uom,
+            set: jasmine.createSpy('decoration.set'),
+          },
+          options
+        )
       );
-      
+
       spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => {
         const options = {
           fill: 'rgba(15, 15, 15, 0.77)',
@@ -1557,12 +1693,12 @@ describe('CanvasManager', () => {
           isBehind: false,
           specialType: 'crossPoint',
           position: 'center',
-        } as any
+        } as any;
 
         const line1 = new fabric.Line([1, 3, 5, 7], options);
-  
+
         const line2 = new fabric.Line([2, 4, 6, 8], options);
-  
+
         return { line1, line2 };
       });
     });
@@ -1628,8 +1764,8 @@ describe('CanvasManager', () => {
             adder: 5,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1647,8 +1783,8 @@ describe('CanvasManager', () => {
             adder: 0,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1667,8 +1803,8 @@ describe('CanvasManager', () => {
             adder: 5,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
@@ -1688,8 +1824,8 @@ describe('CanvasManager', () => {
             adder: 0,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
@@ -1706,18 +1842,18 @@ describe('CanvasManager', () => {
             type: 'circle',
             id: 6,
             multiDrawingLink: {
-              linkRevisionId: 'id'
+              linkRevisionId: 'id',
             },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
         expect(Decoration.drawLink).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
-        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(false);
+        expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
       });
 
@@ -1727,12 +1863,12 @@ describe('CanvasManager', () => {
             type: 'circle',
             id: 6,
             multiDrawingLink: {
-              linkRevisionId: 'PENDING'
+              linkRevisionId: 'PENDING',
             },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1751,11 +1887,11 @@ describe('CanvasManager', () => {
             sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
-        
+
         expect(Decoration.drawLengthText).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
@@ -1770,8 +1906,8 @@ describe('CanvasManager', () => {
             sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1792,9 +1928,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 3,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1814,9 +1950,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 0,
             ordinal: 3,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1836,9 +1972,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 1,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1854,9 +1990,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 3,
-            decorations: false
-          }
-        ]
+            decorations: false,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1864,7 +2000,6 @@ describe('CanvasManager', () => {
         expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
       });
     });
-
   });
 
   describe('updateObjectLayer', () => {
@@ -1948,10 +2083,14 @@ describe('CanvasManager', () => {
   describe('ResultsToDraw', () => {
     let resultsToDraw: ResultsToDraw;
     let fabricCircle;
+    let backgroundImage: fabric.Image;
+    let coords;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
-      const backgroundImage = {
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
+      coords = { x: 10, y: 20 };
+      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      backgroundImage = {
         left: 150,
         top: 75,
         width: 4032,
@@ -1991,8 +2130,8 @@ describe('CanvasManager', () => {
           className: '',
           centerX: 10,
           centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
+          parentCenterX: 20,
+          parentCenterY: 20,
           hasSubMatch: false,
           minX: 10,
           minY: 10,
@@ -2013,8 +2152,8 @@ describe('CanvasManager', () => {
           className: '',
           centerX: 10,
           centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
+          parentCenterX: 30,
+          parentCenterY: 30,
           hasSubMatch: false,
           minX: 10,
           minY: 10,
@@ -2054,7 +2193,7 @@ describe('CanvasManager', () => {
 
       resultsToDraw = {
         matches,
-        searchId: 'aaa',
+        searchId: 'searchId',
       };
     });
 
@@ -2063,28 +2202,30 @@ describe('CanvasManager', () => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
         spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
       });
+      afterEach(() => {
+        ActiveTool.properties.pointText = null;
+      });
 
       it('drawSearchResults: should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
-
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: coords.x,
+            top: coords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
+
 
       it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
         resultsToDraw.matches.forEach((result) => {
@@ -2094,45 +2235,28 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
-        resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
-
+        resultsToDraw.matches.forEach(() => {
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: coords.x,
+            top: coords.y,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is center', () => {
-        const result = canvasManager.calculateTopLeftForMatch(10, 10);
+      it('should take pointText from ActiveTool', () => {
+        ActiveTool.properties.pointText = '_test_PointText_';
+        canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(result).toEqual({ x: -1859.6, y: 1508.6 });
-      });
-
-      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is not center', () => {
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'left',
-          originY: 'left',
-        } as fabric.Image;
-        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-        const result = canvasManager.calculateTopLeftForMatch(10, 10);
-
-        expect(result).toEqual({ x: 156.4, y: 2948.6 });
+        expect(fabricCircle.pointText).toEqual('_test_PointText_');
       });
     });
 
@@ -2155,7 +2279,6 @@ describe('CanvasManager', () => {
 
           canvasManager.drawReviewResults(resultsToDraw);
           resultsToDraw.matches.forEach((result) => {
-            const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
             const options = {
               searchId: resultsToDraw.searchId,
               groupId: resultsToDraw.searchId,
@@ -2166,8 +2289,8 @@ describe('CanvasManager', () => {
               vertexStroke: 'rgba(0,0,0,0.4)',
               ordinal: 4,
               version: 1,
-              left: positionCoords.x,
-              top: positionCoords.y,
+              left: coords.x,
+              top: coords.y,
               width: result.width,
               height: result.height,
               radius: result.width,
@@ -2178,8 +2301,8 @@ describe('CanvasManager', () => {
 
             expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
               options,
-              positionCoords.x,
-              positionCoords.y,
+              coords.x,
+              coords.y,
               options.radius
             );
           });
@@ -2194,7 +2317,6 @@ describe('CanvasManager', () => {
 
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
           const options = {
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
@@ -2205,8 +2327,8 @@ describe('CanvasManager', () => {
             vertexStroke: 'rgba(0,0,0,0.4)',
             ordinal: 4,
             version: 1,
-            left: positionCoords.x,
-            top: positionCoords.y,
+            left: coords.x,
+            top: coords.y,
             width: result.width,
             height: result.height,
             radius: result.height,
@@ -2217,33 +2339,29 @@ describe('CanvasManager', () => {
 
           expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
             options,
-            positionCoords.x,
-            positionCoords.y,
+            coords.x,
+            coords.y,
             options.radius
           );
         });
       });
 
       it('should call calculateTopLeftForMatch with parent center coords', () => {
-        const positionCoords = { x: 10, y: 10 };
-        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
+          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
         });
       });
 
       it('should call calculateTopLeftForMatch with match center coords', () => {
-        const positionCoords = { x: 10, y: 10 };
         resultsToDraw.matches.forEach((result) => {
           result.parentCenterX = 0;
           result.parentCenterY = 0;
         });
 
-        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
         canvasManager.drawReviewResults(resultsToDraw);
         resultsToDraw.matches.forEach((result) => {
-          expect(spy).toHaveBeenCalledWith(result.centerX, result.centerY);
+          expect(Calculate.getCanvasCoordsFromPatternCoords as jasmine.Spy).toHaveBeenCalledWith(result.centerX, result.centerY);
         });
       });
 
@@ -2266,25 +2384,13 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should invoke CallbackHandler with reviewAnnotationsDrawnCallback', () => {
-        const reviewAnnotations = [];
-        fabricCircle.reviewCircle = true;
-        resultsToDraw.matches.forEach((result) => {
-          fabricCircle.className = result.className;
-          reviewAnnotations.push(fabricCircle);
-        });
-
-        const invocation = {
-          name: Constants.CALLBACK.reviewAnnotationsDrawnCallback,
-          type: 'notify',
-          data: { reviewAnnotations: reviewAnnotations },
-        };
-
-        const invokeSpy = spyOn(CallbackHandler, 'invoke');
-
+      it('should hide annotations on canvas except workspaces and review results', () => {
         canvasManager.drawReviewResults(resultsToDraw);
-
-        expect(invokeSpy).toHaveBeenCalledWith(invocation);
+        expect(utilities.hideAnnotations).toHaveBeenCalledWith([
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+          AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+        ]);
       });
     });
   });
@@ -2308,7 +2414,7 @@ describe('CanvasManager', () => {
     });
 
     [undefined, null, '', '  '].forEach((value) =>
-      it('should not call deleteTemporaryObjects for invalid review group id', () => {
+      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
         const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
 
         canvasManager.removeReviewAnnotations(value);
@@ -2317,20 +2423,17 @@ describe('CanvasManager', () => {
       })
     );
 
-    it('should call requestRenderAll for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      canvasManager.removeReviewAnnotations(reviewGroupId);
+    it('should not show annotations on canvas if review groupId is not defined', () => {
+      canvasManager.removeReviewAnnotations(null);
 
-      expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).toHaveBeenCalled();
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
     });
 
-    [undefined, null, '', '  '].forEach((value) =>
-      it('should not call requestRenderAll for invalid review group id', () => {
-        canvasManager.removeReviewAnnotations(value);
+    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
+      canvasManager.removeReviewAnnotations('reviewGroupId');
 
-        expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
-      })
-    );
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+    });
   });
 
   it('removeAnnotationGroupById should remove objects of group from canvas', () => {
@@ -2377,7 +2480,12 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated adder value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 12, adderOrElevation: 'adder'  };
+      const properties = {
+        groupId: 'gid1',
+        selectedAnnotationIds: ['go1'],
+        adderElevationValue: 12,
+        adderOrElevation: 'adder',
+      };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2388,7 +2496,12 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated elevation value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 13, adderOrElevation: 'elevation'  };
+      const properties = {
+        groupId: 'gid1',
+        selectedAnnotationIds: ['go1'],
+        adderElevationValue: 13,
+        adderOrElevation: 'elevation',
+      };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2420,21 +2533,11 @@ describe('CanvasManager', () => {
   });
 
   describe('getExistingCounts', () => {
-    it('should return empty list with counts if getAllCountedTakeoffByGroupTypes return empty list', () => {
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue([]);
-
-      const counts = canvasManager.getExistingCounts();
-
-      expect(counts).toBeTruthy();
-      expect(counts.length).toEqual(0);
-    });
-
     it('should return list with counts ', () => {
-      const countedByType = [
-        { width: 100, height: 100 },
-        { width: 200, height: 200 },
+      const annotations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100, height: 100 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150, height: 150 },
       ];
-      spyOn(Selector, 'getAllCountedTakeoffByGroupTypes').and.returnValue(countedByType);
 
       const coords = {
         left: 20,
@@ -2449,83 +2552,20 @@ describe('CanvasManager', () => {
 
       spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
 
-      const counts = canvasManager.getExistingCounts();
+      const counts = canvasManager.getExistingCounts(annotations);
 
       expect(counts).toBeTruthy();
       expect(counts.length).toEqual(2);
 
       counts.forEach((value, index) => {
         const count: Count = {
-          centerX: calculatedCoords.x + countedByType[index].width / 2,
-          centerY: calculatedCoords.y + countedByType[index].height / 2,
-          height: countedByType[index].height,
-          width: countedByType[index].width,
+          centerX: calculatedCoords.x + annotations[index].width / 2,
+          centerY: calculatedCoords.y + annotations[index].height / 2,
+          height: annotations[index].height,
+          width: annotations[index].width,
         };
         expect(value).toEqual(count);
       });
-    });
-  });
-
-  describe('isPotentialCount', () => {
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) =>
-      it(`should be true if group_type is ${groupType}`, () => {
-        const annotation = {
-          groupType: groupType,
-        };
-        expect(canvasManager.isPotentialCount(annotation)).toEqual(true);
-      })
-    );
-
-    Object.keys(AnnotationsConstants.GROUP_TYPE).forEach((groupType) => {
-      if (
-        groupType != AnnotationsConstants.GROUP_TYPE.pointGroup &&
-        groupType != AnnotationsConstants.GROUP_TYPE.searchResults
-      ) {
-        it(`should be false if group_type is ${groupType}`, () => {
-          const annotation = {
-            groupType: groupType,
-          };
-          expect(canvasManager.isPotentialCount(annotation)).toEqual(false);
-        });
-      }
-    });
-  });
-
-  describe('loadAnnotationsWithoutRefresh', () => {
-    [null, undefined].forEach((annotations) =>
-      it('should not call updateCountCallback without annotation', () => {
-        canvasManager.loadAnnotationsWithoutRefresh(annotations, '_defaultSelectedId_');
-        expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
-      const objects = [
-        { left: 100, top: 100 },
-        { left: 200, top: 200 },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
-      spyOn(canvasManager, 'enlivenObjects').and.returnValue(objects);
-
-      canvasManager.loadAnnotationsWithoutRefresh(objects, null);
-      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
-    });
-
-    it('should not call updateCountCallback if not difference between old and new canvas objects', () => {
-      const objects = [
-        { left: 100, top: 100 },
-        { left: 200, top: 200 },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
-
-      const enlivenedObjects = [
-        { left: 150, top: 150, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-        { left: 250, top: 250, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
-      ];
-      spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
-
-      canvasManager.loadAnnotationsWithoutRefresh(enlivenedObjects, null);
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.updateCountCallback);
     });
   });
 
@@ -2558,6 +2598,145 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(canvasManager.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadDrawingsForCompare()', () => {
+    it('should use provided drawings and transform values to fetch, configure, and add images to canvas', fakeAsync(() => {
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+      const originalImageConfig = new OriginalImageConfig(75, 150, drawingsConfig.originalDrawing.imagePath);
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformValues
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
+      const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformValues);
+      flush();
+
+      expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
+      expect(textureSpy).toHaveBeenCalledWith(2300);
+      expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformValues);
+
+      expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
+      expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
+      expect(loadImageSpy.calls.all()[0].args[0].options.opacity).toEqual(1);
+      expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
+      expect(loadImageSpy.calls.all()[1].args[0].transformValues).toEqual(transformValues);
+      expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
+
+      expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
+      expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
+
+      expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
+      expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
+    }));
+  });
+
+  describe('setTextureSize()', () => {
+    it('should set the provided fabric texture size', () => {
+      fabric.textureSize = 0;
+
+      canvasManager.setTextureSize(42);
+
+      expect(fabric.textureSize).toBe(42);
+    });
+  });
+
+  describe('activateManualAlignmentMode()', () => {
+    it('should hide the revised image and adjust the viewport using the original image', () => {
+      const mockImage = <any>{ opacity: 1, name: ImageName.original };
+      const hideImageSpy = drawingCompareProcessor.hideImage as jasmine.Spy;
+      const getImageSpy = drawingCompareProcessor.getImageObject as jasmine.Spy;
+      getImageSpy.and.returnValue(mockImage);
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
+
+      canvasManager.activateManualAlignmentMode();
+
+      expect(stepSpy).toHaveBeenCalledWith(ManualAlignStep.step1);
+      expect(hideImageSpy).toHaveBeenCalledWith(ImageName.revised);
+      expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
+      expect(fitImageSpy).toHaveBeenCalledWith(mockImage);
+    });
+  });
+
+  describe('activateStep2ManualAlignmentMode()', () => {
+    it('should hide the original image and the annotations from step 1, and show the revised image with no transformations', () => {
+      const mockImage = <any>{ opacity: 1, name: ImageName.revisedNoTransformations };
+      const hideImageSpy = drawingCompareProcessor.hideImage as jasmine.Spy;
+      const hideAnnotationsSpy = drawingCompareProcessor.hideAnnotations as jasmine.Spy;
+      const resetRevisedSpy = drawingCompareProcessor.resetRevisedImage as jasmine.Spy;
+      resetRevisedSpy.and.returnValue(mockImage);
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
+      const addImageSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+
+      canvasManager.activateStep2ManualAlignmentMode();
+
+      expect(stepSpy).toHaveBeenCalledWith(ManualAlignStep.step2);
+      expect(hideImageSpy).toHaveBeenCalledWith(ImageName.original);
+      expect(hideAnnotationsSpy).toHaveBeenCalledWith(ManualAlignStep.step1);
+      expect(resetRevisedSpy).toHaveBeenCalled();
+      expect(fitImageSpy).toHaveBeenCalledWith(mockImage);
+      expect(addImageSpy).toHaveBeenCalledWith(mockImage);
+    });
+  });
+
+  describe('setManualAlignStep()', () => {
+    it('should set the manual alignment step on the Active Canvas', () => {
+      ActiveCanvas.manualAlignStep = null;
+
+      canvasManager.setManualAlignStep(ManualAlignStep.step1);
+
+      expect(ActiveCanvas.manualAlignStep).toBe(ManualAlignStep.step1);
+    });
+  });
+
+  describe('resetManualAlignment()', () => {
+    it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas', () => {
+      const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
+
+      canvasManager.resetManualAlignment();
+
+      expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
+      expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
+      expect(stepSpy).toHaveBeenCalledWith(null);
     });
   });
 });

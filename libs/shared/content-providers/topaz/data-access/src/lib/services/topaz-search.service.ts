@@ -11,13 +11,11 @@ import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-response
   providedIn: 'root',
 })
 export class TopazSearchService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
-
   constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
 
   getItemDetails(itemId: string): Observable<TopazItemViewModel> {
     return this.httpClient
-      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`, this.headers)
+      .get<TopazItemResponse>(`${this.config.topazURI}/Components/${itemId}`)
       .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
   }
 

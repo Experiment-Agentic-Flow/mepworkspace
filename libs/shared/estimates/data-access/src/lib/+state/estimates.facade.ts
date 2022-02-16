@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -34,6 +34,8 @@ export class EstimatesFacade {
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
   isMetric$ = this.store.select(estimatesQuery.getIsMetric);
+  selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
+  selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
@@ -87,5 +89,13 @@ export class EstimatesFacade {
   //used by all estimate effects when api call fails
   raiseApiError(error: any) {
     this.store.dispatch(EstimateActions.apiErrorEstimates({ error }));
+  }
+
+  selectSubJob(subJob: SubJob) {
+    this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
+  }
+
+  clearSelectedSubJob() {
+    this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
 }

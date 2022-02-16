@@ -31,7 +31,6 @@ describe('DiscoveryAssemblySearchService', () => {
       const expectedUrl = `${config.topazAssemblyURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
-      expect(requestWrapper.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
     it('should encode the specified search word so it can be safely sent as a query parameter', () => {

@@ -1,21 +1,35 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss']
 })
-export class CompareDrawingsToolbarComponent {
+export class CompareDrawingsToolbarComponent implements OnInit {
 
-  /* To be uncommented in ticket HON-13260
-  @Input() activeDrawing: Drawing;
-  @Input() selectedDrawingToCompare: Drawing; */
+  @Input() originalDrawingName: string;
+  @Input() revisedDrawingName: string;
+  @Input() drawingCompareMode: boolean; 
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
+  @Output() activateManualAlignMode = new EventEmitter<any>();
+
+  drawingNamesText: string;  
+  DrawingCompareMode: any = DrawingCompareMode;
+
+  ngOnInit() {
+    if (this.originalDrawingName && this.revisedDrawingName) {
+      this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
+    }
+  }
 
   cancelDrawingCompare(): void {
     this.deactivateDrawingCompareMode.emit();
+  }
+
+  beginManualAlignment(): void {
+    this.activateManualAlignMode.emit();
   }
 
 }

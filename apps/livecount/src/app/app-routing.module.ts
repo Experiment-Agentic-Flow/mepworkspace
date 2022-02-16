@@ -5,7 +5,6 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
-import { EstimatesComponent, EstimatesResolverService, UserResolverService } from '@hcworkspace/hcui/estimates/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { JobsGuard } from './services/guards/jobs.guard'
 import { ROUTE_PATHS } from './app.constants';
@@ -15,17 +14,7 @@ import { menuType } from './menu/menu-type';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { AccessGuard } from './services/guards/access.guard';
 import { ApierrorComponent } from './apierror/apierror.component';
-
-const jobsRoutes: Route[] = [
-  {
-    path: '',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    }
-  }
-];
+import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.JOBS, pathMatch: 'full' },
@@ -155,7 +144,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [],
-  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }
