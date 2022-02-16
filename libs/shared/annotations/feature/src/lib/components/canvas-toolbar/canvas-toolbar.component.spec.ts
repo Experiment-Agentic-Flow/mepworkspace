@@ -15,6 +15,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -68,6 +69,21 @@ describe('CanvasToolbarComponent', () => {
     langChanges$: of(),
   };
   let toolsService: ToolsService;
+  const keybindings = {
+    [KEY_BINDING_ACTION.pan]: 'p',
+    [KEY_BINDING_ACTION.select]: 's',
+    [KEY_BINDING_ACTION.count]: 'c',
+    [KEY_BINDING_ACTION.length]: 'l',
+    [KEY_BINDING_ACTION.polygon]: 'a',
+    [KEY_BINDING_ACTION.search]: 'f',
+    [KEY_BINDING_ACTION.disconnect]: 'g',
+    [KEY_BINDING_ACTION.uncount]: 'shift',
+    [KEY_BINDING_ACTION.polar]: 'ctrl',
+    [KEY_BINDING_ACTION.undo]: 'esc',
+    [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+    [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+  };
+  
   beforeEach(waitForAsync(() => {
       toolsService = MockService(ToolsService);
       spyOnAllFunctions(toolsService);
@@ -110,6 +126,7 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
+    component.keybindings = keybindings;
     fixture.detectChanges();
   });
 
@@ -228,6 +245,7 @@ describe('CanvasToolbarComponent', () => {
         const results = [];
         const fixture = TestBed.createComponent(CanvasToolbarComponent);
         const component = fixture.componentInstance;
+        component.keybindings = keybindings;
         fixture.detectChanges();
 
         component.enableLayersFeature$.subscribe(res => results.push(res));
