@@ -1,13 +1,14 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ProjectsResolverService } from './projects-resolver.service';
-import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-import { StateService } from '@hcworkspace/shared/projects/feature';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { StateService as ProjecFeatureStateServiceInterface, StateService } from './../application-services/state.service';
+import { ProjectsResolverService } from './projects-resolver.service';
+
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -25,6 +26,7 @@ describe('ProjectsResolverService', () => {
 
   const stateServiceStub = {
     license$: of({ accountId: 'ACC_123456', sku: 'TEST-SKU' }),
+    loadMyDistributors() {},
   };
 
   beforeEach(() => {
@@ -34,11 +36,11 @@ describe('ProjectsResolverService', () => {
       providers: [
         ProjectsResolverService,
         {
-          provide: ProjectSharedFeatureStateServiceInterface,
-          useFactory: () => MockService(ProjectSharedFeatureStateServiceInterface, stateServiceStub),
+          provide: ProjecFeatureStateServiceInterface,
+          useFactory: () => MockService(ProjecFeatureStateServiceInterface, stateServiceStub),
         },
         { provide: Store, useFactory: () => storeStub },
-        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
+        { provide: CxuiProjectsFacade, useFactory: () => MockService(CxuiProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
       ],
     });
@@ -50,7 +52,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const projectsFacade = TestBed.inject(CxuiProjectsFacade);
     const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
 
@@ -63,7 +65,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('null license', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const projectsFacade = TestBed.inject(CxuiProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
 

@@ -1,10 +1,12 @@
-import { Subject } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
+import { BomListGridConfig } from './configuration/bom-list-grid-config';
 
 @Component({
   selector: 'mep-cxui-bom-list-grid',
@@ -12,13 +14,18 @@ import * as $ from 'jquery';
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
-export class BomListGridComponent implements OnInit {
+export class BomListGridComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-  readonly unsubscribe = new Subject();
 
-  constructor(private gridConfig: BomListGridConfig, private translocoService: TranslocoService) {}
+  constructor(
+    private gridConfig: BomListGridConfig,
+    private translocoService: TranslocoService,
+    private cxuiProjectsFacade: CxuiProjectsFacade
+  ) {}
 
   ngOnInit(): void {
+    this.cxuiProjectsFacade.loadBoms();
     this.setupGridOptions();
     this.setupDatasource();
   }
@@ -36,11 +43,9 @@ export class BomListGridComponent implements OnInit {
   }
 
   setupDatasource(): void {
-    this.gridOptions.dataSource = [];
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.cxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
+      this.gridOptions.dataSource = boms;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -57,5 +62,9 @@ export class BomListGridComponent implements OnInit {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

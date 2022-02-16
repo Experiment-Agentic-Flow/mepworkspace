@@ -1,0 +1,41 @@
+{
+  "projectType": "library",
+  "root": "libs/cxui/procurement-projects/data-access",
+  "sourceRoot": "libs/cxui/procurement-projects/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": [
+          "libs/cxui/procurement-projects/data-access/tsconfig.lib.json",
+          "libs/cxui/procurement-projects/data-access/tsconfig.spec.json"
+        ],
+        "exclude": [
+          "**/node_modules/**",
+          "!libs/cxui/procurement-projects/data-access/**/*"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/cxui/procurement-projects/data-access/src/test.ts",
+        "tsConfig": "libs/cxui/procurement-projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/cxui/procurement-projects/data-access/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/cxui-procurement-projects-data-access"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:cxui",
+    "type:data-access"
+  ]
+}

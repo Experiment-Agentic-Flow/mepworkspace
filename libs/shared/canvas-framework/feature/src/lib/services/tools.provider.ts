@@ -195,7 +195,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('area.svg'),
       enabled: true,
       active: false,
-      hotkey: KEY_BINDING_ACTION.polygon,
+      hotkey: null,
     };
   }
 
@@ -330,6 +330,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
@@ -386,6 +387,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
         hoverCursor: 'default',
       },
       svgIcon: this.assetPath('length.svg'),

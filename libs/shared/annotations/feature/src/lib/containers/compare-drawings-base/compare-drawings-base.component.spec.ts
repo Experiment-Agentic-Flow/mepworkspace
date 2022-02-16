@@ -3,12 +3,12 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
-import { AutoAlignCompleteToastComponent } from '../../components/auto-align-complete-toast/auto-align-complete-toast.component';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
@@ -27,7 +27,7 @@ describe('CompareDrawingsBaseComponent', () => {
       declarations: [ 
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
-        MockComponent(AutoAlignCompleteToastComponent),
+        MockComponent(AlignmentSuccessToastComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent)
       ],
@@ -50,6 +50,14 @@ describe('CompareDrawingsBaseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should show the AlignmentSuccessToast with drawing compare mode as "auto"', () => {
+      component.ngOnInit()
+
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
+    });
   });
 
   describe('ngAfterViewInit', () => {
@@ -85,6 +93,8 @@ describe('CompareDrawingsBaseComponent', () => {
       component.isInManualAlignMode = false;
       component.onActivateManualAlignMode();
       expect(component.isInManualAlignMode).toBe(true);
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
+      expect(component.showAlignmentSuccessToast).toBe(false);
     });
   });
 
@@ -322,11 +332,13 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onRunManualAlignment()', () => {
+  describe('onManualAlignmentComplete()', () => {
     it('should set isInManualAlignMode to false', () => {
       component.isInManualAlignMode = true;
-      component.onRunManualAlignment();
+      component.onManualAlignmentComplete();
       expect(component.isInManualAlignMode).toBe(false);
+      expect(component.showAlignmentSuccessToast).toBe(true);
+      
     });
   });
 });
