@@ -113,7 +113,7 @@ describe('QCEffects', () => {
     const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
 
     spyOn(service, 'getComponents').and.returnValue(
-      of(DataProviderMock.entities)
+      cold('b|', { b: DataProviderMock.entities })
     );
 
     expect(qcEffects.loadEntities$).toBeObservable(
@@ -129,7 +129,7 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
-
+    
     spyOnProperty(UserConfig, 'UseTopazV3', 'get').and.returnValue(false);
 
     const service = UserConfig.UseTopazV3 ? TestBed.inject(DiscoveryService) : TestBed.inject(MsdsService);
