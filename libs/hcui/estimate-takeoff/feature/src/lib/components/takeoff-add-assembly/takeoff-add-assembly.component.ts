@@ -8,6 +8,7 @@ import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -23,6 +24,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   addAssemblyForm: FormGroup;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
+  isImperialMeasurement: boolean;
   isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -99,6 +101,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.componentReady.emit({
           estimateLineItem: lineItem,
         });
+      });
+
+      this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
+        this.isImperialMeasurement = (measurementSystem === MeasurementSystem.UsScale) ? true : false;
       });
   }
 
