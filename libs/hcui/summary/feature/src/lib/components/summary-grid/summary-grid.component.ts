@@ -164,9 +164,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         switch (viewType) {
           case ContentViewType.NAElectrical:
             return !isSupplierPricingEnabled;
-          case ContentViewType.NAMechanical:
-          case ContentViewType.UK:
-          case ContentViewType.Swiss:
           default:
             return true;
         }
