@@ -696,12 +696,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(22.5);
       }));
 
-      it('should not set quantity field to readOnly field when quantity is zero or undefined', () => {
-        spyOn(component, 'setQuantityFieldAsReadOnly');
-        canvasQuantityChangeSubject.next(undefined);
-        expect(component.setQuantityFieldAsReadOnly).not.toHaveBeenCalled();
-      });
-
       it('should update canvas quantity on selected line item using component edit quantity', fakeAsync(() => {
         takeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
