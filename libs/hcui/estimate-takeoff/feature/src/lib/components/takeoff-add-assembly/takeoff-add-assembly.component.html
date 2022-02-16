@@ -55,6 +55,12 @@
         >
         </mep-wbs-extended-selection>
 
+        <mep-assembly-length-count-details
+          [assemblyItems]="estimateLineItem?.children"
+          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [userId]="userId"
+        ></mep-assembly-length-count-details>
+
         <div *ngIf="isServerSideCalculationsEnabled">
           <mep-price-and-labor
             [(priceLaborQuantity)]="priceLaborQuantity"
