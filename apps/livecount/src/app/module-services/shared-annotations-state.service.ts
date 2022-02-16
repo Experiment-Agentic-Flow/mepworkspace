@@ -156,7 +156,7 @@ export class SharedAnnotationStateService extends StateService {
     }
   }
 
-  public canDeleteLinkedAnnotations(annotationObject) {
+  public canDeleteLinkedAnnotations() {
     return false;
   }
   
