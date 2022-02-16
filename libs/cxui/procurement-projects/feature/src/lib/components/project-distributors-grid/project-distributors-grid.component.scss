@@ -7,3 +7,9 @@
 :host ::ng-deep #projectDistributorsContainer mep-grid .dx-sort {
   display: none !important;
 }
+
+:host ::ng-deep .dx-toolbar {
+  .dx-toolbar-items-container {
+    height: 36px !important;
+  }
+}

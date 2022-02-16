@@ -39,6 +39,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private selectedMatches$: Observable<SelectedMatch[]>;
   private matches: MatchExtended[] = [];
+  drawingRotation = 0;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -59,7 +60,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.close.emit();
   }
 
-  init(searchId: string, subSearchId?: string) {
+  init(searchId: string, subSearchId?: string, rotation: number = 0) {
+    this.drawingRotation = rotation;
     this.unsubscribe$.next();
 
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
@@ -104,7 +106,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           patternY: match.centerY,
         },
       ] as PatternSearchArea[];
-      this.cropImageService.getDataUrls(patternSearchAreaArray, this.searchResult.url, 100).then((item) => {
+      this.cropImageService.getDataUrls(patternSearchAreaArray, this.searchResult.url, 100, this.drawingRotation).then((item) => {
         match.imgDataURL = item[0];
       });
     });

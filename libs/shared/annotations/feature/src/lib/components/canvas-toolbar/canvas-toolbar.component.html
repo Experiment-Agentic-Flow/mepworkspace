@@ -59,7 +59,7 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="takeoffTools"
-        [keybindings]="keybindings"
+        [keybindings]="takeoffBindings"
         [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
         (toolSelectedEvent)="onToolSelected($event)"
       >
@@ -72,7 +72,7 @@
         [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
         [isIsometric]= "isIsometric"
-        [keybindings]="keybindings"
+        [keybindings]="nonTakeoffBindings"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
