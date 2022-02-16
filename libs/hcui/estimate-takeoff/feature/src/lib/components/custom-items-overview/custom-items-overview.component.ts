@@ -31,6 +31,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() panelHeight = 'calc(100vh - 98px)';
   @Input() showAutomaticFittings = false;
+  @Input() isQuantityReadOnly: boolean;
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
   @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
