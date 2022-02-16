@@ -1,6 +1,14 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, CalibrationKnownLength, DrawingCompareConfig, ImageName, ManualAlignStep, SCALE_TO_BE_CALIBRATED_ID, TransformValues } from '@hcworkspace/shared/annotations/model';
+import {
+  Annotation,
+  CalibrationKnownLength,
+  DrawingCompareConfig,
+  ImageName,
+  ManualAlignStep,
+  SCALE_TO_BE_CALIBRATED_ID,
+  TransformValues,
+} from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -217,7 +225,7 @@ export class CanvasManager {
         var position = object.ordinal === 1 ? 'left' : 'right';
         var linkText = Decoration.drawLink(character, {
           position: position,
-          multiDrawingLink :  object.multiDrawingLink,
+          multiDrawingLink: object.multiDrawingLink,
         });
         _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
@@ -577,7 +585,7 @@ export class CanvasManager {
   }
 
   activateManualAlignmentMode() {
-    this.setManualAlignStep(ManualAlignStep.step1)
+    this.setManualAlignStep(ManualAlignStep.step1);
     this.drawingCompareProcessor.hideImage(ImageName.revised);
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
     this.fitImageToViewport(originalImage);
@@ -599,8 +607,10 @@ export class CanvasManager {
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
-
-    const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(drawings, transformValues);
+    const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
+      drawings,
+      transformValues
+    );
 
     originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
     revisedImageConfig.image = await this.drawingCompareProcessor.loadImage(revisedImageConfig);
@@ -616,7 +626,7 @@ export class CanvasManager {
       this.setTextureSize(dimensionToUse);
     }
 
-    [originalImageConfig, revisedImageConfig].forEach(config => {
+    [originalImageConfig, revisedImageConfig].forEach((config) => {
       this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
       this.drawingCompareProcessor.addImageToCanvas(config.image);
     });
@@ -686,8 +696,8 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
-      }
     }
+  }
 
   removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
@@ -802,11 +812,10 @@ export class CanvasManager {
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
           AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
         ]);
-      } else {
+      }
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
       this.disableAll();
-      }
     } else {
       ActiveRun.inProgress = false;
       Utilities.enableAll();
@@ -1120,14 +1129,14 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
 
-      objectGroup.forEach((obj: any) => {
-        if (properties.selectedAnnotationIds.includes(obj?.id)) {
-          obj[properties.adderOrElevation] = properties.adderElevationValue;
-          this.utilities.setObjectSpecialStyle(obj);
-          obj.dirty = true;
-        }
-      });
-      objectsToSave = objectGroup;
+    objectGroup.forEach((obj: any) => {
+      if (properties.selectedAnnotationIds.includes(obj?.id)) {
+        obj[properties.adderOrElevation] = properties.adderElevationValue;
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+      }
+    });
+    objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1586,7 +1595,7 @@ export class CanvasManager {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-  
+
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1596,7 +1605,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1970,7 +1979,7 @@ export class CanvasManager {
   toggleAutoCountResults() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountResultsCallback);
   }
-  
+
   toggleDebugTools() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
   }
