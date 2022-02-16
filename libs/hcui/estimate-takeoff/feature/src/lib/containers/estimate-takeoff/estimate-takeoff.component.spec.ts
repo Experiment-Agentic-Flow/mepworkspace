@@ -11,6 +11,7 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { MockModule } from 'ng-mocks';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -22,7 +23,7 @@ describe('EstimateTakeoffComponent', () => {
         imports: [
           UiCommonTestDoublesModule,
           RouterTestingModule,
-          HcuiEstimateTakeoffUiModule.forRoot(),
+          MockModule(HcuiEstimateTakeoffUiModule),
           HttpClientTestingModule,
           TranslocoModule,
         ],
