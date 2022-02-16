@@ -23,6 +23,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: false,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           dataField: 'itemDescription',
           width: '34%',
         },
@@ -34,6 +35,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: false,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           dataField: 'sizeString',
           width: '12%',
         },
@@ -45,6 +47,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: true,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           dataField: 'base',
           width: '12%',
         },
@@ -56,6 +59,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: true,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           dataField: 'quantity',
           width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
@@ -74,6 +78,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: true,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           dataField: 'howOften',
           calculateDisplayValue: '',
           width: '15%',
@@ -93,6 +98,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowEditing: false,
           allowResizing: false,
           allowSorting: false,
+          allowReordering: false,
           cellTemplate: 'precisionOneCell',
           dataField: 'total',
           width: '12%',
@@ -106,6 +112,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
         expect(assemblyGridDefinition[testData.column].allowEditing).toEqual(testData.expected.allowEditing);
         expect(assemblyGridDefinition[testData.column].allowResizing).toEqual(testData.expected.allowResizing);
         expect(assemblyGridDefinition[testData.column].allowSorting).toEqual(testData.expected.allowSorting);
+        expect(assemblyGridDefinition[testData.column].allowReordering).toEqual(testData.expected.allowReordering);
         expect(assemblyGridDefinition[testData.column].caption).toBeDefined();
         expect(assemblyGridDefinition[testData.column].dataField).toEqual(testData.expected.dataField);
         expect(assemblyGridDefinition[testData.column].width).toEqual(testData.expected.width);
