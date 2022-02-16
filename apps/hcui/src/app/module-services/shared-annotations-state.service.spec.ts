@@ -380,13 +380,11 @@ describe('SharedAnnotationStateService', () => {
     expect(emits[0]).toEqual('1');
   });
 
-  it('Should call  canDeleteLinkedAnnotations to toBeTruthy', () => {
-   
+  it('Should call canDeleteLinkedAnnotations to toBeTruthy', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.canDeleteLinkedAnnotations();
 
-    subject.canDeleteLinkedAnnotations({takeoffId:'test'});
-
-    expect(subject.canDeleteLinkedAnnotations({takeoffId:'test'})).toBeTruthy();
+    expect(subject.canDeleteLinkedAnnotations()).toBeTruthy();
   });
 
   describe('AutocountFacade', () => {

@@ -928,7 +928,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
     if (annotationObject.takeoffId) {
-      if (this.stateService.canDeleteLinkedAnnotations(annotationObject)) {
+      if (this.stateService.canDeleteLinkedAnnotations()) {
         this.takeoffIdToDelete = annotationObject.takeoffId;
         this.isDeleteTakeoffDialogVisible = true;
       }
