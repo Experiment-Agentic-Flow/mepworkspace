@@ -15,6 +15,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
@@ -90,6 +91,36 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'count',
+        expected: {
+          dataField: 'quantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+        },
+      },
+      {
+        propertyName: 'length',
+        expected: {
+          dataField: 'quantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
         },
       },
       {

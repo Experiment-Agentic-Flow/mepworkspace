@@ -255,6 +255,7 @@
       "noVendor": "Kein Lieferant",
       "noQuoteRequest": "Keine Angebotsanfrage",
       "sendForQuote": "Als Angebot senden",
+      "sendForQuoteDisabled": "Um eine Angebotsanfrage zu senden, wählen Sie zuerst einen oder mehrere Artikel",
       "additionalAttachments": "Zusätzliche Anhänge",
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
@@ -670,6 +671,8 @@
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+      "count": "Anzahl",
+      "length": "Länge",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",
@@ -766,7 +769,8 @@
       "selectSizePlaceholder": "Abmessung auswählen",
       "successReplace": "Erfolgreich ersetzte(r) Artikel",
       "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
-      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen"
+      "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
+      "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt."
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
