@@ -96,6 +96,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     this.gridOptions.noDataText = this.translocoService.translate('takeoffUi.assemblyDetails.noItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.allowColumnReordering = false;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.total.dataField;

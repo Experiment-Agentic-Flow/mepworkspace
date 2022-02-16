@@ -112,6 +112,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
     expect(component.gridOptions.keyExpr).toEqual('id');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
+    expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onRowUpdated).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
   });
