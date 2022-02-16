@@ -149,10 +149,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   canDisplayAreaAndPerimeter() {
     const groupType = this.annotationGroupDetails?.annotations[0].groupType;
     return (
-      groupType === 'circle' ||
-      groupType === 'rectangle' ||
-      groupType === 'connectedPolygon' ||
-      groupType === 'areaAnnotation'
+      groupType === AnnotationsConstants.GROUP_TYPE.circle ||
+      groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
+      groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon ||
+      groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation
     );
   }
 }
