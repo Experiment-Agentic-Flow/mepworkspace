@@ -35,7 +35,10 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, DrawingTabComponent, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -115,6 +118,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showQuantityPopup = false;
   isIsometric = false;
   quantityEventData;
+  keyboardShortcuts: KeyboardShortcuts;
+  public navBindings;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -128,6 +133,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
+  private selectedSubJob: SubJob;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -137,7 +143,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   /*Canvas*/
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK }>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK, data: any }>();
   @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
@@ -201,6 +207,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private estimateFacade: EstimatesFacade,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private toastService: ToastService
   ) {
@@ -236,6 +243,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.activeDrawing?.id && !this.isNoDrawing) {
       this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
     }
+    this.navBindings = {
+      'pan': this.getDefaultKeybindings()[KEY_BINDING_ACTION.pan],
+      'select': this.getDefaultKeybindings()[KEY_BINDING_ACTION.select]
+    };
   }
   getScalesData() {
     this.scales$ = combineLatest([
@@ -357,15 +368,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      this.annotationGroups = annotationGroups;
-      this.isMergeToastShown = false;
-      this.updateAnnotationFilterCategories();
-      if (this.drawingChanged) {
-        this.setDefaultAnnotationFilterState();
-      }
-      this.onAnnotationFilterChange({ state: this.annotationFilterState });
-    });
+    combineLatest([
+      this.annotationsFacade.annotationGroups$,
+      this.estimateFacade.selectedSubJob$
+    ])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([annotationGroups, selectedSubJob]) => {
+        this.selectedSubJob = selectedSubJob;
+        this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
+        this.isMergeToastShown = false;
+        this.updateAnnotationFilterCategories();
+        if (this.drawingChanged) {
+          this.setDefaultAnnotationFilterState();
+        }
+        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+      });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -492,6 +509,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([selectedDrawing, previousRunInfo]) => {    
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
+    this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
+      this.keyboardShortcuts = shortcuts;
+    });
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -869,7 +889,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.pngPath;
-        this.autoCountSearchPopupComponent.init(url, event.data);
+        this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
       case CANVAS_CALLBACK.addersOrElevationsModeCallback:
@@ -1005,7 +1025,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (isLinked) {
       if (options?.runEnded && options?.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.endRunCallBack, data: this.getAnnotationObjectsAsAnnotationGroup(objects) });
+        this.canvasCallback.emit({
+          name: CANVAS_CALLBACK.endRunCallBack,
+          data: this.getAnnotationObjectsAsAnnotationGroup(objects),
+        });
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount);
@@ -1037,51 +1060,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private getAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[]
   ): AnnotationGroup {
-    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
+    const partialGroup = this.annotationSerializer.groupObjects(objects);
     const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
-    let annotationGroup;
+    let annotationGroup: AnnotationGroup;
 
     if (existingGroup) {
       const groupClone = _.cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
         ...partialGroup,
-      } as AnnotationGroup;
+      };
     } else {
       annotationGroup = {
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
-        measureType: null,
-        estimateLineItemId: null,
-        multiPageId: objects[0].multiPageId || null,
+        estimateLineItemId: objects[0].takeoffId,
+        multiPageId: objects[0].multiPageId,
+        subJobId: this.selectedSubJob?.id,
         ...partialGroup,
       } as AnnotationGroup;
     }
 
     return annotationGroup;
-  }
-
-  private getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(
-    objects: (Annotation & { rawShape: string })[],
-    groupCount: { countedLength: number; countedCount: number }
-  ): { annotationGroup: AnnotationGroup; quantity: number } {
-    const estimateLineItemId = objects[0].takeoffId;
-    const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
-    if (!existingGroup) {
-      return;
-    }
-
-    const groupClone = _.cloneDeep(existingGroup);
-    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
-    const annotationGroup = {
-      ...groupClone,
-      ...partialGroup,
-    };
-
-    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
-
-    return { annotationGroup: annotationGroup, quantity: quantity };
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
@@ -1093,14 +1094,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ) {
-    const group = this.getLinkedAnnotationObjectsAsAnnotationGroupAndQuantity(objects, groupCount);
-
-    if (!group) {
+    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+    if (!annotationGroup) {
       return;
     }
 
-    const annotationGroup = group.annotationGroup;
-    const quantity = group.quantity;
+    const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
 
     this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
   }
@@ -1119,11 +1118,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   getDefaultKeybindings() {
     const bindings = {};
-    bindings[KEY_BINDING_ACTION.pan] = 'p';
-    bindings[KEY_BINDING_ACTION.select] = 's';
-    bindings[KEY_BINDING_ACTION.count] = 'c';
-    bindings[KEY_BINDING_ACTION.length] = 'l';
-    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.pan] = this.keyboardShortcuts.pan;
+    bindings[KEY_BINDING_ACTION.select] = this.keyboardShortcuts.select;
+    bindings[KEY_BINDING_ACTION.count] = this.keyboardShortcuts.count;
+    bindings[KEY_BINDING_ACTION.length] = this.keyboardShortcuts.length;
+    bindings[KEY_BINDING_ACTION.polygon] = this.keyboardShortcuts.polygon;
     bindings[KEY_BINDING_ACTION.search] = 'f';
     bindings[KEY_BINDING_ACTION.disconnect] = 'g';
     bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
@@ -1146,6 +1145,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       adderValue: 10,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
+      subJobId: this.selectedSubJob?.id
     };
   }
 
@@ -1429,7 +1429,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.resetActiveTool();
     }
     this.stateService.setSelectedSearchId(subSearchId || searchId);
-    this.autoCountSearchResultComponent.init(searchId, subSearchId);
+    this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.isAutoCountSearchResultVisibleSubject.next(true);
   }
 
@@ -1528,24 +1528,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
   }
 
-  toggleHoverPanel(event) {
-    this.displayHoverPanel = event.display;
+  private toggleHoverPanel(event) {
+    this.displayHoverPanel = false;
+    this.hoverInfo = null;
 
     if (event.display) {
-      const selection = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+      this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+        const hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+        const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
+        hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
 
-      this.drawingsFacade.allDrawings$
-        .pipe(take(1))
-        .subscribe((drawings) => {
-          const drawing = drawings.find(drawing => drawing.id === selection.multiDrawingLink.linkRevisionId);
-          selection.multiDrawingLink.linkDrawingName = drawing.name;
-        });
-
-      this.hoverInfo = selection;
-      this.hoverPanelPosition.left = event.coords.x + 'px';
-      this.hoverPanelPosition.top = event.coords.y + 'px';
-    } else {
-      this.hoverInfo = null;
+        this.displayHoverPanel = true;
+        this.hoverInfo = hoverInfo;
+        this.hoverPanelPosition.left = event.coords.x + 'px';
+        this.hoverPanelPosition.top = event.coords.y + 'px';
+      });
     }
   }
 

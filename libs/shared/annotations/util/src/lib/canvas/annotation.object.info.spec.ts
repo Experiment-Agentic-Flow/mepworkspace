@@ -114,6 +114,29 @@ describe('AnnotationObjectInfo', () => {
     );
   });
 
+  describe('isMultiPageRun', () => {
+    [
+      { expected: true, isMultiPageRun: true, multiPageId: 'some-id' },
+      { expected: false, isMultiPageRun: false, multiPageId: null },
+      { expected: false, isMultiPageRun: false, multiPageId: undefined },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} when isMultiPageRun is ${testCase.isMultiPageRun} and multiPageId is ${testCase.multiPageId}`, () => {
+        const testObject = <any>{ multiPageId: testCase.multiPageId };
+        const result = annotationObjectInfo.isMultiPageRun(testObject);
+
+        expect(result).toBe(testCase.expected);
+
+      });
+    });
+
+    it(`should return false when annotation group is null`, () => {
+      const testObject = null;
+      const result = annotationObjectInfo.isMultiPageRun(testObject);
+
+      expect(result).toBe(false);
+    });
+  });
+
   describe('supportAddPointToLine()', () => {
     it('should return true if object is non-isometric line segment', () => {
       const testObject = {

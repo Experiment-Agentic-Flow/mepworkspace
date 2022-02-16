@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,15 +14,15 @@ export class MenuProjectsConfig {
   menuOptions$: Observable<MenuOptions>;
   constructor(
     private menuDefinition: MenuDefinition,
-    private licenseFacade: LicenseFacade,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private myDistributorsMenuService: MyDistributorsMenuService
   ) {
     this.getMenuItems();
   }
 
   private getMenuItems() {
-    const attachmentsLink$ =  this.projectsFacade.selectedProjectId$.pipe(
-      map( selectedProjectId => {
+    const attachmentsLink$ = this.projectsFacade.selectedProjectId$.pipe(
+      map((selectedProjectId) => {
         return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
       })
     );
@@ -37,13 +37,11 @@ export class MenuProjectsConfig {
       })
     );
 
-    const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
-      map((featureDistributorManagement) => {
-        return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
-      })
-    );
-
-    this.menuOptions$ = combineLatest([ estimatesLink$, attachmentsLink$, distributorManagement$]).pipe(
+    this.menuOptions$ = combineLatest([
+      estimatesLink$,
+      attachmentsLink$,
+      this.myDistributorsMenuService.distributorManagement$,
+    ]).pipe(
       map(([estimates, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(projects, estimates, attachments);
 

@@ -6,11 +6,12 @@ export interface AnnotationGroup {
   estimateId: string;
   estimateLineItemId: string;
   annotations: Annotation[];
-  measureType: string;
+  measureType?: string;
   detailScaleMultiplier?: number;
   workspaceId?: string;
   user?: AnnotationUser;
   multiPageId?: string;
+  subJobId?: string;
 }
 
 export interface AnnotationUser {

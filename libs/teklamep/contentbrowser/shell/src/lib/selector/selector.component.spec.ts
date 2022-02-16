@@ -192,6 +192,44 @@ describe('SelectorComponent', () => {
     expect(setErrorSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('initialize with preselected component group', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: [],
+        selectedFilterKeys: [],
+      },
+    });
+    spyOnProperty(UserConfig, 'PreselectedComponentGroup', 'get').and.returnValue('someComponentGroup');
+    const spy = spyOn(contentBrowserFacade, 'LoadPreselectedComponentGroup').and.callFake(() => {});
+    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(setErrorSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('initialize with preselected product type', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: [],
+        selectedFilterKeys: [],
+      },
+    });
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('someProductType');
+    const spy = spyOn(contentBrowserFacade, 'LoadPreselectedProductType').and.callFake(() => {});
+    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(setErrorSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should expand', () => {
     const testEvent = 'testEvent';
     const expectedResult = [testEvent];
