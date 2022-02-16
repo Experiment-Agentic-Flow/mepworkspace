@@ -28,6 +28,8 @@ describe('CropImageService', () => {
 
     const canvasRenderingContext2dMock = {
       drawImage: jasmine.createSpy('canvas2D.drawImage'),
+      rotate: jasmine.createSpy('canvas2D.rotate'),
+      translate: jasmine.createSpy('canvas2D.translate'),
     };
 
     const canvas = {
@@ -52,7 +54,7 @@ describe('CropImageService', () => {
 
   describe('generatePatternDataUrl()', () => {
     let searchResult;
-    
+
     beforeEach(() => {
       searchResult = {
         searchId: 'searchId:1',
@@ -99,6 +101,7 @@ describe('CropImageService', () => {
       expect(service.getDataUrls).toHaveBeenCalledWith(
         [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
         searchResult.url,
+        0,
         0
       );
       expect(patternDataURL).toEqual(dataUrl);
@@ -135,6 +138,7 @@ describe('CropImageService', () => {
       expect(service.getDataUrls).toHaveBeenCalledWith(
         [{ patternWidth: 20, patternHeight: 31, patternX: 3, patternY: 4 }],
         searchResult.subSearches[1].url,
+        0,
         0
       );
       expect(patternDataURL).toEqual(dataUrl);
@@ -142,22 +146,24 @@ describe('CropImageService', () => {
   });
 
   describe('getDataUrls()', () => {
-    it('should create image url', async () => {
-      const dataUrls = await service.getDataUrls(areas, url, padding);
-      expect(dataUrls.length).toEqual(1);
-      expect(dataUrls[0]).toEqual(dataUrl);
+    [0, 90, 180, 270, 306].forEach((rotation) => {
+      it(`should create image url for rotation = "${rotation}"`, async () => {
+        const dataUrls = await service.getDataUrls(areas, url, padding, rotation);
+        expect(dataUrls.length).toEqual(1);
+        expect(dataUrls[0]).toEqual(dataUrl);
+      });
     });
 
     it('should invalidate cache on change url', async () => {
-      const sypInvalidateCache = spyOn<any>(service, 'invalidateCache');
+      const spyInvalidateCache = spyOn<any>(service, 'invalidateCache');
       await service.getDataUrls(areas, url, padding);
-      expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
 
-      sypInvalidateCache.calls.reset();
+      spyInvalidateCache.calls.reset();
 
       //change url
       await service.getDataUrls(areas, url + '_', padding);
-      expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
     });
 
     it('should not invalidate cache when url remains the same', async () => {
@@ -214,7 +220,19 @@ describe('CropImageService', () => {
       expect(dataUrls.length).toEqual(1);
     });
 
-    it('should not create data url when not change area', async () => {
+    it('should create data url when change rotation', async () => {
+      let dataUrls = await service.getDataUrls(areas, url, padding, 0);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+
+      spyOnToDataURL.calls.reset();
+
+      dataUrls = await service.getDataUrls(areas, url, padding, 90);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+    });
+
+    it('should not create data url when not change area and rotation', async () => {
       let dataUrls = await service.getDataUrls(areas, url, padding);
       expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
