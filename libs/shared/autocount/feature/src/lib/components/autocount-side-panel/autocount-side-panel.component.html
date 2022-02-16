@@ -60,7 +60,7 @@
               <li
                 *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
                 (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
-                (mouseout)="generatePatternDataUrl(searchResult)"
+                (mouseout)="generatePatternDataUrl(searchResult, undefined)"
               >
                 <div class="searchItemContainer">
                   <div
