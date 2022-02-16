@@ -60,11 +60,5 @@
     "previousSearchesLabel": "Recherches précédentes",
     "drawingsLabel": "Dessins",
     "repeatSearchesToaster": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
-  },
-  "deleteConfirmation": {
-    "title": "Confirmer les modifications",
-    "content": "Supprimer définitivement l'article ?",
-    "confirmButton": "Oui, supprimer",
-    "cancelButton": "Annuler"
   }
 }

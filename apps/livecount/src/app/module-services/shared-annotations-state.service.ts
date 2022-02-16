@@ -13,7 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
@@ -46,6 +46,7 @@ export class SharedAnnotationStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -146,6 +147,7 @@ export class SharedAnnotationStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
+    this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {

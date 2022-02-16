@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -26,6 +26,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
+  private drawingRotation: number;
 
   private readonly unsubscribe = new Subject();
 
@@ -33,6 +34,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
+  searches: SearchResult[] = [];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -56,6 +58,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
+      this.drawingRotation = drawing?.rotation ?? 0;
+      this.generatePatternDataUrlForAllSearches(this.searches, drawing?.pngPath);
       const url = drawing?.pngPath;
       if (url === this.url) {
         return;
@@ -66,13 +70,18 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     });
 
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
-      if (Array.isArray(searches)) {
-        searches.forEach((search) => this.generatePatternDataUrl(search));
-      }
+      this.searches = searches;
+      this.generatePatternDataUrlForAllSearches(this.searches, this.url);
 
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
+  }
+
+  private generatePatternDataUrlForAllSearches(searches: SearchResult[], url: string) {
+    if (Array.isArray(searches) && searches.length > 0 && searches[0].url === url) {
+      searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
+    }
   }
 
   private reloadPendingSearches(searches: SearchResult[]) {
@@ -152,7 +161,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
-    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(search, subSearchId);
+    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
+      search,
+      subSearchId,
+      this.drawingRotation
+    );
   }
 
   onSelectionChanged(e) {
