@@ -156,6 +156,7 @@ describe('CanvasComponent', () => {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: {},
+      subJobId: ''
     };
 
     component.activeAnnotations = {};
@@ -410,6 +411,7 @@ describe('CanvasComponent', () => {
         'activeIndustry',
         'activeLayer',
         'keybindings',
+        'subJobId'
       ];
       options.forEach((opt) => {
         expect(component.options[opt]).toEqual('');

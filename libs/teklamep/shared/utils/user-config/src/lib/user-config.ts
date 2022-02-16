@@ -32,6 +32,8 @@ export class UserConfig {
   private static openMode: string = OpenMode.ForFittings.toString();
   private static discipline: string = Discipline.Piping.toString();
   private static editTrimbleId = UserConfig.stringEmpty;
+  private static preselectedProductType = UserConfig.stringEmpty;
+  private static preselectedComponentGroup = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
@@ -54,6 +56,14 @@ export class UserConfig {
 
   static get Discipline(): string {
     return UserConfig.discipline;
+  }
+
+  static get PreselectedProductType(): string {
+    return UserConfig.preselectedProductType;
+  }
+
+  static get PreselectedComponentGroup(): string {
+    return UserConfig.preselectedComponentGroup;
   }
 
   static get AccessToken(): string {
@@ -100,6 +110,8 @@ export class UserConfig {
     const e2eAccessToken = 'e2etoken';
     const openMode = 'openmode';
     const topazV3 = 'usetopazv3';
+    const preselectedProductType = 'producttype';
+    const preselectedComponentGroup = 'componentgroup';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -111,6 +123,14 @@ export class UserConfig {
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
+      : undefined;
+
+    this.preselectedProductType = params.searchParams.get(preselectedProductType)
+      ? params.searchParams.get(preselectedProductType)
+      : undefined;
+
+    this.preselectedComponentGroup = params.searchParams.get(preselectedComponentGroup)
+      ? params.searchParams.get(preselectedComponentGroup)
       : undefined;
 
     this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
@@ -135,6 +155,8 @@ export class UserConfig {
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfUseTopazV3 = 'useTopazV3';
+    const preselectedProductType = 'preselectedProductType';
+    const preselectedComponentGroup = 'preselectedComponentGroup';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -155,6 +177,14 @@ export class UserConfig {
 
     this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
       ? window[this.inputObjectName][wpfTrimbleId]
+      : undefined;
+
+    this.preselectedProductType = window[this.inputObjectName][preselectedProductType]
+      ? window[this.inputObjectName][preselectedProductType]
+      : undefined;
+
+    this.preselectedComponentGroup = window[this.inputObjectName][preselectedComponentGroup]
+      ? window[this.inputObjectName][preselectedComponentGroup]
       : undefined;
 
     this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]

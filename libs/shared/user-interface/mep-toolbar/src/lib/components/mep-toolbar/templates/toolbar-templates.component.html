@@ -122,8 +122,10 @@
     id="{{ action.id }}"
     class="{{ action.templateCssClass }}"
     [ngClass]="{
+      'btn': action.imageSrc || action.iconOnly,
       'btn-disabled': (action.disableItem$ | async),
-      'btn image-button': action.imageSrc,
+      'image-button': action.imageSrc,
+      'action-icon': action.iconOnly,
       active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
     }"
     type="button"

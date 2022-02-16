@@ -11,6 +11,7 @@
     "ctui-e2e": "apps/ctui-e2e",
     "cxui": "apps/cxui",
     "cxui-e2e": "apps/cxui-e2e",
+    "cxui-procurement-projects-data-access": "libs/cxui/procurement-projects/data-access",
     "cxui-procurement-projects-feature": "libs/cxui/procurement-projects/feature",
     "cxui-procurement-projects-model": "libs/cxui/procurement-projects/model",
     "devextreme-test-doubles": "libs/devextreme-test-doubles",
