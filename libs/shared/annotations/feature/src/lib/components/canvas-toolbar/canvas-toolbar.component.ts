@@ -7,11 +7,12 @@ import {
   ViewChild
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, ScaleType, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, KEY_BINDING_ACTION, ScaleType, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -21,7 +22,7 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   _selectedScaleId: string = '';
-  keybindings = null;
+  @Input() keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
@@ -48,10 +49,12 @@ export class CanvasToolbarComponent implements OnInit {
 
   workspaceTools: CanvasCommand[];
   takeoffTools: CanvasCommand[];
+  takeoffBindings: { 'count': string, 'length': string };
   nonTakeoffTools: CanvasCommand[];
+  nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
-  debugTools: CanvasCommand[];;
+  debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
   enableLayersFeature$: Observable<boolean>;
@@ -105,6 +108,9 @@ export class CanvasToolbarComponent implements OnInit {
         this.scaleSelector.open();
       }
     }, 500)
+    
+    this.nonTakeoffBindings = { 'polygon': this.keybindings[KEY_BINDING_ACTION.polygon] };
+    this.takeoffBindings = { 'count': this.keybindings[KEY_BINDING_ACTION.count], 'length': this.keybindings[KEY_BINDING_ACTION.length] };
   }
 
 }
