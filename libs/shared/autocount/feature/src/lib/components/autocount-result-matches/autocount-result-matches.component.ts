@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { dxButtonOptions } from 'devextreme/ui/button';
-import { custom } from 'devextreme/ui/dialog';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -23,7 +22,11 @@ export class AutocountResultMatchesComponent {
 
   private confirmationMessageTranslations;
 
-  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
+  ) {
     if (!this.confirmationMessageTranslations) {
       this.confirmationMessageTranslations = this.buildTranslationObject();
     }
@@ -65,12 +68,9 @@ export class AutocountResultMatchesComponent {
   }
 
   onDeleteMatch(match: Match) {
-    const options = this.buildDxCustomMessageOptions();
-
-    const deleteConfirmationMessageDx = custom(options);
-
-    deleteConfirmationMessageDx.show().then((confirmation) => {
-      if (confirmation) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
         const matchesToDelete = [match.className];
 
         this.autocountFacade.deletePatternSearchMatches(
@@ -90,31 +90,6 @@ export class AutocountResultMatchesComponent {
       const indexToDelete = this.matches.findIndex((match) => match.className === className);
       this.matches.splice(indexToDelete, 1);
     });
-  }
-
-  private buildDxCustomMessageOptions() {
-    const confirmButton: dxButtonOptions = {
-      text: `${this.confirmationMessageTranslations.confirmButton}`,
-      type: 'default',
-      onClick: () => {
-        return true;
-      },
-    };
-
-    const cancelButton: dxButtonOptions = {
-      text: `${this.confirmationMessageTranslations.cancelButton}`,
-      type: 'danger',
-      onClick: () => {
-        return false;
-      },
-    };
-
-    return {
-      messageHtml: `<i>${this.confirmationMessageTranslations.content}</i>`,
-      title: `${this.confirmationMessageTranslations.title}`,
-      buttons: [cancelButton, confirmButton],
-      dragEnabled: false,
-    } as any;
   }
 
   private buildTranslationObject() {
