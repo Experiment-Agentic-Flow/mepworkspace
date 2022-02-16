@@ -2,22 +2,25 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { MatchExtended, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
-import * as DevExtremeCustomDialog from 'devextreme/ui/dialog';
-const originalCustomDialog = DevExtremeCustomDialog.custom;
 
 describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
   let fixture: ComponentFixture<AutocountResultMatchesComponent>;
   let autocountFacade: AutocountFacade;
+  let confirmationDialogStub: ConfirmationDialog;
 
   beforeEach(async () => {
-    (DevExtremeCustomDialog as any).custom = originalCustomDialog;
-
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+
+    confirmationDialogStub = <any>{
+      deleteConfirmation() {},
+    };
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -28,6 +31,7 @@ describe('AutocountResultMatchesComponent', () => {
           provide: AutocountFacade,
           useValue: autocountFacade,
         },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
       ],
     }).compileComponents();
   });
@@ -218,7 +222,7 @@ describe('AutocountResultMatchesComponent', () => {
       const selectedMatches = [];
       for (let i = index; i <= component.lastClicked; i++) {
         selectedMatches.push({
-          searchId: component.searchId,          
+          searchId: component.searchId,
           className: component.matches[i].className,
           selected: false,
         });
@@ -345,11 +349,8 @@ describe('AutocountResultMatchesComponent', () => {
     });
 
     it('should call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const matchToDelete = component.matches[2];
-
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
-      });
 
       component.onDeleteMatch(matchToDelete);
 
@@ -360,6 +361,7 @@ describe('AutocountResultMatchesComponent', () => {
     }));
 
     it('should NOT call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const matchToDelete = {
         innerX: 20,
         innerY: 20,
@@ -383,10 +385,6 @@ describe('AutocountResultMatchesComponent', () => {
         imgDataURL: '',
       };
 
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
-      });
-
       component.onDeleteMatch(matchToDelete);
 
       tick(1);
@@ -396,11 +394,8 @@ describe('AutocountResultMatchesComponent', () => {
     }));
 
     it('should not call delete on the server and not remove the match from the match array if confirmation modal is closed', fakeAsync(() => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const matchToDelete = component.matches[2];
-
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(false)),
-      });
 
       component.onDeleteMatch(matchToDelete);
 
@@ -409,29 +404,9 @@ describe('AutocountResultMatchesComponent', () => {
       expect(autocountFacade.deletePatternSearchMatches).not.toHaveBeenCalled();
     }));
 
-    it('should add onClick functions to the custom modal buttons', fakeAsync(() => {
-      const matchToDelete = component.matches[2];
-
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
-      });
-
-      component.onDeleteMatch(matchToDelete);
-
-      const customDialogCallOptions = (DevExtremeCustomDialog.custom as jasmine.Spy).calls.mostRecent().args[0];
-
-      tick(1);
-
-      expect(customDialogCallOptions.buttons[0].onClick()).toBeFalsy();
-      expect(customDialogCallOptions.buttons[1].onClick()).toBeTruthy();
-    }));
-
     it('should emit updateMatchesList onDeleteMatch', fakeAsync(() => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const matchToDelete = component.matches[2];
-
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
-      });
       const updateMatchesListSpy = spyOn(component.updateMatchesList, 'emit');
 
       component.onDeleteMatch(matchToDelete);
@@ -442,12 +417,9 @@ describe('AutocountResultMatchesComponent', () => {
     }));
 
     it('should delete match for subSearchResult', fakeAsync(() => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.subSearchId = '_subSearchId_';
       const matchToDelete = component.matches[2];
-
-      (DevExtremeCustomDialog as any).custom = jasmine.createSpy('custom').and.returnValue({
-        show: jasmine.createSpy('DxDialogShow').and.returnValue(Promise.resolve(true)),
-      });
 
       component.onDeleteMatch(matchToDelete);
 

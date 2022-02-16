@@ -255,6 +255,7 @@
       "noVendor": "Aucun fournisseur",
       "noQuoteRequest": "Aucune demande d'offre",
       "sendForQuote": "Envoyer pour une offre",
+      "sendForQuoteDisabled": "Pour envoyer un devis, sélectionnez d'abord un ou plusieurs articles",
       "additionalAttachments": "Pièces jointes supplémentaires",
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
@@ -669,6 +670,8 @@
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données",
       "noDataText": "Il n'y a pas d'articles à afficher.",
+      "count": "Compte",
+      "length": "Longueur",
       "options": {
         "reset": "Réinitialiser",
         "contains": "Contient",
@@ -765,7 +768,8 @@
       "selectSizePlaceholder": "Sélectionner la taille",
       "successReplace": "Remplacement réussi du ou des article(s)",
       "failedReplace": "Erreur lors du remplacement du ou des article(s)",
-      "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles"
+      "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
+      "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés."
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"

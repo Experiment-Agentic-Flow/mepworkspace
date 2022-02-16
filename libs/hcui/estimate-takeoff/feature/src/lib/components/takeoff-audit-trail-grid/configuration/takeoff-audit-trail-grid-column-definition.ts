@@ -13,7 +13,7 @@ import {
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { filter, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
@@ -21,6 +21,7 @@ import {
 } from '@hcworkspace/hcui/wbs/feature';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -103,6 +104,60 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     allowSorting: false,
     allowFiltering: true,
+  });
+
+  length = createColumnOptions({
+    alignment: 'right',
+    caption: this.translocoService.translate('estimateTakeoff.grid.length'),
+    dataField: 'quantity',
+    name: 'length',
+    customCellTemplate: {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    validationRules: [
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateAssemblyQuantity,
+      }),
+      createRangeRule({
+        max: 9999999999.999,
+        min: -9999999999.999,
+        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
+      }),
+    ],
+    allowSorting: false,
+  });
+
+  count = createColumnOptions({
+    alignment: 'right',
+    caption: this.translocoService.translate('estimateTakeoff.grid.count'),
+    dataField: 'quantity',
+    name:'count',
+    customCellTemplate: {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+    validationRules: [
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateAssemblyQuantity,
+      }),
+      createRangeRule({
+        max: 9999999999.999,
+        min: -9999999999.999,
+        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
+      }),
+    ],
+    allowSorting: false,
   });
 
   quantity = createColumnOptions({
