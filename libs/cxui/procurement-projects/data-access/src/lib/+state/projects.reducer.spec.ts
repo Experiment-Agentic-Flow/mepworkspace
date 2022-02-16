@@ -41,4 +41,19 @@ describe('Projects Reducer', () => {
       expect(newState.myDistributors[0]).toEqual(<any>{ name: 'Second Distributor', relationshipId:'2' });
     });
   });
+
+  describe('load boms ', () => {
+    it('Should  set bomList on loadBomsSuccess', () => {
+      const initialState = {
+        boms: undefined,
+      };
+      const bomsResponse = <any>[{ bomName: 'Test BOM' }];
+
+      const action = CxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
+      const result = reducer(<any>initialState, action);
+
+      expect(result.boms.length).toEqual(1);
+      expect(result.boms[0]).toEqual(<any>{ bomName: 'Test BOM' });
+    });
+  });
 });

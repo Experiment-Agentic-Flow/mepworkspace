@@ -10,6 +10,7 @@ import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -64,9 +65,6 @@ describe('MenuEstimatesConfig', () => {
     labor() {
       return <any>{ id: 'menuLabor' };
     },
-    myDistributors() {
-      return <any>{ id: 'menuMyDistributors', link: '/mydistributors' };
-    },
     closeout() {
       return <any>{
         id: 'menuCloseout',
@@ -86,6 +84,10 @@ describe('MenuEstimatesConfig', () => {
     separator() {
       return <any>{ isSeparator: true };
     },
+  };
+
+  const myDistributorsMenuServiceStub = {
+    distributorManagement$: of([]),
   };
 
   const estimateFacadeStub = {
@@ -117,6 +119,10 @@ describe('MenuEstimatesConfig', () => {
       providers: [
         MenuEstimatesConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
+        {
+          provide: MyDistributorsMenuService,
+          useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
+        },
         { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
@@ -443,26 +449,6 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
     expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
-  });
-
-  it('should include distributor management link when featureDistributorManagement$ is true', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(true);
-
-    const subject = TestBed.inject(MenuEstimatesConfig);
-
-    const emissions = [];
-    subject.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuBottom.length).toEqual(3);
-    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
-    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
-    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
   });
 
   it('should append the projectId to the estimates link', () => {
