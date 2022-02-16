@@ -124,7 +124,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       }
       this.initialPreselection = true;
       this.editElement = editComponent;
-      this.editcomponentId = editComponent.id;
+      this.editcomponentId = UserConfig.UseTopazV3 ? editComponent.componentId : editComponent.id;
     });
   }
 

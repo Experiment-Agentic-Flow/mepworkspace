@@ -85,6 +85,7 @@ export interface Annotation {
   pointText?: string;
   multiDrawingLink?: MultiDrawingLink;
   multiPageId?: string;
+  subJobId?: string;
 }
 
 export interface MultiDrawingLink {
