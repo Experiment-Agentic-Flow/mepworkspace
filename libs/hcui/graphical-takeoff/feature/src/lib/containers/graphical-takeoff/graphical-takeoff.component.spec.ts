@@ -674,10 +674,9 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(true);
       });
 
-      it('should update canvas quantity on selected line item and set quantity field to readOnly field', fakeAsync(() => {
+      it('should update canvas quantity on selected line item', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
-        // spyOn(stateService, 'updateSelectedLineItemQuantity');
-        spyOn(component, 'setQuantityFieldAsReadOnly');
+        spyOn(stateService, 'updateSelectedLineItemQuantity');
         takeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
