@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/autocount/model';
@@ -10,6 +9,7 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { KEY_BINDING_ACTION, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,6 +21,79 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedAnnotationStateService', () => {
+
+  const estimatesFacadeStub = {
+    selectedEstimateId$: of('id'),
+    selectedEstimateMeasurementSystem$: of(),
+    isMetric$: of()
+  }
+  const drawingFacadeStub = {
+    loaded$: of(),
+    selectedDrawing$: of(),
+    isDigitalDrawing$: of(),
+    activeDrawingScale$: of(),
+    allCalibratedDrawingScales$: of(),
+    selectedId$: of(),
+    scalesLoaded$: of(),
+    allDrawingScales$: of(),
+    selectedScaleId$: of(),
+    selectedScale$: of(),
+    suggestedScale$: of(),
+    allDrawings$: of(),
+    allScales$: of(),
+    allLayers$: of(),
+    selectedDrawingIds$: of(),
+    pendingConversions$: of(),
+    conversionResults$: of(),
+    loadAll() { },
+    loadAllScales() { },
+    selectDrawing() { },
+    clearSelectedDrawing() { },
+    editDrawingName() { },
+    editDrawingOrder() { },
+    editDrawingRotation() { },
+    editDrawingScale() { },
+    selectDrawingScale() { },
+    setCalibratedDrawingScale() { },
+    saveCalibratedDrawingScale() { },
+    uploadDrawingBatch() { },
+    queryDrawings() { },
+    setSelectedDrawingIds() { },
+    clearSelectedDrawingIds() { },
+  }
+
+  const scalesFacadeStub = {
+    scales$: of()
+  }
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
+
+  const userSettingsFacade = <any>{
+    canvasSettings$: of(),
+    keyboardShortcuts$: of()
+  }
+
+  const stylesFacadeStub = {
+    activeStyleId$: of(),
+    activeStyle$: of(),
+    setActiveStyle(){}
+  }
+
+  const layersFacadeStub = {
+    activeLayer$: of(),
+    activeLayerId$: of(),
+    setActiveLayer(){}
+  }
+
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+    updateSelectedMatches() {},
+    updateCounts() {},
+    activeDrawingSearches$: of(),
+    isCountedUpdated$: of()
+  };
   let notificationsHandler: NotificationsHandler;
 
   beforeEach(() => {
@@ -373,6 +446,30 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
+    const result = [];
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'ctrl',
+      [KEY_BINDING_ACTION.select]: 's',
+      [KEY_BINDING_ACTION.count]: '1',
+      [KEY_BINDING_ACTION.length]: 'w',
+      [KEY_BINDING_ACTION.polygon]: 'e',
+      [KEY_BINDING_ACTION.search]: 'r',
+      [KEY_BINDING_ACTION.disconnect]: 'g',
+      [KEY_BINDING_ACTION.uncount]: 'shift',
+      [KEY_BINDING_ACTION.polar]: 'ctrl',
+      [KEY_BINDING_ACTION.undo]: 'esc',
+      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
+      [KEY_BINDING_ACTION.paste]: 'ctrl+v'
+    }
+    const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
+    settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.keyboardShortcuts$.subscribe((res) => result.push(res));
+    expect(result[0]).toEqual(keyboardShortcuts);
   });
 
 });
