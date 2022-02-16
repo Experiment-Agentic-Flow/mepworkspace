@@ -73,4 +73,32 @@ describe('Content search transloco scope', () => {
       );
     });
   });
+
+  describe('Translation Override', () => {
+    it('Should override value when US translation called', async () => {
+      HcuiSharedUiModule.overrideTranslations({
+        'en-US': {
+          lengthCountAssembly: {
+            lengthPlaceholder: 'Length placeholder',
+          },
+        },
+      });
+
+      const result = await scopeLoader['en-US']();
+      expect(result.lengthCountAssembly.lengthPlaceholder).toEqual('Length placeholder');
+    });
+
+    it('Should not override value when UK translation called', async () => {
+      HcuiSharedUiModule.overrideTranslations({
+        'en-US': {
+          lengthCountAssembly: {
+            lengthPlaceholder: 'Length placeholder',
+          },
+        },
+      });
+
+      const result = await scopeLoader['en-GB']();
+      expect(result.lengthCountAssembly.lengthPlaceholder).not.toEqual('Length placeholder');
+    });
+  });
 });
