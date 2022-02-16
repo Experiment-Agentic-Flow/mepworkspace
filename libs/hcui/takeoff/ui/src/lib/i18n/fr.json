@@ -1,0 +1,12 @@
+{
+  "assemblyDetails": {
+    "header": "Détails de l'assemblage",
+    "description": "Description de l'assemblage",
+    "noItems": "Aucun article d'assemblage trouvé",
+    "size": "Dimension",
+    "base": "Base",
+    "howMany": "Combien",
+    "howOften": "Fréquence",
+    "quantity": "Quantité"
+  }
+}

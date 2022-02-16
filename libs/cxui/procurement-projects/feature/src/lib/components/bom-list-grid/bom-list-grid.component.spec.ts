@@ -6,6 +6,8 @@ import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { EMPTY, of } from 'rxjs';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -21,6 +23,11 @@ describe('BomListGridComponent', () => {
         return mockGridOptions;
       },
     });
+    const cxuiProjectsFacade: CxuiProjectsFacade = <any>{
+      boms$: EMPTY,
+      loadBoms() {},
+    };
+
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -28,6 +35,7 @@ describe('BomListGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
+        { provide: CxuiProjectsFacade, useFactory: () => cxuiProjectsFacade },
       ],
     }).compileComponents();
   });
@@ -44,11 +52,17 @@ describe('BomListGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
+      const boms = <any>[
+        { name: 'Bom 1'},
+        { name: 'Bom 2'},
+      ];
+      const cxuiProjectsFacade = TestBed.inject(CxuiProjectsFacade);
+      cxuiProjectsFacade.boms$ = of(boms);
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual([]);
+      expect(mepGrid.gridOptions.dataSource).toEqual(boms);
     });
 
     it('should set the right columns for the grid and the editing mode to cell', () => {
