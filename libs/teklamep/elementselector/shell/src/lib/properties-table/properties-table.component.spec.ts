@@ -102,7 +102,7 @@ describe('PropertiesTableComponent', () => {
   ];
 
   const testEditComponent = {
-    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
+    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344', componentId: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
     isComponentLoading: false,
   };
 
@@ -282,7 +282,9 @@ describe('PropertiesTableComponent', () => {
 
     expect((component as any).initialPreselection).toBe(true);
     expect((component as any).editElement).toEqual(testEditComponent.editComponent);
-    expect((component as any).editcomponentId).toBe(testEditComponent.editComponent.id);
+    expect((component as any).editcomponentId).toBe(
+      UserConfig.UseTopazV3 ? testEditComponent.editComponent.componentId : testEditComponent.editComponent.id
+    );
   });
 
   it('test preselect element edit mode - initial preselection false', () => {
