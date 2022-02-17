@@ -39,6 +39,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     isManageWbsSliderOpened$: of(false),
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
+    userId$: of(undefined),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     toggleManageWbsSlider() {}
   });
@@ -300,6 +301,21 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(descriptionControlStub.setValue).toHaveBeenCalled();
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
+  })
+
+  it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureServerSideCalculations$=of(true);
+    stateService.currencySymbol$ = of('currencySymbol');
+    stateService.userId$=of('userId');
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isServerSideCalculationsEnabled).toEqual(true);
+    expect(component.currencySymbol).toEqual('currencySymbol');
+    expect(component.userId).toEqual('userId');
   });
 
   [

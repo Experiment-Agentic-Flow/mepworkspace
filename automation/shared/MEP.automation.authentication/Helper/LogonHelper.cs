@@ -1,5 +1,6 @@
 using MEP.automation.authentication.Pages;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,26 +20,26 @@ namespace MEP.automation.authentication.Helper
     public void LogonToSite(string usrName, string pwd,string userAccType)
     {
       LogonPage logonPage = new LogonPage(Driver);
-
-      Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(180);
-      Thread.Sleep(800);
+      UserSettingsPage userSettingsPage = new UserSettingsPage(Driver);
+      WebDriverWait wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(15));
       logonPage.ClickAcceptCookie();
       logonPage.EnterUserName(usrName);
       logonPage.ClickNextButton();
-      Thread.Sleep(5000);
-      if (userAccType== "automation")
+      
+      if (userAccType == "automation")
       {
+        wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("test-automation-stg"));
         logonPage.EnterSignInFormUserName(usrName);
         logonPage.EnterSignInFormPassword(pwd);
         logonPage.ClickSignInFormButton();
       }
       else
       {
-        logonPage.EnterPassword(pwd);
-        logonPage.ClickSignInButton();
+          logonPage.EnterPassword(pwd);
+          logonPage.ClickSignInButton();
       }
-      Thread.Sleep(20000);
-    }
+      wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("projects"));
+      }
     public string GetUrl() => Driver.Url;
   }
 }
