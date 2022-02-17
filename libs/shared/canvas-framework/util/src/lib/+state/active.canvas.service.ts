@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MODES } from '../config/constants';
 
 @Injectable({
@@ -9,7 +9,7 @@ export class ActiveCanvasService {
   public annotationMode = new BehaviorSubject(MODES.select);
   public activeTool$ = new BehaviorSubject('');
 
-  public cancelRun$ = new BehaviorSubject(false);
+  public cancelRun$ = new Subject();
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();

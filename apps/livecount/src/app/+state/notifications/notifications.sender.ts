@@ -44,13 +44,11 @@ export class NotificationsSender implements OnDestroy {
       });
     });
 
-    this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe((isExternal) => {
-      if (isExternal) {
-        sendMessageCallback({
-          action: NOTIFICATION_COMMANDS.cancelTakeoff,
-          actionParams: {},
-        });
-      }
+    this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      sendMessageCallback({
+        action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        actionParams: {},
+      });
     });
   }
 

@@ -19,7 +19,7 @@ describe('NotificationsSender', () => {
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.cancelRun$ = new BehaviorSubject(false);
+    activeCanvasService.cancelRun$ = new Subject();
     spyOnAllFunctions(activeCanvasService);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
@@ -87,14 +87,14 @@ describe('NotificationsSender', () => {
       expect(sendMessage).not.toHaveBeenCalled();
     });
 
-    it('should send "cancelTakeoff" signalR message on cancel run if it is external', () => {
-      const cancelRunSubject = new BehaviorSubject(false);
+    it('should send "cancelTakeoff" signalR message on cancel run', () => {
+      const cancelRunSubject = new Subject();
       activeCanvasService.cancelRun$ = cancelRunSubject;
 
       notificationsSender.initialize(sendMessage);
       expect(sendMessage).not.toHaveBeenCalled();
 
-      cancelRunSubject.next(true);
+      cancelRunSubject.next(false);
 
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.cancelTakeoff,
