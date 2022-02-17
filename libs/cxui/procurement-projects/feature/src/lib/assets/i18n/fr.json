@@ -10,7 +10,13 @@
     "suppliers": "Fournisseurs",
     "distributorsGrid": {
       "name": "Fournisseur",
-      "accountId": "ID de compte"
+      "accountId": "ID de compte",
+      "deleteEnabledTooltip":"Supprimer le fournisseur",
+      "deleteDisabledTooltip":"Pour supprimer un fournisseur, sélectionnez d'abord une ligne",
+      "deleteDialogTitleText":"Supprimer le fournisseur?",
+      "deleteDialogMessageText":"Cela supprimera le fournisseur de ce projet.",
+      "deleteCancelButton":"Annuler",
+      "deleteYesButton":"Oui, supprimer"
     },
     "bomListGrid": {
       "bomName": "Nom de la liste BOM",

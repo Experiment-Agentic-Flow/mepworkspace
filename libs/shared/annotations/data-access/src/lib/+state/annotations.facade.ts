@@ -35,31 +35,46 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
-  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
-    map((group) => {
-      const groupType = group?.annotations[0].groupType;
-      if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
-        const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(group);
-        return parseFloat(countedLength.toFixed(2));
+  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return detail.properties?.totalLength;
+      } else {
+        const groupType = group?.annotations[0].groupType;
+        if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
+          const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return parseFloat(countedLength.toFixed(2));
+        }
       }
     })
   );
-  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
-    map((group) => {
-      if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
-        const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-        return {
-          counted: countedCount,
-          totalCount,
-        };
+  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return detail.properties?.countDetail;
+      } else {
+        if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
+          const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return {
+            counted: countedCount,
+            totalCount,
+          };
+        }
       }
     })
   );
-  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
-    map((group) => {
-      if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
-        return { countedSegments, totalCount: totalSegments };
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
+    map((detail) => {
+      const group = detail.group;
+      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+        return { countedSegments: detail.properties?.segmentDetail.counted, totalCount: detail.properties?.segmentDetail.totalCount };
+      } else {
+        if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+          const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
+          return { countedSegments, totalCount: totalSegments };
+        }
       }
       return { countedSegments: 0, totalCount: 0 };
     })
@@ -75,12 +90,13 @@ export class AnnotationsFacade {
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
+  isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private store: Store<AnnotationsPartialState>
-  ) {}
+  ) { }
 
   createAnnotationGroup(payload: any) {
     if (payload) {
@@ -155,19 +171,19 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
 
-  selectedAnnotationStyleChanged(styleId: string){
+  selectedAnnotationStyleChanged(styleId: string) {
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 
-  setSelectedAnnotationIds(annotationIds: string[]){
+  setSelectedAnnotationIds(annotationIds: string[]) {
     this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
   }
 
-  clearSelectedAnnotationIds(){
+  clearSelectedAnnotationIds() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
   }
 
-  includeInCount(counted: boolean){
+  includeInCount(counted: boolean) {
     this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
 
@@ -186,7 +202,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 
-  selectedAnnotationLayerChanged(layerId: string){
+  selectedAnnotationLayerChanged(layerId: string) {
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
   }
 

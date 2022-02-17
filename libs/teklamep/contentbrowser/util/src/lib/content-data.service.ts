@@ -29,7 +29,7 @@ export class ContentDataService {
   readonly manufacturer = 'Manufacturer';
   readonly manufacturerId = 'manufacturer_id';
 
-  readonly defaultComponentGroups = ['Valves', 'Mechanical Equipment'];
+  readonly hiddenComponentGroups = ['Pipes', 'Pipe Fittings'];
 
   constructor(private readonly contentService: ContentService) {}
 
@@ -62,6 +62,14 @@ export class ContentDataService {
    * Get the manufacturers and disciplines data
    */
   async getInitialData() {
+    let disciplines: SearchFilterCategory[];
+    let manufacturers: SearchFilterCategory[];
+    await this.getAllDisciplines().then(async (result) => {
+      disciplines = this.convertToFilterCategory(result, true);
+      return await this.getAllManufacturers(result).then(
+        (resultedManufacturers) => (manufacturers = resultedManufacturers)
+      );
+    });
     const mockedFilterCategories: SearchFilterCategory[] = [
       {
         filterKey: 'disciplines',
@@ -69,7 +77,7 @@ export class ContentDataService {
         filterValue: 'disciplines',
         hasChildren: true,
         id: this.disciplineId,
-        children: await this.getAllDisciplines(),
+        children: disciplines,
       },
       {
         filterKey: 'manufacturers',
@@ -77,43 +85,40 @@ export class ContentDataService {
         filterValue: 'manufacturers',
         hasChildren: true,
         id: this.manufacturerId,
-        children: await this.getAllManufacturers(),
+        children: manufacturers,
       },
     ];
     return mockedFilterCategories;
   }
 
   /**
-   * Get default body filters
-   */
-  getDefaultBodyFilters() {
-    const defaultBodyFilters = [
-      {
-        property: PropertyConstants.ComponentGroup,
-        values: this.defaultComponentGroups,
-      },
-    ];
-    return defaultBodyFilters;
-  }
-
-  /**
    * Get all manufacturers
    */
-  async getAllManufacturers() {
-    return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.ManufacturerName, this.getDefaultBodyFilters()),
-      true
+  async getAllManufacturers(disciplines: string[]): Promise<SearchFilterCategory[]> {
+    const disciplineFilter: ViewBodyFilter = {
+      property: PropertyConstants.TradeDisciplines,
+      values: disciplines,
+    };
+    return await this.getProductClassificationsItems(PropertyConstants.ComponentGroup, [disciplineFilter]).then(
+      async (result) => {
+        const componentGroups = result.filter((item: string) => !this.hiddenComponentGroups.includes(item));
+        const componentGroupsFilter: ViewBodyFilter = {
+          property: PropertyConstants.ComponentGroup,
+          values: componentGroups,
+        };
+        return this.convertToFilterCategory(
+          await this.getProductClassificationsItems(PropertyConstants.ManufacturerName, [componentGroupsFilter]),
+          true
+        );
+      }
     );
   }
 
   /**
    * get all disciplines
    */
-  async getAllDisciplines() {
-    return this.convertToFilterCategory(
-      await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines, this.getDefaultBodyFilters()),
-      true
-    );
+  async getAllDisciplines(): Promise<string[]> {
+    return await this.getProductClassificationsItems(PropertyConstants.TradeDisciplines);
   }
 
   /**
@@ -131,7 +136,7 @@ export class ContentDataService {
           disciplineOrManufacturer,
           filterValue
         )
-      ).filter((componentGroup) => this.defaultComponentGroups.includes(componentGroup)),
+      ).filter((componentGroup) => !this.hiddenComponentGroups.includes(componentGroup)),
       true
     );
   }

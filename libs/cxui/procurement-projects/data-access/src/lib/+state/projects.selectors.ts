@@ -9,8 +9,10 @@ const getMyDistributors = createSelector(getProjectsState, (state) => state.myDi
 const getApprovedDistributors = createSelector(getMyDistributors, (distributors) =>
   distributors.filter((distributor) => distributor.status === DistributorStatus.Approved)
 );
+const getBoms = createSelector(getProjectsState, (state) => state.boms);
 
-export const myProjectsQuery = {
+export const projectsQuery  = {
   getMyDistributors,
   getApprovedDistributors,
+  getBoms,
 };

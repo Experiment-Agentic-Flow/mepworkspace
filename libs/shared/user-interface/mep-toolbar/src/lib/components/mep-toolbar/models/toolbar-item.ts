@@ -20,6 +20,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   id?: string;
   url?: string;
   imageSrc?: string;
+  iconOnly?: boolean;
   itemClicked?: (e: any) => void;
 }
 

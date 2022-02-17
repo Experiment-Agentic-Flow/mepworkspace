@@ -60,11 +60,5 @@
     "previousSearchesLabel": "Frühere Suchanfragen",
     "drawingsLabel": "Zeichnungen",
     "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
-  },
-  "deleteConfirmation": {
-    "title": "Änderungen bestätigen",
-    "content": "Artikel endgültig löschen?",
-    "confirmButton": "Ja, löschen",
-    "cancelButton": "Abbrechen"
   }
 }
