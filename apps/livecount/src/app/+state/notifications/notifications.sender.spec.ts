@@ -3,19 +3,25 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
 describe('NotificationsSender', () => {
+  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService.cancelRun$ = new BehaviorSubject(false);
+    spyOnAllFunctions(activeCanvasService);
+
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -29,6 +35,10 @@ describe('NotificationsSender', () => {
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: ActiveCanvasService,
+          useValue: activeCanvasService,
+        },
         {
           provide: AnnotationQuantityProcessor,
           useValue: annotationQuantityProcessor,
@@ -75,6 +85,21 @@ describe('NotificationsSender', () => {
       sendMessage.calls.reset();
       selectedIdSubject.next('drawing-id3');
       expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('should send "cancelTakeoff" signalR message on cancel run if it is external', () => {
+      const cancelRunSubject = new BehaviorSubject(false);
+      activeCanvasService.cancelRun$ = cancelRunSubject;
+
+      notificationsSender.initialize(sendMessage);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      cancelRunSubject.next(true);
+
+      expect(sendMessage).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        actionParams: {},
+      });
     });
 
     describe('updateTakeoffData', () => {
