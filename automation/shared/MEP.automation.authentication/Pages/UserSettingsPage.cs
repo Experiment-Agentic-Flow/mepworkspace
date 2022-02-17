@@ -12,7 +12,7 @@ namespace MEP.automation.authentication.Pages
     }
 
     private IWebDriver Driver { get; }
-
+    
     private IWebElement userSettings => Driver.FindElement(By.Id("userSettings"));
     private IWebElement signOutButton => Driver.FindElement(By.Id("signOut"));
     private IReadOnlyCollection<IWebElement> signOutPromptSignoutButton => Driver.FindElements(By.CssSelector(".dx-button-content"));
