@@ -23,7 +23,7 @@ import {
   PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -46,6 +46,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     public canvasManager: CanvasManager,
     private stateService: StateService,
     private translocoService: TranslocoService,
+    private activeCanvasService: ActiveCanvasService,
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -158,7 +159,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.changeToolProperties(selectedStyle)
       });
 
-    this.canvasManager.isCrosshairModeEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
+    this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
       this.isCrosshairEnabled = status;
     });
   }

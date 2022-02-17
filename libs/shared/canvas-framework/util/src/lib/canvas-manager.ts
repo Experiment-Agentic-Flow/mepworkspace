@@ -74,8 +74,7 @@ import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
-  isCrosshairModeEnabled$ = this.activeCanvasService.isCrossHairEnabled$;
-  
+    
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -1602,7 +1601,7 @@ export class CanvasManager {
   }
 
   toggleCrosshair(showCrosshair: boolean) {
-    this.activeCanvasService.setCrosshairStatus(showCrosshair);
+    this.activeCanvasService.toggleCrosshair(showCrosshair);
   }
  
   getCurrentRun() {
