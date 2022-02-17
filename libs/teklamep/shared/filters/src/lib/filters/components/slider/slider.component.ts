@@ -15,7 +15,7 @@ import ArrayStore from 'devextreme/data/array_store';
 export class SliderComponent implements OnInit {
   @Input() set data(value: Array<SliderFilterItem>) {
     this.assignDataSource(value);
-    if (value && value.length != 0) {
+    if (value && value.length !== 0) {
       this.showLoadingScreen = false;
     } else {
       this.showLoadingScreen = true;
@@ -35,7 +35,7 @@ export class SliderComponent implements OnInit {
   currentLowValue: any;
   currentHighValue: any;
 
-  showLoadingScreen: boolean = true;
+  showLoadingScreen = true;
 
   constructor() {}
 
@@ -75,7 +75,7 @@ export class SliderComponent implements OnInit {
 
   private assignDataSource(values: Array<SliderFilterItem>) {
     if(values && values.length > 0){
-      values.sort((a,b)=> +a.value - +b.value);
+      values.sort((a,b) => +a.value - +b.value);
       this.lowestValue = this.currentLowValue = values[0].value;
       this.highestValue = this.currentHighValue = values[values.length - 1].value;
 
@@ -87,7 +87,7 @@ export class SliderComponent implements OnInit {
       });
     }
 
-    this.filterDisabled = values ? values.length <=1 : true;
+    this.filterDisabled = values ? values.length <= 1 : true;
     this.showLoadingScreen = false;
   }
 }
