@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
-import { StateService } from './../application-services/state.service';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
+import { StateService } from './../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
