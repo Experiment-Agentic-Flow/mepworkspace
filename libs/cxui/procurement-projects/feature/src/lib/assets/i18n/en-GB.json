@@ -10,7 +10,13 @@
     "suppliers": "Suppliers",
     "distributorsGrid": {
       "name": "Supplier",
-      "accountId": "Account ID"
+      "accountId": "Account ID",
+      "deleteEnabledTooltip":"Delete Supplier",
+      "deleteDisabledTooltip":"To delete a supplier, select a row first",
+      "deleteDialogTitleText":"Delete Supplier?",
+      "deleteDialogMessageText":"This will remove this supplier from this project.",
+      "deleteCancelButton":"Cancel",
+      "deleteYesButton":"Yes, Delete"
     },
     "bomListGrid": {
       "bomName": "BOM Name",

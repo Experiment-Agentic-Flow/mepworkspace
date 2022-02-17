@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { CxuiProjectsFacade } from '@hcworkspace/cxui/procurement-projects/data-access';

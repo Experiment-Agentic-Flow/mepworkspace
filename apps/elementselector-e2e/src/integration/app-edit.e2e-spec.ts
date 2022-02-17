@@ -60,20 +60,19 @@ describe('Element Selector Edit', () => {
       }
     });
 
-    //TO_DO: uncomment when fixed
-    // it('Test that OK button should be disabled untill selection has changed', async () => {
-    //   expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
+    it('Test that OK button should be disabled untill selection has changed', async () => {
+      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
-    //   const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
+      const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
 
-    //   await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
+      await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
-    //   await selectablePropertiesById.click();
-    //   await browser.driver.sleep(defaultTime);
-    //   await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
+      await selectablePropertiesById.click();
+      await browser.driver.sleep(defaultTime);
+      await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
 
-    //   expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
-    // });
+      expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
+    });
 
     it('Test that switching fitting type should reset the properties', async () => {
       await browserWaitHelper.waitForElementToBeClickable(page.getFittingsFilter());
@@ -156,20 +155,19 @@ describe('Element Selector Edit', () => {
       }
     });
 
-    //TO_DO: uncomment when fixed
-    // it('Test that OK button should be disabled untill selection has changed', async () => {
-    //   expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
+    it('Test that OK button should be disabled untill selection has changed', async () => {
+      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
-    //   const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
+      const selectablePropertiesById = page.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(1);
 
-    //   await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
+      await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
-    //   await selectablePropertiesById.click();
-    //   await browser.driver.sleep(defaultTime);
-    //   await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
+      await selectablePropertiesById.click();
+      await browser.driver.sleep(defaultTime);
+      await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
 
-    //   expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
-    // });
+      expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
+    });
 
     it('Test that properties reset when changing the productline', async () => {
       const productLine = page.getManufacturer(3);
@@ -192,11 +190,11 @@ describe('Element Selector Edit', () => {
     using
       .cases(
         [fittingsOpenMode, wrongTrimbleId],
-     //   [fittingsOpenMode, pipeTrimbleId],  //TO_DO:uncomment when fixed
+        [fittingsOpenMode, pipeTrimbleId],
         [fittingsOpenMode, valveTrimbleId],
         [fittingsOpenMode, pumpTrimbleId],
         [flowpathsOpenMode, wrongTrimbleId],
-    //    [flowpathsOpenMode, fittingTrimbleId],  //TO_DO:uncomment when fixed
+        [flowpathsOpenMode, fittingTrimbleId],
         [flowpathsOpenMode, valveTrimbleId],
         [flowpathsOpenMode, pumpTrimbleId]
       )
