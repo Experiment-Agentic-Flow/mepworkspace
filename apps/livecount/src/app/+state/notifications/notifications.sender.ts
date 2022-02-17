@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -14,6 +15,7 @@ export class NotificationsSender implements OnDestroy {
   private unsubscribe = new Subject();
 
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade
@@ -40,6 +42,15 @@ export class NotificationsSender implements OnDestroy {
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId },
       });
+    });
+
+    this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe((isExternal) => {
+      if (isExternal) {
+        sendMessageCallback({
+          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+          actionParams: {},
+        });
+      }
     });
   }
 
