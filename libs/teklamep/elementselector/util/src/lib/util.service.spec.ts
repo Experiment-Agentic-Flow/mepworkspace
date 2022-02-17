@@ -280,7 +280,9 @@ describe('UtilsService', () => {
     .it('getValidComponent null Manufacturer', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
+        cold('(a|)', { a: { name: 'Steel' } })
+      );
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
     });
 
@@ -289,7 +291,27 @@ describe('UtilsService', () => {
     .it('getValidComponent error ProductLine', (editComponent) => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
       spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('#'));
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
+        cold('(a|)', { a: { name: 'Steel' } })
+      );
       expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
     });
+
+  [
+    {
+      openMode: OpenMode.ForFlowpaths,
+      editComponent: UtilServiceMocks.pipeComponentTopazV3,
+      expectedResult: UtilServiceMocks.pipeComponentTopazV3,
+    },
+    { openMode: OpenMode.ForFittings, editComponent: UtilServiceMocks.pipeComponentTopazV3, expectedResult: null },
+    { openMode: 'wrongOpenMode', editComponent: UtilServiceMocks.pipeComponentTopazV3, expectedResult: null },
+  ].forEach((testCase) =>
+    it('getValidComponentTopazV3', () => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(testCase.openMode);
+
+      expect(utilService.getValidEditComponentTopazV3(testCase.editComponent)).toBeObservable(
+        hot('(a|)', { a: testCase.expectedResult })
+      );
+    })
+  );
 });
