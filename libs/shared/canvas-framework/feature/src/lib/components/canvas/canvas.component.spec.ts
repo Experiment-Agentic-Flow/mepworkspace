@@ -14,10 +14,10 @@ import {
   PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
@@ -64,6 +64,9 @@ describe('CanvasComponent', () => {
 
   let spyResult: any;
 
+  let activeCanvasService: ActiveCanvasService;
+
+
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
     @Input() target;
@@ -86,8 +89,11 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
+    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService.isCrossHairEnabled$ = of(false);
+    spyOnAllFunctions(activeCanvasService);
+
     canvasManager = MockService(CanvasManager);
-    canvasManager.isCrosshairModeEnabled$ = of(false);
     spyOnAllFunctions(canvasManager);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
@@ -100,11 +106,13 @@ describe('CanvasComponent', () => {
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
       ],
     }).compileComponents();
   });
@@ -934,8 +942,8 @@ describe('CanvasComponent', () => {
     [false, true]
       .forEach((status) =>
         it(`should set crossModeEnabled ${status}`, () => {
-          const canvasManager = TestBed.inject(CanvasManager);
-          canvasManager.isCrosshairModeEnabled$ = of(status);
+          const activeCanvasService = TestBed.inject(ActiveCanvasService);
+          activeCanvasService.isCrossHairEnabled$ = of(status);
           component.ngOnInit();
           expect(component.isCrosshairEnabled).toBe(status);
         })

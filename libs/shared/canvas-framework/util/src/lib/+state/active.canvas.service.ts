@@ -26,10 +26,10 @@ export class ActiveCanvasService {
     return this.secondarySearchAreaInProgressSubject.getValue();
   }
 
-  private crossHairSubject = new BehaviorSubject<boolean>(false);
-  isCrossHairEnabled$ = this.crossHairSubject.asObservable();
-  public get isCrossHairActive(): boolean {
-    return this.crossHairSubject.getValue();
+  private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
+  isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
+  public get isCrossHairEnabled(): boolean {
+    return this.isCrossHairEnabledSubject.getValue();
   }
 
   setAnnotationMode(mode: MODES) {
@@ -48,9 +48,8 @@ export class ActiveCanvasService {
     this.pointTextSubject.next(state);
   }
 
-  setCrosshairStatus(state: boolean) {
-    ActiveCanvas.isCrosshairMode = state;
-    this.crossHairSubject.next(state);
+  toggleCrosshair(state: boolean) {
+    this.isCrossHairEnabledSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {
