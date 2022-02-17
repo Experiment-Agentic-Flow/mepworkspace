@@ -37,13 +37,13 @@ describe('CanvasComponent', () => {
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
       reRenderOnLangChange: false,
     },
-    getActiveLang() {},
+    getActiveLang() { },
     langChanges$: of(),
   };
 
@@ -87,6 +87,7 @@ describe('CanvasComponent', () => {
     annotationReverter.annotationsReverted$ = NEVER;
 
     canvasManager = MockService(CanvasManager);
+    canvasManager.isCrosshairModeEnabled$ = of(false);
     spyOnAllFunctions(canvasManager);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
@@ -904,7 +905,7 @@ describe('CanvasComponent', () => {
 
   it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+    stateService.selectedOrDefaultStyle$ = of(<any>{ id: 'test' });
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -919,7 +920,42 @@ describe('CanvasComponent', () => {
     fixture.detectChanges();
     expect(component.options.showAdderAndElevation).toBeTruthy();
   });
-  
+
+  it('should get showPointText from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showPointText$ = of(PointTexts.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+  });
+
+  describe('crosshairMode', () => {
+    [false, true]
+      .forEach((status) =>
+        it(`should set crossModeEnabled ${status}`, () => {
+          const canvasManager = TestBed.inject(CanvasManager);
+          canvasManager.isCrosshairModeEnabled$ = of(status);
+          component.ngOnInit();
+          expect(component.isCrosshairEnabled).toBe(status);
+        })
+      );
+
+    [
+      { 'offsetX': 10, 'offsetY': 20 },
+      { 'offsetX': 250, 'offsetY': 500 }
+    ]
+      .forEach((value) =>
+        it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
+          const eventArgs = { ...value };
+          component.onMouseMove(eventArgs);
+          expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
+          expect(component.crosshairTop).toEqual(value.offsetY + 'px');
+        })
+      );
+
+  })
+
   it('should get showPointText from stateService and set value to options object', () => {
     const stateService = TestBed.inject(StateService);
     stateService.showPointText$ = of(PointTexts.showAlways);

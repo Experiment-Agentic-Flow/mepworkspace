@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { MODES } from '../config/constants';
+import Constants, { MODES } from '../config/constants';
+import ActiveCanvas from './active-canvas';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,7 @@ export class ActiveCanvasService {
 
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
-  
+
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
   public get isReviewOnDrawingInProgress(): boolean {
@@ -23,6 +24,12 @@ export class ActiveCanvasService {
   private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
   public get isSecondarySearchAreaInProgress(): boolean {
     return this.secondarySearchAreaInProgressSubject.getValue();
+  }
+
+  private crossHairSubject = new BehaviorSubject<boolean>(false);
+  isCrossHairEnabled$ = this.crossHairSubject.asObservable();
+  public get isCrossHairActive(): boolean {
+    return this.crossHairSubject.getValue();
   }
 
   setAnnotationMode(mode: MODES) {
@@ -37,8 +44,13 @@ export class ActiveCanvasService {
     this.polarModeSubject.next(state);
   }
 
-  setPointText(state:boolean){
+  setPointText(state: boolean) {
     this.pointTextSubject.next(state);
+  }
+
+  setCrosshairStatus(state: boolean) {
+    ActiveCanvas.isCrosshairMode = state;
+    this.crossHairSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {
