@@ -19,8 +19,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
+import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -62,7 +62,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       message: this.translocoService.translate('workBreakdownStructure.workBreakdownValidations.alreadyExists'),
       ignoreEmptyValue: true,
       reevaluate: true,
-      validationCallback: (options: { data?: any; value: string }) => this.validateExistingWbs(options),
+      validationCallback: (options: ValidationCallbackData) => this.validateExistingWbs(options),
     }),
   ];
 
@@ -362,8 +362,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  validateExistingWbs(options: { data?: any; value: string }) {
-    const nodeName = options.value;
+  validateExistingWbs(options: ValidationCallbackData) {
+    const nodeName: string = <string> options.value;
     const treeId = options.data.treeId;
 
     const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();
