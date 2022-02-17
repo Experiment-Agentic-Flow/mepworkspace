@@ -1,0 +1,151 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+import { LengthCountAssemblyComponent } from './length-count-assembly.component';
+
+describe('LengthCountAssemblyComponent', () => {
+  let component: LengthCountAssemblyComponent;
+  let fixture: ComponentFixture<LengthCountAssemblyComponent>;
+
+  const formBuilder: FormBuilder = new FormBuilder();
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [LengthCountAssemblyComponent],
+      providers: [
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('length field should have errors when the value is greater than 999999999999999', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+    component.length.setValue(99999999999999999999999);
+
+    expect(component.length.errors).not.toBeNull();
+  });
+
+  it('length field should have errors when the value is less than -999999999999999', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+    component.length.setValue(-99999999999999999999999);
+
+    expect(component.length.errors).not.toBeNull();
+  });
+
+  it('should show a translated range validation error message when length entered is not in range', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('sharedUi.lengthCountAssembly.lengthValidationRangeMessage', undefined, 'en')
+      .and.returnValue('translated-lengthValidationRangeMessage');
+    component.lengthCountForm.get('length').markAsTouched();
+    component.length.setValue(-99999999999999999999999);
+    fixture.detectChanges();
+
+    const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
+
+    expect(lengthErrorDiv.innerText).toContain('translated-lengthValidationRangeMessage');
+  });
+
+  it('should show a translated zero validation error message when length entered is zero', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('sharedUi.lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
+      .and.returnValue('translated-lengthZeroValidationMessage');
+    component.lengthCountForm.get('length').markAsTouched();
+    component.length.setValue(0);
+    fixture.detectChanges();
+
+    const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
+
+    expect(lengthErrorDiv.innerText).toContain('translated-lengthZeroValidationMessage');
+  });
+
+  it('count field should have errors when the value is greater than 999999999999999', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+    component.count.setValue(99999999999999999999999);
+
+    expect(component.count.errors).not.toBeNull();
+  });
+
+  it('count field should have errors when the value is less than -999999999999999', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+    component.count.setValue(-99999999999999999999999);
+
+    expect(component.count.errors).not.toBeNull();
+  });
+
+  it('should show a translated range validation error message when count entered is not in range', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('sharedUi.lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
+      .and.returnValue('translated-countValidationRangeMessage');
+    component.lengthCountForm.get('count').markAsTouched();
+    component.count.setValue(-99999999999999999999999);
+    fixture.detectChanges();
+
+    const countErrorDiv = fixture.debugElement.query(By.css('#countValidationError')).nativeElement as HTMLElement;
+
+    expect(countErrorDiv.innerText).toContain('translated-countValidationRangeMessage');
+  });
+
+  it('should show a translated zero validation error message when count entered is zero', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('sharedUi.lengthCountAssembly.countZeroValidationMessage', undefined, 'en')
+      .and.returnValue('translated-countZeroValidationMessage');
+    component.lengthCountForm.get('count').markAsTouched();
+    component.count.setValue(0);
+    fixture.detectChanges();
+
+    const countErrorDiv = fixture.debugElement.query(By.css('#countValidationError')).nativeElement as HTMLElement;
+
+    expect(countErrorDiv.innerText).toContain('translated-countZeroValidationMessage');
+  });
+
+  it('should return undefined if the form does not have a length key', () => {
+    component.lengthCountForm = formBuilder.group({});
+
+    expect(component.length).toEqual(undefined);
+  });
+
+  it('should return undefined if the form does not have a count key', () => {
+    component.lengthCountForm = formBuilder.group({});
+
+    expect(component.count).toEqual(undefined);
+  });
+});

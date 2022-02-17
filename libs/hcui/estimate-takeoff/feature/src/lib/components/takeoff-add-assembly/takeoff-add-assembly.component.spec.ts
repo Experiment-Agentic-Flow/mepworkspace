@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -14,6 +14,7 @@ import { of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 describe('TakeoffAddAssemblyComponent', () => {
   let component: TakeoffAddAssemblyComponent;
@@ -38,6 +39,8 @@ describe('TakeoffAddAssemblyComponent', () => {
     isManageWbsSliderOpened$: of(false),
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
+    userId$: of(undefined),
+    selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     toggleManageWbsSlider() {}
   });
 
@@ -54,6 +57,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         MockComponent(ManageExtendedWbsComponent),
         MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(LengthCountAssemblyComponent)
        ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -298,4 +302,35 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(descriptionControlStub.setValue).toHaveBeenCalled();
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
   })
+
+  it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureServerSideCalculations$=of(true);
+    stateService.currencySymbol$ = of('currencySymbol');
+    stateService.userId$=of('userId');
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isServerSideCalculationsEnabled).toEqual(true);
+    expect(component.currencySymbol).toEqual('currencySymbol');
+    expect(component.userId).toEqual('userId');
+  });
+
+  [
+    { isImperial: true, measurement: MeasurementSystem.UsScale },
+    { isImperial: false, measurement: MeasurementSystem.MetricScale },
+  ].forEach((testCase) => {
+    it(`should set isImperialMeasurement to ${testCase.isImperial} when selectedEstimateMeasurement is ${testCase.measurement}`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateMeasurementSystem$ = of(testCase.measurement);
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isImperialMeasurement).toEqual(testCase.isImperial);
+    });
+  });
 });

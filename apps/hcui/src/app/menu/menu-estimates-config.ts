@@ -3,12 +3,12 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 @Injectable({
   providedIn: 'root',
@@ -21,22 +21,21 @@ export class MenuEstimatesConfig {
     private menuDefinition: MenuDefinition,
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private licenseFacade: LicenseFacade,
     private hideSystemsService: HideSystemsService,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private myDistributorsMenuService: MyDistributorsMenuService
   ) {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.getMenuItems();
   }
 
   private getMenuItems() {
-    const drawingsLink$ = combineLatest([
-      this.estimateFacade.selectedEstimate$,
-    ]).pipe(
+    const drawingsLink$ = combineLatest([this.estimateFacade.selectedEstimate$]).pipe(
       map(([estimate]) => {
         const entry = [];
 
-        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        const isEstimateNoPhysicalDrawings =
+          estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
         if (isEstimateNoPhysicalDrawings || estimate?.version === 2) {
           entry.push(this.menuDefinition.drawings());
         }
@@ -90,12 +89,6 @@ export class MenuEstimatesConfig {
 
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
-    const distributorManagement$ = this.licenseFacade.featureDistributorManagement$.pipe(
-      map((featureDistributorManagement) => {
-        return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
-      })
-    );
-
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       drawingsLink$,
@@ -103,7 +96,7 @@ export class MenuEstimatesConfig {
       takeOffLink$,
       closeoutLink$,
       attachmentsLink$,
-      distributorManagement$,
+      this.myDistributorsMenuService.distributorManagement$,
     ]).pipe(
       map(([estimates, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(

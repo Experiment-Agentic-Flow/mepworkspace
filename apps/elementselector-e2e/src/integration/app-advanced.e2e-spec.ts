@@ -117,40 +117,6 @@ describe('Element Selector Advanced', async () => {
     expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateFocused);
   });
 
-  it('Test error messages', async () => {
-    const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
-
-    await fittingsFilter.click();
-    await browser.driver.sleep(defaultTime);
-
-    const selectSecondItem = page.getItem(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
-
-    await selectSecondItem.click();
-    await browser.driver.sleep(defaultTime);
-
-    const selectFirstManufacturer = page.getManufacturer(0);
-    await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
-
-    await selectFirstManufacturer.click();
-    await browser.driver.sleep(defaultTime);
-
-    const selectThirdManufacturer = page.getManufacturer(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
-
-    await selectThirdManufacturer.click();
-    await browser.driver.sleep(defaultTime);
-
-    expect(page.getErrorMessage().getText()).toEqual(
-      'The selected content isn’t available. Please try a different selection.'
-    );
-    const emptyMessages = page.getEmptyMessages();
-    for (let i = 0; i < (await emptyMessages.count()); i++) {
-      expect(await emptyMessages.get(i).getText()).toEqual('No data to display');
-    }
-  });
-
   // DROPDOWNS
   it('Test initial state of dropdowns', async () => {
     expect(await page.getDisciplineFilter().getAttribute(classAttribute)).not.toContain(stateDisabled);
