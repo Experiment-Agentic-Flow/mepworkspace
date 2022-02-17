@@ -5,9 +5,7 @@ using MEP.automation.company.Helper;
 using MEP.automation.project.Helper;
 using OpenQA.Selenium;
 using Shouldly;
-using System;
 using TechTalk.SpecFlow;
-using Xunit;
 using CompanyData = hcui_e2e.TestData.Company;
 
 namespace hcui_e2e.Steps.Logon
@@ -119,7 +117,7 @@ namespace hcui_e2e.Steps.Logon
      {
         //_companyHelper.SelectCompany(companyName);
      }
-        
+
     [Then(@"Estimator is redirected to projects page")]
     public void ThenEstimatorIsRedirectedToProjectsPage()
     {
@@ -144,19 +142,6 @@ namespace hcui_e2e.Steps.Logon
     {
       string URL = _projectHelper.GetUrl();
       URL.ShouldBe("https://dev-hcui.trimbleplatform.ninja/projects");
-    }
-
-    [When(@"Estimator click signout in prompt dialog")]
-    public void WhenEstimatorClickSignoutInPromptDialog()
-    {
-      _userSettingsHelper.ClickSignOutInSignoutPrompt();
-    }
-
-    [Then(@"Estimator is redirected to login page")]
-    public void ThenEstimatorIsRedirectedToLoginPage()
-    {
-      string URL = _logonHelper.GetUrl();
-      URL.Contains("https://stage.id.trimblecloud.com/");
     }
 
   }
