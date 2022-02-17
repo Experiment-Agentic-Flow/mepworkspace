@@ -41,7 +41,7 @@ describe('SliderComponent', () => {
     });
 
     it('initialize filter data', () => {
-      let filterDataMock = {
+      const filterDataMock = {
         data: [],
         label: 'TEST'
       }
@@ -92,7 +92,7 @@ describe('SliderComponent', () => {
       ]
     )
     .it('assign data source', (values, filtersDisabled ) => {
-      let initialDataSource = component.dataSource;
+      const initialDataSource = component.dataSource;
 
       (component as any).assignDataSource(values);
 
@@ -102,7 +102,7 @@ describe('SliderComponent', () => {
     })
 
     it('assign data source invalid', () => {
-      let initialDataSource = component.dataSource;
+      const initialDataSource = component.dataSource;
       (component as any).assignDataSource(undefined);
 
       expect(component.dataSource).toEqual(initialDataSource);
