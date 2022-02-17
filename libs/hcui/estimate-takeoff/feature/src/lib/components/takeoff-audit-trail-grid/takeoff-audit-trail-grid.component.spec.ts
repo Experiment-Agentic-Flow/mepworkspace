@@ -60,7 +60,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
-      isLengthCountAssembliesEnabled$: of(),
+      isQuantityColumnEnabled: of(),
       get currencySymbol$() {
         return of('US');
       },
@@ -707,7 +707,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it('should not allow quantity to be edited when isLengthCountAssemblies feature is enabled and there are no values', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.isLengthCountAssembliesEnabled$ = of(true);
+        stateService.isQuantityColumnEnabled$ = of(true);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1497,32 +1497,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('isLengthCountAssembliesEnabled$', () => {
-    it('should set isLengthCountAssembliesEnabled to true when isLengthCountAssemblies feature enabled', () => {
+  describe('isQuantityColumnEnabled$', () => {
+    it('should set isQuantityColumnEnabled to true when isLengthCountAssemblies feature enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       fixture.detectChanges();
 
-      expect(component.isLengthCountAssembliesEnabled).toBeTruthy();
+      expect(component.isQuantityColumnEnabled).toBeTruthy();
     });
 
-    it('should set isLengthCountAssembliesEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
+    it('should set isQuantityColumnEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       fixture.detectChanges();
 
-      expect(component.isLengthCountAssembliesEnabled).toBeFalsy();
+      expect(component.isQuantityColumnEnabled).toBeFalsy();
     });
 
-    it('should hide `count` and `length` and display `quantity` column when isLengthCountAssembliesEnabled$ is false', () => {
+    it('should hide `count` and `length` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1537,9 +1537,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', true);
     });
 
-    it('should display the `count` and `length` and hide `quantity` column when isLengthCountAssembliesEnabled$ is true', () => {
+    it('should display the `count` and `length` and hide `quantity` column when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1554,9 +1554,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', false);
     });
 
-    it('should hide `count` and `length` and display `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is false', () => {
+    it('should hide `count` and `length` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1571,9 +1571,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', true);
     });
 
-    it('should display the `count` and `length` and hide `quantity` field in column chooser when isLengthCountAssembliesEnabled$ is true', () => {
+    it('should display the `count` and `length` and hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
