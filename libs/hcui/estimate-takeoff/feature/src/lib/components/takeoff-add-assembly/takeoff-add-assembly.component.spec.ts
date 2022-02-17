@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
@@ -15,6 +15,9 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { AssemblyLengthCountDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
+import { By } from '@angular/platform-browser';
+import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 
 describe('TakeoffAddAssemblyComponent', () => {
   let component: TakeoffAddAssemblyComponent;
@@ -46,7 +49,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
         TakeoffAddAssemblyComponent,
         SliderPanelComponent,
@@ -57,7 +60,9 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         MockComponent(ManageExtendedWbsComponent),
         MockComponent(WbsExtendedSelectionComponent),
-        MockComponent(LengthCountAssemblyComponent)
+        MockComponent(LengthCountAssemblyComponent),
+        MockComponent(AssemblyLengthCountDetailsComponent),
+        MockComponent(PriceAndLaborComponent)
        ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -331,6 +336,43 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       expect(component.isImperialMeasurement).toEqual(testCase.isImperial);
+    });
+  });
+
+  describe('Assembly details', () => {
+    it('should show assembly details section', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        isAssembly: true,
+        children: <any>[
+          {
+            id: '1',
+          },
+        ],
+      });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const assemblyLengthCountDetailsComponent = fixture.debugElement
+        .query(By.directive(AssemblyLengthCountDetailsComponent))
+        .injector.get(AssemblyLengthCountDetailsComponent);
+
+      expect(assemblyLengthCountDetailsComponent).not.toBeNull();
+      expect(assemblyLengthCountDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
+    });
+
+    it('should delete the assembly item in state when the delete assembly item is clicked', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
+      const subject = TestBed.createComponent(TakeoffAddAssemblyComponent).componentInstance;
+
+      const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
+      subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+
+      expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
     });
   });
 });
