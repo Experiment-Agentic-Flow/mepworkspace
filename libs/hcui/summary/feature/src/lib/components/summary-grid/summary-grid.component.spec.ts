@@ -1346,12 +1346,12 @@ describe('SummaryGridComponent', () => {
     });
 
     [
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: false },
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: true },
       { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
       { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: true },
       { region: ContentViewType.UK, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: true },
       { region: ContentViewType.Swiss, isSupplierPricingEnabled: false, expected: true },
       { region: ContentViewType.Swiss, isSupplierPricingEnabled: true, expected: true },
     ].forEach((testCase) =>
@@ -1535,17 +1535,17 @@ describe('SummaryGridComponent', () => {
       sendQuoteToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[1];
     });
 
-    it('should hide send for quote button if no row selected from the grid', () => {
+    it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
-      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
 
-    it('should not hide send for quote button if there is a row selected in the grid', () => {
+    it('should not disable send for quote button if there is a row selected in the grid', () => {
       let emit: boolean;
-      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);

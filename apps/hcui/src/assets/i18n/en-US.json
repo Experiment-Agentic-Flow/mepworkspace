@@ -169,7 +169,7 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No supplier",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote",
+      "sendForQuote": "Send for Quote",
       "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
@@ -254,7 +254,8 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No supplier",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote",
+      "sendForQuote": "Send for Quote",
+      "sendForQuoteDisabled": "To send for quote, select an item(s) first",
       "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
@@ -767,7 +768,8 @@
       "selectSizePlaceholder": "Select size",
       "successReplace": "Successfully replaced item(s)",
       "failedReplace": "Failed to replace item(s)",
-      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail"
+      "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
+      "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced."
     },
     "footer": {
       "nextSummary": "Next: Summary"

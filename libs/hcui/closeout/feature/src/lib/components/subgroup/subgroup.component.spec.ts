@@ -5,6 +5,7 @@ import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
 
 describe('SubgroupComponent', () => {
   let component: SubgroupComponent;
@@ -25,7 +26,12 @@ describe('SubgroupComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports:[ DevextremeTestDoublesModule, HcuiSharedUiModule, FormsModule, TranslocoTestingModule ],
+      imports:[ 
+        DevextremeTestDoublesModule, 
+        MockModule(HcuiSharedUiModule), 
+        FormsModule, 
+        TranslocoTestingModule 
+      ],
       declarations: [ SubgroupComponent ]
     })
     .compileComponents();

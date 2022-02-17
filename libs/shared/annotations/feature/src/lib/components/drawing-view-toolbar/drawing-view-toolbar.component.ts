@@ -14,6 +14,7 @@ export class DrawingViewToolbarComponent implements OnInit {
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
   @Input() isInDrawingCompareMode = false;
+  @Input() keybindings;
   
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
