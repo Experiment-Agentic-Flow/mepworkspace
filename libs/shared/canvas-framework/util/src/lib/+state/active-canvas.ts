@@ -65,6 +65,7 @@ export default class ActiveCanvas {
   static isIsoMode = false;
   static polarMode = false;
   static detached = false;
+  static isCrosshairMode = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
   static uomList: any = null;

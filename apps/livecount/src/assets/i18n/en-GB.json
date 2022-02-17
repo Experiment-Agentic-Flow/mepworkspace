@@ -96,7 +96,9 @@
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
-      "searchResults": "Search Results"
+      "searchResults": "Search Results",
+      "activateCrosshair": "Activate Crosshair Mode",
+      "deactivateCrosshair": "Deactivate Crosshair Mode"
     },
     "drawingScale": {
       "noScale": "No Scale",

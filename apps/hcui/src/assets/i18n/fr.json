@@ -850,7 +850,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
-      "searchResults": "Résultats de recherche"
+      "searchResults": "Résultats de recherche",
+      "activateCrosshair": "Afficher les pointeurs",
+      "deactivateCrosshair": "Masquer les pointeurs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
