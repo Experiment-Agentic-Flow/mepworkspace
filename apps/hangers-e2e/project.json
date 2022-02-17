@@ -6,7 +6,7 @@
     "e2e": {
       "executor": "@angular-devkit/build-angular:protractor",
       "options": {
-        "protractorConfig": "apps/hangers-e2e/protractor.conf.js",
+        "protractorConfig": "apps/hangers-e2e/protractor-local.conf.js",
         "devServerTarget": "hangers:serve"
       },
       "configurations": {

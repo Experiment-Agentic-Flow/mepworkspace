@@ -33,8 +33,12 @@ export class AnnotationQuantityProcessor {
         if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
           addCountedLength = false;
         }
+        if (addCountedLength && annotations[1].isIsometric) {
+          totalLength = annotations[1].length;
+          countedLength = annotations[1].length;
+        }
 
-        if (addCountedLength && thisObject.counted === true) {
+        if (addCountedLength && thisObject.counted === true && !annotations[1].isIsometric) {
           totalLength += thisObject.length;
           countedLength += thisObject.length;
         }

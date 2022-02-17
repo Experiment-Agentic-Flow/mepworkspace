@@ -231,7 +231,11 @@ export class ElementSelectorEffects {
         this.dataService = UserConfig.UseTopazV3 ? this.contentService : this.dataServiceMsds;
         return this.dataService.getProductById(action.id).pipe(
           // based on edited component properties, we make additional request to validate this component
-          mergeMap((result) => (UserConfig.UseTopazV3 ? of(result) : this.utilService.getValidEditComponent(result))),
+          mergeMap((result) =>
+            UserConfig.UseTopazV3
+              ? this.utilService.getValidEditComponentTopazV3(result)
+              : this.utilService.getValidEditComponent(result)
+          ),
           map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({

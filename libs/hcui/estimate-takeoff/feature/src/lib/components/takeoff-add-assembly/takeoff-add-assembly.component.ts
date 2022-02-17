@@ -8,6 +8,7 @@ import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAddItemComponentReadyEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -23,9 +24,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   addAssemblyForm: FormGroup;
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
+  isImperialMeasurement: boolean;
   isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
+  userId: string = undefined;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -56,11 +59,16 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     );
     this.addAssemblyForm.addControl('workBreakdowns', new FormGroup({}));
 
-    combineLatest([this.stateService.featureServerSideCalculations$, this.stateService.currencySymbol$])
+    combineLatest([
+      this.stateService.featureServerSideCalculations$,
+      this.stateService.currencySymbol$,
+      this.stateService.userId$,
+    ])
       .pipe(take(1))
-      .subscribe(([serverCalcsEnabled, currencySymbol]) => {
+      .subscribe(([serverCalcsEnabled, currencySymbol, userId]) => {
         this.isServerSideCalculationsEnabled = serverCalcsEnabled;
         this.currencySymbol = currencySymbol;
+        this.userId = userId;
       });
 
     this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
@@ -100,6 +108,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
           estimateLineItem: lineItem,
         });
       });
+
+      this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
+        this.isImperialMeasurement = (measurementSystem === MeasurementSystem.UsScale) ? true : false;
+      });
   }
 
   onAssemblyDescriptionEndEdit() {
@@ -125,7 +137,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
     this.stateService.toggleManageWbsSlider(true);
   }
-  
+
   ngOnDestroy() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
