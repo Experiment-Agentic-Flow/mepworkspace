@@ -63,8 +63,8 @@ export class DrawingListComponent implements OnInit, OnDestroy {
         data: this.drawingModels,
       }),
       sort: [
-        { getter: "isConverting", desc: false },
-        { getter: "order", desc: false }
+        { selector: "isConverting", desc: false },
+        { selector: "order", desc: false }
       ],
       paginate: false
     });
