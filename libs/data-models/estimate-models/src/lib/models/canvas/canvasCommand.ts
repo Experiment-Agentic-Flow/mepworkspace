@@ -26,6 +26,7 @@ export interface CanvasCommand {
   instructions?: string;
   executeImmediately?: boolean;
   blocking?: boolean;
+  invisible?: boolean;
 }
 
 export interface CanvasCommandRequest {
@@ -117,7 +118,9 @@ export enum COMMAND {
   drawReviewResults = "drawReviewResults",  
   drawSearchResults = "drawSearchResults",
   updateIsoLength = 'updateIsoLength',
-  toggleDebugTools = 'toggleDebugTools'
+  toggleDebugTools = 'toggleDebugTools',
+  toggleDisconnect = 'toggleDisconnect',
+  toggleUncounted = 'toggleUncounted'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -136,7 +139,9 @@ export enum KEY_BINDING_ACTION {
   setElevation = 'setElevation',
   undo = 'undo',
   copy = 'copy',
-  paste = 'paste'
+  paste = 'paste',
+  copyAnnotations = 'copyAnnotations',
+  pasteAnnotations = 'pasteAnnotations'
 }
 
 export enum CANVAS_CALLBACK {
@@ -179,6 +184,7 @@ export enum CANVAS_CALLBACK {
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
+  undoCallback = 'undoCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
