@@ -76,6 +76,10 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
+  private pasteInProgress = false;
+  private copyInProgress = false;
+  private undoInProgress = false;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -1982,5 +1986,82 @@ export class CanvasManager {
 
   toggleDebugTools() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+  }
+
+  changeState(state: any) {
+    switch (state) {
+      case 'copy':
+        this.copyAnnotations();
+        break;
+      case 'paste':
+        this.pasteAnnotations();
+        break;
+      case 'undo':
+        this.undo();
+        break;
+      default:
+    }
+  }
+
+  private copyAnnotations() {
+    if (this.copyInProgress) {
+      return;
+    }
+
+    this.copyInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.copyInProgress = false;
+    }, 500);
+  }
+
+  private pasteAnnotations() {
+    if (this.pasteInProgress) {
+      return;
+    }
+
+    this.pasteInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.pasteInProgress = false;
+    }, 500);
+  }
+
+  private undo() {
+    if (this.undoInProgress) {
+      return;
+    }
+
+    this.undoInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.undoCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.undoInProgress = false;
+    }, 500);
+  }
+
+  toggleDisconnect() {
+    ActiveCanvas.isDisconnectIsActive = !ActiveCanvas.isDisconnectIsActive;
+  }
+
+  toggleUncounted() {
+    ActiveCanvas.isUncountedIsActive = !ActiveCanvas.isUncountedIsActive;
   }
 }

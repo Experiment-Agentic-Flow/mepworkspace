@@ -1,6 +1,7 @@
 <div [ngClass]="orientationClass" role="group">
   <span *ngFor="let tool of tools">
     <button
+    *ngIf="!!!tool.invisible"
       id="{{ tool.id }}"
       type="button"
       [ngClass]="{
