@@ -11,12 +11,14 @@ export class PricingResultsGridColumnDefinition {
       dataField: 'itemDescription',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.itemDescription'),
       width: 300,
+      allowFiltering: true,
     });
   }
   get size(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'size',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.size'),
+      allowFiltering: true,
     });
   }
   get priceLaborUnit(): MEPColumnOptions {
@@ -24,6 +26,7 @@ export class PricingResultsGridColumnDefinition {
       dataField: 'uom',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),
       alignment: 'right',
+      allowFiltering: true,
     });
   }
   get quantity(): MEPColumnOptions {
@@ -32,6 +35,7 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.quantity'),
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
+      allowFiltering: true,
     });
   }
   get acceptedPrice(): MEPColumnOptions {
@@ -40,6 +44,7 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
+      allowFiltering: true,
     });
   }
   get budget(): MEPColumnOptions {
@@ -48,6 +53,7 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
+      allowFiltering: true,
     });
   }
 }

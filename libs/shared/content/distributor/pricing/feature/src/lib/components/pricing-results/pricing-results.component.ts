@@ -101,6 +101,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   private setupGridOptions() {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.filterRow = this.setupFilterRow();
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
@@ -176,6 +177,26 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       });
     });
     return summaryConfig;
+  }
+
+  private setupFilterRow() {
+    return {
+      visible: true,
+      resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
+      operationDescriptions: {
+        between: this.translocoService.translate('newSummary.grid.options.between'),
+        contains: this.translocoService.translate('newSummary.grid.options.contains'),
+        endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
+        equal: this.translocoService.translate('newSummary.grid.options.equals'),
+        greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
+        greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
+        lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
+        lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
+        notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
+        notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
+        startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
+      },
+    };
   }
 
   private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
