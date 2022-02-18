@@ -1,0 +1,12 @@
+{
+  "lengthCountAssembly": {
+    "length": "Longueur",
+    "count": "Nombre",
+    "lengthPlaceholder": "Entrer une longueur",
+    "countPlaceholder": "Entrer un nombre",
+    "lengthValidationRangeMessage": "La longueur doit être un nombre compris entre -9,999,999,999.999 et 9,999,999,999.999",
+    "lengthZeroValidationMessage": "La longueur ne peut pas être 0",
+    "countValidationRangeMessage": "Le nombre doit être un nombre compris entre -9,999,999,999.999 et 9,999,999,999.999",
+    "countZeroValidationMessage": "Le nombre ne peut pas être 0"
+  }
+}
