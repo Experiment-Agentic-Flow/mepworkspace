@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Observable, Subject } from 'rxjs';
 import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime, withLatestFrom} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -34,6 +34,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteTextValue: Subject<string> = new Subject();
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
   unsubscribe = new Subject();
+  selectedAnnotationSegment: Annotation;
+  includeInLength: boolean;
+
   get detailScale(){
     return this.form.get('detailScale');
   }
@@ -117,6 +120,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         const scalesFiltered = isIsoScale ? scales : scales.filter(s => s.scaleType !== ScaleType.NoScale);
         return [...scalesFiltered, calibratedScale];
       }));
+
+    this.annotationsFacade.selectedAnnotationSegment$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedAnnotationSegment => {
+      this.selectedAnnotationSegment = selectedAnnotationSegment;
+      this.includeInLength = !this.selectedAnnotationSegment?.hasOwnProperty('counted') || this.selectedAnnotationSegment.counted === null;
+    });
   }
 
   onWorkspaceLabelChanged(){
@@ -137,6 +145,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   onIncludeInCountChange(e){
+    this.annotationsFacade.includeInCount(e.target.checked);
+  }
+
+  onIncludeInLengthChange(e){
+    console.log('annotation facade call to update the length and segment count', e.target.checked);
     this.annotationsFacade.includeInCount(e.target.checked);
   }
 
