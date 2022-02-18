@@ -38,6 +38,7 @@
         allowHeaderFiltering="{{ column.allowFiltering }}"
         allowSorting="{{ column.allowSorting }}"
         [minWidth]="gridTotalCount > 0 ? 150 : 0"
+        [visible]="column.visible != false"
       >
         <dxo-format
           *ngIf="column.precision != undefined"
