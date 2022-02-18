@@ -100,6 +100,11 @@ export class AnnotationQuantityProcessor {
       }
     }
 
+    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine') {
+      totalLength = annotations[1].length;
+      countedLength = annotations[1].length;
+    }
+    
     return {
       totalCount,
       countedCount,
