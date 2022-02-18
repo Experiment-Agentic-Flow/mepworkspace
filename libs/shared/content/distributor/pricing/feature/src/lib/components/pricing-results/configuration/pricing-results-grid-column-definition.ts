@@ -45,6 +45,7 @@ export class PricingResultsGridColumnDefinition {
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
+      dataType:'number'
     });
   }
   get budget(): MEPColumnOptions {

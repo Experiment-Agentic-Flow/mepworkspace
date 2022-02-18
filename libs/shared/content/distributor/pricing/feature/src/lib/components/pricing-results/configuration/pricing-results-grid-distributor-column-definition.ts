@@ -17,7 +17,6 @@ export class PricingResultsGridDistributorColumnDefinition {
         templateName: 'distributorPriceTemplate',
         component: DistributorPriceCellTemplateComponent,
       },
-      allowFiltering: true,
     });
   }
 }
