@@ -784,7 +784,7 @@ describe('MEPGridComponent', () => {
 
       fixture.detectChanges();
       fixture.componentInstance.gridOptions.dataSource = [];
-      fixture.componentInstance.gridOptions.onOptionChanged({
+      fixture.componentInstance.gridOptions.onOptionChanged(<any>{
         fullName: 'Other than datasource change',
         value: fixture.componentInstance.gridOptions.dataSource,
       });
@@ -841,7 +841,7 @@ describe('MEPGridComponent', () => {
 
       it('should show when the datasource finishes loading and has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const dataSource = new DataSource(new Store());
+        const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
@@ -874,7 +874,7 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource finishes loading and has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const dataSource = new DataSource(new Store());
+        const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
@@ -905,7 +905,7 @@ describe('MEPGridComponent', () => {
 
       it('should show when the custom store finishes loading and has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const dataSource = new CustomStore({}) as any;
+        const dataSource = new CustomStore(<any>{}) as any;
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
@@ -981,7 +981,7 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
-        fixture.componentInstance.gridOptions.onOptionChanged({
+        fixture.componentInstance.gridOptions.onOptionChanged(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
         });
@@ -1009,7 +1009,7 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
-        fixture.componentInstance.gridOptions.onOptionChanged({
+        fixture.componentInstance.gridOptions.onOptionChanged(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
         });
@@ -1022,7 +1022,7 @@ describe('MEPGridComponent', () => {
 
       it('should show when the datasource finishes re-loading with NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const dataSource = new DataSource(new Store());
+        const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
@@ -1060,7 +1060,7 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on inital load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const dataSource = new DataSource(new Store());
+        const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
         dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;

@@ -6,7 +6,6 @@ import {
   SizeEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AsyncRule } from 'devextreme/ui/validation_engine';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';

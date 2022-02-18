@@ -96,7 +96,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     const gridInstance = e.component.instance();
     if (
       e.rowIndex !== undefined &&
-      e.column.dataField === rowSelectorColumn.dataField &&
+      e.column?.dataField === rowSelectorColumn.dataField &&
       gridInstance.getSelectedRowKeys().length === 1 &&
       gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
     ) {

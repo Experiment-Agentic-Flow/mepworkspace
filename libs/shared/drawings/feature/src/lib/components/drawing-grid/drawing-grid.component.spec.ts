@@ -423,7 +423,7 @@ describe('DrawingGridComponent', () => {
       });
       fixture.detectChanges();
       const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
-      const args = { toolbarOptions: { items: [seacrhPanelItem] } };
+      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
@@ -442,13 +442,13 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { name: "drawing name", id: 1 },
         oldData: { name: "old drawing name", id: 3 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
     });
 
