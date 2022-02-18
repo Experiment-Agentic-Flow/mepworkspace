@@ -9,7 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
+import { CustomRule, RequiredRule } from 'devextreme/ui/validation_rules';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -624,7 +624,7 @@ describe('ManageExtendedWbsComponent', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
-      const event = {
+      const event = <any>{
         data: {
           id: '1',
           isPlaceholderRow: false,
@@ -649,7 +649,7 @@ describe('ManageExtendedWbsComponent', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
-      const event = {
+      const event = <any>{
         data: {
           id: '1',
           isPlaceholderRow: true,
@@ -674,7 +674,7 @@ describe('ManageExtendedWbsComponent', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
-      const event = {
+      const event = <any>{
         data: {
           id: '1',
           isPlaceholderRow: false,
@@ -700,7 +700,7 @@ describe('ManageExtendedWbsComponent', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
-      const event = {
+      const event = <any>{
         data: {
           id: selectedItemKey,
           isPlaceholderRow: false,
@@ -757,7 +757,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       const selectedItemKey = 'id';
 
-      const event = {
+      const event = <any>{
         data: {
           id: selectedItemKey,
           isPlaceholderRow: false,
@@ -814,7 +814,7 @@ describe('ManageExtendedWbsComponent', () => {
     expect(customRule.validationCallback).toBeDefined();
 
     const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
-    customRule.validationCallback({ value: 'nodeName' });
+    customRule.validationCallback(<any>{ value: 'nodeName' });
 
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' });
   });
@@ -838,7 +838,7 @@ describe('ManageExtendedWbsComponent', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     mepGrid.gridOptions.onToolbarPreparing = (event) => component.onToolbarPreparing(event);
 
-    const event = {
+    const event = <any>{
       toolbarOptions: {
         elementAttr: null,
       },
@@ -915,7 +915,7 @@ describe('ManageExtendedWbsComponent', () => {
     .it('validateExistingWbs() should validate if the node name is unique', (nodeName, expectedResult) => {
       const forestId = '99834';
       const treeId = '5665';
-      const options = { value: nodeName, data: { treeId: treeId } };
+      const options = <any>{ value: nodeName, data: { treeId: treeId } };
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const wbsNodes: WbsNode[] = [
@@ -942,13 +942,13 @@ describe('ManageExtendedWbsComponent', () => {
         treeId: 'oldTreeId',
       };
       const newNode = { ...oldNode, nodeName: 'newNodeName' };
-      const event = {
+      const event = <any>{
         isValid: true,
         oldData: oldNode,
         newData: newNode,
       };
 
-      const resultValidation = component.gridOptions.onRowValidating(event);
+      const resultValidation = component.onRowValidating(event);
 
       expect(resultValidation).toEqual(true);
     });
@@ -958,7 +958,7 @@ describe('ManageExtendedWbsComponent', () => {
         isValid: false,
       };
 
-      const resultValidation = component.gridOptions.onRowValidating(event);
+      const resultValidation = component.onRowValidating(event);
 
       expect(resultValidation).toEqual(false);
     });
@@ -969,7 +969,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const createNodeSpy = spyOn(wbsFacade, 'createNode');
 
-      const event = {
+      const event = <any>{
         cancel: false,
         changes: [],
       };
@@ -984,7 +984,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const createNodeSpy = spyOn(wbsFacade, 'createNode');
 
-      const event = {
+      const event = <any>{
         changes: [
           {
             type: 'remove',
@@ -1011,7 +1011,7 @@ describe('ManageExtendedWbsComponent', () => {
       };
       component.newWbsTagNode = wbsNode;
 
-      const event = {
+      const event = <any>{
         changes: [
           {
             type: 'update',
@@ -1055,7 +1055,7 @@ describe('ManageExtendedWbsComponent', () => {
       };
       component.newWbsTagNode = { ...reactivatedNode };
       component.isNodeReactivated = false;
-      const event = {
+      const event = <any>{
         changes: [
           {
             type: 'update',
@@ -1100,7 +1100,7 @@ describe('ManageExtendedWbsComponent', () => {
       };
       component.newWbsTagNode = { ...reactivatedNode };
       component.isNodeReactivated = false;
-      const event = {
+      const event = <any>{
         changes: [
           {
             type: 'update',
@@ -1117,7 +1117,7 @@ describe('ManageExtendedWbsComponent', () => {
 
   describe('onSelectionChanged()', () => {
     it('should do nothing if the event.currentDeselectedRowKeys and event.currentSelectedRowKeys are empty', () => {
-      const event = {
+      const event = <any>{
         component: <any>{ cancelEditData: jasmine.createSpy('cancelEditData') },
         currentDeselectedRowKeys: [],
         currentSelectedRowKeys: [],
@@ -1138,7 +1138,7 @@ describe('ManageExtendedWbsComponent', () => {
       ];
       const selectedRowsData = rows[0].data;
       const deselectedRowIndex = 1;
-      const event = {
+      const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
@@ -1164,7 +1164,7 @@ describe('ManageExtendedWbsComponent', () => {
       ];
       const deselectedRowIndex = 1;
       const selectedRowsData = rows[0].data;
-      const event = {
+      const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
@@ -1190,7 +1190,7 @@ describe('ManageExtendedWbsComponent', () => {
       ];
       const deselectedRowIndex = 1;
       const selectedRowsData = rows[0].data;
-      const event = {
+      const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
@@ -1216,7 +1216,7 @@ describe('ManageExtendedWbsComponent', () => {
       ];
       const deselectedRowIndex = 1;
       const selectedRowsData = rows[0].data;
-      const event = {
+      const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),

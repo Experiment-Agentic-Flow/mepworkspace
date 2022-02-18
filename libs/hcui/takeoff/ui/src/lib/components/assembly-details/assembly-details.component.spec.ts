@@ -25,6 +25,8 @@ describe('AssemblyDetailsComponent', () => {
     total: { dataField: 'total' },
   };
 
+  const translocoService = {};
+
   beforeEach(async () => {
     (dialog as any).custom = originalCustomDialog;
 
@@ -32,6 +34,7 @@ describe('AssemblyDetailsComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AssemblyDetailsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
       providers: [
+        { provide: TranslocoService, useFactory: () => translocoService },
         { provide: AssemblyItemsGridDefinition, useFactory: () => assemblyItemsGridConfigurationStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -287,7 +290,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
         expect(expected).toBeTruthy();
       });
@@ -302,7 +305,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeFalsy();
       });
@@ -317,7 +320,7 @@ describe('AssemblyDetailsComponent', () => {
 
         let expected;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(expected).toBeTruthy();
       });
@@ -333,7 +336,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.deleteAssemblyItem');
       });
@@ -349,7 +352,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.selectRowToDelete');
       });
@@ -365,7 +368,7 @@ describe('AssemblyDetailsComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
         expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.addItem.listCannotBeEmpty');
       });
@@ -378,7 +381,7 @@ describe('AssemblyDetailsComponent', () => {
 
         fixture.detectChanges();
 
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
         spyOn(component, 'deleteAssembly');
         component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
