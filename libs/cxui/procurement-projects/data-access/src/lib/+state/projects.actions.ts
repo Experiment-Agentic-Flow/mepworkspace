@@ -1,5 +1,6 @@
+import { BomModel } from '@hcworkspace/cxui/procurement-projects/model';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export const loadProjectDistributors = createAction(
   '[Projects] Load Distributors',
@@ -17,3 +18,10 @@ export const deleteProjectDistributor = createAction(
 // );
 
 // export const deleteProjectDistributorFailure = createAction('[Projects] Delete Distributor Failure');
+
+export const loadBoms = createAction('[Projects] Load Boms');
+
+export const loadBomsSuccess = createAction('[Projects] Load Boms Success', props<{ boms: BomModel[] }>());
+
+export const loadBomsFailure = createAction('[Projects] Load Boms Failure', props<{ errorMessage: any }>());
+

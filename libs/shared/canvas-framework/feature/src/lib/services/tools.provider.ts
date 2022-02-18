@@ -195,7 +195,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('area.svg'),
       enabled: true,
       active: false,
-      hotkey: KEY_BINDING_ACTION.polygon,
+      hotkey: null,
     };
   }
 
