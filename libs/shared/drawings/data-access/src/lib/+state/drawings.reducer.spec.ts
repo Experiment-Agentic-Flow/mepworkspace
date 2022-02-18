@@ -168,7 +168,7 @@ describe('Drawings Reducer', () => {
     it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
       drawings[0].imagePath = "drawing-1.svg";
-      drawings[1].imagePath = "drawing-1.svg";
+      drawings[1].imagePath = "drawing-2.svg";
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
@@ -179,7 +179,7 @@ describe('Drawings Reducer', () => {
     it('DrawingsLoaded - should filter drawings that are already added from conversion list', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
       drawings[0].imagePath = "drawing-1.svg";
-      drawings[1].imagePath = "drawing-1.svg";
+      drawings[1].imagePath = "drawing-2.svg";
       initialState.convertingList =  [
         <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
       ]
