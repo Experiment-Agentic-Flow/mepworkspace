@@ -2743,7 +2743,7 @@ describe('CanvasManager', () => {
       .forEach((status) =>
         it(`should set crosshair mode as ${status}`, () => {
           canvasManager.toggleCrosshair(status);
-          expect(activeCanvasService.setCrosshairStatus).toHaveBeenCalledWith(status);
+          expect(activeCanvasService.toggleCrosshair).toHaveBeenCalledWith(status);
         })
       );
   });
