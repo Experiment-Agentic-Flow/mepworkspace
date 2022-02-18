@@ -1,10 +1,9 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 describe('ProjectsService', () => {
-
     beforeEach(() =>{
         const config: ProjectsConfig = <any>{};
 
@@ -24,24 +23,15 @@ describe('ProjectsService', () => {
 
     it('should get all of the projects', () => {
         const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-        config.connectURI = 'http://projects.service';
+        config.extendedProjectsURI = 'http://projects.service';
 
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: ProjectsService = TestBed.inject(ProjectsService);
 
         subject.getAllProjects().subscribe();
 
-        const request = httpTestingController.expectOne('http://projects.service/projects');
+        const request = httpTestingController.expectOne('http://projects.service');
         expect(request.request.method).toEqual('GET');
-    });
-
-
-    it('should set isAlive on false when ngOnDestroy is called', () => {
-        const projectsService: ProjectsService = TestBed.inject(ProjectsService);
-
-        projectsService.ngOnDestroy();
-
-        expect(projectsService.isAlive).toEqual(false);
     });
 
     describe('createProject', () => {
@@ -52,7 +42,7 @@ describe('ProjectsService', () => {
         };
 
         const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-        config.connectURI = 'http://projects.service';
+        config.extendedProjectsURI = 'http://projects.service';
 
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: ProjectsService = TestBed.inject(ProjectsService);
@@ -60,14 +50,14 @@ describe('ProjectsService', () => {
         const results = [];
         subject.createProject({name: "new project"}).subscribe(result => results.push(result));
 
-        const request = httpTestingController.expectOne('http://projects.service/projects');
+        const request = httpTestingController.expectOne('http://projects.service');
         request.flush(createdProject);
 
         expect(results.length).toEqual(1);
         expect(results[0]).toEqual(createdProject);
 
         expect(request.request.method).toEqual('POST');
-        expect(request.request.url).toEqual('http://projects.service/projects');
+        expect(request.request.url).toEqual('http://projects.service');
         expect(request.request.body).toEqual({name: "new project"});
     });
   });
@@ -108,7 +98,7 @@ describe('ProjectsService', () => {
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProjectsService = TestBed.inject(ProjectsService);
@@ -116,14 +106,14 @@ describe('ProjectsService', () => {
       const results = [];
       subject.editProject({name: "edited project", id: "123456"}).subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/projects/123456');
+      const request = httpTestingController.expectOne('http://projects.service');
       request.flush(editedProject);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(editedProject);
 
-      expect(request.request.method).toEqual('PATCH');
-      expect(request.request.url).toEqual('http://projects.service/projects/123456');
+      expect(request.request.method).toEqual('PUT');
+      expect(request.request.url).toEqual('http://projects.service');
       expect(request.request.body).toEqual({name: "edited project", id: "123456"});
     });
   });
@@ -131,7 +121,7 @@ describe('ProjectsService', () => {
   describe('deleteProject', () => {
     it('should delete the project', () => {
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProjectsService = TestBed.inject(ProjectsService);
@@ -139,14 +129,14 @@ describe('ProjectsService', () => {
       const results = [];
       subject.deleteProject("123456").subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/projects/123456');
+      const request = httpTestingController.expectOne('http://projects.service/123456');
       request.flush("");
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual("");
 
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual('http://projects.service/projects/123456');
+      expect(request.request.url).toEqual('http://projects.service/123456');
     });
   });
 
@@ -193,7 +183,7 @@ describe('ProjectsService', () => {
 
       const results = [];
       subject.getUsersForProject(expectedProjectId).subscribe(result => results.push(result));
-      
+
       const request = httpTestingController.expectOne(expectedURI);
       request.flush(users);
 
@@ -219,7 +209,7 @@ describe('ProjectsService', () => {
 
       const results = [];
       subject.getCurrentUserRoleForAllProjects().subscribe(result => results.push(result));
-      
+
       const request = httpTestingController.expectOne(expectedURI);
       request.flush(roles);
 
