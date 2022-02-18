@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';

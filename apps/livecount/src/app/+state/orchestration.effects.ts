@@ -2,7 +2,7 @@ import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, withLatestFrom, filter, mergeMap } from 'rxjs/operators';
-import { LicenseActionTypes, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as OrchestrationActions from './orchestration.actions';
@@ -30,20 +30,6 @@ export class OrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade,
     private layersStateService: SharedLayerStateService
   ) { }
-
-  loadSettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-      map(() => new LoadCompanySettings())
-    )
-  );
-
-  clearCompanySettings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActionTypes.LicenseCheckedOut),
-      map(() => new ClearCompanySettings())
-    )
-  );
 
   selectRegion$ = createEffect(() =>
     this.actions$.pipe(
