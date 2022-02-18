@@ -91,6 +91,7 @@ export class AnnotationsFacade {
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
+  selectedAnnotationSegment$ = this.store.select(annotationsQuery.getselectedAnnotationSegment);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,

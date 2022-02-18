@@ -56,7 +56,8 @@
     "pointTextPlaceholder": "Enter Point Text",
     "adderLabel": "Adder",
     "elevationLabel": "Elevation",
-    "multipleValues": "Multiple values"
+    "multipleValues": "Multiple values",
+    "includeInLength": "Include in Length"
   },
   "sidebar": {
     "annotation": "Annotation",
