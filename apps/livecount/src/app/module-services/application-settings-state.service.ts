@@ -3,8 +3,6 @@ import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access'
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-
 import { ROUTE_PATHS } from '../app.constants';
 import { map } from 'rxjs/operators';
 
@@ -13,13 +11,9 @@ import { map } from 'rxjs/operators';
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
-  //selectedCustomer$: Observable<Customer>;
   customerName$: Observable<string>;
   customerId$: Observable<string>;
-  
-  //license$: Observable<TrimbleLicense>;
   productSku$: Observable<string>;
-
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$ = of(false);
