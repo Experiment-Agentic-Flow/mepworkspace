@@ -7,7 +7,7 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { filter, map, take, tap } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
