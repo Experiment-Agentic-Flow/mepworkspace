@@ -17,7 +17,8 @@ export class UserSettingsService {
   ) { }
 
   getUserAppAndCustomerData(): Observable<UserAppData> {
-    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata');
+    const headers = new HttpHeaders().set("X-Application", this.userSettingsConfig.applicationId);
+    return this.httpClient.get<UserAppData>(this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata', { headers });
   }
 
   saveUserAppAndCustomerData(data: UserAppData): Observable<UserAppData> {

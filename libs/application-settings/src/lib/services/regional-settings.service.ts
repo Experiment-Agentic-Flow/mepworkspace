@@ -82,19 +82,19 @@ export class RegionalSettingsService {
   }
 
   private buildEUCommonSettings() {
-    return this.appSettingsStateService.selectedCustomer$.pipe(
+    return this.appSettingsStateService.customerName$.pipe(
       filter((customer) => customer != null),
-      switchMap((customer) => this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'UK'))
+      switchMap((customer) => this.appSettingsStateService.createLuckinsCustomer(customer, 'UK'))
     );
   }
 
   private buildCHCommonSettings() {
-    return this.appSettingsStateService.selectedCustomer$.pipe(
+    return this.appSettingsStateService.customerName$.pipe(
       filter((customer) => customer != null),
       switchMap((customer) => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'DECH'),
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'FRCH'),
+          this.appSettingsStateService.createLuckinsCustomer(customer, 'DECH'),
+          this.appSettingsStateService.createLuckinsCustomer(customer, 'FRCH'),
         ]);
       })
     );
