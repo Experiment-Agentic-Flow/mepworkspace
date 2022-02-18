@@ -141,8 +141,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DrawingsLoaded: {
+      
+      const convertedDrawings = action.payload.map(x => x.imagePath);
+      const convertingList = state.convertingList.filter(c => convertedDrawings.every(imgPath => !imgPath.includes(c.id)));
+
       state = {
         ...state,
+        convertingList: convertingList,
         drawingsList: action.payload,
         selectedId: getFirstOrPreferedDrawingId(action.payload),
         loaded: true
