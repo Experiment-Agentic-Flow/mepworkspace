@@ -6,7 +6,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { hot } from 'jasmine-marbles';
 
 describe('SharedDrawingsStateService', () => {

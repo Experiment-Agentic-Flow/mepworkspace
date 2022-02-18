@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
@@ -19,7 +19,7 @@ describe('ApplicationSettingsApiService', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService, 
+      providers: [ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
@@ -27,7 +27,7 @@ describe('ApplicationSettingsApiService', () => {
     });
   });
 
- it('should call createLuckinsCustomer and createContractManagementDb', () => { 
+ it('should call createLuckinsCustomer and createContractManagementDb', () => {
     const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
     subject.createLuckinsCustomer('customer-name','UK');
 

@@ -28,7 +28,7 @@ import {
   LicenseCheckedOut,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
-} from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
