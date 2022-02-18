@@ -1,24 +1,16 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-
+import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-
 import { ProjectsConfig } from './../config/projectsConfig';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class ProjectsService implements OnDestroy {
-  isAlive = true;
-
-
-  constructor(
-    @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
-    private httpClient: HttpClient) {
-  }
+export class ProjectsService {
+  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
-    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects`);
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}`);
   }
 
   getCurrentUserRoleForAllProjects() {
@@ -26,11 +18,11 @@ export class ProjectsService implements OnDestroy {
   }
 
   createProject(project) {
-    return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
+    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
   }
 
   editProject(project) {
-    return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
+    return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
   }
 
   addUsersToProject(projectId, user) {
@@ -46,14 +38,10 @@ export class ProjectsService implements OnDestroy {
   }
 
   deleteProject(projectId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}`);
   }
 
   getUsersConnectLicenses() {
     return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
   }
 }

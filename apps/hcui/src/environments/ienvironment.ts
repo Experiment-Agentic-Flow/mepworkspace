@@ -30,6 +30,7 @@ export interface IEnvironment {
   readonly closeoutURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
+  readonly extendedProjectsURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
@@ -138,6 +139,7 @@ export class IEnvironmentTest implements IEnvironment {
   closeoutURI = null;
   connectURI = null;
   connectLicensesURI = null;
+  extendedProjectsURI = null;
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;

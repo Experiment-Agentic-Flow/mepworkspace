@@ -82,6 +82,7 @@ export const environment: IEnvironment = {
   closeoutURI: 'https://services.trimbleplatform.com/closeouts',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
