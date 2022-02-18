@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
 import { SelectProjectComponent } from './select-project.component';
 
 describe('SelectProjectComponent', () => {
@@ -24,7 +22,6 @@ describe('SelectProjectComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: DialogRef, useFactory: () => dialogRefStub },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
   });
@@ -60,7 +57,7 @@ describe('SelectProjectComponent', () => {
     const fixture = TestBed.createComponent(SelectProjectComponent);
     fixture.detectChanges();
 
-    const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLElement;
+    const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLHeadingElement;
 
     expect(titleLabel.innerText).toEqual('translated');
   });
@@ -76,9 +73,9 @@ describe('SelectProjectComponent', () => {
     const fixture = TestBed.createComponent(SelectProjectComponent);
     fixture.detectChanges();
 
-    const titleLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLElement;
+    const projectLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLLabelElement;
 
-    expect(titleLabel.innerText).toEqual('translated');
+    expect(projectLabel.innerText).toEqual('translated');
   });
 
   it('should translate the cancel button', () => {
@@ -92,8 +89,8 @@ describe('SelectProjectComponent', () => {
     const fixture = TestBed.createComponent(SelectProjectComponent);
     fixture.detectChanges();
 
-    const titleLabel = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLElement;
+    const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLButtonElement;
 
-    expect(titleLabel.innerText).toEqual('translated');
+    expect(cancelButton.innerText).toEqual('translated');
   });
 });

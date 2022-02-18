@@ -15,10 +15,6 @@ export class SelectProjectComponent implements OnInit {
   currentActiveAccountOption: string;
   showBusy = false;
 
-  // public get selectProjectControl() {
-  //   return this.selectProjectForm?.get('selectProjectInput');
-  // }
-
   constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {}
 
   ngOnInit() {
