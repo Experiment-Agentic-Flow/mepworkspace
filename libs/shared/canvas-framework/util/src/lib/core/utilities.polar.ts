@@ -7,8 +7,7 @@ export class PolarUtils {
   static polarCountEnabled = true;
 
   static isPolarActive() {
-    const override = ActiveKeys.keys.active === Config.keybindings.polar;
-    return (ActiveCanvas.polarMode && !override) || (!ActiveCanvas.polarMode && override);
+    return ActiveCanvas.polarMode;
   }
 
   /**
