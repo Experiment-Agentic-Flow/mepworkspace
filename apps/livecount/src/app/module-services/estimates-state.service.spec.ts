@@ -71,4 +71,47 @@ describe('EstimatesStateService', () => {
     );
   });
 
+  it('should set "isEUContent$" to value of "isEUContent$" flag from the license facade featureFlagData', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
+
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isEUContent$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "featureMCAALabor$" to value of "featureMCAALabor$" flag from the license facade featureFlagData', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{ TruEst_MCAA_Labor: true });
+
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.featureMCAALabor$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "isCHLicense$" to value of "isCHLicense$" flag from the license facade featureFlagData', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: true });
+
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isCHLicense$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "isUkLicense$" to value of "isUkLicense$" flag from the license facade featureFlagData', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
+
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isUkLicense$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeTruthy();
+  });
 });

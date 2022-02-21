@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 
 describe('LayersStateApiService', () => {
   const customerFacadeStub = <any>{
-    customer$: of({ accountId: 'accountId' })
+    customer$: of({ id: 'accountId' })
   }
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of('estimate-id')
@@ -48,11 +48,17 @@ describe('LayersStateApiService', () => {
     ['org-id-1', 'org-id-2'].forEach((value) =>
       it(`should provide value (${value}) in accessToken$`, () => {
         const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
-        customerFacadeStub.customer$ = of(<any>{ accountId: value })
+        customerFacadeStub.customer$ = of(<any>{ id: value })
         const subject = TestBed.inject(LayersStateApiService);
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
     );
-  });
 
+    it('should not provide value if customer is undefined', () => {
+      const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
+      customerFacadeStub.customer$ = of(undefined)
+      const subject = TestBed.inject(LayersStateApiService);
+      subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(undefined));
+    })
+  });
 });
