@@ -84,4 +84,39 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.command).toEqual(COMMAND.toggleDebugTools);
     });
   });
+
+  describe('copyAnnotations', () => {
+    it('should define copyAnnotations', () => {
+      const canvasCommand = toolsProvider.copyAnnotations;
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+    });
+  });
+
+  describe('pasteAnnotations', () => {
+    it('should define pasteAnnotations', () => {
+      const canvasCommand = toolsProvider.pasteAnnotations;
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+    });
+  });
+
+  describe('undo', () => {
+    it('should define undo', () => {
+      const canvasCommand = toolsProvider.undo;
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+    });
+  });
+
+  describe('disconnect', () => {
+    it('should define COMMAND.disconnect', () => {
+      const canvasCommand = toolsProvider.disconnect;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleDisconnect);
+    });
+  });
+
+  describe('uncount', () => {
+    it('should define COMMAND.uncount', () => {
+      const canvasCommand = toolsProvider.uncount;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleUncounted);
+    });
+  });
 });

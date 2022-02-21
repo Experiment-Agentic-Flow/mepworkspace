@@ -445,6 +445,7 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
+      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 
@@ -513,6 +514,82 @@ export class ToolsProvider {
     };
   }
 
+  get copyAnnotations(): CanvasCommand {
+    return {
+      id: 'copyAnnotations',
+      type: TOOL_TYPE.state,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'copy',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.copyAnnotations,
+    };
+  }
+
+  get pasteAnnotations(): CanvasCommand {
+    return {
+      id: 'pasteAnnotations',
+      type: TOOL_TYPE.state,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'paste',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.pasteAnnotations,
+    };
+  }
+
+  get undo(): CanvasCommand {
+    return {
+      id: 'undo',
+      type: TOOL_TYPE.state,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'undo',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.undo,
+    };
+  }
+
+  get disconnect(): CanvasCommand {
+    return {
+      id: 'disconnect',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'disconnect',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleDisconnect,
+      hotkey: KEY_BINDING_ACTION.disconnect,
+    };
+  }
+  
+  get uncount(): CanvasCommand {
+    return {
+      id: 'uncount',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'uncount',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleUncounted,
+      hotkey: KEY_BINDING_ACTION.uncount,
+    };
+  }
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

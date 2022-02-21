@@ -219,7 +219,7 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
-
+    spyOn(window, 'setTimeout');
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -2737,6 +2737,55 @@ describe('CanvasManager', () => {
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
       expect(stepSpy).toHaveBeenCalledWith(null);
+    });
+  });
+
+  it('should toggle Uncounted', () => {
+    ActiveCanvas.isDisconnectIsActive = true;
+    canvasManager.toggleUncounted();
+
+    expect(ActiveCanvas.isDisconnectIsActive).toBeTruthy();
+  });
+
+  it('should toggle Disconnect', () => {
+    ActiveCanvas.isUncountedIsActive = true
+    canvasManager.toggleDisconnect();
+
+    expect(ActiveCanvas.isUncountedIsActive).toBeTruthy();
+  });
+
+  describe('changeState()', () => {
+    it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when state is copy`, () => {
+      const invocation = {
+        name: Constants.CALLBACK.copyAnnotationsCallback,
+        type: 'keyboard',
+        data: {},
+      };
+      const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+      canvasManager.changeState('copy');
+      expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(window.setTimeout).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when state is paste`, () => {
+      const invocation = {
+        name: Constants.CALLBACK.pasteAnnotationsCallback,
+        type: 'keyboard',
+        data: {},
+      };
+      const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+      canvasManager.changeState('paste');
+      expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      expect(window.setTimeout).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should call undoInRun when state is undo`, () => {
+      const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
+
+      canvasManager.changeState('undo');
+      expect(undoInRunSpy).toHaveBeenCalled();
     });
   });
 });

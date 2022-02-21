@@ -180,6 +180,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     this.lineInProgress.counted = !DisconnectUtils.isDisconnectActive();
+    ActiveCanvas.isDisconnectIsActive = false;
     //set style of uncounted circle
     circle.counted = !UncountUtils.isUncountActive();
     circle.multiPageId = this.options.multiPageId;

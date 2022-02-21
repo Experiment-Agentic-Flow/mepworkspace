@@ -47,6 +47,7 @@ import { using } from 'jasmine-test-cases';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -89,6 +90,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() isAutoCountResultsEnabled: boolean;
     @Input() isDebugToolsEnabled: boolean;
     @Input() isMultiPageRunPanelOpen: boolean;
+    @Input() keybindings: KeyboardShortcuts;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
