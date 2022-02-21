@@ -59,7 +59,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         });
       });
 
-    this.stateService.featureLineItemAttachments$.subscribe(isAttachmentsEnabled => {
+    this.stateService.featureLineItemAttachments$.subscribe((isAttachmentsEnabled) => {
       this.attachments.visible = isAttachmentsEnabled;
     });
 
@@ -69,7 +69,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
     this.stateService.selectedEstimatePhysicalDrawings$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings));
+      .subscribe(
+        (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
+      );
   }
 
   source = createColumnOptions({
@@ -131,13 +133,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       }),
     ],
     allowSorting: false,
+    allowFiltering: true,
   });
 
   count = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.count'),
     dataField: 'quantity',
-    name:'count',
+    name: 'count',
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
@@ -157,6 +160,17 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
+  quantityCountLength = createColumnOptions({
+    alignment: 'center',
+    dataField: undefined,
+    caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
+    columns: [this.length, this.count],
+    allowEditing: true,
+    allowFiltering: true,
     allowSorting: false,
   });
 
@@ -326,7 +340,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   }
 
   drawingFilterExpression(value) {
-    const matchingDrawingIds = this.drawings.filter((drawing) => drawing.name.includes(value)).map((drawing) => drawing.id);
+    const matchingDrawingIds = this.drawings
+      .filter((drawing) => drawing.name.includes(value))
+      .map((drawing) => drawing.id);
     const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId)?.id;
     const query = [];
     const queryNoDrawing = [];
