@@ -3,10 +3,9 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseActionTypes, LicenseCheckedOut, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade, loadInitialFeatureFlagsSuccess, loadLicenseSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { InitialFeatureFlagSuccess } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
@@ -55,8 +54,8 @@ describe('Orchestration effects', () => {
   }));
 
   describe('loadSettings$', () => {
-    it('should dispatch LoadCompanySettings action on InitialFeatureFlagSuccess', () => {
-      actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
+    it('should dispatch LoadCompanySettings action on loadInitialFeatureFlagsSuccess', () => {
+      actions$ = hot('a', { a: loadInitialFeatureFlagsSuccess });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSettings$).toBeObservable(
@@ -66,9 +65,9 @@ describe('Orchestration effects', () => {
   });
 
   describe('clearCompanySettings$', () => {
-    it('should dispatch ClearCompanySettings on LicenseCheckedOut action', () => {
+    it('should dispatch ClearCompanySettings on loadLicenseSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
+      actions$ = hot('a', { a: loadLicenseSuccess });
       expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
     });
   });

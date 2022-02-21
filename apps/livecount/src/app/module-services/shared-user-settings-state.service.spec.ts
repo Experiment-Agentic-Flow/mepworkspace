@@ -207,4 +207,15 @@ describe('SharedSettingsStateService', () => {
       })
     );
   });
+
+  describe('isEUContent$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_SwissLicense: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.isEUContent$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });
