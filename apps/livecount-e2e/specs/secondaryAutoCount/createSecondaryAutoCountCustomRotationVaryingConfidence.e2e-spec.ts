@@ -33,7 +33,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
     await new DeleteJobHelper().DeleteAllJobs();
   });
 
-  describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals', () => {
+  describe('Verify name and count returned on side panel for secondary search on A1 with Custom Rotation at 70 percent confidence, 45-360 range, 45 intervals, from primary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals', () => {
     const primarySearchName = 'Primary A1 Custom Rotation 90%';
     const secondarySearchName = 'Secondary A1 Custom Rotation 70%';
     const autoCountPrimarySearchIndex = 0;
@@ -56,11 +56,11 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
       expect(await _autoCountPage.GetAutoCountSearchName(1)).toBe(secondarySearchName);
     });
     it('should verify count for returned search run with custom rotation at 70 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(1)).toBe('81/81');
+      expect(await _autoCountPage.GetAutoCountSearchCount(1)).toBe('78/78');
     });
   });
 
-  describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 70 percent confidence, 45-360 range, 45 intervals', () => {
+  describe('Verify name and count returned on side panel for secondary search on A1 with Custom Rotation at 50 percent confidence, 45-360 range, 45 intervals, from primary search on A1 area with Custom Rotation at 60 percent confidence, 45-360 range, 45 intervals', () => {
     const primarySearchName = 'Primary A1 Custom Rotation 60%';
     const secondarySearchName = 'Secondary A1 Custom Rotation 50%';
     const autoCountPrimarySearchIndex = 2;
@@ -83,11 +83,11 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
       expect(await _autoCountPage.GetAutoCountSearchName(3)).toBe(secondarySearchName);
     });
     it('should verify count for returned search run with custom rotation at 50 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(3)).toBe('126/126');
+      expect(await _autoCountPage.GetAutoCountSearchCount(3)).toBe('133/133');
     });
   });
 
-    describe('Verify name and count returned on side panel for secondary search on A1 area with Custom Rotation at 90 percent confidence, 45-360 range, 45 intervals', () => {
+    describe('Verify name and count returned on side panel for secondary search on A1 with Custom Rotation at 30 percent confidence, 45-360 range, 45 intervals, from primary search on A1 area with Custom Rotation at 40 percent confidence, 45-360 range, 45 intervals', () => {
         const primarySearchName = 'Primary A1 Custom Rotation 40%';
         const secondarySearchName = 'Secondary A1 Custom Rotation 30%';
         const autoCountPrimarySearchIndex = 4;
@@ -110,7 +110,7 @@ describe('Run Secondary Auto Count with Custom rotations and varying confidence 
         expect(await _autoCountPage.GetAutoCountSearchName(5)).toBe(secondarySearchName);
       });
       it('should verify count for returned search run with custom rotation at 30 percent confidence', async () => {
-        expect(await _autoCountPage.GetAutoCountSearchCount(5)).toBe('1414/1414');
+        expect(await _autoCountPage.GetAutoCountSearchCount(5)).toBe('2570/2570');
       });
     });
 
