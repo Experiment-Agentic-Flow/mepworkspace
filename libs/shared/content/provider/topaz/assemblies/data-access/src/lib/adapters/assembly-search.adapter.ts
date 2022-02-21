@@ -36,7 +36,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
             data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
           };
 
-          if(/*isLengthCounteFeatureEnabled*/ true) {
+          if(isLengthCounteFeatureEnabled) {
             const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
             const mockedAssembliesDeserialized: AssemblyDetail[] = [];
             Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
