@@ -81,6 +81,22 @@ export class DrawingsService {
       [{ op: 'replace', path: '/name', value: newName }]);
   }
 
+  updateDrawing(drawingId: string,updates: [{path: string, value: string}]) {
+    let replacements = [];
+
+    updates.forEach((update) => {
+      replacements.push({ op: 'replace', path: '/' + update.path, value: update.value });
+    })
+
+    console.log(replacements);
+   
+    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,replacements);
+  }  
+
+  swapDrawings(originalDrawingId: string, revisedDrawingId, originalDrawingNewName) {
+    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/drawingcompare/${originalDrawingId}/${revisedDrawingId}/${originalDrawingNewName}`,null);
+  }  
+
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.drawingsConfig.annotationsURI+ '/annotations/drawinghasannotations/' + estimateId);
   }
