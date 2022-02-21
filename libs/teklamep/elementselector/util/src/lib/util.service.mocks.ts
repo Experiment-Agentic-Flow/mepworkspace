@@ -85,6 +85,14 @@ export class UtilServiceMocks {
     };
   }
 
+  static get pipeComponentTopazV3() {
+    return {
+      product: {
+        class: 'Pipe',
+      },
+    };
+  }
+
   static get ductComponent() {
     return {
       attributeSets: {

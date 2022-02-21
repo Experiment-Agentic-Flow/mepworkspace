@@ -36,7 +36,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUSMech()
     {
       WebDriverUSMech = new ChromeDriver();
-      WebDriverUSMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUSMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUSMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUSMech.Manage().Window.Maximize();
   
@@ -46,6 +46,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("USMech")]
     public static void AfterFeatureUSMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUSMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUSMech.Dispose();
       WebDriverUSMech.Quit();
     }
@@ -55,7 +57,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUSElec()
     {
       WebDriverUSElec = new ChromeDriver();
-      WebDriverUSElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUSElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUSElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUSElec.Manage().Window.Maximize();
 
@@ -65,6 +67,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("USElec")]
     public static void AfterFeatureUSElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUSElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUSElec.Dispose();
       WebDriverUSElec.Quit();
     }
@@ -74,7 +78,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCAMech()
     {
       WebDriverCAMech = new ChromeDriver();
-      WebDriverCAMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCAMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCAMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCAMech.Manage().Window.Maximize();
 
@@ -84,6 +88,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CAMech")]
     public static void AfterFeatureCAMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCAMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCAMech.Dispose();
       WebDriverCAMech.Quit();
     }
@@ -93,7 +99,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCAElec()
     {
       WebDriverCAElec = new ChromeDriver();
-      WebDriverCAElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCAElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCAElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCAElec.Manage().Window.Maximize();
 
@@ -103,6 +109,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CAElec")]
     public static void AfterFeatureCAElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCAElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCAElec.Dispose();
       WebDriverCAElec.Quit();
     }
@@ -112,7 +120,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUKMech()
     {
       WebDriverUKMech = new ChromeDriver();
-      WebDriverUKMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(200);
+      WebDriverUKMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUKMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUKMech.Manage().Window.Maximize();
 
@@ -122,6 +130,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("UKMech")]
     public static void AfterFeatureUKMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUKMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUKMech.Dispose();
       WebDriverUKMech.Quit();
     }
@@ -131,7 +141,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureUKElec()
     {
       WebDriverUKElec = new ChromeDriver();
-      WebDriverUKElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverUKElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverUKElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverUKElec.Manage().Window.Maximize();
 
@@ -141,6 +151,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("UKElec")]
     public static void AfterFeatureUKElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverUKElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverUKElec.Dispose();
       WebDriverUKElec.Quit();
     }
@@ -150,7 +162,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCHMech()
     {
       WebDriverCHMech = new ChromeDriver();
-      WebDriverCHMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCHMech.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCHMech.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCHMech.Manage().Window.Maximize();
 
@@ -160,6 +172,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CHMech")]
     public static void AfterFeatureCHMech()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCHMech);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCHMech.Dispose();
       WebDriverCHMech.Quit();
     }
@@ -169,7 +183,7 @@ namespace hcui_e2e.Hooks
     public static void BeforeFeatureCHElec()
     {
       WebDriverCHElec = new ChromeDriver();
-      WebDriverCHElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(90);
+      WebDriverCHElec.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(30);
       WebDriverCHElec.Navigate().GoToUrl(EnvironmentConfigSettings.BaseUrl);
       WebDriverCHElec.Manage().Window.Maximize();
 
@@ -179,6 +193,8 @@ namespace hcui_e2e.Hooks
     [AfterFeature("CHElec")]
     public static void AfterFeatureCHElec()
     {
+      UserSettingsHelper _userSettingsHelper = new UserSettingsHelper(WebDriverCHElec);
+      _userSettingsHelper.ClickSignOutInSignoutPrompt();
       WebDriverCHElec.Dispose();
       WebDriverCHElec.Quit();
     }
