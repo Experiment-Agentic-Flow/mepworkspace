@@ -101,7 +101,7 @@ export default class Constants {
     activateSplitModeCallback: 'activateSplitModeCallback',
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
-    toggleDebugToolsCallback: 'toggleDebugToolsCallback',
+    toggleDebugToolsCallback: 'toggleDebugToolsCallback'
   };
 
   static EVENTS = {

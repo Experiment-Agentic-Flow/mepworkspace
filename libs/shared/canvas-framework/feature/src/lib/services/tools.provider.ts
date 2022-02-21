@@ -514,41 +514,44 @@ export class ToolsProvider {
     };
   }
 
-  get copyAnnotations(): CanvasCommand {
+  get copy(): CanvasCommand {
     return {
-      id: 'copyAnnotations',
-      type: TOOL_TYPE.state,
+      id: 'copy',
+      type: TOOL_TYPE.simple,
       category: TOOL_CATEGORY.modes,
+      command: COMMAND.copy,
       executeImmediately: true,
       name: 'copy',
       enabled: true,
       active: false,
       state: false,
       invisible: true,
-      hotkey: KEY_BINDING_ACTION.copyAnnotations,
+      hotkey: KEY_BINDING_ACTION.copy,
     };
   }
 
-  get pasteAnnotations(): CanvasCommand {
+  get paste(): CanvasCommand {
     return {
-      id: 'pasteAnnotations',
-      type: TOOL_TYPE.state,
+      id: 'paste',
+      type: TOOL_TYPE.simple,
       category: TOOL_CATEGORY.modes,
+      command: COMMAND.paste,
       executeImmediately: true,
       name: 'paste',
       enabled: true,
       active: false,
       state: false,
       invisible: true,
-      hotkey: KEY_BINDING_ACTION.pasteAnnotations,
+      hotkey: KEY_BINDING_ACTION.paste,
     };
   }
 
   get undo(): CanvasCommand {
     return {
       id: 'undo',
-      type: TOOL_TYPE.state,
+      type: TOOL_TYPE.simple,
       category: TOOL_CATEGORY.modes,
+      command: COMMAND.undo,
       executeImmediately: true,
       name: 'undo',
       enabled: true,

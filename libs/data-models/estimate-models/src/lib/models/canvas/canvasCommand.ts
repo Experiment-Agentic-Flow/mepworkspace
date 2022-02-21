@@ -120,7 +120,10 @@ export enum COMMAND {
   updateIsoLength = 'updateIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
-  toggleUncounted = 'toggleUncounted'
+  toggleUncounted = 'toggleUncounted',
+  copy = 'copy',
+  paste = 'paste',
+  undo = 'undo'
 }
 
 export enum KEY_BINDING_ACTION {
