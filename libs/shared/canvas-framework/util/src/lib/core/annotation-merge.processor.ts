@@ -38,7 +38,13 @@ export class AnnotationMergeProcessor {
 
   startMerge(firstItemSelected) {
     this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
-      this.mergeAnnotationGroups(selections.firstItemSelected, selections.secondItemSelected);
+      let firstItemSelectedGroup = selections.firstItemSelected;
+      let secondItemSelectedGroup = selections.secondItemSelected;
+      if(selections.secondItemSelected.takeoffId && !selections.firstItemSelected.takeoffId) {
+        firstItemSelectedGroup = selections.secondItemSelected;
+        secondItemSelectedGroup = selections.firstItemSelected;
+      }
+      this.mergeAnnotationGroups(firstItemSelectedGroup, secondItemSelectedGroup);
     });
 
     this.pendingSelectionManager.startSelection(firstItemSelected);
