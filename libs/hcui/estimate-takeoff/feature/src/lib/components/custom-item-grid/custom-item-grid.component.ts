@@ -3,8 +3,8 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
-  defaultReplaceToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
@@ -20,7 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./custom-item-grid.component.scss'],
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent, { static: true}) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
   isLineItemReplaceEnabled: boolean;
@@ -63,7 +63,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
     this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
-      if(enabled){
+      if (enabled) {
         this.setUpToolbarOptions(enabled);
       }
     });
@@ -74,6 +74,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.selectTextOnEditStart = true;
     this.gridOptions.editing.refreshMode = 'repaint';
+    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -102,29 +103,29 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
       },
     ];
+    this.gridOptions.trimValues = true;
   }
 
   setUpToolbarOptions(enabled) {
-    this.gridOptions.toolbarOptions.items.unshift(
-      {
-        ...defaultReplaceToolbarItem,
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => rows == null || !(rows.length > 0))),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              rows?.length > 0
-                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
-                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
-            )
-          ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.replaceSelectedRow();
-        },
-        visible: enabled,
-      });
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomButtonToolbarItem,
+      id: 'replace',
+      disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+      tooltipText$: this.selectedRows
+        .asObservable()
+        .pipe(
+          map((rows) =>
+            rows?.length > 0
+              ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+              : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+          )
+        ),
+      itemClicked: (action: MEPToolbarItem) => {
+        this.replaceSelectedRow();
+      },
+      visible: enabled,
+      imageSrc: 'assets/estimation/images/icon-replace.svg',
+    });
   }
 
   onEditingStart(event) {
@@ -139,5 +140,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   replaceSelectedRow() {
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  clearRowSelection() {
+    this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid() {
+    this.mepGrid.dxGrid?.instance.refresh();
   }
 }

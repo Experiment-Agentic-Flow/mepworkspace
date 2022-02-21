@@ -25,9 +25,7 @@ import { DistributionPreferences } from '../../models/distribution-preferences.m
 })
 export class FooterComponent implements OnInit {
   placeButtonEnableState: boolean;
-  placeButtonTextName: string;
   cancelButtonEnableState: boolean;
-  cancelButtonTextName: string;
   userPreferences: DistributionPreferences;
   spinnerLabel: string;
   spinnerVisible: boolean;
@@ -36,8 +34,6 @@ export class FooterComponent implements OnInit {
   constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
 
   ngOnInit() {
-    this.placeButtonTextName = 'Place';
-    this.cancelButtonTextName = 'Cancel';
     this.cancelButtonEnableState = true;
 
     this.store.select(getValidSelection).subscribe((value: boolean) => {
@@ -63,7 +59,7 @@ export class FooterComponent implements OnInit {
 
   sendPlaceRequest() {
     this.store.dispatch(HangersInitializeActions.InitDistribution({
-      spinnerLabel: 'Processing distribution',
+      spinnerLabel: 'footer.processingDistribution',
       spinnerVisible: true,
     }));
 

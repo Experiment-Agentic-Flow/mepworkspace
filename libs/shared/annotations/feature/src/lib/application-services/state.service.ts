@@ -1,5 +1,5 @@
 import { Scale } from "@hcworkspace/data-models/estimate-models";
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
@@ -33,7 +33,9 @@ export abstract class StateService {
     abstract activeDrawingSearches$: Observable<SearchResult[]>;
     abstract isCountedUpdated$: Observable<boolean>;
     abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-    
+    abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
+
+    abstract handleDebugMessage(message: { action: string; actionParams: { [key:string]:any }; }): void;
     abstract selectDrawing(drawing: any): any;
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
@@ -43,4 +45,5 @@ export abstract class StateService {
     abstract setSelectedSearchId(searchId:string);      
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
+    abstract canDeleteLinkedAnnotations();
 }

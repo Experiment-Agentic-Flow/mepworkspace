@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/state",
+  "sourceRoot": "libs/teklamep/shared/state/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/teklamep/shared/state/tsconfig.lib.json", "libs/teklamep/shared/state/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/teklamep/shared/state/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/state/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/state/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/state/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-state"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

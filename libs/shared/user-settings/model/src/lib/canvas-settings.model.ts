@@ -6,6 +6,9 @@ export interface CanvasSettings {
   showVerticalLength: VerticalLengths;
   showPointText: PointTexts;
   polarSettings?: PolarSettings;
+  showOutline: boolean;
+  outlineColor: string;
+  strokeWidth: number;
 }
 
 export interface PolarSettings {
@@ -26,7 +29,7 @@ export enum VerticalLengths {
 export enum PointTexts {
   showAlways = 'Show always',
   showNever = 'Show never',
-} 
+}
 
 export enum verticalLength {
   adder = 'Adder',

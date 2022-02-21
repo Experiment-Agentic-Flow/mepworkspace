@@ -10,7 +10,13 @@
     "suppliers": "Lieferanten",
     "distributorsGrid": {
       "name": "Lieferant",
-      "accountId": "Konto-ID"
+      "accountId": "Konto-ID",
+      "deleteEnabledTooltip":"Lieferant löschen",
+      "deleteDisabledTooltip":"Wählen Sie zum Löschen eines Lieferanten zuerst eine Zeile aus",
+      "deleteDialogTitleText":"Lieferant löschen?",
+      "deleteDialogMessageText":"Hierdurch wird dieser Lieferant aus diesem Projekt entfernt.",
+      "deleteCancelButton":"Abbrechen",
+      "deleteYesButton":" Ja, löschen"
     },
     "bomListGrid": {
       "bomName": "Stücklistenname",

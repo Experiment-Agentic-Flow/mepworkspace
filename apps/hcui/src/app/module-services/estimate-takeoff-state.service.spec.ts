@@ -30,6 +30,12 @@ describe('EstimateTakeoffStateService', () => {
     get featureReplaceLineItem$() {
       return of(false);
     },
+    get featureLengthCountAssemblies$() {
+      return EMPTY;
+    },
+    get featureQuantityColumn$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -400,5 +406,27 @@ describe('EstimateTakeoffStateService', () => {
     service.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
+  });
+
+  it('should set isLengthCountAssembliesEnabled$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
+
+  it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
   });
 });

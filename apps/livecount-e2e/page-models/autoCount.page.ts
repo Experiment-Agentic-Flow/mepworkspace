@@ -36,11 +36,14 @@ export class AutoCountPage {
   CustomRotationResults = element(by.id('customRotationResultsLabel')).element(by.css('span'));
   SlideIntervalNameHeader = element(by.css('[for="createSearchCustomRotationInterval"]'));
   CloseAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
-  AutoCountSidePanelPrimarySearchName = element.all(by.className('nameContainer'));
+  AutoCountSidePanelPrimarySearchName = element.all(by.id('searchItemNameContainer'));
   AutoCountSidePanelPrimarySearchCount = element.all(by.className('searchItemMatches'));
+  PrimaryAutoCountDrawResultsButton = element(by.id('autoCountSearchDrawResultsButton'))
+  FirstPrimarySearchResultName = element(by.id('searchItemNameContainer_0'));
+  PrimarySearchResultsCloseButton = element(by.id('autoCountSearchResultCloseButton'));
+  AutCountSearchResultModal = element(by.id('autoCountSearchResult'));
   AutoCountSecondarySearchButton = element.all(by.className('ticons ticons-search')); 
- 
-  
+
   public async ClickNewSearchSidePanelButton() {
     await this.EventHandler.Click(this.NewSearchButtonSidePanel);
   }
@@ -197,5 +200,19 @@ export class AutoCountPage {
     return await this.EventHandler.Click(this.AutoCountSecondarySearchButton.get(AutoCountSecondarySearchIndex));   
   }
 
+  public async ClickFirstPrimarySearchResultName() {
+    return await this.EventHandler.Click(this.FirstPrimarySearchResultName);
+  }
 
+  public async IsClickablePrimaryAutoCountDrawResultsButton() {
+    await this.BrowserWaitHelper.BrowserWaitForElementToBeClickable(this.PrimaryAutoCountDrawResultsButton);
+  }
+
+  public async ClickPrimarySearchResultsCloseButton() {
+    return await this.EventHandler.Click(this.PrimarySearchResultsCloseButton); 
+  }
+
+  public async InvisibilityOfAutoCountSearchResultsModal() {
+    await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(this.AutCountSearchResultModal);
+  }
 } // end AutoCountPage

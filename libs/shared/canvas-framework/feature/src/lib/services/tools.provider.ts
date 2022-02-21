@@ -183,6 +183,22 @@ export class ToolsProvider {
     };
   }
 
+  get area() {
+    return {
+      id: 'canvasToolArea',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.area'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation },
+      svgIcon: this.assetPath('area.svg'),
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
   get dimensionLine() {
     return {
       id: 'canvasToolDimensionLine',
@@ -314,6 +330,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
@@ -329,7 +346,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedCount'),
+      name: 'Linked Count',
       tool: {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
@@ -370,6 +387,7 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         isAddition: false,
         groupId: '',
+        takeoffId: null,
         hoverCursor: 'default',
       },
       svgIcon: this.assetPath('length.svg'),
@@ -379,27 +397,26 @@ export class ToolsProvider {
     };
   }
 
-  //  For spoofed connected line (HON-14064)
-  //  get linkedConnectedLine() {
-  //   return {
-  //     id: 'canvasToolLinkedLength',
-  //     type: TOOL_TYPE.annotation,
-  //     command: COMMAND.drawAnnotation,
-  //     category: TOOL_CATEGORY.annotations,
-  //     executeImmediately: true,
-  //     name: this.translocoService.translate('takeoff.footer.length'),
-  //     tool: {
-  //       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-  //       isAddition: false,
-  //       groupId: '',
-  //       hoverCursor: 'default',
-  //       takeoffId: ObjectUtils.generateGuid(),
-  //     },
-  //     svgIcon: this.assetPath('length.svg'),
-  //     enabled: true,
-  //     active: false
-  //   };
-  // }
+  get linkedConnectedLine() {
+    return {
+      id: 'canvasToolLinkedLength',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: 'Linked Length',
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        takeoffId: ObjectUtils.generateGuid(),
+      },
+      svgIcon: this.assetPath('length.svg'),
+      enabled: true,
+      active: false
+    };
+  }
 
   get autoCount() {
     return {

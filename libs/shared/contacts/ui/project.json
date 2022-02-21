@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/contacts/ui",
+  "sourceRoot": "libs/shared/contacts/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-devkit/build-angular:tslint",
+      "options": {
+        "tsConfig": ["libs/shared/contacts/ui/tsconfig.lib.json", "libs/shared/contacts/ui/tsconfig.spec.json"],
+        "exclude": ["**/node_modules/**", "!libs/shared/contacts/ui/**/*"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/contacts/ui/src/test.ts",
+        "tsConfig": "libs/shared/contacts/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/contacts/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-contacts-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:ui"]
+}

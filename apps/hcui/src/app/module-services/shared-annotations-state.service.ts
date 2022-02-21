@@ -1,23 +1,22 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -46,6 +45,7 @@ export class SharedAnnotationStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
+  keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -71,7 +71,6 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private sharedDrawingsStateService: SharedDrawingsStateService,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade,
@@ -147,10 +146,20 @@ export class SharedAnnotationStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
         map(scale => scale?.scaleType === ScaleType.NoScale));
+    this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
   }
+
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+  
+  public canDeleteLinkedAnnotations() {
+    return true;
+  }
+
+  handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
+    console.warn('debug message handler not implemented', message);
   }
 }

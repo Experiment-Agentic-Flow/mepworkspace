@@ -43,22 +43,7 @@ export class DrawingsFacade {
     private trimbleConversionService: TrimbleConversionService,
     private store: Store<any>,
     private stateService: StateService,
-    trimbleNotificationsService: TrimbleNotificationsService,
   ) {
-    stateService.useTrimbleConversionService$
-      .pipe(
-        filter((use) => use),
-        take(1)
-      )
-      .subscribe(() => {
-        trimbleNotificationsService.startConnection();
-        trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-        });
-        trimbleNotificationsService.conversionError$.subscribe((args) => {
-          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-        });
-      });
   }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);

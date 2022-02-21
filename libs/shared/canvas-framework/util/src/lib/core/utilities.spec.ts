@@ -81,36 +81,6 @@ describe('Utilities', () => {
     });
   });
 
-  describe('getObjectGroupCounts()', function () {
-    it(`Should only add an annotation to the countedLength if
-      length > 0
-      groupType is not equal to pointGroup
-      counted is true`, function () {
-      const groupCount = Utilities.getObjectGroupCounts([
-        {groupType: 'connectedLine', type: "testline", length: -1, counted: true},
-        {groupType: 'connectedLine', type: "testline", length: 1, counted: true},
-        {groupType: 'pointGroup', type: "testline", length: 10, counted: true},
-        {groupType: 'connectedLine', type: "testline", length: 100, counted: false},
-        {groupType: 'test', type: "testline", length: 1000, counted: null},
-        {groupType: 'test', type: "testline", length: 10000},
-      ]);
-
-      expect(groupCount.countedLength).toEqual(1);
-    });
-
-    it(`Should not add an annotation to the countedLength if groupType equals connectedLine but type doesnt end in line
-      length > 0
-      groupType is not equal to pointGroup
-      counted is true`, function () {
-      const groupCount = Utilities.getObjectGroupCounts([
-        {groupType: 'connectedLine', type: "testline", length: 100, counted: true},
-        {groupType: 'connectedLine', type: "circle", length: 1, counted: true}
-      ]);
-
-      expect(groupCount.countedLength).toEqual(100);
-    });
-  });
-
   describe('selectObjectsByGroup', function () {
     const annotations = [
       AnnotationsHelper.generateAnnotationObjects.arrow()[2],

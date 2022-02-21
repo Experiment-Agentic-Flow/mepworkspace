@@ -9,21 +9,25 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 
 describe('TakeoffSearchComponent', () => {
-  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
+  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade , {
+    selectedLineItem$: of(<any>{})
+  })
 
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
     contentProviders$: EMPTY,
+    isLengthCountAssembliesEnabled$: of(false)
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
@@ -36,6 +40,7 @@ describe('TakeoffSearchComponent', () => {
           TakeoffSearchComponent,
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
+          MockComponent(TakeoffAddAssemblyComponent),
         ],
         providers: [
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -46,6 +51,13 @@ describe('TakeoffSearchComponent', () => {
       }).compileComponents();
     })
   );
+
+  beforeEach(() => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isLengthCountAssembliesEnabled$ = of(false);
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ });
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -101,7 +113,6 @@ describe('TakeoffSearchComponent', () => {
 
   describe('Add takeoff', () => {
     it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
@@ -320,6 +331,147 @@ describe('TakeoffSearchComponent', () => {
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
       takeoffAddItemComponent.takeoffCancelled.emit();
+
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Add takeoff assembly', () => {
+    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
+    });
+
+    it('should open the panel when an assembly search result is selected', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+
+      // Act
+      addItemSubject.next({ data: {} });
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      expect(takeoffAddAssemblyComponent.isOpen).toBeTruthy();
+    });
+
+    it('should update the panel open status when the panel closes', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+
+      let isPanelOpen = false;
+      fixture.componentInstance.showAddTakeoffPanel$.subscribe((isOpen) => (isPanelOpen = isOpen));
+
+      // Act
+      takeoffAddAssemblyComponent.isOpenChange.emit(false);
+
+      expect(isPanelOpen).toEqual(false);
+    });
+
+    it('should clear the selected search result after the item has been taken off', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+      };
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      const component = fixture.componentInstance;
+      component.contentSearchOptions = options;
+      fixture.detectChanges();
+
+      const takeoffAddAssemblyComponentComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+        takeoffAddAssemblyComponentComponent.isOpenChange.emit(false);
+
+      expect(options.api.clearSelectedResults).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the takeoff item component open change', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffPanelOpenChange, 'emit');
+
+      const takeoffAddAssemblyComponentComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+        takeoffAddAssemblyComponentComponent.isOpenChange.emit(true);
+
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event when the takeoff item is cancelled', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffCancelled, 'emit');
+
+      const takeoffAddAssemblyComponentComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+        takeoffAddAssemblyComponentComponent.takeoffCancelled.emit();
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });

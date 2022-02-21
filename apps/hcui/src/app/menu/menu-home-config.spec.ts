@@ -1,9 +1,12 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { NxModule } from '@nrwl/angular';
+import { StoreModule } from '@ngrx/store';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
@@ -19,20 +22,21 @@ describe('MenuHomeConfig', () => {
     myContent() {
       return <any>{ id: 'menuMycontent' };
     },
-    myDistributors() {
-      return <any>{ id: 'menuMyDistributors' };
-    },
+  };
+
+  const myDistributorsMenuServiceStub = {
+    distributorManagement$: of([]),
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         {
-          provide: LicenseFacade,
-          useFactory: () =>
-            MockService(LicenseFacade, { featureDistributorManagement$: of(false) }),
+          provide: MyDistributorsMenuService,
+          useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
         },
       ],
     });
@@ -43,7 +47,6 @@ describe('MenuHomeConfig', () => {
   }));
 
   it('should get the home menu with projects', () => {
-
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -56,24 +59,5 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
     expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
-  });
-
-
-
-  it('should get the bottom menu with distributor management when featureDistributorManagement is true', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(true);
-
-    const subject = TestBed.inject(MenuHomeConfig);
-
-    const emissions = [];
-    subject.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuBottom.length).toEqual(3);
-    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
-    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
-    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
   });
 });
