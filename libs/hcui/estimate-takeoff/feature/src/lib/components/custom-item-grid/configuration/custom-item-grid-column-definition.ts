@@ -20,15 +20,15 @@ import { StateService } from '../../../application-services/state.service';
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  private ispriceAndLaborUnitEnabled = false;
+  private isSplitPriceAndLaborUnitEnabled = false;
   constructor(
     private translocoService: TranslocoService,
     private estimateItemService: EstimateLineItemService,
     private stateService: StateService
   ) {
-    this.stateService.priceAndLaborUnitEnabled$
+    this.stateService.splitPriceAndLaborUnitEnabled$
       .pipe(take(1))
-      .subscribe((enabled) => (this.ispriceAndLaborUnitEnabled = enabled));
+      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   get catalogNumber(): MEPColumnOptions {
@@ -142,7 +142,7 @@ export class CustomItemGridColumnDefinition {
       dataField: 'priceLaborUnit',
       caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
       customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
-      visible: !this.ispriceAndLaborUnitEnabled,
+      visible: !this.isSplitPriceAndLaborUnitEnabled,
       validationRules: [
         createRangeRule({
           min: 1,
@@ -156,7 +156,7 @@ export class CustomItemGridColumnDefinition {
       alignment: 'right',
       dataField: 'priceUnit',
       caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
-      visible: this.ispriceAndLaborUnitEnabled,
+      visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
   get laborUnit(): MEPColumnOptions {
@@ -164,7 +164,7 @@ export class CustomItemGridColumnDefinition {
       alignment: 'right',
       dataField: 'laborUnit',
       caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
-      visible: this.ispriceAndLaborUnitEnabled,
+      visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
 

@@ -16,7 +16,9 @@ describe('CustomItemGridColumnDefinition', () => {
   const estimateItemServiceStub = MockService(EstimateLineItemService);
 
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, { priceAndLaborUnitEnabled$: EMPTY });
+    const stateServiceStub = MockService(StateService, {
+      splitPriceAndLaborUnitEnabled$: EMPTY,
+    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -185,7 +187,7 @@ describe('CustomItemGridColumnDefinition', () => {
 
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.priceAndLaborUnitEnabled$ = of(true);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
       columnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
     });
 
@@ -207,7 +209,7 @@ describe('CustomItemGridColumnDefinition', () => {
 
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.priceAndLaborUnitEnabled$ = of(false);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
       columnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
     });
 
