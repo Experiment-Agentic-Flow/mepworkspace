@@ -10,7 +10,7 @@ export class ProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
-    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}`);
+    return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects`);
   }
 
   getCurrentUserRoleForAllProjects() {
@@ -18,11 +18,11 @@ export class ProjectsService {
   }
 
   createProject(project) {
-    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
+    return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
   }
 
   editProject(project) {
-    return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}`, project);
+    return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
 
   addUsersToProject(projectId, user) {
@@ -38,7 +38,7 @@ export class ProjectsService {
   }
 
   deleteProject(projectId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}`);
+    return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
 
   getUsersConnectLicenses() {
