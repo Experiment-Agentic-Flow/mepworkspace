@@ -36,18 +36,18 @@ export class AnnotationMergeProcessor {
     this._mergedAnnotationId = '';
   }
 
-  startMerge(firstItemSelected) {
+  startMerge(firstItemSelection) {
     this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
-      let firstItemSelectedGroup = selections.firstItemSelected;
-      let secondItemSelectedGroup = selections.secondItemSelected;
-      if(selections.secondItemSelected.takeoffId && !selections.firstItemSelected.takeoffId) {
-        firstItemSelectedGroup = selections.secondItemSelected;
-        secondItemSelectedGroup = selections.firstItemSelected;
+      const { firstItemSelected, secondItemSelected } = selections;
+      if (secondItemSelected.takeoffId && !firstItemSelected.takeoffId) {
+        this.mergeAnnotationGroups(secondItemSelected, firstItemSelected);
+      } else {
+        this.mergeAnnotationGroups(firstItemSelected, secondItemSelected);
       }
-      this.mergeAnnotationGroups(firstItemSelectedGroup, secondItemSelectedGroup);
+      
     });
 
-    this.pendingSelectionManager.startSelection(firstItemSelected);
+    this.pendingSelectionManager.startSelection(firstItemSelection);
   }
 
   endMerge() {
@@ -82,6 +82,7 @@ export class AnnotationMergeProcessor {
   }
 
   mergeAnnotationGroups(firstItemSelected, secondItemSelected) {
+  
     const firstGroupSelected = Selector.getObjectGroup(firstItemSelected?.groupId);
     const secondGroupSelected = Selector.getObjectGroup(secondItemSelected?.groupId);
 
