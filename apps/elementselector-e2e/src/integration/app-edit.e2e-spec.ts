@@ -190,11 +190,11 @@ describe('Element Selector Edit', () => {
     using
       .cases(
         [fittingsOpenMode, wrongTrimbleId],
-     //   [fittingsOpenMode, pipeTrimbleId],  //TO_DO:uncomment when fixed
+        [fittingsOpenMode, pipeTrimbleId],
         [fittingsOpenMode, valveTrimbleId],
         [fittingsOpenMode, pumpTrimbleId],
         [flowpathsOpenMode, wrongTrimbleId],
-    //    [flowpathsOpenMode, fittingTrimbleId],  //TO_DO:uncomment when fixed
+        [flowpathsOpenMode, fittingTrimbleId],
         [flowpathsOpenMode, valveTrimbleId],
         [flowpathsOpenMode, pumpTrimbleId]
       )
