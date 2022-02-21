@@ -58,7 +58,11 @@ import {
   SaveDocumentToConvertError,
   BeginConversionError,
   DrawingCreated,
-  LowPriorityRefreshDrawings
+  LowPriorityRefreshDrawings,
+  SwapDrawings,
+  SwapDrawingsSuccess,
+  SwapDrawingsError,  
+  
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -277,6 +281,17 @@ export class DrawingsEffects implements OnInitEffects {
     })
   ));
 
+ 
+
+  swapDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
+    concatMap((action) => this.drawingService.swapDrawings(action.originalDrawingId, action.revisedDrawingId,action.originalDrawingNewName)
+      .pipe(map(data => new SwapDrawingsSuccess(data)),
+        catchError(error => {
+          this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+          return of(new SwapDrawingsError(error));
+        })))
+    ));
 
   getDrawingsWithAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),

@@ -45,4 +45,5 @@ export abstract class StateService {
     abstract setSelectedSearchId(searchId:string);      
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
+    abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName);
 }
