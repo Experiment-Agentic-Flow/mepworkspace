@@ -11,7 +11,6 @@ import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcwo
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { hot } from 'jasmine-marbles';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -37,7 +36,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureQuantityColumn$() {
       return EMPTY;
     },
-    featureFlagData$: of(),
+    get featureDevPriceLabourUnit$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -436,13 +437,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(result).toEqual(true);
   });
 
-  describe('priceAndLaborUnitEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value(${value}) based on feature flag`, () => {
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_PriceLabourUnit: value } });
-        const subject = TestBed.inject(EstimateTakeoffStateService);
-        expect(subject.priceAndLaborUnitEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
+  it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
   });
 });
