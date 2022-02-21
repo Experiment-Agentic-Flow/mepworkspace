@@ -69,13 +69,9 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   }
 
   onCopyAllAnnotations() {   
-
     //Append _OLD to original drawing name
     const originalDrawingNewName = `${this.drawingCompareConfig.originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
-
     this.stateService.swapDrawings(this.drawingCompareConfig.originalDrawing.id,this.drawingCompareConfig.revisedDrawing.id, originalDrawingNewName);
-    console.log("Original Drawing: ", this.drawingCompareConfig.originalDrawing);
-    console.log("Revised Drawing: ", this.drawingCompareConfig.revisedDrawing);
   }
 
   onManualAlignmentComplete() {

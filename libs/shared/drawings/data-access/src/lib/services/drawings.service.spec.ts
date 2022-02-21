@@ -138,6 +138,25 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('swapDrawings', () => {
+      it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.swapDrawings('drawing-1', 'drawing-2',"drawing-1_OLD").subscribe();
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawingcompare/drawing-1/drawing-2/drawing-1_OLD');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toBeNull(null);
+
+        req.flush([]);
+      });
+    });
+
+
     describe('updateDrawingOrder', () => {
       it('should send a patch request to replace drawing order', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

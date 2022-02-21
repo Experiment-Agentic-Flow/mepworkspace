@@ -46,6 +46,7 @@ import {
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
   BeginConversionError,
+  SwapDrawingsSuccess,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -891,6 +892,18 @@ describe('Drawings Reducer', () => {
         { id: '1', hasAnnotations: true },
         { id: '2', hasAnnotations: true },
       ]);
+    });
+  });
+
+  describe('SwapDrawingsSuccess', () => {
+    it('should replace the drawings with the same id in the store with the drawings passed in', () => {
+      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
+
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
+      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.drawingsList).toEqual(<any>[{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      expect(result.drawingsList.length).toEqual(3);
     });
   });
 });
