@@ -1,3 +1,4 @@
+import { withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import {
@@ -10,12 +11,14 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { AssemblyDetail } from '../models/assembly-detail.model';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { mockedAssemblies } from '../mockedAssemblies'
 
 @Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
   cachedSearchResults: AssemblyDetail[] = [];
 
-  constructor(private assemblySearchService: AssemblySearchService, private toastService: ToastService) {}
+  constructor(private assemblySearchService: AssemblySearchService, private toastService: ToastService, private licenseFacade: LicenseFacade) {}
 
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
@@ -25,12 +28,23 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
     const result = this.assemblySearchService
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
-        tap((response) => (this.cachedSearchResults = [...response.items])),
-        map((response) => {
+        withLatestFrom(this.licenseFacade.featureLengthCountAssemblies$),
+        tap(([response, _]) => (this.cachedSearchResults = [...response.items])),
+        map(([response, isLengthCounteFeatureEnabled]) => {
           const assemblySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
             data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
           };
+
+          if(/*isLengthCounteFeatureEnabled*/ true) {
+            const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
+            const mockedAssembliesDeserialized: AssemblyDetail[] = [];
+            Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
+            assemblySearchResults.totalCount = assemblySearchResults.totalCount + mockedAssembliesDeserialized.length;
+            const resultsToBeMerged = mockedAssembliesDeserialized.map((assembly) => ({ ...assembly, id: assembly.assemblyId }));
+            assemblySearchResults.data = assemblySearchResults.data.concat(resultsToBeMerged);
+          }
+
           return assemblySearchResults;
         }),
         catchError((error) => {
