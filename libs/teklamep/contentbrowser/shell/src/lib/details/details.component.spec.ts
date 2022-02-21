@@ -27,6 +27,9 @@ import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { CbSliderFilter } from '../models/content-browser-filters';
+import { FloorFCUMapper } from './categories/floorFCU-mapper';
+import { RadiatorMapper } from './categories/radiator-mapper';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -200,6 +203,14 @@ describe('DetailsComponent', () => {
     {
       productType: 'Double Pump',
       class: PumpMapper,
+    },
+    {
+      productType: 'Floor FCU',
+      class: FloorFCUMapper,
+    },
+    {
+      productType: 'Radiator',
+      class: RadiatorMapper,
     },
     {
       productType: 'Unknown',
@@ -485,7 +496,7 @@ describe('DetailsComponent', () => {
     component.filterManager = filterManager;
     const event = {
       selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
-      filter: dataSourceMock[2],
+      filter: new CbSliderFilter("TEST", ComponentPropertyPathConstants.diameter1DescriptionPath),
     };
     component.filterProperties = {
       ...mockedFilterProperties,
