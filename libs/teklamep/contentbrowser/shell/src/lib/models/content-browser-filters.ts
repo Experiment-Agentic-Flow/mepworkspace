@@ -24,5 +24,15 @@ export class CbDropdownFilter extends DropdownFilter {
 }
 
 export class CbSliderFilter extends SliderFilter {
+  constructor(
+    filterLabel: string,
+    propertyPath: PropertyPath,
+  ) {
+    super();
+    this.label = filterLabel;
+    this.propertyPath = propertyPath;
+    this.filterType = FilterType.Slider;
+  }
   propertyPath: PropertyPath;
+  filterType: FilterType;
 }
