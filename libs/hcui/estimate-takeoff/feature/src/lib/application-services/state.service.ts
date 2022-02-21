@@ -41,6 +41,7 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isLengthCountAssembliesEnabled$: Observable<boolean>;
+  abstract isQuantityColumnEnabled$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract priceAndLaborUnitEnabled$: Observable<boolean>;
 
