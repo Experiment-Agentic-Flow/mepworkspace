@@ -294,7 +294,7 @@ export class DrawingsEffects implements OnInitEffects {
         }),
         catchError(error => {
           this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-          return of(new SwapDrawingsError(error));
+          return of(new SwapDrawingsError());
         })
       )
     })
