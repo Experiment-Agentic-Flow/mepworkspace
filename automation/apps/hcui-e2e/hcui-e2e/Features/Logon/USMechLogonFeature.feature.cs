@@ -19,7 +19,7 @@ namespace hcui_e2e.Features.Logon
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "UKMech")]
+    [Xunit.TraitAttribute("Category", "USMech")]
     [Xunit.TraitAttribute("Category", "smoke")]
     public partial class USMechLogonFeatureFeature : object, Xunit.IClassFixture<USMechLogonFeatureFeature.FixtureData>, System.IDisposable
     {
@@ -27,7 +27,7 @@ namespace hcui_e2e.Features.Logon
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "UKMech",
+                "USMech",
                 "smoke"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
@@ -45,7 +45,7 @@ namespace hcui_e2e.Features.Logon
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
             TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Logon", "USMechLogonFeature", null, ProgrammingLanguage.CSharp, new string[] {
-                        "UKMech",
+                        "USMech",
                         "smoke"});
             testRunner.OnFeatureStart(featureInfo);
         }
@@ -86,14 +86,14 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="US Mech Logon to application")]
+        [Xunit.SkippableFactAttribute(DisplayName="01 US Mech Logon to application")]
         [Xunit.TraitAttribute("FeatureTitle", "USMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "US Mech Logon to application")]
-        public virtual void USMechLogonToApplication()
+        [Xunit.TraitAttribute("Description", "01 US Mech Logon to application")]
+        public virtual void _01USMechLogonToApplication()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("US Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("01 US Mech Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -124,14 +124,14 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="US Mech Signout and cancel")]
+        [Xunit.SkippableFactAttribute(DisplayName="02 US Mech Signout and cancel")]
         [Xunit.TraitAttribute("FeatureTitle", "USMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "US Mech Signout and cancel")]
-        public virtual void USMechSignoutAndCancel()
+        [Xunit.TraitAttribute("Description", "02 US Mech Signout and cancel")]
+        public virtual void _02USMechSignoutAndCancel()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("US Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("02 US Mech Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 8
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -160,47 +160,6 @@ this.ScenarioInitialize(scenarioInfo);
 #line hidden
 #line 11
   testRunner.Then("Estimator remains in projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="US Mech Signout from application")]
-        [Xunit.TraitAttribute("FeatureTitle", "USMechLogonFeature")]
-        [Xunit.TraitAttribute("Description", "US Mech Signout from application")]
-        public virtual void USMechSignoutFromApplication()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("US Mech Signout from application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
-#line 13
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            bool isScenarioIgnored = default(bool);
-            bool isFeatureIgnored = default(bool);
-            if ((tagsOfScenario != null))
-            {
-                isScenarioIgnored = tagsOfScenario.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((this._featureTags != null))
-            {
-                isFeatureIgnored = this._featureTags.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((isScenarioIgnored || isFeatureIgnored))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 14
-  testRunner.Given("Estimator click on user setting icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 15
- testRunner.When("Estimator click signout in prompt dialog", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 16
-  testRunner.Then("Estimator is redirected to login page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();

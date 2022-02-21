@@ -1,6 +1,13 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import {
+  CalibrationKnownLength,
+  ImageName,
+  ManualAlignStep,
+  OriginalImageConfig,
+  RevisedImageConfig,
+  SCALE_TO_BE_CALIBRATED_ID,
+} from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
@@ -230,7 +237,7 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
-        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor},
+        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
       ],
@@ -466,6 +473,7 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'changeToolProperties');
       spyOn(canvasManager, 'cancelRun');
+      spyOn(canvasManager, 'disableAll');
       spyOn(ActiveTool, 'setDefaultTool');
     });
 
@@ -729,6 +737,18 @@ describe('CanvasManager', () => {
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
         AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
       ]);
+      expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
+      expect(ActiveRun.inProgress).toBeTruthy();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should not hide annotations on canvas if the current tool is not AutoCount', () => {
+      canvasManager.changeTool({ tool: { name: 'connectedLine' } } as CanvasCommand);
+
+      expect(utilities.hideAnnotations).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
+      expect(ActiveRun.inProgress).toBeTruthy();
+      expect(canvasManager.disableAll).toHaveBeenCalled();
     });
   });
 
@@ -955,7 +975,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.fitImageToViewport).toHaveBeenCalledWith(expected);
     });
-    });
+  });
 
   describe('fitImageToViewport()', () => {
     it('should do nothing if there is no image to use', () => {
@@ -966,35 +986,35 @@ describe('CanvasManager', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport`, () => {
-        const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-          (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
-          return {
-            tl: { x: -1866, y: -1365 },
-            tr: { x: 2166, y: -1365 },
-            bl: { x: -1866, y: 1515 },
-            br: { x: 2166, y: 1515 },
-          };
-        });
+      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+        return {
+          tl: { x: -1866, y: -1365 },
+          tr: { x: 2166, y: -1365 },
+          bl: { x: -1866, y: 1515 },
+          br: { x: 2166, y: 1515 },
+        };
+      });
 
       const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
-        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
       canvasManager.fitImageToViewport(mockImage);
 
-        const expectedZoom = 0.31145833333333334;
-        const expectedPanX = -2693.076923076923;
-        const expectedPanY = -1365;
+      const expectedZoom = 0.31145833333333334;
+      const expectedPanX = -2693.076923076923;
+      const expectedPanY = -1365;
 
-        const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-        expect(zoom).toBeCloseTo(expectedZoom);
+      const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+      expect(zoom).toBeCloseTo(expectedZoom);
 
-        const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-        expect(pan.x).toBeCloseTo(expectedPanX);
-        expect(pan.y).toBeCloseTo(expectedPanY);
-      });
+      const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+      expect(pan.x).toBeCloseTo(expectedPanX);
+      expect(pan.y).toBeCloseTo(expectedPanY);
     });
+  });
 
   describe('setActualSize', () => {
     it('if background image is set, it should position to top left', () => {
@@ -1650,9 +1670,16 @@ describe('CanvasManager', () => {
       );
 
       spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: value > 0 ? '+' : '' + value + uom , set: jasmine.createSpy('decoration.set') }, options)
+        Object.assign(
+          {
+            specialType: 'textDecoration',
+            text: value > 0 ? '+' : '' + value + uom,
+            set: jasmine.createSpy('decoration.set'),
+          },
+          options
+        )
       );
-      
+
       spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => {
         const options = {
           fill: 'rgba(15, 15, 15, 0.77)',
@@ -1666,12 +1693,12 @@ describe('CanvasManager', () => {
           isBehind: false,
           specialType: 'crossPoint',
           position: 'center',
-        } as any
+        } as any;
 
         const line1 = new fabric.Line([1, 3, 5, 7], options);
-  
+
         const line2 = new fabric.Line([2, 4, 6, 8], options);
-  
+
         return { line1, line2 };
       });
     });
@@ -1737,8 +1764,8 @@ describe('CanvasManager', () => {
             adder: 5,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1756,8 +1783,8 @@ describe('CanvasManager', () => {
             adder: 0,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1776,8 +1803,8 @@ describe('CanvasManager', () => {
             adder: 5,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
@@ -1797,8 +1824,8 @@ describe('CanvasManager', () => {
             adder: 0,
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
@@ -1815,12 +1842,12 @@ describe('CanvasManager', () => {
             type: 'circle',
             id: 6,
             multiDrawingLink: {
-              linkRevisionId: 'id'
+              linkRevisionId: 'id',
             },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1836,12 +1863,12 @@ describe('CanvasManager', () => {
             type: 'circle',
             id: 6,
             multiDrawingLink: {
-              linkRevisionId: 'PENDING'
+              linkRevisionId: 'PENDING',
             },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1860,11 +1887,11 @@ describe('CanvasManager', () => {
             sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
-        
+
         expect(Decoration.drawLengthText).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
@@ -1879,8 +1906,8 @@ describe('CanvasManager', () => {
             sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-          }
-        }
+          },
+        };
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1901,9 +1928,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 3,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1923,9 +1950,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 0,
             ordinal: 3,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1945,9 +1972,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 1,
-            decorations: true
-          }
-        ]
+            decorations: true,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1963,9 +1990,9 @@ describe('CanvasManager', () => {
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
             elevation: 50,
             ordinal: 3,
-            decorations: false
-          }
-        ]
+            decorations: false,
+          },
+        ];
 
         canvasManager.bindObjectDecorations(annotationObject);
 
@@ -1973,7 +2000,6 @@ describe('CanvasManager', () => {
         expect(annotationObject[0].updateDecorations).not.toHaveBeenCalledWith(false);
       });
     });
-
   });
 
   describe('updateObjectLayer', () => {
@@ -2454,7 +2480,12 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated adder value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 12, adderOrElevation: 'adder'  };
+      const properties = {
+        groupId: 'gid1',
+        selectedAnnotationIds: ['go1'],
+        adderElevationValue: 12,
+        adderOrElevation: 'adder',
+      };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2465,7 +2496,12 @@ describe('CanvasManager', () => {
     });
 
     it('should save objects with updated elevation value', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], adderElevationValue: 13, adderOrElevation: 'elevation'  };
+      const properties = {
+        groupId: 'gid1',
+        selectedAnnotationIds: ['go1'],
+        adderElevationValue: 13,
+        adderOrElevation: 'elevation',
+      };
       canvasManager.updateObjectAdderElevationValue(properties);
 
       const expectedObjectsToSave = groupObj1;
@@ -2497,7 +2533,6 @@ describe('CanvasManager', () => {
   });
 
   describe('getExistingCounts', () => {
-
     it('should return list with counts ', () => {
       const annotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100, height: 100 },
@@ -2568,16 +2603,20 @@ describe('CanvasManager', () => {
 
   describe('loadDrawingsForCompare()', () => {
     it('should use provided drawings and transform values to fetch, configure, and add images to canvas', fakeAsync(() => {
-
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
-        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' }
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
 
       const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
       const originalImageConfig = new OriginalImageConfig(75, 150, drawingsConfig.originalDrawing.imagePath);
-      const revisedImageConfig = new RevisedImageConfig(75, 150, drawingsConfig.revisedDrawing.imagePath, transformValues);
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformValues
+      );
 
       const originalImg = {
         top: 75,
@@ -2587,12 +2626,12 @@ describe('CanvasManager', () => {
         width: 2300,
         height: 1800,
         opacity: 1,
-        name: 'original'
+        name: 'original',
       };
       const revisedImg = {
         ...originalImg,
-        opacity: .65,
-        name: 'revised'
+        opacity: 0.65,
+        name: 'revised',
       };
 
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
@@ -2604,10 +2643,7 @@ describe('CanvasManager', () => {
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
 
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
-      loadImageSpy.and.returnValues(
-        Promise.resolve(<any>originalImg), 
-        Promise.resolve(<any>revisedImg)
-      );
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
 
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformValues);
       flush();
@@ -2622,7 +2658,7 @@ describe('CanvasManager', () => {
       expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
       expect(loadImageSpy.calls.all()[1].args[0].transformValues).toEqual(transformValues);
       expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
-      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(.65);
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
 
       expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
       expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
@@ -2703,5 +2739,4 @@ describe('CanvasManager', () => {
       expect(stepSpy).toHaveBeenCalledWith(null);
     });
   });
-
 });
