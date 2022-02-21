@@ -14,10 +14,6 @@
   ::ng-deep tr.dx-row.dx-header-row td.dx-editor-cell {
     background-color: $col_gray_half;
   }
-  ::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
-    color: $col_white;
-    background-color: $col_trimble_blue;
-  }
   ::ng-deep .dx-datagrid .dx-column-lines > td {
     border-left: none;
     border-right: none;
@@ -141,32 +137,6 @@
   }
   ::ng-deep .dx-button-mode-contained {
     border-color: $col_black;
-  }
-}
-
-::ng-deep .dx-overlay-wrapper{
-  //.dx-overlay-content{
-  //  padding: 0;
-  //}
-  .dx-list-item {
-      font-size: 14px;
-      height: 34px;
-      &:hover, &:active {
-        background-color: $col_blue_palest;
-        font-weight: bold;
-      }
-      .dx-list-item-content{
-        white-space: normal;
-       }
-  }
-  .dx-list-item-selected{
-    font-size:14px !important;
-    background-color: $col_white !important;
-    color: $col_blue !important;
-    font-weight: $font-weight-semi-bold;
-    &:hover, &:active{
-      background-color: $col_white !important;
-    }
   }
 }
 
