@@ -285,13 +285,20 @@ export class DrawingsEffects implements OnInitEffects {
 
   swapDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
-    concatMap((action) => this.drawingService.swapDrawings(action.originalDrawingId, action.revisedDrawingId,action.originalDrawingNewName)
-      .pipe(map(data => new SwapDrawingsSuccess(data)),
+    concatMap((action) => {
+      return this.drawingService.swapDrawings(action.originalDrawingId, action.revisedDrawingId,action.originalDrawingNewName).pipe(
+        map(data => {
+          //To aid with testing to know when complete can be removed when work completed
+          console.log("Drawing Swap Complete");
+          return new SwapDrawingsSuccess(data)
+        }),
         catchError(error => {
           this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
           return of(new SwapDrawingsError(error));
-        })))
-    ));
+        })
+      )
+    })
+  ));
 
   getDrawingsWithAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
