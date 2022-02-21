@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },    
+    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -122,10 +122,6 @@ export const environment: IEnvironment = {
   get connectLicensesURI() {
     return 'https://app.stage.connect.trimble.com/tc/api/2.0';
   },
-  get extendedProjectsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
-    //return "http://localhost:35663/extendedprojects/project";
-  },
   get consumerURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
@@ -179,6 +175,10 @@ export const environment: IEnvironment = {
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
     //return 'http://localhost:50012/estimates/estimate';
+  },
+  get extendedProjectsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
+    //return "http://localhost:35663/extendedprojects/project";
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

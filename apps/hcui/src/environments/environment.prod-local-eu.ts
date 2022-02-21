@@ -71,7 +71,6 @@ export const environment: IEnvironment = {
   azureSignalRConnectionInfoURI: '', // no prod-eu url yet
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
-  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
@@ -85,6 +84,7 @@ export const environment: IEnvironment = {
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
+  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
