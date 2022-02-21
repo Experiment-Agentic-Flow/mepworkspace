@@ -6,6 +6,7 @@ import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { MockModule } from 'ng-mocks';
 
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
@@ -25,7 +26,12 @@ describe('SubquoteComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [HcuiSharedUiModule, FormsModule, DxNumberBoxModule, TranslocoTestingModule],
+        imports: [
+          MockModule(HcuiSharedUiModule),
+          FormsModule, 
+          DxNumberBoxModule, 
+          TranslocoTestingModule
+        ],
 
         declarations: [SubquoteComponent],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

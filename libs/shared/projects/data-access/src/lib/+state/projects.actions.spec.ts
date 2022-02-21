@@ -3,7 +3,7 @@ import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
-    expect(fromProjects.loadProjects({ accountId: 'asdf' }).type).toBe(
+    expect(fromProjects.loadProjects().type).toBe(
       '[Projects] Load Customer Projects'
     );
   });

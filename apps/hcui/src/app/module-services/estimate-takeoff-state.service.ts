@@ -18,7 +18,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -52,6 +52,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  isLengthCountAssembliesEnabled$: Observable<boolean>;
+  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  isQuantityColumnEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -114,6 +117,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
+    this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
+    this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

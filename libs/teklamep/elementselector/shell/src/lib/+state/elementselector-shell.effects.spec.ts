@@ -515,6 +515,7 @@ describe('ElementSelectorEffects', () => {
       const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
+      spyOn(utilService, 'getValidEditComponentTopazV3').and.returnValue(of(product));
       
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
@@ -536,7 +537,8 @@ describe('ElementSelectorEffects', () => {
     const utilService = TestBed.inject(UtilsService);
     spyOn(service, 'getProductById').and.returnValue(of(product));
     spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
-    
+    spyOn(utilService, 'getValidEditComponentTopazV3').and.returnValue(of(product));
+
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-a', {
         a: actions.loadToBeEditedComponentFail({

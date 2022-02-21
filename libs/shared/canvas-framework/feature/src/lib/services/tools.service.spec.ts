@@ -24,6 +24,7 @@ describe('ToolsService', () => {
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
     enableArrowTool$: of(true),
+    enableAreaTool$: of(true),
     enableDrawingCompare$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
@@ -34,6 +35,7 @@ describe('ToolsService', () => {
     enableAddersElevation$: of(true),
     enableMultiPageRuns$: of(true),
     enableManualLinkedCountTool$: of(true),
+    enableManualLinkedLengthTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
@@ -316,10 +318,11 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
-      expect(tools).toEqual([toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
+      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine, toolsProvider.autoCount]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -338,6 +341,12 @@ describe('ToolsService', () => {
       stateService.enableAutoCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
+    });
+
+    it('should not include area if not enabled', () => {
+      stateService.enableAreaTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.area);
     });
   });
 

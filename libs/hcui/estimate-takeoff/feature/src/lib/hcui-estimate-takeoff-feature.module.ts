@@ -1,7 +1,7 @@
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { RouterModule, Route } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
@@ -37,6 +37,11 @@ import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-it
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
+import { TakeoffAddAssemblyComponent } from './components/takeoff-add-assembly/takeoff-add-assembly.component';
+import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -128,7 +133,10 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUiModule,
     SharedDrawingsFeatureModule,
     DxTooltipModule,
-    DxCheckBoxModule
+    DxCheckBoxModule,
+    AngularSvgIconModule,
+    NgbTooltipModule,
+    HcuiSharedFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -147,6 +155,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
+    TakeoffAddAssemblyComponent,
+    CountLengthCellTemplateComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [

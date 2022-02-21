@@ -31,6 +31,8 @@ export abstract class StateService {
 
   abstract enableAutoCountTool$: Observable<boolean>;
 
+  abstract enableAreaTool$: Observable<boolean>;
+
   abstract enableStyles$: Observable<boolean>;
 
   abstract enableLayers$: Observable<boolean>;
@@ -54,4 +56,5 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableManualLinkedCountTool$: Observable<boolean>;
+  abstract enableManualLinkedLengthTool$: Observable<boolean>;
 }

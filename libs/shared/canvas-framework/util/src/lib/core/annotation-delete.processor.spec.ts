@@ -279,6 +279,48 @@ describe('AnnotationDeleteProcessor', () => {
         });
       });
 
+      it('should revert deletes if action is cannotDeleteMultiDrawingLink', () => {
+        const connectedLine = [{ multiDrawingLink: { linkRevisionId: 'test' }, groupId: 'test-gid' }]
+        const objectsToDelete = [...connectedLine];
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+   
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteMultiDrawingLink',
+        });
+      });
+      it('should revert deletes if action is cannotDeleteMultiDrawingLink & connectedObjects less than 3', () => {
+        const connectedLine = [{ multiPageId: 'test', groupId: 'test-gid' }]
+        const objectsToDelete = [...connectedLine];
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+      
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteMultiDrawingLink',
+        });
+      });
+
+      it('should revert deletes if action is cannotDeleteLastLinkedPoint', () => {
+
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'test-gid', {
+          takeoffId: 'takeoffToHide',
+        })
+        const objectsToDelete = [connectedLine[0]];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteLastLinkedPoint',
+        })
+      });
+        
       it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
         // see scenario of MEPLE-5162
         //

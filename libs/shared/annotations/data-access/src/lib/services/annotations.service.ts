@@ -3,15 +3,12 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AnnotationsService {
-
-  headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
-
   constructor(
     @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
     private logsFacade: LogsFacade,
@@ -32,8 +29,7 @@ export class AnnotationsService {
   }
 
   saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
-    const headers = { headers: { 'No-Toast-On-Error': 'true' } };
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects, headers);
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
@@ -43,7 +39,6 @@ export class AnnotationsService {
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
     const formData = new FormData();
     const httpOptions = {
-      headers: new HttpHeaders({ 'No-Toast-On-Error': 'true' }),
       body: formData,
     };
     return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId, httpOptions);
@@ -57,4 +52,7 @@ export class AnnotationsService {
     return this.httpClient.post( `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`, scaleMultiplierRatio);
   }
 
+  getMultiPageRunProperties(estimateId: string, multiPageId: string) :Observable<MultiPageRunProperties> {
+    return this.httpClient.get<MultiPageRunProperties>(`${this.annotationsConfig.annotationsURI}/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
+  }
 }

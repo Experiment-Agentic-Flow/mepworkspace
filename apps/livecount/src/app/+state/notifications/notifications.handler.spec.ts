@@ -1,0 +1,406 @@
+import { TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { NEVER, Observable, of } from 'rxjs';
+import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import { NotificationsHandler } from './notifications.handler';
+
+describe('NotificationsHandler', () => {
+  let annotationsFacade: AnnotationsFacade;
+  let notificationsHandler: NotificationsHandler;
+  let estimatesFacade: EstimatesFacade;
+  let layersFacade: LayersFacade;
+  let stylesFacade: StylesFacade;
+
+  beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+
+    estimatesFacade = MockService(EstimatesFacade);
+    spyOnAllFunctions(estimatesFacade);
+    estimatesFacade.allEstimates$ = NEVER;
+
+    layersFacade = MockService(LayersFacade);
+    layersFacade.setActiveLayer = () => {};
+    spyOnAllFunctions(layersFacade);
+    layersFacade.layers$ = NEVER;
+
+    stylesFacade = MockService(StylesFacade);
+    spyOnAllFunctions(stylesFacade);
+
+    notificationsHandler = TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        {
+          provide: AnnotationsFacade,
+          useValue: annotationsFacade,
+        },
+        {
+          provide: EstimatesFacade,
+          useValue: estimatesFacade,
+        },
+        {
+          provide: LayersFacade,
+          useValue: layersFacade,
+        },
+        {
+          provide: StylesFacade,
+          useValue: stylesFacade,
+        },
+      ],
+    }).inject(NotificationsHandler);
+  });
+
+  describe('handle', () => {
+    describe('addTakeoff', () => {
+      it('should set connectedLine tool if takeoffMode is Length', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Length',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        const toolsProvider = TestBed.inject(ToolsProvider);
+        const expectedTool = toolsProvider.connectedLine;
+        expectedTool.tool.takeoffId = 'test-takeoffId';
+        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+      });
+
+      it('should set pointGroup tool if takeoffMode is Count', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Count',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        const toolsProvider = TestBed.inject(ToolsProvider);
+        const expectedTool = toolsProvider.pointGroup;
+        expectedTool.tool.takeoffId = 'test-takeoffId';
+        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+      });
+
+      it('should throw if takeoffMode is unknown', () => {
+        expect(() => {
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'NotAKnownMode',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: 'Test Layer Name',
+            },
+          });
+        }).toThrow();
+        expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
+      });
+
+      describe('setOrCreateActiveLayer', () => {
+        it('should do nothing if the layer name from LayersFacade.layers$ is null or udefined', () => {
+          layersFacade.layers$ = of([{ nodeName: null } as LayerNode]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: 'Test Layer Name',
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).not.toHaveBeenCalled();
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should do nothing for empty layer name', () => {
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: '',
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).not.toHaveBeenCalled();
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should set the layer as active if is found by name', () => {
+          const layerName = 'layerName';
+          const layerId = 'layerId';
+          layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: layerName,
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should set active style if it is set on layer', () => {
+          const layerName = 'layerName';
+          const layerId = 'layerId';
+          layersFacade.layers$ = of([
+            { id: layerId, nodeName: layerName, metadata: { styleReferenceId: 'styleId' } } as LayerNode,
+          ]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: layerName,
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+          expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId');
+        });
+
+        describe('createLayer()', () => {
+          it('should create the layer and set it as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+          });
+
+          it('should create the layer, set it as active and set the style as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+            const styleId = 'styleId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([
+                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
+                ]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
+        });
+      });
+    });
+
+    describe('updateJob', () => {
+      it('should do nothing if estimates are not loaded', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job-id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if the job is not found by Id', () => {
+        const estimate = {
+          id: 'estimate-id',
+          name: 'estimate_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name_updated',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        estimatesFacade.allEstimates$.lift;
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if the job is not changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should update job if its name is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'estimate_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name_updated',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name_updated',
+          industry: DiscriminatorIndustry.Electrical.toString(),
+          measurementSystem: MeasurementSystem.UsScale.toString(),
+        } as Estimate);
+      });
+
+      it('should update job if its industry is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Mechanical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Mechanical.toString(),
+          measurementSystem: MeasurementSystem.UsScale.toString(),
+        } as Estimate);
+      });
+
+      it('should update job if its measurement system is changed', () => {
+        const estimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Not_Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical.toString(),
+          measurementSystem: MeasurementSystem.MetricScale.toString(),
+        } as Estimate);
+      });
+    });
+  });
+});

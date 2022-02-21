@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, mergeMap, retry, retryWhen, switchMap, tap, timeout } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import {
@@ -14,7 +14,6 @@ import {
   providedIn: 'root',
 })
 export class DistributorManagementService {
-  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private distributorManagementURI: string;
 
   constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
@@ -22,12 +21,27 @@ export class DistributorManagementService {
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {
+    const timeoutErrorName = 'TimeoutError';
+    const timeoutMS = 15000;
+    let timeoutRetried = false;
     return this.httpClient
-      .get<Paginated<MyDistributor>>(
-        this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100',
-        this.headers
-      )
-      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
+      .get<Paginated<MyDistributor>>(this.distributorManagementURI + '/relationships?PageNumber=1&PageSize=100')
+      .pipe(
+        timeout(timeoutMS),
+        retryWhen((errors) =>
+          errors.pipe(
+            mergeMap((error) => {
+              if (error.name === timeoutErrorName && !timeoutRetried) {
+                timeoutRetried = true;
+                return of(error);
+              } else {
+                return throwError(error);
+              }
+            })
+          )
+        ),
+        map((pagedDistributorResponse) => pagedDistributorResponse.items)
+      );
   }
 
   searchDistributors(
@@ -45,17 +59,17 @@ export class DistributorManagementService {
     queryParams.push(`PageSize=${pageSize}`);
 
     const url = `${this.distributorManagementURI}/locations?${queryParams.join('&')}`;
-    return this.httpClient.get<Paginated<SearchedDistributor>>(url, this.headers);
+    return this.httpClient.get<Paginated<SearchedDistributor>>(url);
   }
 
   deleteDistributor(relationshipId: string) {
-    return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`, this.headers);
+    return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`);
   }
 
   submitConnectionRequest(distributorId: string) {
     const body = {
       distributorId,
     };
-    return this.httpClient.post<MyDistributor>(this.distributorManagementURI + '/relationships', body, this.headers);
+    return this.httpClient.post<MyDistributor>(this.distributorManagementURI + '/relationships', body);
   }
 }

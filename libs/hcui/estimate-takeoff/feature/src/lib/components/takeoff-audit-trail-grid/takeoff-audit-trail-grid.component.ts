@@ -17,10 +17,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
   defaultDeleteToolbarItem,
-  defaultDuplicateToolbarItem,
-  defaultAttachmentsToolbarItem,
   MEPToolbarItem,
-  defaultReplaceToolbarItem,
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
@@ -29,6 +27,7 @@ import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   CatalogTranslated,
   EstimateLineItem,
+  ItemMeasureType,
   OriginTranslated,
   WbsNode,
   WorkBreakdownTree,
@@ -71,6 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLineItemReplaceEnabled: boolean;
+  isQuantityColumnEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -176,7 +176,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultAttachmentsToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'attachments',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -191,9 +192,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
+        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon'
       },
       {
-        ...defaultReplaceToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0) || rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -210,9 +213,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: this.isLineItemReplaceEnabled,
+        imageSrc: 'assets/estimation/images/icon-replace.svg'
       },
       {
-        ...defaultDuplicateToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -227,6 +232,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
+        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon'
       },
       {
         ...defaultDeleteToolbarItem,
@@ -294,6 +300,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
+
+    this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
+      this.isQuantityColumnEnabled = isQuantityColumnEnabled;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -326,6 +336,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (!featureLineItemAttachments) {
           this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
+      });
+
+    this.stateService.isQuantityColumnEnabled$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isQuantityColumnEnabled) => {
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isQuantityColumnEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isQuantityColumnEnabled);
+
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
       });
   }
 
@@ -377,6 +400,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     if (e.dataField === 'quantity' && !!e.row?.data.annotationGroupId) {
+      e.component.cancelEditData();
+    }
+
+    const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
+    const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
+
+    if (e.dataField === 'quantity' && this.isQuantityColumnEnabled && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
   }

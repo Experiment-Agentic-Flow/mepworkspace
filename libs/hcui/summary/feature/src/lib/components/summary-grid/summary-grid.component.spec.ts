@@ -1331,10 +1331,13 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
+    let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
+      stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimateId$ = of('estimate-id-1');
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -1342,21 +1345,27 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[2];
     });
 
-    it('should hide get prices button if feature flag not enabled', () => {
-      let emit: boolean;
-      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
-      supplierPricingEnabledSubject.next(false);
+    [
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
+      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: true },
+      { region: ContentViewType.UK, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: true },
+      { region: ContentViewType.Swiss, isSupplierPricingEnabled: false, expected: true },
+      { region: ContentViewType.Swiss, isSupplierPricingEnabled: true, expected: true },
+    ].forEach((testCase) =>
+      it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
+        testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
+      } for ${testCase.region}`, () => {
+        let isGetPriceButtonHidden: boolean;
+        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
+        supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
+        contentViewTypeSubject.next(testCase.region);
 
-      expect(emit).toEqual(true);
-    });
-
-    it('should not hide get prices button if feature flag enabled', () => {
-      let emit: boolean;
-      getPricesToolbarItem.hideItem$.subscribe((result) => (emit = result));
-      supplierPricingEnabledSubject.next(true);
-
-      expect(emit).toEqual(false);
-    });
+        expect(isGetPriceButtonHidden).toEqual(testCase.expected);
+      })
+    );
 
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
@@ -1526,17 +1535,17 @@ describe('SummaryGridComponent', () => {
       sendQuoteToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[1];
     });
 
-    it('should hide send for quote button if no row selected from the grid', () => {
+    it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
-      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
 
-    it('should not hide send for quote button if there is a row selected in the grid', () => {
+    it('should not disable send for quote button if there is a row selected in the grid', () => {
       let emit: boolean;
-      sendQuoteToolbarItem.hideItem$.subscribe((result) => (emit = result));
+      sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);

@@ -1,4 +1,4 @@
-import { TestBed, getTestBed } from '@angular/core/testing';
+import { TestBed, getTestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 
@@ -68,7 +68,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to get distributors uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to get distributors uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -76,11 +76,10 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });
-    
+
     it('should receive an error on getting MyDistributors', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -104,6 +103,28 @@ describe('DistributorManagementService', () => {
       expect(errors[0].statusText).toEqual(message);
       httpTestingController.verify();
     });
+
+    it('should retry the request ONCE when a timeout occurs on getting MyDistributors', fakeAsync(() => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      distributorManagementService.getMyDistributors().subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+      
+      tick(15001); // First request timeout
+      let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(requests[0].cancelled).toBeTruthy();
+      expect(requests[1]).toBeDefined();
+      
+      tick(15001); // Second request timeout
+      requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(requests.length).toEqual(0);
+      expect(errors.length).toEqual(1);
+    }));
   });
 
   describe('Search Distributors', () => {
@@ -138,7 +159,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to search distributors uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to search distributors uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -146,7 +167,6 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(searchUri);
       expect(req.request.method).toEqual('GET');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });
@@ -195,7 +215,6 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
       expect(emit).toEqual({});
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
   });
 
@@ -222,7 +241,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a POST call to submit connection uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a POST call to submit connection uri', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -230,7 +249,6 @@ describe('DistributorManagementService', () => {
 
       const req = httpTestingController.expectOne(submitConnectionUri);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
       httpTestingController.verify();
     });

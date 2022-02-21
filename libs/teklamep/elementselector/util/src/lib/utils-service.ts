@@ -15,6 +15,8 @@ import {
   pipeFittingsCategories,
   ductCategories,
   shapesFittings,
+  pipeFittingsProductClasses,
+  pipeProductClasses,
 } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
@@ -30,6 +32,11 @@ export class UtilsService {
     [MeasureUnit.mm, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+MM$/im],
     [MeasureUnit.inch, /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''$/im],
     [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im],
+  ]);
+
+  private readonly openModeToProductClasses: Map<string, string[]> = new Map([
+    [OpenMode.ForFittings, pipeFittingsProductClasses],
+    [OpenMode.ForFlowpaths, pipeProductClasses],
   ]);
 
   constructor(private readonly msdsService: DataAccessMsdsService, private readonly contentService: ContentService) {
@@ -88,9 +95,16 @@ export class UtilsService {
         );
   }
 
+  getValidEditComponentTopazV3(editComponent: any): Observable<any> {
+    const productClass = editComponent.product.class.toLowerCase();
+    return this.openModeToProductClasses.get(UserConfig.OpenMode)?.includes(productClass)
+      ? of(editComponent)
+      : of(null);
+  }
+
   getValidEditComponent(editComponent: any): Observable<any> {
     this.service = this.msdsService;
-    
+
     if (!editComponent) {
       return EMPTY;
     }
@@ -167,9 +181,15 @@ export class UtilsService {
     sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
 
     if (valueToAdd !== this.noPropValue) {
-      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
+      let measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
+
+      if (!isNaN(valueToAdd) && selectableProperty.propertyName.includes('diameter')) {
+        displayValue += ' mm';
+        measureUnitToAdd = MeasureUnit.mm;
+      }
+
       return {
         value: valueToAdd,
         displayValue,

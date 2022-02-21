@@ -1,11 +1,37 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
 })
-
 export class DebugToolsPanelComponent {
+  drawingId = 'debug-drawingId';
+  takeoffId = 'debug-takeoffId';
+  layerName = '';
+  takeoffModes = ['Length', 'Count', 'Area'];
+  takeoffMode = this.takeoffModes[0];
+
+  constructor(private stateService: StateService) {
+    stateService.selectedDrawing$.pipe(take(1)).subscribe((drawing) => {
+      this.drawingId = drawing.id;
+    });
+  }
+
   @Input() isDebugToolsPanelOpen: boolean;
+
+  addTakeoff() {
+    this.stateService.handleDebugMessage({
+      action: 'addTakeoff',
+      actionParams: {
+        takeoffId: this.takeoffId,
+        takeoffMode: this.takeoffMode,
+        drawingId: this.drawingId,
+        systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
+        systemName: this.layerName,
+      },
+    });
+  }
 }

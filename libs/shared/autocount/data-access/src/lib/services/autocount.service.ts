@@ -40,15 +40,11 @@ export class AutocountService {
   }
 
   deletePatternSearchResult(id: string) {
-    return this.httpClient.delete(`${this.config.autocountURI}/pattern/` + id, {
-      headers: { 'No-Toast-On-Error': 'true' },
-    });
+    return this.httpClient.delete(`${this.config.autocountURI}/pattern/` + id);
   }
 
   deletePatternSubSearchResult(searchId: string, subSearchId: string) {
-    return this.httpClient.delete(`${this.config.autocountURI}/pattern/${searchId}/sub/${subSearchId}`, {
-      headers: { 'No-Toast-On-Error': 'true' },
-    });
+    return this.httpClient.delete(`${this.config.autocountURI}/pattern/${searchId}/sub/${subSearchId}`);
   }
 
   deletePatternMatchResult(id: string, matchClassnames: string[]) {

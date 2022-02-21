@@ -20,6 +20,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   id?: string;
   url?: string;
   imageSrc?: string;
+  iconOnly?: boolean;
   itemClicked?: (e: any) => void;
 }
 
@@ -69,17 +70,4 @@ export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
 
 export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'linkAction',
-});
-
-// HON-12955: Replace the below actions with customButton in relevant consumer code
-export const defaultDuplicateToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'duplicateAction',
-});
-
-export const defaultAttachmentsToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'attachmentsAction',
-});
-
-export const defaultReplaceToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'replaceAction',
 });

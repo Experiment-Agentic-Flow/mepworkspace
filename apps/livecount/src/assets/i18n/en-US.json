@@ -57,6 +57,10 @@
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -80,6 +84,7 @@
       "actualSize": "Actual Size",
       "fitToWindow": "Fit to Window",
       "polygon": "Polygon",
+      "area": "Area",
       "dimension": "Dimension",
       "arrow": "Arrow",
       "rectangleWorkspace": "Rectangular Workspace",
@@ -87,7 +92,6 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
-      "linkedCount": "Linked Count",
       "length": "Length",
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
@@ -169,5 +173,16 @@
   "subJob": {
     "selectSubJob": "Select Sub Job",
     "continueWithMasterJob": "Continue with Master Job"
-  }
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    }
+  },
+  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
 }

@@ -34,7 +34,12 @@
     "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus",
     "noResultsText": "Keine Ergebnisse gefunden",
     "submitRequestSuccess": "Neue Beziehungsanfrage erfolgreich gesendet",
-    "submitRequestFailure": "Fehler beim Senden der neuen Beziehungsanfrage"
+    "submitRequestFailure": "Fehler beim Senden der neuen Beziehungsanfrage",
+    "within1Mile": "innerhalb von 1 Meile",
+    "within5Miles": "innerhalb von 5 Meilen",
+    "within10Miles": "innerhalb von 10 Meilen",
+    "within15Miles": "innerhalb von 15 Meilen",
+    "anyDistance": "jede Entfernung"
   },
   "requestDistributorConnectionDialog": {
     "title": "Lieferantenbeziehung anfordern",

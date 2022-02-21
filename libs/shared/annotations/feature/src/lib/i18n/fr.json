@@ -35,6 +35,7 @@
     "searchResults": "Coût",
     "connectedLine": "Longueur",
     "connectedPolygon": "Polygone",
+    "areaAnnotation": "Zone",
     "rectangle": "Rectangle",
     "circle": "Cercle",
     "user": "Utilisateur",
@@ -102,6 +103,7 @@
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "manualAlignButton": "Alignement manuel",
+    "manualAlignAgainButton": "Réaligner manuellement",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné doit avoir une échelle définie et ne doit pas contenir d'annotations.",
     "name": "Nom",
@@ -110,7 +112,9 @@
     "noDrawings": "Aucun dessin",
     "noScaleSet": "Aucune échelle définie",
     "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin.",
-    "beginManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
+    "manualAlignSuccessToastMsg": "Les dessins sont alignés grâce aux points de références choisis, prêt à copier la saisie",
+    "firstManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
+    "secondManualAlignToastMsg": "Dessin 2: Sélectionnez les 2 mêmes points sur le dessin à utiliser comme emplacements de référence pour l'alignement",
     "next": "Suivant"
   },
   "quantityPopup": {
@@ -127,7 +131,8 @@
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
       "multiPageRunInprogress" : "Multipage exécution en cours",
       "cancelButton": "Annuler",
-      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle"
+      "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle",
+      "deleteWarning": "Vous ne pouvez pas supprimer un point lié à une exécution sur un autre dessin"
     }
   }
 }
