@@ -39,6 +39,7 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isSupplierPricingEnabled$: Observable<boolean>;
+  abstract isSplitPriceLabourUnitEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
