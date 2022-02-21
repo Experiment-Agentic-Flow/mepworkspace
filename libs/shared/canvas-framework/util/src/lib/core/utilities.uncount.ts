@@ -1,8 +1,7 @@
-import { ActiveKeys } from "../+state/active-keys";
-import Config from "../config/config";
+import ActiveCanvas from "../+state/active-canvas";
 
 export class UncountUtils {
   static isUncountActive() {
-    return ActiveKeys.keys.active === Config.keybindings.uncount ;
+    return ActiveCanvas.isUncountedIsActive;
   }
 }

@@ -293,6 +293,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
+        case TOOL_TYPE.state:
+          this.canvasManager.changeState(command.name);
         default:
           console.log('No handler for tool.type: ' + command.type);
           break;
@@ -316,6 +318,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
+        break;
+      case COMMAND.toggleDisconnect:
+        this.canvasManager.toggleDisconnect();
+        break;
+      case COMMAND.toggleUncounted:
+        this.canvasManager.toggleUncounted();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -391,7 +399,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.annotationClipboard.paste();
             }
           }
-
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {

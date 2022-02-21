@@ -20,6 +20,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import PendingSelectionManager from '../core/pending-selection.manager';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -201,11 +202,8 @@ export class ObjectEventsProcessor {
 
     let toggleCount = false;
     if (e.e !== undefined) {
-      if (
-        ActiveKeys.keys.active &&
-        Config.keybindings['uncount'] &&
-        ActiveKeys.keys.active.toUpperCase() === Config.keybindings['uncount'].toUpperCase()
-      ) {
+      if (UncountUtils.isUncountActive()) 
+      {
         toggleCount = true;
       }
     }
