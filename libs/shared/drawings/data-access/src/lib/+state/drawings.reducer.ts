@@ -198,7 +198,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const existingDrawings = [...state.drawingsList]
       
       action.drawings.forEach(drawing => {
-        const existingIndex = existingDrawings.findIndex(existingGroup => drawing.annotationGroup.id === existingGroup.id);
+        const existingIndex = existingDrawings.findIndex(existingDrawing => drawing.id === existingDrawing.id);
 
         if (existingIndex > -1){
           existingDrawings.splice(existingIndex,1,drawing)
