@@ -54,6 +54,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   userId$: Observable<string>;
   userName$: Observable<string>;
   isSupplierPricingEnabled$: Observable<boolean>;
+  isSplitPriceLabourUnitEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
@@ -85,6 +86,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
+    this.isSplitPriceLabourUnitEnabled$ = licenseFacade.featureDevPriceLabourUnit$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
