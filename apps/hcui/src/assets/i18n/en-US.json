@@ -672,6 +672,8 @@
       "noDataText": "There are no items to display.",
       "count": "Count",
       "length": "Length",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labor Unit",
       "options": {
         "reset": "Reset",
         "contains": "Contains",

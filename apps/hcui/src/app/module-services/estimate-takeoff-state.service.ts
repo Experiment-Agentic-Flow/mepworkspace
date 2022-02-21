@@ -54,6 +54,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  priceAndLaborUnitEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -65,9 +66,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private wbsFacade: WbsFacade
   ) {
     super();
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.assemblyFavoritesContentProviders$;
+    this.priceAndLaborUnitEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;

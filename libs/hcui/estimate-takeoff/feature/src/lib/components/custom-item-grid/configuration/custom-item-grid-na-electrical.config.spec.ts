@@ -15,6 +15,7 @@ describe('CustomItemGridNaElectricalConfig', () => {
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
+      priceAndLaborUnitEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
@@ -48,6 +49,8 @@ describe('CustomItemGridNaElectricalConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
+      'priceUnit',
+      'laborUnit',
     ];
     const config = TestBed.inject(CustomItemGridNaElectricalConfig);
 

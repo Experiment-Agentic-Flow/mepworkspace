@@ -538,7 +538,7 @@
     "library": "Library",
     "customItemText": "Custom Items"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -598,7 +598,7 @@
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton":"Review on Drawing",
+      "reviewOnDrawingButton": "Review on Drawing",
       "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
@@ -667,6 +667,8 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labour Unit",
       "noData": "No data",
       "noDataText": "There are no items to display.",
       "count": "Count",
