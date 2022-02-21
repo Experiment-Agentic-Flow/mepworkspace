@@ -1,6 +1,4 @@
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
-import Config from '../config/config';
 import Calculate from './calculate';
 
 export class PolarUtils {

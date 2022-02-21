@@ -1,7 +1,7 @@
-import ActiveCanvas from "../+state/active-canvas";
-
 export class DisconnectUtils {
+  static isDisconnectIsActive = false;
+  
   static isDisconnectActive() {
-    return ActiveCanvas.isDisconnectIsActive;
+    return DisconnectUtils.isDisconnectIsActive;
   }
 }
