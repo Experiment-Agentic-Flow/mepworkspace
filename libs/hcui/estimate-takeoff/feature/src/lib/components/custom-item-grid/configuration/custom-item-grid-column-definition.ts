@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   PriceLaborUnitCellTemplateComponent,
@@ -14,12 +14,22 @@ import {
   createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService, private estimateItemService: EstimateLineItemService) {}
+  private ispriceAndLaborUnitEnabled = false;
+  constructor(
+    private translocoService: TranslocoService,
+    private estimateItemService: EstimateLineItemService,
+    private stateService: StateService
+  ) {
+    this.stateService.priceAndLaborUnitEnabled$
+      .pipe(take(1))
+      .subscribe((enabled) => (this.ispriceAndLaborUnitEnabled = enabled));
+  }
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -132,12 +142,29 @@ export class CustomItemGridColumnDefinition {
       dataField: 'priceLaborUnit',
       caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
       customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
+      visible: !this.ispriceAndLaborUnitEnabled,
       validationRules: [
         createRangeRule({
           min: 1,
           message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
         }),
       ],
+    });
+  }
+  get priceUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'priceUnit',
+      caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+      visible: this.ispriceAndLaborUnitEnabled,
+    });
+  }
+  get laborUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'laborUnit',
+      caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
+      visible: this.ispriceAndLaborUnitEnabled,
     });
   }
 

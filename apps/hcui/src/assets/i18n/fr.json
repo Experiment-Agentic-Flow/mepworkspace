@@ -668,6 +668,8 @@
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "noData": "Pas de données",
       "noDataText": "Il n'y a pas d'articles à afficher.",
       "count": "Compte",

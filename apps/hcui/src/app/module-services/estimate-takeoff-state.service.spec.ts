@@ -11,6 +11,7 @@ import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcwo
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { hot } from 'jasmine-marbles';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -32,7 +33,8 @@ describe('EstimateTakeoffStateService', () => {
     },
     get featureLengthCountAssemblies$() {
       return EMPTY;
-    }
+    },
+    featureFlagData$: of(),
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -147,11 +149,15 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
     const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-    const expectedFavoritesContentProvider = <ContentProvider[]> [ {
-      providerKey: 'noAssembliesFavorites',
-      contentSearchConfig: <any> { providerName: 'favorites' },
-    }];
-    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(of(expectedFavoritesContentProvider));
+    const expectedFavoritesContentProvider = <ContentProvider[]>[
+      {
+        providerKey: 'noAssembliesFavorites',
+        contentSearchConfig: <any>{ providerName: 'favorites' },
+      },
+    ];
+    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(
+      of(expectedFavoritesContentProvider)
+    );
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -414,5 +420,15 @@ describe('EstimateTakeoffStateService', () => {
     service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  describe('priceAndLaborUnitEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value(${value}) based on feature flag`, () => {
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_PriceLabourUnit: value } });
+        const subject = TestBed.inject(EstimateTakeoffStateService);
+        expect(subject.priceAndLaborUnitEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
