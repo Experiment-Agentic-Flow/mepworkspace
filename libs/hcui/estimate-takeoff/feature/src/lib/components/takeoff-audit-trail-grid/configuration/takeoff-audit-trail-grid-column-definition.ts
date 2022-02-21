@@ -72,6 +72,16 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       .subscribe(
         (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
       );
+
+    this.stateService.isLengthCountAssembliesEnabled$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isLengthCountAssembliesEnabled) => {
+        if (isLengthCountAssembliesEnabled) {
+          this.quantity.visible = false;
+        } else {
+          this.quantityCountLength.visible = false;
+        }
+      });
   }
 
   source = createColumnOptions({
