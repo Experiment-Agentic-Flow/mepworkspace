@@ -52,7 +52,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
-  modeBindings;
+  modeBindings: { 'copyAnnotations': string, 'pasteAnnotations': string, 'polar': string, 'disconnect': string, 'uncount': string, 'undo': string };
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];

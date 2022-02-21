@@ -78,7 +78,6 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
-  private undoInProgress = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -1997,9 +1996,10 @@ export class CanvasManager {
         this.pasteAnnotations();
         break;
       case 'undo':
-        this.undo();
+        this.undoInRun();
         break;
       default:
+        return;
     }
   }
 
@@ -2036,24 +2036,6 @@ export class CanvasManager {
 
     window.setTimeout(() => {
       this.pasteInProgress = false;
-    }, 500);
-  }
-
-  private undo() {
-    if (this.undoInProgress) {
-      return;
-    }
-
-    this.undoInProgress = true;
-
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.undoCallback,
-      type: 'keyboard',
-      data: {},
-    });
-
-    window.setTimeout(() => {
-      this.undoInProgress = false;
     }, 500);
   }
 

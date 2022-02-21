@@ -399,9 +399,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.annotationClipboard.paste();
             }
           }
-          if (callbackEvent.name === CANVAS_CALLBACK.undoCallback) {
-            this.canvasManager.undoInRun();
-          }
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
