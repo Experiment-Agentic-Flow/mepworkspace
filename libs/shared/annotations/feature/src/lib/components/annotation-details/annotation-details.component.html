@@ -17,9 +17,9 @@
               </div>
               <div class="annotation-details col" *ngIf="selectedAnnotationSegment">
                 <input type="checkbox" class="include-in-checkbox" [(ngModel)]="!includeInLength"
-                    (change)="onIncludeInLengthChange($event)">
+                  (change)="onIncludeInLengthChange($event)">
                 <span class="include-in-length-text">{{ t('includeInLength') }}</span>
-            </div>
+              </div>
           </div>
           <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
           <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
