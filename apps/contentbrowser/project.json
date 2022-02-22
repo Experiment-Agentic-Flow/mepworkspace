@@ -245,11 +245,20 @@
         "production": {
           "browserTarget": "contentbrowser:build:production"
         },
+        "stg": {
+          "browserTarget": "contentbrowser:build:stg"
+        },
         "dev": {
           "browserTarget": "contentbrowser:build:dev"
         },
-        "stg": {
-          "browserTarget": "contentbrowser:build:stg"
+        "production-e2e": {
+          "browserTarget": "contentbrowser:build:production-e2e"
+        },
+        "stg-e2e": {
+          "browserTarget": "contentbrowser:build:stg-e2e"
+        },
+        "dev-e2e": {
+          "browserTarget": "contentbrowser:build:dev-e2e"
         }
       }
     },
