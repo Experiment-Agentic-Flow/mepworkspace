@@ -26,6 +26,7 @@ export class ContentBrowserShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
+  isBreadcrumbDisabled = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
 
@@ -71,6 +72,7 @@ export class ContentBrowserShellComponent implements OnInit {
       this.handlerService.handleError(error);
 
       this.isPrimaryButtonEnabled = false;
+      this.isBreadcrumbDisabled = true;
 
       if (!error.status) {
         return;
