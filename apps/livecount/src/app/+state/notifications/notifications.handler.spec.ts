@@ -8,7 +8,7 @@ import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access'
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, of } from 'rxjs';
+import { NEVER, Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
 
@@ -112,26 +112,8 @@ describe('NotificationsHandler', () => {
         expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
       });
 
-      describe('setActiveStyle', () => {
-        it('should do nothing if the style by name is not found', () => {
-          layersFacade.layers$ = of([{ nodeName: 'layerName' } as LayerNode]);
-
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
-            actionParams: {
-              takeoffId: 'test-takeoffId',
-              takeoffMode: 'Count',
-              drawingId: 'test-drawingId',
-              systemId: 'test-layerId',
-              systemName: 'Test Layer Name',
-            },
-          });
-
-          expect(layersFacade.setActiveLayer).not.toHaveBeenCalled();
-          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
-        });
-
-        it('should do nothing if the style name from LayersFacade.layers$ is null or udefined', () => {
+      describe('setOrCreateActiveLayer', () => {
+        it('should do nothing if the layer name from LayersFacade.layers$ is null or udefined', () => {
           layersFacade.layers$ = of([{ nodeName: null } as LayerNode]);
 
           notificationsHandler.handle({
@@ -165,7 +147,7 @@ describe('NotificationsHandler', () => {
           expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
         });
 
-        it('should set the layer as active if it is found by name', () => {
+        it('should set the layer as active if is found by name', () => {
           const layerName = 'layerName';
           const layerId = 'layerId';
           layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
@@ -205,6 +187,71 @@ describe('NotificationsHandler', () => {
 
           expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
           expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId');
+        });
+
+        describe('createLayer()', () => {
+          it('should create the layer and set it as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+          });
+
+          it('should create the layer, set it as active and set the style as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+            const styleId = 'styleId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([
+                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
+                ]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
         });
       });
     });
