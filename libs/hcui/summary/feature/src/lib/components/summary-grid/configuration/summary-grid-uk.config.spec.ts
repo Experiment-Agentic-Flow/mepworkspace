@@ -17,7 +17,8 @@ describe('SummaryGridUkConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isSplitPriceLabourUnitEnabled$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -57,6 +58,8 @@ describe('SummaryGridUkConfig', () => {
       'netPrice',
       'labor',
       'priceLaborUnitDisplayValue',
+      'priceQuantity',
+      'laborQuantity',
       'priceTotal',
       'laborTotal',
       'workBreakdown2',
