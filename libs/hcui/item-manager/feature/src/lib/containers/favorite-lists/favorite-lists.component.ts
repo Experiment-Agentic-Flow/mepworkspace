@@ -25,6 +25,8 @@ import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { DialogFnsType } from '@hcworkspace/shared/util';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -101,6 +103,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }
     });
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   private configureGridOptions() {
     this.gridOptions = this.favouritesGridConfig.getGridOptions();
