@@ -21,6 +21,10 @@
     "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»",
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
+  "linkTakeoff": {
+    "cancel": "[Cancel]",
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+  },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",

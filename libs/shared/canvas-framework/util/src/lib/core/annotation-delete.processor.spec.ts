@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectStyler, AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
+import ActiveTool, { CanvasTool } from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
@@ -34,7 +34,7 @@ describe('AnnotationDeleteProcessor', () => {
     spyOnAllFunctions(dataSerializer);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveTool.setTool({ name: '' });
+    ActiveTool.setTool({ name: '' } as CanvasTool);
 
     spyResults = {
       Selector: {

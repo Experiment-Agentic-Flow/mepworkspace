@@ -82,9 +82,15 @@ describe('ActiveCanvasService', () => {
         const spyCancelRunNext = spyOn(activeCanvasService.cancelRun$, 'next');
 
         activeCanvasService.cancelRun(isExternal);
-        
+
         expect(spyCancelRunNext).toHaveBeenCalledWith(isExternal);
       });
+    });
+
+    it('should clear next takeoff id', () => {
+      spyOn(activeCanvasService, 'clearNextTakeoff');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
     });
   });
 });

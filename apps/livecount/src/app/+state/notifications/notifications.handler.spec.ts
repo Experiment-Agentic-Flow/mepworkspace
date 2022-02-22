@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -14,14 +15,18 @@ import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
   let annotationsFacade: AnnotationsFacade;
-  let notificationsHandler: NotificationsHandler;
+  let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
+  let notificationsHandler: NotificationsHandler;
   let stylesFacade: StylesFacade;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -41,6 +46,10 @@ describe('NotificationsHandler', () => {
         {
           provide: AnnotationsFacade,
           useValue: annotationsFacade,
+        },
+        {
+          provide: CanvasManager,
+          useValue: canvasManager,
         },
         {
           provide: EstimatesFacade,
@@ -74,8 +83,7 @@ describe('NotificationsHandler', () => {
 
         const toolsProvider = TestBed.inject(ToolsProvider);
         const expectedTool = toolsProvider.connectedLine;
-        expectedTool.tool.takeoffId = 'test-takeoffId';
-        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
       it('should set pointGroup tool if takeoffMode is Count', () => {
@@ -92,8 +100,7 @@ describe('NotificationsHandler', () => {
 
         const toolsProvider = TestBed.inject(ToolsProvider);
         const expectedTool = toolsProvider.pointGroup;
-        expectedTool.tool.takeoffId = 'test-takeoffId';
-        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
       it('should throw if takeoffMode is unknown', () => {
@@ -109,7 +116,7 @@ describe('NotificationsHandler', () => {
             },
           });
         }).toThrow();
-        expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
 
       describe('setActiveStyle', () => {
