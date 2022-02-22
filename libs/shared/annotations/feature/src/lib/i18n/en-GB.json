@@ -21,6 +21,10 @@
     "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
     "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
   },
+  "linkTakeoff": {
+    "cancel": "Cancel",
+    "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation"
+  },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
