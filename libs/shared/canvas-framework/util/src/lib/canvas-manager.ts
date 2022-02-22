@@ -843,8 +843,8 @@ export class CanvasManager {
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation? secondarySearchArea.height:  secondarySearchArea.width;
-    const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
+    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
+    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
       options,
@@ -1221,6 +1221,32 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  updateObjectLengthById(properties: { groupId: string; id: string; counted: boolean }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any, i) => {
+      if (obj?.id === properties.id) {
+        obj.set({
+          counted: properties.counted,
+        });
+      }
+
+      this.utilities.setObjectSpecialStyle(obj);
+      obj.dirty = true;
+      objectsToSave.push(obj);
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }

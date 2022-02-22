@@ -121,9 +121,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         return [...scalesFiltered, calibratedScale];
       }));
 
-    this.annotationsFacade.selectedAnnotationSegment$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedAnnotationSegment => {
-      this.selectedAnnotationSegment = selectedAnnotationSegment;
-      this.includeInLength = !this.selectedAnnotationSegment?.hasOwnProperty('counted') || this.selectedAnnotationSegment.counted === null;
+    this.annotationsFacade.selectedAnnotationSegmentDetails$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedAnnotationSegmentDetails => {
+      this.selectedAnnotationSegment = selectedAnnotationSegmentDetails?.annotation;
+      this.includeInLength = selectedAnnotationSegmentDetails?.includeInLength;
     });
   }
 
@@ -149,8 +149,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   onIncludeInLengthChange(e){
-    console.log('annotation facade call to update the length and segment count', e.target.checked);
-    this.annotationsFacade.includeInCount(e.target.checked);
+    this.annotationsFacade.includeInLength(e.target.checked);
   }
 
   onChangeNoteText(event: string){
