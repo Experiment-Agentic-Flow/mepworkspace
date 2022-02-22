@@ -209,11 +209,11 @@ export class DetailProperties
         objectPropertyName: DetailProperties.templateAttributesPath + '.dischargeHead',
     };
     static readonly incomingDiameter : DetailProperty = {
-        labelName: 'incomingDiameter',
+        labelName: 'incomingDiameterES',
         objectPropertyName: DetailProperties.templateAttributesPath + '.diameter1Description',
     };
     static readonly outgoingDiameter : DetailProperty = {
-        labelName: 'outgoingDiameter',
+        labelName: 'outgoingDiameterES',
         objectPropertyName: DetailProperties.templateAttributesPath + '.diameter2Description',
     };
     static readonly portToPort : DetailProperty = {

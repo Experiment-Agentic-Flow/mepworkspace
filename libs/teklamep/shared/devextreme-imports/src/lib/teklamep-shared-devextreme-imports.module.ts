@@ -17,6 +17,7 @@ import { DxAutocompleteModule } from 'devextreme-angular/ui/autocomplete';
 import { DxScrollViewModule } from 'devextreme-angular/ui/scroll-view';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxToastModule } from 'devextreme-angular/ui/toast';
+import { DxRangeSliderModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -33,7 +34,8 @@ import { DxToastModule } from 'devextreme-angular/ui/toast';
     DxAutocompleteModule,
     DxScrollViewModule,
     DxButtonModule,
-    DxToastModule
+    DxToastModule,
+    DxRangeSliderModule
   ],
   exports: [
     DxListModule,
@@ -49,7 +51,8 @@ import { DxToastModule } from 'devextreme-angular/ui/toast';
     DxAutocompleteModule,
     DxScrollViewModule,
     DxButtonModule,
-    DxToastModule
+    DxToastModule,
+    DxRangeSliderModule
   ]
 })
 export class TeklamepSharedDevextremeImportsModule {}
