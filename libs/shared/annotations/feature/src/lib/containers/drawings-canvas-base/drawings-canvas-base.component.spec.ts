@@ -227,6 +227,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       createAnnotationGroup(payload: any) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
+      canDeleteLinkedAnnotations() {},
       setSelectedStyle(style) { },
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
@@ -1473,6 +1474,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('deleteAnnotationCallBack', () => {
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
+        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
         component.takeoffIdToDelete = null;
         component.isDeleteTakeoffDialogVisible = false;
 
@@ -1481,6 +1483,17 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.takeoffIdToDelete).toBe('123456');
         expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+      });
+
+      it('should call warningtoast when canDeleteLinkedAnnotations is false ', () => {
+        const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
+        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
+    
+        component.isDeleteTakeoffDialogVisible = false;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
       });
 
       it('should call deleteAnnotationGroupById with groupId if takeoffId of the object passed in is null', () => {

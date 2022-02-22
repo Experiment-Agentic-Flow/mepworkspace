@@ -846,7 +846,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         const { object, reason } = event.data as DeletePreventedCallbackData;
         switch (reason) {
           case 'cannotDeleteAnyMoreIndividualPoints':
-          case 'cannotDeleteLastLinkedPoint':
+            case 'cannotDeleteLastLinkedPoint': {
+              this.deleteAnnotationGroup(object);
+              break
+            }
           case 'cannotDeleteLine': {
             this.deleteAnnotationGroup(object);
             break;
@@ -921,8 +924,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
     if (annotationObject.takeoffId) {
-      this.takeoffIdToDelete = annotationObject.takeoffId;
-      this.isDeleteTakeoffDialogVisible = true;
+      if (this.stateService.canDeleteLinkedAnnotations()) {
+        this.takeoffIdToDelete = annotationObject.takeoffId;
+        this.isDeleteTakeoffDialogVisible = true;
+      }
+      else {
+        this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
+      }
     } else {
       this.annotationsFacade.deleteAnnotationGroupById(annotationObject.groupId);
     }
