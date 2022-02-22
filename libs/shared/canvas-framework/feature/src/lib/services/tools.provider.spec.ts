@@ -85,24 +85,24 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('copyAnnotations', () => {
-    it('should define copyAnnotations', () => {
-      const canvasCommand = toolsProvider.copyAnnotations;
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+  describe('copy', () => {
+    it('should define COMMAND.copy', () => {
+      const canvasCommand = toolsProvider.copy;
+      expect(canvasCommand.command).toEqual(COMMAND.copy);
     });
   });
 
-  describe('pasteAnnotations', () => {
-    it('should define pasteAnnotations', () => {
-      const canvasCommand = toolsProvider.pasteAnnotations;
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+  describe('paste', () => {
+    it('should define COMMAND.paste', () => {
+      const canvasCommand = toolsProvider.paste;
+      expect(canvasCommand.command).toEqual(COMMAND.paste);
     });
   });
 
   describe('undo', () => {
-    it('should define undo', () => {
+    it('should define COMMANDundo', () => {
       const canvasCommand = toolsProvider.undo;
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+      expect(canvasCommand.command).toEqual(COMMAND.undo);
     });
   });
 

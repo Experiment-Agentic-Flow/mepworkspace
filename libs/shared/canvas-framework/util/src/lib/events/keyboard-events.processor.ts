@@ -4,6 +4,8 @@ import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
 import Constants, { CURSORS } from '../config/constants';
 import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -33,8 +35,8 @@ export class KeyboardEventsProcessor {
 
   onKeyUp(e) {
     this.turnOffHotkeys(e);
-    ActiveCanvas.isDisconnectIsActive = false;
-    ActiveCanvas.isUncountedIsActive = false;
+    DisconnectUtils.isDisconnectIsActive = false;
+    UncountUtils.isUncountedIsActive = false;
     ActiveCanvas.canvas.fire('key:up', e);
     ActiveCanvas.foregroundCanvas.fire('key:up', e);
 

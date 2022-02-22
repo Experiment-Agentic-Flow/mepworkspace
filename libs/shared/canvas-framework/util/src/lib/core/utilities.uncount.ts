@@ -1,7 +1,7 @@
-import ActiveCanvas from "../+state/active-canvas";
-
 export class UncountUtils {
+  static isUncountedIsActive = false;
+  
   static isUncountActive() {
-    return ActiveCanvas.isUncountedIsActive;
+    return UncountUtils.isUncountedIsActive;
   }
 }
