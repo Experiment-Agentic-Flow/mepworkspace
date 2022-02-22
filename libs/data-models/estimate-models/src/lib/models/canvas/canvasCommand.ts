@@ -121,7 +121,10 @@ export enum COMMAND {
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
   toggleUncounted = 'toggleUncounted',
-  toggleAutoCountSearch = 'toggleAutoCountSearch'
+  toggleAutoCountSearch = 'toggleAutoCountSearch',
+  copy = 'copy',
+  paste = 'paste',
+  undo = 'undo'
 }
 
 export enum KEY_BINDING_ACTION {

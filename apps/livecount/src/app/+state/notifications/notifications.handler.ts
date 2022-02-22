@@ -4,9 +4,9 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { map, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 
@@ -42,7 +42,7 @@ export class NotificationsHandler {
   }
 
   private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
-    this.setActiveLayer(layerName);
+    this.setOrCreateActiveLayer(layerName);
 
     const tool = this.getToolByTakeoffMode(takeoffMode);
     tool.tool.takeoffId = takeoffId;
@@ -94,22 +94,42 @@ export class NotificationsHandler {
     });
   }
 
-  private setActiveLayer(layerName: string) {
+  private setOrCreateActiveLayer(layerName: string) {
     if (layerName) {
       this.layersFacade.layers$
         .pipe(
-          map((layers) => layers.find((l) => l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+          map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
           take(1)
         )
         .subscribe((layer) => {
           if (layer) {
-            this.layersFacade.setActiveLayer(layer.id);
-
-            if (layer.metadata?.styleReferenceId) {
-              this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
-            }
+            this.setActiveLayer(layer);
+          } else {
+            this.createLayer(layerName);
           }
         });
+    }
+  }
+
+  private createLayer(layerName: string) {
+    this.layersFacade.layers$
+      .pipe(
+        map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+        filter((data) => Boolean(data)),
+        take(1)
+      )
+      .subscribe((layer) => {
+        this.setActiveLayer(layer);
+      });
+
+    this.layersFacade.createLayer(layerName, null);
+  }
+
+  private setActiveLayer(layer: LayerNode) {
+    this.layersFacade.setActiveLayer(layer.id);
+
+    if (layer.metadata?.styleReferenceId) {
+      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 }

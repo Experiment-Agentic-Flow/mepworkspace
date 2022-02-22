@@ -68,6 +68,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
+import { DisconnectUtils } from './core/utilities.disconnect';
+import { UncountUtils } from './core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -1987,23 +1989,7 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
   }
 
-  changeState(state: any) {
-    switch (state) {
-      case 'copy':
-        this.copyAnnotations();
-        break;
-      case 'paste':
-        this.pasteAnnotations();
-        break;
-      case 'undo':
-        this.undoInRun();
-        break;
-      default:
-        return;
-    }
-  }
-
-  private copyAnnotations() {
+  public copy() {
     if (this.copyInProgress) {
       return;
     }
@@ -2021,7 +2007,7 @@ export class CanvasManager {
     }, 500);
   }
 
-  private pasteAnnotations() {
+  public paste() {
     if (this.pasteInProgress) {
       return;
     }
@@ -2039,12 +2025,16 @@ export class CanvasManager {
     }, 500);
   }
 
+  public undo() {
+    this.undoInRun();
+  }
+
   toggleDisconnect() {
-    ActiveCanvas.isDisconnectIsActive = !ActiveCanvas.isDisconnectIsActive;
+    DisconnectUtils.isDisconnectIsActive = true;
   }
 
   toggleUncounted() {
-    ActiveCanvas.isUncountedIsActive = !ActiveCanvas.isUncountedIsActive;
+    UncountUtils.isUncountedIsActive = true;
   }
 
   toggleAutoCountSearch() {

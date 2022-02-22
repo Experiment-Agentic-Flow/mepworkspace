@@ -66,6 +66,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
+import { UncountUtils } from './core/utilities.uncount';
+import { DisconnectUtils } from './core/utilities.disconnect';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -2740,53 +2742,51 @@ describe('CanvasManager', () => {
     });
   });
 
-  it('should toggle Uncounted', () => {
-    ActiveCanvas.isDisconnectIsActive = true;
+  it('should call toggleUncounted and set true to isUncountedIsActive', () => {
+    UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
 
-    expect(ActiveCanvas.isDisconnectIsActive).toBeTruthy();
+    expect(UncountUtils.isUncountedIsActive).toBeTruthy();
   });
 
-  it('should toggle Disconnect', () => {
-    ActiveCanvas.isUncountedIsActive = true
+  it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
+    DisconnectUtils.isDisconnectIsActive = true
     canvasManager.toggleDisconnect();
 
-    expect(ActiveCanvas.isUncountedIsActive).toBeTruthy();
+    expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
   });
 
-  describe('changeState()', () => {
-    it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when state is copy`, () => {
-      const invocation = {
-        name: Constants.CALLBACK.copyAnnotationsCallback,
-        type: 'keyboard',
-        data: {},
-      };
-      const invokeSpy = spyOn(CallbackHandler, 'invoke');
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when copy is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
-      canvasManager.changeState('copy');
-      expect(invokeSpy).toHaveBeenCalledWith(invocation);
-      expect(window.setTimeout).toHaveBeenCalledTimes(1);
-    });
+    canvasManager.copy();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
 
-    it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when state is paste`, () => {
-      const invocation = {
-        name: Constants.CALLBACK.pasteAnnotationsCallback,
-        type: 'keyboard',
-        data: {},
-      };
-      const invokeSpy = spyOn(CallbackHandler, 'invoke');
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when paste is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
-      canvasManager.changeState('paste');
-      expect(invokeSpy).toHaveBeenCalledWith(invocation);
-      expect(window.setTimeout).toHaveBeenCalledTimes(1);
-    });
+    canvasManager.paste();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
 
-    it(`should call undoInRun when state is undo`, () => {
-      const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
+  it(`should call undoInRun when undo is called`, () => {
+    const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
 
-      canvasManager.changeState('undo');
-      expect(undoInRunSpy).toHaveBeenCalled();
-    });
+    canvasManager.undo();
+    expect(undoInRunSpy).toHaveBeenCalled();
   });
 
   describe('toggleAutoCountSearch', () => {

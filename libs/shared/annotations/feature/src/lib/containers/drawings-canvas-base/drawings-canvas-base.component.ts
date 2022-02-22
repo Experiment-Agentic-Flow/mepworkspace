@@ -1140,8 +1140,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     bindings[KEY_BINDING_ACTION.uncount] = this.keyboardShortcuts.uncount;
     bindings[KEY_BINDING_ACTION.undo] = this.keyboardShortcuts.undo;
     bindings[KEY_BINDING_ACTION.polar] = this.keyboardShortcuts.polar;
-    bindings[KEY_BINDING_ACTION.copyAnnotations] = this.keyboardShortcuts.copy;
-    bindings[KEY_BINDING_ACTION.pasteAnnotations] = this.keyboardShortcuts.paste;
+    bindings[KEY_BINDING_ACTION.copy] = this.keyboardShortcuts.copy;
+    bindings[KEY_BINDING_ACTION.paste] = this.keyboardShortcuts.paste;
     bindings[KEY_BINDING_ACTION.adder] = 'Space';
     return bindings;
   }
