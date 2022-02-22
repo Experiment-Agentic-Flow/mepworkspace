@@ -75,4 +75,16 @@ describe('ActiveCanvasService', () => {
       });
     });
   });
+
+  describe('cancelRun', () => {
+    [true, false].forEach((isExternal) => {
+      it(`should emit cancelRun with isExternal = ${isExternal} `, () => {
+        const spyCancelRunNext = spyOn(activeCanvasService.cancelRun$, 'next');
+
+        activeCanvasService.cancelRun(isExternal);
+        
+        expect(spyCancelRunNext).toHaveBeenCalledWith(isExternal);
+      });
+    });
+  });
 });

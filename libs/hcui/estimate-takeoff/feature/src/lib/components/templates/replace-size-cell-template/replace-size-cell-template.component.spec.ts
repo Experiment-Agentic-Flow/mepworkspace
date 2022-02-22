@@ -6,6 +6,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeCellTemplateComponent } from './replace-size-cell-template.component';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EMPTY, of } from 'rxjs';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -24,9 +27,15 @@ class WrapperComponent {
 
 describe('ReplaceSizeCellTemplateComponent', () => {
   beforeEach(async () => {
+    const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
+      get selectedLineItem$() {
+        return EMPTY;
+      },
+    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, NgSelectModule, FormsModule],
       declarations: [ReplaceSizeCellTemplateComponent, WrapperComponent],
+      providers: [{ provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }],
     }).compileComponents();
   });
 
@@ -36,41 +45,47 @@ describe('ReplaceSizeCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display sizeString property when multiple sizes are not available', fakeAsync(() => {
+  [
+    { id: '1', size: 'size', sizes: null, sizeString: 'size 1/2s' },
+    { id: '1', size: 'size', sizes: ['2'], sizeString: 'size 1/2s' },
+    { id: '1', size: 'size', sizes: ['2', '3'], sizeString: 'size 1/2s', catalog: Catalog.Custom },
+  ].forEach((selectedItemData) => {
+    it('should display sizeString property when multiple sizes are not available or selectedItem is a Custom item', fakeAsync(() => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData));
+
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [selectedItemData];
+      component.columns = [
+        {
+          dataField: 'size',
+          cellTemplate: 'replaceSizeCellTemplate',
+        },
+      ];
+
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector(
+        '#replaceSizeCellTemplate'
+      ) as HTMLDivElement;
+
+      expect(cellTemplate.innerText).toEqual(selectedItemData.sizeString);
+      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
+      expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual(selectedItemData.size);
+    }));
+  });
+
+  it('should display ngSelect when multiple sizes are available and it is not a Custom item', fakeAsync(() => {
+    const selectedItemData = { id: '1', size: 'size', sizes: ['2', '3'], catalog: Catalog.Topaz };
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData));
+
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = {
-      id: '1234',
-      size: 'size',
-      sizeString: 'size 1/2s',
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'size',
-        cellTemplate: 'replaceSizeCellTemplate',
-      },
-    ];
 
-    fixture.detectChanges();
-    tick(100);
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('#replaceSizeCellTemplate') as HTMLDivElement;
-
-    expect(cellTemplate.innerText).toEqual(dataSourceRow.sizeString);
-    expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
-    expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual(dataSourceRow.size);
-  }));
-
-  it('should display ngSelect when multiple sizes are available', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      id: '1234',
-      size: 'size',
-      sizeString: undefined,
-    };
-    component.dataSource = [dataSourceRow];
+    component.dataSource = [selectedItemData];
     component.columns = [
       {
         dataField: 'size',
