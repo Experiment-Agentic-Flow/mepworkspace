@@ -4,22 +4,17 @@ import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import * as dialog from 'devextreme/ui/dialog';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
   let fixture: ComponentFixture<AssemblyLengthCountDetailsComponent>;
 
-  const customPopupTrueDialogResultSub = <any>{
-    show() {
-      return Promise.resolve(true);
-    },
-  };
 
   const assemblyLengthCountItemsGridDefinitionStub = <AssemblyLengthCountItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -44,6 +39,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           useFactory: () => assemblyLengthCountItemsGridDefinitionStub,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -389,8 +385,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
       component.deselectRow = of(false);
 
-      fixture.detectChanges();
-      (dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => customPopupTrueDialogResultSub);
+      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
       const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -401,46 +397,54 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(deselectSpy).toHaveBeenCalledTimes(1);
     }));
 
-    it('should return false when press Cancel button on delete confirmation', () => {
+    it('should not emit deleteItemClicked and deselect all rows if dialogResult is false', async () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
       component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
       component.deselectRow = of(false);
 
+      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() {} },
+        },
+      };
+      const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
       fixture.detectChanges();
-      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
 
-      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+      component.deleteAssembly(<any>{ id: 'test' });
 
-      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
-      expect(cancelButtonResult).toBeFalsy();
+      await fixture.whenStable();
+
+      expect(spyDeleteItemClicked).not.toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(deselectAllSpy).not.toHaveBeenCalled();
     });
 
-    it('should return true when press Delete button on delete confirmation', () => {
+    it('should emit deleteItemClicked and deselect all rows if dialogResult is true', async () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
+      fixture.detectChanges();
       component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
       component.deselectRow = of(false);
 
-      fixture.detectChanges();
-      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
+      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() {} },
+        },
+      };
+      const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
-      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+      component.deleteAssembly(<any>{ id: 'test' });
 
-      const okButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[1].onClick({});
-      expect(okButtonResult).toBeTruthy();
+      await fixture.whenStable();
+
+      expect(spyDeleteItemClicked).toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(deselectAllSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
