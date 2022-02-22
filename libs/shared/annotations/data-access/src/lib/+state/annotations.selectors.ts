@@ -182,7 +182,7 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
       .map(a => a.adder || a.elevation)) || []);
 });
 
-const getselectedAnnotationSegment = createSelector(
+const getselectedAnnotationSegmentDetails = createSelector(
   getSelectedAnnotationGroup,
   getSelectedAnnotationId,
   (selectedAnnotation, selectedAnnotationId) => {
@@ -190,9 +190,11 @@ const getselectedAnnotationSegment = createSelector(
       selectedAnnotationId &&
       selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
     ) {
-      return selectedAnnotation.annotations.find(
+      const annotation = selectedAnnotation.annotations.find(
         (annotation) => annotation.id === selectedAnnotationId && annotation.type === AnnotationsConstants.TYPE.line
       );
+      const includeInLength = !annotation?.hasOwnProperty('counted') || annotation.counted === null;
+      return { annotation, includeInLength };
     }
   }
 );
@@ -231,5 +233,5 @@ export const annotationsQuery = {
   getIsMultiPageRunAnnotationSelected,
   getActiveMultiRunProperties,
   getSelectedAnnotationGroupWithProperties,
-  getselectedAnnotationSegment,
+  getselectedAnnotationSegmentDetails,
 };
