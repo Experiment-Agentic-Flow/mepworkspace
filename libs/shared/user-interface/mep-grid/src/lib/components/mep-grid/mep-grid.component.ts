@@ -79,6 +79,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
+
+    this.performTranslations();
   }
 
   ngAfterViewInit() {
@@ -349,11 +351,29 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
+  private performTranslations() {
+    this.gridOptions.filterRow.operationDescriptions = {
+      between: this.translocoService.translate('mepGrid.filterRow.between'),
+      contains: this.translocoService.translate('mepGrid.filterRow.contains'),
+      endsWith: this.translocoService.translate('mepGrid.filterRow.endsWith'),
+      equal: this.translocoService.translate('mepGrid.filterRow.equals'),
+      greaterThan: this.translocoService.translate('mepGrid.filterRow.greaterThan'),
+      greaterThanOrEqual: this.translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
+      lessThan: this.translocoService.translate('mepGrid.filterRow.lessThan'),
+      lessThanOrEqual: this.translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
+      notContains: this.translocoService.translate('mepGrid.filterRow.notContains'),
+      notEqual: this.translocoService.translate('mepGrid.filterRow.notEquals'),
+      startsWith: this.translocoService.translate('mepGrid.filterRow.startsWith'),
+    };
+    this.gridOptions.filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
+    this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
+  }
+
   onRowUpdating(event) {
     if (this.gridOptions.trimValues) {
       const key = Object.keys(event.newData)[0];
-      const value =  (Object.values(event.newData)[0] as string).trim();
-      event.newData[key] = value;    
+      const value = (Object.values(event.newData)[0] as string).trim();
+      event.newData[key] = value;
     }
   }
 }
