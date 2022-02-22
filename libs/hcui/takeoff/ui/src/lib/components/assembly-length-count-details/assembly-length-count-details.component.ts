@@ -21,7 +21,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
   @Input() deselectRow: Observable<boolean>;
-  @Output() deleteAssemblyItemClicked = new EventEmitter<EstimateLineItem>();
+  @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -103,7 +103,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        this.deleteAssemblyItemClicked.emit(estimateLineItem);
+        this.deleteItemClicked.emit(estimateLineItem);
         this.mepGrid?.dxGrid?.instance.deselectAll();
       }
     });

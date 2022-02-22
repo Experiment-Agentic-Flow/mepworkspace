@@ -15,6 +15,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
   let fixture: ComponentFixture<AssemblyLengthCountDetailsComponent>;
 
+  const customPopupTrueDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(true);
+    },
+  };
+
   const assemblyLengthCountItemsGridDefinitionStub = <AssemblyLengthCountItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'sizeString' },
@@ -380,7 +386,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
       component.gridOptions.dataSource = <any>[{}, {}];
-      const spyDeleteAssemblyItemClicked = spyOn(component.deleteAssemblyItemClicked, 'emit');
+      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
       component.deselectRow = of(false);
 
       fixture.detectChanges();
@@ -391,7 +397,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.deleteAssembly({ id: '1' } as EstimateLineItem);
       tick();
 
-      expect(spyDeleteAssemblyItemClicked).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
+      expect(spyDeleteItemClicked).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
       expect(deselectSpy).toHaveBeenCalledTimes(1);
     }));
 
@@ -438,9 +444,3 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     });
   });
 });
-
-const customPopupTrueDialogResultSub = <any>{
-  show() {
-    return Promise.resolve(true);
-  },
-};
