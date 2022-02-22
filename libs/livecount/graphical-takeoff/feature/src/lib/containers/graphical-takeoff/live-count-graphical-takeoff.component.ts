@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -17,6 +18,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingCompareMode = false;
 
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private stateService: StateService,
     private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade
@@ -28,6 +30,10 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK; data: any }) {
     switch (e.name) {
+      case CANVAS_CALLBACK.cancelRunCallBack: {
+        this.activeCanvasService.cancelRun(Boolean(e.data.external));
+        break;
+      }
       case CANVAS_CALLBACK.endRunCallBack: {
         this.saveAnnotationGroup(e.data);
         break;
