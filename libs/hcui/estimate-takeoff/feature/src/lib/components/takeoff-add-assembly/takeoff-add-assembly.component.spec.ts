@@ -367,10 +367,20 @@ describe('TakeoffAddAssemblyComponent', () => {
     it('should delete the assembly item in state when the delete assembly item is clicked', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
-      const subject = TestBed.createComponent(TakeoffAddAssemblyComponent).componentInstance;
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      const assemblyLengthCountDetailsComponent = fixture.debugElement
+        .query(By.directive(AssemblyLengthCountDetailsComponent))
+        .injector.get(AssemblyLengthCountDetailsComponent);
 
       const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
-      subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
+
+      assemblyLengthCountDetailsComponent.deleteItemClicked.emit(assemblyItemDeleted);
+      fixture.detectChanges();
 
       expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
     });
