@@ -585,24 +585,48 @@ describe('TakeoffReplaceItemComponent', () => {
   describe('OnReplaceItemClicked', () => {
     it('should call replaceEstimateLineItem when replace line item', () => {
       component.itemToReplace = <any>{
-        id: '1234',
+        estimateId: 'testSelectedEstimateId',
+        id: '123',
         itemId: '2',
-        sizeString: '1'
+        sizeString: 'x455',
       };
+      const replacementItem = <any>{
+        id: '100',
+        catalog: Catalog.ItemLibrary,
+        estimateId: 'testSelectedEstimateId',
+        itemId: '1',
+        itemDescription: 'Electircal description',
+        itemType: 'Count',
+        manufacturer: 'manufacturer',
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: '#469 2',
+      };
+      component.selectedReplacementItem = replacementItem;
 
+      fixture.detectChanges();
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
-      fixture.detectChanges();
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      expect(replaceLineItemSpy).toHaveBeenCalled();
+      const expectedRequestData = {
+        estimateId: 'testSelectedEstimateId',
+        isReplaceAllEnabled: false,
+        itemId: '2',
+        itemToReplaceId: '123',
+        sizeString: 'x455',
+        selectedLineItem: replacementItem,
+      };
+
+      expect(replaceLineItemSpy).toHaveBeenCalledWith(expectedRequestData);
     });
 
     it('should call replaceEstimateLineItem when replace item on custom item', () => {
       component.itemToReplace = <any>{
         id: '1234',
         itemId: '2',
+        estimateId: 'testSelectedEstimateId',
         sizeString: '1',
       };
       const selectedReplacementItem = <any>{
@@ -610,7 +634,7 @@ describe('TakeoffReplaceItemComponent', () => {
         catalog: Catalog.Luckins,
         catalogNumber: '12345',
         discountMultiplier: 1,
-        estimateId: '1',
+        estimateId: 'testSelectedEstimateId',
         itemId: '1',
         itemDescription: 'Test description',
         itemType: 'itemType',
@@ -627,6 +651,7 @@ describe('TakeoffReplaceItemComponent', () => {
       component.isReplaceOnCustomItem = true;
       const requestData = {
         isReplaceAllEnabled: true,
+        estimateId: 'testSelectedEstimateId',
         itemId: '2',
         itemToReplaceId: '1234',
         sizeString: '1',
