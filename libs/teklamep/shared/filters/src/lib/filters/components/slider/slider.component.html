@@ -1,1 +1,18 @@
-<p>slider works!</p>
+<div class="dx-field" *transloco="let t">
+  <div class="filter-label">{{ t(filterLabel) }}</div>
+    <div class="dx-field-value">
+      <dx-range-slider
+        *ngIf="!showLoadingScreen"
+        [dataSource]="dataSource"
+        [disabled]="disabledFilters"
+        [(min)]="lowestValue"
+        [(max)]="highestValue"
+        [(start)]="currentLowValue"
+        [(end)]="currentHighValue"
+        [label]="rangeLabels"
+        [tooltip]="tooltip"
+        (onValueChanged)="handleValueChange($event)">
+      </dx-range-slider>
+      <label *ngIf="showLoadingScreen" class="loading-label">Loading...</label>
+    </div>
+</div>
