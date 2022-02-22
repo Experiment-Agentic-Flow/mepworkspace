@@ -2788,4 +2788,11 @@ describe('CanvasManager', () => {
       expect(undoInRunSpy).toHaveBeenCalled();
     });
   });
+
+  describe('toggleAutoCountSearch', () => {
+    it('should invoke CallbackHandler with toggleAutoCountSearch', () => {
+      canvasManager.toggleAutoCountSearch();
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAutoCountSearch);
+    });
+  });
 });

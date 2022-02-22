@@ -1818,6 +1818,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       }));
     });
 
+    describe('toggleAutoCountSearch', () => {
+      it('should toggle isAutoCountSearchEnabled on toggleAutoCountSearch', fakeAsync(() => {
+        const event = { name: CANVAS_CALLBACK.toggleAutoCountSearch };
+        component.isAutoCountSearchEnabled = false;
+
+        component.onNotifyUser(event);
+        flush();
+
+        expect(component.isAutoCountSearchEnabled).toBeTruthy();
+      }));
+    });
+
     describe('patternSearchAreaCallBack', () => {
       it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {

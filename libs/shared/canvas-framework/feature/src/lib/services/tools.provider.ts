@@ -590,6 +590,23 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.uncount,
     };
   }
+
+  get search(): CanvasCommand {
+    return {
+      id: 'search',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'search',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleAutoCountSearch,
+      hotkey: KEY_BINDING_ACTION.search,
+    };
+  }
+  
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;
