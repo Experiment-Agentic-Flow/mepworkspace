@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { custom } from 'devextreme/ui/dialog';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -32,7 +32,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -80,29 +81,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
 
   deleteAssembly(estimateLineItem: EstimateLineItem) {
-    const result = custom({
-      title: this.translocoService.translate('takeoffUi.assemblyDetails.deleteItemFromAssembly'),
-      messageHtml: "<div style='width:320px'></div>",
-      buttons: [
-        {
-          text: this.translocoService.translate('takeoffUi.assemblyDetails.cancel'),
-          onClick: (e) => {
-            return false;
-          },
-        },
-        {
-          text: this.translocoService.translate('takeoffUi.assemblyDetails.delete'),
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: (e) => {
-            return true;
-          },
-        },
-      ],
-      showTitle: true,
-    }).show();
-
-    result.then((dialogResult: any) => {
-      if (dialogResult) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
         this.deleteItemClicked.emit(estimateLineItem);
         this.mepGrid?.dxGrid?.instance.deselectAll();
       }
