@@ -30,13 +30,13 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
       .pipe(
         withLatestFrom(this.licenseFacade.featureLengthCountAssemblies$),
         tap(([response, _]) => (this.cachedSearchResults = [...response.items])),
-        map(([response, isLengthCounteFeatureEnabled]) => {
+        map(([response, isLengthCountFeatureEnabled]) => {
           const assemblySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
             data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
           };
 
-          if(isLengthCounteFeatureEnabled) {
+          if(isLengthCountFeatureEnabled) {
             const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
             const mockedAssembliesDeserialized: AssemblyDetail[] = [];
             Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
