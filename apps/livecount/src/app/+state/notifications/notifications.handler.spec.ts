@@ -4,9 +4,11 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, of } from 'rxjs';
+import { NEVER, Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
 
@@ -14,6 +16,8 @@ describe('NotificationsHandler', () => {
   let annotationsFacade: AnnotationsFacade;
   let notificationsHandler: NotificationsHandler;
   let estimatesFacade: EstimatesFacade;
+  let layersFacade: LayersFacade;
+  let stylesFacade: StylesFacade;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -22,6 +26,14 @@ describe('NotificationsHandler', () => {
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimates$ = NEVER;
+
+    layersFacade = MockService(LayersFacade);
+    layersFacade.setActiveLayer = () => {};
+    spyOnAllFunctions(layersFacade);
+    layersFacade.layers$ = NEVER;
+
+    stylesFacade = MockService(StylesFacade);
+    spyOnAllFunctions(stylesFacade);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -33,6 +45,14 @@ describe('NotificationsHandler', () => {
         {
           provide: EstimatesFacade,
           useValue: estimatesFacade,
+        },
+        {
+          provide: LayersFacade,
+          useValue: layersFacade,
+        },
+        {
+          provide: StylesFacade,
+          useValue: stylesFacade,
         },
       ],
     }).inject(NotificationsHandler);
@@ -90,6 +110,149 @@ describe('NotificationsHandler', () => {
           });
         }).toThrow();
         expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
+      });
+
+      describe('setOrCreateActiveLayer', () => {
+        it('should do nothing if the layer name from LayersFacade.layers$ is null or udefined', () => {
+          layersFacade.layers$ = of([{ nodeName: null } as LayerNode]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: 'Test Layer Name',
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).not.toHaveBeenCalled();
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should do nothing for empty layer name', () => {
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: '',
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).not.toHaveBeenCalled();
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should set the layer as active if is found by name', () => {
+          const layerName = 'layerName';
+          const layerId = 'layerId';
+          layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: layerName,
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+          expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+        });
+
+        it('should set active style if it is set on layer', () => {
+          const layerName = 'layerName';
+          const layerId = 'layerId';
+          layersFacade.layers$ = of([
+            { id: layerId, nodeName: layerName, metadata: { styleReferenceId: 'styleId' } } as LayerNode,
+          ]);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.addTakeoff,
+            actionParams: {
+              takeoffId: 'test-takeoffId',
+              takeoffMode: 'Count',
+              drawingId: 'test-drawingId',
+              systemId: 'test-layerId',
+              systemName: layerName,
+            },
+          });
+
+          expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+          expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId');
+        });
+
+        describe('createLayer()', () => {
+          it('should create the layer and set it as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
+          });
+
+          it('should create the layer, set it as active and set the style as active', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+            const styleId = 'styleId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([
+                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
+                ]);
+              }
+            });
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
+        });
       });
     });
 

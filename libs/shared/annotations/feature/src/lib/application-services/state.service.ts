@@ -46,4 +46,5 @@ export abstract class StateService {
     abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
     abstract updateCounts(drawingUrl: string, counts: Count[]);
     abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName);
+    abstract canDeleteLinkedAnnotations();
 }
