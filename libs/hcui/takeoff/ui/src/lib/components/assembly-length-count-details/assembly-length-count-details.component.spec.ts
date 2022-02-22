@@ -15,7 +15,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
   let fixture: ComponentFixture<AssemblyLengthCountDetailsComponent>;
 
-
   const assemblyLengthCountItemsGridDefinitionStub = <AssemblyLengthCountItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'sizeString' },
