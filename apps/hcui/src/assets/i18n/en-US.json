@@ -853,8 +853,8 @@
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
-      "activateCrosshair": "Activate Crosshair Mode",
-      "deactivateCrosshair": "Deactivate Crosshair Mode"
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
