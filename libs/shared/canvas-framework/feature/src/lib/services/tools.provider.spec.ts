@@ -119,4 +119,11 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.command).toEqual(COMMAND.toggleUncounted);
     });
   });
+
+  describe('search', () => {
+    it('should define COMMAND.toggleAutoCountSearch', () => {
+      const canvasCommand = toolsProvider.search;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleAutoCountSearch);
+    });
+  });
 });

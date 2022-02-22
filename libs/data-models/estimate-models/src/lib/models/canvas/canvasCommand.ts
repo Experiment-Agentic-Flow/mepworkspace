@@ -120,7 +120,8 @@ export enum COMMAND {
   updateIsoLength = 'updateIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
-  toggleUncounted = 'toggleUncounted'
+  toggleUncounted = 'toggleUncounted',
+  toggleAutoCountSearch = 'toggleAutoCountSearch'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -184,6 +185,7 @@ export enum CANVAS_CALLBACK {
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
+  toggleAutoCountSearch = 'toggleAutoCountSearch'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

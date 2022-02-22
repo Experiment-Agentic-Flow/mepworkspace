@@ -2046,4 +2046,8 @@ export class CanvasManager {
   toggleUncounted() {
     ActiveCanvas.isUncountedIsActive = !ActiveCanvas.isUncountedIsActive;
   }
+
+  toggleAutoCountSearch() {
+    CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAutoCountSearch);
+  }
 }

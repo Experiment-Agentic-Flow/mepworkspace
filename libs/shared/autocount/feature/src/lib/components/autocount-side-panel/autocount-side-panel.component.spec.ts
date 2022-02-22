@@ -14,6 +14,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { SimpleChange } from '@angular/core';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -744,6 +745,32 @@ describe('AutocountSidePanelComponent', () => {
     it('should call SearchResultService to get title of search result', () => {
       component.getSearchTitle({} as SearchResult);
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+    });
+  });
+
+  describe('ngOnChanges()', () => {
+    it('should call onNewSearchClicked when isAutoCountSearchEnabled is true', () => {
+      component.isAutoCountSearchEnabled = true;
+      spyOn(component, 'onNewSearchClicked').and.callThrough();
+      component.ngOnChanges({ isAutoCountSearchEnabled: new SimpleChange(true, true, undefined) });
+
+      expect(component.onNewSearchClicked).toHaveBeenCalled();
+    });
+
+    it('should not call onNewSearchClicked when isAutoCountSearchEnabled is null', () => {
+      component.isAutoCountSearchEnabled = null;
+      component.ngOnChanges({ isAutoCountSearchEnabled: new SimpleChange(true, null, undefined) });
+
+      expect(component.isAutoCountSearchEnabled).toBeNull();
+    });
+
+    it('should emit autoCountSearchCancelled when isAutoCountSearchEnabled is false', () => {
+      component.isAutoCountSearchEnabled = false;
+      const searchCancelledSpy = spyOn(component.autoCountSearchCancelled, 'emit');
+      component.ngOnChanges({ isAutoCountSearchEnabled: new SimpleChange(true, false, undefined) });
+      fixture.detectChanges();
+
+      expect(searchCancelledSpy).toHaveBeenCalled();
     });
   });
 });

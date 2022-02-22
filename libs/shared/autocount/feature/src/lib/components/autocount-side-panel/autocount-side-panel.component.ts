@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -16,13 +16,15 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   templateUrl: './autocount-side-panel.component.html',
   styleUrls: ['./autocount-side-panel.component.scss'],
 })
-export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
+export class AutoCountSidePanelComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isOpen: boolean;
+  @Input() isAutoCountSearchEnabled;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @Output() autoCountSearchCancelled = new EventEmitter();
   private url: string;
   private reloadTimeoutId = -1;
   private patternDataUrls = [];
@@ -76,6 +78,17 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       this.reloadPendingSearches(searches);
       this.restoreSelectedItems(searches);
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.isAutoCountSearchEnabled) {
+      if (this.isAutoCountSearchEnabled) {
+        this.onNewSearchClicked();
+      }
+      else if (this.isAutoCountSearchEnabled !== null) {
+        this.autoCountSearchCancelled.emit();
+      }
+    }
   }
 
   private generatePatternDataUrlForAllSearches(searches: SearchResult[], url: string) {

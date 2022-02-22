@@ -746,6 +746,21 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
   });
 
+  it('should process toggle AutoCountSearch command', () => {
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleAutoCountSearch,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: true,
+      name: 'mockymock',
+      tool: null,
+    };
+    component.processCommand(mockModeCommand);
+
+    expect(component.canvasManager.toggleAutoCountSearch).toHaveBeenCalled();
+  });
+
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.state,

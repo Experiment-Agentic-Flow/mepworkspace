@@ -325,6 +325,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.toggleUncounted:
         this.canvasManager.toggleUncounted();
         break;
+      case COMMAND.toggleAutoCountSearch:
+        this.canvasManager.toggleAutoCountSearch();
+        break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;

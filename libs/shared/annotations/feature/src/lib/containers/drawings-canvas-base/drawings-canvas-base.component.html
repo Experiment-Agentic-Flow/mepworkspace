@@ -253,6 +253,8 @@
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
   (repeatSearchClicked)="onShowRepeatSearch()"
+  [isAutoCountSearchEnabled]="isAutoCountSearchEnabled"
+  (autoCountSearchCancelled)="onAutoCountToastCancelled()"
 >
 </mep-autocount-side-panel>
 

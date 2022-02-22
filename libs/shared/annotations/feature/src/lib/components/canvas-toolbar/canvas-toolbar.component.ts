@@ -52,7 +52,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
-  modeBindings: { 'copyAnnotations': string, 'pasteAnnotations': string, 'polar': string, 'disconnect': string, 'uncount': string, 'undo': string };
+  modeBindings: { 'copyAnnotations': string, 'pasteAnnotations': string, 'polar': string, 'disconnect': string, 'uncount': string, 'undo': string, search: 'string' };
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
@@ -114,7 +114,8 @@ export class CanvasToolbarComponent implements OnInit {
     this.modeBindings = {
       'copyAnnotations': this.keybindings[KEY_BINDING_ACTION.copyAnnotations], 'pasteAnnotations': this.keybindings[KEY_BINDING_ACTION.pasteAnnotations],
       'polar': this.keybindings[KEY_BINDING_ACTION.polar], 'disconnect': this.keybindings[KEY_BINDING_ACTION.disconnect],
-      'uncount': this.keybindings[KEY_BINDING_ACTION.uncount], 'undo': this.keybindings[KEY_BINDING_ACTION.undo]
+      'uncount': this.keybindings[KEY_BINDING_ACTION.uncount], 'undo': this.keybindings[KEY_BINDING_ACTION.undo],
+      'search': this.keybindings[KEY_BINDING_ACTION.search]
     };
   }
 
