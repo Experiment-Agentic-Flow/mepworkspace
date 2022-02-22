@@ -15,11 +15,9 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import * as dialog from 'devextreme/ui/dialog';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-const originalDialog = dialog.custom;
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -142,8 +140,6 @@ describe('DrawingGridComponent', () => {
       updateEstimateItemsScale() { },
       clearSession() { }
     };
-
-    (dialog as any).custom = originalDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
@@ -887,7 +883,7 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);
@@ -913,7 +909,7 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);
