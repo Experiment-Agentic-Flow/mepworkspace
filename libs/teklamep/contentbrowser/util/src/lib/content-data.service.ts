@@ -180,17 +180,29 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise()) ?? { items: [] };
-    results.items
-      .filter((item) => !item.image || !item.trimbimUrl)
-      .forEach((element) => {
-        const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-        const fileIds = stabiContributors.files.map((item) => item.fileId);
-        if (fileIds.length) {
-          this.getComponentFiles(fileIds)
-            .pipe(first())
-            .subscribe((file) => this.setImageAndTrimbim(file, element));
-        }
-      });
+
+    results.items.forEach((element) => {
+      element.hasGeometry = false;
+      if (element.trimbimUrl) {
+        element.hasGeometry = true;
+        return;
+      }
+      const stabiContributors = this.getComponentContributors(element, stabiContributorName);
+      const fileIds = stabiContributors.files.map((item) => item.fileId);
+      if (fileIds.length) {
+        stabiContributors.files.forEach((file) => {
+          if (file.filePath.endsWith('.trb')) {
+            element.hasGeometry = true;
+            return;
+          }
+        });
+        this.getComponentFiles(fileIds)
+          .pipe(first())
+          .subscribe((file) => {
+            this.setImageAndTrimbim(file, element);
+          });
+      }
+    });
 
     return { data: results.items, usedFilters: filterProperties };
   }
