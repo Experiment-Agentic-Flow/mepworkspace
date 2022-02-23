@@ -659,6 +659,7 @@ export class ToolsService implements OnDestroy {
   getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.pointText);
+    tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.copy);
     tools.push(this.toolsProvider.paste);
     tools.push(this.toolsProvider.uncount);

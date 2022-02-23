@@ -14,10 +14,10 @@ import {
   PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
@@ -37,13 +37,13 @@ describe('CanvasComponent', () => {
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
       reRenderOnLangChange: false,
     },
-    getActiveLang() {},
+    getActiveLang() { },
     langChanges$: of(),
   };
 
@@ -63,6 +63,9 @@ describe('CanvasComponent', () => {
   };
 
   let spyResult: any;
+
+  let activeCanvasService: ActiveCanvasService;
+
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
@@ -86,6 +89,10 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
+    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService.isCrossHairEnabled$ = of(false);
+    spyOnAllFunctions(activeCanvasService);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -99,11 +106,13 @@ describe('CanvasComponent', () => {
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
       ],
     }).compileComponents();
   });
@@ -949,7 +958,7 @@ describe('CanvasComponent', () => {
 
   it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+    stateService.selectedOrDefaultStyle$ = of(<any>{ id: 'test' });
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -964,7 +973,42 @@ describe('CanvasComponent', () => {
     fixture.detectChanges();
     expect(component.options.showAdderAndElevation).toBeTruthy();
   });
-  
+
+  it('should get showPointText from stateService and set value to options object', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.showPointText$ = of(PointTexts.showAlways);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+  });
+
+  describe('crosshairMode', () => {
+    [false, true]
+      .forEach((status) =>
+        it(`should set crossModeEnabled ${status}`, () => {
+          const activeCanvasService = TestBed.inject(ActiveCanvasService);
+          activeCanvasService.isCrossHairEnabled$ = of(status);
+          component.ngOnInit();
+          expect(component.isCrosshairEnabled).toBe(status);
+        })
+      );
+
+    [
+      { 'offsetX': 10, 'offsetY': 20 },
+      { 'offsetX': 250, 'offsetY': 500 }
+    ]
+      .forEach((value) =>
+        it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
+          const eventArgs = { ...value };
+          component.onMouseMove(eventArgs);
+          expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
+          expect(component.crosshairTop).toEqual(value.offsetY + 'px');
+        })
+      );
+
+  })
+
   it('should get showPointText from stateService and set value to options object', () => {
     const stateService = TestBed.inject(StateService);
     stateService.showPointText$ = of(PointTexts.showAlways);
