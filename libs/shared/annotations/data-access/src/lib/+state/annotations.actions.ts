@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, DrawingWithTakeOffIds, DrawingWithAnnotationGroupId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, AnnotationGroupIdsByDrawingIds } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -214,12 +214,12 @@ export const loadMultiPageRunPropertiesError = createAction(
 
 export const setAnnotationsVisibilityByTakeoffId = createAction(
   '[Annotations] Set Visibility By Takeoff Id ',
-  (payload: {drawingWithTakeOffIds: DrawingWithTakeOffIds[]; isVisible: boolean }) => payload
+  (payload: {drawingWithTakeOffIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
 );
 
 export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
   '[Annotations] Set Visibility By Takeoff Id Success',
-  (payload: { annotationGroupIds: DrawingWithAnnotationGroupId[]; isVisible: boolean }) => payload
+  (payload: { annotationGroupIdsByDrawingIds: AnnotationGroupIdsByDrawingIds; isVisible: boolean }) => payload
 );
 
 export const setAnnotationsVisibilityByTakeoffIdError = createAction(
