@@ -11,6 +11,9 @@ export class ActiveCanvasService {
 
   public cancelRun$ = new Subject();
 
+  private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
+  initializedCanvasManager$ = this.initializedCanvasManagerSubject.asObservable();
+
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
@@ -53,5 +56,13 @@ export class ActiveCanvasService {
 
   setSecondarySearchAreaInProgress(state: boolean) {
     this.secondarySearchAreaInProgressSubject.next(state);
+  }
+
+  setInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(true);
+  }
+
+  resetInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(false);
   }
 }

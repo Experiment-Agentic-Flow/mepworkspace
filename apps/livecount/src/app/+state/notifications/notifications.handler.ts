@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -18,6 +19,7 @@ import { NotificationMessage } from './models/notification-message';
 })
 export class NotificationsHandler {
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -38,17 +40,18 @@ export class NotificationsHandler {
           this.drawingsFacade.selectDrawing(drawingId);
           this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
         } else {
-          this.router
-            .navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true })
-            .then(() => {
-              setTimeout(() => {
-                this.drawingsFacade.selectDrawing(drawingId);
-                this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
-              });
-            })
-            .catch((error) => {
-              console.error(error);
+          this.activeCanvasService.initializedCanvasManager$
+            .pipe(
+              map((initialized) => initialized),
+              filter((data) => data),
+              take(1)
+            )
+            .subscribe(() => {
+              this.drawingsFacade.selectDrawing(drawingId);
+              this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
             });
+
+          this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
         }
 
         break;
