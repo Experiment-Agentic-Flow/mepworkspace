@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject, DrawingWithTakeOffIds } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { Store } from "@ngrx/store";
 import { Guid } from "guid-typescript";
@@ -210,7 +210,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds: DrawingWithTakeOffIds[], isVisible: boolean) {
+  setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
     this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByTakeoffId({drawingWithTakeOffIds, isVisible}));
   }
 

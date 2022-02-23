@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingWithTakeOffIds } from '@hcworkspace/shared/annotations/model';
+import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -36,7 +36,13 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
-        this.setAnnotationsVisibility(message.actionParams, false);
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
+
+        const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
+
+        this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
         break;
       }
       default: {
@@ -46,23 +52,7 @@ export class NotificationsHandler {
     }
   }
 
-  private setAnnotationsVisibility(params: { [key: string]: any }, isVisible: boolean) {
-    if (!params || !Array.isArray(params)) {
-      return;
-    }
-
-    const drawingWithTakeOffIds: DrawingWithTakeOffIds[] = [];
-
-    params.forEach((actionParam) => {
-      const { drawingId, takeoffIds } = actionParam;
-      if (drawingId && Array.isArray(takeoffIds) && takeoffIds.length > 0) {
-        drawingWithTakeOffIds.push({
-          drawingId: drawingId,
-          takeoffIds: takeoffIds,
-        });
-      }
-    });
-
+  private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
     this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
   }
 

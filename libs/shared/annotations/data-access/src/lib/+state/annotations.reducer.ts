@@ -345,17 +345,19 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
-      const updatedGroups = _.cloneDeep(state.annotationGroups);
-      action.annotationGroupIds.forEach((item) => {
+      const updatedGroups = [...state.annotationGroups];
+      action.annotationGroupIdsByDrawingIds.items.forEach((item) => {
         const annotationsVisibilityChangedForCurrentDrawing =
         updatedGroups.some(group => group.drawingId === item.drawingId);
         if (annotationsVisibilityChangedForCurrentDrawing) {
           const existingIndex = updatedGroups.findIndex((existingGroup) => item.annotationGroupId === existingGroup.id);
           if (existingIndex > -1) {
-            updatedGroups[existingIndex].annotations.forEach((annotation) => {
+            const updatedGroup = _.cloneDeep(updatedGroups[existingIndex]);
+            updatedGroup.annotations.forEach((annotation) => {
               annotation.visible = action.isVisible;
               annotation.hidden = !action.isVisible;
             });
+            updatedGroups[existingIndex] = updatedGroup;
           }
         }
       });

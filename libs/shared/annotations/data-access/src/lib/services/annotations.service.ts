@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, DrawingWithTakeOffIds, DrawingWithAnnotationGroupId } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId, AnnotationGroupIdsByDrawingIds } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -69,13 +69,12 @@ export class AnnotationsService {
     );
   }
 
-  setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds: DrawingWithTakeOffIds[], isVisible: boolean): Observable<DrawingWithAnnotationGroupId[]> {
+  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean): Observable<AnnotationGroupIdsByDrawingIds> {
     const dataModel = {
-      Revisions: drawingWithTakeOffIds,
-      IsVisible: isVisible,
+      revisions: takeOffIdsByDrawingId,
+      isVisible: isVisible,
     };
 
-    //TODO: check if the route should be the same as in old service /annotations/visibility/multidrawings/
-    return this.httpClient.post<DrawingWithAnnotationGroupId[]>(`${this.annotationsConfig.annotationsURI}/annotations/change-visibility/`, dataModel);
+    return this.httpClient.post<AnnotationGroupIdsByDrawingIds>(`${this.annotationsConfig.annotationsURI}/annotations/change-visibility/`, dataModel);
   }
 }
