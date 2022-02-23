@@ -371,6 +371,12 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.setTextureSize).toHaveBeenCalledWith(2048);
     });
+
+    it('should set initialized canvas manager on ActiveCanvasService', () => {
+      canvasManager.init(initOptions);
+
+      expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
+    });
   });
 
   describe('bindConnectedObjects', () => {
@@ -1216,6 +1222,13 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.backgroundCanvas.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.dispose).toHaveBeenCalled();
+    });
+
+    
+    it('should reset initialized canvas manager on ActiveCanvasService', () => {
+      canvasManager.teardown();
+
+      expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
     });
   });
 

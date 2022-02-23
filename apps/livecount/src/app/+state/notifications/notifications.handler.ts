@@ -34,23 +34,21 @@ export class NotificationsHandler {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
-        const isGraphicalTakeoffActiveRoute = this.isGraphicalTakeoffActiveRoute();
-
-        if (isGraphicalTakeoffActiveRoute) {
-          this.drawingsFacade.selectDrawing(drawingId);
-          this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
-        } else {
-          this.activeCanvasService.initializedCanvasManager$
-            .pipe(
-              map((initialized) => initialized),
-              filter((data) => data),
-              take(1)
-            )
-            .subscribe(() => {
+        this.activeCanvasService.initializedCanvasManager$
+          .pipe(
+            filter((data) => data),
+            take(1)
+          )
+          .subscribe(() => {
+            try {
               this.drawingsFacade.selectDrawing(drawingId);
               this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
-            });
+            } catch (error) {
+              console.error(error);
+            }
+          });
 
+        if (!this.isGraphicalTakeoffActiveRoute()) {
           this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
         }
 
