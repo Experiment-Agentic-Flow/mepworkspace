@@ -1,14 +1,36 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { fabric } from 'fabric';
 import { AnnotationOutline, IPolylineOptions } from 'fabric/fabric-impl';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class FabricExtensionsAnnotationOutline {
-  private defaultStrokeWidth = 3;
+export class FabricExtensionsAnnotationOutline implements OnDestroy {
+  private outlineConfig = {
+    fill: '',
+    strokeDashArray: [4, 4],
+    stroke: 'rgba(255, 0, 0, 0.5)',
+    strokeWidth: 3,
+    selectable: false,
+  };
+  private readonly unsubscribe = new Subject();
+
+  constructor(stateService: StateService) {
+    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((setting) => {
+      this.outlineConfig.stroke = setting.outlineColor;
+      this.outlineConfig.strokeWidth = setting.strokeWidth;
+    });
+  }
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
 
   initializeExtension() {
+    const outlineConfig = this.outlineConfig;
+
     if (fabric.AnnotationOutline) {
       return;
     }
@@ -31,6 +53,7 @@ export class FabricExtensionsAnnotationOutline {
         try {
           const zoomValue = this.canvas.getCanvasPanZoom().zoomValue;
           const scaledStrokeWidth = getOptions().strokeWidth / zoomValue;
+
           if (this.strokeWidth !== scaledStrokeWidth) {
             this.strokeWidth = scaledStrokeWidth;
             this.dirty = true;
@@ -47,27 +70,11 @@ export class FabricExtensionsAnnotationOutline {
     fabric.AnnotationOutline.fromObject = function (object, callback?, forceAsync?) {
       return fabric.Object._fromObject('AnnotationOutline', object, callback, forceAsync) as fabric.AnnotationOutline;
     };
-
+    
     function getOptions() {
-      //const settings = userSettingService.getSelectionOutlineSettings();
-      // return {
-      //     stroke: settings.color,
-      //     strokeWidth: settings.strokeWidth,
-      //     fill: '',
-      //     strokeDashArray: [4, 4],
-      //     selectable: false,
-      //     objectCaching: false,
-      // };
-
-      var options = {
-        fill: '',
-        strokeDashArray: [4, 4],
-        stroke: 'rgba(255, 0, 0, 0.5)',
-        strokeWidth: 3,
-        selectable: false,
-      };
-      return options;
+      return outlineConfig;
     }
+
   }
 }
 
