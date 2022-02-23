@@ -148,9 +148,12 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.swapDrawings('drawing-1', 'drawing-2',"drawing-1_OLD").subscribe();
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawingcompare/drawing-1/drawing-2/drawing-1_OLD');
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawingcompare/drawing-2');
         expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toBeNull(null);
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/name', value: "drawing-1_OLD" },
+          { op: 'replace', path: '/id', value: "drawing-1" }
+        ]);
 
         req.flush([]);
       });
