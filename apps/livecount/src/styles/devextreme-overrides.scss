@@ -30,13 +30,10 @@
 }
 
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-    font-family: $primary-font;
-    font-size: $font-size-small;
-    color: $col_blue; // to override dx-list selected item  with trimble gray to blue.
-    background-color: $col_white;
-    font-weight: $font-weight-semi-bold;
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
 }
-
 
 .dx-list-item,
 .dx-list .dx-empty-message {
