@@ -250,6 +250,7 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
+      hasGeometry: true,
     };
 
     store.setState({
@@ -272,6 +273,7 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
+      hasGeometry: true,
     };
 
     store.setState({
@@ -308,10 +310,32 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).selectedItem).toEqual(testObject);
   });
 
+  it('setSelectedItem object with no geometry', () => {
+    component.isPrimaryButtonEnabled = true;
+
+    const testObject = {
+      componentId: 'test',
+      hasGeometry: false,
+    };
+
+    store.setState({
+      ...mockedState,
+      Entity: {
+        editEntity: undefined,
+        selectedEntity: testObject,
+        filters: undefined,
+        isViewCreated: true,
+      },
+    });
+
+    expect(component.isPrimaryButtonEnabled).toBeFalsy();
+    expect((component as any).selectedItem).toEqual(testObject);
+  });
+
   it('setSelectedItem null object', () => {
     component.isPrimaryButtonEnabled = true;
 
-    const testObject = { componentId: 'id' };
+    const testObject = { componentId: 'id', hasGeometry: true };
 
     store.setState({
       ...mockedState,

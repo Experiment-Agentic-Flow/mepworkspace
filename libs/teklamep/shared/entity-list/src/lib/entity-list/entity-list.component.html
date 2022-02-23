@@ -38,7 +38,13 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5">
+          <tr class="noGeometry" *ngIf="!product.data.hasGeometry; entityImage">
+            {{
+              t('noGeometry')
+            }}
+          </tr>
           <img
+            #entityImage
             [style.display]="product.data.imageLoaded ? '' : 'none'"
             [src]="product.data.image"
             alt=""
