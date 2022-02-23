@@ -14,7 +14,6 @@ import {
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { AdditionalFilter, FilterProperties } from './models/filter-properties';
-import exp from 'constants';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
