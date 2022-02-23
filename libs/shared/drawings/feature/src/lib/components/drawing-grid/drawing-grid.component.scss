@@ -140,10 +140,7 @@
   }
 }
 
-:host ::ng-deep .dx-scrollview-content {
-  max-height: 240px !important;
-}
-::ng-deep .custom-list{
+::ng-deep .dx-overlay-wrapper{
   //.dx-overlay-content{
   //  padding: 0;
   //}
@@ -168,6 +165,11 @@
     }
   }
 }
+
+:host ::ng-deep .dx-scrollview-content {
+  max-height: 240px !important;
+}
+
 ::ng-deep #okButton{
 width: auto;
 }
