@@ -23,7 +23,7 @@ import {
   PointTexts
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -46,6 +46,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     public canvasManager: CanvasManager,
     private stateService: StateService,
     private translocoService: TranslocoService,
+    private activeCanvasService: ActiveCanvasService,
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -85,6 +86,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
+
+  crosshairLeft = '0px';
+  crosshairTop = '0px';
+  isCrosshairEnabled = false;
 
   // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
   // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
@@ -131,7 +136,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : ''
-      };
+    };
 
     this.canvasManager.init(this.options);
 
@@ -141,7 +146,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.bindObjectDecorations();
     });
 
-    if(this.activeAnnotations){
+    if (this.activeAnnotations) {
       this.processAnnotationsChange();
     }
 
@@ -149,9 +154,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {
-          selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
-          this.canvasManager.changeToolProperties(selectedStyle)
+        selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+        this.canvasManager.changeToolProperties(selectedStyle)
       });
+
+    this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
+      this.isCrosshairEnabled = status;
+    });
   }
 
   private getSnapAngles(interval) {
@@ -170,6 +179,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngAfterViewInit() {
     this.masterContainerElement = document.getElementById('takeoffMasterContainer');
     this.currentViewport = this.calculateCanvasSize();
+  }
+
+  onMouseMove(event: any) {
+    this.crosshairLeft = event.offsetX + 'px';
+    this.crosshairTop = event.offsetY + 'px';
   }
 
   ngOnDestroy() {
@@ -260,11 +274,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager.setRunValid(changedProp.currentValue);
         }
 
-        if(propName === 'isInAdderMode') {
+        if (propName === 'isInAdderMode') {
           this.canvasManager.setAdderModeOnCanvas(changedProp.currentValue);
         }
 
-        if(propName === 'adderValue') {
+        if (propName === 'adderValue') {
           this.canvasManager.setAdderValue(changedProp.currentValue);
         }
       }
@@ -315,6 +329,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
+        break;
+      case COMMAND.toggleCrosshair:
+        this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -373,7 +390,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.loadAnnotations(this.activeAnnotations);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            const activeDrawingClone = {...this.activeDrawing };
+            const activeDrawingClone = { ...this.activeDrawing };
             this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
