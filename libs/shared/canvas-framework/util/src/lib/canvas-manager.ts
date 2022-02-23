@@ -42,7 +42,6 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import CrosshairMode from './modes/crosshair';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -77,10 +76,9 @@ import { UncountUtils } from './core/utilities.uncount';
 export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
-
   private pasteInProgress = false;
   private copyInProgress = false;
-
+  
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -375,9 +373,7 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    //modes
-    CrosshairMode.bindCrosshairMode();
-
+    
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -773,8 +769,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
-    this.changeMode({ name: MODES.select });
-
+    this.changeMode({ name: MODES.select });    
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
@@ -883,8 +878,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
-
     ActiveCanvas.canvas.fire('pan:cancelled');
 
     if (ActiveMode.mode.name === mode.name) {
@@ -1611,6 +1604,10 @@ export class CanvasManager {
     }
   }
 
+  toggleCrosshair(showCrosshair: boolean) {
+    this.activeCanvasService.toggleCrosshair(showCrosshair);
+  }
+ 
   getCurrentRun() {
     return ActiveRun.run;
   }

@@ -449,6 +449,23 @@ export class ToolsProvider {
     };
   }
 
+  get crosshair(): CanvasCommand {
+    return {
+      id: 'canvasToolCrosshair',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleCrosshair,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activateCrosshair'),
+      onName: this.translocoService.translate('takeoff.footer.deactivateCrosshair'),
+      svgIcon: this.assetPath('crosshairs.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+      tool: { name: MODES.crosshair },
+    };
+  }
+
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',
