@@ -158,9 +158,10 @@ export class AnnotationDeleteProcessor {
 
       if (
         object.takeoffId &&
-        connectedObjects.length <= 1 &&
+       (( connectedObjects.length <= 1 &&
         (connectedObjects[0].groupType === GROUP_TYPE.pointGroup ||
-          connectedObjects[0].groupType === GROUP_TYPE.searchResults)
+          connectedObjects[0].groupType === GROUP_TYPE.searchResults)) ||  ( connectedObjects.length <= 3 &&
+            connectedObjects[0].groupType === GROUP_TYPE.connectedLine ))
       ) {
         CallbackHandler.invokeDeletePrevented({
           object,
