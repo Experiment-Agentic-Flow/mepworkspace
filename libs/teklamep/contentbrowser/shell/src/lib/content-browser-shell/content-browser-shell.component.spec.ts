@@ -308,7 +308,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).selectedItem).toEqual(testObject);
   });
 
-  it('setSelectedItem object with no geometry', () => {
+  it('setSelectedItem object with display text', () => {
     component.isPrimaryButtonEnabled = true;
 
     const testObject = {
