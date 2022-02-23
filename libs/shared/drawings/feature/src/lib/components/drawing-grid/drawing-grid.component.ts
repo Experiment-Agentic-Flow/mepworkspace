@@ -267,7 +267,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     else if (parentType === "dataRow" && dataField === "name") {
       editorOptions.maxLength = 250;
     }
-    }
+  }
 
   onCellClick(e: any) {
     if (e.rowType === "data" && e.row.data?.isConverting)
