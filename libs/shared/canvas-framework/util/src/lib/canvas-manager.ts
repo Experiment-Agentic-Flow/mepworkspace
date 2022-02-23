@@ -67,6 +67,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
+import AnnotationOutlineManager from './core/annotation-outline.manager';
 
 @Injectable({
   providedIn: 'root',
@@ -74,7 +75,7 @@ import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
-    
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -369,7 +370,7 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    
+
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -636,7 +637,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -765,7 +766,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
-    this.changeMode({ name: MODES.select });    
+    this.changeMode({ name: MODES.select });
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
@@ -839,8 +840,8 @@ export class CanvasManager {
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation? secondarySearchArea.height:  secondarySearchArea.width;
-    const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
+    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
+    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
       options,
@@ -1244,6 +1245,33 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateSelectedGroupOutline(properties: { groupId: string; showOutline: boolean; outlineColor: string; strokeWidth: number }) {
+    var objects = this.getObjectsByGroupId(properties.groupId);
+
+    const objectsToOutline = [];
+    objects.forEach(obj => {
+      if (obj.type === 'circle' && obj['groupType'] === 'connectedLine') {
+        const outlinable = this.coordsFromObject(obj) as any;
+        outlinable.width = obj['radius'] + obj.strokeWidth / 2;
+        objectsToOutline.push(outlinable);
+      }
+    });
+
+    if (objectsToOutline.length < 1) {
+      return;
+    }
+    AnnotationOutlineManager.drawOutlineWithObjs(objectsToOutline, properties.outlineColor, properties.strokeWidth);
+  }
+  coordsFromObject(obj) {
+    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+    return { x: coords.left, y: coords.top };
+  }
+
+  clearAnnotationOutline() {
+    console.log('clear annotation outline');
+    AnnotationOutlineManager.clearOutline();
+  }
+
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
     const objectsToSave = [];
@@ -1294,7 +1322,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => {},
+          cancelCallback: () => { },
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1603,7 +1631,7 @@ export class CanvasManager {
   toggleCrosshair(showCrosshair: boolean) {
     this.activeCanvasService.toggleCrosshair(showCrosshair);
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
