@@ -73,7 +73,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  autocountURI: 'https://livecount.trimble.com/autocount',
+  autocountURI: 'https://services.trimbleplatform.com/autocount',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
@@ -91,8 +91,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
-  trimbleConversionURI: 'https://livecount.trimble.com/conversion',
-  trimbleNotificationsURI: 'https://livecount.trimble.com/signalr',
+  trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
+  trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
@@ -116,7 +116,7 @@ export const environment: IEnvironment = {
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   sitesURI: 'https://services.trimbleplatform.com/sites/site',
-  symbolPointsURI: 'https://livecount.trimble.com/symbolpoint',
+  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2',

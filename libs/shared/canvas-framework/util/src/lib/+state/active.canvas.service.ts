@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import Constants, { MODES } from '../config/constants';
-import ActiveCanvas from './active-canvas';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { MODES } from '../config/constants';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +8,8 @@ import ActiveCanvas from './active-canvas';
 export class ActiveCanvasService {
   public annotationMode = new BehaviorSubject(MODES.select);
   public activeTool$ = new BehaviorSubject('');
+
+  public cancelRun$ = new Subject();
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
@@ -30,6 +31,10 @@ export class ActiveCanvasService {
   isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
   public get isCrossHairEnabled(): boolean {
     return this.isCrossHairEnabledSubject.getValue();
+  }
+
+  cancelRun(isExternal: boolean) {
+    this.cancelRun$.next(isExternal);
   }
 
   setAnnotationMode(mode: MODES) {
