@@ -681,7 +681,7 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.includeInLength(true);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInLength(true));
-    })
+    });
   });
 
   describe('selectedAnnotationWorkspaceLabelChanged', () => {
