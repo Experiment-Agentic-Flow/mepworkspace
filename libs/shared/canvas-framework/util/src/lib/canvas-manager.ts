@@ -323,13 +323,9 @@ export class CanvasManager {
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
+
     ActiveCanvas.canvasLock = options.canvasLock;
-
     ActiveCanvas.detached = options.detached;
-
-    //show edit dialog when annotation is selected
-    Config.allowCanvasEdits = options.allowCanvasEdits;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
