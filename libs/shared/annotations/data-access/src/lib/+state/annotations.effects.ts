@@ -14,7 +14,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, DrawingWithAnnotationGroupId, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -467,4 +467,27 @@ export class AnnotationsEffects {
       );
     })
   ));
+
+  setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
+    concatMap((action) => {      
+      const isVisible = action.isVisible;      
+      return this.annotationsService
+        .setAnnotationsVisibilityByTakeoffId(action.drawingWithTakeOffIds, action.isVisible)
+        .pipe(
+          map((annotationGroupIds: DrawingWithAnnotationGroupId[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
+              annotationGroupIds,
+              isVisible
+            });
+          }),
+          catchError((_) => {
+            //TODO: check if need an error message
+            return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
+    })
+  ));
+
 }
