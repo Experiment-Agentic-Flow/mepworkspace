@@ -1245,33 +1245,6 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateSelectedGroupOutline(properties: { groupId: string; showOutline: boolean; outlineColor: string; strokeWidth: number }) {
-    var objects = this.getObjectsByGroupId(properties.groupId);
-
-    const objectsToOutline = [];
-    objects.forEach(obj => {
-      if (obj.type === 'circle' && obj['groupType'] === 'connectedLine') {
-        const outlinable = this.coordsFromObject(obj) as any;
-        outlinable.width = obj['radius'] + obj.strokeWidth / 2;
-        objectsToOutline.push(outlinable);
-      }
-    });
-
-    if (objectsToOutline.length < 1) {
-      return;
-    }
-    AnnotationOutlineManager.drawOutlineWithObjs(objectsToOutline, properties.outlineColor, properties.strokeWidth);
-  }
-  coordsFromObject(obj) {
-    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
-    return { x: coords.left, y: coords.top };
-  }
-
-  clearAnnotationOutline() {
-    console.log('clear annotation outline');
-    AnnotationOutlineManager.clearOutline();
-  }
-
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
     const objectsToSave = [];
@@ -1739,13 +1712,16 @@ export class CanvasManager {
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-
+    console.log('group: ', group);
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
       type: 'notify',
       data: { group: group, isExternal: isExternal },
     });
+
+    //    this.updateSelectedGroupOutline(<any>{'groupId': groupId});
+
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {

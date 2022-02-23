@@ -526,9 +526,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             outlineColor: canvasSetting.outlineColor,
             strokeWidth: canvasSetting.strokeWidth
           };
-          this.canvasManager.updateSelectedGroupOutline(commandArgs);
+          //this.canvasManager.updateSelectedGroupOutline(commandArgs);
         } else {
-          this.canvasManager.clearAnnotationOutline();
+          //this.canvasManager.clearAnnotationOutline();
         }
       });
 
@@ -889,6 +889,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
+        console.log('objectsSelectedCallBack');
         let groupId = '';
 
         if (event.data?.targetObject?.groupId) {
