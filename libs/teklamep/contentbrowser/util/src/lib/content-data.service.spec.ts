@@ -410,7 +410,7 @@ describe('ContentDataService', () => {
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
-    expect(result.data[0].hasGeometry).toBeTruthy();
+    expect(result.data[0].displayText).toBeUndefined();
     expect(result.data[0].trimbimUrl).toEqual('trimbimUrl');
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
@@ -474,7 +474,7 @@ describe('ContentDataService', () => {
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
-    expect(result.data[0].hasGeometry).toBeFalsy();
+    expect(result.data[0].displayText).toEqual('noGeometry');
     expect(result.data[0].trimbimUrl).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
@@ -517,7 +517,7 @@ describe('ContentDataService', () => {
     expect(result.data.length).toEqual(2);
     expect(result.data[0].image).toBeUndefined();
     expect(result.data[0].trimbimUrl).toBeUndefined();
-    expect(result.data[0].hasGeometry).toBeFalsy();
+    expect(result.data[0].displayText).toEqual('noGeometry');
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -574,7 +574,7 @@ describe('ContentDataService', () => {
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
-    expect(result.data[0].hasGeometry).toBeTruthy();
+    expect(result.data[0].displayText).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
