@@ -376,6 +376,7 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
 
@@ -384,6 +385,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.resetInitializedCanvasManager();
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();
