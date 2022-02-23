@@ -111,7 +111,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
       this.isPrimaryButtonEnabled =
-        this.selectedItem && Object.keys(this.selectedItem).length !== 0 && this.selectedItem.hasGeometry
+        this.selectedItem && Object.keys(this.selectedItem).length !== 0 && !this.selectedItem.displayText
           ? true
           : false;
 

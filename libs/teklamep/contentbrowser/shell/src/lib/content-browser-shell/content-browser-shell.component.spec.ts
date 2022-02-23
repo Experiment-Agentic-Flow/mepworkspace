@@ -250,7 +250,6 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
-      hasGeometry: true,
     };
 
     store.setState({
@@ -273,7 +272,6 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
-      hasGeometry: true,
     };
 
     store.setState({
@@ -315,7 +313,7 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
-      hasGeometry: false,
+      displayText: 'test'
     };
 
     store.setState({

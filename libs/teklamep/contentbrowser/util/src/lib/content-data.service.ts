@@ -181,28 +181,24 @@ export class ContentDataService {
         )
         .toPromise()) ?? { items: [] };
 
-    results.items.forEach((element) => {
-      element.hasGeometry = false;
-      if (element.trimbimUrl) {
-        element.hasGeometry = true;
-        return;
-      }
-      const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-      const fileIds = stabiContributors.files.map((item) => item.fileId);
-      if (fileIds.length) {
-        stabiContributors.files.forEach((file) => {
-          if (file.filePath.endsWith('.trb')) {
-            element.hasGeometry = true;
-            return;
+    results.items
+      .filter((item) => !item.trimbimUrl)
+      .forEach((element) => {
+        const stabiContributors = this.getComponentContributors(element, stabiContributorName);
+        const fileIds = stabiContributors.files.map((item) => item.fileId);
+        element.displayText = 'noGeometry';
+        if (fileIds.length) {
+          const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
+          if (availableGeometries.length) {
+            element.displayText = undefined;
           }
-        });
-        this.getComponentFiles(fileIds)
-          .pipe(first())
-          .subscribe((file) => {
-            this.setImageAndTrimbim(file, element);
-          });
-      }
-    });
+          this.getComponentFiles(fileIds)
+            .pipe(first())
+            .subscribe((file) => {
+              this.setImageAndTrimbim(file, element);
+            });
+        }
+      });
 
     return { data: results.items, usedFilters: filterProperties };
   }
