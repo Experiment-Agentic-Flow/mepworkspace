@@ -109,6 +109,7 @@ export class ContextMenuComponent implements OnDestroy {
         this.items.push({
           id: 'addToRunMenuItem',
           text: this.translocoService.translate('canvas.contextMenu.addToRun'),
+          disabled: this.isIsometric,
           cssStyle: '',
           callback: () => {
             this.canvasManager.changeTool(tool);
@@ -212,6 +213,7 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'multiPageRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
+        disabled: this.isIsometric,
         cssStyle: '',
         callback: () => this.canvasManager.endRun(true),
       });
