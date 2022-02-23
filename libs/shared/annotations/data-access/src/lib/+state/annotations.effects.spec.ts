@@ -1205,14 +1205,16 @@ describe('AnnotationEffects', () => {
           counted: true,
           id: 'test-1',
         },
-        executeImmediately: true
-      }
+        executeImmediately: true,
+      };
       annotationFacade.selectedAnnotationId$ = of('test-1');
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
       actions$ = hot('a', { a: AnnotationsActions.includeInLength(true) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.includeInLengthChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.includeInLengthChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
     });
   });
 
