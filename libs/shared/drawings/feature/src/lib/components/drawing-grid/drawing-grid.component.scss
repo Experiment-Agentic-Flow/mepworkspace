@@ -143,7 +143,31 @@
 :host ::ng-deep .dx-scrollview-content {
   max-height: 240px !important;
 }
-
+::ng-deep .custom-list{
+  //.dx-overlay-content{
+  //  padding: 0;
+  //}
+  .dx-list-item {
+      font-size: 14px;
+      height: 34px;
+      &:hover, &:active {
+        background-color: $col_blue_palest;
+        font-weight: bold;
+      }
+      .dx-list-item-content{
+        white-space: normal;
+       }
+  }
+  .dx-list-item-selected{
+    font-size:14px !important;
+    background-color: $col_white !important;
+    color: $col_blue !important;
+    font-weight: $font-weight-semi-bold;
+    &:hover, &:active{
+      background-color: $col_white !important;
+    }
+  }
+}
 ::ng-deep #okButton{
 width: auto;
 }

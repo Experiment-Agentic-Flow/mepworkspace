@@ -683,8 +683,32 @@ describe('DrawingGridComponent', () => {
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
+    });
+
+    it('should add custom class for status field lookup', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      fixture.detectChanges();
+      const selectInputTextSpy = {
+        classList: {
+          add: () => { }, DOMTokenList: ['custom-list', ' dx-popup-content']
+        },
+      }
+
+      const editorFocusArgs = { popup: { content: () => selectInputTextSpy } }
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        dataField: 'status',
+        editorOptions: { onPopupInitialized: editorFocusArgs },
+        row: { data: {} }
+      };
+      component.addCustomCssClass(editingEvent.parentType,editingEvent.editorOptions,editingEvent.dataField)
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      fixture.detectChanges();
+
+      expect(selectInputTextSpy.classList.DOMTokenList.length).toEqual(2);
     });
 
     it('should disable search for scaleId dataField when row editing ', () => {
@@ -700,7 +724,7 @@ describe('DrawingGridComponent', () => {
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
+       
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
 
