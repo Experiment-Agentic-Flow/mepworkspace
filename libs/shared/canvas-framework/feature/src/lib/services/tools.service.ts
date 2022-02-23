@@ -659,6 +659,7 @@ export class ToolsService implements OnDestroy {
   getModeTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.pointText);
+    tools.push(this.toolsProvider.crosshair);
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
     }
