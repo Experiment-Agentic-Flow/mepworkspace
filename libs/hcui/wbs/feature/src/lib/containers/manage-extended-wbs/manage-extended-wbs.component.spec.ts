@@ -948,17 +948,17 @@ describe('ManageExtendedWbsComponent', () => {
         newData: newNode,
       };
 
-      const resultValidation = component.onRowValidating(event);
+      const resultValidation: any = component.gridOptions.onRowValidating(event);
 
       expect(resultValidation).toEqual(true);
     });
 
     it('should return false if the new row is invalid', () => {
-      const event = {
+      const event = <any>{
         isValid: false,
       };
 
-      const resultValidation = component.onRowValidating(event);
+      const resultValidation: any = component.gridOptions.onRowValidating(event);
 
       expect(resultValidation).toEqual(false);
     });
