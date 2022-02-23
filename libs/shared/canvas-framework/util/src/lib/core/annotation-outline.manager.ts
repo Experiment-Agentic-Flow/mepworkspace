@@ -1,16 +1,33 @@
 import { fabric } from 'fabric';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
+import { StateService } from '../application-services/state.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Injectable({
     providedIn: 'root',
 })
-export default class AnnotationOutlineManager {
+export default class AnnotationOutlineManager implements OnDestroy {
     outlines = [];
+    private readonly unsubscribe = new Subject();
+    showOutline = false;
 
-    constructor(private annotationObjectInfo: AnnotationObjectInfo, private annotationOutlineBuilder: AnnotationOutlineBuilder) { }
+    constructor(
+        private annotationObjectInfo: AnnotationObjectInfo,
+        private annotationOutlineBuilder: AnnotationOutlineBuilder,
+        stateService: StateService
+    ) {
+        stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((setting) => {
+            this.showOutline = setting.showOutline;
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.unsubscribe.next();
+    }
 
     clear() {
         this.outlines.forEach(outline => {
@@ -26,7 +43,7 @@ export default class AnnotationOutlineManager {
     create(objectArrays) {
         this.clear();
 
-        if (!Array.isArray(objectArrays)) {
+        if (!Array.isArray(objectArrays) || !this.showOutline) {
             return;
         }
 
