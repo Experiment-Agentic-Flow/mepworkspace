@@ -377,7 +377,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
     });
 
-    it('should call deleteAssembly and deselect row on confirming delete action', fakeAsync(() => {
+    it('should emit deleteItemClicked and deselect row on confirming delete action', fakeAsync(() => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
       component.gridOptions.dataSource = <any>[{}, {}];
@@ -419,31 +419,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       expect(spyDeleteItemClicked).not.toHaveBeenCalledWith(<any>{ id: 'test' });
       expect(deselectAllSpy).not.toHaveBeenCalled();
-    });
-
-    it('should emit deleteItemClicked and deselect all rows if dialogResult is true', async () => {
-      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.gridOptions.dataSource = <any>[{}, {}];
-      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
-      component.deselectRow = of(false);
-
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: { deselectAll() {} },
-        },
-      };
-      const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-
-      component.deleteAssembly(<any>{ id: 'test' });
-
-      await fixture.whenStable();
-
-      expect(spyDeleteItemClicked).toHaveBeenCalledWith(<any>{ id: 'test' });
-      expect(deselectAllSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
