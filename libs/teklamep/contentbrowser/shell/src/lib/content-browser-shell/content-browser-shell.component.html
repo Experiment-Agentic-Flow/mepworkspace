@@ -5,7 +5,7 @@
         class="navbar-selector"
         [breadcrumbs]="breadCrumbs"
         (selectedItem)="selectionIndexChanged($event)"
-        [ngClass]="{'disabled':isBreadcrumbDisabled}"
+        [ngClass]="{'disabled':navbarDisabled}"
       ></mep-navbar-selector>
     </div>
     <div class="router-area">
