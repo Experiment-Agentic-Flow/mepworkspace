@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, DrawingWithTakeOffIds, DrawingWithAnnotationGroupId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -212,6 +212,20 @@ export const loadMultiPageRunPropertiesError = createAction(
   '[Annotations] Load MultiPageRun Annotation Properties Error'
 )
 
+export const setAnnotationsVisibilityByTakeoffId = createAction(
+  '[Annotations] Set Visibility By Takeoff Id ',
+  (payload: {drawingWithTakeOffIds: DrawingWithTakeOffIds[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Success',
+  (payload: { annotationGroupIds: DrawingWithAnnotationGroupId[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdError = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Error'
+);
+  
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -257,7 +271,10 @@ const allAnnotationActions = union({
   annotationAdderElevationValueChanged,
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError
+  loadMultiPageRunPropertiesError,
+  setAnnotationsVisibilityByTakeoffId, 
+  setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByTakeoffIdError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
