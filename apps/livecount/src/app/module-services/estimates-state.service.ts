@@ -41,10 +41,10 @@ export class EstimatesStateService extends StateService {
   ) {
     super();
     const environmentFeatures = environment.features;
-    this.isUkLicense$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-    this.isCHLicense$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
-    this.featureMCAALabor$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
-    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
+    this.isUkLicense$ = of(false);
+    this.isCHLicense$ = of(false);
+    this.featureMCAALabor$ = of(false);
+    this.isEUContent$ = of(false);
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
