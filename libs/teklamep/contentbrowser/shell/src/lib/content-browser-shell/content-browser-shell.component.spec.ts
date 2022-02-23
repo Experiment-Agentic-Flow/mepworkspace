@@ -313,7 +313,7 @@ describe('ContentBrowserShellComponent', () => {
 
     const testObject = {
       componentId: 'test',
-      displayText: 'test'
+      displayText: 'test',
     };
 
     store.setState({
@@ -333,7 +333,7 @@ describe('ContentBrowserShellComponent', () => {
   it('setSelectedItem null object', () => {
     component.isPrimaryButtonEnabled = true;
 
-    const testObject = { componentId: 'id', hasGeometry: true };
+    const testObject = { componentId: 'id' };
 
     store.setState({
       ...mockedState,
