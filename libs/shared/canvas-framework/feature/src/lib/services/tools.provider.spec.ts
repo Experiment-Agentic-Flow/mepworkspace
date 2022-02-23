@@ -85,6 +85,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('crosshairTool', () => {
+    it('should define COMMAND.toggleCrosshair', () => {
+      const crosshairTool = toolsProvider.crosshair;
+      expect(crosshairTool.command).toEqual(COMMAND.toggleCrosshair);
+    });
+  });
+
   describe('copy', () => {
     it('should define COMMAND.copy', () => {
       const canvasCommand = toolsProvider.copy;
