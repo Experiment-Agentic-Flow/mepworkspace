@@ -9,6 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
+import { StateService } from '../../..';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
@@ -16,11 +17,16 @@ describe('CompareDrawingsBaseComponent', () => {
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let toolsProvider: ToolsProvider;
+  let stateServiceMock: StateService;
+  
 
   beforeEach(waitForAsync(() => {
     canvasManager = MockService(CanvasManager);
     annotationsFacade = MockService(AnnotationsFacade);
     toolsProvider = MockService(ToolsProvider);
+    stateServiceMock = <any>{
+      swapDrawings(){}
+    }
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -35,7 +41,8 @@ describe('CompareDrawingsBaseComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ToolsProvider, useValue: toolsProvider }
+        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: StateService, useFactory: () =>  stateServiceMock}
       ]
     })
     .compileComponents();
@@ -338,6 +345,20 @@ describe('CompareDrawingsBaseComponent', () => {
       component.onManualAlignmentComplete();
       expect(component.isInManualAlignMode).toBe(false);
       expect(component.showAlignmentSuccessToast).toBe(true);
+      
+    });
+  });
+
+  describe('onCopyAllAnnotations()', () => {
+    it('should call swapDrawings on the state service with the original drawing id, the revised drawing id and appending Old to the old drawing name', () => {
+      const stateService = TestBed.inject(StateService);
+      
+      component.drawingCompareConfig = <any>{  originalDrawing: { id: "orig_1234", name: 'Original_Drawing' },  revisedDrawing: {id: "rev_5678" ,name: 'Revised' } };
+      const swapDrawingsSpy = spyOn(stateService,"swapDrawings");
+
+      component.onCopyAllAnnotations();
+
+      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old" )
       
     });
   });
