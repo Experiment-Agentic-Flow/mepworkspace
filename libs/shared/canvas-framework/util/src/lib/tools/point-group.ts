@@ -1,5 +1,6 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
+import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -125,7 +126,7 @@ export default class PointGroupTool extends AnnotationTool {
   onKeyDown(event) {
       if (event.which === Constants.KEY_CODES.Enter) {
         this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
-      } else if (event.which === Constants.KEY_CODES.Escape) {
+      } else if (event.which === Constants.KEY_CODES.Escape && !ActiveCanvas.isUndoIsActive) {
         if (this.objectsToSave.length > 1) {
           this.undoInRun();
         } else {
