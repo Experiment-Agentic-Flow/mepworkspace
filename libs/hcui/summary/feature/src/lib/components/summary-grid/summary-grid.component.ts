@@ -33,7 +33,7 @@ import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLate
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import {
   Catalog,
@@ -561,6 +561,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         htmlTemplateRef: this.notificationsFilterApplied,
       },
     ];
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 
   clearNotificationsFilter() {

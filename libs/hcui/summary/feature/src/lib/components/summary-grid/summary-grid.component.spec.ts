@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   CustomizeExcelCellOptions,
-  createGridOptions,
   MEPGridComponent,
   MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -34,7 +33,6 @@ import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
-import { SummaryNotificationModel } from '../../models/summary-notification.model';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -252,6 +250,14 @@ describe('SummaryGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
+
+    it('Should enabled column picker', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
     });
   });
 
