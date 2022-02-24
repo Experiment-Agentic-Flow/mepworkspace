@@ -674,9 +674,10 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(true);
       });
 
-      it('should update canvas quantity on selected line item', fakeAsync(() => {
+      it('should update canvas quantity on selected line item and make quantity field readonly', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'updateSelectedLineItemQuantity');
+        spyOn(component, 'setQuantityFieldAsReadOnly');
         takeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -694,9 +695,12 @@ describe('GraphicalTakeoffComponent', () => {
         canvasQuantityChangeSubject.next(22.5);
 
         expect(stateService.updateSelectedLineItemQuantity).toHaveBeenCalledWith(22.5);
+        expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
 
-      it('should update canvas quantity on selected line item using component edit quantity', fakeAsync(() => {
+
+      it('should update canvas quantity on selected line item using component edit quantity and make quantity field readonly', fakeAsync(() => {
+        spyOn(component, 'setQuantityFieldAsReadOnly');
         takeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -715,6 +719,7 @@ describe('GraphicalTakeoffComponent', () => {
         canvasQuantityChangeSubject.next(22.5);
 
         expect(takeoffAddItemComponentReadyEventArgs.api.setQuantity).toHaveBeenCalledWith(22.5);
+        expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(true);
       }));
     });
 
@@ -886,5 +891,39 @@ describe('GraphicalTakeoffComponent', () => {
       component.setQuantityFieldAsReadOnly(false);
       expect(component.isQuantityReadOnly).toBeFalsy();
     })
-  })
+  });
+
+  describe('onTakeoffCancelled', () => {
+    it('should not set quantity field as readOnly', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
+      fixture.detectChanges();
+      component.onTakeoffCancelled();
+      expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onTakeoffCommitted', () => {
+    it('should not set quantity field as readOnly', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
+      fixture.detectChanges();
+      component.onTakeoffCommitted();
+      expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onTakeoffQuantityCleared', () => {
+    it('should not set quantity field as readOnly', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const event = <any>{estimateLineItem: {itemId: '1'}}
+      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
+      fixture.detectChanges();
+      component.onTakeoffQuantityCleared(event);
+      expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
+    });
+  });
 });
