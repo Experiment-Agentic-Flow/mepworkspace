@@ -1072,13 +1072,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       };
     } else {
       annotationGroup = {
+        ...partialGroup,
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        ...partialGroup,
+        isoLength: partialGroup?.annotations[1]?.isIsometric? partialGroup.annotations[1]?.length : null, 
       } as AnnotationGroup;
     }
 

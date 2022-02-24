@@ -10,7 +10,7 @@ export class AnnotationSerializer {
   private readonly TEMP_PROPERTY_KEYS: (keyof Annotation)[] = ['fill', 'stroke', 'strokeDashArray', 'vertexStroke'];
 
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
-  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId', 'multiPageId', 'subJobId'];
+  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = ['detailScaleMultiplier', 'workspaceId', 'multiPageId', 'subJobId', 'isoLength'];
 
   private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
 

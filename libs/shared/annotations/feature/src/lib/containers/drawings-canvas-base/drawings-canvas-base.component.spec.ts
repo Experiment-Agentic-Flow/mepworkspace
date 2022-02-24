@@ -2023,6 +2023,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: null,
             subJobId: undefined,
+            isoLength: null
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2343,8 +2344,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: undefined,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            isoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2450,8 +2452,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            isoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2467,7 +2470,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it(`should call saveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' , isIsometric: true, length: 100 }];
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
         const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
 
@@ -2513,8 +2516,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            isoLength: 100
           },
           crudOperation: "delete",
           actionType: "merge"
