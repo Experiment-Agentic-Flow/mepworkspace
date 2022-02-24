@@ -62,7 +62,10 @@ export class AnnotationSplitProcessor {
   }
 
   splitAnnotationGroup(selectedObjects, selectedAnnotationGroup, event) {
-    const selectedObject = selectedObjects.firstItemSelected;
+    // ToDo: Revisit this method if the `groupType === 'connectedLine' || 'pointGroup'` 
+    // * Currently the method only handles logic when annotions are ['c','l','c','l','c']
+    // * and when user tries to split at the middle circle point
+    /* const selectedObject = selectedObjects.firstItemSelected;
     if (selectedObject.groupType === 'connectedLine') {
       if (selectedObject.type === 'line') {
         const clickLocation = event.canvasClickPoint;
@@ -79,7 +82,8 @@ export class AnnotationSplitProcessor {
       }
 
       this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
-    }
+    } */
+    this.splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup);
   }
 
   splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
@@ -125,33 +129,42 @@ export class AnnotationSplitProcessor {
       // delete takeOffId in second group
       groupOne.push(circleToSplitFrom);
       groupTwo.unshift(newCircle);
-      groupTwo = groupTwo.map((el, index) => {
+      groupTwo = groupTwo.map((el: any, index) => {
         el.groupId = newGroupTwoId;
         el.ordinal = index + 1;
         delete el.takeoffId;
         return el;
       });
       line = groupTwo[1];
+
+      //add a circle to the beginning of the line before the point to split.
       this.addCircleToLine(line, newCircle, AttachPoint.start);
+
+      //disconnect new circle from line after split
       Connection.disconnect(newCircle,groupOne[1].id);
-      Connection.disconnect(circleToSplitFrom, line.id);
     } else {
       // add a selected point object to beginning of second group
       // add a point to first group
       // delete takeOffId from the first group
       groupTwo.unshift(circleToSplitFrom);
       groupOne.push(newCircle);
-      groupOne = groupOne.map((el, index) => {
+      groupOne = groupOne.map((el: any, index) => {
         el.groupId = newGroupOneId;
         el.ordinal = index + 1;
         delete el.takeoffId;
         return el;
       });
       line = groupOne[groupOne.length - 2];
+
+      //add a circle to the end of the line before the point to split.
       this.addCircleToLine(line, newCircle, AttachPoint.end);
+
+      //disconnect new circle from line after split
       Connection.disconnect(newCircle, groupTwo[1].id);
-      Connection.disconnect(circleToSplitFrom, line.id);
     }
+
+    //disconnect existing circle from line
+    Connection.disconnect(circleToSplitFrom, line.id);
 
 
     const saveObjects = [{group: groupOne, crudOperation: 'save'},{group: groupTwo, crudOperation: 'save'}];
@@ -160,7 +173,7 @@ export class AnnotationSplitProcessor {
 
   }
 
-  addCircleToLine(line, newCircle, attachPoint){
+  addCircleToLine(line, newCircle: any, attachPoint){
     const newCircleLocation = this.findLocationOnLineCloseToCircle(line, newCircle, attachPoint);
 
     newCircle.set({
