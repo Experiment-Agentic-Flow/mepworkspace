@@ -44,7 +44,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
             const resultsToBeMerged = mockedAssembliesDeserialized.map((assembly) => ({ ...assembly, id: assembly.assemblyId }));
             assemblySearchResults.data = assemblySearchResults.data.concat(resultsToBeMerged);
 
-            this.cachedSearchResults = [...mockedAssembliesDeserialized];
+            this.cachedSearchResults = [...this.cachedSearchResults, ...mockedAssembliesDeserialized];
           }
 
           return assemblySearchResults;
