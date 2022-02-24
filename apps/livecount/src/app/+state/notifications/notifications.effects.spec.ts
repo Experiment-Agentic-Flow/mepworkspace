@@ -6,7 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
+import { hubNotFound, ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
@@ -140,7 +140,7 @@ describe('NotificationEffects', () => {
   });
 
   describe('sendMessageToUser$', () => {
-    it('should send message if hub exists', () => {
+    it('should send message if hub is found', () => {
       const hub = {
         send: jasmine
           .createSpy('hub.send')
@@ -171,6 +171,28 @@ describe('NotificationEffects', () => {
               ),
             ],
           },
+        })
+      );
+      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+    });
+
+    it('should return hubNotFound if hub is not found', () => {
+      (ngrxSignalr.findHub as jasmine.Spy).and.returnValue(undefined);
+
+      actions$ = hot('-a-|', {
+        a: NotificationsActions.sendMessage({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'fake-drawingId' },
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendMessageToUser$).toBeObservable(
+        hot('-a-|', {
+          a: hubNotFound({
+            hubName: 'test-hub-name',
+            url: 'test-notifications-url',
+          }),
         })
       );
       expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
