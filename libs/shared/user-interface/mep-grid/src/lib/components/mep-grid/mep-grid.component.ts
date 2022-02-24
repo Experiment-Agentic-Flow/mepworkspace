@@ -80,7 +80,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       this.setupInfoGraphic();
     }
 
-    this.performTranslations();
+    this.performFilterRowTranslations();
   }
 
   ngAfterViewInit() {
@@ -351,7 +351,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private performTranslations() {
+  private performFilterRowTranslations() {
     this.gridOptions.filterRow.operationDescriptions = {
       between: this.translocoService.translate('mepGrid.filterRow.between'),
       contains: this.translocoService.translate('mepGrid.filterRow.contains'),
