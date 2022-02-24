@@ -69,6 +69,8 @@ export class TakeoffContentService {
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
+      base: contentItem.base,
+      howOften: contentItem.howOften,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

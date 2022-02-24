@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
-import { MockService } from 'ng-mocks';
+import { getMockedNgDefOf, MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
@@ -196,6 +196,8 @@ describe('TakeoffContentService', () => {
           sizes: [],
           unitPrice: 3,
           children: [],
+          howOften: 1,
+          base: ItemMeasureType.Count
         };
       };
 
@@ -234,6 +236,8 @@ describe('TakeoffContentService', () => {
             unitPrice: 3,
             sizeString: 'item-size',
             isAssembly: false,
+            base: getMockContentItem().base,
+            howOften: getMockContentItem().howOften
           })
         );
       });
@@ -312,6 +316,8 @@ describe('TakeoffContentService', () => {
                 unitPrice: 3,
                 sizeString: 'item-size',
                 isAssembly: false,
+                base: getMockContentItem().base,
+                howOften: getMockContentItem().howOften
               }),
             ]),
           })

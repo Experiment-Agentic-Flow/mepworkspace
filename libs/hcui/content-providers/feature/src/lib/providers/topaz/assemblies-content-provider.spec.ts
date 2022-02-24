@@ -203,6 +203,9 @@ describe('DiscoveryAssembliesContentProvider', () => {
 
       const subject = TestBed.inject(AssembliesContentProvider);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
+
+      const expectedFrequency = 1;
+      const expectedCalculationType = ItemMeasureType.Count;
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -222,6 +225,8 @@ describe('DiscoveryAssembliesContentProvider', () => {
             measureType: 'count',
             traser: undefined,
             accubid: undefined,
+            frequency: expectedFrequency,
+            calculationType: expectedCalculationType
           },
         ],
       };
@@ -245,6 +250,8 @@ describe('DiscoveryAssembliesContentProvider', () => {
             materialName: 'component-material',
             priceLaborUnitMeasure: '',
             quantity: 12,
+            howOften: expectedFrequency,
+            base: expectedCalculationType
           }),
         ])
       );
