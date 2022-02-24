@@ -115,7 +115,8 @@
     "manualAlignSuccessToastMsg": "Zeichnungen anhand der gewählten Bezugspunkte ausgerichtet, bereit zum Kopieren der Mengenermittlung",
     "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
-    "next": "Weiter"
+    "next": "Weiter",
+    "old": "ALT"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
