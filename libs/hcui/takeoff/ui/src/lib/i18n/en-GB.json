@@ -7,6 +7,12 @@
     "base": "Base",
     "howMany": "How Many",
     "howOften": "How Often",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "deleteItemFromAssembly": "Delete item from assembly?",
+    "deleteAssemblyItem": "Delete Assembly Item",
+    "delete": "Yes, Delete",
+    "cancel": "Cancel",
+    "selectRowToDelete": "To delete an item, select a row first",
+    "listCannotBeEmpty": "Assembly item list cannot be empty"
   }
 }
