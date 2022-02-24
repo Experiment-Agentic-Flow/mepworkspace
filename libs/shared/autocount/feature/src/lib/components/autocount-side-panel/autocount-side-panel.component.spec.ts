@@ -749,6 +749,9 @@ describe('AutocountSidePanelComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
+    beforeEach(() => {
+      initComponent();
+    });
     it('should call onNewSearchClicked when isAutoCountSearchEnabled is true', () => {
       component.isAutoCountSearchEnabled = true;
       spyOn(component, 'onNewSearchClicked').and.callThrough();
