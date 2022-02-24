@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, by } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/broswerWaitHelper.utils';
 
 describe('Content Browser Basic - selector page', async () => {
@@ -52,7 +52,10 @@ describe('Content Browser Basic - selector page', async () => {
 
   it('Test should check if the navbar selector message is displayed correctly', async () => {
     const navbarTextDisplayed = page.getNavbarSelector();
-    await browserWaitHelper.verifyElementTextPresence(navbarTextDisplayed, 'Choose a category or manufacturer to start');
+    await browserWaitHelper.verifyElementTextPresence(
+      navbarTextDisplayed,
+      'Choose a category or manufacturer to start'
+    );
   });
 
   it('Test should check if it is added to the breadcrumb when navigate', async () => {
@@ -105,7 +108,7 @@ describe('Content Browser Basic - selector page', async () => {
   });
 });
 
-fdescribe('Content Browser Basic - details page', async () => {
+describe('Content Browser Basic - details page', async () => {
   let page: AppPage;
   let index = 0;
   const productTypePump = 'Centrifugal pump';
@@ -172,8 +175,7 @@ fdescribe('Content Browser Basic - details page', async () => {
     }
   });
 
- it('Test should check if reset button is disabled when nothing is selected', async () => {
- 
+  it('Test should check if reset button is disabled when nothing is selected', async () => {
     const resetFiltersButton = page.getResetFiltersButton();
 
     await browserWaitHelper.verifyElementVisibility(resetFiltersButton);
@@ -182,26 +184,18 @@ fdescribe('Content Browser Basic - details page', async () => {
     expect(resetFiltersButton.isEnabled()).toBe(false);
   });
 
-  // fit('Test should check if reset filters is present', async () => {
- 
-  //   const resetFiltersButton = page.getResetFiltersButton();
-  //   await browserWaitHelper.verifyElementVisibility(resetFiltersButton);
-    
-  // });
-
   it('Test should check if filters and dropdown for each of it are displayed', async () => {
-   await page.getAllFilters().then( async (filters) => {
-
-      for(index = 0; index < filters.length; index++) {
-        const selectedFilter = page.getAllFilters().get(index);        
+    await page.getAllFilters().then(async (filters) => {
+      for (index = 0; index < filters.length; index++) {
+        const selectedFilter = page.getAllFilters().get(index);
         await browserWaitHelper.waitForElementToBeClickable(selectedFilter);
-  
+
         const filterDropdown = page.getDropDowns().get(index);
         await browserWaitHelper.verifyElementVisibility(filterDropdown);
-  
+
         selectedFilter.click();
         await browser.driver.sleep(sleepTime);
-  
+
         await browser
           .actions()
           .mouseMove(await page.getAllFilters().get(index), { x: -500, y: 500 })
@@ -209,7 +203,6 @@ fdescribe('Content Browser Basic - details page', async () => {
           .perform();
       }
     });
-   
   });
 
   it('Test should check if an item from the list has grouped properties', async () => {
@@ -223,5 +216,4 @@ fdescribe('Content Browser Basic - details page', async () => {
 
     expect(numberofGroupedProperties).toBeGreaterThan(0);
   });
-
 });
