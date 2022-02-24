@@ -1,5 +1,25 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: true,
+  type: 'prod',
+  applicationId:'craft-table',
+  tpassUrl: '',
+  redirectUrl: '',
+  clientIdQ: '',
+  consumerKey: '',
+  authenticationURI: '',
+  authorizationURI: '',
+  productId: '',
+  logoutUrl: '',
+  licenseURI: '',
+  loggerURI: '',
+  showToasts: true,
+  applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  applicationHome: 'welcome',
+  aptrinsicKey: '',
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
 };
