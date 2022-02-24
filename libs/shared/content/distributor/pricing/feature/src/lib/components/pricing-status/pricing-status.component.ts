@@ -7,6 +7,7 @@ import {
   DistributorPricingService,
   DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-pricing-status',
@@ -14,8 +15,8 @@ import {
   styleUrls: ['./pricing-status.component.scss'],
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
-  @Input() statusHeading = '';
-  @Input() statusMessage = '';
+  statusHeading = '';
+  statusMessage = '';
   @Output() hidden = new EventEmitter<boolean>();
 
   isVisible$: Observable<boolean>;
@@ -24,17 +25,35 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
   // Messages displayed for a status can also be configured internally
   private pricingStatuses = [
-    { methodName: 'DistributorPricesRequested'},
-    { methodName: 'DistributorPricesReceived', isSuccess: true, isHide: true},
-    { methodName: 'AcceptedItemPricesPublished' },
-    { methodName: 'ItemPriceUpdatesApplied', isFinal: true, isSuccess: true, isHide: true },
+    {
+      methodName: 'DistributorPricesRequested',
+      translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+    },
+    {
+      methodName: 'DistributorPricesReceived',
+      translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+      isSuccess: true,
+      isHide: true,
+    },
+    {
+      methodName: 'AcceptedItemPricesPublished',
+      translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
+    },
+    {
+      methodName: 'ItemPriceUpdatesApplied',
+      translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
+      isFinal: true,
+      isSuccess: true,
+      isHide: true,
+    },
   ];
   private isVisibleSubject = new BehaviorSubject(false);
 
   constructor(
     private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService,
     private distributorPricingFacade: DistributorPricingFacade,
-    private distributorPricingService: DistributorPricingService
+    private distributorPricingService: DistributorPricingService,
+    private translocoService: TranslocoService
   ) {
     this.distributorPricingFacade.correlationId$.pipe(take(1)).subscribe((correlationId) => {
       this.correlationId = correlationId;
@@ -67,12 +86,19 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         this.distributorPricingService.notifyDistributorPricingStatus(this.correlationId).subscribe();
 
         this.pricingStatuses.forEach((status) => {
+          this.statusHeading = this.translocoService.translate(
+            `distributorPricing.pricingStatus.${status.translation?.headerKey}`
+          );
+          this.statusMessage = this.translocoService.translate(
+            `distributorPricing.pricingStatus.${status.translation?.messageKey}`
+          );
+
           this.hubConnection.on(status.methodName, () => {
             this.isVisibleSubject.next(true);
             if (status.isFinal) {
               this.distributorPricingFacade.pricingRequestCompleted();
             }
-            if(status.isHide){
+            if (status.isHide) {
               this.hideStatus(status.isSuccess);
             }
           });

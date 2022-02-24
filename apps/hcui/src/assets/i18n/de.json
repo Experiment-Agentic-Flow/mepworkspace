@@ -141,10 +141,6 @@
       "upToDate": "Die Preise sind aktuell.",
       "updateFailed": "Die Preisaktualisierung ist fehlgeschlagen."
     },
-    "distributorPricing": {
-      "updatingPricingHeader": "Preisermittlung aktualisieren",
-      "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
-    },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
       "quoteName": "Angebotsname",
