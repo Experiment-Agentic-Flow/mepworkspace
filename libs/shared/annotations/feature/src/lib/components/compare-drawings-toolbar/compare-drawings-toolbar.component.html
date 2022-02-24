@@ -12,7 +12,7 @@
     </button>
   </div>
   <div class="right-division">
-    <button class="t-button primary-button">{{ t('copyAllAnnotationsButton') }}</button>
+    <button id="copyAllAnnotationsButton"class="t-button primary-button" (click)="onCopyAllAnnotations()">{{ t('copyAllAnnotationsButton') }}</button>
     <p *ngIf="drawingNamesText" class="drawings-text">{{ drawingNamesText }}</p>
   </div>
 </div>
