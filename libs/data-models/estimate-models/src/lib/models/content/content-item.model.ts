@@ -19,4 +19,6 @@ export interface ContentItem {
   availableSizes?: ContentItemSize[];
   unitPrice: number;
   quantity?: number;
+  howOften?: number;
+  base?: ItemMeasureType;
 }

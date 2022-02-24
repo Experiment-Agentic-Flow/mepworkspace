@@ -90,6 +90,8 @@ export class AssembliesContentProvider implements ContentProvider {
           unitPrice: component.traser?.column3Price || 0,
           laborHours: component.accubid?.labor || 0,
           catalog: Catalog.Assemblies,
+          howOften: component.frequency,
+          base: component.calculationType
         }
     );
     return mappedItems;
