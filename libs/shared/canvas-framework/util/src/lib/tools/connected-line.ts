@@ -249,7 +249,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       if (ActiveRun.valid) {
         this.endRun({ continueRun: false, notify: false, runEndedFromCanvas: true });
       }
-    } else if (e.which === Constants.KEY_CODES.Escape) {
+    } else if (e.which === Constants.KEY_CODES.Escape && !ActiveCanvas.isUndoIsActive) {
       if (this.objectsToSave.length > 1) {
         this.undoInRun();
       } else {

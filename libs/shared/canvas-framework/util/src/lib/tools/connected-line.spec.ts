@@ -909,6 +909,7 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseUp({ e: event });
       connectedLineTool.onMouseUp({ e: event });
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+      ActiveCanvas.isUndoIsActive = false;
 
       expect(connectedLineTool.undoInRun).toHaveBeenCalled();
       expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();

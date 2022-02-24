@@ -37,6 +37,7 @@ export class KeyboardEventsProcessor {
     this.turnOffHotkeys(e);
     DisconnectUtils.isDisconnectIsActive = false;
     UncountUtils.isUncountedIsActive = false;
+    ActiveCanvas.isUndoIsActive = false;
     ActiveCanvas.canvas.fire('key:up', e);
     ActiveCanvas.foregroundCanvas.fire('key:up', e);
 
