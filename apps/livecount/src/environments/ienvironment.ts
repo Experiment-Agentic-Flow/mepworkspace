@@ -43,6 +43,7 @@ export interface IEnvironment {
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
   readonly termsURI: string;
+  readonly drawingCompareURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -122,4 +123,5 @@ export class IEnvironmentTest implements IEnvironment {
   logRocketKey = null;
   aptrinsicKey = null;
   termsURI = null;
+  drawingCompareURI = null;
 }

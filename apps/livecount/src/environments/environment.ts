@@ -41,6 +41,7 @@ export const environment: IEnvironment = {
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  drawingCompareURI: 'https://dev-services.trimbleplatform.ninja/drawingcompare',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
