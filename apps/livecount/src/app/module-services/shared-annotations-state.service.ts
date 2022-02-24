@@ -169,4 +169,10 @@ export class SharedAnnotationStateService extends StateService {
       actionParams: message.actionParams,
     });
   }
+
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
+    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
+      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
+    }
+  }
 }
