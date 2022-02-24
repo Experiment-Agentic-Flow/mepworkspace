@@ -169,6 +169,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onReplaceItemClicked() {
     const requestData = {
+      estimateId: this.filter.estimateId,
       isReplaceAllEnabled: this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled,
       itemId: this.itemToReplace.itemId,
       itemToReplaceId: this.itemToReplace.id,
