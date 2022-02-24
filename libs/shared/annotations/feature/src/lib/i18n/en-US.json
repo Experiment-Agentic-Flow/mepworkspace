@@ -119,7 +119,8 @@
     "manualAlignSuccessToastMsg": "Drawings aligned using chosen reference points, ready to copy takeoff",
     "firstManualAlignToastMsg": "Drawing 1: Place two points on the drawing to use as reference locations for drawing alignment",
     "secondManualAlignToastMsg": "Drawing 2: Select the same 2 points on the drawing to use as reference locations for alignment",
-    "next": "Next"
+    "next": "Next",
+    "old": "OLD"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

@@ -81,6 +81,15 @@ export class DrawingsService {
       [{ op: 'replace', path: '/name', value: newName }]);
   }
 
+  swapDrawings(originalDrawingId: string, revisedDrawingId: string, originalDrawingNewName: string) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/drawing/drawingcompare/${revisedDrawingId}`,
+      [
+        { op: 'replace', path: '/name', value: originalDrawingNewName },
+        { op: 'replace', path: '/id', value: originalDrawingId }
+      ]);
+  }  
+
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.drawingsConfig.annotationsURI+ '/annotations/drawinghasannotations/' + estimateId);
   }

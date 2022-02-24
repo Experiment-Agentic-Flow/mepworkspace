@@ -39,6 +39,12 @@ export class ActiveCanvasService {
     return this.secondarySearchAreaInProgressSubject.getValue();
   }
 
+  private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
+  isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
+  public get isCrossHairEnabled(): boolean {
+    return this.isCrossHairEnabledSubject.getValue();
+  }
+
   cancelRun(isExternal: boolean) {
     this.clearNextTakeoff();
     this.cancelRun$.next(isExternal);
@@ -66,6 +72,10 @@ export class ActiveCanvasService {
 
   setPointText(state: boolean) {
     this.pointTextSubject.next(state);
+  }
+
+  toggleCrosshair(state: boolean) {
+    this.isCrossHairEnabledSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {
