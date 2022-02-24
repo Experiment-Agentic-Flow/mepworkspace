@@ -6,12 +6,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { SIGNALR_CONNECTED } from 'ngrx-signalr';
+import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
-import { NotificationEffects, ngrxSignalr, notificationsSettings } from './notifications.effects';
+import { ngrxSignalr, NotificationEffects, notificationsSettings } from './notifications.effects';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
@@ -27,9 +27,11 @@ describe('NotificationEffects', () => {
     notificationsSettings.url = 'test-notifications-url';
 
     spyOn(ngrxSignalr, 'findHub');
+    spyOn(ngrxSignalr, 'startSignalRHub');
 
     mepAuthenticationFacade = MockService(MepAuthenticateFacade);
     mepAuthenticationFacade.userId$ = of('fake-userId');
+    mepAuthenticationFacade.token$ = of('fake-authToken');
     spyOnAllFunctions(mepAuthenticationFacade);
 
     notificationsHandler = MockService(NotificationsHandler);
@@ -48,6 +50,54 @@ describe('NotificationEffects', () => {
         { provide: NotificationsSender, useValue: notificationsSender },
         provideMockStore({}),
       ],
+    });
+  });
+
+  describe('hubUnstarted$', () => {
+    it('should start hub and handle "ReceiveMessageToUser" events', () => {
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'ReceiveMessageToUser') {
+            const message: NotificationMessage = {
+              action: NOTIFICATION_COMMANDS.setDrawingActive,
+              actionParams: { drawingId: 'fake-drawingId' },
+            };
+            return of(JSON.stringify(message));
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      (ngrxSignalr.startSignalRHub as any as jasmine.Spy).and.callFake((_hub: ISignalRHub) => {
+        expect(_hub.extendedOptions).toEqual({
+          qs: { userId: 'fake-userId', authToken: 'fake-authToken' },
+        });
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      });
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.hubUnstarted$).toBeObservable(
+        hot('(ab|)', {
+          a: NotificationsActions.receivedMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingActive,
+            actionParams: { drawingId: 'fake-drawingId' },
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(notificationsHandler.handle).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'fake-drawingId' },
+      });
     });
   });
 
