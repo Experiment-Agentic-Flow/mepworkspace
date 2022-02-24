@@ -156,6 +156,10 @@ export class SharedAnnotationStateService extends StateService {
     }
   }
 
+  public canDeleteLinkedAnnotations() {
+    return false;
+  }
+  
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
@@ -164,5 +168,11 @@ export class SharedAnnotationStateService extends StateService {
       action: message.action as NOTIFICATION_COMMANDS,
       actionParams: message.actionParams,
     });
+  }
+
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
+    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
+      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
+    }
   }
 }
