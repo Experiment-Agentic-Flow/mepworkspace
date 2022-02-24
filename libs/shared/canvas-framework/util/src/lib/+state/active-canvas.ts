@@ -100,6 +100,7 @@ export default class ActiveCanvas {
   static activeSelectionGroupId: string;
 
   static stickyNoteText: string;
+  static isUndoIsActive: boolean = false;
 
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.

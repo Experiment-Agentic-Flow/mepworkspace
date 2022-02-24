@@ -460,6 +460,7 @@ describe('PointGroupTool', () => {
     });
 
     it('should cancel run if key is escape', () => {
+      ActiveCanvas.isUndoIsActive = false;
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(pointGroupTool.cancelRun).toHaveBeenCalledWith(false);
       expect(pointGroupTool.undoInRun).not.toHaveBeenCalled();
@@ -468,6 +469,7 @@ describe('PointGroupTool', () => {
     it('should undo if key is escape and exist objects to save', () => {
       pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
       pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      ActiveCanvas.isUndoIsActive = false;
 
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
 

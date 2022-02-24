@@ -2023,6 +2023,7 @@ export class CanvasManager {
   }
 
   public undo() {
+    ActiveCanvas.isUndoIsActive = true;
     this.undoInRun();
   }
 
