@@ -4,6 +4,7 @@ import {
   ContentProvider,
   EstimateLineItem,
   EstimateLineItemCreationConfig,
+  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
@@ -113,11 +114,13 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(
-        this.stateService.selectedEstimateId$, 
-        this.stateService.contentProviders$,
-        this.stateService.selectedDrawing$
-      ))
+      .pipe(
+        withLatestFrom(
+          this.stateService.selectedEstimateId$,
+          this.stateService.contentProviders$,
+          this.stateService.selectedDrawing$
+        )
+      )
       .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
         const addedItemCasted = addedItem as any;
         const creationConfig: EstimateLineItemCreationConfig = {
@@ -126,7 +129,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem, contentProviders),
           drawingId: selectedDrawing?.id ?? selectedEstimateId,
-          drawingName: selectedDrawing?.name
+          drawingName: selectedDrawing?.name,
         };
         this.isSpinnerVisible = true;
         this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
@@ -178,6 +181,11 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.priceTotal = 0;
     selectedCustomItem.discountMultiplier = 1;
     selectedCustomItem.isAssembly = false;
+    selectedCustomItem.base =
+      selectedCustomItem.measureType === ItemMeasureType.Count
+        ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.count')
+        : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.length'),
+    selectedCustomItem.howOften = 1;
     this.estimateTakeoffFacade.addAssemblyItem(selectedCustomItem);
     this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);

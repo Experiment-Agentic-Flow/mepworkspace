@@ -10,6 +10,7 @@
     "quantity": "Quantity",
     "deleteItemFromAssembly": "Delete item from assembly?",
     "deleteAssemblyItem": "Delete Assembly Item",
+    "addAssemblyItem": "Add Assembly Item",
     "delete": "Yes, Delete",
     "cancel": "Cancel",
     "selectRowToDelete": "To delete an item, select a row first",
