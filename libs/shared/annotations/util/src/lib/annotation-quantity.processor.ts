@@ -9,10 +9,10 @@ const TYPE = AnnotationsConstants.TYPE;
 })
 export class AnnotationQuantityProcessor {
   getGroupQuantities(annotationGroup: AnnotationGroup) {
-    return this.getQuantities(annotationGroup.annotations);
+    return this.getQuantities(annotationGroup.annotations, annotationGroup);
   }
 
-  getQuantities(annotations: Annotation[]) {
+  getQuantities(annotations: Annotation[], annotationGroup?: AnnotationGroup) {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -100,9 +100,9 @@ export class AnnotationQuantityProcessor {
       }
     }
 
-    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine') {
-      totalLength = annotations[1].length;
-      countedLength = annotations[1].length;
+    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine' && annotationGroup) {
+      totalLength = annotationGroup.isoLength;
+      countedLength = annotationGroup.isoLength;
     }
     
     return {
