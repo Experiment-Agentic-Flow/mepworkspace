@@ -24,6 +24,8 @@ import { NotificationsSender } from './notifications.sender';
 
 export const ngrxSignalr = {
   findHub,
+  mergeMapHubToAction,
+  startSignalRHub,
 };
 
 export const notificationsSettings = {
@@ -43,10 +45,10 @@ export class NotificationEffects {
     private store: Store<any>
   ) {}
 
-  initRealtime$ = createEffect(() =>
+  hubUnstarted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
-      mergeMapHubToAction(({ hub }) => {
+      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
           map((strMessage: string) => {
             const message = JSON.parse(strMessage) as NotificationMessage;
@@ -71,7 +73,7 @@ export class NotificationEffects {
 
             hub.extendedOptions = extendedOptions;
 
-            return startSignalRHub(hub);
+            return ngrxSignalr.startSignalRHub(hub);
           })
         );
 
