@@ -22,6 +22,15 @@ import * as NotificationsActions from './notifications.actions';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
+export const ngrxSignalr = {
+  findHub,
+};
+
+export const notificationsSettings = {
+  hubName: environment.notificationsSettings.notificationsHubName,
+  url: environment.notificationsSettings.notificationsURI,
+};
+
 @Injectable()
 export class NotificationEffects {
   private initializedSender = false;
@@ -97,9 +106,8 @@ export class NotificationEffects {
         ofType(NotificationsActions.sendMessage),
         withLatestFrom(this.mepAuthenticationFacade.userId$),
         mergeMap(([message, userId]) => {
-          const hubName = environment.notificationsSettings.notificationsHubName;
-          const url = environment.notificationsSettings.notificationsURI;
-          const hub = findHub(hubName, url);
+          const { hubName, url } = notificationsSettings;
+          const hub = ngrxSignalr.findHub(hubName, url);
           if (!hub) {
             return of(hubNotFound({ hubName, url }));
           }
