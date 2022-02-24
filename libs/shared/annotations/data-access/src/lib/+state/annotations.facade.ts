@@ -210,8 +210,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
-    this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByTakeoffId({drawingWithTakeOffIds, isVisible}));
+  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {
+    this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByTakeoffId({takeOffIdsByDrawingIds: takeOffIdsByDrawingId, isVisible}));
   }
 
 }

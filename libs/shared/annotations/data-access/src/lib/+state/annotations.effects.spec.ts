@@ -17,7 +17,7 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, CrudOperation, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -36,7 +36,8 @@ describe('AnnotationEffects', () => {
     updateAnnotationsOnScaleChange() { },
     getDrawingsWithAnnotations(estimateId) { },
     saveAnnotationGroups(annotationGroups) { },
-    getMultiPageRunProperties(estimateid, multiPageId) {}
+    getMultiPageRunProperties(estimateid, multiPageId) {},
+    setAnnotationsVisibilityByTakeoffId(payload){}
   };
 
   const annotationsFacade = {
@@ -1274,6 +1275,58 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
         hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffId$', () => {
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(of(<any>{}));
+      const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      const expectedPayload = {
+        annotationGroupIdsByDrawingIds: <any>{},
+        isVisible: false,
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(expectedPayload) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdError action on failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        throwError('error')
+      );
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

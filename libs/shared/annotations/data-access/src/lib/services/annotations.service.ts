@@ -75,6 +75,6 @@ export class AnnotationsService {
       isVisible: isVisible,
     };
 
-    return this.httpClient.post<AnnotationGroupIdsByDrawingIds>(`${this.annotationsConfig.annotationsURI}/annotations/change-visibility/`, dataModel);
+    return this.httpClient.post<AnnotationGroupIdsByDrawingIds>(`${this.annotationsConfig.annotationsURI}/annotations/change-visibility`, dataModel);
   }
 }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -808,4 +808,27 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toEqual(groupDetail);
     });
   });
+
+  describe('setAnnotationsVisibilityByTakeoffId', () => {
+    it('should dispatch a setAnnotationsVisibilityByTakeoffId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      facade.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds, false);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.setAnnotationsVisibilityByTakeoffId(payload)
+      );
+    });
+  })
 });

@@ -474,7 +474,7 @@ export class AnnotationsEffects {
     concatMap((action) => {      
       const isVisible = action.isVisible;      
       return this.annotationsService
-        .setAnnotationsVisibilityByTakeoffId(action.drawingWithTakeOffIds, action.isVisible)
+        .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
         .pipe(
           map((annotationGroupIdsByDrawingIds: AnnotationGroupIdsByDrawingIds) => {
             return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
