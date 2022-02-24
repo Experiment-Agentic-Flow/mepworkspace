@@ -73,7 +73,6 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
     dataField: 'howOften',
-    calculateDisplayValue: '',
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [

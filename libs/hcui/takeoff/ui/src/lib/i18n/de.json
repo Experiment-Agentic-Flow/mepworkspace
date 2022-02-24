@@ -10,6 +10,7 @@
     "quantity": "Menge",
     "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
     "deleteAssemblyItem": "Baugruppenelement löschen",
+    "addAssemblyItem": "Baugruppenelement hinzufügen",
     "delete": "Ja, löschen",
     "cancel": "Abbrechen",
     "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
