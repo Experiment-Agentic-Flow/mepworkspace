@@ -824,7 +824,9 @@
       "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
-      "searchResults": "Search Results"
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

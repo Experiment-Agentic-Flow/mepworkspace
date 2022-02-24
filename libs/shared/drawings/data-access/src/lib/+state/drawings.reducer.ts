@@ -141,8 +141,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DrawingsLoaded: {
+      //filter the drawings that are already added from converting drawings
+      const convertedDrawings = action.payload.map(x => x.imagePath);
+      const convertingList = state.convertingList.filter(c => convertedDrawings.every(imgPath => !imgPath.includes(c.id)));
+
       state = {
         ...state,
+        convertingList: convertingList,
         drawingsList: action.payload,
         selectedId: getFirstOrPreferedDrawingId(action.payload),
         loaded: true
@@ -191,6 +196,22 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingsList: drawingList,
         selectedId: getFirstOrPreferedDrawingId(drawingList)
+      };
+      break;
+    }
+    case DrawingsActionTypes.SwapDrawingsSuccess: {
+      const existingDrawings = [...state.drawingsList]
+      
+      action.drawings.forEach(drawing => {
+        const existingIndex = existingDrawings.findIndex(existingDrawing => drawing.id === existingDrawing.id);
+
+        if (existingIndex > -1){
+          existingDrawings.splice(existingIndex,1,drawing)
+        }
+      });
+      state = {
+        ...state,
+        drawingsList: existingDrawings
       };
       break;
     }
