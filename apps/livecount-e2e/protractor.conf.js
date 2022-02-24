@@ -104,6 +104,10 @@ exports.config = {
     // './specs/stickyNote/drawNote.e2e-spec.ts',
     // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts',
     // './specs/manualCount/splitUnlinkedManualCount.e2e-spec.ts',
+    // './specs/secondaryAutoCount/createSecondaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
+    // './specs/secondaryAutoCount/createSecondaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/secondaryAutoCount/createSecondaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
+    
     // './specs/length/addPointToLengthRun.e2e-spec.ts',
     // './specs/length/mergeTwoUnlinkedLengthAnnotations.e2e-spec.ts',
     // './specs/manualCount/mergeUnlinkedCountAnnotations.e2e-spec.ts',

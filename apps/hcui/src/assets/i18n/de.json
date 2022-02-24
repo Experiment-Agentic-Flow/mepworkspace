@@ -824,7 +824,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
-      "searchResults": "Suchergebnisse"
+      "searchResults": "Suchergebnisse",
+      "activateCrosshair": "Fadenkreuz anzeigen",
+      "deactivateCrosshair": "Fadenkreuz ausblenden"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

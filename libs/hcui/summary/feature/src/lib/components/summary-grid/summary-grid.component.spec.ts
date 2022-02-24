@@ -252,6 +252,14 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
+
+    it('Should enabled column picker', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
+    });
   });
 
   describe('Notify Empty Value Change', () => {
