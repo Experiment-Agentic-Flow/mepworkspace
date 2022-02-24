@@ -887,42 +887,45 @@ describe('GraphicalTakeoffComponent', () => {
       component.setQuantityFieldAsReadOnly(true);
       expect(component.isQuantityReadOnly).toBeTruthy();
     })
-    it('should not set quantity field to readonly', () => {
+    it('should set quantity field to NOT readonly', () => {
       component.setQuantityFieldAsReadOnly(false);
       expect(component.isQuantityReadOnly).toBeFalsy();
     })
   });
 
   describe('onTakeoffCancelled', () => {
-    it('should not set quantity field as readOnly', () => {
+    it('should set quantity field to NOT readonly', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
-      fixture.detectChanges();
+      spyOn(component, 'setQuantityFieldAsReadOnly');
+
       component.onTakeoffCancelled();
+
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
   });
 
   describe('onTakeoffCommitted', () => {
-    it('should not set quantity field as readOnly', () => {
+    it('should set quantity field to NOT readonly', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
-      fixture.detectChanges();
+      spyOn(component, 'setQuantityFieldAsReadOnly');
+
       component.onTakeoffCommitted();
+
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
   });
 
   describe('onTakeoffQuantityCleared', () => {
-    it('should not set quantity field as readOnly', () => {
+    it('should set quantity field to NOT readonly', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       const event = <any>{estimateLineItem: {itemId: '1'}}
-      spyOn(component, 'setQuantityFieldAsReadOnly').and.callThrough();
-      fixture.detectChanges();
+      spyOn(component, 'setQuantityFieldAsReadOnly');
+
       component.onTakeoffQuantityCleared(event);
+
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
   });
