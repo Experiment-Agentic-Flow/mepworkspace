@@ -91,7 +91,7 @@ export class LoginEffects {
     tap(() => this.navigateToApiError())
   ), { dispatch: false });
 
-  getAcceptanceTermsStatus$ = createEffect(() =>
+  customerSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
@@ -101,7 +101,7 @@ export class LoginEffects {
     )
   );
 
-  loadLicense$ = createEffect(() =>
+  userHasAcceptedTerms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
@@ -111,12 +111,12 @@ export class LoginEffects {
     )
   );
 
-  checkSessionAcquired$ = createEffect(() => this.actions$.pipe(
+  loadLicenseSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(loadLicenseSuccess),
     map(() => new GetSession())
   ));
 
-  fetchFlags$ = createEffect(() => this.actions$.pipe(
+  sessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [
       loadInitialFeatureFlags(),

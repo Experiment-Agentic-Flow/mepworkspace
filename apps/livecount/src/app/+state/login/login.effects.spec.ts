@@ -147,13 +147,13 @@ describe('LoginEffects', () => {
 
     actions$ = hot('a', { a: loadLicenseSuccess });
 
-    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+    expect(subject.loadLicenseSuccess$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
   it(`should dispatch loadInitialFeatureFlags and "${new RequestLoadUserSettings()}" on "${MepAuthenticateActionTypes.SessionAcquired
     } "`, () => {
       actions$ = hot('a', { a: new SessionAcquired() });
-      expect(effects.fetchFlags$).toBeObservable(
+      expect(effects.sessionAcquired$).toBeObservable(
         hot('(abc)', {
           a: loadInitialFeatureFlags(),
           b: new RequestLoadUserSettings(),
