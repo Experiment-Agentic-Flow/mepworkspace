@@ -70,7 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLineItemReplaceEnabled: boolean;
-  isLengthCountAssembliesEnabled: boolean;
+  isQuantityColumnEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -301,8 +301,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
 
-    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
-      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
+      this.isQuantityColumnEnabled = isQuantityColumnEnabled;
     });
   }
 
@@ -338,17 +338,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    this.stateService.isLengthCountAssembliesEnabled$
+    this.stateService.isQuantityColumnEnabled$
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isLengthCountAssembliesEnabled) => {
-        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+      .subscribe((isQuantityColumnEnabled) => {
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isQuantityColumnEnabled);
 
-        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isQuantityColumnEnabled);
 
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isQuantityColumnEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
       });
   }
 
@@ -406,7 +406,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
     const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
 
-    if (e.dataField === 'quantity' && this.isLengthCountAssembliesEnabled && (isLengthColumn || isCountColumn)) {
+    if (e.dataField === 'quantity' && this.isQuantityColumnEnabled && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
   }
