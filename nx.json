@@ -29,7 +29,7 @@
     "defaultCollection": "@nrwl/angular",
     "analytics": false
   },
-  "defaultProject": "cxui",
+  "defaultProject": "hcui",
   "generators": {
     "@schematics/angular:component": {
       "styleext": "scss"
