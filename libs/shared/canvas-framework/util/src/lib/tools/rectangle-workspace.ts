@@ -16,8 +16,7 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   private mouseState: 'up' | 'down';
   private rectangle;
 
-  constructor(protected utilities: Utilities)
-  {
+  constructor(protected utilities: Utilities) {
     super(utilities);
   }
 

@@ -26,7 +26,7 @@ export default abstract class WorkspaceTool extends AnnotationTool {
   }
 
   private cancel(workspace) {
-    let canvas = workspace.canvas;
+    const canvas = workspace.canvas;
     canvas.remove(workspace);
     canvas.requestRenderAll();
   }
