@@ -33,12 +33,8 @@ export class AnnotationQuantityProcessor {
         if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
           addCountedLength = false;
         }
-        if (addCountedLength && annotations[1].isIsometric) {
-          totalLength = annotations[1].length;
-          countedLength = annotations[1].length;
-        }
 
-        if (addCountedLength && thisObject.counted === true && !annotations[1].isIsometric) {
+        if (addCountedLength && thisObject.counted === true) {
           totalLength += thisObject.length;
           countedLength += thisObject.length;
         }
@@ -104,6 +100,11 @@ export class AnnotationQuantityProcessor {
       }
     }
 
+    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine') {
+      totalLength = annotations[1].length;
+      countedLength = annotations[1].length;
+    }
+    
     return {
       totalCount,
       countedCount,
