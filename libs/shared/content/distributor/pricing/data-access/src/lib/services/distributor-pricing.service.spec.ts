@@ -6,7 +6,7 @@ import { DistributorPricingDataAccessConfig } from '../config/distributor-pricin
 import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
-  SelectedPriceItemsCount,
+  SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MockService } from 'ng-mocks';
@@ -354,7 +354,7 @@ describe('DistributorPricingService', () => {
       const subject = TestBed.inject(DistributorPricingService);
 
       // Act
-      let result: SelectedPriceItemsCount;
+      let result: SelectedPriceItemsCountDetails;
       subject.getSelectedPriceItemsCount('12345').subscribe((response) => (result = response));
 
       // Assert
@@ -362,10 +362,13 @@ describe('DistributorPricingService', () => {
         method: 'GET',
         url: 'https://distributorPricing/GetSelectedPriceItemsCount/12345',
       });
-      mockRequest.flush(<SelectedPriceItemsCount>{ availablePriceItems: 3, selectedPriceItems: 1 });
+      mockRequest.flush(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
 
       expect(mockRequest.request.url).toEqual('https://distributorPricing/GetSelectedPriceItemsCount/12345');
-      expect(result).toEqual(<SelectedPriceItemsCount>{ availablePriceItems: 3, selectedPriceItems: 1 });
+      expect(result).toEqual(<SelectedPriceItemsCountDetails>{
+        availablePriceItemsCount: 3,
+        selectedPriceItemsCount: 1,
+      });
     });
   });
 });
