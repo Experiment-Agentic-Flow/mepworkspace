@@ -180,15 +180,23 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise()) ?? { items: [] };
+
     results.items
-      .filter((item) => !item.image || !item.trimbimUrl)
+      .filter((item) => !item.trimbimUrl)
       .forEach((element) => {
         const stabiContributors = this.getComponentContributors(element, stabiContributorName);
         const fileIds = stabiContributors.files.map((item) => item.fileId);
+        element.displayText = 'noGeometry';
         if (fileIds.length) {
+          const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
+          if (availableGeometries.length) {
+            element.displayText = undefined;
+          }
           this.getComponentFiles(fileIds)
             .pipe(first())
-            .subscribe((file) => this.setImageAndTrimbim(file, element));
+            .subscribe((file) => {
+              this.setImageAndTrimbim(file, element);
+            });
         }
       });
 
