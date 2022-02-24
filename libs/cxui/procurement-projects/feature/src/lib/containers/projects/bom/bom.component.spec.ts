@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { BomComponent } from './bom.component';
 
 describe('BomComponent', () => {
