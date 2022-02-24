@@ -9,8 +9,8 @@ let devConfig = {
   },
   params: {
     credentials: {
-      username: 'test_email@mailinator.com',
-      password: 'Welcome12345!',
+      username: 'taftester1+MEP1@trimbleautomation.com',
+      password: 'hCFKjb0UyFevizjzVxQc661IgmhIlUIw',
       url: 'https://dev-services.trimbleplatform.ninja/',
     },
   },

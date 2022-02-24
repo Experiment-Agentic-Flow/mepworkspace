@@ -33,6 +33,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SwapDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -372,6 +373,18 @@ describe('DrawingsFacade', () => {
       subject.selectDrawingScale('scale-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
+    });
+  });
+
+  describe('swapDrawings', () => {
+    it('should dispatch a swapDrawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.swapDrawings('orig_1234', "rev_5647", "orig_OLD");
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SwapDrawings('orig_1234', "rev_5647", "orig_OLD"));
     });
   });
 
