@@ -364,7 +364,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         annotationGroups: updatedGroups,
-        isCanvasRefreshEnabled: false,
+        isCanvasRefreshEnabled: false, //TODO: check if is ok to put always on false
       };
       break;
     }

@@ -214,7 +214,7 @@ export const loadMultiPageRunPropertiesError = createAction(
 
 export const setAnnotationsVisibilityByTakeoffId = createAction(
   '[Annotations] Set Visibility By Takeoff Id ',
-  (payload: {drawingWithTakeOffIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
 );
 
 export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(

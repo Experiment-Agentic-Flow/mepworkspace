@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -173,6 +173,34 @@ describe('AnnotationsService', () => {
 
       const req = httpTestingController.expectOne(uri + `/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
       expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffId', () => {
+    it('should call the annotations service with takeoff ids for darwing ids and visibility', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+
+      const expected = {
+        revisions: takeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      subject.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId, false).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/change-visibility');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
     });
   });
 
