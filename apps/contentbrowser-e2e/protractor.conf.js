@@ -13,8 +13,7 @@ exports.config = {
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
-    // TO BE ADDED
-    //ContentBrowser: './src/integration/*.e2e-spec.ts',
+    ContentBrowser: './src/*.e2e-spec.ts',
   },
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 

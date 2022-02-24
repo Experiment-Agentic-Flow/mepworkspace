@@ -29,16 +29,8 @@ describe('Run Primary Auto Count with Custom rotations and varying confidence th
     const primarySearchName = 'A1 Custom Rotation 90%';
 
     beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        293,
-        'Custom Rotations',
-        326,
-        48, 
-        175
-      );
+      await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 293, 'Custom Rotations', 326, 48, 175);
+      
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(0);
     });
 
@@ -58,16 +50,8 @@ describe('Run Primary Auto Count with Custom rotations and varying confidence th
     const primarySearchName = 'A1 Custom Rotation 70%';
 
     beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        228,
-        'Custom Rotations',
-        326,
-        48, 
-        175
-      );
+      await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 228, 'Custom Rotations', 326, 48, 175);
+    
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
     });
 
@@ -87,16 +71,8 @@ describe('Run Primary Auto Count with Custom rotations and varying confidence th
       const primarySearchName = 'A1 Custom Rotation 50%';
 
       beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        160,
-        'Custom Rotations',
-        326,
-        48, 
-        175
-        );
+        await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 160, 'Custom Rotations', 326, 48, 175);
+      
         await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
       });
 

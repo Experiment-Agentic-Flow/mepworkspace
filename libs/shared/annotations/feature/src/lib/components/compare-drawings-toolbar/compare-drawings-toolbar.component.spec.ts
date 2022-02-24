@@ -55,4 +55,12 @@ describe('CompareDrawingsToolbarComponent', () => {
     component.beginManualAlignment();
     expect(component.activateManualAlignMode.emit).toHaveBeenCalled();
   });
+
+  describe('onCopyAllAnnotations', () => {
+    it('should emit copyAllAnnotations', () => {
+      spyOn(component.copyAllAnnotations, 'emit');
+      component.onCopyAllAnnotations();
+      expect(component.copyAllAnnotations.emit).toHaveBeenCalled();
+    });
+  });
 });

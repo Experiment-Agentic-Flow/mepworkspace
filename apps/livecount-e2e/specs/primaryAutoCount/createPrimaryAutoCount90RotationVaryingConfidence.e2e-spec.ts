@@ -29,13 +29,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
     const primarySearchName = 'A1 90 Rotation 90%';
 
     beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        293,
-        '90° Rotations'
-      );
+      await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 293, '90° Rotations');
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(0);
     });
 
@@ -55,13 +49,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
     const primarySearchName = 'A1 90 Rotation 60%';
 
     beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        195,
-        '90° Rotations'
-      );
+      await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 195, '90° Rotations');
       await _autoCountPage.WaitForReturnedAutoCountSearchResult(1);
     });
 
@@ -81,13 +69,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
       const primarySearchName = 'A1 90 Rotation 30%';
 
       beforeAll(async () => {
-        await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-          xArray,
-          yArray,
-          primarySearchName,
-          95,
-          '90° Rotations'
-        );
+        await _autoCountHelper.CreatePrimaryAutoCountSearchWithParameters('newPrimarySearch', 'autoCount', xArray, yArray, primarySearchName, 95, '90° Rotations');
         await _autoCountPage.WaitForReturnedAutoCountSearchResult(2);
       });
 
