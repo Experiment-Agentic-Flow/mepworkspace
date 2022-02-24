@@ -49,7 +49,6 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import CrosshairMode from './modes/crosshair';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -151,7 +150,7 @@ describe('CanvasManager', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
-    fabric.AnnotationCanvas ||= function () {} as any;
+    fabric.AnnotationCanvas ||= function () { } as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
     });
@@ -177,13 +176,12 @@ describe('CanvasManager', () => {
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
     spyOn(CircleTool, 'bindToolCircle');
-    spyOn(CrosshairMode, 'bindCrosshairMode');
 
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
@@ -1931,7 +1929,7 @@ describe('CanvasManager', () => {
             type: 'line',
             id: 6,
             groupType: 'dimensionLine',
-            sendToBack: () => {},
+            sendToBack: () => { },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
           },
@@ -1950,7 +1948,7 @@ describe('CanvasManager', () => {
           objects: {
             type: 'circle',
             id: 6,
-            sendToBack: () => {},
+            sendToBack: () => { },
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
           },
@@ -2785,5 +2783,15 @@ describe('CanvasManager', () => {
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
       expect(stepSpy).toHaveBeenCalledWith(null);
     });
+  });
+
+  describe('toggleCrosshair', () => {
+    [true, false]
+      .forEach((status) =>
+        it(`should set crosshair mode as ${status}`, () => {
+          canvasManager.toggleCrosshair(status);
+          expect(activeCanvasService.toggleCrosshair).toHaveBeenCalledWith(status);
+        })
+      );
   });
 });

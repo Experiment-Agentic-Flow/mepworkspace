@@ -3,8 +3,10 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -19,6 +21,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyItems: EstimateLineItem[];
   @Input() assemblyQuantity: number;
   @Input() deselectRow: Observable<boolean>;
+  @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -29,7 +32,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -75,6 +79,17 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     event.data.quantityManuallyChanged = true;
   };
 
+
+  deleteAssembly(estimateLineItem: EstimateLineItem) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
+        this.deleteItemClicked.emit(estimateLineItem);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -105,8 +120,43 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
     };
 
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+
+    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied
+                  ? this.translocoService.translate('takeoffUi.assemblyDetails.deleteAssemblyItem')
+                  : this.translocoService.translate('takeoffUi.assemblyDetails.listCannotBeEmpty')
+                : this.translocoService.translate('takeoffUi.assemblyDetails.selectRowToDelete')
+            )
+          ),
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map(
+              (rows) =>
+                !(rows?.length > 0 && (<any[]>this.gridOptions.dataSource).length > this.minimumAssemblyItemsRequied)
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteAssembly(this.selectedRows.value[0]);
+        },
+      },
+    ];
+
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
   }
+
+  onToolbarPreparing = (event) => {
+    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
+  };
 }

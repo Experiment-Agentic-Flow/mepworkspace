@@ -76,6 +76,15 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('isCrossHairEnabled()', () => {
+    [true, false].forEach((value) => {
+      it(`should set crosshair enabled status ${value}`, () => {
+        activeCanvasService.toggleCrosshair(value);
+        expect(activeCanvasService.isCrossHairEnabled).toEqual(value);        
+      });
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it(`should emit cancelRun with isExternal = ${isExternal} `, () => {
