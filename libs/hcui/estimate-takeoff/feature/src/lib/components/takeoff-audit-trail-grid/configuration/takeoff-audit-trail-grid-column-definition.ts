@@ -177,6 +177,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   quantityCountLength = createColumnOptions({
     alignment: 'center',
     dataField: undefined,
+    name: 'countlength',
+    isBand: true,
     caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
     columns: [this.length, this.count],
     allowEditing: true,
