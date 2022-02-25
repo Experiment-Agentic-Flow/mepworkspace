@@ -71,8 +71,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { UncountUtils } from './core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -2063,7 +2063,6 @@ export class CanvasManager {
   }
 
   public undo() {
-    ActiveCanvas.isUndoIsActive = true;
     this.undoInRun();
   }
 
