@@ -10,11 +10,12 @@ import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanic
 describe('CustomItemGridNaMechanicalConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() { },
+      translate() {},
     };
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
+      splitPriceAndLaborUnitEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
@@ -49,6 +50,8 @@ describe('CustomItemGridNaMechanicalConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
+      'priceUnit',
+      'laborUnit',
     ];
     const config = TestBed.inject(CustomItemGridNaMechanicalConfig);
 

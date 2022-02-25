@@ -4,4 +4,5 @@ import { Injectable } from '@angular/core';
 export class ProjectsConfig {
   connectURI: string;
   connectLicensesURI: string;
+  extendedProjectsURI: string;
 }
