@@ -3,6 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
@@ -10,12 +11,17 @@ import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
 describe('NotificationsSender', () => {
+  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService.cancelRun$ = new Subject();
+    spyOnAllFunctions(activeCanvasService);
+
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -29,6 +35,10 @@ describe('NotificationsSender', () => {
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: ActiveCanvasService,
+          useValue: activeCanvasService,
+        },
         {
           provide: AnnotationQuantityProcessor,
           useValue: annotationQuantityProcessor,
@@ -75,6 +85,21 @@ describe('NotificationsSender', () => {
       sendMessage.calls.reset();
       selectedIdSubject.next('drawing-id3');
       expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('should send "cancelTakeoff" signalR message on cancel run', () => {
+      const cancelRunSubject = new Subject();
+      activeCanvasService.cancelRun$ = cancelRunSubject;
+
+      notificationsSender.initialize(sendMessage);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      cancelRunSubject.next(false);
+
+      expect(sendMessage).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        actionParams: {},
+      });
     });
 
     describe('updateTakeoffData', () => {
@@ -128,6 +153,32 @@ describe('NotificationsSender', () => {
             },
           ],
         });
+      });
+
+      it('should clear next takeoff id if it is saved', () => {
+        annotationsFacade.annotationsSaved$ = of({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          takeoffId: 'test-takeoff-id',
+        } as NextTakeoff);
+
+        notificationsSender.initialize(() => {});
+
+        expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
       });
 
       it('should not be sent when an unlinked group is saved', () => {

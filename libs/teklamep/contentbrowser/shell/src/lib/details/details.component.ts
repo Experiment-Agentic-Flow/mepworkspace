@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, PipeTransform } from '@angular/core';
+import { Component, EventEmitter, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
@@ -39,6 +39,7 @@ export class DetailsComponent implements OnInit {
 
   contentbrowserPropertiesPipe: PipeTransform;
   resetEntityListSubject = new Subject<any>();
+  viewCreationEmitter = new EventEmitter();
   filterData = new FilterData();
   filterManager: FilterManager;
   filterProperties: FilterProperties;
@@ -65,6 +66,7 @@ export class DetailsComponent implements OnInit {
     this.setError();
     this.setFilterProperties();
     this.initializeFilters();
+    this.setViewCreationEmitter();
     if (UserConfig.TrimbleIdForEdit) {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
         this.firstTimeEdit = true;
@@ -115,6 +117,17 @@ export class DetailsComponent implements OnInit {
     });
   }
 
+  /**
+   * set view creation emitter
+   */
+  private setViewCreationEmitter() {
+    this.contentBrowserFacade.isViewCreated$.subscribe((result) => {
+      if (result) {
+        this.viewCreationEmitter.complete();
+      }
+    });
+  }
+
   private setFilterProperties() {
     this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
       this.filterProperties = filters;
@@ -147,6 +160,7 @@ export class DetailsComponent implements OnInit {
       return;
     }
     let result = null;
+    await this.viewCreationEmitter.toPromise();
     await this.dataService
       .getPaginatedDataByFilters(this.filterProperties, this.currentIndex, this.pageSize)
       .then((res) => (result = res))

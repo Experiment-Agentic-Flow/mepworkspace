@@ -80,7 +80,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  autocountURI: 'https://stg-portal.mepdevelopment.com/autocount',
+  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
@@ -98,8 +98,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
-  trimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
-  trimbleNotificationsURI: 'https://stg-portal.mepdevelopment.com/signalr',
+  trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
+  trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
@@ -124,7 +124,7 @@ export const environment: IEnvironment = {
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
-  symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',

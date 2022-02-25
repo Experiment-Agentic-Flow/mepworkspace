@@ -11,6 +11,7 @@ import { first } from 'rxjs/operators';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
+import { SliderFilterItem } from '@hcworkspace/teklamep/shared/filters';
 
 export class FilterManager {
   UpdateAvailableFiltersSubject = new Subject<any>();
@@ -136,6 +137,32 @@ export class FilterManager {
     this.filterData.dataSource.push(dropdownFilter);
   }
 
+  // TO_DO: Uncomment when filters are added
+  // createSliderFilter(    
+  //   filterLabel: string,
+  //   propertyName: string,
+  //   filterPropertyName: string,
+  //   propertyPath: PropertyPath,
+  //   getDataFunction: Observable<any>,
+  //   sortFunction: (array: any[]) => any[] = (array) => array.sort())
+  //   {
+  //     const sliderFilter = new CbSliderFilter(filterLabel, propertyPath);
+
+  //     this.subscribeSliderFilter(
+  //       sliderFilter,
+  //       getDataFunction,
+  //       sortFunction
+  //     );
+
+  //     if (!this.isProductProperty(propertyPath)) {
+  //       this.filterProperties.additionalFilters.push(
+  //         new AdditionalFilter(propertyName, filterPropertyName, propertyPath)
+  //       );
+  //     }
+
+  //     this.filterData.dataSource.push(sliderFilter);
+  //   }
+
   private isProductProperty(propertyPath: PropertyPath) {
     return propertyPath.path.startsWith('product');
   }
@@ -166,6 +193,26 @@ export class FilterManager {
       this.disableFieldsForDropdownFilter(dropdownFilter, dropdownFilter.propertyPath, data)
     );
   }
+
+  // TO_DO: Uncomment when filters are added
+  // private subscribeSliderFilter(
+  //   sliderFilter: CbSliderFilter,
+  //   getDataFunction: Observable<any>,
+  //   sortFunction: (array: any[]) => any[] = (array) => array.sort()
+  // ) {
+  //   this.contentBrowserFacade.isViewCreated$.pipe(first((value) => value === true)).subscribe((_) => {
+  //     getDataFunction.pipe(first()).subscribe(
+  //       (data) =>
+  //         (sliderFilter.data = sortFunction([...new Set(data)]).map((item: any) => {
+  //           return new SliderFilterItem(
+  //             Guid.create().toString(),
+  //             item,
+  //             );
+  //         })),
+  //       (error) => this.contentBrowserFacade.displayError(error)
+  //     );
+  //   });
+  // }
 
   private disableFieldsForDropdownFilter(filter: DropdownFilter, filterPropertyPath: PropertyPath, data: any) {
     if (data.selectionFilter === filter && data.resetFilters === false) {

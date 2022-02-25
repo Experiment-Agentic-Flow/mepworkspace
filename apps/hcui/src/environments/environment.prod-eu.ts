@@ -60,7 +60,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  autocountURI: 'https://livecount.trimble.co.uk/autocount',
+  autocountURI: 'https://euservices.trimbleplatform.com/autocount',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
@@ -78,8 +78,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
-  trimbleConversionURI: 'https://livecount.trimble.co.uk/conversion',
-  trimbleNotificationsURI: 'https://livecount.trimble.co.uk/signalr',
+  trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
+  trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
@@ -104,7 +104,7 @@ export const environment: IEnvironment = {
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   sitesURI: 'https://euservices.trimbleplatform.com/sites/site',
-  symbolPointsURI: 'https://livecount.trimble.co.uk/symbolpoint',
+  symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
