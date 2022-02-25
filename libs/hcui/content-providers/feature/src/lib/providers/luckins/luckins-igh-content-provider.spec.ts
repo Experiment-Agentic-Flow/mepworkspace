@@ -4,7 +4,7 @@ import {
   LuckinsIghSearchAdapter,
   LuckinsSearchService,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -21,9 +21,11 @@ describe('LuckinsIghContentProvider', () => {
       },
     };
 
-    const licenseFacade = {
-      featureDevPriceLabourUnit$: of(true),
-      flagsLoaded$: of(true),
+    const stateServiceStub = {
+      isFlagsLoaded$: of(true),
+      featureFlagData$: of({
+        TruEst_DEV_PriceLabourUnit: true,
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -34,7 +36,7 @@ describe('LuckinsIghContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsIghSearchAdapter, useFactory: () => mockLuckinsIghSearchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -132,8 +134,10 @@ describe('LuckinsIghContentProvider', () => {
       });
 
       it('should display the column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(false);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: false,
+        } as any);
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -147,8 +151,10 @@ describe('LuckinsIghContentProvider', () => {
       });
 
       it('should display the column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevPriceLabourUnit$ = of(true);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of({
+          TruEst_DEV_PriceLabourUnit: true,
+        } as any);
         const subject = TestBed.inject(LuckinsIghContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(

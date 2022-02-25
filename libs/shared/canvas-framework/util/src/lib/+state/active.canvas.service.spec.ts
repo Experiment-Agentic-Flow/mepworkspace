@@ -95,6 +95,12 @@ describe('ActiveCanvasService', () => {
         expect(spyCancelRunNext).toHaveBeenCalledWith(isExternal);
       });
     });
+
+    it('should clear next takeoff id', () => {
+      spyOn(activeCanvasService, 'clearNextTakeoff');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
   });
 
   describe('setInitializedCanvasManager()', () => {

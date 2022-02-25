@@ -33,6 +33,8 @@ import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
+import { DialogService } from '@ngneat/dialog';
+import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -68,6 +70,7 @@ describe('SummaryGridComponent', () => {
         currencySymbol$: of('US'),
         estimateWbsTrees$: EMPTY,
         userId$: EMPTY,
+        isProcurementEnabled$: EMPTY,
         isSupplierPricingEnabled$: EMPTY,
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
@@ -115,6 +118,8 @@ describe('SummaryGridComponent', () => {
 
       const toastServiceStub = MockService(ToastService);
 
+      const dialogServiceStub = <any>{ open() {} };
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [
@@ -123,6 +128,7 @@ describe('SummaryGridComponent', () => {
           MockComponent(MEPGridComponent),
           MockComponent(PricingStatusComponent),
           MockComponent(SendQuoteComponent),
+          MockComponent(SelectProjectComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -136,6 +142,7 @@ describe('SummaryGridComponent', () => {
           { provide: FilteringService, useFactory: () => filteringServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: NotificationService, useFactory: () => notificationServiceStub },
+          { provide: DialogService, useFactory: () => dialogServiceStub },
         ],
       })
         .overrideComponent(SummaryGridComponent, {
@@ -1348,7 +1355,9 @@ describe('SummaryGridComponent', () => {
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
-      getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[2];
+      getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
     });
 
     [
@@ -1538,7 +1547,9 @@ describe('SummaryGridComponent', () => {
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
-      sendQuoteToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items[1];
+      sendQuoteToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-send-for-quote'
+      );
     });
 
     it('should disable send for quote button if no row selected from the grid', () => {
@@ -1723,6 +1734,44 @@ describe('SummaryGridComponent', () => {
           expect(toastService.error).toHaveBeenCalledWith('error');
         });
       });
+    });
+  });
+
+  describe('Send To Procurement', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let sendToProcurementToolbarItem: MEPToolbarItem;
+    beforeEach(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      sendToProcurementToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-send-to-procurement'
+      );
+    });
+
+    it('should disable send to procurement button if any rows are selected from the grid', () => {
+      let emit: boolean;
+      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable send to procurement button if no rows are selected in the grid', () => {
+      let emit: boolean;
+      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should handle item click', () => {
+      fixture.componentInstance.onSendToProcurementClicked = jasmine.createSpy('onSendToProcurementClicked');
+      sendToProcurementToolbarItem.itemClicked({});
+      fixture.detectChanges();
+      expect(fixture.componentInstance.onSendToProcurementClicked).toHaveBeenCalled();
     });
   });
 
