@@ -14,6 +14,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ModifiedByCellTemplateComponent } from './components/projects-grid/configuration/grid-templates/modified-by-cell-template.component';
 import { ProjectsComponent } from './components/projects-grid/projects.component';
+import { SelectProjectComponent } from './components/select-project/select-project.component';
 
 @NgModule({
   imports: [
@@ -31,8 +32,8 @@ import { ProjectsComponent } from './components/projects-grid/projects.component
     NgSelectModule,
     SharedUiModule,
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
-  exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent, SelectProjectComponent],
+  exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

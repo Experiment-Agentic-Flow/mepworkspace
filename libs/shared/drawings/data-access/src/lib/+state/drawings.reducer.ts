@@ -199,6 +199,22 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.SwapDrawingsSuccess: {
+      const existingDrawings = [...state.drawingsList]
+      
+      action.drawings.forEach(drawing => {
+        const existingIndex = existingDrawings.findIndex(existingDrawing => drawing.id === existingDrawing.id);
+
+        if (existingIndex > -1){
+          existingDrawings.splice(existingIndex,1,drawing)
+        }
+      });
+      state = {
+        ...state,
+        drawingsList: existingDrawings
+      };
+      break;
+    }
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
