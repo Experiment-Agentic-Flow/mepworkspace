@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -128,6 +128,24 @@ export class NotificationsHandler {
 
     if (layer.metadata?.styleReferenceId) {
       this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
+    } else {
+      this.stylesFacade.styles$
+        .pipe(
+          map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
+          filter((data) => Boolean(data)),
+          take(1)
+        )
+        .subscribe((style) => {
+          if (style) {
+            this.updateLayerStyle(layer, style);
+            this.stylesFacade.setActiveStyle(style.id);
+          }
+        });
     }
+  }
+
+  private updateLayerStyle(layer: LayerNode, style: Style): void {
+    layer.metadata = { styleReferenceId: style.id };
+    this.layersFacade.editLayer(layer.nodeName, style.id);
   }
 }
