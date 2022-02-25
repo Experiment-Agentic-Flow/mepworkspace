@@ -1,9 +1,10 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -60,6 +61,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
   onActivateManualAlignMode() {
     // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
     this.isInManualAlignMode = true;
+    this.manualAlignStep = ManualAlignStep.step1;
     this.drawingCompareMode = DrawingCompareMode.manual;
     this.showAlignmentSuccessToast = false;
   }
@@ -82,8 +84,18 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
     if (!this.isInManualAlignMode && this.isManualAlignModeInitialized) {
       // For now we fake the manual alignment results by resetting all values and canvas objects and starting over with our view of automatic alignment
       this.canvasManager.endRun(false);
-      this.resetManualAlignValues();
+      
+      const points = [];
+
+      points.push(Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[0].left,this.manualAlignStep1Annotations[0].top,ImageName.original));
+      points.push(Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[1].left,this.manualAlignStep1Annotations[1].top,ImageName.original));
+      points.push(Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[0].left,this.manualAlignStep2Annotations[0].top,ImageName.revised));
+      points.push(Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[1].left,this.manualAlignStep2Annotations[1].top,ImageName.revised));
+
+      this.annotationsFacade.manuallyAlignDrawing([]);
+
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, this.revisedImageTransformValues);
+      
     }
   }
 
@@ -107,11 +119,12 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
 
   onNotifyUser(event): void {
     if (event?.data) {
-      if (this.manualAlignStep === ManualAlignStep.step1) {
+      //Only update if the notify event is a manualAlignStep
+      if (event.data.manualAlignStep === ManualAlignStep.step1) {
         this.manualAlignStep1Annotations = event.data.currentRun || [];
         this.isNextBtnEnabledStep1 = this.manualAlignStep1Annotations.length === 2;
       }
-      if (this.manualAlignStep === ManualAlignStep.step2) {
+      if (event.data.manualAlignStep === ManualAlignStep.step2) {
         this.manualAlignStep2Annotations = event.data.currentRun || [];
         this.isNextBtnEnabledStep2 = this.manualAlignStep2Annotations.length === 2;
       }
