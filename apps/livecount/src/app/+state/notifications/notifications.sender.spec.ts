@@ -3,10 +3,10 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
@@ -153,6 +153,32 @@ describe('NotificationsSender', () => {
             },
           ],
         });
+      });
+
+      it('should clear next takeoff id if it is saved', () => {
+        annotationsFacade.annotationsSaved$ = of({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          takeoffId: 'test-takeoff-id',
+        } as NextTakeoff);
+
+        notificationsSender.initialize(() => {});
+
+        expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
       });
 
       it('should not be sent when an unlinked group is saved', () => {

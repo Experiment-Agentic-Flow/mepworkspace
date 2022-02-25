@@ -899,17 +899,18 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should cancel run if key is Escape', () => {
+      ActiveCanvas.isUndoIsActive = false;
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
       expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
       expect(connectedLineTool.undoInRun).not.toHaveBeenCalled();
     });
 
     it('should undo run if key is Escape and are annotations in progress', () => {
+      ActiveCanvas.isUndoIsActive = false;
       const event = new MouseEvent('test');
       connectedLineTool.onMouseUp({ e: event });
       connectedLineTool.onMouseUp({ e: event });
       connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      ActiveCanvas.isUndoIsActive = false;
 
       expect(connectedLineTool.undoInRun).toHaveBeenCalled();
       expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
