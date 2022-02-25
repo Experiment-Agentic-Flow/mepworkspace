@@ -17,7 +17,7 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn } from './options/column-options';
+import { rowSelectorColumn, MEPColumnOptions } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import Store from 'devextreme/data/abstract_store';
@@ -196,6 +196,25 @@ describe('MEPGridComponent', () => {
         expect(fixture.componentInstance.gridOptions.columns[0].cellTemplate).toEqual('cell-template');
       });
 
+      it(`should create the cell template and configure the cellTemplate name for child column`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            {
+              columns: [
+                { customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } },
+              ],
+            },
+          ],
+          toolbarOptions: { showColumnGrouping: false },
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
+        expect(templateElement).toBeTruthy();
+        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual('cell-template');
+      });
+
       it(`should create the editCellTemplate and configure the editCellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
@@ -211,6 +230,32 @@ describe('MEPGridComponent', () => {
         const templateElement = fixture.debugElement.query(By.directive(MockEditCellTemplateComponent));
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].editCellTemplate).toEqual('edit-cell-template');
+      });
+
+      it(`should create the editCellTemplate and configure the editCellTemplate name for child column`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            {
+              columns: [
+                {
+                  customEditCellTemplate: {
+                    templateName: 'edit-cell-template',
+                    component: MockEditCellTemplateComponent,
+                  },
+                },
+              ],
+            },
+          ],
+          toolbarOptions: { showColumnGrouping: false },
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement.query(By.directive(MockEditCellTemplateComponent));
+        expect(templateElement).toBeTruthy();
+        expect(
+          (fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).editCellTemplate
+        ).toEqual('edit-cell-template');
       });
 
       it(`should create the headerCellTemplate and configure the headerCellTemplate name`, () => {
@@ -231,6 +276,32 @@ describe('MEPGridComponent', () => {
         const templateElement = fixture.debugElement.query(By.directive(MockHeaderCellTemplateComponent));
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].headerCellTemplate).toEqual('header-cell-template');
+      });
+
+      it(`should create the headerCellTemplate and configure the headerCellTemplate name for child column`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            {
+              columns: [
+                {
+                  customHeaderCellTemplate: {
+                    templateName: 'header-cell-template',
+                    component: MockHeaderCellTemplateComponent,
+                  },
+                },
+              ],
+            },
+          ],
+          toolbarOptions: { showColumnGrouping: false },
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement.query(By.directive(MockHeaderCellTemplateComponent));
+        expect(templateElement).toBeTruthy();
+        expect(
+          (fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).headerCellTemplate
+        ).toEqual('header-cell-template');
       });
 
       it(`should create the cell template with extension methods`, () => {
@@ -1602,7 +1673,7 @@ describe('MEPGridComponent', () => {
           component.gridOptions.grouping = {};
           component.dxGrid = <any>{
             instance: {
-              columnOption: jasmine.createSpy('columnOption'), 
+              columnOption: jasmine.createSpy('columnOption'),
               beginUpdate: jasmine.createSpy('beginUpdate'),
               endUpdate: jasmine.createSpy('endUpdate'),
             },
@@ -1722,7 +1793,7 @@ describe('MEPGridComponent', () => {
       };
       fixture.detectChanges();
     });
-    
+
     it('should trim the values', () => {
       component.gridOptions.trimValues = true;
       const event = { newData: { catalogNumber: '  dummy value with space   '} };

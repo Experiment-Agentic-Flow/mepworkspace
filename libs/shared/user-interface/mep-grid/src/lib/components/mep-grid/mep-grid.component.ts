@@ -190,7 +190,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    **/
   private loadColumnsCellTemplates(
     columns: any[],
-    customCellTemplates: { templateName: string; component: Type<any> }[] = []
+    customCellTemplates: { templateName: string; component: Type<any> }[]
   ) {
     columns.forEach((column) => {
       if (column.columns) {
