@@ -9,11 +9,19 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   TransformValues,
 } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { AnnotationCanvas, Canvas, Point } from 'fabric/fabric-impl';
+import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
+import { Subject } from 'rxjs';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -24,11 +32,13 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
+import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
@@ -53,6 +63,7 @@ import LinkedViewTool from './tools/linked-view';
 import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 import PolygonTool from './tools/polygon';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import RectangleTool from './tools/rectangle';
@@ -60,15 +71,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { Subject } from 'rxjs';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { DrawingCompareProcessor } from './core/drawing-compare.processor';
-import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
-import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
+import { DisconnectUtils } from './core/utilities.disconnect';
 
 @Injectable({
   providedIn: 'root',
@@ -767,9 +771,28 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
   }
 
+  setTakeoffTool(command: CanvasCommand, takeoffId: string) {
+    this.cancelRun(true);
+    this.activeCanvasService.setNextTakeoff({
+      takeoffId,
+      toolName: command.tool.name,
+    });
+    this.changeTool(command);
+  }
+
+  private setNextTakeoffOnTool(tool: CanvasTool) {
+    const nextTakeoff = this.activeCanvasService.nextTakeoff;
+    if (nextTakeoff && tool.name === nextTakeoff.toolName) {
+      tool.takeoffId = nextTakeoff.takeoffId;
+    }
+  }
+
   changeTool(command: CanvasCommand) {
-    const tool = command.tool;
-    this.changeMode({ name: MODES.select });    
+    const tool = { ...command.tool };
+    this.changeMode({ name: MODES.select });
+
+    this.setNextTakeoffOnTool(tool);
+
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
@@ -790,23 +813,15 @@ export class CanvasManager {
 
       CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     } else {
-      ActiveTool.setTool({ ...tool });
+      ActiveTool.setTool(tool);
 
       const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
       CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
     }
 
-    if (
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine ||
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup ||
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView
-    ) {
-      ActiveRun.inProgress = true;
-    }
-
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool?.name === TOOLS.autoCount) {
+      if (ActiveTool.tool.name === TOOLS.autoCount) {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -828,7 +843,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.foregroundCanvas.clear();
-    this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
