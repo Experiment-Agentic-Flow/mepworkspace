@@ -16,6 +16,10 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   private mouseState: 'up' | 'down';
   private rectangle;
 
+  constructor(protected utilities: Utilities) {
+    super(utilities);
+  }
+
   onMouseDown(event) {
     this.mouseState = 'down';
 

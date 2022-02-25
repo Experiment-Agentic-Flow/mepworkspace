@@ -1,12 +1,18 @@
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
+import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 export default abstract class WorkspaceTool extends AnnotationTool {
+
+  constructor(protected utilities: Utilities) {
+    super();
+  }
   protected endWorkspaceRun(workspace) {
     this.resetToolState();
 
+    this.utilities.moveToMainCanvas(workspace);
     CallbackHandler.invokeCreateWorkspaceCallback(this.buildCallbackData(workspace));
   }
 
@@ -20,8 +26,9 @@ export default abstract class WorkspaceTool extends AnnotationTool {
   }
 
   private cancel(workspace) {
-    this.canvas.remove(workspace);
-    this.canvas.requestRenderAll();
+    const canvas = workspace.canvas;
+    canvas.remove(workspace);
+    canvas.requestRenderAll();
   }
 
   private buildCallbackData(workspace) {
