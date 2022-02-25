@@ -1,0 +1,39 @@
+@import '../../../../../../styles/colors.scss';
+
+.dx-field {
+  margin-bottom: 8px;
+  .filter-label {
+    height: 16px;
+    width: auto;
+    color: $col_trimble_gray;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .dx-field-value{
+    .dx-rangeslider{
+      margin: 0;
+      ::ng-deep .dx-slider-handle{
+        height: 16px;
+        width: 16px;
+        margin-top: -8px;
+        border: 1px solid $col_gray_1;
+        border-radius: 0px;
+        background-color: $col_white;
+        &.dx-rangeslider-start-handle{
+          left: -1px
+        }
+        &.dx-rangeslider-end-handle{
+          right: -1px;
+        }
+       }
+       ::ng-deep.dx-slider-label{
+         top: -8px;
+       }
+    }
+    width: 100%;
+    .loading-label{
+     font-size: 12px;
+     color: $col_gray_3;
+   }
+ }
+}

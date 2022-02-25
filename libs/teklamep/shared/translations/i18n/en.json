@@ -159,6 +159,7 @@
   "editSystemNameCode": "Edit system name & code",
   "noSystemTypeSelected": "No system type selected",
   "noDisciplineSelected": "No discipline selected",
+  "noGeometry": "No geometry",
   "serverError": {
     "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
