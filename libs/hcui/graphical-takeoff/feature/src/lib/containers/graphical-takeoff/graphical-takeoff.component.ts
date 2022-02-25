@@ -39,6 +39,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
+  isQuantityReadOnly = false;
 
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
@@ -219,11 +220,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffCommitted() {
     this.graphicalTakeoffFacade.saveAnnotations();
+    this.setQuantityFieldAsReadOnly(false);
   }
 
   onTakeoffCancelled() {
     this.stateService.cancelCurrentTakeoff();
     this.openBottomPanel();
+    this.setQuantityFieldAsReadOnly(false);
   }
 
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
@@ -244,12 +247,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
         skipWhile((quantity) => !quantity)
       )
-      .subscribe((quantity) => {
+      .subscribe((quantity) => {        
         if (this.takeoffAddItemPanelApi.setQuantity) {
           this.takeoffAddItemPanelApi.setQuantity(quantity);
         } else {
           this.stateService.updateSelectedLineItemQuantity(quantity);
         }
+        if (quantity) {
+          this.setQuantityFieldAsReadOnly(true);
+        }          
       });
   }
 
@@ -262,6 +268,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
     });
+    this.setQuantityFieldAsReadOnly(false);
+  }
+
+  setQuantityFieldAsReadOnly(state: boolean): void {
+    this.isQuantityReadOnly = state;
   }
 
   private openBottomPanel() {
