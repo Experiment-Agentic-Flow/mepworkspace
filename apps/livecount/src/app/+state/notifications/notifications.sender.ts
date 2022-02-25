@@ -63,6 +63,13 @@ export class NotificationsSender implements OnDestroy {
           return;
         }
 
+        const nextTakeoffId = this.activeCanvasService.nextTakeoff?.takeoffId;
+        // only clear next takeoff if it is the one being saved because
+        // other takeoffs may be modified during linking with estimating
+        if (takeoffIds.includes(nextTakeoffId)) {
+          this.activeCanvasService.clearNextTakeoff();
+        }
+
         const uom = activeDrawingScale.drawingUoM.abbreviation;
 
         const counts = takeoffIds.map((takeoffId) => {

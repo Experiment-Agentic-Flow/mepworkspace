@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -20,7 +20,7 @@ import { NotificationMessage } from './models/notification-message';
 export class NotificationsHandler {
   constructor(
     private activeCanvasService: ActiveCanvasService,
-    private annotationsFacade: AnnotationsFacade,
+    private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
@@ -79,9 +79,7 @@ export class NotificationsHandler {
     this.setOrCreateActiveLayer(layerName);
 
     const tool = this.getToolByTakeoffMode(takeoffMode);
-    tool.tool.takeoffId = takeoffId;
-
-    this.annotationsFacade.setActiveCanvasCommand(tool);
+    this.canvasManager.setTakeoffTool(tool, takeoffId);
   }
 
   private getToolByTakeoffMode(takeoffMode) {

@@ -9,6 +9,7 @@
            [searchExpr]="['name']"
            [selectionMode]="multiple"
            [showSelectionControls]="true"
+           class="large-checkbox"
            [selectedItemKeys]="selectedSymbolPointIds$ | async"
            displayExpr="name">
            <dxo-search-editor-options placeholder="{{ t('symbolPoints.search') }}">

@@ -41,6 +41,7 @@
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             [measureTypeTitle]="t('itemIs')"
             [value]="priceLaborQuantity?.quantity"
+            [forceReadonly]="isQuantityReadOnly"
             (quantityEdited)="onQuantityEdited($event)"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
             (quantityCleared)="onQuantityCleared()"
