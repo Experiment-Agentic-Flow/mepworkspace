@@ -36,8 +36,8 @@ let localConfig = {
   },
   params: {
     credentials: {
-      username: 'taftester1+MEP1@trimbleautomation.com',
-      password: 'hCFKjb0UyFevizjzVxQc661IgmhIlUIw',
+      username: 'taftester2+MEP2@trimbleautomation.com',
+      password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
       url: 'https://dev-services.trimbleplatform.ninja/',
     },
   },
