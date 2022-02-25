@@ -76,7 +76,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit {
     if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
       this.manualAlignStep = ManualAlignStep.step1;
       this.isManualAlignModeInitialized = true;
-      this.canvasManager.activateManualAlignmentMode();
+      this.canvasManager.activateManualAlignmentMode(this.drawingCompareConfig);
       this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     }
 
