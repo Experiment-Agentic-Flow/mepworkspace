@@ -188,9 +188,14 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
    **/
-  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+  private loadColumnsCellTemplates(
+    columns: any[],
+    customCellTemplates: { templateName: string; component: Type<any> }[] = []
+  ) {
     columns.forEach((column) => {
+      if (column.columns) {
+        this.loadColumnsCellTemplates(column.columns, customCellTemplates);
+      }
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
         column.cellTemplate = <any>column.customCellTemplate.templateName;
@@ -208,6 +213,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
       }
     });
+  }
+
+  /**
+   * Dynamically load any custom templates defined in the specified column options and set
+   * the appropriate cellTemplate name to match that of the custom template.
+   **/
+  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
+    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+
+    this.loadColumnsCellTemplates(columns, customCellTemplates);
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
     customCellTemplates.forEach((template) => {
@@ -353,13 +368,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if (this.gridOptions.trimValues) {
       const key = Object.keys(event.newData)[0];
       let value = Object.values(event.newData)[0];
-      
-      if (value && Array.isArray(value)) { 
-        value = value.map(val => (val as string).trim());
+
+      if (value && Array.isArray(value)) {
+        value = value.map((val) => (val as string).trim());
       } else {
         value = (value as string).trim();
       }
-      event.newData[key] = value;     
+      event.newData[key] = value;
     }
   }
 }
