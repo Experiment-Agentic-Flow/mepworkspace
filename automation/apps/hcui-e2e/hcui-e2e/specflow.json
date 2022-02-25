@@ -1,0 +1,7 @@
+{
+  "stepAssemblies": [
+    {
+      "assembly": "MEP.automation.authentication"
+    }
+  ]
+}

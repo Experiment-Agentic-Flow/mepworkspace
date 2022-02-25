@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\" />
+    <ProjectReference Include="..\MEP.automation.authentication\MEP.automation.authentication.csproj" />
   </ItemGroup>
 
 </Project>

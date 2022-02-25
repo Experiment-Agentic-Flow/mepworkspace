@@ -1,45 +1,43 @@
 using MEP.automation.authentication.Pages;
-using OpenQA.Selenium;
+using MEP.automation.core.Steps.Logon;
 using OpenQA.Selenium.Support.UI;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 
 namespace MEP.automation.authentication.Helper
-{
-  public class LogonHelper
   {
-    public LogonHelper(IWebDriver webDriver)
+  public class LogonHelper
     {
-      Driver = webDriver;
-    }
+    WebDriverContext _webDriverContext;
+    public LogonHelper(WebDriverContext webDriverContext)
+      {
+      _webDriverContext = webDriverContext;
+      }
+    public void LogonToSite(string userName, string password, string userAccType)
+      {
+      LogonPage logonPage = new LogonPage(_webDriverContext);
+      Thread.Sleep(800);
 
-    private IWebDriver Driver { get; }
+      WebDriverWait wait = new WebDriverWait(_webDriverContext.WebDriver, TimeSpan.FromSeconds(15));
 
-    public void LogonToSite(string usrName, string pwd,string userAccType)
-    {
-      LogonPage logonPage = new LogonPage(Driver);
-      UserSettingsPage userSettingsPage = new UserSettingsPage(Driver);
-      WebDriverWait wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(15));
       logonPage.ClickAcceptCookie();
-      logonPage.EnterUserName(usrName);
+      logonPage.EnterUserName(userName);
       logonPage.ClickNextButton();
-      
+      Thread.Sleep(1000); // Need to manually complete captcha
       if (userAccType == "automation")
-      {
+        {
         wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("test-automation-stg"));
-        logonPage.EnterSignInFormUserName(usrName);
-        logonPage.EnterSignInFormPassword(pwd);
+
+        logonPage.EnterSignInFormUserName(userName);
+        logonPage.EnterSignInFormPassword(password);
         logonPage.ClickSignInFormButton();
-      }
+        }
       else
-      {
-          logonPage.EnterPassword(pwd);
-          logonPage.ClickSignInButton();
-      }
+        {
+        logonPage.EnterPassword(password);
+        logonPage.ClickSignInButton();
+        }
       wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("projects"));
       }
-    public string GetUrl() => Driver.Url;
+    }
   }
-}

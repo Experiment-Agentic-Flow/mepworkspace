@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------------------
 #region Designer generated code
 #pragma warning disable
-namespace hcui_e2e.Features.Logon
+namespace hcui_e2e.Features.Projects
 {
     using TechTalk.SpecFlow;
     using System;
@@ -19,23 +19,21 @@ namespace hcui_e2e.Features.Logon
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "CHElec")]
-    [Xunit.TraitAttribute("Category", "smoke")]
-    public partial class CHElecLogonFeatureFeature : object, Xunit.IClassFixture<CHElecLogonFeatureFeature.FixtureData>, System.IDisposable
+    [Xunit.TraitAttribute("Category", "Projects")]
+    public partial class CreateProjectFeatureFeature : object, Xunit.IClassFixture<CreateProjectFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "CHElec",
-                "smoke"};
+                "Projects"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "CHElecLogonFeature.feature"
+#line 1 "CreateProjectFeature.feature"
 #line hidden
         
-        public CHElecLogonFeatureFeature(CHElecLogonFeatureFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public CreateProjectFeatureFeature(CreateProjectFeatureFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
             this.TestInitialize();
@@ -44,9 +42,8 @@ namespace hcui_e2e.Features.Logon
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Logon", "CHElecLogonFeature", null, ProgrammingLanguage.CSharp, new string[] {
-                        "CHElec",
-                        "smoke"});
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Projects", "Create ProjectFeature", null, ProgrammingLanguage.CSharp, new string[] {
+                        "Projects"});
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -86,14 +83,17 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="CH Elec Logon to application")]
-        [Xunit.TraitAttribute("FeatureTitle", "CHElecLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CH Elec Logon to application")]
-        public virtual void CHElecLogonToApplication()
+        [Xunit.SkippableTheoryAttribute(DisplayName="Create Project tests")]
+        [Xunit.TraitAttribute("FeatureTitle", "Create ProjectFeature")]
+        [Xunit.TraitAttribute("Description", "Create Project tests")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        public virtual void CreateProjectTests(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CH Elec Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Create Project tests", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -115,51 +115,19 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 5
- testRunner.When("Estimator choose company and click continue button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 6
-  testRunner.Then("Estimator is redirected to projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.When("the user clicks on Create Project button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="CH Elec Signout and cancel")]
-        [Xunit.TraitAttribute("FeatureTitle", "CHElecLogonFeature")]
-        [Xunit.TraitAttribute("Description", "CH Elec Signout and cancel")]
-        public virtual void CHElecSignoutAndCancel()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("CH Elec Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+#line 7
+     testRunner.And("Enters \"Autotest\" as project name", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
 #line 8
-this.ScenarioInitialize(scenarioInfo);
+     testRunner.And("the user clicks on Create button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-            bool isScenarioIgnored = default(bool);
-            bool isFeatureIgnored = default(bool);
-            if ((tagsOfScenario != null))
-            {
-                isScenarioIgnored = tagsOfScenario.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((this._featureTags != null))
-            {
-                isFeatureIgnored = this._featureTags.Where(__entry => __entry != null).Where(__entry => String.Equals(__entry, "ignore", StringComparison.CurrentCultureIgnoreCase)).Any();
-            }
-            if ((isScenarioIgnored || isFeatureIgnored))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
 #line 9
-  testRunner.Given("Estimator click on user setting icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 10
- testRunner.When("Estimator click cancel in prompt dialog", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 11
-  testRunner.Then("Estimator remains in projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then("Project is created", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -172,12 +140,12 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                CHElecLogonFeatureFeature.FeatureSetup();
+                CreateProjectFeatureFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                CHElecLogonFeatureFeature.FeatureTearDown();
+                CreateProjectFeatureFeature.FeatureTearDown();
             }
         }
     }
