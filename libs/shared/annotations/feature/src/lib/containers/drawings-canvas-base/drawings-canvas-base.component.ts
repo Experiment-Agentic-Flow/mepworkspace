@@ -513,25 +513,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = shortcuts;
     });
 
-    combineLatest([
-      this.annotationsFacade.selectedAnnotationGroup$,
-      this.stateService.canvasSettings$,
-    ])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedAnnotationGroup, canvasSetting]) => {
-        if (!!selectedAnnotationGroup) {
-          const commandArgs = {
-            groupId: selectedAnnotationGroup.id,
-            showOutline: canvasSetting.showOutline,
-            outlineColor: canvasSetting.outlineColor,
-            strokeWidth: canvasSetting.strokeWidth
-          };
-          //this.canvasManager.updateSelectedGroupOutline(commandArgs);
-        } else {
-          //this.canvasManager.clearAnnotationOutline();
-        }
-      });
-
     this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });

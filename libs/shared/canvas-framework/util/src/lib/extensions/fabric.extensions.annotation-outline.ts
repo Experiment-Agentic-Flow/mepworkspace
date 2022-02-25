@@ -16,16 +16,16 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     strokeWidth: 3,
     selectable: false,
   };
-  private readonly unsubscribe = new Subject();
+  readonly unsubscribe$ = new Subject();
 
   constructor(stateService: StateService) {
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((setting) => {
+    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       this.outlineConfig.stroke = setting.outlineColor;
       this.outlineConfig.strokeWidth = setting.strokeWidth;
     });
   }
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 
   initializeExtension() {
@@ -40,9 +40,6 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
 
       initialize(points) {
         this.callSuper('initialize', points, getOptions());
-        if (this.canvas) {
-          this.setCoords();
-        }
       },
 
       toObject() {
@@ -70,7 +67,7 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     fabric.AnnotationOutline.fromObject = function (object, callback?, forceAsync?) {
       return fabric.Object._fromObject('AnnotationOutline', object, callback, forceAsync) as fabric.AnnotationOutline;
     };
-    
+
     function getOptions() {
       return outlineConfig;
     }

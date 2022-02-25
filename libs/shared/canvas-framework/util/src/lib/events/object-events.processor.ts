@@ -307,7 +307,7 @@ export class ObjectEventsProcessor {
     ActiveCanvas.processEvent.added = false;
 
     Utilities.clearCanvasTextObjects();
-    
+
     this.annotationOutlineManager.clear();
 
     const objects = ObjectUtils.getObjectsOfObject(e.target);
