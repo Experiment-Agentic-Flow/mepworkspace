@@ -264,6 +264,10 @@
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
     },
+    "sendProcurement": {
+      "sendToProcurement": "Senden an Supplier Xchange",
+      "sendToProcurementDisabled": "Zum Senden an Supplier Xchange müssen keine Artikel ausgewählt werden, da alle Artikel gesendet werden"
+    },
     "pricing": {
       "getPrice": "Preise erhalten",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",

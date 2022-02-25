@@ -56,7 +56,8 @@
     "pointTextPlaceholder": "Entrer le texte de puce",
     "adderLabel": "Additionneur",
     "elevationLabel": "Élévation",
-    "multipleValues": "Valeurs multiples"
+    "multipleValues": "Valeurs multiples",
+    "includeInLength": "Inclure dans la longueur"
   },
   "sidebar": {
     "annotation": "Annotation",
@@ -115,7 +116,8 @@
     "manualAlignSuccessToastMsg": "Les dessins sont alignés grâce aux points de références choisis, prêt à copier la saisie",
     "firstManualAlignToastMsg": "Dessin 1: Placez deux points sur le dessin à utiliser comme emplacements de référence pour l'alignement du dessin",
     "secondManualAlignToastMsg": "Dessin 2: Sélectionnez les 2 mêmes points sur le dessin à utiliser comme emplacements de référence pour l'alignement",
-    "next": "Suivant"
+    "next": "Suivant",
+    "old": "ANCIEN"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
