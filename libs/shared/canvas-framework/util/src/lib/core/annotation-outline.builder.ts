@@ -1,14 +1,11 @@
 import { fabric } from 'fabric';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { Injectable } from '@angular/core';
-import ActiveCanvas from '../+state/active-canvas';
-import { AnnotationOutline } from 'fabric/fabric-impl';
 
 @Injectable({
     providedIn: 'root',
 })
 export default class AnnotationOutlineBuilder {
-    build(objects: { x: number, y: number, width: number }, canvas: fabric.Canvas) {
+    build(objects: [{ x: number, y: number, width: number }], canvas: fabric.Canvas) {
         if (!Array.isArray(objects) || objects.length < 2 || !canvas) {
             return null;
         }

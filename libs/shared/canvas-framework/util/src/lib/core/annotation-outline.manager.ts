@@ -12,7 +12,7 @@ import { takeUntil } from 'rxjs/operators';
 })
 export default class AnnotationOutlineManager implements OnDestroy {
     outlines = [];
-    private readonly unsubscribe = new Subject();
+    readonly unsubscribe$ = new Subject();
     showOutline = false;
 
     constructor(
@@ -20,13 +20,13 @@ export default class AnnotationOutlineManager implements OnDestroy {
         private annotationOutlineBuilder: AnnotationOutlineBuilder,
         stateService: StateService
     ) {
-        stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((setting) => {
+        stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
             this.showOutline = setting.showOutline;
         });
     }
 
     ngOnDestroy(): void {
-        this.unsubscribe.next();
+        this.unsubscribe$.next();
     }
 
     clear() {
@@ -37,7 +37,7 @@ export default class AnnotationOutlineManager implements OnDestroy {
                 canvas.requestRenderAll();
             }
         });
-        this.outlines.length = 0;
+        this.outlines = [];
     }
 
     create(objectArrays) {
