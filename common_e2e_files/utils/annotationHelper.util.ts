@@ -1,9 +1,12 @@
-import { browser, by, element, protractor } from 'protractor/built';
+import { browser, by, element, protractor, WebElement } from 'protractor/built';
+import { ILocation } from 'selenium-webdriver';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 
 export class AnnotationHelper {
   endRunButton = element(by.id('btnEndRun'));
   annotationCanvas = element(by.id('canvasContainer'));
+  resultSearchPrimaryAutoCountSidePanel = element.all(by.css("#autoCountSlider .dx-accordion-item-title"));
+
 
   static timeout = 60000;
 
@@ -192,9 +195,17 @@ export class AnnotationHelper {
   }
 
   public async moveMouseToXYCoordLeftClick(xCoord, yCoord): Promise<any> {
+    this.moveMouseToElementXYCoordLeftClick(this.annotationCanvas, xCoord, yCoord);
+  }
+
+  public async moveMouseToXYCoordResultSearchSidePanelAutoCountLeftClick(primarySearchResultIndex, xCoord, yCoord): Promise<any> {
+    this.moveMouseToElementXYCoordLeftClick(this.resultSearchPrimaryAutoCountSidePanel.get(primarySearchResultIndex), xCoord, yCoord);
+  }
+
+  public async moveMouseToElementXYCoordLeftClick(element: WebElement | ILocation, xCoord, yCoord): Promise<any> {
     await browser
       .actions()
-      .mouseMove(this.annotationCanvas, {
+      .mouseMove(element, {
         x: xCoord,
         y: yCoord,
       })

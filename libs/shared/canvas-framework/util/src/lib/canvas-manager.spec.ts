@@ -2750,6 +2750,45 @@ describe('CanvasManager', () => {
       );
   });
 
+  describe('updateObjectLengthById', () => {
+    it('should save objects with updated counted value', () => {
+      let groupObj1: { groupId: string; id: string; counted: boolean; set: any; dirty: boolean };
+      groupObj1 = {
+        groupId: 'gid1',
+        id: 'go1',
+        counted: true,
+        set: jasmine.createSpy('set'),
+        dirty: true,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+      const properties = { groupId: 'gid1', id: 'go1', counted: true };
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        {
+          groupId: 'gid',
+          counted: true,
+          id: 'go1',
+          set: jasmine.createSpy('set'),
+          dirty: false,
+        },
+      ] as any[]);
+
+      canvasManager.updateObjectLengthById(properties);
+      utilities.setObjectSpecialStyle(properties);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+    it('should not update counted value when properties do not have groupId', () => {
+      const properties = { id: 'test1', counted: false, groupId: undefined };
+      canvasManager.updateObjectLengthById(properties);
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+    });
+  });
+
   it('should call toggleUncounted and set true to isUncountedIsActive', () => {
     UncountUtils.isUncountedIsActive = true;
     canvasManager.toggleUncounted();
