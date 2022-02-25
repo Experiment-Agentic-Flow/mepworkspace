@@ -84,4 +84,11 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.command).toEqual(COMMAND.toggleDebugTools);
     });
   });
+
+  describe('crosshairTool', () => {
+    it('should define COMMAND.toggleCrosshair', () => {
+      const crosshairTool = toolsProvider.crosshair;
+      expect(crosshairTool.command).toEqual(COMMAND.toggleCrosshair);
+    });
+  });
 });

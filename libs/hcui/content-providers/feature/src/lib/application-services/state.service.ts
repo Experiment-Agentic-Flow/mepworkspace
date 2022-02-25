@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<any>;
   abstract isLicenseLoaded$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>
+  abstract isFlagsLoaded$: Observable<boolean>;
 }
