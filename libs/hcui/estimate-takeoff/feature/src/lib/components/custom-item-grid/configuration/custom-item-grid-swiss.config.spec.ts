@@ -15,6 +15,7 @@ describe('CustomItemGridSwissConfig', () => {
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
+      splitPriceAndLaborUnitEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
@@ -39,7 +40,16 @@ describe('CustomItemGridSwissConfig', () => {
   });
 
   it('should provide the right columns to CustomItem grid for Swiss', () => {
-    const dataFields = ['catalogNumber', 'itemDescription', 'manufacturer', 'unitPrice', 'labor', 'priceLaborUnit'];
+    const dataFields = [
+      'catalogNumber',
+      'itemDescription',
+      'manufacturer',
+      'unitPrice',
+      'labor',
+      'priceLaborUnit',
+      'priceUnit',
+      'laborUnit',
+    ];
     const config = TestBed.inject(CustomItemGridSwissConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
