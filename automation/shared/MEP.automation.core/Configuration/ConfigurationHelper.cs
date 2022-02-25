@@ -1,11 +1,9 @@
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace hcui_e2e.Configuration
+using Microsoft.Extensions.Configuration;
+
+namespace MEP.automation.core.Configuration
 {
-  class ConfigurationHelper
+  public class ConfigurationHelper
   {
     private static EnvironmentConfiguration environmentConfiguration = null;
     public static EnvironmentConfiguration EnvironmentConfiguration

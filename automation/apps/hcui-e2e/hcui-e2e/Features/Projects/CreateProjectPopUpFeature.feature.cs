@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------------------
 #region Designer generated code
 #pragma warning disable
-namespace hcui_e2e.Features.Logon
+namespace hcui_e2e.Features.Projects
 {
     using TechTalk.SpecFlow;
     using System;
@@ -19,23 +19,21 @@ namespace hcui_e2e.Features.Logon
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [Xunit.TraitAttribute("Category", "UKElec")]
-    [Xunit.TraitAttribute("Category", "smoke")]
-    public partial class UKElecLogonFeatureFeature : object, Xunit.IClassFixture<UKElecLogonFeatureFeature.FixtureData>, System.IDisposable
+    [Xunit.TraitAttribute("Category", "Projects")]
+    public partial class CreateProjectPopUpFeatureFeature : object, Xunit.IClassFixture<CreateProjectPopUpFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "UKElec",
-                "smoke"};
+                "Projects"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "UKElecLogonFeature.feature"
+#line 1 "CreateProjectPopUpFeature.feature"
 #line hidden
         
-        public UKElecLogonFeatureFeature(UKElecLogonFeatureFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public CreateProjectPopUpFeatureFeature(CreateProjectPopUpFeatureFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
             this.TestInitialize();
@@ -44,9 +42,8 @@ namespace hcui_e2e.Features.Logon
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Logon", "UKElecLogonFeature", null, ProgrammingLanguage.CSharp, new string[] {
-                        "UKElec",
-                        "smoke"});
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Projects", "Create Project Pop Up Feature", null, ProgrammingLanguage.CSharp, new string[] {
+                        "Projects"});
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -86,14 +83,17 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="UK Elec Logon to application")]
-        [Xunit.TraitAttribute("FeatureTitle", "UKElecLogonFeature")]
-        [Xunit.TraitAttribute("Description", "UK Elec Logon to application")]
-        public virtual void UKElecLogonToApplication()
+        [Xunit.SkippableTheoryAttribute(DisplayName="1 Create Project pop up test")]
+        [Xunit.TraitAttribute("FeatureTitle", "Create Project Pop Up Feature")]
+        [Xunit.TraitAttribute("Description", "1 Create Project pop up test")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        public virtual void _1CreateProjectPopUpTest(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("UK Elec Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("1 Create Project pop up test", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -115,24 +115,32 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 5
- testRunner.When("Estimator choose company and click continue button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 6
-  testRunner.Then("Estimator is redirected to projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.When("the user clicks on Create Project button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 7
+  testRunner.Then("a pop up dialogue is displayed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 8
+    testRunner.And("Title of the pop up is \"Create Project\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="UK Elec Signout and cancel")]
-        [Xunit.TraitAttribute("FeatureTitle", "UKElecLogonFeature")]
-        [Xunit.TraitAttribute("Description", "UK Elec Signout and cancel")]
-        public virtual void UKElecSignoutAndCancel()
+        [Xunit.SkippableTheoryAttribute(DisplayName="2 Cancel Create Project pop up test")]
+        [Xunit.TraitAttribute("FeatureTitle", "Create Project Pop Up Feature")]
+        [Xunit.TraitAttribute("Description", "2 Cancel Create Project pop up test")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        public virtual void _2CancelCreateProjectPopUpTest(string regionIndustry, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("UK Elec Signout and cancel", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
-#line 8
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("2 Cancel Create Project pop up test", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+#line 16
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             bool isScenarioIgnored = default(bool);
@@ -152,14 +160,17 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 9
-  testRunner.Given("Estimator click on user setting icon", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 17
+ testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 10
- testRunner.When("Estimator click cancel in prompt dialog", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 18
+  testRunner.When("the user clicks on Create Project button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 11
-  testRunner.Then("Estimator remains in projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 19
+    testRunner.And("clicks on cancel button on the pop up", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 20
+  testRunner.Then("a pop up dialogue is closed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -172,12 +183,12 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                UKElecLogonFeatureFeature.FeatureSetup();
+                CreateProjectPopUpFeatureFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                UKElecLogonFeatureFeature.FeatureTearDown();
+                CreateProjectPopUpFeatureFeature.FeatureTearDown();
             }
         }
     }
