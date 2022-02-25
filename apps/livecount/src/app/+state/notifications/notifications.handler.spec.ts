@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -258,6 +258,29 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
+
+          it('should set active the style with the same name as layer', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
+            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
         });
       });
