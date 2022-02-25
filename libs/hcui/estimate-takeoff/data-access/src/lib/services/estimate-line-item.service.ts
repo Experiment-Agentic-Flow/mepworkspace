@@ -6,7 +6,6 @@ import {
   EstimateLineItemCreationConfig,
   Catalog,
   Origin,
-  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -272,11 +271,7 @@ export class EstimateLineItemService {
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
-      base:
-        contentItem.measureType === ItemMeasureType.Count
-          ? this.translocoService.translate('estimateTakeoffDataAccess.assemblyDetails.count')
-          : this.translocoService.translate('estimateTakeoffDataAccess.assemblyDetails.length'),
-      howOften: 1,
+      assemblyItemFrequency : 1,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

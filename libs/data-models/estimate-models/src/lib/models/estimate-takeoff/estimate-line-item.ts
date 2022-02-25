@@ -40,6 +40,5 @@ export interface EstimateLineItem {
   workBreakdown2?: string;
   workBreakdown3?: string;
   workBreakdown4?: string;
-  base?: string;
-  howOften?: number;
+  assemblyItemFrequency?: number;
 }

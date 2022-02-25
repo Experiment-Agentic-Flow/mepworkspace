@@ -14,6 +14,8 @@
     "delete": "Yes, Delete",
     "cancel": "Cancel",
     "selectRowToDelete": "To delete an item, select a row first",
-    "listCannotBeEmpty": "Assembly item list cannot be empty"
+    "listCannotBeEmpty": "Assembly item list cannot be empty",
+    "count": "Count",
+    "length": "Length"
   }
 }

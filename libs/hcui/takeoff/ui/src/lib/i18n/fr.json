@@ -14,6 +14,8 @@
     "delete": "Oui, supprimer",
     "cancel": "Annuler",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-    "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide"
+    "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+    "count": "Nombre",
+    "length": "Longueur"
   }
 }
