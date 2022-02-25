@@ -14,6 +14,6 @@ export * from './lib/manual-align-mode';
 export * from './lib/drawing-compare-mode';
 
 export * from './lib/takeoffIds-by-drawingId.model';
-export * from './lib/annoation-groupId-by-darwingId.model';
+
 
 

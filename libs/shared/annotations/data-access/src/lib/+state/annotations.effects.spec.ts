@@ -1282,23 +1282,38 @@ describe('AnnotationEffects', () => {
 
   describe('setAnnotationsVisibilityByTakeoffId$', () => {
     it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(of(<any>{}));
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
         {
-          drawingId: 'drawingId',
+          drawingId: 'drawingId1',
           takeoffIds: ['takeoffId1', 'takeofId2'],
         },
+        {
+          drawingId: 'drawingId2',
+          takeoffIds: ['takeoffId11', 'takeofId21'],
+        },
       ];
+
       const payload = {
         takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
         isVisible: false,
       };
 
+      const expectedTakeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId1',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+
       const expectedPayload = {
-        annotationGroupIdsByDrawingIds: <any>{},
+        takeOffIdsByDrawingIds: expectedTakeOffIdsByDrawingId,
         isVisible: false,
       };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        of(expectedTakeOffIdsByDrawingId)
+      );
 
       actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
