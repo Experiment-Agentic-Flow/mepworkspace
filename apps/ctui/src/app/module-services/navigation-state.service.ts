@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { StateService } from '@hcworkspace/shared/navigation/feature';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { StateService } from '@hcworkspace/shared/navigation/feature';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -16,10 +15,7 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
 
-  constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private customerFacade: CustomerFacade,
-  ) {
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade, private customerFacade: CustomerFacade) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
@@ -28,7 +24,8 @@ export class NavigationStateService implements StateService {
       menuBottom: [],
     };
 
-    this.menuOptions$ =of(menuOptions);
+    this.menuOptions$ = of(menuOptions);
+
   }
 
   logout() {
