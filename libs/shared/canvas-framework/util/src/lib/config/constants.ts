@@ -102,7 +102,6 @@ export default class Constants {
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
     toggleDebugToolsCallback: 'toggleDebugToolsCallback',
-    toggleAutoCountSearch: 'toggleAutoCountSearch'
   };
 
   static EVENTS = {

@@ -122,7 +122,6 @@ export enum COMMAND {
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
   toggleUncounted = 'toggleUncounted',
-  toggleAutoCountSearch = 'toggleAutoCountSearch',
   copy = 'copy',
   paste = 'paste',
   undo = 'undo'
@@ -188,8 +187,7 @@ export enum CANVAS_CALLBACK {
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
-  toggleAutoCountSearch = 'toggleAutoCountSearch'
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

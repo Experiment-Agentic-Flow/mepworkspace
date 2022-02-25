@@ -78,27 +78,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     public closeDrawingSelector() { };
   }
 
-  @Component({ selector: 'mep-canvas-toolbar', template: '' })
-  class MockCanvasToolbarComponent {
-    @Input() activeDrawing: any[] = [];
-    @Input() availableScales: any;
-    @Input() selectedScale: any;
-    @Input() canRotate: any;
-    @Input() disabled;
-    @Input() isScaleSelectorDisabled;
-    @Input() scaleDropDownPlaceholderText;
-    @Input() calibrateDrawingButtonText;
-    @Input() isAutoCountResultsEnabled: boolean;
-    @Input() isDebugToolsEnabled: boolean;
-    @Input() isMultiPageRunPanelOpen: boolean;
-    @Input() keybindings: KeyboardShortcuts;
-    @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-    @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-    public openScaleSelector() { };
-    public resetPreviousScale() { };
-  }
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
   @Component({ selector: 'mep-annotation-properties', template: '' })
@@ -1801,18 +1780,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         flush();
 
         expect(component.isDebugToolsPanelOpen).toBeTruthy();
-      }));
-    });
-
-    describe('toggleAutoCountSearch', () => {
-      it('should toggle isAutoCountSearchEnabled on toggleAutoCountSearch', fakeAsync(() => {
-        const event = { name: CANVAS_CALLBACK.toggleAutoCountSearch };
-        component.isAutoCountSearchEnabled = false;
-
-        component.onNotifyUser(event);
-        flush();
-
-        expect(component.isAutoCountSearchEnabled).toBeTruthy();
       }));
     });
 
