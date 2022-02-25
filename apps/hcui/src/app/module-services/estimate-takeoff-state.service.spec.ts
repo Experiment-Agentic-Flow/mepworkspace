@@ -36,6 +36,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureQuantityColumn$() {
       return EMPTY;
     },
+    get featureDevPriceLabourUnit$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -150,11 +153,15 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
     const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-    const expectedFavoritesContentProvider = <ContentProvider[]> [ {
-      providerKey: 'noAssembliesFavorites',
-      contentSearchConfig: <any> { providerName: 'favorites' },
-    }];
-    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(of(expectedFavoritesContentProvider));
+    const expectedFavoritesContentProvider = <ContentProvider[]>[
+      {
+        providerKey: 'noAssembliesFavorites',
+        contentSearchConfig: <any>{ providerName: 'favorites' },
+      },
+    ];
+    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(
+      of(expectedFavoritesContentProvider)
+    );
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -426,6 +433,17 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
     service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
+
+    expect(result).toEqual(true);
+  });
+
+  it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
   });
