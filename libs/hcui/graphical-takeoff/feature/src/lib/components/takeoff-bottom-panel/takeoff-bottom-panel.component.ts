@@ -19,6 +19,7 @@ export class TakeoffBottomPanelComponent {
 
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
+  @Input() isQuantityReadOnly: boolean;
 
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();

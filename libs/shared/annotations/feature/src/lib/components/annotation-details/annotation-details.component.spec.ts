@@ -31,7 +31,9 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationWorkspaceDetailScaleChanged() {},
     includeInCount() { },
     selectedAnnotationId$: of(),
-    countedValueByAnnotationId$: of()
+    countedValueByAnnotationId$: of(),
+    selectedAnnotationSegmentDetails$: of(),
+    includeInLength() {},
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
@@ -407,6 +409,48 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call onIncludeInLengthChange', () => {
+    const event = { target: { 'checked': true } }
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedSpy = spyOn(annotationsFacade, 'includeInLength');
+
+    component.onIncludeInLengthChange(event);
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  describe('selectedAnnotationSegmentDetails$', () => {
+    it('should set details of selected annotation segment', () => {
+      const mockAnnotationSegmentDetails = { annotation: {}, includeInLength: true };
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationSegmentDetails$ = of(<any>mockAnnotationSegmentDetails);
+
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
+        expect(component.selectedAnnotationSegment).toEqual(data.annotation);
+        expect(component.includeInLength).toEqual(data.includeInLength);
+      });
+    });
+
+    it('should set undefined if selected annotation segment value is undefined', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationSegmentDetails$ = of(undefined);
+
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
+        expect(component.selectedAnnotationSegment).toBeUndefined();
+        expect(component.includeInLength).toBeFalsy()
+      });
+    });
   });
 
   describe('canDisplayAreaAndPerimeter', () => {
