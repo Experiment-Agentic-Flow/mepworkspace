@@ -1,4 +1,5 @@
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler, { SaveWorkspaceCallbackData } from '../core/callback-handler';
@@ -16,7 +17,10 @@ describe('WorkspaceTool', () => {
   }
 
   let canvas: fabric.Canvas;
+  let utilities: Utilities;
   beforeEach(() => {
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
     canvas = FabricCanvasMock.getCanvas();
 
     spyOn(CallbackHandler, 'invokeCalibrateWorkspaceCallback');
@@ -34,7 +38,7 @@ describe('WorkspaceTool', () => {
 
     let subject: TestTool;
     beforeEach(() => {
-      subject = new TestTool();
+      subject = new TestTool(utilities);
       subject.initialize(canvas);
     });
 
@@ -133,7 +137,7 @@ describe('WorkspaceTool', () => {
 
           describe('cancelCallback', () => {
             it('should remove workspace', () => {
-              const workspace = { id: 'workspaceId' };
+              const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
               subject.testEndRun(workspace);
               const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
@@ -141,8 +145,8 @@ describe('WorkspaceTool', () => {
 
               data.cancelCallback();
 
-              expect(canvas.remove).toHaveBeenCalledWith(workspace);
-              expect(canvas.remove).toHaveBeenCalledBefore(canvas.requestRenderAll as jasmine.Spy);
+              expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace);
+              expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
             });
           });
         });
@@ -150,7 +154,7 @@ describe('WorkspaceTool', () => {
 
       describe('cancelCallback', () => {
         it('should remove workspace', () => {
-          const workspace = { id: 'workspaceId' };
+          const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
           subject.testEndRun(workspace);
           const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
@@ -158,8 +162,8 @@ describe('WorkspaceTool', () => {
 
           data.cancelCallback();
 
-          expect(canvas.remove).toHaveBeenCalledWith(workspace);
-          expect(canvas.remove).toHaveBeenCalledBefore(canvas.requestRenderAll as jasmine.Spy);
+          expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace);
+          expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
         });
       });
     });
