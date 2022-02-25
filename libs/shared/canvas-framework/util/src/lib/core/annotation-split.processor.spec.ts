@@ -221,32 +221,30 @@ describe('AnnotationSplitProcessor', () => {
   });
 
   describe('splitConnectedLineAtACirclePoint', () => {
-    it('should save two groups of annotations split at the point selected ', () => {
-      spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_1');
+
+  // c1          li      c2         l1        c3 
+  // v           v       v          v         v
+  // O-------------------O--------------------O
+  //        left side           right side
+
+    it('should save two groups of annotations split at the point selected and keep the "right side" of the annotation group as linked', () => {
+      spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_LEFT_SIDE');
       spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
       spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-      spyOn(utilities, 'cloneDistinct').and.returnValue({ 
-        groupId: '1234',
-        type: 'circle',
-        id: 'NEW_ID'
-      });
+      spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
 
-      const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1 };
-      const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2 };
-      const annotationCircle2 = { 
-        groupId: '1234',
-        type: 'circle',
-        id: '3', ordinal: 3
-      };
-      const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4 };
-      const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5 };
+      const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
+      const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
+      const annotationCircle2 = { groupId: '1234', type: 'circle', id: '3', ordinal: 3, takeoffId: '3' };
+      const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
+      const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
 
       const expectedSaveObjects = [
         {
           group: [
-            { groupId: 'NEW_GUID_1', type: 'circle', id: '1', ordinal: 1 },
-            { groupId: 'NEW_GUID_1', type: 'line', id: '2', ordinal: 2 },
-            { groupId: 'NEW_GUID_1', type: 'circle', id: 'NEW_ID', ordinal: 3 },
+            { groupId: 'NEW_GUID_LEFT_SIDE', type: 'circle', id: '1', ordinal: 1 },
+            { groupId: 'NEW_GUID_LEFT_SIDE', type: 'line', id: '2', ordinal: 2 },
+            { groupId: 'NEW_GUID_LEFT_SIDE', type: 'circle', id: 'NEW_ID', ordinal: 3 },
           ],
           crudOperation: 'save',
         },
@@ -263,6 +261,46 @@ describe('AnnotationSplitProcessor', () => {
       const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
 
       annotationSplitProcessor.splitConnectedLineAtACirclePoint({firstItemSelected: annotationCircle2, secondItemSelected: annotationLine2 }, selectedGroup);
+
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.split,
+      });
+    });
+
+    it('should save two groups of annotations split at the point selected and keep the "left side" of the annotation group as linked', () => {
+      spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_RIGHT_SIDE');
+      spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
+      spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
+      spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
+
+      const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
+      const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
+      const annotationCircle2 = { groupId: '1234', type: 'circle', id: '3', ordinal: 3, takeoffId: '3' };
+      const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
+      const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
+
+      const expectedSaveObjects = [
+        {
+          group: [ annotationCircle1, annotationLine, annotationCircle2 ],
+          crudOperation: 'save',
+        },
+        {
+          group: [
+            { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'circle', id: 'NEW_ID', ordinal: 1 },
+            { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'line', id: '4', ordinal: 2 },
+            { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'circle', id: '5', ordinal: 3 }
+          ],
+          crudOperation: 'save',
+        },
+      ];
+
+      const selectedGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
+
+      annotationSplitProcessor.splitConnectedLineAtACirclePoint({firstItemSelected: annotationCircle2, secondItemSelected: annotationLine }, selectedGroup);
 
       expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
         isNew: false,

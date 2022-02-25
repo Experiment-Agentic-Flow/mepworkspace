@@ -118,8 +118,7 @@ export class AnnotationSplitProcessor {
     let groupOne = selectedAnnotationGroup.slice(0, indexOfCircleToSplitFrom);
     let groupTwo = selectedAnnotationGroup.slice(indexOfCircleToSplitFrom+1, selectedAnnotationGroup.length);
 
-    const newGroupOneId = ObjectUtils.generateGuid();
-    const newGroupTwoId = ObjectUtils.generateGuid();
+    const newGroupId = ObjectUtils.generateGuid();
 
     const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
     let line;
@@ -130,7 +129,7 @@ export class AnnotationSplitProcessor {
       groupOne.push(circleToSplitFrom);
       groupTwo.unshift(newCircle);
       groupTwo = groupTwo.map((el: any, index) => {
-        el.groupId = newGroupTwoId;
+        el.groupId = newGroupId;
         el.ordinal = index + 1;
         delete el.takeoffId;
         return el;
@@ -149,7 +148,7 @@ export class AnnotationSplitProcessor {
       groupTwo.unshift(circleToSplitFrom);
       groupOne.push(newCircle);
       groupOne = groupOne.map((el: any, index) => {
-        el.groupId = newGroupOneId;
+        el.groupId = newGroupId;
         el.ordinal = index + 1;
         delete el.takeoffId;
         return el;
