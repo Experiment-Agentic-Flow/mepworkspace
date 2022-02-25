@@ -489,6 +489,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
+      invisible: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       tool: {
         name: TOOLS.autoCount,
@@ -500,6 +501,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
+      hotkey: KEY_BINDING_ACTION.search
     };
   }
 
@@ -608,22 +610,6 @@ export class ToolsProvider {
       invisible: true,
       command: COMMAND.toggleUncounted,
       hotkey: KEY_BINDING_ACTION.uncount,
-    };
-  }
-
-  get search(): CanvasCommand {
-    return {
-      id: 'search',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: 'search',
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleAutoCountSearch,
-      hotkey: KEY_BINDING_ACTION.search,
     };
   }
   

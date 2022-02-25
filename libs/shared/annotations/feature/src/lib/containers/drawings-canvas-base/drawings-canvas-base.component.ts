@@ -120,7 +120,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   keyboardShortcuts: KeyboardShortcuts;
   public navBindings;
-  isAutoCountSearchEnabled = null;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -907,9 +906,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
-      case CANVAS_CALLBACK.toggleAutoCountSearch:
-        this.toggleAutoCountSearch();
-        break;
     }
   }
 
@@ -1197,12 +1193,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen;
   }
 
-  private toggleAutoCountSearch() {
-    this.isAutoCountSearchEnabled = !this.isAutoCountSearchEnabled;
-  }
-
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
-    this.isAutoCountSearchEnabled = true;
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.removeReviewAnnotations(this.selectedSearchId);
     }
@@ -1236,7 +1227,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAutoCountToastCancelled(): void {
-    this.isAutoCountSearchEnabled = false;
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);
@@ -1458,7 +1448,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCloseAutoCountSearchPattern(parentSearchId: string): void {
-    this.isAutoCountSearchEnabled = false;
     this.isAutoCountSearchPatternVisibleSubject.next(false);
     if (parentSearchId) {
       this.showAutoCountSearchResultPopup(parentSearchId);

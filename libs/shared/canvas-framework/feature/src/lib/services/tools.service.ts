@@ -665,7 +665,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
-    tools.push(this.toolsProvider.search);
+    tools.push(this.toolsProvider.autoCountSearchTool);
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
     }

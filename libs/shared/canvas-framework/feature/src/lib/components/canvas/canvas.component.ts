@@ -340,9 +340,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
-      case COMMAND.toggleAutoCountSearch:
-        this.canvasManager.toggleAutoCountSearch();
-        break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
