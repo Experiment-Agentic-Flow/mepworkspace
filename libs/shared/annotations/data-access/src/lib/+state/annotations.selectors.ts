@@ -125,6 +125,9 @@ const getSelectedConnectedLineCircleAnnotation = createSelector(
   }
 );
 
+const getDrawingCompareMatrix = createSelector(getAnnotationsState, (state) => state.currentDrawingCompareMatrix);
+
+
 const getSelectedAnnotationHasAdderOrElevation = createSelector(
   getSelectedConnectedLineCircleAnnotation,
   (annotation) => {
@@ -217,4 +220,5 @@ export const annotationsQuery = {
   getIsMultiPageRunAnnotationSelected,
   getActiveMultiRunProperties,
   getSelectedAnnotationGroupWithProperties,
+  getDrawingCompareMatrix
 };

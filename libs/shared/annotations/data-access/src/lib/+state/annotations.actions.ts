@@ -214,12 +214,12 @@ export const loadMultiPageRunPropertiesError = createAction(
 
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
-  (drawingPoints: [] ) => ({drawingPoints})
+  (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
 );
 
 export const manuallyAlignDrawingsSuccess = createAction(
   '[Annotations] Manual Align Drawings Success',
-  (matrix: []) => ({ matrix})
+  (matrix: Array<number>) => ({ matrix})
 );
 
 export const manuallyAlignDrawingsError = createAction(

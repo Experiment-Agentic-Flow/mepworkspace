@@ -15,7 +15,18 @@ export class DrawingCompareService {
   )
   {}
   
-  manuallyAlignDrawings(points: []) {
-    return this.httpClient.get(`${this.annotationsConfig.drawingCompareURI}/${points}`);
+  manuallyAlignDrawings(points: Array<{key: string,value: number}>) {
+    return of([
+      1.4521995921818045,
+      -0.038179240682081825,
+      -70.48335474991482,
+      0.03817924068208184,
+      1.4521995921818045,
+      27.891807674424484,
+      0.0,
+      0.0,
+      0.9999999999999999
+  ])
+    //return this.httpClient.get(`${this.annotationsConfig.drawingCompareURI}/${points}`);
   }
 }
