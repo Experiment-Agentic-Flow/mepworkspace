@@ -126,12 +126,6 @@ export default class PointGroupTool extends AnnotationTool {
   onKeyDown(event) {
       if (event.which === Constants.KEY_CODES.Enter) {
         this.endRun({ runEndedFromCanvas: true }); //need to notify the outside world to end the run
-      } else if (event.which === Constants.KEY_CODES.Escape && !ActiveCanvas.isUndoIsActive) {
-        if (this.objectsToSave.length > 1) {
-          this.undoInRun();
-        } else {
-          this.cancelRun(false);
-        }
       }
   }
 

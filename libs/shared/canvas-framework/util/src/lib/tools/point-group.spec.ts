@@ -454,28 +454,9 @@ describe('PointGroupTool', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(pointGroupTool, 'cancelRun');
       spyOn(pointGroupTool, 'endRun');
-      spyOn(pointGroupTool, 'undoInRun');
     });
 
-    it('should cancel run if key is escape', () => {
-      ActiveCanvas.isUndoIsActive = false;
-      pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(pointGroupTool.cancelRun).toHaveBeenCalledWith(false);
-      expect(pointGroupTool.undoInRun).not.toHaveBeenCalled();
-    });
-
-    it('should undo if key is escape and exist objects to save', () => {
-      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
-      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
-      ActiveCanvas.isUndoIsActive = false;
-
-      pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-
-      expect(pointGroupTool.undoInRun).toHaveBeenCalled();
-      expect(pointGroupTool.cancelRun).not.toHaveBeenCalled();
-    });
 
     it('should end run if key is enter', () => {
       pointGroupTool.onKeyDown({ which: Constants.KEY_CODES.Enter });
@@ -484,7 +465,6 @@ describe('PointGroupTool', () => {
 
     it('should do nothing for other keys', () => {
       pointGroupTool.onKeyDown({ which: 'unknown' });
-      expect(pointGroupTool.cancelRun).not.toHaveBeenCalled();
       expect(pointGroupTool.endRun).not.toHaveBeenCalled();
     });
   });
