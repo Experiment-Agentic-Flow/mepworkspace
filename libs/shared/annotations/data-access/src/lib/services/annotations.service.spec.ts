@@ -192,7 +192,7 @@ describe('AnnotationsService', () => {
       ];
 
       const expected = {
-        revisions: takeOffIdsByDrawingId,
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
         isVisible: false,
       };
 

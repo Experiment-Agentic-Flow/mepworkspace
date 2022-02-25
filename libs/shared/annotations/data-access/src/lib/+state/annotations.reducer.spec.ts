@@ -1,6 +1,6 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject, AnnotationGroupIdsByDrawingIds } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 
@@ -790,17 +790,28 @@ describe('Annotations Reducer', () => {
               { id: 'annotationId31', visible: false, hidden: true },
             ],
           },
+          {
+            id: 'groupId2',
+            drawingId: 'drawingId1',
+            estimateLineItemId: 'estimateLineItemId2',
+            annotations: [
+              { id: 'annotationId111', visible: true, hidden: false },
+              { id: 'annotationId211', visible: true, hidden: false },
+              { id: 'annotationId311', visible: false, hidden: true },
+            ],
+          },
         ],
         isCanvasRefreshEnabled: true,
       } as AnnotationsState;
     });
 
     it('should change visibility for updated annoations which are in the current drawing', () => {
-      const annotationGroupIdsByDrawingIds: AnnotationGroupIdsByDrawingIds = {
-        items: [{ drawingId: 'drawingId1', annotationGroupId: 'groupId1' }],
-      };
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId1', takeoffIds: ['estimateLineItemId1']}
+      ]
+              
       const payload = {
-        annotationGroupIdsByDrawingIds,
+        takeOffIdsByDrawingIds,
         isVisible: false,
       };
 
@@ -809,36 +820,44 @@ describe('Annotations Reducer', () => {
         expect(annotation.visible).toBe(false);
         expect(annotation.hidden).toBe(true);
       });
-      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
 
     it('should not change visibility for annoations which are in the current drawing if updated annoatations are in other drawing', () => {
-      const annotationGroupIdsByDrawingIds: AnnotationGroupIdsByDrawingIds = {
-        items: [{ drawingId: 'drawingId2', annotationGroupId: 'groupId1' }],
-      };
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId2', takeoffIds: ['estimateLineItemId1']}
+      ]
+
       const payload = {
-        annotationGroupIdsByDrawingIds,
+        takeOffIdsByDrawingIds,
         isVisible: false,
       };
 
       const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
     });
 
-    it('should not change visibility for annoations which are in the current drawing if updated annotations are in a group which cannot be found', () => {
-      const annotationGroupIdsByDrawingIds: AnnotationGroupIdsByDrawingIds = {
-        items: [{ drawingId: 'drawingId1', annotationGroupId: 'groupId3' }],
-      };
+    it('should not change visibility for annoations which are in the current drawing if updated annotations have diffrent takeoff', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId1', takeoffIds: ['estimateLineItemId3']}
+      ]
+
       const payload = {
-        annotationGroupIdsByDrawingIds,
+        takeOffIdsByDrawingIds,
         isVisible: false,
       };
 
       const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
     });
   });
 

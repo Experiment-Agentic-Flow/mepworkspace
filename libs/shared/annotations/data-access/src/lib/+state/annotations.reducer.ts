@@ -346,19 +346,22 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      action.annotationGroupIdsByDrawingIds.items.forEach((item) => {
+      action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing =
-        updatedGroups.some(group => group.drawingId === item.drawingId);
+        updatedGroups.some(group => group.drawingId === takeOffIdsByDrawingId.drawingId);
         if (annotationsVisibilityChangedForCurrentDrawing) {
-          const existingIndex = updatedGroups.findIndex((existingGroup) => item.annotationGroupId === existingGroup.id);
-          if (existingIndex > -1) {
-            const updatedGroup = _.cloneDeep(updatedGroups[existingIndex]);
-            updatedGroup.annotations.forEach((annotation) => {
-              annotation.visible = action.isVisible;
-              annotation.hidden = !action.isVisible;
+          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+            const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
+            updateAnnotationGroups.forEach((group) => {
+              const updatedGroup = _.cloneDeep(group);
+              updatedGroup.annotations.forEach((annotation) => {
+                annotation.visible = action.isVisible;
+                annotation.hidden = !action.isVisible;
+              });
+              const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
+              updatedGroups[existingIndex] = updatedGroup;
             });
-            updatedGroups[existingIndex] = updatedGroup;
-          }
+          })
         }
       });
       state = {
