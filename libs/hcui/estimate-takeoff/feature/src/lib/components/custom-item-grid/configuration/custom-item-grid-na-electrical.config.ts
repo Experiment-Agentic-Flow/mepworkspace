@@ -7,16 +7,16 @@ import { StateService } from '../../../application-services/state.service';
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CustomItemGridNaElectricalConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: CustomItemGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }
@@ -30,7 +30,9 @@ export class CustomItemGridNaElectricalConfig {
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
-      this.columnDefinitions.priceLaborUnit
+      this.columnDefinitions.priceLaborUnit,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
     ];
   }
 }
