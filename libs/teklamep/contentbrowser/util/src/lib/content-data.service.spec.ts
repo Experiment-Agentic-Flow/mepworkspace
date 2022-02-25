@@ -379,9 +379,24 @@ describe('ContentDataService', () => {
 
     const file: FileResponse = {
       itemCount: 1,
-      items: [],
+      items: [
+        {
+          identifier: 'id',
+          item: {
+            downloadUrl: 'trimbimUrl',
+            fileId: 'test',
+            filePath: 'test.trb',
+            md5: 'md51',
+            size: 1,
+          },
+        },
+      ],
       missingCount: 0,
       requestCount: 1,
+    };
+
+    const stabiContributors = {
+      files: [{ filedId: 'test', filePath: 'test.trb' }],
     };
 
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
@@ -389,11 +404,77 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
     spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
+    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
+
+    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
+
+    expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toBeUndefined();
+    expect(result.data[0].trimbimUrl).toEqual('trimbimUrl');
+    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
+    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('getPaginatedDataByFilters - No geometry', async () => {
+    const testData = {
+      items: [
+        {
+          id: 'test_1',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+        {
+          id: 'test_2',
+          contributors: [
+            {
+              provider: 'stabi',
+              files: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const file: FileResponse = {
+      itemCount: 1,
+      items: [
+        {
+          identifier: 'id',
+          item: {
+            downloadUrl: 'trimbimUrl',
+            fileId: 'test',
+            filePath: '',
+            md5: 'md51',
+            size: 1,
+          },
+        },
+      ],
+      missingCount: 0,
+      requestCount: 1,
+    };
+
+    const stabiContributors = {
+      files: [{ filedId: 'test', filePath: '' }],
+    };
+
+    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
+    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
+    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
+    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
+    spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
+    spyOn(service as any, 'getComponentContributors').and.returnValue(stabiContributors);
     spyOn(service, 'setImageAndTrimbim').and.callFake(() => {});
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toEqual('noGeometry');
+    expect(result.data[0].trimbimUrl).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -435,6 +516,7 @@ describe('ContentDataService', () => {
     expect(result.data.length).toEqual(2);
     expect(result.data[0].image).toBeUndefined();
     expect(result.data[0].trimbimUrl).toBeUndefined();
+    expect(result.data[0].displayText).toEqual('noGeometry');
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
@@ -491,6 +573,7 @@ describe('ContentDataService', () => {
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
+    expect(result.data[0].displayText).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
