@@ -39,10 +39,7 @@ export class PumpMapper extends DefaultMapper {
       ComponentPropertyPathConstants.diameter1DescriptionPath,
       true,
       true,
-      this.filterManager.dataService.getAllPropertyValues(
-        this.filterManager.filterProperties,
-        ComponentPropertyPathConstants.diameter1DescriptionPath
-      ),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
       diametersSortingFunction,
       this.getDiameterGroupName,
       this.getDiameterDisplayName
@@ -68,7 +65,7 @@ export class PumpMapper extends DefaultMapper {
       DetailProperties.specification,
       DetailProperties.articleNumber,
       DetailProperties.diameter,
-      DetailProperties.dischargeHead
+      DetailProperties.dischargeHead,
     ];
     return listMap;
   }
@@ -90,7 +87,7 @@ export class PumpMapper extends DefaultMapper {
       DetailProperties.dischargeHeadAtNominalFlowRate,
       DetailProperties.temperatureRange,
       DetailProperties.mdpAt,
-      DetailProperties.motorPower
+      DetailProperties.motorPower,
     ];
     return detailsMap;
   }
