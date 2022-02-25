@@ -91,6 +91,7 @@ export class AnnotationsFacade {
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
+  drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -210,7 +211,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  manuallyAlignDrawing(points: []){
+  manuallyAlignDrawing(points: Array<{key: string,value: number}>){
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
 }

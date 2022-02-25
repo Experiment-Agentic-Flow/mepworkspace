@@ -31,6 +31,7 @@ import {
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
+  manuallyAlignDrawingsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -53,6 +54,7 @@ export interface AnnotationsState {
     annotationGroupIds: string[],
     correlationId: string,
   }
+  currentDrawingCompareMatrix: any;
 }
 
 export const initialState: AnnotationsState = {
@@ -71,7 +73,8 @@ export const initialState: AnnotationsState = {
   annotationsSaved: {
     annotationGroupIds: [],
     correlationId: ''
-  }
+  },
+  currentDrawingCompareMatrix: null
 };
 
 export interface AnnotationsPartialState {
@@ -330,6 +333,23 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         ...state,
         multiPageRunProperties: null,
         isMultiPageRunPropertiesLoading: false,
+      };
+      break;
+    }
+    case manuallyAlignDrawingsSuccess.type:{
+
+      const [a,b,tx,c,d,ty] = action.matrix;
+      const matrix = {
+        a: a,
+        b: b,
+        c: c,
+        d: d,
+        tx:tx,
+        ty: ty
+      };
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: matrix
       };
       break;
     }

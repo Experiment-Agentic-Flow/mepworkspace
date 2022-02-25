@@ -600,13 +600,16 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  resetManualAlignment() {
+  resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+    //Remove any existing images or annotations before loading the drawing compare images
+    this.resetDrawingCompare();
+
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
       drawings,
       transformValues
