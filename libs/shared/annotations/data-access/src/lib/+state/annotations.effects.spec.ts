@@ -1196,6 +1196,29 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('includeInLengthChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectLengthById',
+        commandArgs: {
+          groupId: 'group1',
+          counted: true,
+          id: 'test-1',
+        },
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationId$ = of('test-1');
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.includeInLength(true) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.includeInLengthChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
+    });
+  });
+
   describe('annotationLayerChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);

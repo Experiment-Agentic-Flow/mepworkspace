@@ -45,8 +45,8 @@ export class CompareDrawingsListComponent implements OnInit {
   }
 
   onRowPrepared(e) {
-    if (e.rowType === 'data') {
-      if (!e.data?.scale || e.data?.hasAnnotations) {
+    if (e.rowType === 'data') {      
+      if (e.data?.hasAnnotations) {      
         e.rowElement.classList.add('disable-data-row');
       }
     }

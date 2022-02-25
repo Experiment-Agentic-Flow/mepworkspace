@@ -45,6 +45,7 @@ export interface IEnvironment {
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
   readonly estimateURI: string;
+  readonly extendedProjectsURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -153,6 +154,7 @@ export class IEnvironmentTest implements IEnvironment {
   estimateDataURI = null;
   estimateLineItemURI = null;
   estimateURI = null;
+  extendedProjectsURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
