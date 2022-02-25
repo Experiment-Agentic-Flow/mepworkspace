@@ -901,6 +901,14 @@ describe('ContentDataService', () => {
         id: 'test_5',
         contributors: [
           {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                diameter2: 'diameter2',
+              },
+            },
+          },
+          {
             provider: 'stabi2',
             data: {
               templateAttributes: {
@@ -929,10 +937,10 @@ describe('ContentDataService', () => {
 
     const result = await (service as any).getAllComponents(filters).toPromise();
 
-    expect(result.length).toEqual(4);
+    expect(result.length).toEqual(5);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledTimes(1);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
-    expect(ContentDataService.components.items).toEqual(testData.slice(0, 4));
+    expect(ContentDataService.components.items).toEqual(testData);
     expect(ContentDataService.components.filters).toEqual(filters);
     expect(ContentDataService.components.haveloaded).toBeTruthy();
   });

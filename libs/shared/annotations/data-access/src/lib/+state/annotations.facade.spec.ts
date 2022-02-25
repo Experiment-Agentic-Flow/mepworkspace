@@ -387,7 +387,7 @@ describe('AnnotationsFacade', () => {
           done();
         });
       }));
-      
+
       it(`should return counted length as null when no result is available`, (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -476,7 +476,7 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    describe('multipage-run', () => { 
+    describe('multipage-run', () => {
       it('should return its counted count and total count', (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -486,7 +486,7 @@ describe('AnnotationsFacade', () => {
           countDetail: {counted :10, totalCount: 20}
         } as MultiPageRunProperties
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationCount$.subscribe((result) => {
           expect(result).toEqual({ counted: 10, totalCount: 20 });
@@ -499,9 +499,9 @@ describe('AnnotationsFacade', () => {
         const group = {
           annotations: [],
         } as AnnotationGroup;
-        
+
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationCount$.subscribe((result) => {
           expect(result).toEqual(undefined);
@@ -537,7 +537,7 @@ describe('AnnotationsFacade', () => {
       });
     })
 
-    describe('multipage-run', () => { 
+    describe('multipage-run', () => {
       it('should return its segment count and total count', (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -547,7 +547,7 @@ describe('AnnotationsFacade', () => {
           segmentDetail: {counted :15, totalCount: 20}
         } as MultiPageRunProperties
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
           expect(result).toEqual({ countedSegments: 15, totalCount: 20 });
@@ -560,9 +560,9 @@ describe('AnnotationsFacade', () => {
         const group = {
           annotations: [],
         } as AnnotationGroup;
-        
+
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
           expect(result).toEqual({ countedSegments: undefined, totalCount: undefined });
@@ -672,6 +672,16 @@ describe('AnnotationsFacade', () => {
       facade.includeInCount(true);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
     })
+  });
+
+  describe('includeInLength', () => {
+    it('includeInLength should dispatch a includeInLength action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.includeInLength(true);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInLength(true));
+    });
   });
 
   describe('selectedAnnotationWorkspaceLabelChanged', () => {

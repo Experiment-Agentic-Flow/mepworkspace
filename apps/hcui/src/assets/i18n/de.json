@@ -543,7 +543,7 @@
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
@@ -673,6 +673,8 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "count": "Anzahl",
