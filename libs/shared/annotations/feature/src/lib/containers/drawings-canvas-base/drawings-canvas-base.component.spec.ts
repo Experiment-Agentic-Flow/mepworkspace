@@ -47,6 +47,8 @@ import { using } from 'jasmine-test-cases';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
+import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -78,7 +80,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   @Component({ selector: 'mep-canvas-toolbar', template: '' })
   class MockCanvasToolbarComponent {
-    @Input() tools: any[];
     @Input() activeDrawing: any[] = [];
     @Input() availableScales: any;
     @Input() selectedScale: any;
@@ -100,22 +101,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   }
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
-
-  @Component({ selector: 'mep-calbrate-drawing-pane', template: '' })
-  class MockMepCalibrateDrawingPaneComponent {
-    @Input() titleText: string;
-    @Input() messageText: string;
-    @Input() inputLabelText: string;
-    @Input() inputPlaceholderText: string;
-    @Input() cancelText: string;
-    @Input() submitText: string;
-    @Input() isInputRequired: boolean;
-    @Input() disableSubmit: boolean;
-    @Output() onCancel: EventEmitter<any> = new EventEmitter<any>();
-    @Output() onSubmit: EventEmitter<any> = new EventEmitter<any>();
-    @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
-  }
-
   @Component({ selector: 'mep-annotation-properties', template: '' })
   class MockAnnotationPropertiesComponent {
     @Input() isOpen;
@@ -356,7 +341,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         DrawingsCanvasBaseComponent,
         MockComponent(CanvasComponent),
         MockDrawingTabComponent,
-        MockCanvasToolbarComponent,
+        MockComponent(CanvasToolbarComponent),
         MockAnnotationPropertiesComponent,
         MockQuantityPopupComponent,
         MockDebugToolsPanelComponent,
@@ -369,6 +354,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
+        MockComponent(LinkTakeoffComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
         MockComponent(AnnotationMergeToastComponent),
@@ -912,7 +898,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onToolSelected', () => {
       beforeEach(() => {
-        spyOn(component, 'setActiveCommand');
+        spyOn(component, 'processCommand');
       });
 
       const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
@@ -920,7 +906,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         it(`should set given ${simpleCommandName} command as active`, () => {
           component.onToolSelected(toolsProvider[simpleCommandName]);
 
-          expect(component.setActiveCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
         })
       );
 
@@ -952,7 +938,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.onToolSelected(toolsProvider[toolCommandName]);
 
-          const command = (component.setActiveCommand as jasmine.Spy).calls.mostRecent().args[0];
+          const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
           expect(command.tool.style).toEqual({
             styleId: 'test-style-id',
             fill: 'pink',
@@ -967,25 +953,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    it('setActiveCommand should set the activeCommand', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-      const command = <any>{ id: '1234', executeImmediately: true };
+    describe('processCommand', () => {
+      let canvasComponent: CanvasComponent;
+      beforeEach(() => {
+        canvasComponent = fixture.debugElement.query(
+          By.directive(CanvasComponent)
+        ).componentInstance;
+        spyOnAllFunctions(canvasComponent);
+      });
 
-      component.setActiveCommand(command);
-      expect(addCanvasCommandSpy).toHaveBeenCalled();
-      expect(component.activeCommand).toEqual(command);
-    });
+      it('should process the command using canvas component', () => {
+        const command = <any>{ id: '1234', executeImmediately: true };
+        component.processCommand(command);
+        expect(canvasComponent.processCommand).toHaveBeenCalledWith(command);
+      });
 
-    it('setActiveCommand should do anything if command is null', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
-      const oldActiveCommand = <any>{ executeImmediately: true };
-      component.activeCommand = oldActiveCommand;
-
-      component.setActiveCommand(null);
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
-      expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
+      it('should do nothing if command is null', () => {
+        component.processCommand(null);
+        expect(canvasComponent.processCommand).not.toHaveBeenCalled();
+      });
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
@@ -1286,7 +1272,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onCalibrateInputChanged()', () => {
       it('should call setActiveCommand with knownValue', () => {
-        const commandSpy = spyOn(component, 'setActiveCommand');
+        const commandSpy = spyOn(component, 'processCommand');
         component.onCalibrateInputChanged(123);
         expect(commandSpy).toHaveBeenCalled();
       });
@@ -1967,7 +1953,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const expectedValue = "testObject";
       const elevation = 10;
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
-      const setSpy = spyOn(component, 'setActiveCommand');
+      const setSpy = spyOn(component, 'processCommand');
 
       component.setElevation(elevation);
 
@@ -2927,7 +2913,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
-      spyOn(component, "setActiveCommand");
+      spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       component.ngOnInit();
@@ -2936,7 +2922,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expected.tool["continuedRun"] = true;
       expected.tool['runInfo'] = <any>{ revisionId: 'some-id' };
 
-      expect(component.setActiveCommand).toHaveBeenCalledWith(expected);
+      expect(component.processCommand).toHaveBeenCalledWith(expected);
     });
 
     it('should not dispatch connectedLine tool when drawing changed and MultiPageRunInProgress is false', () => {
@@ -2946,12 +2932,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'some-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
-      spyOn(component, "setActiveCommand");
+      spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(component.setActiveCommand).not.toHaveBeenCalledWith();
+      expect(component.processCommand).not.toHaveBeenCalledWith();
     });
 
     it('should not dispatch connectedLine tool when drawing changed and MultiPageRunInProgress & it is same as previous drawing(as per runinfo)', () => {
@@ -2961,12 +2947,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
-      spyOn(component, "setActiveCommand");
+      spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(component.setActiveCommand).not.toHaveBeenCalled();
+      expect(component.processCommand).not.toHaveBeenCalled();
     });
 
     it('should not dispatch connectedLine tool  when scale is not available for drawing', () => {
@@ -2976,12 +2962,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOnProperty(component, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{ revisionId: 'drawing-id' });
       spyOnProperty(component, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
-      spyOn(component, "setActiveCommand");
+      spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(component.setActiveCommand).not.toHaveBeenCalled();
+      expect(component.processCommand).not.toHaveBeenCalled();
     });
 
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
@@ -3105,7 +3091,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const setActiveCommandSpy = spyOn(component, 'processCommand');
         const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
         component.activateAutoCountTool();
@@ -3114,7 +3100,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set secondarySearchArea property on auto count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const setActiveCommandSpy = spyOn(component, 'processCommand');
         const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
         const secondarySearchArea: SecondarySearchArea = {
@@ -3149,7 +3135,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onAutoCountToastCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
-        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const setActiveCommandSpy = spyOn(component, 'processCommand');
         const toolsService = TestBed.inject(ToolsService);
         const expectedValue = 'testObject';
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
@@ -4027,7 +4013,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
       const toolsService = TestBed.inject(ToolsService);
       spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
-      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      const setActiveCommandSpy = spyOn(component, 'processCommand');
 
       component.onShowRepeatSearch();
 
