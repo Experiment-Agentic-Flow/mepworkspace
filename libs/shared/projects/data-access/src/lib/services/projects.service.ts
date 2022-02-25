@@ -1,21 +1,13 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-
+import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-
 import { ProjectsConfig } from './../config/projectsConfig';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class ProjectsService implements OnDestroy {
-  isAlive = true;
-
-
-  constructor(
-    @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
-    private httpClient: HttpClient) {
-  }
+export class ProjectsService {
+  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.connectURI}/projects`);
@@ -51,9 +43,5 @@ export class ProjectsService implements OnDestroy {
 
   getUsersConnectLicenses() {
     return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
   }
 }
