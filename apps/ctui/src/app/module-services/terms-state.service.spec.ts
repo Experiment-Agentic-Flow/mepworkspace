@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TermsStateService } from './terms-state.service';
-import { of, EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { TermsStateService } from './terms-state.service';
 
 describe('TermsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     logout() {},
-    validAuthentication$: EMPTY
+    validAuthentication$: EMPTY,
   };
   const customerFacadeStub = <any>{
-    sku$: EMPTY
+    sku$: EMPTY,
   };
 
   beforeEach(() =>
@@ -19,13 +19,13 @@ describe('TermsStateService', () => {
         TermsStateService,
         {
           provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub
+          useFactory: () => mepAuthenticateFacadeStub,
         },
         {
           provide: CustomerFacade,
-          useFactory: () => customerFacadeStub
-        }
-      ]
+          useFactory: () => customerFacadeStub,
+        },
+      ],
     })
   );
 
@@ -36,7 +36,7 @@ describe('TermsStateService', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
-    subject.sku$.subscribe(result => emit.push(result));
+    subject.sku$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<string>'sku');
   });
@@ -57,7 +57,7 @@ describe('TermsStateService', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
-    subject.validAuthentication$.subscribe(result => emit.push(result));
+    subject.validAuthentication$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
