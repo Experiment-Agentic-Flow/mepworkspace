@@ -1,10 +1,9 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 describe('ProjectsService', () => {
-
     beforeEach(() =>{
         const config: ProjectsConfig = <any>{};
 
@@ -33,15 +32,6 @@ describe('ProjectsService', () => {
 
         const request = httpTestingController.expectOne('http://projects.service/projects');
         expect(request.request.method).toEqual('GET');
-    });
-
-
-    it('should set isAlive on false when ngOnDestroy is called', () => {
-        const projectsService: ProjectsService = TestBed.inject(ProjectsService);
-
-        projectsService.ngOnDestroy();
-
-        expect(projectsService.isAlive).toEqual(false);
     });
 
     describe('createProject', () => {
@@ -193,7 +183,7 @@ describe('ProjectsService', () => {
 
       const results = [];
       subject.getUsersForProject(expectedProjectId).subscribe(result => results.push(result));
-      
+
       const request = httpTestingController.expectOne(expectedURI);
       request.flush(users);
 
@@ -219,7 +209,7 @@ describe('ProjectsService', () => {
 
       const results = [];
       subject.getCurrentUserRoleForAllProjects().subscribe(result => results.push(result));
-      
+
       const request = httpTestingController.expectOne(expectedURI);
       request.flush(roles);
 
