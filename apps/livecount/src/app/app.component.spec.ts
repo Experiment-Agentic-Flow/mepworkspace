@@ -5,7 +5,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
