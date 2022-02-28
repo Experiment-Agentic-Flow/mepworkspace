@@ -61,11 +61,13 @@ describe('DefaultMapper', () => {
       (manager as any).filterProperties = testFilterProperties;
       spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
+      spyOn(manager.dataService, 'getAllComponents').and.callFake(() => {});
 
       mapper.createCategoryFilters();
 
       expect((mapper as any).createManufacturersFilter).toHaveBeenCalledTimes(args.createManufacturersFilterCallTimes);
       expect((mapper as any).createProductSeriesFilter).toHaveBeenCalledTimes(1);
+      expect(manager.dataService.getAllComponents).toHaveBeenCalledTimes(1);
     });
   });
 
