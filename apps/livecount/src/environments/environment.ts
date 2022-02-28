@@ -18,7 +18,7 @@ export const environment: IEnvironment = {
     return 'https://dev-portal.mepdevelopment.com/autocount';
     // return "http://localhost:60088";
   },
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations', //'http://localhost:47000/annotations',//
+  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   productSKUs: [
     // TODO: these are HCUI specific skus
