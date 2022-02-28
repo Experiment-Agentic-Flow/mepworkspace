@@ -1,13 +1,68 @@
-import { TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  MepAuthenticateFacade,
+  SessionToken
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
+  const navigationFacadeStub = {
+    menuType$: EMPTY,
+    isMenuTypeLoaded$: EMPTY,
+  };
+
+  let subject: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let router: Router;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [AppComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
+      declarations: [LayoutComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () =>
+            MockService(MepAuthenticateFacade, {
+              isLogRocketEnabled$: EMPTY,
+              sessionToken$: EMPTY,
+              logout() {
+                return true;
+              },
+            }),
+        },
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight() {},
+            }),
+        },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+      ],
     }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+    router = TestBed.inject(Router);
+    router.initialNavigation();
+
+    const linkElement = document.createElement('link');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
   });
 
   it('should create the app', () => {
@@ -16,16 +71,77 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'ctui'`, () => {
+  it(`should have as title 'CraftTable'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('ctui');
+    expect(app.title).toEqual('CraftTable');
   });
 
-  it('should render title', () => {
+  it('should call logout', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    app.logout();
+    expect(logoutSpy).toHaveBeenCalled();
+  });
+
+  it('should disable gainsight tracking when logging is disabled and sessionToken  is not set', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const aptrinsicService = TestBed.inject(AptrinsicService);
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Welcome to ctui!');
+
+    expect(initializeGainsightSpy).not.toHaveBeenCalled();
+  });
+  it('should disable gainsight tracking when logging is disabled and sessionToken  is set', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+    });
+
+    const aptrinsicService = TestBed.inject(AptrinsicService);
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).not.toHaveBeenCalled();
+  });
+
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+    });
+
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).toHaveBeenCalled();
+  });
+
+  it('it should set user settings after the translations are loaded', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.events$ = of(<any>{ type: 'translationLoadSuccess' });
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    fixture.detectChanges();
+
+    expect(navigationFacadeSpy).toHaveBeenCalled();
   });
 });

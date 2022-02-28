@@ -7,7 +7,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../environments/environment';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { map } from 'rxjs/operators';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
@@ -53,7 +53,7 @@ export class SharedDrawingsStateService extends StateService {
     this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
+    this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));

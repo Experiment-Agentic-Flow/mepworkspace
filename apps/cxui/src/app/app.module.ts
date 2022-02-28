@@ -23,13 +23,10 @@ import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
-  initialState as projectsInitialState,
   ProjectsConfig,
-  ProjectsEffects,
-  projectsReducer,
-  PROJECTS_FEATURE_KEY,
+  ProjectsService
 } from '@hcworkspace/shared/projects/data-access';
-import { CxuiProcurementProjectsDataAccessModule } from '@hcworkspace/cxui/procurement-projects/data-access';
+import { CxuiProcurementProjectsDataAccessModule, ProcurementProjectsService } from '@hcworkspace/cxui/procurement-projects/data-access';
 import { StateService as ProjectFeatureStateServiceInterface } from '@hcworkspace/cxui/procurement-projects/feature';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
@@ -103,6 +100,10 @@ import { ApierrorComponent } from './apierror/apierror.component';
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
+    },
+    {
+      provide: ProjectsService,
+      useExisting: ProcurementProjectsService,
     },
   ],
   imports: [

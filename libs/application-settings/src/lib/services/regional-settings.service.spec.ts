@@ -10,7 +10,7 @@ describe('RegionalSettingsService', () => {
   beforeEach(() => {
     const appSettingsstateServiceStub: AppSettingsStateService = <any>{
       createLuckinsCustomer: () => {},
-      selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
+      customerName$: of('name')
     };
 
     TestBed.configureTestingModule({
@@ -95,7 +95,7 @@ describe('RegionalSettingsService', () => {
 
   it('should include the created UK Luckins identifier when the region is UK', () => {
     const appSettingsStateService = TestBed.inject(AppSettingsStateService) as AppSettingsStateService;
-    appSettingsStateService.selectedCustomer$ = of(<any>{ accountName: '' });
+    appSettingsStateService.customerName$ = of('');
     appSettingsStateService.createLuckinsCustomer = jasmine
       .createSpy('createLuckinsCustomer')
       .withArgs(jasmine.any(String), 'UK')
