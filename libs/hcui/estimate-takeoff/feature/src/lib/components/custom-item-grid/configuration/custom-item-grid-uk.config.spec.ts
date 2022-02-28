@@ -15,6 +15,7 @@ describe('CustomItemGridUkConfig', () => {
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
+      splitPriceAndLaborUnitEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
@@ -48,6 +49,8 @@ describe('CustomItemGridUkConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
+      'priceUnit',
+      'laborUnit',
     ];
     const config = TestBed.inject(CustomItemGridUkConfig);
 
