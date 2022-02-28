@@ -2003,7 +2003,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: null,
             subJobId: undefined,
-            isoLength: null
+            totalIsoLength: null
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2326,7 +2326,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: undefined,
             subJobId: undefined,
-            isoLength: null
+            totalIsoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2434,7 +2434,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: undefined,
             subJobId: undefined,
-            isoLength: null
+            totalIsoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2498,7 +2498,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: undefined,
             subJobId: undefined,
-            isoLength: 100
+            totalIsoLength: 100
           },
           crudOperation: "delete",
           actionType: "merge"

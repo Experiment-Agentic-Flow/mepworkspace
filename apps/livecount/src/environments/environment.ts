@@ -18,7 +18,7 @@ export const environment: IEnvironment = {
     return 'https://dev-portal.mepdevelopment.com/autocount';
     // return "http://localhost:60088";
   },
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  annotationsURI: 'http://localhost:49791/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
