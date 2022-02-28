@@ -32,7 +32,7 @@ describe('DrawingGridColumnDefinition', () =>
 
   describe('configure custom item columns', () => {
     const cases = [
-      { propertyName: 'selection', expected: { type:'selection', headerCellTemplate: 'multiSelection', width: '7%' } },
+      { propertyName: 'selection', expected: { type:'selection', headerCellTemplate: 'multiSelection',cssClass: 'large-checkbox', width: '7%' } },
       { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' } },
       { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '20%' } },
       { propertyName: 'hasAnnotations', expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },

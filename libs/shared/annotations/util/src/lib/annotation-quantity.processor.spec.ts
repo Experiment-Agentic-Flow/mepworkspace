@@ -85,6 +85,16 @@ describe('AnnotationQuantityProcessor', () => {
       expect(result.countedLength).toEqual(1001);
     });
 
+    it('assign first segment length for isometric drawing', () => {
+      const annotations = [
+        { type: TYPE.line, length: 1, counted: true },
+        { type: TYPE.line, length: 10, counted: null, isIsometric: true, groupType : 'connectedLine' },
+       
+      ] as Annotation[];
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.countedLength).toEqual(10);
+    });
+
     it('should return 0 if annotations is not defined', () => {
       const result = annotationQuantityProcessor.getQuantities(undefined);
       expect(result).toEqual({

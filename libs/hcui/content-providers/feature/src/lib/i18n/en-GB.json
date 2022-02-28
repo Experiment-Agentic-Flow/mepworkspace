@@ -23,7 +23,9 @@
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labour (Hours)",
-    "priceLaborUnit": "Price / Labour Unit"
+    "priceLaborUnit": "Price / Labour Unit",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
   },
   "luckins": {
     "providerName": "Luckins",

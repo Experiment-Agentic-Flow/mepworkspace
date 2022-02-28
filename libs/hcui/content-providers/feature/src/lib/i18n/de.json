@@ -44,7 +44,9 @@
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit (Std)",
-    "priceLaborUnit": "Preis / Arbeitseinheit"
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   },
   "topaz": {
     "providerName": "Trade Service",

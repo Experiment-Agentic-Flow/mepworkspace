@@ -7,11 +7,16 @@ import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { MockService } from 'ng-mocks';
 
 describe('RectangleWorkspaceTool', () => {
   let subject: RectangleWorkspaceTool;
   let canvas: fabric.Canvas;
+  let utilities: Utilities;
   beforeEach(() => {
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     spyOn(Calculate, 'setRectangleDimensions');
 
     spyOn(ObjectFactory, 'buildRectangleWorkspace').and.callFake((options, top, left) =>
@@ -35,7 +40,7 @@ describe('RectangleWorkspaceTool', () => {
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
 
-    subject = new RectangleWorkspaceTool();
+    subject = new RectangleWorkspaceTool(utilities);
     const proto = Object.getPrototypeOf(subject);
     spyOn(proto, 'endWorkspaceRun');
     subject.initialize(canvas);

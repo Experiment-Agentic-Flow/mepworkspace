@@ -64,6 +64,9 @@ import {
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
+  SwapDrawings,
+  SwapDrawingsError,
+  SwapDrawingsSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
@@ -1271,6 +1274,40 @@ describe('DrawingsEffects', () => {
 
       expect(effects.getDrawingsWithAnnotations$).toBeObservable(
         hot('a', { a: new GetDrawingsWithAnnotationsError() })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('swapDrawings$', () => {
+    it('should call swapDrawings and dispatch SwapDrawingsSuccess() action when service result is valid', () => {
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      const swapDrawingsResult = [{id: "orig_123456"}, {id: "rev_123456"}];
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(
+        of(swapDrawingsResult)
+      );
+
+      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old") });
+
+      expect(effects.swapDrawings$).toBeObservable(
+        hot('a', { a: new SwapDrawingsSuccess(swapDrawingsResult) })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call swapDrawings() method and dispatch swapDrawingsError when the service errors', () => {
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(
+        throwError('swap drawing error')
+      );
+      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old") });
+   
+      expect(effects.swapDrawings$).toBeObservable(
+        hot('a', { a: new SwapDrawingsError() })
       );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
