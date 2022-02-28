@@ -103,7 +103,7 @@ describe('FavoriteListsComponent', () => {
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      customerId$: of('testId123'),
       isIndustryRequired$: of(true),
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all

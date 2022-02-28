@@ -12,6 +12,8 @@ export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
   licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
   license$ = this.store.select(licenseQuery.getLicense);
+  featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
+  flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
