@@ -173,11 +173,12 @@ describe('ContentBrowserShellComponent', () => {
   });
 
   it('ngOnInit', () => {
+    const trimbleIdMock = 'testId';
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('testId');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
 
     component.ngOnInit();
 
@@ -185,6 +186,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
+    expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
   });
 
   using
