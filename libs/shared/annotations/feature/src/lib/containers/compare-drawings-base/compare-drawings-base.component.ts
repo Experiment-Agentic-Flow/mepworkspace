@@ -12,7 +12,7 @@ import { takeWhile } from 'rxjs/operators';
   templateUrl: './compare-drawings-base.component.html',
   styleUrls: ['./compare-drawings-base.component.scss']
 })
-export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDestroy {
+export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   alive = true;
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
 
@@ -28,7 +28,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDes
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
   showAlignmentSuccessToast = true;
-  drawingCompareMode: DrawingCompareMode = null;
+  drawingCompareMode: DrawingCompareMode = null; 
 
   constructor(
     private canvasManager: CanvasManager,
@@ -52,14 +52,9 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDes
 
     this.annotationsFacade.manuallyAlignDrawing([]);
 
-
     this.annotationsFacade.drawingCompareMatrix$.pipe(takeWhile(() => this.alive)).subscribe((matrix) => {
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
     });
-  }
-
-  ngAfterViewInit() {
-   
   }
 
   onDeactivateDrawingCompareMode(): void {
@@ -68,6 +63,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDes
 
   onActivateManualAlignMode() {
     // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
+    this.resetManualAlignValues();
     this.isInManualAlignMode = true;
     this.manualAlignStep = ManualAlignStep.step1;
     this.drawingCompareMode = DrawingCompareMode.manual;
@@ -77,21 +73,7 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDes
   onManualAlignmentComplete() {
     this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
-  }
-
-  onCanvasResized() {
-    // If we started manual alignment from onActivateManualAlignMode()
-    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
-      this.manualAlignStep = ManualAlignStep.step1;
-      this.isManualAlignModeInitialized = true;
-      this.canvasManager.activateManualAlignmentMode();
-      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
-    }
-
-    // If we ended manual alignment using onManualAlignmentComplete()
-    if (!this.isInManualAlignMode && this.isManualAlignModeInitialized) {
-      // For now we fake the manual alignment results by resetting all values and canvas objects and starting over with our view of automatic alignment
-      this.canvasManager.endRun(false);
+    this.canvasManager.endRun(false);
       
       const points = [];
 
@@ -109,10 +91,16 @@ export class CompareDrawingsBaseComponent implements OnInit, AfterViewInit,OnDes
       points.push({key: "g",value: revisedDrawingCoordsPoint2.x});     
       points.push({key: "h",value: revisedDrawingCoordsPoint2.y});     
 
-      this.annotationsFacade.manuallyAlignDrawing(points);
+     this.annotationsFacade.manuallyAlignDrawing(points);
+  }
 
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, this.revisedImageTransformValues);
-      
+  onCanvasResized() {
+    // If we started manual alignment from onActivateManualAlignMode()
+    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
+      this.manualAlignStep = ManualAlignStep.step1;
+      this.isManualAlignModeInitialized = true;
+      this.canvasManager.activateManualAlignmentMode();
+      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     }
   }
 
