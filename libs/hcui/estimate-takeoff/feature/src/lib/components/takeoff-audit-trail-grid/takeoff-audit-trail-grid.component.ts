@@ -341,7 +341,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isQuantityColumnEnabled$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isQuantityColumnEnabled) => {
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isLengthCountAssembliesEnabled);
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
         if (!isQuantityColumnEnabled) {
           this.mepGrid?.dxGrid?.instance.columnOption('quantityCountLength', 'showInColumnChooser', false);
           this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', false);

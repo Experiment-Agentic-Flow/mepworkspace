@@ -78,7 +78,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.priceUnit.visible = enabled;
       this.laborUnit.visible = enabled;
     });
-    this.stateService.isQuantityColumnEnabled
+    this.stateService.isQuantityColumnEnabled$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isQuantityColumnEnabled) => {
         if (isQuantityColumnEnabled) {

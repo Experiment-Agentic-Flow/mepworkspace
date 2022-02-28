@@ -423,7 +423,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   describe('quantity', () => {
     it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(false);
+      stateService.isQuantityColumnEnabled$ = of(false);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
@@ -433,7 +433,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.isQuantityColumnEnabled$ = of(true);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
