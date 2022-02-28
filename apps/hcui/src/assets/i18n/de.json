@@ -113,6 +113,8 @@
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
       "pricePer2": "Arbeitseinheit",
+      "priceQuantity": "Preis Einheit",
+      "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
@@ -263,6 +265,10 @@
       "contacts": "Kontakte",
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
+    },
+    "sendProcurement": {
+      "sendToProcurement": "Senden an Supplier Xchange",
+      "sendToProcurementDisabled": "Zum Senden an Supplier Xchange müssen keine Artikel ausgewählt werden, da alle Artikel gesendet werden"
     },
     "pricing": {
       "getPrice": "Preise erhalten",
@@ -539,7 +545,7 @@
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
-  "sharedAnnotationsDataAccess":{
+  "sharedAnnotationsDataAccess": {
     "split": {
       "success": "Anmerkung wurde erfolgreich aufgeteilt",
       "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
@@ -669,6 +675,8 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "noData": "Keine Daten",
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "count": "Anzahl",
@@ -852,7 +860,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
-      "searchResults": "Suchergebnisse"
+      "searchResults": "Suchergebnisse",
+      "activateCrosshair": "Fadenkreuz anzeigen",
+      "deactivateCrosshair": "Fadenkreuz ausblenden"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",

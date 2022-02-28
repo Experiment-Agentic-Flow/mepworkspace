@@ -113,6 +113,8 @@
       "pricePer": "Price / Labor Unit",
       "pricePer1": "Price",
       "pricePer2": "Labor Unit",
+      "priceQuantity": "Price Unit",
+      "laborQuantity": "Labor Unit",
       "priceUpdateSuccessMessage": "Prices have been updated",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
@@ -263,6 +265,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Quote request sent",
       "quoteRequestFailedMessage": "Failed to send quote request"
+    },
+    "sendProcurement": {
+      "sendToProcurement": "Send To Supplier Xchange",
+      "sendToProcurementDisabled": "To send to Supplier Xchange, no items must be selected"
     },
     "pricing": {
       "getPrice": "Get Prices",
@@ -672,6 +678,8 @@
       "noDataText": "There are no items to display.",
       "count": "Count",
       "length": "Length",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labor Unit",
       "options": {
         "reset": "Reset",
         "contains": "Contains",
@@ -852,7 +860,9 @@
       "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
-      "searchResults": "Search Results"
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

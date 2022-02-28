@@ -48,6 +48,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
+  @Input() isQuantityReadOnly: boolean;
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;

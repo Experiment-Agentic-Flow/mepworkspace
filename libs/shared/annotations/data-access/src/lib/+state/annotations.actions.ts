@@ -156,6 +156,11 @@ export const includeInCount = createAction(
   (counted: boolean) => ({ counted })
   );
 
+export const includeInLength = createAction(
+  '[Annotations] Include In Length',
+  (counted: boolean) => ({ counted })
+  );
+
 export const annotationWorkspaceLabelChanged = createAction(
   '[Annotations] Workspace label Changed',
   (label: string) => ({ label })
@@ -260,6 +265,7 @@ const allAnnotationActions = union({
   setSelectedAnnotationIds,
   clearSelectedAnnotationIds,
   includeInCount,
+  includeInLength,
   annotationNoteTextChanged,
   annotationPointTextChanged,
   annotationWorkspaceLabelChanged,

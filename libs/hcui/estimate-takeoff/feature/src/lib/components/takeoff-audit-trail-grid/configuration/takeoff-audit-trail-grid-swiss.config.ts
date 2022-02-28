@@ -41,6 +41,8 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
       this.columnDefinitions.origin,
