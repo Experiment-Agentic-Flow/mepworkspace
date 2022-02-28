@@ -113,6 +113,8 @@
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
+      "priceQuantity": "Unité de prix",
+      "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
@@ -263,6 +265,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Demande d'offre envoyée",
       "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
+    },
+    "sendProcurement": {
+      "sendToProcurement": "Envoyer à Supplier Xchange",
+      "sendToProcurementDisabled": "Pour envoyer à Supplier Xchange, aucun article ne doit être sélectionné car tous les articles sont envoyés"
     },
     "pricing": {
       "getPrice": "Obtenir des prix",
@@ -668,6 +674,8 @@
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "noData": "Pas de données",
       "noDataText": "Il n'y a pas d'articles à afficher.",
       "count": "Compte",
@@ -852,7 +860,9 @@
       "autoCount": "[Auto Count]",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
-      "searchResults": "Résultats de recherche"
+      "searchResults": "Résultats de recherche",
+      "activateCrosshair": "Afficher les pointeurs",
+      "deactivateCrosshair": "Masquer les pointeurs"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

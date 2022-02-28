@@ -62,6 +62,14 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
+    this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.tools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleCrosshair) {
+          tool.state = value;
+        }
+      });
+    });
+
     this.activeCanvasService.pointText$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.togglePointText) {

@@ -6,6 +6,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../..';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -33,7 +35,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -68,6 +72,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.manualAlignStep = ManualAlignStep.step1;
     this.drawingCompareMode = DrawingCompareMode.manual;
     this.showAlignmentSuccessToast = false;
+  }
+
+  onCopyAllAnnotations() {   
+    //Append _OLD to original drawing name
+    const originalDrawingNewName = `${this.drawingCompareConfig.originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
+    this.stateService.swapDrawings(this.drawingCompareConfig.originalDrawing.id,this.drawingCompareConfig.revisedDrawing.id, originalDrawingNewName);
   }
 
   onManualAlignmentComplete() {

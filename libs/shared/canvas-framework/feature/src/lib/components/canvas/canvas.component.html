@@ -1,4 +1,4 @@
-<div #canvasContainer id="canvasContainer" (onResize)="handleResize()">
+<div #canvasContainer id="canvasContainer" (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
   <div id="background-canvas-container" style="position: absolute; left: 0px; top: 0px">
     <canvas id="backgroundCanvas"></canvas>
   </div>
@@ -8,6 +8,11 @@
   <div id="foreground-canvas-container" style="position: absolute; left: 0px; top: 0px" [hidden]="!foregroundCanvasVisible">
     <canvas id="foregroundCanvas"></canvas>
   </div>
+</div>
+
+<div id="cross-hair" *ngIf="isCrosshairEnabled">
+  <div id="crosshair-h" class="hair" [style.top]="crosshairTop"></div>
+  <div id="crosshair-v" class="hair" [style.left]="crosshairLeft"></div>
 </div>
 
 <mep-canvas-context-menu

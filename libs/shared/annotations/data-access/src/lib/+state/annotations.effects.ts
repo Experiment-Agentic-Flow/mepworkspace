@@ -411,6 +411,21 @@ export class AnnotationsEffects {
     })
   ));
 
+  includeInLengthChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.includeInLength),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        id: selectedAnnotationId,
+        counted: action.counted
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
   annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationLayerChanged),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),

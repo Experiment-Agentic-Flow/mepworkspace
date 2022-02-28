@@ -92,6 +92,7 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
   drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
+  selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -186,6 +187,10 @@ export class AnnotationsFacade {
 
   includeInCount(counted: boolean) {
     this.store.dispatch(AnnotationActions.includeInCount(counted));
+  }
+
+  includeInLength(counted: boolean) {
+    this.store.dispatch(AnnotationActions.includeInLength(counted));
   }
 
   selectedAnnotationNoteTextChanged(text: string) {
