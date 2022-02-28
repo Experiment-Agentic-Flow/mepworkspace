@@ -39,7 +39,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.base'),
-    dataField: 'base',
+    dataField: 'measureType',
     width: '12%',
   });
 
@@ -72,7 +72,7 @@ export class AssemblyLengthCountItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('takeoffUi.assemblyDetails.howOften'),
-    dataField: 'howOften',
+    dataField: 'frequency',
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [

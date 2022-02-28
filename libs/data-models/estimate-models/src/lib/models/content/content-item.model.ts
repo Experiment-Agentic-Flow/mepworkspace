@@ -6,6 +6,7 @@ export interface ContentItem {
   catalog: Catalog;
   catalogNumber: string;
   children?: ContentItem[];
+  frequency?: number;
   itemDescription: string;
   itemId: string;
   itemType?: string;
@@ -19,6 +20,4 @@ export interface ContentItem {
   availableSizes?: ContentItemSize[];
   unitPrice: number;
   quantity?: number;
-  howOften?: number;
-  base?: ItemMeasureType;
 }

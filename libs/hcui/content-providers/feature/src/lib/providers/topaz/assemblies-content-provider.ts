@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
@@ -11,6 +12,7 @@ import { of } from 'rxjs';
 import * as _ from 'lodash';
 import {
   AssemblyComponent,
+  LengthCountAssemblyComponent,
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
@@ -18,12 +20,14 @@ import {
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = 'assemblies';
   contentSearchConfig: ContentSearchProviderConfig;
+  isLengthCountAssembliesEnabled: boolean;
 
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
     private translocoService: TranslocoService
   ) {
+
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
@@ -46,33 +50,41 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(assemblyId: string) {
-    return of(
-      this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId)
-    ).pipe(
-      switchMap((assembly) =>
-        assembly ? of(_.cloneDeep(assembly)) : this.assemblySearchService.searchAssembly(assemblyId)
-      ),
-      map((assembly) => {
-        const item: ContentItem = {
-          itemId: assembly.assemblyId,
-          itemDescription: assembly.name,
-          catalogNumber: undefined,
-          children: this.mapAssemblyComponentToContentItem(assembly.components),
-          laborHours: undefined,
-          manufacturerName: undefined,
-          measureType: ItemMeasureType.Count,
-          priceLaborUnit: 0,
-          priceLaborUnitMeasure: '',
-          size: undefined,
-          unitPrice: undefined,
-          catalog: Catalog.Assemblies,
-        };
-        return item;
-      })
-    );
+      return of([
+        this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+        this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)]
+      ).pipe(
+        switchMap((assembly) => {
+          if(assembly[0]) {
+            return of(_.cloneDeep(assembly));
+          } else if(assembly[1]) {
+            return of(_.cloneDeep(assembly[1]))
+          }
+          return this.assemblySearchService.searchAssembly(assemblyId);
+        }
+        ),
+        map((assembly) => {
+          const item: ContentItem = {
+            //assemblyType optional;
+            itemId: assembly.assemblyId,
+            itemDescription: assembly.name,
+            catalogNumber: undefined,
+            children: this.mapAssemblyComponentToContentItem(assembly.components),
+            laborHours: undefined,
+            manufacturerName: undefined,
+            measureType: ItemMeasureType.Count, //it has to be changed right?
+            priceLaborUnit: 0,
+            priceLaborUnitMeasure: '',
+            size: undefined,
+            unitPrice: undefined,
+            catalog: Catalog.Assemblies,
+          };
+          return item;
+        })
+      );
   }
 
-  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[]): ContentItem[] {
+  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]): ContentItem[] {
     const mappedItems = assemblyComponents.map(
       (component) =>
         <ContentItem>{
@@ -84,14 +96,13 @@ export class AssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: component.measureType,
+          measureType: component.measureType ?? component.calculationType,
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
           unitPrice: component.traser?.column3Price || 0,
           laborHours: component.accubid?.labor || 0,
           catalog: Catalog.Assemblies,
-          howOften: component.frequency,
-          base: component.calculationType
+          frequency: component.frequency
         }
     );
     return mappedItems;
