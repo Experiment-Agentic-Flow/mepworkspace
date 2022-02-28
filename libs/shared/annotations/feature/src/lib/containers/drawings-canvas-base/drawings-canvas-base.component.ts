@@ -49,6 +49,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
+import Utilities from 'libs/shared/canvas-framework/util/src/lib/core/utilities';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -509,6 +510,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
+
+    this.annotationsFacade.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups)=> {
+      const annotations: Annotation[] = [];
+      annotationGroups.forEach((annotationGroup) => {
+        annotations.push(...annotationGroup.annotations);
+      });
+      Utilities.setAnnotations(annotations);
+    })
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(

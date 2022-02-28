@@ -21,11 +21,14 @@ import Selector from './selector';
 import Calculate from './calculate';
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export default class Utilities {
+  private static annotations: Annotation[];
+
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -210,18 +213,27 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  static setAnnotations(annotations: Annotation[]) {
+    this.annotations = annotations;
+  }
+
   static showAnnotations() {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
+    const annotations = this.annotations.filter((annotation) => annotation.visible);
+    if (annotations.length > 0) {
+      const objects = ActiveCanvas.canvas.getObjects() as any[];
+      annotations.forEach((annotation) => {
+        const object = objects.find((item) => item.id === annotation.id);
+        if (object) {
+          object.set({ visible: true, hidden: false });
 
-    objects.forEach((object) => {
-      object.set({ visible: true, hidden: false });
+          if (object.decorations) {
+            object.showDecorations(true);
+          }
+        }
+      });
 
-      if (object.decorations) {
-        object.showDecorations(true);
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.canvas.requestRenderAll();
+    }
   }
 
   /**
