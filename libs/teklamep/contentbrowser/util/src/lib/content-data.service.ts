@@ -13,7 +13,7 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { from, Observable, of } from 'rxjs';
+import { from, Observable, Subject } from 'rxjs';
 import { first, map } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName } from './util-data';
 
@@ -24,6 +24,7 @@ export class ContentDataService {
     filters: undefined,
     haveloaded: false,
   };
+  private readonly componentsSubject = new Subject<any[]>();
   readonly discipline = 'Discipline';
   readonly disciplineId = 'discipline_id';
   readonly manufacturer = 'Manufacturer';
@@ -277,8 +278,8 @@ export class ContentDataService {
    * Get all values of the specified property
    * @param filters
    */
-  getAllPropertyValues(filters: FilterProperties, propertyPath: PropertyPath): Observable<any> {
-    return this.getAllComponents(filters).pipe(
+  getAllPropertyValues(propertyPath: PropertyPath): Observable<any> {
+    return this.componentsSubject.pipe(
       map((result) =>
         result
           .filter((item) => this.getProperty(item, propertyPath) !== '-')
@@ -301,24 +302,22 @@ export class ContentDataService {
     return source.contributors.find((contributor) => contributor.provider === contributorName);
   }
 
-  private getAllComponents(filters: FilterProperties): Observable<any> {
+  getAllComponents(filters: FilterProperties): void {
     if (
       ContentDataService.components.items &&
       this.areFilterPropertiesEqual(filters, ContentDataService.components.filters)
     ) {
       ContentDataService.components.haveloaded = true;
-      return of(ContentDataService.components.items);
+      this.componentsSubject.next(ContentDataService.components.items);
+      return;
     }
     const bodyFilters = this.createViewFilters(filters);
-    return this.contentService.getAllComponents(bodyFilters).pipe(
-      map((results) => {
-        results = results.filter((item) => !!this.getComponentContributors(item, stabiContributorName));
-        ContentDataService.components.filters = filters;
-        ContentDataService.components.items = results;
-        ContentDataService.components.haveloaded = true;
-        return results;
-      })
-    );
+    this.contentService.getAllComponents(bodyFilters).subscribe((results) => {
+      ContentDataService.components.filters = filters;
+      ContentDataService.components.items = results;
+      ContentDataService.components.haveloaded = true;
+      this.componentsSubject.next(results);
+    });
   }
 
   private async getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Promise<any> {
@@ -454,7 +453,6 @@ export class ContentDataService {
                 (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
-                this.getComponentContributors(item, stabiContributorName) &&
                 filterProperties.additionalFilters.every((additionalFilter) =>
                   additionalFilter.hasValue()
                     ? Array.isArray(additionalFilter.value)
