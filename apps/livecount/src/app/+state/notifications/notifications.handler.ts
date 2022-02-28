@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
@@ -152,6 +152,7 @@ export class NotificationsHandler {
       )
       .subscribe((layer) => {
         this.setActiveLayer(layer);
+        this.trySetStyleOnLayerByName(layer);
       });
 
     this.layersFacade.createLayer(layerName, null);
@@ -163,5 +164,24 @@ export class NotificationsHandler {
     if (layer.metadata?.styleReferenceId) {
       this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
+  }
+
+  private trySetStyleOnLayerByName(layer: LayerNode) {
+    this.stylesFacade.styles$
+      .pipe(
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
+        take(1)
+      )
+      .subscribe((style) => {
+        if (style) {
+          this.updateLayerStyle(layer, style);
+          this.stylesFacade.setActiveStyle(style.id);
+        }
+      });
+  }
+
+  private updateLayerStyle(layer: LayerNode, style: Style): void {
+    layer.metadata = { styleReferenceId: style.id };
+    this.layersFacade.editLayer(layer.nodeName, style.id);
   }
 }
