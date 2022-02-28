@@ -185,7 +185,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
       selectedCustomItem.measureType === ItemMeasureType.Count
         ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.count')
         : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.length'),
-    selectedCustomItem.howOften = 1;
+    selectedCustomItem.assemblyItemFrequency = 1;
     this.estimateTakeoffFacade.addAssemblyItem(selectedCustomItem);
     this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);
