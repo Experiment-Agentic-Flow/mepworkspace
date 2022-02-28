@@ -66,7 +66,7 @@ export class SharedAnnotationStateService extends StateService {
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
-  
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
@@ -137,6 +137,7 @@ export class SharedAnnotationStateService extends StateService {
           transparency: style.transparency,
           pointText: style.pointText,
           opacity: style.opacity,
+          symbolPointId: style.symbolPointId
         };
       })
     );
@@ -159,7 +160,7 @@ export class SharedAnnotationStateService extends StateService {
   public canDeleteLinkedAnnotations() {
     return false;
   }
-  
+
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
