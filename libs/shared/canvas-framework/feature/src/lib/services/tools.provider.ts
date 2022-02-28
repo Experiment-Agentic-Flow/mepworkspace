@@ -489,6 +489,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
+      invisible: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       tool: {
         name: TOOLS.autoCount,
@@ -500,6 +501,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
+      hotkey: KEY_BINDING_ACTION.search
     };
   }
 
@@ -610,6 +612,7 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.uncount,
     };
   }
+  
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

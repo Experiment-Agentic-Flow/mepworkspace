@@ -2895,4 +2895,5 @@ describe('CanvasManager', () => {
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
   });
+
 });

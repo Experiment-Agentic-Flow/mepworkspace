@@ -80,7 +80,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
-
   @Component({ selector: 'mep-annotation-properties', template: '' })
   class MockAnnotationPropertiesComponent {
     @Input() isOpen;
