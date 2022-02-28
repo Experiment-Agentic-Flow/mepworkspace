@@ -27,6 +27,9 @@ import { ValveMapper } from './categories/valve-mapper';
 import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { CbSliderFilter } from '../models/content-browser-filters';
+import { FloorFCUMapper } from './categories/floorFCU-mapper';
+import { RadiatorMapper } from './categories/radiator-mapper';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -136,6 +139,7 @@ describe('DetailsComponent', () => {
       spyOn(component as any, 'setError').and.callFake(() => {});
       spyOn(component as any, 'setFilterProperties').and.callFake(() => {});
       spyOn(component as any, 'initializeFilters').and.callFake(() => {});
+      spyOn(component as any, 'setViewCreationEmitter').and.callFake(() => {});
       spyOn(contentBrowserFacade.editEntity$, 'pipe').and.callThrough();
       spyOn(service, 'getComponentFiles').and.returnValue(of(fileObject));
       spyOn(service, 'setImageAndTrimbim');
@@ -149,6 +153,7 @@ describe('DetailsComponent', () => {
       expect((component as any).setError).toHaveBeenCalledTimes(1);
       expect((component as any).setFilterProperties).toHaveBeenCalledTimes(1);
       expect((component as any).initializeFilters).toHaveBeenCalledTimes(1);
+      expect((component as any).setViewCreationEmitter).toHaveBeenCalledTimes(1);
       expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(2);
       expect(service.getComponentFiles).toHaveBeenCalledTimes(args.getFilesCallTimes);
       expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(args.getFilesCallTimes);
@@ -170,6 +175,24 @@ describe('DetailsComponent', () => {
     expect((component as any).createCategoryMapper).toHaveBeenCalledTimes(1);
     expect(valveMapper.createCategoryFilters).toHaveBeenCalledTimes(1);
     expect(facadeSpy).toHaveBeenCalledWith(testFilters);
+  });
+
+  [
+    { viewCreatedState: true, expectedState: true },
+    { viewCreatedState: false, expectedState: false },
+  ].forEach((args) => {
+    it('setViewCreationEmitter', () => {
+      spyOn(component, 'disableUiInteractions');
+      store.setState({
+        ...mockedState,
+        Entity: {
+          ...mockedState.Entity,
+          isViewCreated: args.viewCreatedState,
+        },
+      });
+      (component as any).setViewCreationEmitter();
+      expect(component.viewCreationEmitter.isStopped).toEqual(args.expectedState);
+    });
   });
 
   using
@@ -200,6 +223,14 @@ describe('DetailsComponent', () => {
     {
       productType: 'Double Pump',
       class: PumpMapper,
+    },
+    {
+      productType: 'Floor FCU',
+      class: FloorFCUMapper,
+    },
+    {
+      productType: 'Radiator',
+      class: RadiatorMapper,
     },
     {
       productType: 'Unknown',
@@ -255,12 +286,36 @@ describe('DetailsComponent', () => {
       ]
     )
     .it('loadCallback', async (data, expectedResult) => {
+      component.viewCreationEmitter.complete();
       component.firstTimeEdit = false;
       component.filterProperties = mockedFilterProperties;
       spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
       const result = await component.loadCallback();
       expect(result).toEqual(expectedResult);
     });
+
+  it('loadCallback with viewCreationEmitter', async () => {
+    const data = {
+      data: [
+        EntityListMocks.parsedValve,
+        EntityListMocks.parsedValve,
+        EntityListMocks.parsedValve,
+        EntityListMocks.parsedValve,
+      ],
+      usedFilters: undefined,
+    };
+    const expectedResult = {
+      entitiesResulted: null,
+      isNextPage: true,
+    };
+    component.firstTimeEdit = false;
+    component.filterProperties = mockedFilterProperties;
+    spyOn(component.viewCreationEmitter, 'toPromise').and.returnValue(Promise.resolve());
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
+    const result = await component.loadCallback();
+    expect(result).toEqual(expectedResult);
+    expect(component.viewCreationEmitter.toPromise).toHaveBeenCalledTimes(1);
+  });
 
   [
     {
@@ -310,6 +365,7 @@ describe('DetailsComponent', () => {
     },
   ].forEach((args) => {
     it('loadCallback with editProduct', async () => {
+      component.viewCreationEmitter.complete();
       component.pageSize = args.pagesize;
       component.firstTimeEdit = true;
       component.editProduct = args.editEntity;
@@ -327,6 +383,7 @@ describe('DetailsComponent', () => {
   });
 
   it('loadCallBack Get data error', async () => {
+    component.viewCreationEmitter.complete();
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.reject('error'));
     spyOn((component as any).contentBrowserFacade, 'displayError');
     const result = await component.loadCallback();
@@ -335,6 +392,7 @@ describe('DetailsComponent', () => {
   });
 
   it('loadCallBack No data warning', async () => {
+    component.viewCreationEmitter.complete();
     spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve({ data: [] }));
     spyOn((component as any).contentBrowserFacade, 'displayWarning');
     const result = await component.loadCallback();
@@ -485,7 +543,7 @@ describe('DetailsComponent', () => {
     component.filterManager = filterManager;
     const event = {
       selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
-      filter: dataSourceMock[2],
+      filter: new CbSliderFilter("TEST", ComponentPropertyPathConstants.diameter1DescriptionPath),
     };
     component.filterProperties = {
       ...mockedFilterProperties,

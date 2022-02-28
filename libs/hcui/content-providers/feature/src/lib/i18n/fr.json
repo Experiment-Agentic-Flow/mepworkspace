@@ -23,7 +23,9 @@
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix"
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
   },
   "luckins": {
     "providerName": "Luckins",

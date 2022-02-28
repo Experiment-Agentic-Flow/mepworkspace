@@ -1,12 +1,16 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { map, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
+import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 
@@ -15,10 +19,13 @@ import { NotificationMessage } from './models/notification-message';
 })
 export class NotificationsHandler {
   constructor(
-    private annotationsFacade: AnnotationsFacade,
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private stylesFacade: StylesFacade,
+    private router: Router,
     private toolsProvider: ToolsProvider
   ) {}
 
@@ -26,7 +33,25 @@ export class NotificationsHandler {
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
-        this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+
+        this.activeCanvasService.initializedCanvasManager$
+          .pipe(
+            filter((data) => data),
+            take(1)
+          )
+          .subscribe(() => {
+            try {
+              this.drawingsFacade.selectDrawing(drawingId);
+              this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+            } catch (error) {
+              console.error(error);
+            }
+          });
+
+        if (!this.isGraphicalTakeoffActiveRoute()) {
+          this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
+        }
+
         break;
       }
       case NOTIFICATION_COMMANDS.updateJob: {
@@ -41,13 +66,20 @@ export class NotificationsHandler {
     }
   }
 
+  private isGraphicalTakeoffActiveRoute(): boolean {
+    return this.router.isActive(this.router.parseUrl(ROUTE_PATHS.GRAPHICAL_TAKEOFF), {
+      paths: 'exact',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    });
+  }
+
   private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
-    this.setActiveLayer(layerName);
+    this.setOrCreateActiveLayer(layerName);
 
     const tool = this.getToolByTakeoffMode(takeoffMode);
-    tool.tool.takeoffId = takeoffId;
-
-    this.annotationsFacade.setActiveCanvasCommand(tool);
+    this.canvasManager.setTakeoffTool(tool, takeoffId);
   }
 
   private getToolByTakeoffMode(takeoffMode) {
@@ -94,22 +126,42 @@ export class NotificationsHandler {
     });
   }
 
-  private setActiveLayer(layerName: string) {
+  private setOrCreateActiveLayer(layerName: string) {
     if (layerName) {
       this.layersFacade.layers$
         .pipe(
-          map((layers) => layers.find((l) => l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+          map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
           take(1)
         )
         .subscribe((layer) => {
           if (layer) {
-            this.layersFacade.setActiveLayer(layer.id);
-
-            if (layer.metadata?.styleReferenceId) {
-              this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
-            }
+            this.setActiveLayer(layer);
+          } else {
+            this.createLayer(layerName);
           }
         });
+    }
+  }
+
+  private createLayer(layerName: string) {
+    this.layersFacade.layers$
+      .pipe(
+        map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+        filter((data) => Boolean(data)),
+        take(1)
+      )
+      .subscribe((layer) => {
+        this.setActiveLayer(layer);
+      });
+
+    this.layersFacade.createLayer(layerName, null);
+  }
+
+  private setActiveLayer(layer: LayerNode) {
+    this.layersFacade.setActiveLayer(layer.id);
+
+    if (layer.metadata?.styleReferenceId) {
+      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 }

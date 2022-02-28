@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedLayerStateService } from './shared-layer-state.service';
 import { of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 

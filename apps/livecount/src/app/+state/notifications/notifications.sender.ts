@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -14,6 +15,7 @@ export class NotificationsSender implements OnDestroy {
   private unsubscribe = new Subject();
 
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade
@@ -41,6 +43,13 @@ export class NotificationsSender implements OnDestroy {
         actionParams: { drawingId },
       });
     });
+
+    this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      sendMessageCallback({
+        action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        actionParams: {},
+      });
+    });
   }
 
   private getTakeoffData(groupIds: string[]) {
@@ -52,6 +61,13 @@ export class NotificationsSender implements OnDestroy {
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;
+        }
+
+        const nextTakeoffId = this.activeCanvasService.nextTakeoff?.takeoffId;
+        // only clear next takeoff if it is the one being saved because
+        // other takeoffs may be modified during linking with estimating
+        if (takeoffIds.includes(nextTakeoffId)) {
+          this.activeCanvasService.clearNextTakeoff();
         }
 
         const uom = activeDrawingScale.drawingUoM.abbreviation;
