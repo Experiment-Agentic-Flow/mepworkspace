@@ -20,13 +20,15 @@ namespace hcui_e2e.Features.Projects
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [Xunit.TraitAttribute("Category", "Projects")]
+    [Xunit.TraitAttribute("Category", "Smoke")]
     public partial class CreateProjectFeatureFeature : object, Xunit.IClassFixture<CreateProjectFeatureFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "Projects"};
+                "Projects",
+                "Smoke"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
@@ -42,8 +44,9 @@ namespace hcui_e2e.Features.Projects
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Projects", "Create ProjectFeature", null, ProgrammingLanguage.CSharp, new string[] {
-                        "Projects"});
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Projects", "Create Project Feature", null, ProgrammingLanguage.CSharp, new string[] {
+                        "Projects",
+                        "Smoke"});
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -84,7 +87,7 @@ namespace hcui_e2e.Features.Projects
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Create Project tests")]
-        [Xunit.TraitAttribute("FeatureTitle", "Create ProjectFeature")]
+        [Xunit.TraitAttribute("FeatureTitle", "Create Project Feature")]
         [Xunit.TraitAttribute("Description", "Create Project tests")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]

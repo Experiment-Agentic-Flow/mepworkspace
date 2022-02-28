@@ -134,6 +134,7 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Create Project Pop Up Feature")]
         [Xunit.TraitAttribute("Description", "2 Cancel Create Project pop up test")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
         public virtual void _2CancelCreateProjectPopUpTest(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;

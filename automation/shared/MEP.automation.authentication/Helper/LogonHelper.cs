@@ -19,14 +19,10 @@ namespace MEP.automation.authentication.Helper
       Thread.Sleep(800);
 
       WebDriverWait wait = new WebDriverWait(_webDriverContext.WebDriver, TimeSpan.FromSeconds(15));
-
-      logonPage.ClickAcceptCookie();
-      logonPage.EnterUserName(userName);
-      logonPage.ClickNextButton();
       Thread.Sleep(1000); // Need to manually complete captcha
       if (userAccType == "automation")
         {
-        wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("test-automation-stg"));
+        //wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains("test-automation-stg"));
 
         logonPage.EnterSignInFormUserName(userName);
         logonPage.EnterSignInFormPassword(password);
@@ -34,6 +30,9 @@ namespace MEP.automation.authentication.Helper
         }
       else
         {
+        logonPage.ClickAcceptCookie();
+        logonPage.EnterUserName(userName);
+        logonPage.ClickNextButton();
         logonPage.EnterPassword(password);
         logonPage.ClickSignInButton();
         }

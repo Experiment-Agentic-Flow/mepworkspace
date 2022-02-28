@@ -5,16 +5,15 @@ using System;
 using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit.Abstractions;
 
 namespace hcui_e2e.Hooks
   {
   [Binding]
   public class RegionHooks
   {
-    private ScenarioContext _scenarioContext;
-    public RegionHooks(ScenarioContext scenarioContext)
+    public RegionHooks()
     {
-      _scenarioContext = scenarioContext;
     }
     public enum RegionIndustry
     {
@@ -29,7 +28,7 @@ namespace hcui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverContext webDriverContext)
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverContext webDriverContext, ITestOutputHelper outputHelper)
     {
       var scenrioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
@@ -39,10 +38,12 @@ namespace hcui_e2e.Hooks
       }
       else
       {
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverContext.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
 
         if (!webDriverContext.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
         {
+          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
           new LogonHelper(webDriverContext).LogonToSite(
           login.UserName,
@@ -50,7 +51,11 @@ namespace hcui_e2e.Hooks
           login.UserAccountType);
 
           webDriverContext.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
-        };
+        }
+        else
+          {
+          outputHelper.WriteLine($"Webdriver already logged in for : {featureContext.FeatureInfo.Title} ");
+          }
       }
 
       if (webDriverContext.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
