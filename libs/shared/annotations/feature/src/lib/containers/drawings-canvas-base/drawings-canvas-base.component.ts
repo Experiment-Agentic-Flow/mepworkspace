@@ -327,6 +327,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
+        this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.resetAnnotations(drawing.id);
 
@@ -383,7 +384,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
+      .subscribe((isCanvasRefreshEnabled) => 
+          this.canvasRefreshEnabled = isCanvasRefreshEnabled
+      );
 
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
