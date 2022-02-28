@@ -1,5 +1,5 @@
-@Projects
-Feature: Create ProjectFeature
+@Projects @Smoke
+Feature: Create Project Feature
 
 Scenario: Create Project tests
 	Given the user for <regionIndustry> has logged in

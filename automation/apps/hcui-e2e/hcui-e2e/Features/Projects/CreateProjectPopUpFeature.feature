@@ -22,7 +22,7 @@ Scenario: 2 Cancel Create Project pop up test
 	Examples:
 		| regionIndustry |
 		| CAElec         |
-#		| CAMech         |
+		| CAMech         |
 ##		| CHElec         |
 
 
