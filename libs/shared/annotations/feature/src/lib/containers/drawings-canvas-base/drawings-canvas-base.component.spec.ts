@@ -2666,7 +2666,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set default annotation filter state if a drawing change occurred', () => {
       spyOn(component, 'updateAnnotationFilterCategories');
       spyOn(component, 'onAnnotationFilterChange');
-      component.drawingChanged = true;
+      stateService.selectedDrawing$ = of({ id: 'changedId' } as Drawing);
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of(<any>[]);
