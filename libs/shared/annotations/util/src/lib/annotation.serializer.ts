@@ -61,6 +61,7 @@ export class AnnotationSerializer {
       baseFill: obj.baseFill,
       baseStrokeDashArray: obj.baseStrokeDashArray,
       circleStyle: obj.circleStyle,
+      symbolPointId: obj.symbolPointId,
       radius: obj.radius,
       fill: obj.fill,
       styleId: obj.styleId,
