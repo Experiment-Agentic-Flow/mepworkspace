@@ -14,7 +14,7 @@ namespace MEP.automation.core.Steps.Logon
     public string FeatureKey { get; set; }
 
     public string ActiveDriverKey;
-    public static Dictionary<string, bool> WebDriverLoginStatus { get; private set; } = new Dictionary<string, bool>();
+    public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
     public IWebDriver WebDriver { get; set; }
@@ -51,7 +51,6 @@ namespace MEP.automation.core.Steps.Logon
         var webDriver = new ChromeDriver();
         webDriver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(300);
         webDriver.Navigate().GoToUrl(env.BaseUrl);
-        Thread.Sleep(5000);
         WebDrivers.TryAdd(featureDriverKey, webDriver);
       }
       ActiveDriverKey = driverKey;
@@ -87,7 +86,8 @@ namespace MEP.automation.core.Steps.Logon
       {
         if (key.StartsWith(featureKey))
         {
-          WebDriverLoginStatus.Remove(featureKey);
+          bool isLoggedIn;
+          WebDriverLoginStatus.Remove(featureKey, out isLoggedIn);
         }
       });
     }
