@@ -10,10 +10,15 @@
               <div class="annotation-type" [ngClass]="annotationCount ? 'col-4' : 'col'" *ngIf="!!annotationType">
                   <span>{{ t(annotationType) }}</span>
               </div>
-              <div class="annotation-details col" *ngIf="annotationCount">
+              <div class="annotation-details col" *ngIf="annotationCount && !selectedAnnotationSegment">
                   <input type="checkbox" class="include-in-checkbox" [(ngModel)]="includeInCount"
                       (change)="onIncludeInCountChange($event)">
                   <span class="include-in-count-text">{{ t('includeInCount') }}</span>
+              </div>
+              <div class="annotation-details col" *ngIf="selectedAnnotationSegment">
+                <input type="checkbox" class="include-in-checkbox" [(ngModel)]="!includeInLength"
+                  (change)="onIncludeInLengthChange($event)">
+                <span class="include-in-length-text">{{ t('includeInLength') }}</span>
               </div>
           </div>
           <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
