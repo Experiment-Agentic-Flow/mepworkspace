@@ -12,7 +12,6 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -53,6 +52,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   nonTakeoffBindings: { 'polygon': string };
   modeTools: CanvasCommand[];
+  modeBindings: { 'copy': string, 'paste': string, 'polar': string, 'disconnect': string, 'uncount': string, 'undo': string };
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
@@ -111,6 +111,11 @@ export class CanvasToolbarComponent implements OnInit {
     
     this.nonTakeoffBindings = { 'polygon': this.keybindings[KEY_BINDING_ACTION.polygon] };
     this.takeoffBindings = { 'count': this.keybindings[KEY_BINDING_ACTION.count], 'length': this.keybindings[KEY_BINDING_ACTION.length] };
+    this.modeBindings = {
+      'copy': this.keybindings[KEY_BINDING_ACTION.copy], 'paste': this.keybindings[KEY_BINDING_ACTION.paste],
+      'polar': this.keybindings[KEY_BINDING_ACTION.polar], 'disconnect': this.keybindings[KEY_BINDING_ACTION.disconnect],
+      'uncount': this.keybindings[KEY_BINDING_ACTION.uncount], 'undo': this.keybindings[KEY_BINDING_ACTION.undo]
+    };
   }
 
 }

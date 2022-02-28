@@ -1,7 +1,5 @@
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
-import Config from '../config/config';
 import Calculate from './calculate';
 import { PolarUtils } from './utilities.polar';
 
@@ -16,15 +14,11 @@ describe('PolarUtils', () => {
 
   describe('isPolarActive()', function () {
     [
-      { toggle: true, override: true, expected: false },
-      { toggle: true, override: false, expected: true },
-      { toggle: false, override: true, expected: true },
-      { toggle: false, override: false, expected: false },
+      { polarMode: true, expected: true },
+      { polarMode: false, expected: false }
     ].forEach((testCase) =>
-      it(`should return true if toggle is ${testCase.toggle} and override is ${testCase.override}`, function () {
-        Config.keybindings.polar = 'Control';
-        ActiveCanvas.polarMode = testCase.toggle;
-        ActiveKeys.keys.active = testCase.override ? 'Control' : '';
+      it(`should return ${testCase.expected}  if  ActiveCanvas.polarMode is ${testCase.polarMode} `, function () {
+        ActiveCanvas.polarMode = testCase.polarMode;
 
         expect(PolarUtils.isPolarActive()).toBe(testCase.expected);
       })

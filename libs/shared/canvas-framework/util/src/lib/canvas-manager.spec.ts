@@ -68,6 +68,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { UncountUtils } from './core/utilities.uncount';
+import { DisconnectUtils } from './core/utilities.disconnect';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -226,7 +228,7 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
-
+    spyOn(window, 'setTimeout');
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -2845,5 +2847,52 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectLengthById(properties);
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
+  });
+
+  it('should call toggleUncounted and set true to isUncountedIsActive', () => {
+    UncountUtils.isUncountedIsActive = true;
+    canvasManager.toggleUncounted();
+
+    expect(UncountUtils.isUncountedIsActive).toBeTruthy();
+  });
+
+  it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
+    DisconnectUtils.isDisconnectIsActive = true
+    canvasManager.toggleDisconnect();
+
+    expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
+  });
+
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when copy is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+    canvasManager.copy();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when paste is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+    canvasManager.paste();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should call undoInRun when undo is called`, () => {
+    const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
+
+    canvasManager.undo();
+    expect(undoInRunSpy).toHaveBeenCalled();
   });
 });
