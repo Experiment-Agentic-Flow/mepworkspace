@@ -2,14 +2,28 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MODES } from '../config/constants';
 
+export interface NextTakeoff {
+  takeoffId: string;
+  toolName: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class ActiveCanvasService {
-  public annotationMode = new BehaviorSubject(MODES.select);
-  public activeTool$ = new BehaviorSubject('');
+  annotationMode = new BehaviorSubject(MODES.select);
+  activeTool$ = new BehaviorSubject('');
 
-  public cancelRun$ = new Subject();
+  cancelRun$ = new Subject();
+
+  private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
+  nextTakeoff$ = this.nextTakeoffSubject.asObservable();
+  get nextTakeoff() {
+    return this.nextTakeoffSubject.getValue();
+  }
+
+  private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
+  initializedCanvasManager$ = this.initializedCanvasManagerSubject.asObservable();
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
@@ -19,11 +33,12 @@ export class ActiveCanvasService {
 
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
-  public get isReviewOnDrawingInProgress(): boolean {
+  get isReviewOnDrawingInProgress(): boolean {
     return this.reviewOnDrawingInProgressSubject.getValue();
   }
+
   private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
-  public get isSecondarySearchAreaInProgress(): boolean {
+  get isSecondarySearchAreaInProgress(): boolean {
     return this.secondarySearchAreaInProgressSubject.getValue();
   }
 
@@ -34,7 +49,16 @@ export class ActiveCanvasService {
   }
 
   cancelRun(isExternal: boolean) {
+    this.clearNextTakeoff();
     this.cancelRun$.next(isExternal);
+  }
+
+  setNextTakeoff(nextTakeoff: NextTakeoff) {
+    this.nextTakeoffSubject.next(nextTakeoff);
+  }
+
+  clearNextTakeoff() {
+    this.nextTakeoffSubject.next(null);
   }
 
   setAnnotationMode(mode: MODES) {
@@ -63,5 +87,13 @@ export class ActiveCanvasService {
 
   setSecondarySearchAreaInProgress(state: boolean) {
     this.secondarySearchAreaInProgressSubject.next(state);
+  }
+
+  setInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(true);
+  }
+
+  resetInitializedCanvasManager() {
+    this.initializedCanvasManagerSubject.next(false);
   }
 }

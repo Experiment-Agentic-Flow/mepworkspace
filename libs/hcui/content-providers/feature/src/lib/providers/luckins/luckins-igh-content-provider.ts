@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -22,19 +22,19 @@ export class LuckinsIghContentProvider implements ContentProvider {
     luckinsSearchAdapter: LuckinsIghSearchAdapter,
     private translocoService: TranslocoService,
     private luckinsSearchService: LuckinsSearchService,
-    private licenseFacade: LicenseFacade
+    private stateService: StateService
   ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.licenseFacade.flagsLoaded$.pipe(
+      this.stateService.isFlagsLoaded$.pipe(
         filter(Boolean),
-        switchMap((_) => this.licenseFacade.featureDevPriceLabourUnit$)
+        switchMap((_) => this.stateService.featureFlagData$)
       ),
     ])
       .pipe(take(1))
-      .subscribe(([_, isPriceLabourUnitEnabled]) => {
+      .subscribe(([_, featureFlags]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.luckinsIgh.providerName`),
           providerKey: this.providerKey,
@@ -42,7 +42,7 @@ export class LuckinsIghContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(isPriceLabourUnitEnabled),
+                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
               },
             },
           },

@@ -23,6 +23,7 @@ export class ContentBrowserShellComponent implements OnInit {
   primaryButtonTextName = 'place';
   boundObjectName: string;
   parsedValue: string;
+  trimbleIdForEdit: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
@@ -56,6 +57,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setSelectedItem();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     if (UserConfig.TrimbleIdForEdit) {
+      this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
   }
@@ -112,7 +114,9 @@ export class ContentBrowserShellComponent implements OnInit {
   private setSelectedItem() {
     this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
-      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 ? true : false;
+      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 && !this.selectedItem.displayText && this.selectedItem.componentId !== this.trimbleIdForEdit
+          ? true
+          : false;
 
       if (!this.isPrimaryButtonEnabled) {
         return;

@@ -26,6 +26,7 @@ export interface CanvasCommand {
   instructions?: string;
   executeImmediately?: boolean;
   blocking?: boolean;
+  invisible?: boolean;
 }
 
 export interface CanvasCommandRequest {
@@ -113,11 +114,17 @@ export enum COMMAND {
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById",
+  updateObjectLengthById = "updateObjectLengthById",
   updateObjectLayer = "updateObjectLayer",
-  drawReviewResults = "drawReviewResults",  
+  drawReviewResults = "drawReviewResults",
   drawSearchResults = "drawSearchResults",
   updateIsoLength = 'updateIsoLength',
-  toggleDebugTools = 'toggleDebugTools'
+  toggleDebugTools = 'toggleDebugTools',
+  toggleDisconnect = 'toggleDisconnect',
+  toggleUncounted = 'toggleUncounted',
+  copy = 'copy',
+  paste = 'paste',
+  undo = 'undo'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -136,7 +143,9 @@ export enum KEY_BINDING_ACTION {
   setElevation = 'setElevation',
   undo = 'undo',
   copy = 'copy',
-  paste = 'paste'
+  paste = 'paste',
+  copyAnnotations = 'copyAnnotations',
+  pasteAnnotations = 'pasteAnnotations'
 }
 
 export enum CANVAS_CALLBACK {
@@ -152,7 +161,7 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
-  endRunCallBack = 'endRunCallBack',  
+  endRunCallBack = 'endRunCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',
@@ -178,7 +187,7 @@ export enum CANVAS_CALLBACK {
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
+  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

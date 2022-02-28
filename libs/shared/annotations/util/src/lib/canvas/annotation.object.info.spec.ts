@@ -402,17 +402,6 @@ describe('AnnotationObjectInfo', () => {
       expect(result).toEqual(false);
     });
 
-    it(`should return false if the selected group is a linked (aka takeoff) annotation`, () => {
-      const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
-      const expected = { id: 'foo42', groupType: 'pointGroup', takeoffId: 'abc123' };
-      const group = [expected];
-
-      const result = AnnotationObjectInfo.supportMerge(group);
-
-      expect(result).toEqual(false);
-      expect(linkedSpy).toHaveBeenCalledWith(expected);
-    });
-
     it('should return false if valid group input and haveMultipageLink returns true', () => {
       spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
