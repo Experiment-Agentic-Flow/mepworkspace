@@ -130,7 +130,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       adderValue: this.adderValue,
       showAdderAndElevation: showVerticalLength,
       canvasLock: false,
-      allowCanvasEdits: false,
       // one callback to rule them all
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),

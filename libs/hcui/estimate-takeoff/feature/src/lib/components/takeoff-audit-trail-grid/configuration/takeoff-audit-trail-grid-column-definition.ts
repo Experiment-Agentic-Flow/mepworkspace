@@ -13,7 +13,7 @@ import {
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeUntil, takeWhile } from 'rxjs/operators';
+import { filter, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
@@ -73,6 +73,11 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
       );
 
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.pricePerUnit.visible = !enabled;
+      this.priceUnit.visible = enabled;
+      this.laborUnit.visible = enabled;
+    });
     this.stateService.isLengthCountAssembliesEnabled$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isLengthCountAssembliesEnabled) => {
@@ -263,6 +268,20 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     allowSorting: false,
     allowFiltering: true,
+  });
+
+  priceUnit = createColumnOptions({
+    dataField: 'priceQuantity',
+    alignment: 'right',
+    allowEditing: false,
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+  });
+
+  laborUnit = createColumnOptions({
+    dataField: 'laborQuantity',
+    alignment: 'right',
+    allowEditing: false,
+    caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
   });
 
   totalPrice = createColumnOptions({

@@ -40,6 +40,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       netPrice: { dataField: 'netPrice', name: 'netPrice' },
       labor: { dataField: 'labor', name: 'labor' },
       pricePerUnit: { dataField: 'priceLaborUnit', name: 'priceLaborUnit' },
+      priceUnit: { dataField: 'priceQuantity', name: 'priceQuantity' },
+      laborUnit: { dataField: 'laborQuantity', name: 'laborQuantity' },
       totalPrice: { dataField: 'priceTotal', name: 'priceTotal' },
       totalLabor: { dataField: 'laborTotal', name: 'laborTotal' },
       origin: { dataField: 'origin', name: 'origin' },
@@ -49,7 +51,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridNaElectricalConfig,
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -78,6 +81,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'netPrice',
       'labor',
       'priceLaborUnit',
+      'priceQuantity',
+      'laborQuantity',
       'priceTotal',
       'laborTotal',
       'origin',
