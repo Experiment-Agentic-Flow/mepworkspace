@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: 'a71a3d50-658f-4f2c-8a24-096738f38785',
   production: false,
-  redirectUrl: 'https://dev-cxui.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-ctui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
