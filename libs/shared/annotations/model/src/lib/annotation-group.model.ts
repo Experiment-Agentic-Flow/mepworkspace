@@ -12,7 +12,7 @@ export interface AnnotationGroup {
   user?: AnnotationUser;
   multiPageId?: string;
   subJobId?: string;
-  isoLength?: number;
+  totalIsoLength?: number;
 }
 
 export interface AnnotationUser {

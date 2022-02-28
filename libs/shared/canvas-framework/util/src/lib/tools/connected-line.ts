@@ -342,7 +342,7 @@ export default class ConnectedLineTool extends AnnotationTool {
               if (isNaN(result[0].value) || result[0].value === 0) {
                 this.lineWithoutLength = true;
               } else {
-                this.objectsToSave[i].isoLength = result[0].value;
+                this.objectsToSave[i].totalIsoLength = result[0].value;
               }
             } else {
               this.lineWithoutLength = true;
@@ -350,7 +350,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
             x++;
           } else {
-            this.objectsToSave[i].isoLength = 0;
+            this.objectsToSave[i].totalIsoLength = 0;
           }
         }
         if (this.lineWithoutLength) {

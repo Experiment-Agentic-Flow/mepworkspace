@@ -1002,7 +1002,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.length = quantity;
+    shape.totalIsoLength = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
@@ -1086,10 +1086,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        isoLength: partialGroup?.annotations[1]?.isIsometric? partialGroup.annotations[1]?.length : null, 
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1].rawShape).totalIsoLength : null, 
       } as AnnotationGroup;
     }
-
     return annotationGroup;
   }
 

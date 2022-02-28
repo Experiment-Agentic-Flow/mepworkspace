@@ -102,8 +102,8 @@ describe('AnnotationQuantityProcessor', () => {
 
       ] as Annotation[];
 
-      const annotationGroup = { annotations, isoLength: 100 } as AnnotationGroup;
-      const result = annotationQuantityProcessor.getQuantities(annotations, annotationGroup);
+      const annotationGroup = { annotations, totalIsoLength: 100 } as AnnotationGroup;
+      const result = annotationQuantityProcessor.getQuantities(annotations);
       expect(result.totalLength).toEqual(100);
       expect(result.countedLength).toEqual(100);
 
