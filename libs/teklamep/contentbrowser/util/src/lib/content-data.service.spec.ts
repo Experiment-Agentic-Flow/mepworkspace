@@ -11,7 +11,7 @@ import {
   ViewBodyFilter,
   FileItem,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { of } from 'rxjs';
+import { AsyncSubject, BehaviorSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { AdditionalFilter, FilterProperties } from './models/filter-properties';
 
@@ -736,23 +736,15 @@ describe('ContentDataService', () => {
       },
     ];
 
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      manufacturers: [],
-      productType: 'type',
-      additionalFilters: [],
-    };
-
-    spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
+    (service as any).componentsSubject = new AsyncSubject();
+    (service as any).componentsSubject.next(testData);
+    (service as any).componentsSubject.complete();
 
     const result = await service
-      .getAllPropertyValues(filters, ComponentPropertyPathConstants.diameter1DescriptionPath)
+      .getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath)
       .toPromise();
 
     expect(result.length).toEqual(2);
-    expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
-    expect((service as any).getAllComponents).toHaveBeenCalledWith(filters);
   });
 
   it('getAllPropertyValues - productSeries', async () => {
@@ -824,26 +816,16 @@ describe('ContentDataService', () => {
       },
     ];
 
-    const filters: FilterProperties = {
-      componentGroup: 'componentGroup',
-      discipline: 'discipline',
-      manufacturers: [],
-      productType: 'type',
-      additionalFilters: [],
-    };
+    (service as any).componentsSubject = new AsyncSubject();
+    (service as any).componentsSubject.next(testData);
+    (service as any).componentsSubject.complete();
 
-    spyOn(service as any, 'getAllComponents').and.returnValue(of(testData));
-
-    const result = await service
-      .getAllPropertyValues(filters, ComponentPropertyPathConstants.productSeriesPath)
-      .toPromise();
+    const result = await service.getAllPropertyValues(ComponentPropertyPathConstants.productSeriesPath).toPromise();
 
     expect(result.length).toEqual(2);
-    expect((service as any).getAllComponents).toHaveBeenCalledTimes(1);
-    expect((service as any).getAllComponents).toHaveBeenCalledWith(filters);
   });
 
-  it('getAllComponents', async () => {
+  it('getAllComponents', () => {
     const testData = [
       {
         id: 'test_1',
@@ -934,18 +916,20 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
     spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(false);
     spyOn((service as any).contentService, 'getAllComponents').and.returnValue(of(testData));
+    spyOn((service as any).componentsSubject, 'next');
 
-    const result = await (service as any).getAllComponents(filters).toPromise();
+    (service as any).getAllComponents(filters);
 
-    expect(result.length).toEqual(5);
+    expect(ContentDataService.components.items.length).toEqual(5);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledTimes(1);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     expect(ContentDataService.components.items).toEqual(testData);
     expect(ContentDataService.components.filters).toEqual(filters);
     expect(ContentDataService.components.haveloaded).toBeTruthy();
+    expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
-  it('getAllComponentsEqualFilters', async () => {
+  it('getAllComponentsEqualFilters', () => {
     const testData = [
       {
         id: 'test_1',
@@ -976,13 +960,15 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
     spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(true);
     spyOn((service as any).contentService, 'getAllComponents').and.callFake(() => {});
+    spyOn((service as any).componentsSubject, 'next');
 
-    const result = await (service as any).getAllComponents(filters).toPromise();
+    (service as any).getAllComponents(filters);
 
-    expect(result.length).toEqual(1);
+    expect(ContentDataService.components.items.length).toEqual(1);
     expect((service as any).contentService.getAllComponents).toHaveBeenCalledTimes(0);
     expect(ContentDataService.components.items).toEqual(testData);
     expect(ContentDataService.components.haveloaded).toBeTruthy();
+    expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
   it('getProductClassificationsItems', async () => {
