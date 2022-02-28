@@ -99,6 +99,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.options.takeoffItem = ActiveTool.tool.takeoffItem;
     }
 
+    this.options.isIsometric =  ActiveCanvas.isIsoMode;
     this.runStarted = true;
     const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];

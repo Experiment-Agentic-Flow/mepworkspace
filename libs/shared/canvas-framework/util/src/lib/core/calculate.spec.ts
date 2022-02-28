@@ -73,19 +73,6 @@ describe('Calculate', () => {
     });
   });
 
-  describe('if drawing does have isometric scale', () => {
-    beforeEach(() => {
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
-
-    });
-
-    it('should not call getLineLength', () => {
-      const line = { x1: 23, x2: 44, y1: 33, y2: 99, isIsometric: false };
-      Calculate.getScaledLineLengths(line)
-      jasmine.createSpy('getScaledLineLengths').and.returnValue({ rawLength: 0, length: 0 });
-      expect(jasmine.createSpy('getLineLength')).not.toHaveBeenCalled()
-    });
-  });
   describe('setAndRenderPolygonPerimeter()', () => {
     describe('if drawing has scale', () => {
       beforeEach(() => {

@@ -1303,6 +1303,13 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
+    it('should call setIsoMode in setDrawingScale', () => {
+      Config.DRAWINGSCALE.scaleType = 4;
+      const value = { scaleType: 4 }
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(value);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('toggleAutoCountResults', () => {
