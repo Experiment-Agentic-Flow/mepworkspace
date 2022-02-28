@@ -326,13 +326,9 @@ export class CanvasManager {
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
+
     ActiveCanvas.canvasLock = options.canvasLock;
-
     ActiveCanvas.detached = options.detached;
-
-    //show edit dialog when annotation is selected
-    Config.allowCanvasEdits = options.allowCanvasEdits;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
@@ -355,7 +351,7 @@ export class CanvasManager {
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
-      new RectangleWorkspaceTool(),
+      new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
@@ -381,6 +377,7 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
 
@@ -389,6 +386,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.resetInitializedCanvasManager();
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();

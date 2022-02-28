@@ -71,7 +71,7 @@ export default class DataSerializer {
       runEnded: false
     };
     options = Object.assign(defaultOptions, options);
-    
+
     const commandObjects = [];
 
     annotationGroupSaveObjects.forEach(item => {
@@ -144,7 +144,7 @@ export default class DataSerializer {
         let hasShadow = false;
         let annotation = groupedAnnotations[obj];
 
-        this.moveToBackgroundCanvas(annotation);
+        this.utilities.moveToMainCanvas(annotation);
 
         if (options.unCount) {
           annotation.counted = false;
@@ -193,24 +193,6 @@ export default class DataSerializer {
     return { objects: objects, options: options, groupCount: groupCount }
   }
 
-  private moveToBackgroundCanvas(obj) {
-    this.moveToCanvas(obj, ActiveCanvas.canvas);
-  }
-
-  private moveToCanvas(obj, targetCanvas) {
-    if (!obj.canvas || obj.canvas === targetCanvas) {
-      // no moving required
-      return;
-    }
-
-    obj.canvas.remove(obj);
-    targetCanvas.add(obj);
-
-    if (Array.isArray(obj.decorations)) {
-      obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
-    }
-  }
-
   /**
    * Save objects of a specific group to the database
    * @param objectToSave the object to determine the group to be saved.
@@ -247,5 +229,5 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  actionType?: ActionType;  
+  actionType?: ActionType;
 }

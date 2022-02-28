@@ -312,7 +312,6 @@ export class ContentDataService {
     const bodyFilters = this.createViewFilters(filters);
     return this.contentService.getAllComponents(bodyFilters).pipe(
       map((results) => {
-        results = results.filter((item) => !!this.getComponentContributors(item, stabiContributorName));
         ContentDataService.components.filters = filters;
         ContentDataService.components.items = results;
         ContentDataService.components.haveloaded = true;
@@ -454,7 +453,6 @@ export class ContentDataService {
                 (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
-                this.getComponentContributors(item, stabiContributorName) &&
                 filterProperties.additionalFilters.every((additionalFilter) =>
                   additionalFilter.hasValue()
                     ? Array.isArray(additionalFilter.value)
