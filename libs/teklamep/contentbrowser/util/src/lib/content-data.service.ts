@@ -180,15 +180,23 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise()) ?? { items: [] };
+
     results.items
-      .filter((item) => !item.image || !item.trimbimUrl)
+      .filter((item) => !item.trimbimUrl)
       .forEach((element) => {
         const stabiContributors = this.getComponentContributors(element, stabiContributorName);
         const fileIds = stabiContributors.files.map((item) => item.fileId);
+        element.displayText = 'noGeometry';
         if (fileIds.length) {
+          const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
+          if (availableGeometries.length) {
+            element.displayText = undefined;
+          }
           this.getComponentFiles(fileIds)
             .pipe(first())
-            .subscribe((file) => this.setImageAndTrimbim(file, element));
+            .subscribe((file) => {
+              this.setImageAndTrimbim(file, element);
+            });
         }
       });
 
@@ -304,7 +312,6 @@ export class ContentDataService {
     const bodyFilters = this.createViewFilters(filters);
     return this.contentService.getAllComponents(bodyFilters).pipe(
       map((results) => {
-        results = results.filter((item) => !!this.getComponentContributors(item, stabiContributorName));
         ContentDataService.components.filters = filters;
         ContentDataService.components.items = results;
         ContentDataService.components.haveloaded = true;
@@ -446,7 +453,6 @@ export class ContentDataService {
                 (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
-                this.getComponentContributors(item, stabiContributorName) &&
                 filterProperties.additionalFilters.every((additionalFilter) =>
                   additionalFilter.hasValue()
                     ? Array.isArray(additionalFilter.value)

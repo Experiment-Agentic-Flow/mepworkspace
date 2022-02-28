@@ -159,6 +159,12 @@ export class SharedAnnotationStateService extends StateService {
     return true;
   }
 
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
+    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
+      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
+    }
+  }
+
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     console.warn('debug message handler not implemented', message);
   }
