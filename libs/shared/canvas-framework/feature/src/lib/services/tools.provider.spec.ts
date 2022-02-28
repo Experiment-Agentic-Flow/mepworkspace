@@ -126,4 +126,5 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.command).toEqual(COMMAND.toggleUncounted);
     });
   });
+
 });
