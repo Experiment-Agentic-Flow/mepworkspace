@@ -1,14 +1,18 @@
 using MEP.automation.core.Pages;
 using MEP.automation.core.Steps.Logon;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using System;
+using System.Threading.Tasks;
 
 namespace MEP.automation.authentication.Pages
-  {
+{
   public class LogonPage : PageBase
-    {
+  {
     public LogonPage(WebDriverContext webDriverContext) : base(webDriverContext)
-      {
-      }
+    {
+    }
+
     // Elements on the page
     private IWebElement acceptAllCookiesButton => WebDriver.FindElement(By.Id("onetrust-accept-btn-handler"));
     private IWebElement nextButton => WebDriver.FindElement(By.Name("username-submit"));
@@ -28,5 +32,5 @@ namespace MEP.automation.authentication.Pages
     public void EnterSignInFormUserName(string usrName) => signInFormUserNameTextBox.SendKeys(usrName);
     public void EnterSignInFormPassword(string pwd) => signInFormPasswordTextBox.SendKeys(pwd);
     public void ClickSignInFormButton() => signInFormSubmitButton.Click();
-    }
   }
+}

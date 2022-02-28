@@ -8,7 +8,7 @@ using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
 namespace hcui_e2e.Hooks
-  {
+{
   [Binding]
   public class RegionHooks
   {
@@ -28,7 +28,8 @@ namespace hcui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverContext webDriverContext, ITestOutputHelper outputHelper)
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverContext webDriverContext,
+      ITestOutputHelper outputHelper)
     {
       var scenrioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
@@ -52,10 +53,6 @@ namespace hcui_e2e.Hooks
 
           webDriverContext.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
         }
-        else
-          {
-          outputHelper.WriteLine($"Webdriver already logged in for : {featureContext.FeatureInfo.Title} ");
-          }
       }
 
       if (webDriverContext.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
