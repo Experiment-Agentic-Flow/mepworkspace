@@ -498,7 +498,7 @@ export class AnnotationsEffects {
             });
           }),
           catchError((_) => {
-            //TODO: check if need an error message
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
           })
         );

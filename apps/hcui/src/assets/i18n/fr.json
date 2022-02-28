@@ -551,7 +551,8 @@
     "merge": {
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
