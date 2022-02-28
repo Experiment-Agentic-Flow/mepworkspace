@@ -114,7 +114,9 @@ export class ContentBrowserShellComponent implements OnInit {
   private setSelectedItem() {
     this.contentBrowserFacade.selectedEntity$.subscribe((selectedEntity) => {
       this.selectedItem = selectedEntity;
-      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 && this.selectedItem.componentId !== this.trimbleIdForEdit ? true : false;
+      this.isPrimaryButtonEnabled = this.selectedItem && Object.keys(this.selectedItem).length !== 0 && !this.selectedItem.displayText && this.selectedItem.componentId !== this.trimbleIdForEdit
+          ? true
+          : false;
 
       if (!this.isPrimaryButtonEnabled) {
         return;

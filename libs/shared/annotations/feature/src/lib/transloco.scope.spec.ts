@@ -44,7 +44,9 @@ describe('Shared annotations feature transloco scope', () => {
       "pointText",
       "pointTextPlaceholder",
       "adderLabel",
-      "elevationLabel"
+      "elevationLabel",
+      "multipleValues",
+      "includeInLength"
     ];
     const sidebar = ["annotation", "apply", "close"];
     const canvas = ["calibratedScaleName"];

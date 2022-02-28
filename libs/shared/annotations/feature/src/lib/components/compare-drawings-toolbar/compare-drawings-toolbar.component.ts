@@ -14,6 +14,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   @Output() deactivateDrawingCompareMode = new EventEmitter<any>();
   @Output() activateManualAlignMode = new EventEmitter<any>();
+  @Output() copyAllAnnotations = new EventEmitter<any>();
 
   drawingNamesText: string;  
   DrawingCompareMode: any = DrawingCompareMode;
@@ -30,6 +31,10 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   beginManualAlignment(): void {
     this.activateManualAlignMode.emit();
+  }
+
+  onCopyAllAnnotations(){
+    this.copyAllAnnotations.emit();
   }
 
 }

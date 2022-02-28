@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MepFeatureApiService } from './mep-feature-api.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EMPTY, of } from 'rxjs';
@@ -13,7 +13,7 @@ describe('MepFeatureApiService', () => {
   const ApplicationSettingsFacadeStub=  <any>{
         region$: EMPTY,
   };
-  
+
   const LicenseFacadeStub=  <any>{
        licenseCheckedOut$: of(),
 };
@@ -40,7 +40,7 @@ describe('MepFeatureApiService', () => {
       })
     );
   });
-  
+
   it('should provide "region$"', () => {
     const subject = TestBed.inject(MepFeatureApiService);
     subject.region$ = of(<any>{});
