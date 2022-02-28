@@ -23,7 +23,7 @@ export class DrawingCompareProcessor {
     // Apply transform values to revised image. Do this before setting image options because:
     // The transformation from eCog leaves us with incorrect offset (values in top and left)
     // In setOptions() we set the "normal" values for left and top which corrects for this
-    if (imageConfig.options.name === ImageName.revised) {
+    if (imageConfig.transformValues && imageConfig.options.name === ImageName.revised) {
       const { a, b, c, d, tx, ty } = imageConfig.transformValues;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
     }
