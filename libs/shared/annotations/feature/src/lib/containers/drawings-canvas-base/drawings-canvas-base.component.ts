@@ -513,14 +513,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
-
-    this.annotationsFacade.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups)=> {
-      const annotations: Annotation[] = [];
-      annotationGroups.forEach((annotationGroup) => {
-        annotations.push(...annotationGroup.annotations);
-      });
-      Utilities.setAnnotations(annotations);
-    })
+   
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
