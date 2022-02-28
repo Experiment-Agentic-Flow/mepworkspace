@@ -14,7 +14,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { menuType } from './menu/menu-type';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
