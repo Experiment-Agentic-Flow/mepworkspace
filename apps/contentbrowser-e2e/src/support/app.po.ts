@@ -55,6 +55,10 @@ export class AppPage {
   getErrorBorder() {
     return element(by.className('error')).getCssValue('border');
   }
+  
+  getAllert() {
+    return element(by.className('alert'));
+  }
 
   //FILTERS
   getCategoryFilter(selectedNumber: number) {
