@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
@@ -28,10 +28,10 @@ export class NavigationStateService implements StateService {
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
+    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
 
     this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.licenseFacade.featureLMP$,
+      this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LMP)),
       this.applicationSettingsFacade.companySettings$,
     ]).pipe(
       map(([featureLMP, companySettings]) => {
