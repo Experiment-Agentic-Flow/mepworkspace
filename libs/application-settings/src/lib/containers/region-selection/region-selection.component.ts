@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, DiscriminatorIndustry, Product } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsConfig } from '../../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';
 
@@ -71,10 +70,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
     }
 
-    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
-      if (customer && customer.accountId) {
-        this.companySettingsModel.tenant = customer.accountId;
-      }
+    this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
+        this.companySettingsModel.tenant = customerId;      
     });
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
@@ -92,8 +89,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.skuRegionMappings = [...this.settingsConfig.productSkus, ...this.settingsConfig.trialProductSkus];
 
     // Filter region options by SKU
-    this.appSettingsStateService.license$.pipe(take(1)).subscribe((license) => {
-      this.productSKU = license.productSku;
+    this.appSettingsStateService.productSku$.pipe(take(1)).subscribe((productSku) => {
+      this.productSKU = productSku;
       // Restrict region options by product SKU
       const regionsMatched = this.skuRegionMappings.find(s => s.sku === this.productSKU)?.regions;
       if (regionsMatched) {

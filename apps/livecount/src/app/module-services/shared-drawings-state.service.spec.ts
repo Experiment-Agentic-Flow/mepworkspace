@@ -6,7 +6,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { hot } from 'jasmine-marbles';
 
 describe('SharedDrawingsStateService', () => {
@@ -246,6 +246,17 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('featureServerlessConversion$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ServerlessConversion: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.featureServerlessConversion$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
