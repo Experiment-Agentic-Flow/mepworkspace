@@ -31,6 +31,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       featureLineItemAttachments$: of(),
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
+      isLengthCountAssembliesEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -415,6 +416,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.attachments.visible).toBeTruthy();
+    });
+  });
+
+  describe('quantity', () => {
+    it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(false);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.quantityCountLength.visible).toBeFalsy();
+      expect(definitions.quantity.visible).toBeTruthy();
+    });
+
+    it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.quantityCountLength.visible).toBeTruthy();
+      expect(definitions.quantity.visible).toBeFalsy();
     });
   });
 
