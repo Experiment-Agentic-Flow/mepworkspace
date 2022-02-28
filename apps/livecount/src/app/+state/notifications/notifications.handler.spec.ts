@@ -15,6 +15,7 @@ import { NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
+import { Router } from '@angular/router';
 
 describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -331,7 +332,15 @@ describe('NotificationsHandler', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
-            layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
             stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
             notificationsHandler.handle({
