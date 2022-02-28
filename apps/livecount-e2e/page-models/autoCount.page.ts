@@ -42,6 +42,7 @@ export class AutoCountPage {
   FirstPrimarySearchResultName = element(by.id('searchItemNameContainer_0'));
   PrimarySearchResultsCloseButton = element(by.id('autoCountSearchResultCloseButton'));
   AutCountSearchResultModal = element(by.id('autoCountSearchResult'));
+  AutoCountSecondarySearchButton = element.all(by.className('ticons ticons-search')); 
 
   public async ClickNewSearchSidePanelButton() {
     await this.EventHandler.Click(this.NewSearchButtonSidePanel);
@@ -180,15 +181,23 @@ export class AutoCountPage {
   }
 
   public async WaitForReturnedAutoCountSearchResult(SearchResultIndex) {
-    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),300000);
+    await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchCount.get(SearchResultIndex),100000);
   }
 
-  public async GetAutoCountSearchName(AutoCountSearchNameIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountSearchNameIndex)) 
+  public async GetAutoCountSearchName(AutoCountPrimarySearchNameIndex) {
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchName.get(AutoCountPrimarySearchNameIndex)); 
   }
 
-  public async GetAutoCountSearchCount(AutoCountSearchCountIndex) {
-    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountSearchCountIndex)) 
+  public async GetAutoCountSearchCount(AutoCountPrimarySearchCountIndex) {
+    return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchCount.get(AutoCountPrimarySearchCountIndex)); 
+  }
+
+  public async ClickAutoCountSearchResult(AutoCountSearchNumberIndex) {
+    return await this.EventHandler.Click(this.AutoCountSidePanelPrimarySearchName.get(AutoCountSearchNumberIndex)); 
+  }
+
+  public async ClickSecondarySearchButton(AutoCountSecondarySearchIndex) {
+    return await this.EventHandler.Click(this.AutoCountSecondarySearchButton.get(AutoCountSecondarySearchIndex));   
   }
 
   public async ClickFirstPrimarySearchResultName() {

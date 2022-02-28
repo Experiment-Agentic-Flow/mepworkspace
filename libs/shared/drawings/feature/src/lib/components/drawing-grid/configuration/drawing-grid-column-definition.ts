@@ -43,6 +43,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       type: 'selection',
       width: '7%',
       headerCellTemplate: 'multiSelection',
+      cssClass: 'large-checkbox'
     };
   }
 
