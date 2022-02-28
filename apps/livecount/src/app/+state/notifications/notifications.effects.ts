@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -96,6 +97,20 @@ export class NotificationEffects {
           NotificationsActions.sendMessage({
             action: NOTIFICATION_COMMANDS.connectionReady,
             actionParams: {},
+          })
+        );
+      })
+    )
+  );
+
+  sendScaleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(updateAnnotationScaleSuccess),
+      mergeMap(({ drawingId }) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.scaleChanged,
+            actionParams: { drawingId },
           })
         );
       })
