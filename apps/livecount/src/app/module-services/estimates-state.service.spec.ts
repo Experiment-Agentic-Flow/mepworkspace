@@ -4,7 +4,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
@@ -71,4 +71,35 @@ describe('EstimatesStateService', () => {
     );
   });
 
+  it('should set "isEUContent$" value as false by default', () => {
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isEUContent$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeFalsy();
+  });
+
+  it('should set "featureMCAALabor$" value as false by default', () => {
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.featureMCAALabor$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeFalsy();
+  });
+
+  it('should set "isCHLicense$" value as false by default', () => {
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isCHLicense$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeFalsy();
+  });
+
+  it('should set "isUkLicense$" value as false by default', () => {
+    const emits = [];
+    const subject = TestBed.inject(EstimatesStateService);
+    subject.isUkLicense$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toBeFalsy();
+  });
 });
