@@ -38,7 +38,13 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5">
+          <tr class="displayText" *ngIf="product.data.displayText">
+            {{
+              t(product.data.displayText)
+            }}
+          </tr>
           <img
+            *ngIf="!product.data.displayText"
             [style.display]="product.data.imageLoaded ? '' : 'none'"
             [src]="product.data.image"
             alt=""

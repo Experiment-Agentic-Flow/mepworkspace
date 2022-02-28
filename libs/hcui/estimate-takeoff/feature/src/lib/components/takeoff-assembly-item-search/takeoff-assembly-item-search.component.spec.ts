@@ -6,7 +6,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estim
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, EstimateLineItemCreationConfig, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY, Subject, throwError } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
@@ -621,15 +621,52 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const addItemSpy = spyOn(estimateTakeoffFacade, 'addAssemblyItem');
       const successSpy = spyOn(toastService, 'success');
       const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
+      spyOn(translocoService, 'translate').and.returnValues('Count', 'Successfully added item to the assembly');
       component.addCustomItemToAssembly();
       fixture.detectChanges();
 
       expect(addItemSpy).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(deselectSpy).toHaveBeenCalledWith(true);
+    });
+
+    [
+      {
+        measureType: ItemMeasureType.Count,
+        text: 'Count',
+      },
+      {
+        measureType: ItemMeasureType.Length,
+        text: 'Length',
+      },
+    ].forEach((testCase) => {
+      it('addCustomItemToAssembly should set the correct translation for base property', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.addAssemblyItem = jasmine.createSpy('addAssemblyItem');
+        const translocoService = TestBed.inject(TranslocoService);
+
+        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const selectedEstimateLineItem: any = [{ id: '100', measureType: testCase.measureType }];
+        component.selectedCustomItems = selectedEstimateLineItem;
+        spyOn(translocoService, 'translate').and.returnValues(testCase.text);
+        component.addCustomItemToAssembly();
+        fixture.detectChanges();
+
+        expect(estimateTakeoffFacade.addAssemblyItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            quantity: 1,
+            laborTotal: 0,
+            netPrice: 0,
+            priceTotal: 0,
+            discountMultiplier: 1,
+            isAssembly: false,
+            base: testCase.text,
+          })
+        );
+      });
     });
   });
 

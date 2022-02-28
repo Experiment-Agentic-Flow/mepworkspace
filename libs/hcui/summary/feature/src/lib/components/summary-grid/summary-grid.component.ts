@@ -59,6 +59,8 @@ import {
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { DialogService } from '@ngneat/dialog';
+import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -144,7 +146,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryFacade: SummaryFacade,
     private toastService: ToastService,
     private cd: ChangeDetectorRef,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private dialog: DialogService
   ) {
     this.stateService.selectedEstimateId$
       .pipe(takeUntil(this.unsubscribe$))
@@ -527,6 +530,25 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        hideItem$: this.stateService.isProcurementEnabled$.pipe(map((procurementFeature) => !procurementFeature)),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length > 0)),
+        id: 'summary-send-to-procurement',
+        itemClicked: () => {
+          this.onSendToProcurementClicked();
+        },
+        imageSrc: 'assets/images/send-procurement.svg',
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0
+                ? 'newSummary.sendProcurement.sendToProcurementDisabled'
+                : 'newSummary.sendProcurement.sendToProcurement'
+            );
+          })
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
         hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
@@ -566,6 +588,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   clearNotificationsFilter() {
     this.summaryFacade.clearNotificationsFilter();
+  }
+
+  onSendToProcurementClicked() {
+    this.dialog.open(SelectProjectComponent, {
+      width: 350,
+      closeButton: false,
+      enableClose: false,
+    });
   }
 
   private onGetPricesClicked() {
