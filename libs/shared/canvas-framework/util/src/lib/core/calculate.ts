@@ -72,7 +72,7 @@ export default class Calculate {
 
   static getScaledLineLengths(line: any) {
     let length: number, rawLength: number;
-    if (!line.isIsometric && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+    if (!line.isIsometric) {
       rawLength = this.getLineLength(line.x1, line.y1, line.x2, line.y2);
       if (line.detailScaleMultiplier) {
         length = rawLength * line.detailScaleMultiplier;
