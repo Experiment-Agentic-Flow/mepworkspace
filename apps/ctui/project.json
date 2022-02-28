@@ -17,8 +17,43 @@
         "main": "apps/ctui/src/main.ts",
         "polyfills": "apps/ctui/src/polyfills.ts",
         "tsConfig": "apps/ctui/tsconfig.app.json",
-        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"],
-        "styles": ["apps/ctui/src/styles.scss"],
+        "assets": [
+          "apps/ctui/src/favicon.ico",
+          "apps/ctui/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          }
+        ],
+        "styles": [
+          "apps/ctui/src/styles.scss",
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css"
+        ],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/ctui/src/styles"]
         },
