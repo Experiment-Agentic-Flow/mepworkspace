@@ -4,10 +4,10 @@ import { Catalog } from '../catalog';
 import { Origin } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
-  attachments?: number;
   annotationGroupId?: string;
   annotationId?: string;
-  isAutomaticFitting?: boolean;
+  assemblyItemFrequency?: number;
+  attachments?: number;
   catalog: Catalog;
   catalogNumber?: string;
   children?: EstimateLineItem[];
@@ -17,6 +17,7 @@ export interface EstimateLineItem {
   estimateId: string;
   id: string;
   isAssembly: boolean;
+  isAutomaticFitting?: boolean;
   itemDescription: string;
   itemId: string;
   itemType: string;
@@ -40,5 +41,4 @@ export interface EstimateLineItem {
   workBreakdown2?: string;
   workBreakdown3?: string;
   workBreakdown4?: string;
-  assemblyItemFrequency?: number;
 }
