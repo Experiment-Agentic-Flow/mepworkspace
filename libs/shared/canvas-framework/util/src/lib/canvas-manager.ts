@@ -1751,16 +1751,12 @@ export class CanvasManager {
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-    console.log('group: ', group);
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
       type: 'notify',
       data: { group: group, isExternal: isExternal },
     });
-
-    //    this.updateSelectedGroupOutline(<any>{'groupId': groupId});
-
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {

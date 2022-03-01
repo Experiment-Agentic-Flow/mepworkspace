@@ -1,7 +1,6 @@
 import { fabric } from 'fabric';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { Injectable, OnDestroy } from '@angular/core';
-import ActiveCanvas from '../+state/active-canvas';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 import { StateService } from '../application-services/state.service';
 import { Subject } from 'rxjs';
@@ -11,9 +10,9 @@ import { takeUntil } from 'rxjs/operators';
     providedIn: 'root',
 })
 export default class AnnotationOutlineManager implements OnDestroy {
-    outlines = [];
     readonly unsubscribe$ = new Subject();
-    showOutline = false;
+    private outlines = [];
+    private showOutline = false;
 
     constructor(
         private annotationObjectInfo: AnnotationObjectInfo,
@@ -40,6 +39,9 @@ export default class AnnotationOutlineManager implements OnDestroy {
         this.outlines = [];
     }
 
+    /**
+     * @param {any[][]} objectArrays
+     */
     create(objectArrays) {
         this.clear();
 
@@ -73,6 +75,9 @@ export default class AnnotationOutlineManager implements OnDestroy {
         });
     }
 
+    /**
+     * @param {fabric.Object} obj
+     */
     private coordsFromObject(obj: fabric.Object) {
         const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
         return { x: coords.left, y: coords.top };

@@ -1,11 +1,11 @@
-import { TestBed } from "@angular/core/testing";
+import { fakeAsync, TestBed } from "@angular/core/testing";
 import { StateService } from "../application-services/state.service";
 import { BehaviorSubject } from "rxjs";
 import { fabric } from "fabric";
 import FabricCanvasMock from "../../../test/mocks/fabric-canvas-mock.spec";
 import AnnotationOutlineBuilder from "./annotation-outline.builder";
 
-describe('AnnotationOutlineBuilder', () => {
+describe('AnnotationOutlineBuilder', (() => {
     let annotationOutlineBuilder: AnnotationOutlineBuilder;
     let spies;
     let stateServiceStub: StateService;
@@ -32,7 +32,7 @@ describe('AnnotationOutlineBuilder', () => {
 
     describe('build', () => {
 
-        it('should build', () => {
+        it('should build', fakeAsync(() => {
             const objects = <any>[
                 {
                     x: 0,
@@ -51,7 +51,6 @@ describe('AnnotationOutlineBuilder', () => {
                 },
             ];
             const canvas = FabricCanvasMock.getCanvas();
-
             const outline = annotationOutlineBuilder.build(objects, canvas);
 
             expect(outline.initialize).toHaveBeenCalled();
@@ -64,17 +63,17 @@ describe('AnnotationOutlineBuilder', () => {
                 [-10, 110],
                 [-10, -10],
             ]);
-        });
+        }));
 
-        it('should not build when there is no points', () => {
+        it('should not build when there is no points', fakeAsync(() => {
             const objects = null;
             const canvas = FabricCanvasMock.getCanvas();
             const result = annotationOutlineBuilder.build(objects, canvas);
 
             expect(result).toBeNull();
-        });
+        }));
     });
-});
+}));
 
 function assertPoints(expected, actual) {
     expect(Array.isArray(expected)).toBe(true);
@@ -85,4 +84,3 @@ function assertPoints(expected, actual) {
         expect(expectedPoint.y).toBeCloseTo(actualPoint[1]);
     });
 }
-

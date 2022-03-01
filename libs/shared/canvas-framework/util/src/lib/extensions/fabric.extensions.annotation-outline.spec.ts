@@ -1,12 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { fabric } from 'fabric';
 import { BehaviorSubject } from 'rxjs';
-import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../application-services/state.service';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 
-describe('fabricExtensionsAnnotationOutline', function () {
+describe('fabricExtensionsAnnotationOutline', () => {
     let stateServiceStub: StateService;
     let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
 
@@ -24,7 +23,7 @@ describe('fabricExtensionsAnnotationOutline', function () {
             ],
         }).inject(FabricExtensionsAnnotationOutline);
 
-        fabricExtensionsAnnotationOutline.initializeExtension();
+        fabricExtensionsAnnotationOutline.initializeExtension(true);
     });
 
     describe('initialize', () => {
@@ -35,28 +34,18 @@ describe('fabricExtensionsAnnotationOutline', function () {
         it('should call initialize with given points', () => {
             const points = <any>[{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
 
-            const canvas = FabricCanvasMock.getCanvas();
-            const outline = new fabric.AnnotationOutline(points, { canvas });
+            //const canvas = FabricCanvasMock.getCanvas();
+            const outline = new fabric.AnnotationOutline();
+            outline.initialize(points)
             expect(outline.points).toEqual(points);
         });
 
         it('should init with given points', function () {
             const points = <any>[{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
-            const outline = new fabric.AnnotationOutline(points);
+            const outline = new fabric.AnnotationOutline();
 
             expect(outline).toBeDefined();
-            console.log(outline);
-            assertOutlineOptions(outline);
-            expect(outline.points).toEqual(points);
 
-
-            outline.initialize(points);
-            assertOutlineOptions(outline);
-            expect(outline.points).toEqual(points);
-
-            const canvas = FabricCanvasMock.getCanvas();
-            canvas.renderOnAddRemove = false;
-            canvas.add(outline);
             outline.initialize(points);
             assertOutlineOptions(outline);
             expect(outline.points).toEqual(points);
@@ -72,12 +61,13 @@ describe('fabricExtensionsAnnotationOutline', function () {
     });
 
     describe('render', () => {
-        it('should scale strokeWidth with zoom', () => {
+        it('should scale strokeWidth with zoom', fakeAsync((done) => {
             const points = [{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
-            const outline = new fabric.AnnotationOutline(points);
+            const outline = new fabric.AnnotationOutline();
             const canvas = FabricCanvasMock.getCanvas();
             canvas.renderOnAddRemove = false;
             canvas.add(outline);
+            //spyOn(outline, 'callSuper');
 
             outline.initialize(points);
 
@@ -87,16 +77,48 @@ describe('fabricExtensionsAnnotationOutline', function () {
 
             spyOn(outline, 'callSuper')
                 .and.callFake(methodName1 => {
+                    console.log('MethodName: ', methodName1, ', outline.strokeWidth: ', outline.strokeWidth, ', outline.dirty:', outline.dirty);
+
                     if (methodName1 !== 'render') {
                         return;
                     }
 
                     expect(outline.strokeWidth).toBe(6 / 10);
                     expect(outline.dirty).toBe(true);
+                    done();
                 });
 
             outline._render(<any>{});
-        });
+        }));
+
+        it('should not scale strokeWidth with same zoom', fakeAsync((done) => {
+            const points = [{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
+            const outline = new fabric.AnnotationOutline();
+            const canvas = FabricCanvasMock.getCanvas();
+            canvas.renderOnAddRemove = false;
+            canvas.add(outline);
+            //spyOn(outline, 'callSuper');
+
+            outline.initialize(points);
+
+            outline.dirty = false;
+            spyOn(canvas, 'getCanvasPanZoom')
+                .and.callFake(() => (<any>{ zoomValue: 6 }));
+
+            spyOn(outline, 'callSuper')
+                .and.callFake(methodName1 => {
+                    console.log('MethodName: ', methodName1, ', outline.strokeWidth: ', outline.strokeWidth, ', outline.dirty:', outline.dirty);
+
+                    if (methodName1 !== 'render') {
+                        return;
+                    }
+
+                    expect(outline.strokeWidth).toBe(6);
+                    expect(outline.dirty).toBe(false);
+                    done()
+                });
+            outline._render(<any>{});
+        }));
     });
 
     describe('ngOnDestroy', () => {

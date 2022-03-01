@@ -318,7 +318,7 @@ describe('ObjectEventsProcessor', () => {
     ].forEach((testCase) => {
       it(`should${testCase.expected ? ' ' : ' not'} call annotationOutlineManager.create() for groupType: ${testCase.groupType
         } and type: ${testCase.type}`, () => {
-          ActiveTool.setTool({ name: '' });
+          ActiveTool.setTool({ name: '' } as CanvasTool);
           ActiveCanvas.groupMode = true;
 
           const object = {

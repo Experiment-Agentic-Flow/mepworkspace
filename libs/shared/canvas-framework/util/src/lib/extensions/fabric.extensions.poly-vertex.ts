@@ -44,10 +44,7 @@ declare global {
   namespace fabric {
     class PolyVertex extends fabric.Circle {
       readonly type: 'polyVertex';
-      constructor(
-        points: Array<{ x: number; y: number }>,
-        options?: IPolylineOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
-      );
+      constructor(options?: ICircleOptions & { polygon?: any });
       initialize(this: PolyVertex, options?: ICircleOptions & { polygon?: any });
       setPointCoordinates(this: PolyVertex, newLeft: number, newTop: number);
       x: number;

@@ -5,20 +5,28 @@ import { Injectable } from '@angular/core';
     providedIn: 'root',
 })
 export default class AnnotationOutlineBuilder {
+    /**
+     * @param {{x:number,y:number,width:number}[]} objects
+     * @param {fabric.Canvas} canvas
+     */
     build(objects: [{ x: number, y: number, width: number }], canvas: fabric.Canvas) {
         if (!Array.isArray(objects) || objects.length < 2 || !canvas) {
             return null;
         }
         const points = this.buildOutlinePoints(objects);
 
-        const outline = new fabric.AnnotationOutline(points);
+        const outline = new fabric.AnnotationOutline();
+
         canvas.add(outline);
         outline.initialize(points);
         canvas.requestRenderAll();
         return outline;
     }
 
-    buildOutlinePoints(objects) {
+    /**
+     * @param {{x:number,y:number,width:number}[]} objects
+     */
+    buildOutlinePoints(objects: Array<{ x: number, y: number, width: number }>) {
         const pointsRight = [];
         const pointsLeft = [];
         const parseInputPoints = (previousPoint, centerPoint, nextPoint?, flip?) => {
@@ -52,6 +60,14 @@ export default class AnnotationOutlineBuilder {
         return [...pointsRight, ...pointsLeft];
     }
 
+    /**
+     * @param {{x:number, y:number}} a previous point
+     * @param {{x:number, y:number}} b center point
+     * @param {{x:number, y:number}} c next point
+     * @param {number} distanceFromB
+     * @returns 2 points on the bisector of angle ABC, on opposite sides of BC, at equal given
+     * distance from B
+     */
     findPointsOnBisector(a: { x: number, y: number }, b: { x: number, y: number }, c: { x: number, y: number }, distanceFromB: number) {
         // translate coords system to the middle point
         const ba = { x: b.x - a.x, y: b.y - a.y };
@@ -73,6 +89,12 @@ export default class AnnotationOutlineBuilder {
         return { left, right };
     }
 
+    /**
+     * @param {{x:number, y:number}} a
+     * @param {{x:number, y:number}} b center point
+     * @param {number} distanceFromB the resulted points' distance from b
+     * @returns 2 points on the corners of B, on the side opposite of A
+     */
     findOppositeCornerPoints(a: { x: number, y: number }, b: { x: number, y: number }, distanceFromB: number, flip: { left: number, right: number }) {
         const ab = { x: a.x - b.x, y: a.y - b.y };
 
@@ -95,6 +117,10 @@ export default class AnnotationOutlineBuilder {
             : { left, right };
     }
 
+    /**
+     * @param {{x:number, y:number}} a vector
+     * @param {{x:number, y:number}} b vector
+     */
     getAngleBetween(a: { x: number, y: number }, b: { x: number, y: number }) {
         const angle = Math.atan2(
             a.x * b.y - a.y * b.x,
@@ -104,6 +130,10 @@ export default class AnnotationOutlineBuilder {
         return -nAngle;
     }
 
+    /**
+     * @param {{x:number, y:number}} v vector to rotate
+     * @param {number} angleInRad
+     */
     rotate(v: { x: number, y: number }, angleInRad: number) {
         const sin = Math.sin(angleInRad);
         const cos = Math.cos(angleInRad);
@@ -113,6 +143,9 @@ export default class AnnotationOutlineBuilder {
         return { x, y };
     }
 
+    /**
+     * @param {{x:number, y:number}} v vector to scale
+     */
     moveToCornerOfSquareInPlace(v: { x: number, y: number }) {
         const absX = Math.abs(v.x);
         const absY = Math.abs(v.y);
