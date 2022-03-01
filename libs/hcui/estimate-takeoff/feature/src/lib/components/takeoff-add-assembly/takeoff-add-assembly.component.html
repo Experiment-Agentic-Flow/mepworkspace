@@ -55,7 +55,8 @@
         <mep-wbs-extended-selection
           #wbsExtendedSelection
           [form]="addAssemblyForm"
-          (manageWbsOptionClicked)="onManageWbsClicked()"
+          [panelHeight]="panelHeight + '40px'"
+          [panelTopPosition]="panelTopPosition"
         >
         </mep-wbs-extended-selection>
 
@@ -90,11 +91,4 @@
 
     <ng-template #panelFooter> </ng-template>
   </mep-slider-panel>
-
-  <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
-  ></mep-manage-extended-wbs>
 </ng-container>

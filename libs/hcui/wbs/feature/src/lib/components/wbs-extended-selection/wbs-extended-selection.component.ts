@@ -23,8 +23,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() isSimpleMode = false;
   @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
+  @Input('panelHeight') public panelHeight: string = null;
+  @Input('panelTopPosition') public panelTopPosition: string = null;
 
-  @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
 
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
@@ -45,6 +46,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   isRepaint = false;
   openDropDown: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDropDownOpened$ = this.openDropDown.asObservable();
+  isManageWbsVisible = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -119,6 +121,10 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       },
       showAllText: '(' + this.translocoService.translate('allText') + ')',
     };
+
+    this.wbsFacade.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe$)).subscribe((isManageWbsSliderOpen) => {
+      this.isManageWbsVisible = isManageWbsSliderOpen;
+    });
   }
 
   updateDataSource() {
@@ -162,7 +168,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   onManageWbsClicked() {
     this.openDropDown.next(false);
-    this.manageWbsOptionClicked.emit();
+    this.wbsFacade.toggleManageWbsSlider(true);
   }
 
   onRowClick = (event) => {

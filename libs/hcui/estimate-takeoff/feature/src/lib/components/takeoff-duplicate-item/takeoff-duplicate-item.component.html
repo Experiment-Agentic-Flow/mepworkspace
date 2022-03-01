@@ -68,7 +68,8 @@
             #wbsSelectionPro
             [selectedItems]="selectedItems"
             [form]="duplicateAuditTrailForm"
-            (manageWbsOptionClicked)="onManageWbsClicked()"
+            [panelHeight]="'100%'"
+            [panelTopPosition]="topPosition"
           ></mep-wbs-extended-selection>
         </div>
         <mep-pricing-labor
@@ -101,10 +102,4 @@
       </button>
     </ng-template>
   </mep-slider-panel>
-
-  <mep-manage-extended-wbs
-    [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelHeight]="'100%'"
-    [panelTopPosition]="topPosition"
-  ></mep-manage-extended-wbs>
 </ng-container>
