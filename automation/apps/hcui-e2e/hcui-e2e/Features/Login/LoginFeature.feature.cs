@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------------------
 #region Designer generated code
 #pragma warning disable
-namespace hcui_e2e.Features.Logon
+namespace hcui_e2e.Features.Login
 {
     using TechTalk.SpecFlow;
     using System;
@@ -20,19 +20,17 @@ namespace hcui_e2e.Features.Logon
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [Xunit.TraitAttribute("Category", "Login")]
-    [Xunit.TraitAttribute("Category", "Smoke")]
     public partial class LoginFeature : object, Xunit.IClassFixture<LoginFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private string[] _featureTags = new string[] {
-                "Login",
-                "Smoke"};
+                "Login"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "LogonFeature.feature"
+#line 1 "LoginFeature.feature"
 #line hidden
         
         public LoginFeature(LoginFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
@@ -44,9 +42,8 @@ namespace hcui_e2e.Features.Logon
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Logon", "Login", null, ProgrammingLanguage.CSharp, new string[] {
-                        "Login",
-                        "Smoke"});
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Login", "Login", null, ProgrammingLanguage.CSharp, new string[] {
+                        "Login"});
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -86,17 +83,23 @@ namespace hcui_e2e.Features.Logon
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Logon to application")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Login to application")]
         [Xunit.TraitAttribute("FeatureTitle", "Login")]
-        [Xunit.TraitAttribute("Description", "Logon to application")]
+        [Xunit.TraitAttribute("Description", "Login to application")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
-        public virtual void LogonToApplication(string regionIndustry, string[] exampleTags)
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public virtual void LoginToApplication(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Logon to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Login to application", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -132,6 +135,12 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("Description", "Signout and cancel")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
         public virtual void SignoutAndCancel(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -159,12 +168,15 @@ this.ScenarioInitialize(scenarioInfo);
             {
                 this.ScenarioStart();
 #line 20
- testRunner.When(string.Format("the user for {0} selects to signout", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 21
- testRunner.And("then cancels the signout process", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+ testRunner.When(string.Format("the user for {0} selects to signout", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 22
+ testRunner.And("then cancels the signout process", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 23
  testRunner.Then("the user remains on projects list page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }

@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 
 namespace MEP.automation.authentication.Pages
 {
-  public class LogonPage : PageBase
+  public class LoginPage : PageBase
   {
-    public LogonPage(WebDriverContext webDriverContext) : base(webDriverContext)
+    public LoginPage(WebDriverContext webDriverContext) : base(webDriverContext)
     {
     }
 

@@ -86,8 +86,8 @@ namespace hcui_e2e.Features.Projects
         [Xunit.SkippableTheoryAttribute(DisplayName="1 Create Project pop up test")]
         [Xunit.TraitAttribute("FeatureTitle", "Create Project Pop Up Feature")]
         [Xunit.TraitAttribute("Description", "1 Create Project pop up test")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
-        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
         public virtual void _1CreateProjectPopUpTest(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -133,15 +133,15 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="2 Cancel Create Project pop up test")]
         [Xunit.TraitAttribute("FeatureTitle", "Create Project Pop Up Feature")]
         [Xunit.TraitAttribute("Description", "2 Cancel Create Project pop up test")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
-        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
         public virtual void _2CancelCreateProjectPopUpTest(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("2 Cancel Create Project pop up test", null, tagsOfScenario, argumentsOfScenario, this._featureTags);
-#line 16
+#line 21
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             bool isScenarioIgnored = default(bool);
@@ -161,16 +161,16 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 17
+#line 22
  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 18
+#line 23
   testRunner.When("the user clicks on Create Project button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 19
+#line 24
     testRunner.And("clicks on cancel button on the pop up", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 20
+#line 25
   testRunner.Then("a pop up dialogue is closed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
