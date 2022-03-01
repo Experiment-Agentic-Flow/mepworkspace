@@ -26,7 +26,6 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -80,11 +79,10 @@ export class TreeViewComponent implements OnInit {
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
-        this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
-        if (UserConfig.UseTopazV3) {
-          const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
-          this.manufacturers = this.manufacturers.filter((item) => defaultManufacturers.includes(item.name));
-        }
+        const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
+        this.manufacturers = this.placeGenericManufacturer(data.manufacturers).filter((item) =>
+          defaultManufacturers.includes(item.name)
+        );
 
         if (this.initialPreselection) {
           this.preselectProductLine();
@@ -134,7 +132,7 @@ export class TreeViewComponent implements OnInit {
     this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (editComponent) {
         const selectedManufacturer = this.manufacturers.find(
-          (manufacturer) => manufacturer.id === (UserConfig.UseTopazV3 ? editComponent.product.manufacturerName : editComponent.attributeSets.item.data.manufacturer)
+          (manufacturer) => manufacturer.id === editComponent.product.manufacturerName
         );
         if (
           selectedManufacturer &&
@@ -142,7 +140,7 @@ export class TreeViewComponent implements OnInit {
           selectedManufacturer.productLineList.length > 0
         ) {
           const selectedProductLine = selectedManufacturer.productLineList.find(
-            (productline) => productline.id === (UserConfig.UseTopazV3 ? editComponent.product.line : editComponent.attributeSets.item.data.productLine)
+            (productline) => productline.id === editComponent.product.line
           );
           if (selectedProductLine) {
             this.selectItem({ itemData: selectedProductLine });
