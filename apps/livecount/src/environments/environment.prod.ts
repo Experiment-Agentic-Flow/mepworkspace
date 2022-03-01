@@ -21,6 +21,7 @@ export const environment: IEnvironment = {
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateURI: '', // TODO
+  drawingCompareURI: '',
   drawingsURI: '', //TODO
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',

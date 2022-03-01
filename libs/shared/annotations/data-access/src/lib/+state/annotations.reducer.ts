@@ -32,6 +32,7 @@ import {
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
   manuallyAlignDrawingsSuccess,
+  resetDrawingCompareMatrix,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -353,6 +354,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
+    case resetDrawingCompareMatrix.type: {
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: null
+      };
+    }
+
   }
   return state;
 }
