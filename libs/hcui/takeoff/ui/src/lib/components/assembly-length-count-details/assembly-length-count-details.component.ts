@@ -5,7 +5,7 @@ import { createGridOptions, MEPGridOptions, MEPGridComponent } from '@hcworkspac
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
@@ -22,6 +22,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() assemblyQuantity: number;
   @Input() deselectRow: Observable<boolean>;
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
+  @Output() addItemClicked = new EventEmitter<void>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -147,6 +148,13 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
           ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteAssembly(this.selectedRows.value[0]);
+        },
+      },
+      {
+        ...defaultAddToolbarItem,
+        tooltipText: this.translocoService.translate('takeoffUi.assemblyDetails.addAssemblyItem'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.addItemClicked.emit();
         },
       },
     ];
