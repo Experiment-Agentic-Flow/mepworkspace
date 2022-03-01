@@ -156,6 +156,10 @@ describe('PriceResultsComponent', () => {
       expect(toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
       expect(translationSpy).toHaveBeenCalled();
     });
+
+    it('should show filter option', () => {
+      expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
+    });
   });
 
   describe('Pricing Status Component', () => {
