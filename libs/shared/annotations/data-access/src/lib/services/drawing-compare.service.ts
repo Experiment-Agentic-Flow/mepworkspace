@@ -1,10 +1,6 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
-import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
-
 @Injectable({
   providedIn: 'root'
 })

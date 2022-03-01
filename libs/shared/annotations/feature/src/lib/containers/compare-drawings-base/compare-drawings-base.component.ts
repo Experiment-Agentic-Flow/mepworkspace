@@ -20,7 +20,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
-  revisedImageTransformValues: TransformValues;
   activeCommand: CanvasCommand = null;
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
@@ -38,25 +37,30 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private stateService: StateService,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.annotationsFacade.resetDrawingCompareMatrix();
+  }
 
   ngOnInit(): void {
-
-    // hardcoding the transformation values
-    this.revisedImageTransformValues = {
-      a: 1.451984,
-      b: -0.034095,
-      c: 0.035646,
-      d: 1.448919,
-      tx: 42.748760,
-      ty: 43.631375
-    };
-
     this.drawingCompareMode = DrawingCompareMode.auto;
 
-    this.annotationsFacade.manuallyAlignDrawing([]);
+    this.annotationsFacade.manuallyAlignDrawings([]);
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(takeWhile(() => this.alive)).subscribe((matrix) => {
+      //this is test code that can be removed once automatic alignment is complete
+      //*************************
+      if (!matrix){
+        matrix = {
+          a: 1.451984,
+          b: -0.034095,
+          c: 0.035646,
+          d: 1.448919,
+          tx: 42.748760,
+          ty: 43.631375
+        };
+      }
+      //*************************
+
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
     });
   }
@@ -66,8 +70,11 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onActivateManualAlignMode() {
-    // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
     this.resetManualAlignValues();
+    this.manualAlignStep = ManualAlignStep.step1;
+    this.isManualAlignModeInitialized = true;
+    this.canvasManager.activateManualAlignmentMode();
+    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     this.isInManualAlignMode = true;
     this.manualAlignStep = ManualAlignStep.step1;
     this.drawingCompareMode = DrawingCompareMode.manual;
@@ -101,17 +108,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       points.push({key: "g",value: revisedDrawingCoordsPoint2.x});     
       points.push({key: "h",value: revisedDrawingCoordsPoint2.y});     
 
-     this.annotationsFacade.manuallyAlignDrawing(points);
+     this.annotationsFacade.manuallyAlignDrawings(points);
   }
 
   onCanvasResized() {
-    // If we started manual alignment from onActivateManualAlignMode()
-    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
-      this.manualAlignStep = ManualAlignStep.step1;
-      this.isManualAlignModeInitialized = true;
-      this.canvasManager.activateManualAlignmentMode();
-      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
-    }
   }
 
   onActivateStep2ManualAlignMode() {

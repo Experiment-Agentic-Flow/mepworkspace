@@ -100,6 +100,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
+  drawingCompareURI: '',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
