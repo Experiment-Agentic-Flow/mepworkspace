@@ -21,8 +21,8 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   private polygon = null;
   private runStarted = false;
 
-  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
-    super();
+  constructor(protected utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
+    super(utilities);
   }
 
   isActive(): boolean {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -26,8 +26,7 @@ describe('NavigationStateService', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureMCAALabor$: EMPTY,
-              featureLMP$: EMPTY
+              featureFlagData$: EMPTY
             }),
         },
         {
@@ -58,7 +57,7 @@ describe('NavigationStateService', () => {
 
   it('should set companyName to the name of the selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
+    customerFacade.selectedCustomer$ = cold('a', { a: { name: 'test' } });
 
     const subject = TestBed.inject(NavigationStateService);
 
@@ -91,7 +90,7 @@ describe('NavigationStateService', () => {
   ].forEach(({ featureLMP, region, showMyTrimbleAccountMenuLink }) => {
     it(`should set showMyTrimbleAccountMenuLink to ${showMyTrimbleAccountMenuLink} when featureLMP is ${featureLMP} and region is ${region}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
+      licenseFacade.featureFlagData$ = cold('a', { a: { TruEst_LMP: featureLMP } });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.companySettings$ = cold('a', {
         a: <any>{ region: region },

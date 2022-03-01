@@ -93,6 +93,7 @@ export class EstimateLineItemService {
     requestData.selectedLineItem.id = null;
 
     const request = {
+      estimateId: requestData.estimateId,
       isReplaceAllEnabled: requestData.isReplaceAllEnabled,
       itemId: requestData.itemId,
       itemToReplaceId: requestData.itemToReplaceId,
@@ -108,13 +109,14 @@ export class EstimateLineItemService {
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
     if (sizeString != null) {
+      const encodedSize = encodeURIComponent(sizeString);
       return this.httpClient.get<number>(
-        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${sizeString}`
-      )
+        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
+      );
     }
     return this.httpClient.get<number>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
-    )
+    );
   }
 
   deleteEstimateLineItem(estimateLineItemId: string) {
@@ -271,6 +273,7 @@ export class EstimateLineItemService {
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
+      assemblyItemFrequency : 1,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

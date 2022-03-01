@@ -195,7 +195,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('area.svg'),
       enabled: true,
       active: false,
-      hotkey: KEY_BINDING_ACTION.polygon,
+      hotkey: null,
     };
   }
 
@@ -445,6 +445,24 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
+      hotkey: KEY_BINDING_ACTION.polar,
+    };
+  }
+
+  get crosshair(): CanvasCommand {
+    return {
+      id: 'canvasToolCrosshair',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleCrosshair,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activateCrosshair'),
+      onName: this.translocoService.translate('takeoff.footer.deactivateCrosshair'),
+      svgIcon: this.assetPath('crosshairs.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+      tool: { name: MODES.crosshair },
     };
   }
 
@@ -471,6 +489,7 @@ export class ToolsProvider {
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
+      invisible: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       tool: {
         name: TOOLS.autoCount,
@@ -482,6 +501,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
+      hotkey: KEY_BINDING_ACTION.search
     };
   }
 
@@ -513,6 +533,86 @@ export class ToolsProvider {
     };
   }
 
+  get copy(): CanvasCommand {
+    return {
+      id: 'copy',
+      type: TOOL_TYPE.simple,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.copy,
+      executeImmediately: true,
+      name: 'copy',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.copy,
+    };
+  }
+
+  get paste(): CanvasCommand {
+    return {
+      id: 'paste',
+      type: TOOL_TYPE.simple,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.paste,
+      executeImmediately: true,
+      name: 'paste',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.paste,
+    };
+  }
+
+  get undo(): CanvasCommand {
+    return {
+      id: 'undo',
+      type: TOOL_TYPE.simple,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.undo,
+      executeImmediately: true,
+      name: 'undo',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.undo,
+    };
+  }
+
+  get disconnect(): CanvasCommand {
+    return {
+      id: 'disconnect',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'disconnect',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleDisconnect,
+      hotkey: KEY_BINDING_ACTION.disconnect,
+    };
+  }
+  
+  get uncount(): CanvasCommand {
+    return {
+      id: 'uncount',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'uncount',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleUncounted,
+      hotkey: KEY_BINDING_ACTION.uncount,
+    };
+  }
+  
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;

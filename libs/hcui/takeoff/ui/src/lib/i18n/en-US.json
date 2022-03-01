@@ -1,0 +1,21 @@
+{
+  "assemblyDetails": {
+    "header": "Assembly Details",
+    "description": "Assembly Description",
+    "noItems": "No assembly items found",
+    "size": "Size",
+    "base": "Base",
+    "howMany": "How Many",
+    "howOften": "How Often",
+    "quantity": "Quantity",
+    "deleteItemFromAssembly": "Delete item from assembly?",
+    "deleteAssemblyItem": "Delete Assembly Item",
+    "addAssemblyItem": "Add Assembly Item",
+    "delete": "Yes, Delete",
+    "cancel": "Cancel",
+    "selectRowToDelete": "To delete an item, select a row first",
+    "listCannotBeEmpty": "Assembly item list cannot be empty",
+    "count": "Count",
+    "length": "Length"
+  }
+}

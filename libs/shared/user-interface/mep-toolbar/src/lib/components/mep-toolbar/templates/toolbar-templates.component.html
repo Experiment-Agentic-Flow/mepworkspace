@@ -13,17 +13,9 @@
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
     (click)="onItemClicked('delete', action)"
   ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="deleteContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
@@ -35,17 +27,9 @@
     class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
   ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="editContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
@@ -57,17 +41,9 @@
     class="t-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
   ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="addContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
@@ -83,17 +59,9 @@
   >
     {{ action.text }}
   </button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="createContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: createContainer }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
@@ -122,10 +90,8 @@
     id="{{ action.id }}"
     class="{{ action.templateCssClass }}"
     [ngClass]="{
-      'btn': action.imageSrc || action.iconOnly,
       'btn-disabled': (action.disableItem$ | async),
-      'image-button': action.imageSrc,
-      'action-icon': action.iconOnly,
+      'btn image-button': action.imageSrc || action.iconOnly,
       active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
     }"
     type="button"

@@ -41,6 +41,8 @@ export const noDataToDisplay = 'noDataToDisplay';
  */
 export const noPropValue = '-';
 export const emptyString = '';
+export const pipeProductClasses = ['pipe']
+export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle']
 
 /**
  *  translation keys are needed in categoriesMap

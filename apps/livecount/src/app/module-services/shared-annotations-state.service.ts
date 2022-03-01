@@ -9,7 +9,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -66,7 +66,7 @@ export class SharedAnnotationStateService extends StateService {
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
-  
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
@@ -156,6 +156,10 @@ export class SharedAnnotationStateService extends StateService {
     }
   }
 
+  public canDeleteLinkedAnnotations() {
+    return false;
+  }
+  
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
@@ -164,5 +168,11 @@ export class SharedAnnotationStateService extends StateService {
       action: message.action as NOTIFICATION_COMMANDS,
       actionParams: message.actionParams,
     });
+  }
+
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
+    if (orginalDrawingId && revisedDrawingId && originalDrawingNewName) {
+      this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId,originalDrawingNewName);
+    }
   }
 }

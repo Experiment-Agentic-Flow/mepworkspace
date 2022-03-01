@@ -5,6 +5,9 @@
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3) !important;
 }
 
+::ng-deep .ngneat-dialog-backdrop {
+  z-index: 15000 !important;
+}
 
 #modalFooter {
   float: right;
@@ -16,11 +19,11 @@
   height: 32px;
 }
 
-#modalContainer{
-  padding:16px
+#modalContainer {
+  padding: 16px;
 }
 
-#modalTitle{
+#modalTitle {
   color: $col_trimble_gray;
 }
 
@@ -44,7 +47,6 @@
   background-color: $col_white;
 }
 
-
 #modalCancel {
   margin-right: 8px;
 }
@@ -53,9 +55,9 @@
   font-weight: normal;
 }
 
-#modalBody{
+#modalBody {
   //styleName: Body 1;
-  font-family:$sans-serif;
+  font-family: $sans-serif;
   font-size: $font-size-regular;
   font-style: normal;
   font-weight: $font-weight-regular;

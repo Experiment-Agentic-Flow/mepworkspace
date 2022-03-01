@@ -48,12 +48,24 @@
           </div>
         </div>
 
+        <mep-length-count-assembly
+        [isImperialMeasurement]="isImperialMeasurement"
+        ></mep-length-count-assembly>
+
         <mep-wbs-extended-selection
           #wbsExtendedSelection
           [form]="addAssemblyForm"
           (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
+
+        <mep-assembly-length-count-details
+          [assemblyItems]="estimateLineItem?.children"
+          [assemblyQuantity]="priceLaborQuantity?.quantity"
+          [userId]="userId"
+          (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
+          (addItemClicked)="onAddAssemblyItemClicked()"
+        ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">
           <mep-price-and-labor
@@ -79,6 +91,11 @@
 
     <ng-template #panelFooter> </ng-template>
   </mep-slider-panel>
+
+  <mep-takeoff-assembly-item-search
+    *ngIf="isAssemblyItemSearchVisible"
+    (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  ></mep-takeoff-assembly-item-search>
 
   <mep-manage-extended-wbs
     *ngIf="isManageWbsVisible"

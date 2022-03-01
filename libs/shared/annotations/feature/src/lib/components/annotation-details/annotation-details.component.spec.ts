@@ -31,7 +31,9 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationWorkspaceDetailScaleChanged() {},
     includeInCount() { },
     selectedAnnotationId$: of(),
-    countedValueByAnnotationId$: of()
+    countedValueByAnnotationId$: of(),
+    selectedAnnotationSegmentDetails$: of(),
+    includeInLength() {},
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
@@ -407,5 +409,98 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call onIncludeInLengthChange', () => {
+    const event = { target: { 'checked': true } }
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedSpy = spyOn(annotationsFacade, 'includeInLength');
+
+    component.onIncludeInLengthChange(event);
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  describe('selectedAnnotationSegmentDetails$', () => {
+    it('should set details of selected annotation segment', () => {
+      const mockAnnotationSegmentDetails = { annotation: {}, includeInLength: true };
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationSegmentDetails$ = of(<any>mockAnnotationSegmentDetails);
+
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
+        expect(component.selectedAnnotationSegment).toEqual(data.annotation);
+        expect(component.includeInLength).toEqual(data.includeInLength);
+      });
+    });
+
+    it('should set undefined if selected annotation segment value is undefined', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationSegmentDetails$ = of(undefined);
+
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
+        expect(component.selectedAnnotationSegment).toBeUndefined();
+        expect(component.includeInLength).toBeFalsy()
+      });
+    });
+  });
+
+  describe('canDisplayAreaAndPerimeter', () => {
+    [
+      AnnotationsConstants.GROUP_TYPE.circle,
+      AnnotationsConstants.GROUP_TYPE.rectangle,
+      AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+    ].forEach((groupType) => {
+      it(`should return true for groupType = '${groupType}'`, () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [
+            {
+              groupType: groupType,
+            },
+          ],
+        });
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        const canDisplay = component.canDisplayAreaAndPerimeter();
+
+        expect(canDisplay).toBeTruthy();
+      });
+    });
+
+    [AnnotationsConstants.GROUP_TYPE.arrow].forEach((groupType) => {
+      it(`should return false for groupType = '${groupType}'`, () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+        annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [
+            {
+              groupType: groupType,
+            },
+          ],
+        });
+
+        component.ngOnInit();
+        fixture.detectChanges();
+        const canDisplay = component.canDisplayAreaAndPerimeter();
+
+        expect(canDisplay).toBeFalsy();
+      });
+    });
   });
 });
