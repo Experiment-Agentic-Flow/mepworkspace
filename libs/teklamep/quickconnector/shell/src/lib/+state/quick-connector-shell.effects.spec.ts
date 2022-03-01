@@ -20,7 +20,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DataProviderMock } from '../mocks/data.provider.mock';
 import { DiscoveryService } from '../discovery-service/discovery.service';
 import { MsdsService } from '../msds-service/msds.service';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { UserConfig } from '../user-config/user-config';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
