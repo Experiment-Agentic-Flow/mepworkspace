@@ -17,7 +17,8 @@ describe('SummaryGridNaElectricalConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isSplitPriceLabourUnitEnabled$: of(false)
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -55,6 +56,8 @@ describe('SummaryGridNaElectricalConfig', () => {
       'netPrice',
       'labor',
       'priceLaborUnitDisplayValue',
+      'priceQuantity',
+      'laborQuantity',
       'priceTotal',
       'laborTotal',
       'workBreakdown2',
