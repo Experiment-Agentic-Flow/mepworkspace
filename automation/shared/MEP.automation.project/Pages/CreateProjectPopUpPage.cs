@@ -2,6 +2,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.core.Steps.Logon;
 using OpenQA.Selenium;
 using System;
+using System.Threading;
 
 namespace MEP.automation.project.Pages
 {
@@ -18,6 +19,7 @@ namespace MEP.automation.project.Pages
 
     public bool IsCreateProjectPopUpDisplayed()
     {
+      Thread.Sleep(1000);
       CreateProjectPopUpTitle.Click();
       return CreateProjectPopUpTitle.Displayed;
     }

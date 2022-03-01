@@ -46,7 +46,7 @@ namespace hcui_e2e.Hooks
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
-          new LogonHelper(webDriverContext).LogonToSite(
+          new LoginHelper(webDriverContext).LoginToSite(
           login.UserName,
           login.Password,
           login.UserAccountType);
