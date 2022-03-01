@@ -3,7 +3,7 @@ import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/share
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool from '../+state/active-tool';
+import ActiveTool, { CanvasTool } from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
@@ -264,7 +264,7 @@ describe('ObjectEventsProcessor', () => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
       } and type: ${testCase.type}`, () => {
-        ActiveTool.setTool({ name: '' });
+        ActiveTool.setTool({ name: '' } as CanvasTool);
         ActiveCanvas.groupMode = true;
 
         const object = {
@@ -382,7 +382,7 @@ describe('ObjectEventsProcessor', () => {
   describe('onObjectMoving events', () => {
     beforeEach(() => {
       ActiveCanvas.processEvent = { moving: true } as any;
-      ActiveTool.setTool({ name: '' });
+      ActiveTool.setTool({ name: '' } as CanvasTool);
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -459,7 +459,7 @@ describe('ObjectEventsProcessor', () => {
     let connectedPolygon;
 
     beforeEach(() => {
-      ActiveTool.setTool({ name: '' });
+      ActiveTool.setTool({ name: '' } as CanvasTool);
 
       connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
     });
