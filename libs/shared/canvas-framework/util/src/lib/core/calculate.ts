@@ -505,7 +505,6 @@ export default class Calculate {
   }
 
   static getCoordinatesWithOriginTopLeft(left: number, top: number,imageName, ) {
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
     const image = objects.find(obj => obj?.name === imageName);
   
