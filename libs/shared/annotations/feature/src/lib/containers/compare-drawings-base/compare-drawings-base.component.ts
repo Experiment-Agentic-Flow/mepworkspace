@@ -66,8 +66,11 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onActivateManualAlignMode() {
-    // This hides top toolbar and resizes canvas, which triggers code in onCanvasResized()
     this.resetManualAlignValues();
+    this.manualAlignStep = ManualAlignStep.step1;
+    this.isManualAlignModeInitialized = true;
+    this.canvasManager.activateManualAlignmentMode();
+    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
     this.isInManualAlignMode = true;
     this.manualAlignStep = ManualAlignStep.step1;
     this.drawingCompareMode = DrawingCompareMode.manual;
@@ -105,13 +108,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onCanvasResized() {
-    // If we started manual alignment from onActivateManualAlignMode()
-    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
-      this.manualAlignStep = ManualAlignStep.step1;
-      this.isManualAlignModeInitialized = true;
-      this.canvasManager.activateManualAlignmentMode();
-      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
-    }
+    
+   
   }
 
   onActivateStep2ManualAlignMode() {
