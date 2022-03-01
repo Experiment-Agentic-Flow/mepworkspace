@@ -325,40 +325,6 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.objectsToSave[this.objectsToSave.length - 1].removeConnection(this.lineInProgress.id);
       this.removeLineInProgress();
 
-      if (ActiveCanvas.isIsoMode) {
-        let x = 0;
-
-        for (let i = 0; i < this.objectsToSave.length; i++) {
-          if (this.objectsToSave[i].type === 'line') {
-            const result = $.grep(this.isoLengthEntries, function (e) {
-              return e.ordinal === this.objectsToSave[i].ordinal;
-            });
-            if (result.length > 0) {
-              if (isNaN(result[0].value) || result[0].value === 0) {
-                this.lineWithoutLength = true;
-              } else {
-                this.objectsToSave[i].isoLength = result[0].value;
-              }
-            } else {
-              this.lineWithoutLength = true;
-            }
-
-            x++;
-          } else {
-            this.objectsToSave[i].isoLength = 0;
-          }
-        }
-        if (this.lineWithoutLength) {
-          for (let i = 0; i < this.objectsToSave.length; i++) {
-            //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
-
-            this.objectsToSave[i].counted = false;
-            this.utilities.setObjectSpecialStyle(this.objectsToSave[i]);
-          }
-          this.canvas.requestRenderAll();
-        }
-      }
-
       ActiveCanvas.isInAdderMode = false;
       ActiveCanvas.isElevationMode = false;
 
