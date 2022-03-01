@@ -198,7 +198,7 @@ describe('AnnotationsService', () => {
 
       subject.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId, false).subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/annotations/change-visibility');
+      const req = httpTestingController.expectOne(uri + '/annotations/visibility-by-takeoffids');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
     });
