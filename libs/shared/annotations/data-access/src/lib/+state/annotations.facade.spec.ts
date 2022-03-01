@@ -849,6 +849,17 @@ describe('AnnotationsFacade', () => {
     })
   });
 
+  describe('automaticallyAlignDrawings', () => {
+    it('should dispatch a automaticallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
+    })
+  });
+
   describe('resetDrawingCompareMatrix', () => {
     it('should dispatch a resetDrawingCompareMatrix action', () => {
       const storeStub = TestBed.inject(Store);

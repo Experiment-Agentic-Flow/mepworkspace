@@ -500,4 +500,21 @@ export class AnnotationsEffects {
       );
     })
   ));
+
+  automaticAlignDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.automaticallyAlignDrawings),
+    concatMap(action => {
+      return this.drawingCompareService.automaticallyAlignDrawings(action.image1Url,
+        action.image2Url, action.features, action.percent, action.baseMatrix).pipe(
+        map((matrix: []) => {
+          return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.automaticallyAlignDrawingsError()
+          );
+        })
+      );
+    })
+  ));
 }
