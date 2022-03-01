@@ -10,7 +10,7 @@ import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favori
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -42,6 +42,7 @@ import { CountLengthCellTemplateComponent } from './components/templates/count-l
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -158,7 +159,14 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAddAssemblyComponent,
     CountLengthCellTemplateComponent,
   ],
-  providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
+  providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
+    provide: TRANSLOCO_SCOPE,
+    useValue: {
+      scope: scopeName,
+      loader: scopeLoader
+    },
+    multi: true
+  }],
   exports: [
     TakeoffAuditTrailComponent,
     CustomItemGridComponent,
@@ -175,5 +183,9 @@ export class HcuiEstimateTakeoffFeatureModule {
       ngModule: HcuiEstimateTakeoffFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }],
     };
+  }
+
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
   }
 }
