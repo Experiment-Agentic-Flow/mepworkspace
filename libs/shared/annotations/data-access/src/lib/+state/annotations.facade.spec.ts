@@ -250,6 +250,25 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('drawingCompareMatrix$', () => {
+    it('should return the current drawing compare matrix', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getDrawingCompareMatrix) {
+          return of( { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+    });
+  });
+
+
   describe('currentLineItemQuantity$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
       const group = null as AnnotationGroup;
@@ -817,5 +836,27 @@ describe('AnnotationsFacade', () => {
       subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
+  });
+
+  describe('manuallyAlignDrawings', () => {
+    it('should dispatch a manuallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.manuallyAlignDrawings([{key: "a", value: 456 }]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.manuallyAlignDrawings([{key: "a", value: 456 }]));
+    })
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should dispatch a resetDrawingCompareMatrix action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.resetDrawingCompareMatrix();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
+    })
   });
 });

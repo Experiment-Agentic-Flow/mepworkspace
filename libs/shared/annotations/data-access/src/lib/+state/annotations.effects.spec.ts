@@ -23,6 +23,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -38,6 +39,10 @@ describe('AnnotationEffects', () => {
     saveAnnotationGroups(annotationGroups) { },
     getMultiPageRunProperties(estimateid, multiPageId) {}
   };
+
+  const drawingCompareService: DrawingCompareService = <any>{
+    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {}
+  }
 
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
@@ -126,6 +131,7 @@ describe('AnnotationEffects', () => {
         { provide: ToolsService, useValue: mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -1297,6 +1303,34 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
         hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('manualAlignDrawings$', () => {
+    it('should dispatch manuallyAlignDrawingsSuccess action on manuallyAlignDrawings success', () => {
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
+       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(throwError("Manual align error"));
+
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

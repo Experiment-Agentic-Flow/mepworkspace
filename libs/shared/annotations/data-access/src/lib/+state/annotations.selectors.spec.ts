@@ -46,6 +46,17 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(true);
     });
 
+    it("getDrawingCompareMatrix() should return current drawing compare matrix value", () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          currentDrawingCompareMatrix: { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 }
+        }
+      };
+      const result = annotationsQuery.getDrawingCompareMatrix(storeState);
+      expect(result).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 })
+    });
+
     it("getIsAnnotationGroupError() should return the isAnnotationGroupError value", () => {
       const result = annotationsQuery.getIsAnnotationGroupError(storeState);
       expect(result).toBe(true);
