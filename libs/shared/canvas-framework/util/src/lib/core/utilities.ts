@@ -667,4 +667,22 @@ export default class Utilities {
     const connection1: ObjectConnection = { attach: attachPoint, line: line };
     this.connection.connect(circle, [connection1]);
   }
+
+  moveToMainCanvas(obj) {
+    this.moveToCanvas(obj, ActiveCanvas.canvas);
+  }
+
+  private moveToCanvas(obj, targetCanvas) {
+    if (!obj.canvas || obj.canvas === targetCanvas) {
+      // no moving required
+      return;
+    }
+
+    obj.canvas.remove(obj);
+    targetCanvas.add(obj);
+
+    if (Array.isArray(obj.decorations)) {
+      obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
+    }
+  }
 }

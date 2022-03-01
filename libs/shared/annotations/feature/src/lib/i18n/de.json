@@ -21,6 +21,10 @@
     "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Verpflichten“",
     "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
+  "linkTakeoff": {
+    "cancel": "[Cancel]",
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+  },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",

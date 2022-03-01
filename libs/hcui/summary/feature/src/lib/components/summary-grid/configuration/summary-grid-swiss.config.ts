@@ -41,6 +41,8 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
       this.columnDefinitions.priceLaborUnit,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
