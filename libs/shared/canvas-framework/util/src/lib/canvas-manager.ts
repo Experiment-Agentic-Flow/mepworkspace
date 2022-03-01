@@ -73,7 +73,6 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
-import AnnotationOutlineManager from './core/annotation-outline.manager';
 
 @Injectable({
   providedIn: 'root',
@@ -105,7 +104,6 @@ export class CanvasManager {
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private annotationOutlineManager: AnnotationOutlineManager,
   ) {
     fabricExtensionsService.initialize();
 
@@ -794,7 +792,7 @@ export class CanvasManager {
     this.changeMode({ name: MODES.select });
     
     if (command.command === COMMAND.drawAnnotation) {
-      this.annotationOutlineManager.clear();
+      this.clearSelection();
     }
 
     this.setNextTakeoffOnTool(tool);

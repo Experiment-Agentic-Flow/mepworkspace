@@ -7,79 +7,79 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export default class AnnotationOutlineManager implements OnDestroy {
-    readonly unsubscribe$ = new Subject();
-    private outlines = [];
-    private showOutline = false;
+  readonly unsubscribe$ = new Subject();
+  private outlines = [];
+  private showOutline = false;
 
-    constructor(
-        private annotationObjectInfo: AnnotationObjectInfo,
-        private annotationOutlineBuilder: AnnotationOutlineBuilder,
-        stateService: StateService
-    ) {
-        stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
-            this.showOutline = setting.showOutline;
-        });
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationOutlineBuilder: AnnotationOutlineBuilder,
+    stateService: StateService
+  ) {
+    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+      this.showOutline = setting.showOutline;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  clear() {
+    this.outlines.forEach((outline) => {
+      const canvas = outline.canvas;
+      if (canvas) {
+        canvas.remove(outline);
+        canvas.requestRenderAll();
+      }
+    });
+    this.outlines = [];
+  }
+
+  /**
+   * @param {any[][]} objectArrays
+   */
+  create(objectArrays) {
+    this.clear();
+
+    if (!Array.isArray(objectArrays) || !this.showOutline) {
+      return;
     }
 
-    ngOnDestroy(): void {
-        this.unsubscribe$.next();
-    }
+    objectArrays.forEach((objects) => {
+      const canvas = objects[0] && objects[0].canvas;
+      if (!canvas) {
+        return;
+      }
 
-    clear() {
-        this.outlines.forEach(outline => {
-            const canvas = outline.canvas;
-            if (canvas) {
-                canvas.remove(outline);
-                canvas.requestRenderAll();
-            }
-        });
-        this.outlines = [];
-    }
-
-    /**
-     * @param {any[][]} objectArrays
-     */
-    create(objectArrays) {
-        this.clear();
-
-        if (!Array.isArray(objectArrays) || !this.showOutline) {
-            return;
+      const objectsToOutline = <any>[];
+      objects.forEach((obj) => {
+        if (obj.type === 'circle' && obj.groupType === 'connectedLine') {
+          const outlinable = <any>this.coordsFromObject(obj);
+          outlinable.width = obj.radius + obj.strokeWidth / 2;
+          objectsToOutline.push(outlinable);
         }
+      });
 
-        objectArrays.forEach(objects => {
-            const canvas = objects[0] && objects[0].canvas;
-            if (!canvas) {
-                return;
-            }
+      if (objectsToOutline.length < 1) {
+        return;
+      }
 
-            const objectsToOutline = <any>[];
-            objects.forEach(obj => {
-                if (obj.type === 'circle' && obj.groupType === 'connectedLine') {
-                    const outlinable = <any>this.coordsFromObject(obj);
-                    outlinable.width = obj.radius + obj.strokeWidth / 2;
-                    objectsToOutline.push(outlinable);
-                }
-            });
+      const outline = this.annotationOutlineBuilder.build(objectsToOutline, canvas);
+      if (outline) {
+        this.outlines.push(outline);
+      }
+    });
+  }
 
-            if (objectsToOutline.length < 1) {
-                return;
-            }
-
-            const outline = this.annotationOutlineBuilder.build(objectsToOutline, canvas);
-            if (outline) {
-                this.outlines.push(outline);
-            }
-        });
-    }
-
-    /**
-     * @param {fabric.Object} obj
-     */
-    private coordsFromObject(obj: fabric.Object) {
-        const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
-        return { x: coords.left, y: coords.top };
-    }
+  /**
+   * @param {fabric.Object} obj
+   */
+  private coordsFromObject(obj: fabric.Object) {
+    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+    return { x: coords.left, y: coords.top };
+  }
 }
