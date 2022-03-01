@@ -14,7 +14,7 @@ import { of } from 'rxjs';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { ComplexOuterSubscriber } from 'rxjs/internal/innerSubscribe';
 
-fdescribe('CompareDrawingsBaseComponent', () => {
+describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
@@ -114,7 +114,7 @@ fdescribe('CompareDrawingsBaseComponent', () => {
         revisedDrawing: {id: "5779877"}
       }
 
-      annotationsFacade.drawingCompareMatrix$ = of({});
+      annotationsFacade.drawingCompareMatrix$ = of(null);
       component.drawingCompareConfig = drawingCompareConfig;
       component.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -365,6 +365,16 @@ fdescribe('CompareDrawingsBaseComponent', () => {
 
       expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old" )
       
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should set alive to false', () => {
+      component.alive = true;
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toBe(false);
     });
   });
 });
