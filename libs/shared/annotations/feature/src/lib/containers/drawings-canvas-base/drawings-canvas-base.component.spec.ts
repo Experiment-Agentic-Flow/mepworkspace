@@ -3168,20 +3168,19 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('checkFiltersInUse', () => {
       [
-        { userChecked: true, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: false },
-        { userChecked: true, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[], expected: false },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: undefined, expected: false },
-        { userChecked: true, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: true, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[], expected: false },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: undefined, expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true , expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
+        { userChecked: true, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: true, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, hasVisibleAnnotations: false, expected: false },
       ]
-        .forEach(({ userChecked, layerChecked, othersChecked, groups, expected }) => {
-          it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, () => {
+        .forEach(({ userChecked, layerChecked, othersChecked, hasVisibleAnnotations, expected }) => {
+          it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and drawing has Visible Annotations is ${hasVisibleAnnotations}`, () => {
             component.annotationFilterState = {
               users: { 'abc123': userChecked },
               layers: { 'def456': layerChecked },
@@ -3189,7 +3188,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               showUnlinked: othersChecked,
               showLinked: othersChecked
             };
-            component.annotationGroups = groups;
+            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations); 
 
             const result = component.checkFiltersInUse();
 
@@ -3306,12 +3305,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('updateAnnotationFilterCategories', () => {
       it('should use the current list of annotation groups to populate the list of annotation users', () => {
         component.annotationGroups = [
-          { id: '1', user: { id: 'a1', name: 'Stan' } },
-          { id: '2', user: { id: 'a1', name: 'Stan' } },
-          { id: '3', user: { id: 'b2', name: 'Cartman' } },
-          { id: '4', user: { id: 'b2', name: 'Cartman' } },
-          { id: '5' },
-          { id: '6' }
+          { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ visible: true }] },
+          { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ visible: true }] },
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ visible: true }] },
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ visible: true }] },          
+          { id: '5', annotations: [{ visible: true }] },
+          { id: '6', annotations: [{ visible: false }] },
+          { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ visible: false }] },
+          { id: '8', user: { id: 'c1', name: 'Test_User' }, annotations: [{ visible: false }] },
         ] as AnnotationGroup[];
 
         const expected = [
@@ -3327,10 +3328,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
         component.annotationGroups = [
-          { id: '3', user: { id: 'b2', name: 'Cartman' } },
-          { id: '5' },
-          { id: '7', user: { id: 'c3', name: 'Kyle' } }, // new user
-          { id: '8', user: { id: 'd4', name: 'Kenny' } } // new user
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ visible: true }] },
+          { id: '5', annotations: [{ visible: true }] },
+          { id: '7', user: { id: 'c3', name: 'Kyle' }, annotations: [{ visible: true }] }, // new user
+          { id: '8', user: { id: 'd4', name: 'Kenny' }, annotations: [{ visible: true }] } // new user
         ] as AnnotationGroup[];
 
         component.annotationFilterState = new AnnotationFilterState();
@@ -3353,12 +3354,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should use the current list of annotation groups to populate the list of annotation layers', () => {
         component.annotationGroups = [
-          { id: '1', annotations: [{ layerId: 'a1' }] },
-          { id: '2', annotations: [{ layerId: 'a1' }] },
-          { id: '3', annotations: [{ layerId: 'b2' }] },
-          { id: '4', annotations: [{ layerId: 'b2' }] },
-          { id: '5' },
-          { id: '6' }
+          { id: '1', annotations: [{ layerId: 'a1', visible: true }] },
+          { id: '2', annotations: [{ layerId: 'a1', visible: true }] },
+          { id: '3', annotations: [{ layerId: 'b2', visible: true }] },
+          { id: '4', annotations: [{ layerId: 'b2', visible: true }] },
+          { id: '5', annotations: [{ visible: true }] },
+          { id: '6', annotations: [{ visible: false }] },
+          { id: '7', annotations: [{ layerId: 'b2', visible: false }] },
+          { id: '8', annotations: [{ layerId: 'c3', visible: false }] },
         ] as AnnotationGroup[];
 
         component.layers = [
@@ -3380,10 +3383,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
         component.annotationGroups = [
-          { id: '3', annotations: [{ layerId: 'b2' }] },
-          { id: '5' },
-          { id: '7', annotations: [{ layerId: 'c3' }] }, // new layer
-          { id: '8', annotations: [{ layerId: 'd4' }] } // new layer
+          { id: '3', annotations: [{ layerId: 'b2', visible: true }] },
+          { id: '5', annotations: [{ visible: true }] },
+          { id: '7', annotations: [{ layerId: 'c3', visible: true }] }, // new layer
+          { id: '8', annotations: [{ layerId: 'd4', visible: true }] } // new layer
         ] as AnnotationGroup[];
 
         component.annotationFilterState = new AnnotationFilterState();
