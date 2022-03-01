@@ -13,6 +13,7 @@ import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { getShapes, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
+import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -55,11 +56,8 @@ describe('UtilsService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
+        ContentService,
         UtilsService,
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
         {
           provide: 'topazV3ApiUrl',
           useValue: '',
@@ -91,12 +89,7 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        'Piping',
-        'Round',
-        UserConfig.UseTopazV3 ? UtilServiceMocks.itemWithComponentsTopazV3 : UtilServiceMocks.itemWithComponents,
-        UserConfig.UseTopazV3 ? UtilServiceMocks.selectableItemsTopazV3 : UtilServiceMocks.selectableItems,
-      ],
+      ['Piping', 'Round', UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
       ['Duct', 'Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
       ['Duct', 'Rectangular - Round', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
       ['Duct', 'Round - Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
@@ -111,13 +104,13 @@ describe('UtilsService', () => {
           components: input.components,
         },
       });
-      spyOn((utilService as any).service, 'getCollectionList').and.returnValue(mockedCollectionList);
+      spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(mockedCollectionList);
 
       spyOn(utilService, 'populatePropertySet').and.callThrough();
 
       const result = utilService.getSelectableProperties(discipline, shape, input.category, 'test');
 
-      expect((utilService as any).service.getCollectionList).toHaveBeenCalledTimes(1);
+      expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
       expect(result).toBeObservable(expectedObservable);
     });
 
@@ -155,11 +148,9 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        UserConfig.UseTopazV3 ? UtilServiceMocks.itemWithOneComponentTopazV3 : UtilServiceMocks.itemWithOneComponent,
-        UtilServiceMocks.mockedSelectableProperty,
-      ],
-      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()]
+      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty],
+      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()],
+      [UtilServiceMocks.itemWithOneComponentAndMissingCategory, new SelectableItem()]
     )
     .it('test if property set is populated', (input, expectedResult) => {
       const result = utilService.populatePropertySet(input.category, input.component);
@@ -167,149 +158,19 @@ describe('UtilsService', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  using.cases([null], [undefined]).it('getValidComponent pipe editComponent', (editComponent) => {
-    expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
-  });
-
-  using
-    .cases([UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent], [UtilServiceMocks.bendComponent, null])
-    .it('getValidComponent pipe', (editComponent, expectedResult) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
-        cold('(a|)', { a: { name: 'Unspecified' } })
-      );
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
-        cold('(b|)', {
-          b: {
-            attributeSets: {
-              item: {
-                data: {
-                  description: 'Piping',
-                },
-              },
-            },
-          },
-        })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
-    });
-
-  using
-    .cases(
-      [UtilServiceMocks.ductComponent, UtilServiceMocks.ductComponent, OpenMode.ForFlowpaths],
-      [UtilServiceMocks.bendComponent, UtilServiceMocks.bendComponent, OpenMode.ForFittings],
-      [UtilServiceMocks.bendComponent, null, OpenMode.ForFlowpaths]
-    )
-    .it('getValidComponent duct', (editComponent, expectedResult, openMode) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
-        cold('(a|)', { a: { name: 'Unspecified' } })
-      );
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
-        cold('(b|)', {
-          b: {
-            attributeSets: {
-              item: {
-                data: {
-                  description: 'Ventilation',
-                },
-              },
-            },
-          },
-        })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
-    });
-
-  using.cases([null], [undefined]).it('getValidComponent no editComponent', (editComponent) => {
-    expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
-  });
-
-  using
-    .cases(
-      [UtilServiceMocks.couplingComponent, UtilServiceMocks.couplingComponent],
-      [UtilServiceMocks.pipeComponent, null]
-    )
-    .it('getValidComponent fitting', (editComponent, expectedResult) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
-        cold('(a|)', {
-          a: { name: 'Steel' },
-        })
-      );
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
-        cold('(b|)', {
-          b: {
-            attributeSets: {
-              item: {
-                data: {
-                  description: 'Piping',
-                },
-              },
-            },
-          },
-        })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
-    });
-
-  using
-    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent null ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
-        cold('(a|)', { a: { name: 'Unspecified' } })
-      );
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('(a|)', { a: null }));
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
-    });
-
-  using
-    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent error ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(
-        cold('(a|)', { a: { name: 'Unspecified' } })
-      );
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(cold('#'));
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
-    });
-
-  using
-    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent null Manufacturer', (editComponent) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
-        cold('(a|)', { a: { name: 'Steel' } })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
-    });
-
-  using
-    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
-    .it('getValidComponent error ProductLine', (editComponent) => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFittings);
-      spyOn((utilService as any).msdsService, 'getManufacturerById').and.returnValue(cold('#'));
-      spyOn((utilService as any).msdsService, 'getProductLineById').and.returnValue(
-        cold('(a|)', { a: { name: 'Steel' } })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
-    });
-
   [
     {
       openMode: OpenMode.ForFlowpaths,
-      editComponent: UtilServiceMocks.pipeComponentTopazV3,
-      expectedResult: UtilServiceMocks.pipeComponentTopazV3,
+      editComponent: UtilServiceMocks.pipeComponent,
+      expectedResult: UtilServiceMocks.pipeComponent,
     },
-    { openMode: OpenMode.ForFittings, editComponent: UtilServiceMocks.pipeComponentTopazV3, expectedResult: null },
-    { openMode: 'wrongOpenMode', editComponent: UtilServiceMocks.pipeComponentTopazV3, expectedResult: null },
+    { openMode: OpenMode.ForFittings, editComponent: UtilServiceMocks.pipeComponent, expectedResult: null },
+    { openMode: 'wrongOpenMode', editComponent: UtilServiceMocks.pipeComponent, expectedResult: null },
   ].forEach((testCase) =>
-    it('getValidComponentTopazV3', () => {
+    it('getValidComponent', () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(testCase.openMode);
 
-      expect(utilService.getValidEditComponentTopazV3(testCase.editComponent)).toBeObservable(
+      expect(utilService.getValidEditComponent(testCase.editComponent)).toBeObservable(
         hot('(a|)', { a: testCase.expectedResult })
       );
     })
