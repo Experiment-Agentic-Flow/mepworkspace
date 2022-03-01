@@ -70,6 +70,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import AnnotationOutlineManager from './core/annotation-outline.manager';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -92,6 +93,7 @@ describe('CanvasManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let toastService: ToastService;
   let translocoService: TranslocoService;
+  let annotationOutlineManager: AnnotationOutlineManager;
 
   let spyResults;
   let spies;
@@ -151,6 +153,9 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
+    
+    annotationOutlineManager = MockService(AnnotationOutlineManager);
+    spyOnAllFunctions(annotationOutlineManager);
 
     fabric.AnnotationCanvas ||= function () { } as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -249,6 +254,7 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
       ],
     }).inject(CanvasManager);
   });
@@ -303,7 +309,8 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
-        translocoService
+        translocoService, 
+        annotationOutlineManager
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -802,6 +809,12 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
       expect(ActiveRun.inProgress).toBeTruthy();
       expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
+      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
+      canvasManager.changeTool(command as CanvasCommand);
+      expect(annotationOutlineManager.clear).toHaveBeenCalled();
     });
   });
 
