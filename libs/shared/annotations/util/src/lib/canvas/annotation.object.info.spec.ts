@@ -52,6 +52,41 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 
+  describe('isCountable', () => {
+    [
+      { expected: true, groupType: 'connectedLine' },
+      { expected: true, groupType: 'pointGroup' },
+      { expected: true, groupType: 'searchResults' },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+      { expected: false, groupType: 'nothing' },
+      { expected: false, groupType: 'areaAnnotation' },
+      { expected: false, groupType: 'connectedPolygon' },
+      { expected: false, groupType: 'dimensionLine' },
+      { expected: false, groupType: 'highlighter' },
+      { expected: false, groupType: 'highlighterLine' },
+      { expected: false, groupType: 'linkedView' },
+      { expected: false, groupType: 'rectangle' },
+      { expected: false, groupType: 'rectangleWorkspace' },
+      { expected: false, groupType: 'polygonWorkspace' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, function () {
+        const testObject = { groupType: testCase.groupType };
+
+        const result = annotationObjectInfo.isCountable(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+
+    it(`should return false if given null`, function () {
+      const result = annotationObjectInfo.isCountable(null);
+      expect(result).toBe(false);
+    });
+  });
+
   describe('isLinked', () => {
     [
       { expected: true, isTakeoffType: true, takeoffId: 'foo42' },
