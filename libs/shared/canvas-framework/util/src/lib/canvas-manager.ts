@@ -71,6 +71,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { DisconnectUtils } from './core/utilities.disconnect';
+import { UncountUtils } from './core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -79,8 +81,11 @@ export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
+  private pasteInProgress = false;
+  private copyInProgress = false;
+  
   constructor(
-    private activeCanvasService: ActiveCanvasService,
+  private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -326,13 +331,9 @@ export class CanvasManager {
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
+
     ActiveCanvas.canvasLock = options.canvasLock;
-
     ActiveCanvas.detached = options.detached;
-
-    //show edit dialog when annotation is selected
-    Config.allowCanvasEdits = options.allowCanvasEdits;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
@@ -381,6 +382,7 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
 
@@ -389,6 +391,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.resetInitializedCanvasManager();
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();
@@ -2019,5 +2023,53 @@ export class CanvasManager {
 
   toggleDebugTools() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+  }
+
+  public copy() {
+    if (this.copyInProgress) {
+      return;
+    }
+
+    this.copyInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.copyInProgress = false;
+    }, 500);
+  }
+
+  public paste() {
+    if (this.pasteInProgress) {
+      return;
+    }
+
+    this.pasteInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.pasteInProgress = false;
+    }, 500);
+  }
+
+  public undo() {
+    this.undoInRun();
+  }
+
+  toggleDisconnect() {
+    DisconnectUtils.isDisconnectIsActive = true;
+  }
+
+  toggleUncounted() {
+    UncountUtils.isUncountedIsActive = true;
   }
 }

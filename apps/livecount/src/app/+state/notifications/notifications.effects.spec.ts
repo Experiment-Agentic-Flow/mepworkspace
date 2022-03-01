@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
@@ -134,6 +135,22 @@ describe('NotificationEffects', () => {
         NotificationsActions.sendMessage({
           action: NOTIFICATION_COMMANDS.deleteMeasurement,
           actionParams: { measurementId: 'test-groupId' },
+        })
+      );
+    });
+  });
+
+  describe('sendScaleChanged', () => {
+    it('should send scaleChanged message', () => {
+      actions$ = hot('-a-|', { a: updateAnnotationScaleSuccess('test-drawing-id', 1.5) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendScaleChanged$).toBeObservable(
+        hot('-a-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.scaleChanged,
+            actionParams: { drawingId: 'test-drawing-id' },
+          }),
         })
       );
     });
