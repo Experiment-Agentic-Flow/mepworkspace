@@ -660,6 +660,12 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
+    tools.push(this.toolsProvider.copy);
+    tools.push(this.toolsProvider.paste);
+    tools.push(this.toolsProvider.uncount);
+    tools.push(this.toolsProvider.undo);
+    tools.push(this.toolsProvider.disconnect);
+    tools.push(this.toolsProvider.autoCountSearchTool);
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
     }
