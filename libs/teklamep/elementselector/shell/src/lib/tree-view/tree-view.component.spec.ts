@@ -14,7 +14,6 @@ import {
   UtilsService,
   MeasureUnit,
   SelectableProperties,
-  SelectedItem,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -34,7 +33,6 @@ import {
 } from '../+state/elementselector-shell.reducer';
 import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { By } from '@angular/platform-browser';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
@@ -846,56 +844,32 @@ describe('TreeViewComponent', () => {
       .cases(
         [undefined, true, 0],
         [
-          UserConfig.UseTopazV3
-            ? {
-                product: {
-                  manufacturerName: 'invalid_manufacturer',
-                },
-              }
-            : {
-                attributeSets: {
-                  item: { data: { manufacturer: 'invalid_manufacturer' } },
-                },
-              },
+          {
+            product: {
+              manufacturerName: 'invalid_manufacturer',
+            },
+          },
           false,
           0,
         ],
         [
-          UserConfig.UseTopazV3
-            ? {
-                product: {
-                  manufacturerName: 'manufacturer_2',
-                  line: 'invalid_productline',
-                },
-              }
-            : {
-                attributeSets: {
-                  item: {
-                    data: {
-                      manufacturer: 'manufacturer_2',
-                      productLine: 'invalid_productline',
-                    },
-                  },
-                },
-              },
+          {
+            product: {
+              manufacturerName: 'manufacturer_2',
+              line: 'invalid_productline',
+            },
+          },
+
           false,
           0,
         ],
         [
-          UserConfig.UseTopazV3
-            ? {
-                product: {
-                  manufacturerName: 'manufacturer_2',
-                  line: 'pls_3',
-                },
-              }
-            : {
-                attributeSets: {
-                  item: {
-                    data: { manufacturer: 'manufacturer_2', productLine: 'pls_3' },
-                  },
-                },
-              },
+          {
+            product: {
+              manufacturerName: 'manufacturer_2',
+              line: 'pls_3',
+            },
+          },
           false,
           1,
         ]
