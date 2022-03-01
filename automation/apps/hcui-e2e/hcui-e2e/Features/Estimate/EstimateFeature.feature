@@ -1,15 +1,19 @@
-@UKMech @smoke @ignore
-Feature: UKMechEstimatesFeature
+@smoke @ignore
+Feature: EstimateFeature
 
 Scenario: Create Estimate
 	Given Estimator created a project
-	When Estimator click create estimate,enter valid data and click on create button
+	When Estimator click create estimate,enter the following valid data and click on create button
+  | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
+  | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
 	Then Estimate is created and takeoff options page is shown
   And Estimate details are displayed in estimates overview page grid
 
 Scenario: Cancel Create Estimate
 	Given Estimator created a project
 	When Estimator click create estimate,enter valid data and click on cancel button
+  | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
+  | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
 	Then Estimate is not created and remains in estimates overview page
 
 Scenario: Open Estimate
@@ -22,8 +26,8 @@ Scenario: Edit Estimate
   Given Estimator created a project
   And Estimator created an estimate
   When Estimator click on the estimate in the grid and click on edit icon
-  And Update data in the fields and click on save button
-  Then Updated estimate details are displayed in estimate overview page grid
+  Then Update data in the fields and click on save button
+  And Updated estimate details are displayed in estimate overview page grid
 
 Scenario: Cancel Edit Estimate
   Given Estimator created a project
@@ -62,5 +66,5 @@ Scenario: Edit Estimate by moving in another project
   Given Estimator created a project
   And Estimator created an estimate
   When Estimator click on the estimate in the grid and click on edit icon
-  And Selects another project and click on save button
-  Then Estimate is moved within selected project
+  Then Selects another project and click on save button
+  And Estimate is moved within selected project
