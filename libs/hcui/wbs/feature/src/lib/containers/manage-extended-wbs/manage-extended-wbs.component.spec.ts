@@ -35,7 +35,6 @@ describe('ManageExtendedWbsComponent', () => {
     get deletedWbsNodes$() {
       return of([]);
     },
-    toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
     createNode() {},
     getTreeIdColors() {
@@ -79,9 +78,7 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call toggleManageWbsSlider with false and disable the trashcan button when onCancel is called', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
+  it('should disable the trashcan button when onCancel is called', () => {
     component.mepGrid = <any>{
       dxGrid: <any>{
         instance: <any>{
@@ -93,11 +90,15 @@ describe('ManageExtendedWbsComponent', () => {
     const selectedRowId = [];
     component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
 
+    const isManageWbsSliderOpen = [];
+    component.isManageWbsSliderOpen$.subscribe((result) => isManageWbsSliderOpen.push(result));
+
     component.onCancel();
 
     expect(selectedRowId[0]).toEqual(null);
     expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
-    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
+    expect(isManageWbsSliderOpen[0]).toEqual(true);
+    expect(isManageWbsSliderOpen[1]).toEqual(false);
   });
 
   describe('ngOnInit', () => {
