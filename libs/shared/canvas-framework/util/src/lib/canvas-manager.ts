@@ -82,7 +82,7 @@ export class CanvasManager {
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
   private pasteInProgress = false;
   private copyInProgress = false;
-  
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -373,7 +373,7 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    
+
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -1649,7 +1649,7 @@ export class CanvasManager {
   toggleCrosshair(showCrosshair: boolean) {
     this.activeCanvasService.toggleCrosshair(showCrosshair);
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }

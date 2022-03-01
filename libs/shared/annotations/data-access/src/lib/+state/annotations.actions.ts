@@ -231,6 +231,21 @@ export const manuallyAlignDrawingsError = createAction(
   '[Annotations] Manual Align Drawings Error'
 )
 
+export const automaticallyAlignDrawings = createAction(
+  '[Annotations] Automatic Align Drawings',
+  (image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null ) =>
+  ({image1Url, image2Url, features, percent, baseMatrix})
+);
+
+export const automaticallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Automatic Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const automaticallyAlignDrawingsError = createAction(
+  '[Annotations] Automatic Align Drawings Error'
+)
+
 export const resetDrawingCompareMatrix = createAction(
   '[Annotations] Reset Drawing Compare Matrix'
 );
@@ -285,7 +300,10 @@ const allAnnotationActions = union({
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,
-  resetDrawingCompareMatrix
+  resetDrawingCompareMatrix,
+  automaticallyAlignDrawings,
+  automaticallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

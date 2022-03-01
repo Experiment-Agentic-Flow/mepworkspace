@@ -2,10 +2,10 @@ import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Outpu
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, DrawingCompareConfig, ManualAlignStep, TransformValues, DrawingCompareMode, ImageName } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { takeWhile } from 'rxjs/operators';
+import { last, skip, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../..';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -29,11 +29,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   isNextBtnEnabledStep1 = false;
   isNextBtnEnabledStep2 = false;
   showAlignmentSuccessToast = true;
-  drawingCompareMode: DrawingCompareMode = null; 
+  drawingCompareMode: DrawingCompareMode = null;
 
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
+    private annotationsConfig: AnnotationsConfig,
     private toolsProvider: ToolsProvider,
     private stateService: StateService,
     private translocoService: TranslocoService
@@ -44,23 +45,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.drawingCompareMode = DrawingCompareMode.auto;
 
-    this.annotationsFacade.manuallyAlignDrawings([]);
+    this.annotationsFacade.automaticallyAlignDrawings(
+      this.drawingCompareConfig.originalDrawing.pngPath,
+      this.drawingCompareConfig.revisedDrawing.pngPath,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent
+    );
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(takeWhile(() => this.alive)).subscribe((matrix) => {
-      //this is test code that can be removed once automatic alignment is complete
-      //*************************
-      if (!matrix){
-        matrix = {
-          a: 1.451984,
-          b: -0.034095,
-          c: 0.035646,
-          d: 1.448919,
-          tx: 42.748760,
-          ty: 43.631375
-        };
-      }
-      //*************************
-
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, matrix);
     });
   }
@@ -81,7 +73,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.showAlignmentSuccessToast = false;
   }
 
-  onCopyAllAnnotations() {   
+  onCopyAllAnnotations() {
     //Append _OLD to original drawing name
     const originalDrawingNewName = `${this.drawingCompareConfig.originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
     this.stateService.swapDrawings(this.drawingCompareConfig.originalDrawing.id,this.drawingCompareConfig.revisedDrawing.id, originalDrawingNewName);
@@ -91,22 +83,22 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.showAlignmentSuccessToast = true;
     this.isInManualAlignMode = false;
     this.canvasManager.endRun(false);
-      
+
       const points = [];
 
       const originalDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[0].left,this.manualAlignStep1Annotations[0].top,ImageName.original)
       const originalDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[1].left,this.manualAlignStep1Annotations[1].top,ImageName.original);
       const revisedDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[0].left,this.manualAlignStep2Annotations[0].top,ImageName.revised);
       const revisedDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[1].left,this.manualAlignStep2Annotations[1].top,ImageName.revised);
-      
+
       points.push({key: "a",value: originalDrawingCoordsPoint1.x});
       points.push({key: "b",value: originalDrawingCoordsPoint1.y});
       points.push({key: "c",value: originalDrawingCoordsPoint2.x});
       points.push({key: "d",value: originalDrawingCoordsPoint2.y});
       points.push({key: "e",value: revisedDrawingCoordsPoint1.x});
-      points.push({key: "f",value: revisedDrawingCoordsPoint1.y});     
-      points.push({key: "g",value: revisedDrawingCoordsPoint2.x});     
-      points.push({key: "h",value: revisedDrawingCoordsPoint2.y});     
+      points.push({key: "f",value: revisedDrawingCoordsPoint1.y});
+      points.push({key: "g",value: revisedDrawingCoordsPoint2.x});
+      points.push({key: "h",value: revisedDrawingCoordsPoint2.y});
 
      this.annotationsFacade.manuallyAlignDrawings(points);
   }
@@ -154,7 +146,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.manualAlignStep2Annotations = [];
     this.isNextBtnEnabledStep1 = false;
     this.isNextBtnEnabledStep2 = false;
-    this.manualAlignStep = null;   
+    this.manualAlignStep = null;
   }
 
   ngOnDestroy() {
