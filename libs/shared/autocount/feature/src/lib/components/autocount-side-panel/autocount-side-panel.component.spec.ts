@@ -746,4 +746,5 @@ describe('AutocountSidePanelComponent', () => {
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
     });
   });
+
 });
