@@ -11,8 +11,10 @@ import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotat
 import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
 import { StateService } from '../../..';
 import { of } from 'rxjs';
+import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
+import { ComplexOuterSubscriber } from 'rxjs/internal/innerSubscribe';
 
-describe('CompareDrawingsBaseComponent', () => {
+fdescribe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
@@ -62,9 +64,63 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should show the AlignmentSuccessToast with drawing compare mode as "auto"', () => {
+    it('should subscribe to drawingCompareMatrix$ and call loadDrawingsForCompare when the matrix in state changes', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(canvasManager, "loadDrawingsForCompare");
+      spyOn(annotationsFacade,"manuallyAlignDrawings");
+
+      const returnedMatrix = {
+        a: 5.456,
+        b: -0.09864,
+        c: 0.09864,
+        d: 5.456,
+        tx: 78.123456,
+        ty: 52.789123
+      };
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: {id: "123456"},
+        revisedDrawing: {id: "5779877"}
+      }
+
+      annotationsFacade.drawingCompareMatrix$ = of(returnedMatrix);
+      component.drawingCompareConfig = drawingCompareConfig;
+      component.drawingCompareMode = DrawingCompareMode.manual;
+
       component.ngOnInit()
 
+      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
+    });
+
+    it('should call loadDrawingsForCompare with a test matrix, when the matrix in state is falsy', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(canvasManager, "loadDrawingsForCompare");
+      spyOn(annotationsFacade,"manuallyAlignDrawings");
+
+      const defaultMatrix = {
+        a: 1.451984,
+        b: -0.034095,
+        c: 0.035646,
+        d: 1.448919,
+        tx: 42.748760,
+        ty: 43.631375
+      };
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: {id: "123456"},
+        revisedDrawing: {id: "5779877"}
+      }
+
+      annotationsFacade.drawingCompareMatrix$ = of({});
+      component.drawingCompareConfig = drawingCompareConfig;
+      component.drawingCompareMode = DrawingCompareMode.manual;
+
+      component.ngOnInit()
+
+      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, defaultMatrix);
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
     });
   });
@@ -227,12 +283,13 @@ describe('CompareDrawingsBaseComponent', () => {
 
       it('should store an empty array if annotations from step 2 are falsy', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
-        eventWithCurrentRunData = { data: { currentRun: null } };
+        eventWithCurrentRunData.data.currentRun = null;
   
         component.onNotifyUser(eventWithCurrentRunData);
   
         expect(component.manualAlignStep2Annotations.length).toBe(0);
         expect(component.manualAlignStep2Annotations).toEqual([]);
+        expect(component.isNextBtnEnabledStep2).toBe(false);
       });
 
       it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
@@ -254,80 +311,46 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onCanvasResized()', () => {
-
-    describe('after setting isInManualAlignMode to true', () => {
-      it(`should set manual align mode to initialized and call activateManualAlignmentMode(), and call onToolSelected() with manual alignment pointgroup tool`, () => {
-        component.isInManualAlignMode = true;
-        component.isManualAlignModeInitialized = false;
-        spyOn(canvasManager, 'activateManualAlignmentMode');
-        spyOn(component, 'onToolSelected');
-  
-        component.onCanvasResized();
-  
-        expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
-        expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
-        expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
-        expect(component.isManualAlignModeInitialized).toBe(true);
-      });
-    });
-
-    describe('after setting isInManualAlignMode to false', () => {
-      it(`should uninitialize manual align mode, disable annotation mode on the canvas, and reset all manual alignment values and canvas objects`, () => {
-        component.isInManualAlignMode = false;
-        component.isManualAlignModeInitialized = true;
-       
-        spyOn(canvasManager, 'loadDrawingsForCompare');
-        spyOn(canvasManager, 'endRun');
-        
-        component.onCanvasResized();
-  
-        expect(canvasManager.endRun).toHaveBeenCalledWith(false);
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(component.drawingCompareConfig, component.revisedImageTransformValues);
-        expect(component.isInManualAlignMode).toBe(false);
-        expect(component.isManualAlignModeInitialized).toBe(false);
-        expect(component.isNextBtnEnabledStep1).toBe(false);
-        expect(component.isNextBtnEnabledStep2).toBe(false);
-        expect(component.manualAlignStep).toBe(null);
-        expect(component.manualAlignStep1Annotations).toEqual([]);
-        expect(component.manualAlignStep2Annotations).toEqual([]);
-      });
-    });
-
-    describe('when there are no valid values', () => {
-      [
-        { isInMode: true, isModeInitialized: true },
-        { isInMode: false, isModeInitialized: false }
-      ]
-      .forEach(({isInMode, isModeInitialized}) => {
-        it(`should do nothing when isInManualAlignMode is ${isInMode} and isManualAlignModeInitialized is ${isModeInitialized}`, () => {
-          component.isInManualAlignMode = isInMode;
-          component.isManualAlignModeInitialized = isModeInitialized;
-          spyOn(canvasManager, 'activateManualAlignmentMode');
-          spyOn(component, 'onToolSelected');
-          spyOn(canvasManager, 'resetDrawingCompare');
-          spyOn(canvasManager, 'loadDrawingsForCompare');
-          spyOn(canvasManager, 'endRun');
-  
-          component.onCanvasResized();
-  
-          expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
-          expect(component.onToolSelected).not.toHaveBeenCalled();
-          expect(canvasManager.resetDrawingCompare).not.toHaveBeenCalled();
-          expect(canvasManager.endRun).not.toHaveBeenCalled();
-          expect(canvasManager.loadDrawingsForCompare).not.toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
   describe('onManualAlignmentComplete()', () => {
-    it('should set isInManualAlignMode to false', () => {
+    it('should call manuallyAlignDrawing with the 4 points that were set', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(canvasManager, "endRun");
+      spyOn(annotationsFacade,"manuallyAlignDrawings");
+
+      component.showAlignmentSuccessToast = false
       component.isInManualAlignMode = true;
+
+      component.manualAlignStep1Annotations = [
+        <any>{left: 10, top: 5},
+        <any>{left: 500, top: 200},
+      ]
+
+      component.manualAlignStep2Annotations = [
+        <any>{left: 56, top: 25},
+        <any>{left: 700, top: 600},
+      ]
+      spyOn(Calculate,"getCoordinatesWithOriginTopLeft").and.callFake((left,top, imageName) => {
+        return {x: left,y: top};
+      })
+
+      const result = [
+        {key: "a", value: 10},
+        {key: "b", value: 5},
+        {key: "c", value: 500},
+        {key: "d", value: 200},
+        {key: "e", value: 56},
+        {key: "f", value: 25},
+        {key: "g", value: 700},
+        {key: "h", value: 600}
+      ]
+      
       component.onManualAlignmentComplete();
+
       expect(component.isInManualAlignMode).toBe(false);
       expect(component.showAlignmentSuccessToast).toBe(true);
-      
+      expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+      expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
     });
   });
 

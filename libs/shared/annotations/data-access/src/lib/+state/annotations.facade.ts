@@ -216,7 +216,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  manuallyAlignDrawing(points: Array<{key: string,value: number}>){
+  manuallyAlignDrawings(points: Array<{key: string,value: number}>){
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
 }
