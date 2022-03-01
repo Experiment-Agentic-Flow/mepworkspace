@@ -32,7 +32,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
       splitPriceAndLaborUnitEnabled$: of(),
-      isLengthCountAssembliesEnabled$: of(),
+      isQuantityColumnEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
