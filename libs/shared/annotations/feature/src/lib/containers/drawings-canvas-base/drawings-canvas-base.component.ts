@@ -1086,7 +1086,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1].rawShape).totalIsoLength : null, 
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null, 
       } as AnnotationGroup;
     }
     return annotationGroup;

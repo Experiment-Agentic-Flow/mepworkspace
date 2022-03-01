@@ -13,7 +13,6 @@ export class AnnotationQuantityProcessor {
 
   getGroupQuantities(annotationGroup: AnnotationGroup) {
     const annotations = this.annotationSerializer.ungroup(annotationGroup);
-    console.log("getgrpquantities", annotationGroup, annotations);
     return this.getQuantities(annotations);
   }
 
@@ -105,7 +104,7 @@ export class AnnotationQuantityProcessor {
       }
     }
 
-    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine') {
+    if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
       totalLength = annotations[1].totalIsoLength;
       countedLength = annotations[1].totalIsoLength;
     }
