@@ -4,7 +4,7 @@ import { FileUploadServerlessComponent } from './file-upload-serverless.componen
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
 import { Subject } from 'rxjs';
-import { HubConnection } from '@aspnet/signalr';
+import { HubConnection } from '@microsoft/signalr';
 import { Page } from '@hcworkspace/shared/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 
