@@ -18,6 +18,7 @@ import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspac
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -29,7 +30,8 @@ export class AnnotationsEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private drawingCompareService: DrawingCompareService
   ) { }
 
 
@@ -477,6 +479,22 @@ export class AnnotationsEffects {
         catchError(_ => {
           return of(
             AnnotationActions.loadMultiPageRunPropertiesError()
+          );
+        })
+      );
+    })
+  ));
+
+  manualAlignDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.manuallyAlignDrawings),
+    concatMap(action => {
+      return this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
+        map((matrix: []) => {
+          return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.manuallyAlignDrawingsError()
           );
         })
       );
