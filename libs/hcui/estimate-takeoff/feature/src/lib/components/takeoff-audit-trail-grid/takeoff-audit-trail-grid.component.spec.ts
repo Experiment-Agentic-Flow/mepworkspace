@@ -26,7 +26,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       selection: {
         showRowSelector: undefined,
       },
-      filterRow: undefined,
+      filterRow: {},
       paging: {
         pageSize: undefined,
       },
@@ -44,7 +44,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dataField: 'drawingName',
         },
         {
-          dataField: 'origin'
+          dataField: 'origin',
         },
       ],
       stateStoring: { storageKey: '' },
@@ -88,7 +88,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return getMockGridOptions();
       },
       getSourceFilterValues() {},
-      getOriginValues: () => {}
+      getOriginValues: () => {},
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -368,59 +368,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
-    it('should set grid with the correct filter options for alphanumeric columns', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
-    });
-    it('should set grid with the correct filter options for numeric colums', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
-      expect(mepGrid.gridOptions.filterRow.resetOperationText).toBeDefined();
-    });
   });
 
   describe('OnContentReady', () => {
@@ -491,7 +438,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      const args = <any>{ toolbarOptions: {} };
+      const args = <any>{ toolbarOptions: {}, filterRow: {} };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
@@ -1585,12 +1532,24 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'showInColumnChooser', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'count',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'length',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        true
+      );
     });
 
-    it('should display the `count` and `length` and hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
+    it('should hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isQuantityColumnEnabled$ = of(true);
 
@@ -1607,7 +1566,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set estimateWbsTrees when ngOnInit is called', () => {
-    const estimateReferenceTrees: WorkBreakdownTree[] = <any> [
+    const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
       {
         id: 'testTreeId',
         name: 'Work Breakdown',
