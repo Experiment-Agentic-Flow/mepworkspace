@@ -162,6 +162,20 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('isDrawingSwapComplete$', () => {
+    it('should provide the status of the drawing compare swap drawings process', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsDrawingSwapComplete, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isDrawingSwapComplete$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('LoadAll', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
       const mockStore = TestBed.inject(Store);

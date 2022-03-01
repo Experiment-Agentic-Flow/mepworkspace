@@ -93,6 +93,8 @@ export class AnnotationsFacade {
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
   drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
+  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
+  isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -230,5 +232,9 @@ export class AnnotationsFacade {
 
   resetDrawingCompareMatrix(){
     this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
+  }
+
+  cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
+    this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 }

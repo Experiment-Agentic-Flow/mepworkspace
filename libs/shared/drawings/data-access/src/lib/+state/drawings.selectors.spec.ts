@@ -61,6 +61,7 @@ describe('Drawings Selectors', () => {
         selectedDrawingIds: [],
         pendingConversions: [],
         conversionResults: [],
+        isDrawingSwapComplete: false
       },
       busy: false,
     };
@@ -301,6 +302,12 @@ describe('Drawings Selectors', () => {
     it('should return the busy status', () => {
       storeState.drawings.busy = true;
       const result = drawingsQuery.getBusy(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('should return the drawing swap status', () => {
+      storeState.drawings.isDrawingSwapComplete = true;
+      const result = drawingsQuery.getIsDrawingSwapComplete(storeState);
       expect(result).toBe(true);
     });
   });
