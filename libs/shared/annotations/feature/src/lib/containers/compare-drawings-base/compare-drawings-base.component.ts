@@ -37,7 +37,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private stateService: StateService,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.annotationsFacade.resetDrawingCompareMatrix();
+  }
 
   ngOnInit(): void {
     this.drawingCompareMode = DrawingCompareMode.auto;

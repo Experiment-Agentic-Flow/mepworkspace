@@ -231,6 +231,10 @@ export const manuallyAlignDrawingsError = createAction(
   '[Annotations] Manual Align Drawings Error'
 )
 
+export const resetDrawingCompareMatrix = createAction(
+  '[Annotations] Reset Drawing Compare Matrix'
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -278,9 +282,10 @@ const allAnnotationActions = union({
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
-  manualAlignDrawings: manuallyAlignDrawings,
-  manualAlignDrawingsSuccess: manuallyAlignDrawingsSuccess,
-  manualAlignDrawingsError: manuallyAlignDrawingsError
+  manuallyAlignDrawings,
+  manuallyAlignDrawingsSuccess,
+  manuallyAlignDrawingsError,
+  resetDrawingCompareMatrix
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -219,4 +219,8 @@ export class AnnotationsFacade {
   manuallyAlignDrawings(points: Array<{key: string,value: number}>){
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
+
+  resetDrawingCompareMatrix(){
+    this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
+  }
 }
