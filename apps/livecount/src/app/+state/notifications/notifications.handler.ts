@@ -1,12 +1,16 @@
 import { Injectable } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Router } from '@angular/router';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { filter, map, take } from 'rxjs/operators';
+import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationMessage } from './models/notification-message';
 
@@ -15,10 +19,13 @@ import { NotificationMessage } from './models/notification-message';
 })
 export class NotificationsHandler {
   constructor(
+    private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private stylesFacade: StylesFacade,
+    private router: Router,
     private toolsProvider: ToolsProvider
   ) {}
 
@@ -26,7 +33,25 @@ export class NotificationsHandler {
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
-        this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+
+        this.activeCanvasService.initializedCanvasManager$
+          .pipe(
+            filter((data) => data),
+            take(1)
+          )
+          .subscribe(() => {
+            try {
+              this.drawingsFacade.selectDrawing(drawingId);
+              this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+            } catch (error) {
+              console.error(error);
+            }
+          });
+
+        if (!this.isGraphicalTakeoffActiveRoute()) {
+          this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
+        }
+
         break;
       }
       case NOTIFICATION_COMMANDS.updateJob: {
@@ -39,6 +64,15 @@ export class NotificationsHandler {
         break;
       }
     }
+  }
+
+  private isGraphicalTakeoffActiveRoute(): boolean {
+    return this.router.isActive(this.router.parseUrl(ROUTE_PATHS.GRAPHICAL_TAKEOFF), {
+      paths: 'exact',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    });
   }
 
   private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
@@ -118,6 +152,7 @@ export class NotificationsHandler {
       )
       .subscribe((layer) => {
         this.setActiveLayer(layer);
+        this.trySetStyleOnLayerByName(layer);
       });
 
     this.layersFacade.createLayer(layerName, null);
@@ -129,5 +164,24 @@ export class NotificationsHandler {
     if (layer.metadata?.styleReferenceId) {
       this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
+  }
+
+  private trySetStyleOnLayerByName(layer: LayerNode) {
+    this.stylesFacade.styles$
+      .pipe(
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
+        take(1)
+      )
+      .subscribe((style) => {
+        if (style) {
+          this.updateLayerStyle(layer, style);
+          this.stylesFacade.setActiveStyle(style.id);
+        }
+      });
+  }
+
+  private updateLayerStyle(layer: LayerNode, style: Style): void {
+    layer.metadata = { styleReferenceId: style.id };
+    this.layersFacade.editLayer(layer.nodeName, style.id);
   }
 }
