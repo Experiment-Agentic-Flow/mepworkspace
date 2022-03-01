@@ -223,6 +223,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -265,6 +266,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -312,6 +314,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
