@@ -437,8 +437,8 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('annotationCount$', () => {
-    it('if selected group is takeoff, should return its counted count and total count', (done) => {
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+    it('if selected group is countable, should return its counted count and total count', (done) => {
+      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(true);
       const group = {
         annotations: [],
       } as AnnotationGroup;
@@ -451,8 +451,8 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    it('if selected group is NOT takeoff, should return undefined', (done) => {
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(false);
+    it('if selected group is NOT countable, should return undefined', (done) => {
+      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(false);
       const group = {
         annotations: [],
       } as AnnotationGroup;

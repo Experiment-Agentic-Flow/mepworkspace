@@ -55,7 +55,7 @@ export class AnnotationsFacade {
       if (this.annotationObjectInfo.isMultiPageRun(group)) {
         return detail.properties?.countDetail;
       } else {
-        if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
+        if (this.annotationObjectInfo.isCountable(group?.annotations[0])) {
           const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
           return {
             counted: countedCount,
