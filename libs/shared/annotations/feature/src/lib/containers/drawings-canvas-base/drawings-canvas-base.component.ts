@@ -194,7 +194,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   get hasVisibleAnnotations(): boolean {
-    return this.activeAnnotations?.objects?.filter((annotation) => annotation.visible).length > 0;;
+    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;;
   }
 
   constructor(
@@ -1294,7 +1294,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const newStateUsers = {};
       const newStateLayers = {};
       this.annotationGroups.forEach((group) => {
-        if (group.annotations.some((annotation) => annotation.visible)) {
+        if (group.annotations.some((annotation) => annotation.hidden !== true)) {
           // if unknown user, i18n value for name will be set in filter panel component
           const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
           const seenUser = foundUsers.some((user) => user.id === tempUser.id);
