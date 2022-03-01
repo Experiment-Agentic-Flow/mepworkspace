@@ -4387,4 +4387,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
     });
   });
+
+  describe('hasVisibleAnnotations', () => {
+    [true, false].forEach((value) => {
+      it(`should return ${value}`, () => {
+        const objects = [{ id: 1, visible: value }];
+        component.activeAnnotations = { objects };
+
+        expect(component.hasVisibleAnnotations).toEqual(value);
+      });
+    });
+  });
 });
