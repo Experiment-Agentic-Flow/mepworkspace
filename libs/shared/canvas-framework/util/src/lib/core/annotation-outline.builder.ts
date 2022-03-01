@@ -16,9 +16,9 @@ export default class AnnotationOutlineBuilder {
         const points = this.buildOutlinePoints(objects);
 
         const outline = new fabric.AnnotationOutline();
-
-        canvas.add(outline);
         outline.initialize(points);
+
+        canvas.add(outline);        
         canvas.requestRenderAll();
         return outline;
     }

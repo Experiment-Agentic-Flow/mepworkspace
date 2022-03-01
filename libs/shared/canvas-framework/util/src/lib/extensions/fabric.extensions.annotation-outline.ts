@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
