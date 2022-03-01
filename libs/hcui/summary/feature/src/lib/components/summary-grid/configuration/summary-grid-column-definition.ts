@@ -12,6 +12,7 @@ import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-gr
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
+  private isSplitPriceLabourUnitEnabled: boolean;
   private currencySymbol: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
@@ -23,6 +24,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
   ) {
     this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
       this.currencySymbol = currencySymbol;
+    });
+
+    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isSplitPriceLabourUnitEnabled = enabled;
     });
 
     this.stateService.estimateWbsTrees$
@@ -237,11 +242,40 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       alignment: 'right',
       dataField: 'priceLaborUnitDisplayValue',
       caption: this.translocoService.translate('summary.grid.pricePer'),
+      allowFiltering: true,
+      visible: !this.isSplitPriceLabourUnitEnabled,
       customCellTemplate: {
         templateName: 'summaryPricePerUnitTemplate',
         component: SummaryPricePerUnitCellTemplateComponent,
       },
+    });
+  }
+
+  get priceUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'priceQuantity',
+      caption: this.translocoService.translate('summary.grid.priceQuantity'),
       allowFiltering: true,
+      visible: this.isSplitPriceLabourUnitEnabled,
+      customCellTemplate: {
+        templateName: 'summaryPricePerUnitTemplate',
+        component: SummaryPricePerUnitCellTemplateComponent,
+      },
+    });
+  }
+
+  get laborUnit(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'laborQuantity',
+      caption: this.translocoService.translate('summary.grid.laborQuantity'),
+      visible: this.isSplitPriceLabourUnitEnabled,
+      allowFiltering: true,
+      customCellTemplate: {
+        templateName: 'summaryPricePerUnitTemplate',
+        component: SummaryPricePerUnitCellTemplateComponent,
+      },
     });
   }
 

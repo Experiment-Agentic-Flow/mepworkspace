@@ -327,6 +327,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.removeReviewAnnotations(this.selectedSearchId);
+        this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.resetAnnotations(drawing.id);
 
@@ -383,7 +384,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
+      .subscribe((isCanvasRefreshEnabled) => 
+          this.canvasRefreshEnabled = isCanvasRefreshEnabled
+      );
 
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
@@ -1127,11 +1130,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     bindings[KEY_BINDING_ACTION.count] = this.keyboardShortcuts.count;
     bindings[KEY_BINDING_ACTION.length] = this.keyboardShortcuts.length;
     bindings[KEY_BINDING_ACTION.polygon] = this.keyboardShortcuts.polygon;
-    bindings[KEY_BINDING_ACTION.search] = 'f';
-    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
-    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
+    bindings[KEY_BINDING_ACTION.search] = this.keyboardShortcuts.search;
+    bindings[KEY_BINDING_ACTION.disconnect] = this.keyboardShortcuts.disconnect;
+    bindings[KEY_BINDING_ACTION.uncount] = this.keyboardShortcuts.uncount;
+    bindings[KEY_BINDING_ACTION.undo] = this.keyboardShortcuts.undo;
+    bindings[KEY_BINDING_ACTION.polar] = this.keyboardShortcuts.polar;
+    bindings[KEY_BINDING_ACTION.copy] = this.keyboardShortcuts.copy;
+    bindings[KEY_BINDING_ACTION.paste] = this.keyboardShortcuts.paste;
     bindings[KEY_BINDING_ACTION.adder] = 'Space';
-    bindings[KEY_BINDING_ACTION.polar] = 'Control';
     return bindings;
   }
 

@@ -113,6 +113,8 @@
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
+      "priceQuantity": "Unité de prix",
+      "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
@@ -190,21 +192,7 @@
       "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2_of_2": "pour ajouter des articles",
-      "totals": "Totaux",
-      "options": {
-        "reset": "Réinitialiser",
-        "contains": "Contient",
-        "notContains": "Ne contient pas",
-        "startsWith": "Commence par",
-        "endsWith": "Finit par",
-        "equals": "Est égal à",
-        "notEquals": "N'est pas égal à",
-        "lessThan": "Inférieur à",
-        "greaterThan": "Supérieur à",
-        "lessThanOrEqual": "Inférieur ou égal à",
-        "greaterThanOrEqual": "Supérieur ou égal à",
-        "between": "Entre"
-      }
+      "totals": "Totaux"
     },
     "grouping": {
       "drawing": "Dessin",
@@ -678,20 +666,6 @@
       "noDataText": "Il n'y a pas d'articles à afficher.",
       "count": "Compte",
       "length": "Longueur",
-      "options": {
-        "reset": "Réinitialiser",
-        "contains": "Contient",
-        "notContains": "Ne contient pas",
-        "startsWith": "Commence par",
-        "endsWith": "Finit par",
-        "equals": "Est égal à",
-        "notEquals": "N'est pas égal à",
-        "lessThan": "Inférieur à",
-        "greaterThan": "Supérieur à",
-        "lessThanOrEqual": "Inférieur ou égal à",
-        "greaterThanOrEqual": "Supérieur ou égal à",
-        "between": "Entre"
-      },
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",

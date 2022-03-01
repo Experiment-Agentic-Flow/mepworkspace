@@ -113,6 +113,8 @@
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
       "pricePer2": "Arbeitseinheit",
+      "priceQuantity": "Preis Einheit",
+      "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
@@ -190,21 +192,7 @@
       "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2_of_2": "und fügen Sie Artikel hinzu",
-      "totals": "Summe",
-      "options": {
-        "reset": "Zurücksetzen",
-        "contains": "Enthält",
-        "notContains": "Enthält nicht",
-        "startsWith": "Beginnt mit",
-        "endsWith": "Endet mit",
-        "equals": "Ist gleich",
-        "notEquals": "Ist nicht gleich",
-        "lessThan": "Kleiner als",
-        "greaterThan": "Grösser als",
-        "lessThanOrEqual": "Kleiner oder gleich",
-        "greaterThanOrEqual": "Grösser oder gleich",
-        "between": "Zwischen"
-      }
+      "totals": "Summe"
     },
     "grouping": {
       "drawing": "Zeichnung",
@@ -679,20 +667,6 @@
       "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "count": "Anzahl",
       "length": "Länge",
-      "options": {
-        "reset": "Zurücksetzen",
-        "contains": "Enthält",
-        "notContains": "Enthält nicht",
-        "startsWith": "Beginnt mit",
-        "endsWith": "Endet mit",
-        "equals": "Ist gleich",
-        "notEquals": "Ist nicht gleich",
-        "lessThan": "Kleiner als",
-        "greaterThan": "Grösser als",
-        "lessThanOrEqual": "Kleiner oder gleich",
-        "greaterThanOrEqual": "Grösser oder gleich",
-        "between": "Zwischen"
-      },
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
       "noDrawing": "Keine Zeichnung",

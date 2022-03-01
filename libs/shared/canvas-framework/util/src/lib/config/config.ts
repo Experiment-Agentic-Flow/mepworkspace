@@ -41,8 +41,6 @@ export default class Config {
   static loadScreen: any;
   static completeLoad: any;
 
-  static allowCanvasEdits: boolean = false;
-
   static getDefaultScale(): Scale {
     return {
       id: 'defaultscale',
