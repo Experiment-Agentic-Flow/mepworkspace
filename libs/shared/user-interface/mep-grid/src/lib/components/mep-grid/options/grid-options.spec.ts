@@ -1,4 +1,5 @@
 import { defaultEditingOptions } from './editing-options';
+import { defaultFilterOptions } from './filter-options';
 import { createGridOptions } from './grid-options';
 import { defaultGroupingOptions } from './grouping-options';
 import { defaultKeyboardNavigationOptions } from './keyboard-navigation-options';
@@ -24,7 +25,7 @@ describe('createGridOptions', () => {
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions);
     expect(options.height).toEqual('100%');
-    expect(options.filterRow).toBeUndefined();
+    expect(options.filterRow).toEqual(defaultFilterOptions);
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.noDataText).toEqual(undefined);
     expect(options.paging).toEqual(defaultPagingOptions);

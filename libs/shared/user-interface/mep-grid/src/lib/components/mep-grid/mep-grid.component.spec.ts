@@ -102,6 +102,7 @@ describe('MEPGridComponent', () => {
       columns: [{}],
       toolbarOptions: { showColumnGrouping: false },
       dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+      filterRow: {},
     };
     fixture.detectChanges();
     expect(fixture.componentInstance.dxGrid.dataSource).toEqual([
@@ -112,7 +113,11 @@ describe('MEPGridComponent', () => {
 
   it('should expose the underlying dxGrid', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
-    fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
+    fixture.componentInstance.gridOptions = <any>{
+      columns: [{}],
+      toolbarOptions: { showColumnGrouping: false },
+      filterRow: {},
+    };
     fixture.detectChanges();
 
     expect(fixture.componentInstance.dxGrid).toBeDefined();
@@ -132,7 +137,11 @@ describe('MEPGridComponent', () => {
     describe('common templates', () => {
       it(`should load common cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [{}],
+          toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
+        };
         fixture.detectChanges();
 
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
@@ -142,7 +151,11 @@ describe('MEPGridComponent', () => {
       it(`should load common header cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
 
-        fixture.componentInstance.gridOptions = <any>{ columns: [{}], toolbarOptions: { showColumnGrouping: false } };
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [{}],
+          toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
+        };
         fixture.detectChanges();
 
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
@@ -156,6 +169,7 @@ describe('MEPGridComponent', () => {
           currencySymbol: '$',
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -172,6 +186,7 @@ describe('MEPGridComponent', () => {
           extensionMethods: createExtensionMethods(),
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -188,6 +203,7 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -224,6 +240,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -270,6 +287,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -310,6 +328,7 @@ describe('MEPGridComponent', () => {
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
           extensionMethods: createExtensionMethods(),
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -329,6 +348,7 @@ describe('MEPGridComponent', () => {
           ],
           extensionMethods: createExtensionMethods(),
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -351,6 +371,7 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           extensionMethods: createExtensionMethods(),
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -372,6 +393,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -404,6 +426,7 @@ describe('MEPGridComponent', () => {
         summary: { totalsLabelText: 'Totals' },
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -436,6 +459,7 @@ describe('MEPGridComponent', () => {
         summary: null,
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -453,6 +477,7 @@ describe('MEPGridComponent', () => {
           totalItems: [{ cssClass: 'custom-class' }],
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.componentInstance.gridOptions = options;
       fixture.detectChanges();
@@ -465,7 +490,12 @@ describe('MEPGridComponent', () => {
     it('should emit when onSelectionChanged is called', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}], editing: {}, toolbarOptions: { showColumnGrouping: false } };
+      component.gridOptions = <any>{
+        columns: [{}],
+        editing: {},
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+      };
 
       spyOn(component.selectedRowEvent, 'emit');
 
@@ -488,7 +518,12 @@ describe('MEPGridComponent', () => {
       it('should not emit when onSelectionChanged is called and event has no selected row data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const component = fixture.componentInstance;
-        component.gridOptions = <any>{ columns: [{}], editing: {}, toolbarOptions: { showColumnGrouping: false } };
+        component.gridOptions = <any>{
+          columns: [{}],
+          editing: {},
+          toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
+        };
 
         spyOn(component.selectedRowEvent, 'emit');
 
@@ -513,6 +548,7 @@ describe('MEPGridComponent', () => {
           },
         ],
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -536,6 +572,7 @@ describe('MEPGridComponent', () => {
           },
         ],
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -562,6 +599,7 @@ describe('MEPGridComponent', () => {
             items: [{ template: '123456', location: 'after' }],
             visible: true,
           },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -590,6 +628,7 @@ describe('MEPGridComponent', () => {
             items: [{ template: '123456' }],
             visible: false,
           },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -615,6 +654,7 @@ describe('MEPGridComponent', () => {
             },
           ],
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -642,6 +682,7 @@ describe('MEPGridComponent', () => {
             visible: true,
             toolbarItemClicked() {},
           },
+          filterRow: {},
         };
 
         spyOn(fixture.componentInstance.gridOptions.toolbarOptions, 'toolbarItemClicked');
@@ -668,6 +709,7 @@ describe('MEPGridComponent', () => {
           mode: 'single',
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -688,6 +730,7 @@ describe('MEPGridComponent', () => {
           mode: 'single',
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -726,6 +769,7 @@ describe('MEPGridComponent', () => {
           mode: 'single',
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -764,6 +808,7 @@ describe('MEPGridComponent', () => {
           mode: 'single',
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -802,6 +847,7 @@ describe('MEPGridComponent', () => {
           mode: 'single',
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -832,6 +878,7 @@ describe('MEPGridComponent', () => {
         columns: [{}],
         dataSource: [],
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
 
@@ -851,6 +898,7 @@ describe('MEPGridComponent', () => {
           showOnlyOnInitialLoad: false,
         },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
 
       fixture.detectChanges();
@@ -878,6 +926,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
 
         fixture.detectChanges();
@@ -902,6 +951,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
 
         fixture.detectChanges();
@@ -926,6 +976,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -959,6 +1010,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -990,6 +1042,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -1022,6 +1075,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
 
@@ -1049,6 +1103,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
@@ -1077,6 +1132,7 @@ describe('MEPGridComponent', () => {
             showOnlyOnInitialLoad: true,
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
@@ -1107,6 +1163,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1146,6 +1203,7 @@ describe('MEPGridComponent', () => {
             showOnlyOnInitialLoad: true,
           },
           toolbarOptions: { showColumnGrouping: false },
+          filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1712,6 +1770,7 @@ describe('MEPGridComponent', () => {
         ],
         grouping: { onGroupingSelectionChanged() {} },
         toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
       };
       fixture.detectChanges();
     });
@@ -1789,14 +1848,15 @@ describe('MEPGridComponent', () => {
       component.gridOptions = <any>{
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
-        trimValues: false
+        trimValues: false,
+        filterRow: {},
       };
       fixture.detectChanges();
     });
 
     it('should trim the values', () => {
       component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: '  dummy value with space   '} };
+      const event = { newData: { catalogNumber: '  dummy value with space   ' } };
       const key = Object.keys(event.newData)[0];
       component.onRowUpdating(event);
       expect(event.newData[key]).toBe('dummy value with space');
@@ -1811,10 +1871,33 @@ describe('MEPGridComponent', () => {
     });
 
     it('should not trim the values', () => {
-      const event = { newData: { catalogNumber: '  dummy value with space   '} };
+      const event = { newData: { catalogNumber: '  dummy value with space   ' } };
       const key = Object.keys(event.newData)[0];
       component.onRowUpdating(event);
       expect(event.newData[key]).toBe('  dummy value with space   ');
+    });
+  });
+
+  describe('Filter Row', () => {
+    it('should configure the filter row descriptions', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false },
+        trimValues: false,
+        filterRow: {},
+      };
+      fixture.detectChanges();
+
+      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
+      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
+      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
+      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
     });
   });
 });
