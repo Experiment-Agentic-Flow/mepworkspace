@@ -29,7 +29,7 @@ describe('AnnotationQuantityProcessor', () => {
 
       const result = annotationQuantityProcessor.getGroupQuantities(group);
 
-      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith(annotations, group);
+      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith(annotations);
       expect(result).toBe(mockQuantities);
     });
   });
@@ -98,11 +98,10 @@ describe('AnnotationQuantityProcessor', () => {
     it('assign length from annotation group in case of Isometric drawing', () => {
       const annotations = [
         { type: TYPE.line, length: 1, counted: true },
-        { type: TYPE.line, length: 10, counted: null, isIsometric: true, groupType: 'connectedLine' },
+        { type: TYPE.line, length: 10, counted: null, isIsometric: true, groupType: 'connectedLine', totalIsoLength: 100 },
 
       ] as Annotation[];
 
-      const annotationGroup = { annotations, totalIsoLength: 100 } as AnnotationGroup;
       const result = annotationQuantityProcessor.getQuantities(annotations);
       expect(result.totalLength).toEqual(100);
       expect(result.countedLength).toEqual(100);
