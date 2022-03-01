@@ -29,6 +29,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
+  isAssemblyItemSearchVisible = false;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -152,6 +153,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchVisible = true;
+  }
+
+  onAssemblyItemSearchClosed() {
+    this.isAssemblyItemSearchVisible = false;
   }
 
   private updateLaborAndPriceModel() {
