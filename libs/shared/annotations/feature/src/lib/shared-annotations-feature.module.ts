@@ -22,6 +22,7 @@ import { AnnotationFiltersPanelComponent } from './components/annotation-filters
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
+import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
@@ -71,6 +72,7 @@ import { AlignmentSuccessToastComponent } from './components/alignment-success-t
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
+    LinkTakeoffComponent,
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
     AnnotationMergeToastComponent,

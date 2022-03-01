@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HubConnectionBuilder } from '@aspnet/signalr';
+import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
@@ -98,33 +98,29 @@ describe('AzureSignalrService', () => {
   })
 
 
-  describe("connect to", () => {
+  describe('connect to', () => {
     it('should not connect to the signalR Hub if the hubConnection was not initialized', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
 
-      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, "set").and.callThrough();
-      const id = "dummy-id";
+      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, 'set').and.callThrough();
+      const id = 'dummy-id';
 
       subject.connectTo(id);
       expect(messagesReceivedSetSpy).toHaveBeenCalledTimes(0);
-    })
+    });
 
     it('should connect to the signalR Hub and subscribe to messages received for conversion Id', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
 
-      const dummyHubConnection = new HubConnectionBuilder()
-        .withUrl("dummy-url")
-        .build();
+      const dummyHubConnection = new HubConnectionBuilder().withUrl('dummy-url').build();
 
       (subject as any).hubConnection = dummyHubConnection;
-      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, "set").and.callThrough();
+      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, 'set').and.callThrough();
 
-      const hubConnectionSpy = spyOn((subject as any).hubConnection, "on").and.callThrough();
-      const id = "dummy-id";
+      const hubConnectionSpy = spyOn((subject as any).hubConnection, 'on').and.callThrough();
+      const id = 'dummy-id';
 
       const connectionId = subject.connectTo(id);
-
-      (subject as any).hubConnection.methods[connectionId][0].apply("dummy")
 
       expect(connectionId).toEqual(id);
       expect(messagesReceivedSetSpy).toHaveBeenCalledTimes(1);
@@ -132,30 +128,30 @@ describe('AzureSignalrService', () => {
       expect(subject.messagesReceived.get(id)).toEqual(new Subject<any>());
 
       expect(hubConnectionSpy).toHaveBeenCalledTimes(1);
-    })
+    });
 
     it('should receive message from the signalR Hub for conversion Id and trigger messageReceived event', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
 
-      const id = "dummy-id";
+      const id = 'dummy-id';
 
-      const dummyHubConnection = new HubConnectionBuilder()
-        .withUrl("dummy-url")
-        .build();
+      const dummyHubConnection = {
+        on: jasmine.createSpy('on').and.callFake(function () {}),
+      } as Partial<HubConnection> as HubConnection;
 
       (subject as any).hubConnection = dummyHubConnection;
-      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, "set").and.callThrough();
-      const hubConnectionSpy = spyOn((subject as any).hubConnection, "on").and.callThrough();
+      const messagesReceivedSetSpy = spyOn(subject.messagesReceived, 'set').and.callThrough();
 
       const connectionId = subject.connectTo(id);
+      const [hubName, onMessageReceived] = (dummyHubConnection.on as jasmine.Spy).calls.mostRecent().args;
 
       const messageReceivedSubject = subject.messagesReceived.get(connectionId);
-      const messageReceivedSubjectSpy = spyOn(messageReceivedSubject, "next").and.callThrough();
+      const messageReceivedSubjectSpy = spyOn(messageReceivedSubject, 'next').and.callThrough();
 
-      const messagesReceivedGetSpy = spyOn(subject.messagesReceived, "get").and.callThrough();
+      const messagesReceivedGetSpy = spyOn(subject.messagesReceived, 'get').and.callThrough();
 
       // trigger hub connection 'on' method
-      (subject as any).hubConnection.methods[connectionId][0].apply((subject as any).hubConnection, ["dummy"]);
+      onMessageReceived('dummy');
 
       expect(connectionId).toEqual(id);
       expect(messagesReceivedGetSpy).toHaveBeenCalledTimes(1);
@@ -164,31 +160,32 @@ describe('AzureSignalrService', () => {
       expect(subject.messagesReceived.size).toEqual(1);
       expect(subject.messagesReceived.get(id)).toEqual(messageReceivedSubject);
 
-      expect(hubConnectionSpy).toHaveBeenCalledTimes(1);
       expect(messageReceivedSubjectSpy).toHaveBeenCalledTimes(1);
-      expect(messageReceivedSubjectSpy).toHaveBeenCalledWith("dummy");
-    })
+      expect(messageReceivedSubjectSpy).toHaveBeenCalledWith('dummy');
+    });
 
     it('should receive message from the signalR Hub for conversion Id but will not identify connection id', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
 
-      const id = "dummy-id";
+      const id = 'dummy-id';
 
-      const dummyHubConnection = new HubConnectionBuilder()
-        .withUrl("dummy-url")
-        .build();
+      const dummyHubConnection = {
+        on: jasmine.createSpy('on').and.callFake(function () {}),
+      } as Partial<HubConnection> as HubConnection;
 
       (subject as any).hubConnection = dummyHubConnection;
-      const hubConnectionSpy = spyOn((subject as any).hubConnection, "on").and.callThrough();
       const connectionId = subject.connectTo(id);
 
       const messageReceivedSubject = subject.messagesReceived.get(connectionId);
-      const messageReceivedSubjectSpy = spyOn(messageReceivedSubject, "next").and.callThrough();
-      const messagesReceivedGetSpy = spyOn(subject.messagesReceived, "get").and.callThrough();
+      const messageReceivedSubjectSpy = spyOn(messageReceivedSubject, 'next').and.callThrough();
+      const messagesReceivedGetSpy = spyOn(subject.messagesReceived, 'get').and.callThrough();
 
       subject.messagesReceived.delete(connectionId);
-      // trigger hub connection 'on' method      
-      (subject as any).hubConnection.methods[connectionId][0].apply((subject as any).hubConnection, ["dummy"]);
+
+      // trigger hub connection 'on' method
+      const [hubName, onMessageReceived] = (dummyHubConnection.on as jasmine.Spy).calls.mostRecent().args;
+
+      onMessageReceived('dummy');
 
       expect(messagesReceivedGetSpy).toHaveBeenCalledTimes(1);
       expect(messagesReceivedGetSpy).toHaveBeenCalledWith(connectionId);
@@ -196,12 +193,11 @@ describe('AzureSignalrService', () => {
       expect(subject.messagesReceived.size).toEqual(0);
       expect(subject.messagesReceived.get(id)).toEqual(undefined);
 
-      expect(hubConnectionSpy).toHaveBeenCalledTimes(1);
       expect(messageReceivedSubjectSpy).toHaveBeenCalledTimes(0);
+    });
+  });
 
-    })
-  })
-
+  
   describe("disconnect from", () => {
     it('should not diconnect from the signalR Hub if the hubConnection was not initialized', () => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);

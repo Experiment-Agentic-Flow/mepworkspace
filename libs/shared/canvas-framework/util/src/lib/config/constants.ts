@@ -101,7 +101,7 @@ export default class Constants {
     activateSplitModeCallback: 'activateSplitModeCallback',
     runContinuedSuccessfullyCallBack: 'runContinuedSuccessfullyCallBack',
     updateCountCallback: 'updateCountCallback',
-    toggleDebugToolsCallback: 'toggleDebugToolsCallback'
+    toggleDebugToolsCallback: 'toggleDebugToolsCallback',
   };
 
   static EVENTS = {
@@ -109,7 +109,6 @@ export default class Constants {
     endRun: 'custom:endRun',
     cancelRun: 'custom:cancelRun',
     undoInRun: 'custom:undoInRun',
-    toggleCrosshair: 'custom:toggleCrosshair',
     setElevation: 'custom:setElevation',
     calculateCalibration: 'custom:calculateCalibration',
     cleanupCalibration: 'custom:cleanupCalibration',

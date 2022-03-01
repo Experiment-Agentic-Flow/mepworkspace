@@ -6,7 +6,7 @@
 >
   <div *transloco="let t; read: 'estimateTakeoff.replaceItem'">
     <div *ngIf="cell.data.id">
-      <div *ngIf="cell.data.sizeString == null; else noMultipleSize">
+      <div *ngIf="this.showMultipleSizes; else noMultipleSize">
         <ng-select
           id="sizeSelect"
           placeholder="{{ t('selectSizePlaceholder') }}"
