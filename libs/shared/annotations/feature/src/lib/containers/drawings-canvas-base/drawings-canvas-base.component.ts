@@ -49,7 +49,6 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ToastService } from '@hcworkspace/utils-common';
-import Utilities from 'libs/shared/canvas-framework/util/src/lib/core/utilities';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -193,6 +192,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible'
   };
+
+  get hasVisibleAnnotations(): boolean {
+    return this.activeAnnotations?.objects?.filter((annotation) => annotation.visible).length > 0;;
+  }
 
   constructor(
     private annotationSerializer: AnnotationSerializer,

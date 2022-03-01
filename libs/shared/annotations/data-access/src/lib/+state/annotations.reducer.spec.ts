@@ -842,6 +842,7 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
     });
 
     it('should not change visibility for annoations which are in the current drawing if updated annotations have diffrent takeoff', () => {
@@ -858,6 +859,7 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
     });
   });
 

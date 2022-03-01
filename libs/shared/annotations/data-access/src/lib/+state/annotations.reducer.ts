@@ -346,6 +346,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
+      let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing =
         updatedGroups.some(group => group.drawingId === takeOffIdsByDrawingId.drawingId);
@@ -353,6 +354,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
           takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
             const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
             updateAnnotationGroups.forEach((group) => {
+              isCanvasRefreshEnabled = false;
               const updatedGroup = _.cloneDeep(group);
               updatedGroup.annotations.forEach((annotation) => {
                 annotation.visible = action.isVisible;
@@ -367,7 +369,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         annotationGroups: updatedGroups,
-        isCanvasRefreshEnabled: false, //TODO: check if is ok to put always on false
+        isCanvasRefreshEnabled: isCanvasRefreshEnabled, 
       };
       break;
     }
