@@ -5,7 +5,7 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade, resetDrawingCompareMatrix } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
@@ -13,6 +13,7 @@ import { StateService } from '../../..';
 import { of } from 'rxjs';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { ComplexOuterSubscriber } from 'rxjs/internal/innerSubscribe';
+import exp from 'constants';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
@@ -21,6 +22,7 @@ describe('CompareDrawingsBaseComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let toolsProvider: ToolsProvider;
   let stateServiceMock: StateService;
+  let resetMatrixSpy;
   
 
   beforeEach(waitForAsync(() => {
@@ -30,6 +32,7 @@ describe('CompareDrawingsBaseComponent', () => {
     stateServiceMock = <any>{
       swapDrawings(){}
     }
+    resetMatrixSpy = spyOn(annotationsFacade,"resetDrawingCompareMatrix");
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -61,6 +64,12 @@ describe('CompareDrawingsBaseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should reset the drawing compare matrix in state', () => {       
+      expect(resetMatrixSpy).toHaveBeenCalled();
+    });
   });
 
   describe('ngOnInit', () => {
