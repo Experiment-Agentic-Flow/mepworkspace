@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { fabric } from 'fabric';
-import { AnnotationOutline, IPolylineOptions } from 'fabric/fabric-impl';
+import { AnnotationOutline } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -28,12 +28,12 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  initializeExtension() {
-    const outlineConfig = this.outlineConfig;
-
-    if (fabric.AnnotationOutline) {
+  initializeExtension(force = false) {
+    if (!force && fabric.AnnotationOutline) {
       return;
     }
+    const outlineConfig = this.outlineConfig;
+
 
     const extension: Partial<AnnotationOutline> = {
       type: 'outline',
@@ -79,8 +79,8 @@ declare global {
   namespace fabric {
     class AnnotationOutline extends fabric.Polygon {
       readonly type: 'outline';
-      constructor(points: Array<{ x: number; y: number }>, options?: IPolylineOptions);
-      initialize(this: AnnotationOutline, points);
+      constructor();
+      initialize(this: AnnotationOutline, points, options?: IPolylineOptions);
     }
   }
 }
