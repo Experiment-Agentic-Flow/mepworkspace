@@ -11,7 +11,7 @@ Scenario: Create Estimate
 
 Scenario: Cancel Create Estimate
 	Given Estimator created a project
-	When Estimator click create estimate,enter valid data and click on cancel button
+	When Estimator click create estimate,enter the following valid data and click on cancel button
   | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
   | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
 	Then Estimate is not created and remains in estimates overview page
