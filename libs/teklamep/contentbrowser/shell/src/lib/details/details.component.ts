@@ -71,7 +71,7 @@ export class DetailsComponent implements OnInit {
       this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
         this.firstTimeEdit = true;
         this.editProduct = editEntity;
-        const stabiContributors = this.dataService.getComponentContributors(editEntity, 'stabi');
+        const stabiContributors = this.dataService.getComponentContributors(editEntity, stabiContributorName);
         const fileIds = stabiContributors.files.map((item) => item.fileId);
         if (fileIds.length) {
           this.dataService
