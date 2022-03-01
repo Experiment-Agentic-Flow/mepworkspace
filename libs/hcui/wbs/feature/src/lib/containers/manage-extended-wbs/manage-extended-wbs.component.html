@@ -4,7 +4,7 @@
   [canTrapFocus]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
-  [isOpen]="isSliderOpened"
+  [isOpen]="isManageWbsSliderOpen$ | async"
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [panelWidth]="382"

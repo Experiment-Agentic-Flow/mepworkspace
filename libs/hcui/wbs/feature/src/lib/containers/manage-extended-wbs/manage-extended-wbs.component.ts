@@ -50,6 +50,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
   selectedRowId$ = this.selectedRowId.asObservable();
+  private isManageWbsSliderOpen = new BehaviorSubject<boolean>(true);
+  isManageWbsSliderOpen$ = this.isManageWbsSliderOpen.asObservable();
 
   validationRules: [RequiredRule, CustomRule] = [
     createRequiredRule({
@@ -180,7 +182,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     this.selectedRowId.next(null);
     dxGridInstance.clearSelection();
-    this.wbsFacade.toggleManageWbsSlider(false);
+    this.isManageWbsSliderOpen.next(false);
   }
 
   onCellPrepared = (e: any) => {
@@ -441,6 +443,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   ngOnDestroy() {
     this.unsubscribe.next();
-    this.wbsFacade.toggleManageWbsSlider(false);
+    this.isManageWbsSliderOpen.next(false);
   }
 }

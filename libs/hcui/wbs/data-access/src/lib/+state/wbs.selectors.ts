@@ -46,7 +46,7 @@ const getTreeIdColors = createSelector(
           .filter((data) => props.treeIds.find((treeId) => treeId === data.treeId))
           .map((data) => {
             return {
-              treeId: data.treeId, 
+              treeId: data.treeId,
               color: data.color
             };
           })
@@ -81,7 +81,6 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
 );
 
 //WBS progress
-const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 
 const getLastUsedWorkBreakdowns = createSelector(getWbsState, (state) => state.lastUsedWorkBreakdowns);
@@ -99,7 +98,6 @@ export const wbsQuery = {
   getDeletedNodes,
   getDefaultNodeCopies,
   getFilteredActiveNodes,
-  getIsManageWbsSliderOpened,
   getIsWbsUpdateInProgress,
   getLastUsedWorkBreakdowns,
   getTreeIdColors

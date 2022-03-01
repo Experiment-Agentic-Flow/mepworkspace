@@ -104,10 +104,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowPrepared = this.onRowPrepared;
     this.gridOptions.filterRow.visible = true;
-
-    this.wbsFacade.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe$)).subscribe((isManageWbsSliderOpen) => {
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-    });
   }
 
   updateDataSource() {
@@ -151,7 +147,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   onManageWbsClicked() {
     this.openDropDown.next(false);
-    this.wbsFacade.toggleManageWbsSlider(true);
+    this.isManageWbsVisible = true;
   }
 
   onRowClick = (event) => {

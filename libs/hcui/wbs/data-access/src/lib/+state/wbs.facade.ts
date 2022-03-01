@@ -17,7 +17,6 @@ export class WbsFacade {
   customerWbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
   activeWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
-  isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
@@ -56,11 +55,6 @@ export class WbsFacade {
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
-  }
-
-
-  toggleManageWbsSlider(opened: boolean) {
-    this.store.dispatch(WbsActions.toggleManageWbsSlider({ isOpened: opened }));
   }
 
   createNode(wbsNode: WbsNode) {
