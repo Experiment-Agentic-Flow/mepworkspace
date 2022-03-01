@@ -330,6 +330,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
+      case COMMAND.toggleDisconnect:
+        this.canvasManager.toggleDisconnect();
+        break;
+      case COMMAND.toggleUncounted:
+        this.canvasManager.toggleUncounted();
+        break;
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
@@ -407,7 +413,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.annotationClipboard.paste();
             }
           }
-
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
