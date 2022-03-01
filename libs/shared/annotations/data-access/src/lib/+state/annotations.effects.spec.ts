@@ -24,6 +24,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -38,7 +39,8 @@ describe('AnnotationEffects', () => {
     getDrawingsWithAnnotations(estimateId) { },
     saveAnnotationGroups(annotationGroups) { },
     getMultiPageRunProperties(estimateid, multiPageId) {},
-    setAnnotationsVisibilityByTakeoffId(payload){}
+    setAnnotationsVisibilityByTakeoffId(payload){},
+    cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) {},
   };
 
   const drawingCompareService: DrawingCompareService = <any>{
@@ -48,7 +50,7 @@ describe('AnnotationEffects', () => {
 
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
-    selectedAnnotationGroup$: of()
+    selectedAnnotationGroup$: of(),
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -102,6 +104,10 @@ describe('AnnotationEffects', () => {
     enabled: true
   };
 
+  const drawingFacadeStub = {
+    isDrawingSwapComplete$: of()
+  }
+
   const stylesFacadeStub = {
     styles$: of(),
     activeStyle$: of({
@@ -134,6 +140,7 @@ describe('AnnotationEffects', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -1436,6 +1443,55 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('cloneAndUnlinkAnnotations$', () => {
+    describe('when isDrawingSwapComplete$ is true', () => { 
+      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsSuccess when service result is valid', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(of(null));
+        
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+  
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() }));
+        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
+      });
+
+      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsError when service result is invalid', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(throwError('clone unlink error'));
+
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsError() }));
+        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
+      });
+
+    });
+
+    describe('when isDrawingSwapComplete$ is false', () => { 
+      it('should do nothing if the drawing swap process never succeeds', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(false);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations');
+  
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+        
+        expect(serviceSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
 });
 
 

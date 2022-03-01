@@ -47,6 +47,7 @@ import {
   SaveDocumentToConvertError,
   BeginConversionError,
   SwapDrawingsSuccess,
+  SwapDrawings,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -922,6 +923,31 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList).toEqual(<any>[{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
       expect(result.drawingsList.length).toEqual(3);
+    });
+
+    it('should set isDrawingSwapComplete to be true', () => {
+      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, isDrawingSwapComplete: false };
+      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDrawingSwapComplete).toBe(true);
+    });
+
+  });
+
+  describe('SwapDrawings', () => {
+    it('should set isDrawingSwapComplete to be false', () => {
+      const originalDrawingId = 'originalId';
+      const revisedDrawingId = 'revisedId';
+      const newOriginalName = 'origname_OLD';
+      const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true };
+      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName);
+
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDrawingSwapComplete).toBe(false);
     });
   });
 });

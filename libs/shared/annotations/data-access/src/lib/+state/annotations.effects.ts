@@ -8,13 +8,14 @@ import {
   Style
 } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, switchMap, take, mapTo } from 'rxjs/operators';
+import { combineLatest, concat, EMPTY, forkJoin, of, throwError } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -32,6 +33,7 @@ export class AnnotationsEffects {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService
+    private drawingsFacade: DrawingsFacade
   ) { }
 
 
@@ -535,6 +537,29 @@ export class AnnotationsEffects {
           return of(
             AnnotationActions.automaticallyAlignDrawingsError()
           );
+        })
+      );
+    })
+  ));
+
+  cloneAndUnlinkAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.cloneAndUnlinkAnnotations),
+    concatMap((action) => {
+      return this.drawingsFacade.isDrawingSwapComplete$.pipe(
+        filter(isComplete => isComplete),
+        take(1),
+        concatMap(swapDrawingsSuccess => {
+          if (swapDrawingsSuccess) {
+            const { originalDrawingId, revisedDrawingId } = action;
+            return this.annotationsService.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId).pipe(
+              map(() => {
+                return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
+              }),
+              catchError(_ => {
+                return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
+              })
+            );
+          }
         })
       );
     })
