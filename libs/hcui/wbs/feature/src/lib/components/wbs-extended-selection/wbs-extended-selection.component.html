@@ -33,4 +33,12 @@
     <mep-wbs-selected-tags-view [items]="selectedNodesExtended" (itemRemoved)="onSelectedNodeRemoval($event)">
     </mep-wbs-selected-tags-view>
   </div>
+
+  <mep-manage-extended-wbs
+    *ngIf="isManageWbsVisible"
+    [isSliderOpened]="isManageWbsVisible"
+    [panelHeight]="panelHeight + '40px'"
+    [panelTopPosition]="panelTopPosition"
+    >
+  </mep-manage-extended-wbs>
 </div>

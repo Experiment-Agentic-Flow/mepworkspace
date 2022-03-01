@@ -12,6 +12,7 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-m
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { FormBuilder } from '@angular/forms';
+import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
@@ -39,6 +40,10 @@ describe('WbsExtendedSelectionComponent', () => {
           },
         ]);
       },
+      get isManageWbsSliderOpened$() {
+        return of();
+      },
+      toggleManageWbsSlider() {}
     };
 
     const wbsStateService: WbsStateService = <any>{
@@ -54,7 +59,11 @@ describe('WbsExtendedSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
-      declarations: [MockComponent(WbsSelectedTagsViewComponent),  MockDirective(DxTemplateDirective)],
+      declarations: [
+        MockComponent(WbsSelectedTagsViewComponent),
+        MockDirective(DxTemplateDirective),
+        MockComponent(ManageExtendedWbsComponent),
+      ],
       providers: [
         WbsSelectionGridColumnDefinition,
         {
@@ -76,11 +85,13 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   describe('onManageWbsClicked', () => {
-    it('should emit manageWbsOptionClicked', () => {
+    it('should call toggleManageWbsSlider with true', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const toggleManageWbsSliderSpy = spyOn(wbsFacade, 'toggleManageWbsSlider');
       fixture.detectChanges();
-      spyOn(component.manageWbsOptionClicked, 'emit');
       component.onManageWbsClicked();
-      expect(component.manageWbsOptionClicked.emit).toHaveBeenCalledWith();
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(true);
+      expect(toggleManageWbsSliderSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should close the dropdown', () => {
@@ -982,6 +993,15 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(categoryColumn.groupIndex).toEqual(-1);
     expect(categoryColumn.allowGrouping).toEqual(false);
+  });
+
+  it('ngOnInit should set isManageWbsSliderOpened from wbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'isManageWbsSliderOpened$').and.returnValue(of(true));
+
+    component.ngOnInit();
+
+    expect(component.isManageWbsVisible).toEqual(true);
   });
 
   describe('WbsSelectedTagsViewComponent', () => {

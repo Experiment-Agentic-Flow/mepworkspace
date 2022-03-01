@@ -6,7 +6,7 @@
     [panelWidth]="'382'"
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
-    [isOpen]="isOpen && !isManageWbsVisible"
+    [isOpen]="isOpen"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
@@ -64,7 +64,8 @@
           <mep-wbs-extended-selection
             #wbsSelectionPro
             [form]="itemForm"
-            (manageWbsOptionClicked)="onManageWbsClicked()"
+            [panelHeight]="panelHeight + '40px'"
+            [panelTopPosition]="panelTopPosition"
           >
           </mep-wbs-extended-selection>
         </div>
@@ -112,11 +113,4 @@
       </button>
     </ng-template>
   </mep-slider-panel>
-
-  <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
-  ></mep-manage-extended-wbs>
 </ng-container>

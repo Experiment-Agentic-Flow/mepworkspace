@@ -39,12 +39,10 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    isManageWbsSliderOpened$: of(false),
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
     userId$: of(undefined),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-    toggleManageWbsSlider() {}
   });
 
   beforeEach(async () => {
@@ -275,19 +273,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(component.priceLaborQuantity.priceLaborUnit).toEqual(10);
     expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
     expect(component.priceLaborQuantity.quantity).toEqual(10);
-  });
-
-  it('should open manage wbs slider onManageWbsClicked', () => {
-    const stateService = TestBed.inject(StateService);
-    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
-
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onManageWbsClicked();
-
-    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(true);
   });
 
   it('should trim the description onAssemblyDescriptionEndEdit', () => {
