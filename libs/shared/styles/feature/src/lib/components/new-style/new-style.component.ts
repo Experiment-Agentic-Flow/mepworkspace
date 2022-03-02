@@ -90,10 +90,8 @@ export class NewStyleComponent implements OnInit {
 
   ngOnInit(): void {
 
-    const pointStyle = this.allPointStyles.find(ps =>
-        (ps.pointStyle === this.style?.pointStyle && ps.symbolPointId === this.style.symbolPointId)
-
-    );
+    const pointStyle = this.allPointStyles.find(ps => ps.pointStyle === this.style?.pointStyle &&
+        ps.symbolPointId === (this.style?.symbolPointId || null));
 
     this.createStyleForm = this.formBuilder.group({
       name: [this.style?.name ?? '', Validators.required],
