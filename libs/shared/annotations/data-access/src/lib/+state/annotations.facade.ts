@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
 import { Store } from "@ngrx/store";
 import { Guid } from "guid-typescript";
@@ -91,6 +91,7 @@ export class AnnotationsFacade {
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
+  drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
 
   constructor(
@@ -213,5 +214,17 @@ export class AnnotationsFacade {
 
   selectedAnnotationAdderElevationChanged(value: number, adderOrElevation: string) {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
+  }
+
+  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {
+    this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByTakeoffId({takeOffIdsByDrawingIds: takeOffIdsByDrawingId, isVisible}));
+  }
+
+  manuallyAlignDrawings(points: Array<{key: string,value: number}>){
+    this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
+  }
+
+  resetDrawingCompareMatrix(){
+    this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
   }
 }
