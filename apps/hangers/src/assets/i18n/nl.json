@@ -22,7 +22,7 @@
 	},
 	"footer": {
 		"place": "Plaats",
-		"cancel": "Cancel",
+		"cancel": "Annuleren",
 		"processingDistribution": "Distributie verwerken",
 		"updatingModel": "Model updaten",
 		"unableToProcessDistribution": "Deze selectie kan niet worden verwerkt"
