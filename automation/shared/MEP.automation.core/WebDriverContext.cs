@@ -61,7 +61,8 @@ namespace MEP.automation.core.Steps.Logon
       }
 
       WebDriver = WebDrivers.GetValueOrDefault(featureDriverKey);
-    }
+      Thread.Sleep(2000);
+      }
 
     public bool IsWebDriverLoggedin(string featureKey, string driverKey)
     {

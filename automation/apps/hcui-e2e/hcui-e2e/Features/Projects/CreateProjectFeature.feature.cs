@@ -86,6 +86,12 @@ namespace hcui_e2e.Features.Projects
         [Xunit.SkippableTheoryAttribute(DisplayName="Create Project tests")]
         [Xunit.TraitAttribute("FeatureTitle", "Create Project Feature")]
         [Xunit.TraitAttribute("Description", "Create Project tests")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
         [Xunit.InlineDataAttribute("USMech", new string[0])]
         public virtual void CreateProjectTests(string regionIndustry, string[] exampleTags)
