@@ -68,6 +68,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { UncountUtils } from './core/utilities.uncount';
+import { DisconnectUtils } from './core/utilities.disconnect';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -149,7 +151,7 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
-
+    
     fabric.AnnotationCanvas ||= function () { } as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -226,7 +228,7 @@ describe('CanvasManager', () => {
 
       return { fromObject: spies.fabric.util.getKlass[type].fromObject };
     });
-
+    spyOn(window, 'setTimeout');
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -301,7 +303,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
-        translocoService
+        translocoService,
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -379,6 +381,12 @@ describe('CanvasManager', () => {
       canvasManager.init(initOptions);
 
       expect(canvasManager.setTextureSize).toHaveBeenCalledWith(2048);
+    });
+
+    it('should set initialized canvas manager on ActiveCanvasService', () => {
+      canvasManager.init(initOptions);
+
+      expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
     });
   });
 
@@ -794,6 +802,13 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
       expect(ActiveRun.inProgress).toBeTruthy();
       expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
+      spyOn(canvasManager,'clearSelection');
+      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
+      canvasManager.changeTool(command as CanvasCommand);
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
     });
   });
 
@@ -1264,6 +1279,13 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.dispose).toHaveBeenCalled();
     });
+
+    
+    it('should reset initialized canvas manager on ActiveCanvasService', () => {
+      canvasManager.teardown();
+
+      expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
+    });
   });
 
   describe('cleanupCalibration()', () => {
@@ -1349,6 +1371,13 @@ describe('CanvasManager', () => {
 
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
+    });
+    it('should call setIsoMode in setDrawingScale', () => {
+      Config.DRAWINGSCALE.scaleType = 4;
+      const value = { scaleType: 4 }
+      spyOn(canvasManager, 'setIsoMode');
+      canvasManager.setDrawingScale(value);
+      expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
     });
   });
 
@@ -2681,6 +2710,7 @@ describe('CanvasManager', () => {
 
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -2696,6 +2726,7 @@ describe('CanvasManager', () => {
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformValues);
+      expect(resetSpy).toHaveBeenCalled();
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -2773,11 +2804,11 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('resetManualAlignment()', () => {
+  describe('resetDrawingCompare()', () => {
     it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas', () => {
       const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
 
-      canvasManager.resetManualAlignment();
+      canvasManager.resetDrawingCompare();
 
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
@@ -2833,4 +2864,52 @@ describe('CanvasManager', () => {
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
+
+  it('should call toggleUncounted and set true to isUncountedIsActive', () => {
+    UncountUtils.isUncountedIsActive = true;
+    canvasManager.toggleUncounted();
+
+    expect(UncountUtils.isUncountedIsActive).toBeTruthy();
+  });
+
+  it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
+    DisconnectUtils.isDisconnectIsActive = true
+    canvasManager.toggleDisconnect();
+
+    expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
+  });
+
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.copyAnnotationsCallback}" when copy is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+    canvasManager.copy();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should invoke CallbackHandler with name = "${Constants.CALLBACK.pasteAnnotationsCallback}" when paste is called`, () => {
+    const invocation = {
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    };
+    const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+    canvasManager.paste();
+    expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should call undoInRun when undo is called`, () => {
+    const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
+
+    canvasManager.undo();
+    expect(undoInRunSpy).toHaveBeenCalled();
+  });
+
 });

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { HubConnection, HubConnectionBuilder, LogLevel } from '@aspnet/signalr';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 

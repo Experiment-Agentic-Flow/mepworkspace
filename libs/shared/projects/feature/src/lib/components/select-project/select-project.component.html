@@ -12,14 +12,19 @@
     </div>
 
     <div id="modalBody">
-      <div class="form-group">
+      <!-- <div class="form-group">
         <label id="selectProjectLabel" class="theme-input-label theme-input-required-asterisk">{{ t('selectProject') }}</label>
         <input id="selectProjectInput" class="theme-input" name="selectProjectInput" formControlName="selectProjectInput" mepClearButton />
+      </div> -->
+      <div class="form-group">
+        <label id="selectProjectLabel" class="theme-input-label">Current project:</label>
+        <br>
+        <b *ngIf="selectedProject">{{selectedProject.name}}</b>
       </div>
 
       <div class="form-group">
-          <div id="project-list">
-          </div>
+        <div id="projectList">
+        </div>
       </div>
     </div>
 
@@ -27,15 +32,13 @@
       <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
         {{ t('cancel') }}
       </button>
-      <!-- <button
-        id="submitButton"
-        type="button"
-        class="theme-button-primary submit-button"
-        [disabled]="isSendRequestConnectionDisabled"
+      <button
+        id="submitButton" type="button" class="theme-button-primary submit-button"
+        [disabled]="!selectedProject"
         (click)="onSubmitForm()"
       >
         {{ t('send') }}
-      </button> -->
+      </button>
     </div>
   </form>
 </div>

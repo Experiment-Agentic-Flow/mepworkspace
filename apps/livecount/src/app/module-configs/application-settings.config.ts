@@ -5,6 +5,6 @@ export const applicationSettingsConfig: ApplicationSettingsConfig = {
   applicationSettingsURI: environment.applicationSettingsURI,
   symbolPointsURI: environment.symbolPointsURI,
   regionLocales: environment.regionLocales,
-  productSkus: environment.productSKUs,
-  trialProductSkus: environment.trialproductSKUs
+  productSkus: [],
+  trialProductSkus: []
 };

@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -217,6 +217,53 @@ export const loadMultiPageRunPropertiesError = createAction(
   '[Annotations] Load MultiPageRun Annotation Properties Error'
 )
 
+export const setAnnotationsVisibilityByTakeoffId = createAction(
+  '[Annotations] Set Visibility By Takeoff Id ',
+  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Success',
+  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdError = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Error'
+);
+  
+export const manuallyAlignDrawings = createAction(
+  '[Annotations] Manual Align Drawings',
+  (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
+);
+
+export const manuallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Manual Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix})
+);
+
+export const manuallyAlignDrawingsError = createAction(
+  '[Annotations] Manual Align Drawings Error'
+)
+
+export const automaticallyAlignDrawings = createAction(
+  '[Annotations] Automatic Align Drawings',
+  (image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null ) =>
+  ({image1Url, image2Url, features, percent, baseMatrix})
+);
+
+export const automaticallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Automatic Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const automaticallyAlignDrawingsError = createAction(
+  '[Annotations] Automatic Align Drawings Error'
+)
+
+export const resetDrawingCompareMatrix = createAction(
+  '[Annotations] Reset Drawing Compare Matrix'
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -263,7 +310,17 @@ const allAnnotationActions = union({
   annotationAdderElevationValueChanged,
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError
+  loadMultiPageRunPropertiesError,
+  setAnnotationsVisibilityByTakeoffId, 
+  setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByTakeoffIdError,
+  manuallyAlignDrawings,
+  manuallyAlignDrawingsSuccess,
+  manuallyAlignDrawingsError,
+  resetDrawingCompareMatrix,
+  automaticallyAlignDrawings,
+  automaticallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

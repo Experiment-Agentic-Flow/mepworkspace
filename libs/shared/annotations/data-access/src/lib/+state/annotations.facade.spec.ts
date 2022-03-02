@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -249,6 +249,25 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toBeTruthy();
     });
   });
+
+  describe('drawingCompareMatrix$', () => {
+    it('should return the current drawing compare matrix', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getDrawingCompareMatrix) {
+          return of( { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+    });
+  });
+
 
   describe('currentLineItemQuantity$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
@@ -817,5 +836,60 @@ describe('AnnotationsFacade', () => {
       subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffId', () => {
+    it('should dispatch a setAnnotationsVisibilityByTakeoffId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      facade.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds, false);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.setAnnotationsVisibilityByTakeoffId(payload)
+      );
+    });
+  })
+  describe('manuallyAlignDrawings', () => {
+    it('should dispatch a manuallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.manuallyAlignDrawings([{key: "a", value: 456 }]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.manuallyAlignDrawings([{key: "a", value: 456 }]));
+    })
+  });
+
+  describe('automaticallyAlignDrawings', () => {
+    it('should dispatch a automaticallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
+    })
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should dispatch a resetDrawingCompareMatrix action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.resetDrawingCompareMatrix();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
+    })
   });
 });
