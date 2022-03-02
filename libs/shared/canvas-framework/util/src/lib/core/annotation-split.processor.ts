@@ -39,16 +39,14 @@ export class AnnotationSplitProcessor {
     if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1){
       return;
     }
-
-    if (selectedAnnotationGroup.length > 3) {
+    
+    if (selectedAnnotationGroup.length >= 5) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.activateSplitModeCallback,
         type: 'notify',
       });
   
       this.startSplit(selectedObject, selectedAnnotationGroup, event);
-    } else {
-      console.log('split at a point, then ask user to select linked and unlinked side');
     }
     
   }
@@ -62,27 +60,6 @@ export class AnnotationSplitProcessor {
   }
 
   splitAnnotationGroup(selectedObjects, selectedAnnotationGroup, event) {
-    // ToDo: Revisit this method if the `groupType === 'connectedLine' || 'pointGroup'` 
-    // * Currently the method only handles logic when annotions are ['c','l','c','l','c']
-    // * and when user tries to split at the middle circle point
-    /* const selectedObject = selectedObjects.firstItemSelected;
-    if (selectedObject.groupType === 'connectedLine') {
-      if (selectedObject.type === 'line') {
-        const clickLocation = event.canvasClickPoint;
-        this.splitConnectedLineAtPointOnLine(selectedObjects, selectedAnnotationGroup, clickLocation);
-      }
-      else {
-        this.splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup);
-      }
-    }
-    else {
-      const objectsToSplit = event.objects;
-      if (!objectsToSplit || objectsToSplit.length < 1){
-        return;
-      }
-
-      this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
-    } */
     this.splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup);
   }
 
