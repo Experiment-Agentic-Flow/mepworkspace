@@ -8,15 +8,13 @@ import { BrowserWaitHelper } from '../utils/broswerWaitHelper.utils';
 
 describe('Content Browser Without Authorization', async () => {
   let page: AppPage;
-  let accessToken: string;
+  const accessToken =' ';
   const sleepTime = 1000;
   const classAttribute = 'class';
   const browserWaitHelper = new BrowserWaitHelper();
 
   beforeAll(async () => {
     page = new AppPage();
-    const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
   });
 
   beforeEach(async () => {
