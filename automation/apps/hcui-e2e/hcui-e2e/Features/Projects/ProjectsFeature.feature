@@ -6,16 +6,25 @@ Scenario: Create Project
 	When Estimator click create project,enter valid data and click on create button
 	Then Project is created and estimate overview page is displayed for the project
   And Project details are displayed in project overview page grid
+  Examples:
+  | Name      |
+  | Project1  |
 
 Scenario: Cancel Create Project
   Given Estimator is in projects page
 	When Estimator click create project,enter valid data and click on cancel button
 	Then Project is not created and remains in project overview page
+  Examples:
+  | Name      |
+  | Project2  |
 
 Scenario: Open Project
   Given Estimator created a project
 	When Estimator double click on the project in the grid
 	Then Project is opened and estimate overview page is displayed for the project
+  Examples:
+  | Name      |
+  | Project3  |
 
 Scenario: Edit Project
 	Given Estimator created a project
