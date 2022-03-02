@@ -42,7 +42,8 @@ describe('AnnotationEffects', () => {
   };
 
   const drawingCompareService: DrawingCompareService = <any>{
-    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {}
+    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {},
+    automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null) {}
   }
 
   const annotationsFacade = {
@@ -1402,6 +1403,34 @@ describe('AnnotationEffects', () => {
 
       expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
         hot('a', { a: AnnotationsActions.manuallyAlignDrawingsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('automaticAlignDrawings$', () => {
+    it('should dispatch automaticallyAlignDrawingsSuccess action on automaticallyAlignDrawings success', () => {
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+
+      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
+       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(throwError("Automatic align error"));
+
+      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
