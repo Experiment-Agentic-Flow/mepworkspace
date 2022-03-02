@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { combineLatest, Observable, of} from 'rxjs';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { environment } from '../../environments/environment';
 import { map, pluck } from 'rxjs/operators';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';

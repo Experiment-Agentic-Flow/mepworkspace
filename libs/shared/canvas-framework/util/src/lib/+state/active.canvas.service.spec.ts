@@ -80,7 +80,7 @@ describe('ActiveCanvasService', () => {
     [true, false].forEach((value) => {
       it(`should set crosshair enabled status ${value}`, () => {
         activeCanvasService.toggleCrosshair(value);
-        expect(activeCanvasService.isCrossHairEnabled).toEqual(value);        
+        expect(activeCanvasService.isCrossHairEnabled).toEqual(value);
       });
     });
   });
@@ -91,8 +91,34 @@ describe('ActiveCanvasService', () => {
         const spyCancelRunNext = spyOn(activeCanvasService.cancelRun$, 'next');
 
         activeCanvasService.cancelRun(isExternal);
-        
+
         expect(spyCancelRunNext).toHaveBeenCalledWith(isExternal);
+      });
+    });
+
+    it('should clear next takeoff id', () => {
+      spyOn(activeCanvasService, 'clearNextTakeoff');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('setInitializedCanvasManager()', () => {
+    it('should set initialized canvas manager', () => {
+      activeCanvasService.setInitializedCanvasManager();
+
+      activeCanvasService.initializedCanvasManager$.subscribe((item) => {
+        expect(item).toBeTruthy();
+      });
+    });
+  });
+
+  describe('resetInitializedCanvasManager()', () => {
+    it('should reset initialized canvas manager', () => {
+      activeCanvasService.resetInitializedCanvasManager();
+      
+      activeCanvasService.initializedCanvasManager$.subscribe((item) => {
+        expect(item).toBeFalsy();
       });
     });
   });

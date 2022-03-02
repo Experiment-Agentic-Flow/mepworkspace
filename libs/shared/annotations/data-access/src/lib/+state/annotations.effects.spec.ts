@@ -17,12 +17,13 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, CrudOperation, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -36,8 +37,13 @@ describe('AnnotationEffects', () => {
     updateAnnotationsOnScaleChange() { },
     getDrawingsWithAnnotations(estimateId) { },
     saveAnnotationGroups(annotationGroups) { },
-    getMultiPageRunProperties(estimateid, multiPageId) {}
+    getMultiPageRunProperties(estimateid, multiPageId) {},
+    setAnnotationsVisibilityByTakeoffId(payload){}
   };
+
+  const drawingCompareService: DrawingCompareService = <any>{
+    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {}
+  }
 
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
@@ -126,6 +132,7 @@ describe('AnnotationEffects', () => {
         { provide: ToolsService, useValue: mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -1195,6 +1202,29 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('includeInLengthChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectLengthById',
+        commandArgs: {
+          groupId: 'group1',
+          counted: true,
+          id: 'test-1',
+        },
+        executeImmediately: true,
+      };
+      annotationFacade.selectedAnnotationId$ = of('test-1');
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.includeInLength(true) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.includeInLengthChanged$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+      );
+    });
+  });
+
   describe('annotationLayerChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
@@ -1274,6 +1304,104 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
         hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffId$', () => {
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
+      const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId1',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+        {
+          drawingId: 'drawingId2',
+          takeoffIds: ['takeoffId11', 'takeofId21'],
+        },
+      ];
+
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      const expectedTakeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId1',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+
+      const expectedPayload = {
+        takeOffIdsByDrawingIds: expectedTakeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        of(expectedTakeOffIdsByDrawingId)
+      );
+
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(expectedPayload) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdError action on failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        throwError('error')
+      );
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings');
+    });
+  });
+    
+  describe('manualAlignDrawings$', () => {
+    it('should dispatch manuallyAlignDrawingsSuccess action on manuallyAlignDrawings success', () => {
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch manuallyAlignDrawingsError action on manuallyAlignDrawings failure', () => {
+       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'manuallyAlignDrawings').and.returnValue(throwError("Manual align error"));
+
+      actions$ = hot('a', { a: AnnotationsActions.manuallyAlignDrawings(<any>[5,6,7,8] ) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.manualAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.manuallyAlignDrawingsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
