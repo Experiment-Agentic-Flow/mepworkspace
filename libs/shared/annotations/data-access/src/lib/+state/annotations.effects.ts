@@ -32,7 +32,7 @@ export class AnnotationsEffects {
     private toolsService: ToolsService,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
-    private drawingCompareService: DrawingCompareService
+    private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade
   ) { }
 
@@ -545,13 +545,23 @@ export class AnnotationsEffects {
   cloneAndUnlinkAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.cloneAndUnlinkAnnotations),
     concatMap((action) => {
-      return this.drawingsFacade.isDrawingSwapComplete$.pipe(
-        filter(isComplete => isComplete),
+      const { isDrawingSwapComplete$, isDrawingSwapError$ } = this.drawingsFacade;
+
+      const drawingSwapSuccess$ = combineLatest([isDrawingSwapComplete$, isDrawingSwapError$]).pipe(
+        filter(([isComplete, isError]) => isComplete || isError),
+        take(1),
+        map(([isComplete, isError]) => isComplete || !isError)
+      )
+
+      return drawingSwapSuccess$.pipe(
         take(1),
         concatMap(swapDrawingsSuccess => {
           if (swapDrawingsSuccess) {
-            const { originalDrawingId, revisedDrawingId } = action;
-            return this.annotationsService.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId).pipe(
+            // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
+            // So the annotations that referenced the old/original drawing now reference the new/revised drawing
+            const newDrawingId = action.originalDrawingId;
+            const oldDrawingId = action.revisedDrawingId;
+            return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
               map(() => {
                 return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
               }),
@@ -559,6 +569,9 @@ export class AnnotationsEffects {
                 return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
               })
             );
+          }
+          else {
+            return EMPTY;
           }
         })
       );

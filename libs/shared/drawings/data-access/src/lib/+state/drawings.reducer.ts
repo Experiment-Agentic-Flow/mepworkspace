@@ -28,6 +28,7 @@ export interface DrawingsState {
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   drawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
+  isDrawingSwapError: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -45,7 +46,8 @@ export const initialState: DrawingsState = {
   selectedDrawingIds: [],
   busy: false,
   drawingsWithAnnotations: [],
-  isDrawingSwapComplete: false
+  isDrawingSwapComplete: false,
+  isDrawingSwapError: false,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -204,7 +206,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.SwapDrawings: {
       state = {
         ...state,
-        isDrawingSwapComplete: false
+        isDrawingSwapComplete: false,
+        isDrawingSwapError: false,
       };
       break;
     }
@@ -222,6 +225,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingsList: existingDrawings,
         isDrawingSwapComplete: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SwapDrawingsError: {
+      state = {
+        ...state,
+        isDrawingSwapError: true
       };
       break;
     }

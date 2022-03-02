@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -105,7 +105,8 @@ describe('AnnotationEffects', () => {
   };
 
   const drawingFacadeStub = {
-    isDrawingSwapComplete$: of()
+    isDrawingSwapComplete$: of(),
+    isDrawingSwapError$: of(),
   }
 
   const stylesFacadeStub = {
@@ -1444,10 +1445,11 @@ describe('AnnotationEffects', () => {
   });
 
   describe('cloneAndUnlinkAnnotations$', () => {
-    describe('when isDrawingSwapComplete$ is true', () => { 
+    describe('when drawingSwapSuccess$ is true', () => { 
       it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsSuccess when service result is valid', () => {
         const drawingFacadeStub = TestBed.inject(DrawingsFacade);
         drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        drawingFacadeStub.isDrawingSwapError$ = of(false);
         const originalDrawingId = 'originalId';
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
@@ -1463,6 +1465,7 @@ describe('AnnotationEffects', () => {
       it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsError when service result is invalid', () => {
         const drawingFacadeStub = TestBed.inject(DrawingsFacade);
         drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        drawingFacadeStub.isDrawingSwapError$ = of(false);
         const originalDrawingId = 'originalId';
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
@@ -1477,17 +1480,20 @@ describe('AnnotationEffects', () => {
 
     });
 
-    describe('when isDrawingSwapComplete$ is false', () => { 
-      it('should do nothing if the drawing swap process never succeeds', () => {
+    describe('when drawingSwapSuccess$ is false', () => {
+      it('should do nothing if there is an error during the drawing swap process', () => {
         const drawingFacadeStub = TestBed.inject(DrawingsFacade);
         drawingFacadeStub.isDrawingSwapComplete$ = of(false);
+        drawingFacadeStub.isDrawingSwapError$ = of(true);
         const originalDrawingId = 'originalId';
         const revisedDrawingId = 'revisedId';
         annotationsService = TestBed.inject(AnnotationsService);
         const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations');
   
         actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
-        
+
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(cold(''));
         expect(serviceSpy).not.toHaveBeenCalled();
       });
     });
