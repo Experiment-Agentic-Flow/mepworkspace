@@ -25,6 +25,7 @@ describe('ToolbarComponent', () => {
   let polarModeTool;
   let pointTextTool;
   let debugTool;
+  let crosshairTool;
 
   beforeEach(
     waitForAsync(() => {
@@ -33,11 +34,12 @@ describe('ToolbarComponent', () => {
       activeCanvasService.activeTool$ = new BehaviorSubject('');
       activeCanvasService.polarMode$ = of(false);
       activeCanvasService.pointText$ = of(false);
+      activeCanvasService.isCrossHairEnabled$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
         providers: [
-          { provide: HotkeysService, useFactory: () => ({ add: () => {}, remove: () => {} }) },
+          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { } }) },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
         ],
       }).compileComponents();
@@ -155,6 +157,17 @@ describe('ToolbarComponent', () => {
         state: false,
         enabled: true,
         active: false
+      },
+      {
+        id: '8',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleCrosshair,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'Crosshair Tools',
+        state: false,
+        enabled: true,
+        active: false
       }
     ];
 
@@ -167,6 +180,7 @@ describe('ToolbarComponent', () => {
     polarModeTool = component.tools[4];
     pointTextTool = component.tools[5];
     debugTool = component.tools[6];
+    crosshairTool = component.tools[7];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -243,7 +257,7 @@ describe('ToolbarComponent', () => {
       polarModeSubject.next(true);
       expect(polarModeTool.state).toEqual(true);
     });
-    
+
     it('should change the state for poinTextTool', () => {
       const poinTextSubject = new BehaviorSubject<boolean>(false);
       activeCanvasService.pointText$ = poinTextSubject.asObservable();
@@ -291,7 +305,7 @@ describe('ToolbarComponent', () => {
   describe('onChanges', () => {
     it('should set tools using filterTools() if there is a filter', () => {
       component.filter = TOOL_CATEGORY.annotations;
-      
+
       component.ngOnChanges();
 
       expect(component.tools.length).toBe(2);
@@ -314,6 +328,15 @@ describe('ToolbarComponent', () => {
         expect(debugTool.state).toEqual(value);
       });
     });
+
+    [true, false].forEach((value) => {
+      it(`should set debugTool state to ${value} when isDebugToolsEnabled is ${value}`, () => {
+        const statusSubject = new BehaviorSubject<boolean>(value);
+        activeCanvasService.isCrossHairEnabled$ = statusSubject.asObservable();
+        component.ngOnInit();
+        expect(crosshairTool.state).toEqual(value);
+      });
+    });
   });
 
   describe('disableTool', () => {
@@ -328,7 +351,7 @@ describe('ToolbarComponent', () => {
         tool: { name: 'dimensionLine' }
       };
       component.isIsometric = true;
-     const result = component.disableTool(mockCommand);
+      const result = component.disableTool(mockCommand);
 
       expect(result).toBeTruthy();
       expect(component.isIsometric).toBeTruthy();

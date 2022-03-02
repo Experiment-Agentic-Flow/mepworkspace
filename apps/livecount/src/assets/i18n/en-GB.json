@@ -96,7 +96,9 @@
       "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
-      "searchResults": "Search Results"
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -182,6 +184,8 @@
     "merge": {
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
-    }
-  }
+    },
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
+  },
+  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
 }

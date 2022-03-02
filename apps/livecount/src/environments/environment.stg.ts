@@ -12,33 +12,27 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  autocountURI: 'https://stg-portal.mepdevelopment.com/autocount',
+  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
 
-  productSKUs: [
-    //TODO:
-  ],
-  trialproductSKUs: [
-    //TODO:
-  ],
-  licenseURIv2: '', // TODO:
-
+  licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: '', // TODO
+  drawingCompareURI: '',
   drawingsURI: '', //TODO
   drawingConvertURI: '',
-  trimbleConversionURI: 'https://stg-portal.mepdevelopment.com/conversion',
-  trimbleNotificationsURI: 'https://stg-portal.mepdevelopment.com/signalr',
+  trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
+  trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingScalesURI: '',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },

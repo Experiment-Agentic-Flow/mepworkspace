@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },    
+    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -168,13 +168,20 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     //return 'http://localhost:50013/estimatedata/estimate';
   },
+  get drawingCompareURI() {
+    return 'http://localhost:6601/api';    
+  },
   get estimateLineItemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "http://localhost:50648/estimatelineitem";
+    //return "http://localhost:50649/estimatelineitem";
   },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
     //return 'http://localhost:50012/estimates/estimate';
+  },
+  get extendedProjectsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
+    //return "http://localhost:35663/extendedprojects/project";
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

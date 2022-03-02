@@ -10,7 +10,7 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';

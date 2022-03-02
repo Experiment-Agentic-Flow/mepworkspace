@@ -46,6 +46,7 @@ import {
   SaveDocumentToConvert,
   SaveDocumentToConvertError,
   BeginConversionError,
+  SwapDrawingsSuccess,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -167,10 +168,28 @@ describe('Drawings Reducer', () => {
 
     it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
+      drawings[0].imagePath = "drawing-1.svg";
+      drawings[1].imagePath = "drawing-2.svg";
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList.length).toBe(2);
+      expect(result.loaded).toBe(true);
+    });
+
+    it('DrawingsLoaded - should filter drawings that are already added from conversion list', () => {
+      const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
+      drawings[0].imagePath = "drawing-1.svg";
+      drawings[1].imagePath = "drawing-2.svg";
+      initialState.convertingList =  [
+        <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
+      ]
+
+      const action = new DrawingsLoaded(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(2);
+      expect(result.convertingList.length).toEqual(0);
       expect(result.loaded).toBe(true);
     });
 
@@ -891,6 +910,18 @@ describe('Drawings Reducer', () => {
         { id: '1', hasAnnotations: true },
         { id: '2', hasAnnotations: true },
       ]);
+    });
+  });
+
+  describe('SwapDrawingsSuccess', () => {
+    it('should replace the drawings with the same id in the store with the drawings passed in', () => {
+      const drawings = [{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "original"}, {id: "drawing-3", name: "revised"}];
+
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
+      const action = new SwapDrawingsSuccess([{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.drawingsList).toEqual(<any>[{id: "drawing-1", name: "control_data"},{id: "drawing-2", name: "orig_old"}, {id: "drawing-3", name: "rev"}]);
+      expect(result.drawingsList.length).toEqual(3);
     });
   });
 });

@@ -1,23 +1,22 @@
-import { MockComponent } from 'ng-mocks';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
-import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { AppComponent } from './app.component';
-import { NavHeaderComponent } from './nav-header/nav-header.component';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { EMPTY, of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { menuType } from './menu/menu-type';
-import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { storeStub } from 'apps/livecount/stubs/angularStubs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, NEVER, of } from 'rxjs';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { AppComponent } from './app.component';
+import { menuType } from './menu/menu-type';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
@@ -50,7 +49,7 @@ describe('AppComponent', () => {
         RouterTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()],
-      declarations: [AppComponent, MockComponent(NavHeaderComponent)],
+      declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
@@ -72,6 +71,7 @@ describe('AppComponent', () => {
             MockService(MepAuthenticateFacade, {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
+              isTrimbleAdmin$: NEVER,
               logout() {
                 return true;
               },

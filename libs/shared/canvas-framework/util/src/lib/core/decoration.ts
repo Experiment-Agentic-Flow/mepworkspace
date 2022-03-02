@@ -136,12 +136,10 @@ export default class Decoration {
 
     object.updateDecorations ||= (updateText: boolean) => {
       object.decorations.forEach((decoration: any) => {
-        if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
           const point = this.getDecorationBindingPoint(object, decoration);
           const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
           decoration.set({ left: point.x, top: point.y, text });
-        }
       });
     };
 
