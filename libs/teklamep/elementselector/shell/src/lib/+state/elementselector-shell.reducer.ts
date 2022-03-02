@@ -7,7 +7,6 @@ import * as ESActions from './elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -386,23 +385,17 @@ const filtersReducer = createReducer(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): FiltersState => ({
       ...state,
-      discipline: UserConfig.UseTopazV3
-        ? editComponent.product.tradeDisciplines
-        : editComponent.attributeSets.item.data.usage,
-      fitting: UserConfig.UseTopazV3
-        ? PropertyMapping.productClassToCategory(
-            editComponent.product.class.toLowerCase(),
-            editComponent.product.class.toLowerCase()
-          )
-        : editComponent.attributeSets.item.data.category.toLowerCase(),
+      discipline: editComponent.product.tradeDisciplines,
+      fitting: PropertyMapping.productClassToCategory(
+        editComponent.product.class.toLowerCase(),
+        editComponent.product.class.toLowerCase()
+      ),
       shape: util.getShape(
-        UserConfig.UseTopazV3 ? editComponent.product.tradeDisciplines : editComponent.attributeSets.item.data.usage,
-        UserConfig.UseTopazV3
-          ? PropertyMapping.productClassToCategory(
-              editComponent.product.class.toLowerCase(),
-              editComponent.product.type.toLowerCase()
-            )
-          : editComponent.attributeSets.item.data.category.toLowerCase()
+        editComponent.product.tradeDisciplines,
+        PropertyMapping.productClassToCategory(
+          editComponent.product.class.toLowerCase(),
+          editComponent.product.type.toLowerCase()
+        )
       ),
     })
   )

@@ -9,8 +9,8 @@ let prodConfig = {
   },
   params: {
     credentials: {
-      username: 'test_email@mailinator.com',
-      password: 'Welcome12345!',
+      username: 'taftester2+MEP2@trimbleautomation.com',
+      password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',
       url: 'https://services.trimbleplatform.com/',
     },
   },

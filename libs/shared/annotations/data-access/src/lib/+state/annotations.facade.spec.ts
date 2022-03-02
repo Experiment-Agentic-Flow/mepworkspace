@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Annotation, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -250,6 +250,25 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('drawingCompareMatrix$', () => {
+    it('should return the current drawing compare matrix', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getDrawingCompareMatrix) {
+          return of( { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+    });
+  });
+
+
   describe('currentLineItemQuantity$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
       const group = null as AnnotationGroup;
@@ -387,7 +406,7 @@ describe('AnnotationsFacade', () => {
           done();
         });
       }));
-      
+
       it(`should return counted length as null when no result is available`, (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -476,7 +495,7 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    describe('multipage-run', () => { 
+    describe('multipage-run', () => {
       it('should return its counted count and total count', (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -486,7 +505,7 @@ describe('AnnotationsFacade', () => {
           countDetail: {counted :10, totalCount: 20}
         } as MultiPageRunProperties
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationCount$.subscribe((result) => {
           expect(result).toEqual({ counted: 10, totalCount: 20 });
@@ -499,9 +518,9 @@ describe('AnnotationsFacade', () => {
         const group = {
           annotations: [],
         } as AnnotationGroup;
-        
+
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationCount$.subscribe((result) => {
           expect(result).toEqual(undefined);
@@ -537,7 +556,7 @@ describe('AnnotationsFacade', () => {
       });
     })
 
-    describe('multipage-run', () => { 
+    describe('multipage-run', () => {
       it('should return its segment count and total count', (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
@@ -547,7 +566,7 @@ describe('AnnotationsFacade', () => {
           segmentDetail: {counted :15, totalCount: 20}
         } as MultiPageRunProperties
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
           expect(result).toEqual({ countedSegments: 15, totalCount: 20 });
@@ -560,9 +579,9 @@ describe('AnnotationsFacade', () => {
         const group = {
           annotations: [],
         } as AnnotationGroup;
-        
+
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-  
+
         const subject = TestBed.inject(AnnotationsFacade);
         subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
           expect(result).toEqual({ countedSegments: undefined, totalCount: undefined });
@@ -672,6 +691,16 @@ describe('AnnotationsFacade', () => {
       facade.includeInCount(true);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
     })
+  });
+
+  describe('includeInLength', () => {
+    it('includeInLength should dispatch a includeInLength action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.includeInLength(true);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInLength(true));
+    });
   });
 
   describe('selectedAnnotationWorkspaceLabelChanged', () => {
@@ -807,5 +836,49 @@ describe('AnnotationsFacade', () => {
       subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(groupDetail);
     });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffId', () => {
+    it('should dispatch a setAnnotationsVisibilityByTakeoffId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      facade.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds, false);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.setAnnotationsVisibilityByTakeoffId(payload)
+      );
+    });
+  })
+  describe('manuallyAlignDrawings', () => {
+    it('should dispatch a manuallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.manuallyAlignDrawings([{key: "a", value: 456 }]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.manuallyAlignDrawings([{key: "a", value: 456 }]));
+    })
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should dispatch a resetDrawingCompareMatrix action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.resetDrawingCompareMatrix();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
+    })
   });
 });
