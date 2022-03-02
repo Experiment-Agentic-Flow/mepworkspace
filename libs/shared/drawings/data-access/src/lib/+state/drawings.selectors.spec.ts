@@ -61,7 +61,8 @@ describe('Drawings Selectors', () => {
         selectedDrawingIds: [],
         pendingConversions: [],
         conversionResults: [],
-        isDrawingSwapComplete: false
+        isDrawingSwapComplete: false,
+        isDrawingSwapError: false,
       },
       busy: false,
     };
@@ -305,9 +306,15 @@ describe('Drawings Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it('should return the drawing swap status', () => {
+    it('should return the drawing swap completion status', () => {
       storeState.drawings.isDrawingSwapComplete = true;
       const result = drawingsQuery.getIsDrawingSwapComplete(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('should return the drawing swap error status', () => {
+      storeState.drawings.isDrawingSwapError = true;
+      const result = drawingsQuery.getIsDrawingSwapError(storeState);
       expect(result).toBe(true);
     });
   });

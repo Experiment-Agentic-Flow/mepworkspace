@@ -78,13 +78,8 @@ export class AnnotationsService {
     return this.httpClient.post<TakeOffIdsByDrawingId[]>(`${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`, dataModel);
   }
 
-  cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
-    // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
-    // So the annotations that referenced the old/original drawing now reference the new/revised drawing
-    const body = { 
-      newDrawingId: originalDrawingId,
-      oldDrawingId: revisedDrawingId
-    };
+  cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
+    const body = { newDrawingId, oldDrawingId };
     return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`, body);
   }
 }
