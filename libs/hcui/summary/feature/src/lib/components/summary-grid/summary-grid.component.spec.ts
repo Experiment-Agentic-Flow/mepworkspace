@@ -47,6 +47,7 @@ describe('SummaryGridComponent', () => {
       columns: [<any>{}],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
+      filterRow: {}
     };
   };
 

@@ -14,30 +14,25 @@ import {
   ductFittingsCategories,
   UtilsService,
 } from '@hcworkspace/teklamep/elementselector/util';
-import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { switchMap, map, withLatestFrom, catchError, flatMap, mergeMap } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
 import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { ContentService, IContentService, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class ElementSelectorEffects {
   discipline: string;
-  private dataService: IContentService;
   constructor(
     private readonly actions$: Actions,
     private readonly store$: Store<any>,
-    private readonly dataServiceMsds: DataAccessMsdsService,
     private readonly contentService: ContentService,
     private readonly utilService: UtilsService,
     private readonly filtersService: FiltersService,
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>
-  ) {
-    this.dataService = dataServiceMsds;
-  }
+  ) {}
 
   /**
    * Load categories$ of pseffects
@@ -52,12 +47,10 @@ export class ElementSelectorEffects {
             actions.loadFittingsSuccess({
               fittingsList: categoriesQueryResult.categoriesList,
               newFitting: action.editComponent
-                ? UserConfig.UseTopazV3
-                  ? PropertyMapping.productClassToCategory(
-                      action.editComponent.product.class.toLowerCase(),
-                      action.editComponent.product.type.toLowerCase()
-                    )
-                  : action.editComponent.attributeSets.item.data.category.toLowerCase()
+                ? PropertyMapping.productClassToCategory(
+                    action.editComponent.product.class.toLowerCase(),
+                    action.editComponent.product.type.toLowerCase()
+                  )
                 : categoriesQueryResult.defaultFitting,
             })
           )
@@ -77,28 +70,28 @@ export class ElementSelectorEffects {
         this.store$.select((store) => store.Filters),
         this.store$.select((store) => store.EditComponent)
       ),
-      switchMap(([action, storeFilters, storeEdit]) => {
+      switchMap(([_, storeFilters, storeEdit]) => {
         const noContentAction = actions.loadManufacturersSuccess({
           manufacturers: [],
           noContent: true,
         });
 
-        this.dataService = UserConfig.UseTopazV3 ? this.contentService : this.dataServiceMsds;
-
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
 
-        return this.dataService.getManufacturersAndProductLines(storeFilters.discipline, [storeFilters.fitting]).pipe(
-          map((manufacturerQueryResult) =>
-            manufacturerQueryResult.length !== 0
-              ? actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: false,
-                })
-              : noContentAction
-          )
-        );
+        return this.contentService
+          .getManufacturersAndProductLines(storeFilters.discipline, [storeFilters.fitting])
+          .pipe(
+            map((manufacturerQueryResult) =>
+              manufacturerQueryResult.length !== 0
+                ? actions.loadManufacturersSuccess({
+                    manufacturers: manufacturerQueryResult,
+                    noContent: false,
+                  })
+                : noContentAction
+            )
+          );
       }),
       catchError((err) => of(actions.displayError({ newError: err })))
     )
@@ -228,14 +221,9 @@ export class ElementSelectorEffects {
       ofType(actions.loadToBeEditedComponent),
       withLatestFrom(this.store$.select((store) => store.EditComponent)),
       switchMap(([action]) => {
-        this.dataService = UserConfig.UseTopazV3 ? this.contentService : this.dataServiceMsds;
-        return this.dataService.getProductById(action.id).pipe(
+        return this.contentService.getProductById(action.id).pipe(
           // based on edited component properties, we make additional request to validate this component
-          mergeMap((result) =>
-            UserConfig.UseTopazV3
-              ? this.utilService.getValidEditComponentTopazV3(result)
-              : this.utilService.getValidEditComponent(result)
-          ),
+          mergeMap((result) => this.utilService.getValidEditComponent(result)),
           map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({

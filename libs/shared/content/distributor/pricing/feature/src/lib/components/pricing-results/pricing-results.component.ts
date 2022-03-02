@@ -98,6 +98,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   private setupGridOptions() {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';

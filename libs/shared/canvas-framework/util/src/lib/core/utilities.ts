@@ -26,6 +26,7 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export default class Utilities {
+
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -214,10 +215,12 @@ export default class Utilities {
     const objects = ActiveCanvas.canvas.getObjects() as any[];
 
     objects.forEach((object) => {
-      object.set({ visible: true, hidden: false });
+      if (object.hidden !== true) {
+        object.set({ visible: true });
 
-      if (object.decorations) {
-        object.showDecorations(true);
+        if (object.decorations) {
+          object.showDecorations(true);
+        }
       }
     });
 
@@ -233,7 +236,7 @@ export default class Utilities {
 
     objects.forEach((object) => {
       if (!exceptGroupTypes.includes(object.groupType)) {
-        object.set({ visible: false, hidden: true });
+        object.set({ visible: false });
 
         if (object.decorations) {
           object.showDecorations(false);
