@@ -16,9 +16,9 @@ export class SymbolPointRenderer {
     symbolPointsFacade.allSymbolPoints$.subscribe(x => this.symbolPoints = x);
   }
 
-  setCanvasContext = (canvasContext: CanvasRenderingContext2D) => this.ctx = canvasContext;
+  setCanvasContext = (canvasContext) => this.ctx = canvasContext;
 
-  render(symbolPointId, size, fill, stroke, cacheMissCallback){
+  render(symbolPointId, size, fill, stroke, cacheMissCallback = null){
     try {
       if (!symbolPointId) {
         throw 'Invalid symbol point id.';
@@ -33,6 +33,8 @@ export class SymbolPointRenderer {
       if (this.ctx) {
         this.canvasRenderer.setCanvasContext(this.ctx);
         this.canvasRenderer.renderTransparentCircle(size / 2);
+      } else {
+        throw `render failed: ctx is undefined`;
       }
 
       if (symbolPoint.fileType === 'svg') {
@@ -42,7 +44,7 @@ export class SymbolPointRenderer {
         throw `"${JSON.stringify(symbolPoint.fileType)}" is not a known symbol point file type.`;
       }
     } catch (err) {
-      //console.silentReject(`Failed to render symbol point: "${err}"`);
+      console.warn(`Failed to render symbol point: "${err}"`);
       if (this.ctx) {
         this.canvasRenderer.setCanvasContext(this.ctx);
         this.canvasRenderer.renderCircle(size / 2, fill, stroke);
