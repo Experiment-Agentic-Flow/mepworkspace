@@ -31,12 +31,14 @@ import {
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
+  setAnnotationsVisibilityByTakeoffIdSuccess,
   manuallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import * as _ from 'lodash';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -88,13 +90,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case createAnnotationGroup.type: {
       const newAnnotationGroup: AnnotationGroup = {
         id: action.payload.id || Guid.create().toString(),
-        annotations:[],
+        annotations: [],
         drawingId: action.payload.drawingId,
         estimateId: action.payload.estimateId,
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
-      }
-      state = {...state, currentAnnotation: newAnnotationGroup };
+      };
+      state = { ...state, currentAnnotation: newAnnotationGroup };
       break;
     }
     case updateCurrentAnnotationGroup.type: {
@@ -105,51 +107,58 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case loadDrawingAnnotationsSuccess.type: {
       state = {
         ...state,
-        annotationGroups: action.payload
+        annotationGroups: action.payload,
       };
       break;
     }
 
     case cancelTakeoff.type:
-    case resetCurrentTakeoff.type:{
-      state = {...state, currentAnnotation: null};
+    case resetCurrentTakeoff.type: {
+      state = { ...state, currentAnnotation: null };
       break;
     }
 
-    case saveAnnotationGroupSuccess.type:{
-      state = {...state, annotationGroups:[ ...state.annotationGroups, action.payload] , currentAnnotation: null, isCanvasRefreshEnabled: false };
+    case saveAnnotationGroupSuccess.type: {
+      state = {
+        ...state,
+        annotationGroups: [...state.annotationGroups, action.payload],
+        currentAnnotation: null,
+        isCanvasRefreshEnabled: false,
+      };
       break;
     }
 
-    case saveNonTakeoffAnnotationsSuccess.type:{
-      const newState = {...state};
-      const oldIndex = newState.annotationGroups.findIndex(a => a.id === action.payload.id);
-      if ( oldIndex > -1 ) {
+    case saveNonTakeoffAnnotationsSuccess.type: {
+      const newState = { ...state };
+      const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
+      if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
       state = {
         ...newState,
-        annotationGroups:[ ...newState.annotationGroups, action.payload],
+        annotationGroups: [...newState.annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id]),
         isCanvasRefreshEnabled: false,
       };
       break;
     }
-    case saveAnnotationGroupsSuccess.type:{
-      const updatedGroups = [...state.annotationGroups]
+    case saveAnnotationGroupsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
 
-      action.payload.forEach(saveObject => {
-        const existingIndex = updatedGroups.findIndex(existingGroup => saveObject.annotationGroup.id === existingGroup.id);
+      action.payload.forEach((saveObject) => {
+        const existingIndex = updatedGroups.findIndex(
+          (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
+        );
 
-        if (existingIndex > -1){
-          if (saveObject.crudOperation === CrudOperation.delete){
-            updatedGroups.splice(existingIndex,1);
+        if (existingIndex > -1) {
+          if (saveObject.crudOperation === CrudOperation.delete) {
+            updatedGroups.splice(existingIndex, 1);
           } else {
             updatedGroups[existingIndex] = saveObject.annotationGroup;
             savedGroupIds.push(saveObject.annotationGroup.id);
           }
-        } else if (saveObject.crudOperation !== CrudOperation.delete){
+        } else if (saveObject.crudOperation !== CrudOperation.delete) {
           updatedGroups.push(saveObject.annotationGroup);
           savedGroupIds.push(saveObject.annotationGroup.id);
         }
@@ -157,9 +166,9 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
 
       state = {
         ...state,
-        annotationGroups:[ ...updatedGroups],
+        annotationGroups: [...updatedGroups],
         annotationsSaved: buildAnnotationsSaved(savedGroupIds),
-        isCanvasRefreshEnabled: false
+        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -180,12 +189,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.estimateLineItemId !== action.payload);
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter(
+        (item) => item.estimateLineItemId !== action.payload
+      );
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
         isCanvasRefreshEnabled: false,
-        isAnnotationGroupDeleted: true
+        isAnnotationGroupDeleted: true,
       };
       break;
     }
@@ -206,20 +217,20 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
     case deleteAnnotationGroupByIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter(item => item.id !== action.payload);
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter((item) => item.id !== action.payload);
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false,
-        selectedAnnotationGroupId: null
+        selectedAnnotationGroupId: null,
       };
       break;
     }
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
-      const groupIndex = updatedList.findIndex(x => x.id === group.id);
+      const groupIndex = updatedList.findIndex((x) => x.id === group.id);
       updatedList[groupIndex] = group;
 
       state = {
@@ -227,7 +238,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         annotationGroups: updatedList,
         annotationsSaved: buildAnnotationsSaved([group.id]),
         isAnnotationGroupUpdated: true,
-        isCanvasRefreshEnabled: false
+        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -235,14 +246,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         isAnnotationGroupError: false,
-        isAnnotationGroupUpdated: false
+        isAnnotationGroupUpdated: false,
       };
       break;
     }
     case annotationsError.type: {
       state = {
         ...state,
-        isAnnotationGroupError: true
+        isAnnotationGroupError: true,
       };
       break;
     }
@@ -253,42 +264,42 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case setActiveCanvasCommand.type: {
       state = {
         ...state,
-        activeCommand: action.payload
+        activeCommand: action.payload,
       };
       break;
     }
     case clearActiveCanvasCommand.type: {
       state = {
         ...state,
-        activeCommand: null
+        activeCommand: null,
       };
       break;
     }
     case updateAnnotationScale.type: {
       state = {
         ...state,
-        isAnnotationScaleUpdated: false
+        isAnnotationScaleUpdated: false,
       };
       break;
     }
     case updateAnnotationScaleSuccess.type: {
       state = {
         ...state,
-        isAnnotationScaleUpdated: true
+        isAnnotationScaleUpdated: true,
       };
       break;
     }
     case updateAnnotationScaleFailure.type: {
       state = {
         ...state,
-        isAnnotationScaleUpdated: false
+        isAnnotationScaleUpdated: false,
       };
       break;
     }
     case setSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: action.annotationGroupId
+        selectedAnnotationGroupId: action.annotationGroupId,
       };
       break;
     }
@@ -303,14 +314,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case setSelectedAnnotationIds.type: {
       state = {
         ...state,
-        selectedAnnotationIds: [...action.annotationIds]
+        selectedAnnotationIds: [...action.annotationIds],
       };
       break;
     }
     case clearSelectedAnnotationIds.type: {
       state = {
         ...state,
-        selectedAnnotationIds: []
+        selectedAnnotationIds: [],
       };
       break;
     }
@@ -330,11 +341,40 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
-    case loadMultiPageRunPropertiesError.type:{
+    case loadMultiPageRunPropertiesError.type: {
       state = {
         ...state,
         multiPageRunProperties: null,
         isMultiPageRunPropertiesLoading: false,
+      };
+      break;
+    }
+    case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
+      action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
+        const annotationsVisibilityChangedForCurrentDrawing =
+        updatedGroups.some(group => group.drawingId === takeOffIdsByDrawingId.drawingId);
+        if (annotationsVisibilityChangedForCurrentDrawing) {
+          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+            const updateAnnotationGroups = updatedGroups.filter((group) => takeoffId === group.estimateLineItemId);
+            updateAnnotationGroups.forEach((group) => {
+              isCanvasRefreshEnabled = false;
+              const updatedGroup = _.cloneDeep(group);
+              updatedGroup.annotations.forEach((annotation) => {
+                annotation.visible = action.isVisible;
+                annotation.hidden = !action.isVisible;
+              });
+              const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
+              updatedGroups[existingIndex] = updatedGroup;
+            });
+          })
+        }
+      });
+      state = {
+        ...state,
+        annotationGroups: updatedGroups,
+        isCanvasRefreshEnabled: isCanvasRefreshEnabled, 
       };
       break;
     }

@@ -151,7 +151,7 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
-
+    
     fabric.AnnotationCanvas ||= function () { } as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -303,7 +303,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
-        translocoService
+        translocoService,
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -802,6 +802,13 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
       expect(ActiveRun.inProgress).toBeTruthy();
       expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
+      spyOn(canvasManager,'clearSelection');
+      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
+      canvasManager.changeTool(command as CanvasCommand);
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
     });
   });
 

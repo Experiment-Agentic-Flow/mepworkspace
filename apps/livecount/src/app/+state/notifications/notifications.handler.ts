@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
@@ -19,6 +21,7 @@ import { NotificationMessage } from './models/notification-message';
 })
 export class NotificationsHandler {
   constructor(
+    private annotationsFacade: AnnotationsFacade,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
@@ -59,6 +62,16 @@ export class NotificationsHandler {
         this.updateJob(id, name, systemOfMeasurement, industry);
         break;
       }
+      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
+
+        const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = message.actionParams;
+
+        this.setAnnotationsVisibility(drawingWithTakeOffIds, false);
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
@@ -66,6 +79,10 @@ export class NotificationsHandler {
     }
   }
 
+  private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
+    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
+  }
+  
   private isGraphicalTakeoffActiveRoute(): boolean {
     return this.router.isActive(this.router.parseUrl(ROUTE_PATHS.GRAPHICAL_TAKEOFF), {
       paths: 'exact',
@@ -152,6 +169,7 @@ export class NotificationsHandler {
       )
       .subscribe((layer) => {
         this.setActiveLayer(layer);
+        this.trySetStyleOnLayerByName(layer);
       });
 
     this.layersFacade.createLayer(layerName, null);
@@ -163,5 +181,24 @@ export class NotificationsHandler {
     if (layer.metadata?.styleReferenceId) {
       this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
+  }
+
+  private trySetStyleOnLayerByName(layer: LayerNode) {
+    this.stylesFacade.styles$
+      .pipe(
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
+        take(1)
+      )
+      .subscribe((style) => {
+        if (style) {
+          this.updateLayerStyle(layer, style);
+          this.stylesFacade.setActiveStyle(style.id);
+        }
+      });
+  }
+
+  private updateLayerStyle(layer: LayerNode, style: Style): void {
+    layer.metadata = { styleReferenceId: style.id };
+    this.layersFacade.editLayer(layer.nodeName, style.id);
   }
 }

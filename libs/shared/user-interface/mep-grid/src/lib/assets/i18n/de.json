@@ -6,5 +6,19 @@
     "groupings": "Gruppierungen",
     "addGrouping": "Gruppierung hinzufügen",
     "clearAll": "Alle löschen"
+  },
+  "filterRow": {
+    "reset": "Zurücksetzen",
+    "contains": "Enthält",
+    "notContains": "Enthält nicht",
+    "startsWith": "Beginnt mit",
+    "endsWith": "Endet mit",
+    "equals": "Ist gleich",
+    "notEquals": "Ist nicht gleich",
+    "lessThan": "Kleiner als",
+    "greaterThan": "Grösser als",
+    "lessThanOrEqual": "Kleiner oder gleich",
+    "greaterThanOrEqual": "Grösser oder gleich",
+    "between": "Zwischen"
   }
 }

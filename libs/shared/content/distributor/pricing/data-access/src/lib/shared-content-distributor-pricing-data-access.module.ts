@@ -8,7 +8,7 @@ import { DistributorPricingFacade } from './+state/distributor-pricing.facade';
 import { EffectsModule } from '@ngrx/effects';
 import { DistributorPricingEffects } from './+state/distributor-pricing.effects';
 import { DistributorPricingSignalrBuilderService } from './services/distributor-pricing-signalr-builder.service';
-import { HubConnectionBuilder } from '@aspnet/signalr';
+import { HubConnectionBuilder } from '@microsoft/signalr';
 
 @NgModule({
   imports: [

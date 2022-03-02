@@ -192,21 +192,7 @@
       "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2_of_2": "to add items",
-      "totals": "Totals",
-      "options": {
-        "reset": "Reset",
-        "contains": "Contains",
-        "notContains": "Does not contain",
-        "startsWith": "Starts with",
-        "endsWith": "Ends with",
-        "equals": "Equals",
-        "notEquals": "Does not equal",
-        "lessThan": "Less than",
-        "greaterThan": "Greater than",
-        "lessThanOrEqual": "Less than or equal to",
-        "greaterThanOrEqual": "Greater than or equal to",
-        "between": "Between"
-      }
+      "totals": "Totals"
     },
     "grouping": {
       "drawing": "Drawing",
@@ -553,7 +539,8 @@
     "merge": {
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -674,26 +661,12 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labor Unit",
       "noData": "No data",
       "noDataText": "There are no items to display.",
       "count": "Count",
       "length": "Length",
-      "priceUnit": "Price Unit",
-      "laborUnit": "Labor Unit",
-      "options": {
-        "reset": "Reset",
-        "contains": "Contains",
-        "notContains": "Does not contain",
-        "startsWith": "Starts with",
-        "endsWith": "Ends with",
-        "equals": "Equals",
-        "notEquals": "Does not equal",
-        "lessThan": "Less than",
-        "greaterThan": "Greater than",
-        "lessThanOrEqual": "Less than or equal to",
-        "greaterThanOrEqual": "Greater than or equal to",
-        "between": "Between"
-      },
       "workBreakdown": "Work Breakdown",
       "drawing": "Drawing",
       "noDrawing": "No drawing",
