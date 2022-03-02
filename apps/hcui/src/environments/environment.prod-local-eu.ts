@@ -77,6 +77,7 @@ export const environment: IEnvironment = {
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
+  drawingCompareURI: '',
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',

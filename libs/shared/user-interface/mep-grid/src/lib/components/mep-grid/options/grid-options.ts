@@ -3,6 +3,7 @@ import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions } from './editing-options';
 import { createGroupingOptions, MEPGroupingOptions } from './grouping-options';
+import { createFilterOptions } from './filter-options';
 import { createPagingOptions } from './paging-options';
 import { createScrollOptions } from './scroll-options';
 import { createSelectionOptions, MEPSelectionOptions } from './selection-options';
@@ -56,7 +57,8 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   keyboardNavigation: createKeyboardNavigationOptions(),
   columnMinWidth: 16,
   noDataInfoGraphic: undefined,
-  trimValues: false
+  trimValues: false,
+  filterRow: createFilterOptions(),
 };
 
 /**
