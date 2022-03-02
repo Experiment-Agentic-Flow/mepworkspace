@@ -3,6 +3,7 @@ import * as annotationsActions from './annotations.actions';
 import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
+import { StateService } from '@hcworkspace/shared/drawings/data-access';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -860,6 +861,28 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
       expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
+    });
+  });
+
+  describe('manuallyAlignDrawingsSuccess', () => {
+    it('should set currentDrawingCompareMatrix', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
+      const action = annotationsActions.manuallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
+      console.log(action);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      
+      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+      
+    });
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should reset the DrawingCompareMatrix to null', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 } };
+      const action = annotationsActions.resetDrawingCompareMatrix();
+      const result: AnnotationsState = annotationsReducer(state, action);
+      
+      expect(result.currentDrawingCompareMatrix).toBeNull();      
     });
   });
 

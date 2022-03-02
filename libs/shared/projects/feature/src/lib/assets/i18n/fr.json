@@ -30,5 +30,6 @@
   "lastVisited": "Dernier visité",
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
-  "selectProject": "Sélectionner un projet"
+  "selectProject": "Sélectionner un projet",
+  "send": "Envoyer"
 }

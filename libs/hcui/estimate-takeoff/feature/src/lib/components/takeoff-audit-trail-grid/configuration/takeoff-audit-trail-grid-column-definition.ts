@@ -78,6 +78,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.priceUnit.visible = enabled;
       this.laborUnit.visible = enabled;
     });
+    this.stateService.isQuantityColumnEnabled$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isQuantityColumnEnabled) => {
+        if (isQuantityColumnEnabled) {
+          this.quantity.visible = false;
+        } else {
+          this.quantityCountLength.visible = false;
+        }
+      });
   }
 
   source = createColumnOptions({
@@ -139,6 +148,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       }),
     ],
     allowSorting: false,
+    allowFiltering: true,
   });
 
   count = createColumnOptions({
@@ -165,6 +175,19 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
+  quantityCountLength = createColumnOptions({
+    alignment: 'center',
+    dataField: undefined,
+    name: 'countlength',
+    isBand: true,
+    caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
+    columns: [this.length, this.count],
+    allowEditing: true,
+    allowFiltering: true,
     allowSorting: false,
   });
 
