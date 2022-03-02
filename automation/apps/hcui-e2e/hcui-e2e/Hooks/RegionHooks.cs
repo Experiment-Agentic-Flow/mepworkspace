@@ -1,11 +1,13 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Steps.Logon;
+using MEP.automation.core;
 using System;
 using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
+using OpenQA.Selenium;
+using MEP.automation.core.Helper;
 
 namespace hcui_e2e.Hooks
 {
@@ -28,7 +30,7 @@ namespace hcui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverContext webDriverContext,
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
       var scenrioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -40,30 +42,35 @@ namespace hcui_e2e.Hooks
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverContext.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+        webDriverManager.StartWebDriver(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
 
-        if (!webDriverContext.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
-          new LoginHelper(webDriverContext).LoginToSite(
+          new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
 
-          webDriverContext.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+          webDriverManager.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
+        }
+        else
+        {
+          ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
+          actionsHelper.Click(webDriverManager.WebDriver.FindElement(By.CssSelector("#goToHomeLink")));
         }
       }
 
-      if (webDriverContext.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl)
       {
-        webDriverContext.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterFeature]
-    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverContext webDriverContext)
+    public static void AfterFeatureRun(FeatureContext featureContext, WebDriverManager webDriverContext)
     {
       Console.WriteLine("Finishing Feature" + featureContext.FeatureInfo.Title);
       webDriverContext.ReleaseWebDrivers(featureContext.FeatureInfo.Title);

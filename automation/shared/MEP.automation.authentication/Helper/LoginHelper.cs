@@ -1,13 +1,15 @@
 using MEP.automation.authentication.Pages;
-using MEP.automation.core.Steps.Logon;
+using MEP.automation.core;
+using OpenQA.Selenium.Support.UI;
+using System;
 
 namespace MEP.automation.authentication.Helper
 {
   public class LoginHelper
   {
-    WebDriverContext _webDriverContext;
-   
-    public LoginHelper(WebDriverContext webDriverContext)
+    WebDriverManager _webDriverContext;
+
+    public LoginHelper(WebDriverManager webDriverContext)
     {
       _webDriverContext = webDriverContext;
     }
@@ -15,9 +17,9 @@ namespace MEP.automation.authentication.Helper
     {
       LoginPage loginPage = new LoginPage(_webDriverContext);
 
-        loginPage.EnterUserName(userName);
-        loginPage.EnterPassword(password);
-        loginPage.ClickSignInButton();
+      loginPage.EnterUserName(userName);
+      loginPage.EnterPassword(password);
+      loginPage.ClickSignInButton();
     }
   }
 }
