@@ -770,7 +770,6 @@ describe('Annotations Reducer', () => {
     it('should set currentDrawingCompareMatrix', () => {
       const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
       const action = annotationsActions.manuallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
-      console.log(action);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
@@ -782,7 +781,6 @@ describe('Annotations Reducer', () => {
     it('should set currentDrawingCompareMatrix', () => {
       const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
       const action = annotationsActions.automaticallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
-      console.log(action);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:4, c: 2, d: 5, tx: 3, ty: 6 });
