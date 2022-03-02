@@ -20,6 +20,8 @@ describe('Takeoff transloco scope', () => {
             howMany: 'How Many',
             howOften: 'How Often',
             quantity: 'Quantity',
+            count: "Count",
+            length: "Length"
           })
         );
       });
@@ -36,6 +38,8 @@ describe('Takeoff transloco scope', () => {
             howMany: 'How Many',
             howOften: 'How Often',
             quantity: 'Quantity',
+            count: "Count",
+            length: "Length"
           })
         );
       });
@@ -52,6 +56,8 @@ describe('Takeoff transloco scope', () => {
             howMany: 'Wie viele',
             howOften: 'Wie oft',
             quantity: 'Menge',
+            count: "Anzahl",
+            length: "Länge"
           })
         );
       });
@@ -67,6 +73,8 @@ describe('Takeoff transloco scope', () => {
             base: 'Base',
             howMany: 'Combien',
             howOften: 'Fréquence',
+            count: "Nombre",
+            length: "Longueur"
           })
         );
       });

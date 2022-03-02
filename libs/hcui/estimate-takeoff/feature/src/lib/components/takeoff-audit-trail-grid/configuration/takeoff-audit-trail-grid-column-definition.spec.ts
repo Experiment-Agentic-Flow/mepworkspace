@@ -31,10 +31,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       featureLineItemAttachments$: of(),
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
+      splitPriceAndLaborUnitEnabled$: of(),
+      isQuantityColumnEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
-      imports: [ TranslocoTestingModule ],
+      imports: [TranslocoTestingModule],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -418,6 +420,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
   });
 
+  describe('quantity', () => {
+    it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isQuantityColumnEnabled$ = of(false);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.quantityCountLength.visible).toBeFalsy();
+      expect(definitions.quantity.visible).toBeTruthy();
+    });
+
+    it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isQuantityColumnEnabled$ = of(true);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.quantityCountLength.visible).toBeTruthy();
+      expect(definitions.quantity.visible).toBeFalsy();
+    });
+  });
+
   describe('origin filtering', () => {
     it('should apply with Origin=Manual on Manual filtering', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -447,9 +471,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       ];
       const lineItem = {
-        origin : Origin.Model3D,
-        drawingId: '20'
-      }
+        origin: Origin.Model3D,
+        drawingId: '20',
+      };
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of([]);
       stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
@@ -476,9 +500,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       ];
       const lineItem = {
-        origin : Origin.Manual,
-        drawingId: '2'
-      }
+        origin: Origin.Manual,
+        drawingId: '2',
+      };
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
@@ -497,9 +521,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       ];
       const lineItem = {
-        origin : Origin.Manual,
-        drawingId: '20'
-      }
+        origin: Origin.Manual,
+        drawingId: '20',
+      };
       const stateService = TestBed.inject(StateService);
       stateService.allDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
@@ -569,4 +593,27 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
   });
+
+  [true, false].forEach((featureEnabled) =>
+    describe(`$ Price and labor feature flag is ${featureEnabled ? 'enabled' : 'disabled'}`, () => {
+      let definitions: TakeoffAuditTrailGridColumnDefinition;
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.splitPriceAndLaborUnitEnabled$ = of(featureEnabled);
+        definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      });
+
+      it(`$should ${featureEnabled ? 'display' : 'not display'} the price unit column`, () => {
+        expect(definitions.priceUnit.visible).toEqual(featureEnabled);
+      });
+
+      it(`$should ${featureEnabled ? 'display' : 'not display'} the labor unit column`, () => {
+        expect(definitions.laborUnit.visible).toEqual(featureEnabled);
+      });
+
+      it(`$should ${featureEnabled ? 'not display' : 'display'} the priceLaborUnit column`, () => {
+        expect(definitions.pricePerUnit.visible).toEqual(!featureEnabled);
+      });
+    })
+  );
 });

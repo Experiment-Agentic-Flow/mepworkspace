@@ -3,19 +3,18 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AnnotationsService {
   constructor(
     @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
     private logsFacade: LogsFacade,
     private httpClient: HttpClient
-  )
-  {}
-  
+  ) {}
+
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));
@@ -25,11 +24,17 @@ export class AnnotationsService {
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations', annotationGroup);
+    return this.httpClient.post(
+      this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations',
+      annotationGroup
+    );
   }
 
   saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects);
+    return this.httpClient.post(
+      this.annotationsConfig.annotationsURI + '/annotations/annotationgroups',
+      annotationGroupSaveObjects
+    );
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
@@ -41,7 +46,10 @@ export class AnnotationsService {
     const httpOptions = {
       body: formData,
     };
-    return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId, httpOptions);
+    return this.httpClient.delete(
+      this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId,
+      httpOptions
+    );
   }
 
   deleteAnnotationGroupById(id: string) {
@@ -49,10 +57,24 @@ export class AnnotationsService {
   }
 
   updateAnnotationsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
-    return this.httpClient.post( `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`, scaleMultiplierRatio);
+    return this.httpClient.post(
+      `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`,
+      scaleMultiplierRatio
+    );
   }
 
-  getMultiPageRunProperties(estimateId: string, multiPageId: string) :Observable<MultiPageRunProperties> {
-    return this.httpClient.get<MultiPageRunProperties>(`${this.annotationsConfig.annotationsURI}/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
+  getMultiPageRunProperties(estimateId: string, multiPageId: string): Observable<MultiPageRunProperties> {
+    return this.httpClient.get<MultiPageRunProperties>(
+      `${this.annotationsConfig.annotationsURI}/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`
+    );
+  }
+
+  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[], isVisible: boolean): Observable<TakeOffIdsByDrawingId[]> {
+    const dataModel = {
+      takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+      isVisible: isVisible,
+    };
+
+    return this.httpClient.post<TakeOffIdsByDrawingId[]>(`${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`, dataModel);
   }
 }

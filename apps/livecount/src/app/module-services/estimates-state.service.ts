@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
@@ -41,10 +41,10 @@ export class EstimatesStateService extends StateService {
   ) {
     super();
     const environmentFeatures = environment.features;
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
+    this.isUkLicense$ = of(false);
+    this.isCHLicense$ = of(false);
+    this.featureMCAALabor$ = of(false);
+    this.isEUContent$ = of(false);
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;

@@ -10,9 +10,12 @@
     "quantity": "Menge",
     "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
     "deleteAssemblyItem": "Baugruppenelement löschen",
+    "addAssemblyItem": "Baugruppenelement hinzufügen",
     "delete": "Ja, löschen",
     "cancel": "Abbrechen",
     "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein"
+    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+    "count": "Anzahl",
+    "length": "Länge"
   }
 }

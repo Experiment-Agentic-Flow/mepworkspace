@@ -3,7 +3,7 @@ import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
-import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access'
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 
 @Injectable({
@@ -11,8 +11,9 @@ import { map } from 'rxjs/operators';
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
-  selectedCustomer$: Observable<Customer>;
-  license$: Observable<TrimbleLicense>;
+  customerName$: Observable<string>;
+  customerId$: Observable<string>;
+  productSku$: Observable<string>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
@@ -25,9 +26,10 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
-    this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
+    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountName));
+    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
-    this.license$ = this.licenseFacade.license$;
+    this.productSku$ = this.customerFacade.sku$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
