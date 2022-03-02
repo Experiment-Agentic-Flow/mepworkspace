@@ -37,9 +37,6 @@ export class LinkTakeoffComponent {
 
     this.canvasManager.cancelRun(true);
 
-    // reset active tool
-    Utilities.resetActiveTool();
-
     this.activeCanvasService.setNextTakeoff(nextTakeoff);
   }
 

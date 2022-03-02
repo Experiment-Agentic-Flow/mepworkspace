@@ -15,7 +15,6 @@ describe('LinkTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let toolsProvider: ToolsProvider;
-  let utilities: Utilities;
   let GROUP_TYPE = AnnotationsConstants.GROUP_TYPE;
 
   beforeEach(async () => {
@@ -29,11 +28,6 @@ describe('LinkTakeoffComponent', () => {
     toolsProvider = MockService(ToolsProvider);
     spyOnAllFunctions(toolsProvider);
 
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
-    spyOn(Utilities, 'resetActiveTool');
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [],
@@ -42,7 +36,6 @@ describe('LinkTakeoffComponent', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: Utilities, useValue: utilities },
       ],
     }).compileComponents();
   });
@@ -116,7 +109,6 @@ describe('LinkTakeoffComponent', () => {
       component.goToLinkToEstimatingStep();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({ ...nextTakeoff, isLinkToEstimatingStep: true });
     });
   });
