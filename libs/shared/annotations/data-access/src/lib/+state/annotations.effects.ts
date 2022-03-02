@@ -14,10 +14,11 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -29,7 +30,8 @@ export class AnnotationsEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private drawingCompareService: DrawingCompareService
   ) { }
 
 
@@ -409,6 +411,21 @@ export class AnnotationsEffects {
     })
   ));
 
+  includeInLengthChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.includeInLength),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        id: selectedAnnotationId,
+        counted: action.counted
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
   annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationLayerChanged),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
@@ -462,6 +479,44 @@ export class AnnotationsEffects {
         catchError(_ => {
           return of(
             AnnotationActions.loadMultiPageRunPropertiesError()
+          );
+        })
+      );
+    })
+  ));
+
+  setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
+    concatMap((action) => {      
+      const isVisible = action.isVisible;      
+      return this.annotationsService
+        .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
+        .pipe(
+          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
+              takeOffIdsByDrawingIds,
+              isVisible
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
+            return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
+    })
+  ));
+
+  manualAlignDrawings$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.manuallyAlignDrawings),
+    concatMap(action => {
+      return this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
+        map((matrix: []) => {
+          return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
+        }),
+        catchError(_ => {
+          return of(
+            AnnotationActions.manuallyAlignDrawingsError()
           );
         })
       );

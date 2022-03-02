@@ -15,6 +15,7 @@ export class ContentProvidersStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>
+  isFlagsLoaded$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -24,5 +25,6 @@ export class ContentProvidersStateService extends StateService {
     this.selectedEstimate$ = estimateFacade.selectedEstimate$;
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
   }
 }

@@ -13,16 +13,10 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import {
-  Property,
-  DataAccessMsdsService,
-  id,
-  attributeSetsCatalogData,
-} from '@hcworkspace/teklamep/shared/data-access-msds';
+import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { ContentService, EType, IContentService } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, EType } from '@hcworkspace/teklamep/shared/content-service';
 
 @Component({
   selector: 'hcworkspace-properties-table',
@@ -35,7 +29,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   get DxListComponents() {
     return this.dxListComponents;
   }
-  private service: IContentService;
 
   showLoadingScreenOnSelectableProperties = false;
   url: string;
@@ -63,6 +56,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
   readonly diameter = 'Diameter';
+  readonly componentId = 'componentId';
 
   constructor(
     private readonly storeSelectableProperties: Store<fromESState.SelectablePropertiesState>,
@@ -71,14 +65,12 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly msdsService: DataAccessMsdsService,
     private readonly contentService: ContentService,
     private readonly utilService: util.UtilsService,
     private readonly translate: TranslocoService
   ) {}
 
   ngOnInit() {
-    this.service = UserConfig.UseTopazV3 ? this.contentService : this.msdsService;
     this.storeSelectableProperties.pipe(select(fromESState.getSelectablePropertiesList)).subscribe((result) => {
       if (!result) {
         return;
@@ -124,7 +116,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       }
       this.initialPreselection = true;
       this.editElement = editComponent;
-      this.editcomponentId = UserConfig.UseTopazV3 ? editComponent.componentId : editComponent.id;
+      this.editcomponentId = editComponent.componentId;
     });
   }
 
@@ -317,6 +309,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * Gets catalog article data template based on contributors list
+   * @param contributors contributors list
+   * @returns catalog article data template
+   */
+   private getCatalogArticleDataTemplate(contributors: any) {
+    return `contributors[${contributors.findIndex((item) => item.provider === 'stabi')}].data.templateAttributes`;
+  }
+  
+  /**
    * Determines if there is only one item left in the list specified by the index;
    * @param index number
    * @returns boolean
@@ -439,12 +440,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       );
     }
     for (const dataList of this.dataLists) {
-      const catalogArticleData = UserConfig.UseTopazV3
-        ? `contributors[${dataList.contributors.findIndex(
-            (item) => item.provider === 'stabi'
-          )}].data.templateAttributes`
-        : attributeSetsCatalogData;
-      const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
+      const catalogArticleData = this.getCatalogArticleDataTemplate(dataList.contributors);
+      const catalogArticle = this.contentService.getJsonProperty(dataList, catalogArticleData, EType.String);
 
       const validDataList = this.validateDataListForUnselectedColumns(catalogArticle);
       if (validDataList) {
@@ -462,7 +459,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   private validateDataListForUnselectedColumns(catalogArticle: any) {
     for (const selectedProperty of this.selectedProperties) {
-      const jsonProperty = this.service.getJsonProperty(catalogArticle, selectedProperty, EType.String);
+      const jsonProperty = this.contentService.getJsonProperty(catalogArticle, selectedProperty, EType.String);
 
       if (
         jsonProperty !==
@@ -483,12 +480,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       for (const selectedProperty of this.selectedProperties) {
         this.disableSelectedProperties(selectedProperty);
         for (const dataList of this.dataLists) {
-          const catalogArticleData = UserConfig.UseTopazV3
-            ? `contributors[${dataList.contributors.findIndex(
-                (item) => item.provider === 'stabi'
-              )}].data.templateAttributes`
-            : attributeSetsCatalogData;
-          const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
+          const catalogArticleData = this.getCatalogArticleDataTemplate(dataList.contributors);
+          const catalogArticle = this.contentService.getJsonProperty(dataList, catalogArticleData, EType.String);
 
           const validDataList = this.validateDataListForSelectedColumns(catalogArticle, selectedProperty);
           if (validDataList) {
@@ -522,7 +515,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param property the proberty that should be enabled
    */
   private enableSelectedProperty(catalogArticle: any, property: string) {
-    const toAddItem = this.service.getJsonProperty(catalogArticle, property, EType.String);
+    const toAddItem = this.contentService.getJsonProperty(catalogArticle, property, EType.String);
 
     if (toAddItem !== util.noPropValue) {
       this.selectableProperties[property].find(
@@ -539,7 +532,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    */
   private validateDataListForSelectedColumns(catalogArticle: any, selectedProperty: string): boolean {
     for (const selProperty of this.selectedProperties.filter((property) => property !== selectedProperty)) {
-      const jsonProperty = this.service.getJsonProperty(catalogArticle, selProperty, EType.String);
+      const jsonProperty = this.contentService.getJsonProperty(catalogArticle, selProperty, EType.String);
 
       if (
         jsonProperty !==
@@ -598,17 +591,12 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private findTrimbleIdBasedOnProperties(softSelectedItems: util.SelectedItem[]): string {
     let validTrimbleId = util.emptyString;
     for (const dataList of this.dataLists) {
-      const catalogArticleData = UserConfig.UseTopazV3
-        ? `contributors[${dataList.contributors.findIndex(
-            (item) => item.provider === 'stabi'
-          )}].data.templateAttributes`
-        : attributeSetsCatalogData;
-      const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
+      const catalogArticleData = this.getCatalogArticleDataTemplate(dataList.contributors);
+      const catalogArticle = this.contentService.getJsonProperty(dataList, catalogArticleData, EType.String);
 
       const validDataList = this.validateDataListForTrimbleId(catalogArticle, softSelectedItems);
-      const productId = UserConfig.UseTopazV3 ? 'componentId' : id;
       if (validDataList) {
-        const foundTrimbleId = this.service.getJsonProperty(dataList, productId, EType.String);
+        const foundTrimbleId = this.contentService.getJsonProperty(dataList, this.componentId, EType.String);
         validTrimbleId = foundTrimbleId !== util.noPropValue ? foundTrimbleId : util.emptyString;
       }
     }
@@ -632,7 +620,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         );
       }
 
-      const jsonProperty = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+      const jsonProperty = this.contentService.getJsonProperty(
+        catalogArticle,
+        selectableProperty.propertyName,
+        EType.String
+      );
       if (selectedItem && selectedItem.selectedValue.value !== jsonProperty) {
         return false;
       }

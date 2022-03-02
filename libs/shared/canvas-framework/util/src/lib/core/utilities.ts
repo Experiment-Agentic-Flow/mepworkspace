@@ -26,6 +26,7 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export default class Utilities {
+
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -214,10 +215,12 @@ export default class Utilities {
     const objects = ActiveCanvas.canvas.getObjects() as any[];
 
     objects.forEach((object) => {
-      object.set({ visible: true, hidden: false });
+      if (object.hidden !== true) {
+        object.set({ visible: true });
 
-      if (object.decorations) {
-        object.showDecorations(true);
+        if (object.decorations) {
+          object.showDecorations(true);
+        }
       }
     });
 
@@ -233,7 +236,7 @@ export default class Utilities {
 
     objects.forEach((object) => {
       if (!exceptGroupTypes.includes(object.groupType)) {
-        object.set({ visible: false, hidden: true });
+        object.set({ visible: false });
 
         if (object.decorations) {
           object.showDecorations(false);
@@ -666,5 +669,23 @@ export default class Utilities {
   connectLineToCircle(line, circle, attachPoint) {
     const connection1: ObjectConnection = { attach: attachPoint, line: line };
     this.connection.connect(circle, [connection1]);
+  }
+
+  moveToMainCanvas(obj) {
+    this.moveToCanvas(obj, ActiveCanvas.canvas);
+  }
+
+  private moveToCanvas(obj, targetCanvas) {
+    if (!obj.canvas || obj.canvas === targetCanvas) {
+      // no moving required
+      return;
+    }
+
+    obj.canvas.remove(obj);
+    targetCanvas.add(obj);
+
+    if (Array.isArray(obj.decorations)) {
+      obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
+    }
   }
 }

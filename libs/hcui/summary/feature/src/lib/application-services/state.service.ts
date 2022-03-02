@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, PhysicalDrawing, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
@@ -39,6 +39,8 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isSupplierPricingEnabled$: Observable<boolean>;
+  abstract isSplitPriceLabourUnitEnabled$: Observable<boolean>;
+  abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 

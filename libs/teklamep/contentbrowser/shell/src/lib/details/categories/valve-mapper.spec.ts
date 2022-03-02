@@ -69,6 +69,7 @@ describe('ValveMapper', () => {
       spyOn(mapper as any, 'createManufacturersFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createProductSeriesFilter').and.callFake(() => {});
       spyOn(mapper as any, 'createDiametersFilter').and.callFake(() => {});
+      spyOn(manager.dataService, 'getAllComponents');
 
       mapper.createCategoryFilters();
 

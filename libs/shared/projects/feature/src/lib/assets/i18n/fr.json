@@ -29,5 +29,7 @@
   "cancel": "Annuler",
   "lastVisited": "Dernier visité",
   "modifiedOn": "Modifié le",
-  "modifiedBy": "Modifié par"
+  "modifiedBy": "Modifié par",
+  "selectProject": "Sélectionner un projet",
+  "send": "Envoyer"
 }

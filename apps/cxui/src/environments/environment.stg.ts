@@ -10,8 +10,8 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://stg-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   licenseURI: '',
@@ -27,4 +27,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/construction-xchange',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
 };

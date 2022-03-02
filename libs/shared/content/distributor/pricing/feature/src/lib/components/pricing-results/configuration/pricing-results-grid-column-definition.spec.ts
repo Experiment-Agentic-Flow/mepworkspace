@@ -48,6 +48,7 @@ describe('PricingResultsGridColumnDefinition', () => {
           dataField: 'acceptedPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
+          dataType:'number'
         },
       },
       {

@@ -119,7 +119,7 @@ export default class ActiveTool {
     }
   }
 
-  static setTool(tool: any) {
+  static setTool(tool: CanvasTool) {
     this.canvasTool = tool;
     if (this.setToolCallback) {
       this.setToolCallback(tool);

@@ -34,7 +34,6 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
-          useTopazV3: true,
         },
         'testToken',
         'testBoundObject',
@@ -44,7 +43,6 @@ describe('UserConfig', () => {
         'testPreselectedProductType',
         'testdiscipline',
         'inputObject',
-        true,
         true,
       ],
       [
@@ -58,7 +56,6 @@ describe('UserConfig', () => {
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
-        true,
       ],
       [
         {},
@@ -71,7 +68,6 @@ describe('UserConfig', () => {
         Discipline.Piping.toLocaleLowerCase(),
         'inputObject',
         false,
-        false,
       ],
       [
         {},
@@ -83,7 +79,6 @@ describe('UserConfig', () => {
         undefined,
         Discipline.Piping.toLocaleLowerCase(),
         'wrongInputObjectName',
-        false,
         false,
       ]
     )
@@ -99,8 +94,7 @@ describe('UserConfig', () => {
         preselectedProductType,
         discipline,
         inputObjectName,
-        isDisciplineGiven,
-        useTopazV3
+        isDisciplineGiven
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -119,7 +113,6 @@ describe('UserConfig', () => {
         expect(UserConfig.Discipline).toBe(discipline);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
-        expect(UserConfig.UseTopazV3).toBe(useTopazV3);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
       }
@@ -182,12 +175,6 @@ describe('UserConfig', () => {
       UserConfig.setBoundObject(params);
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
-
-  using.cases([true, true], [false, false]).it('Set usetopazv3 from URL', (UseTopaV3, expectedTopaV3) => {
-    const params = new URL(`http://test.com/?usetopazv3=${UseTopaV3}`);
-    UserConfig.setBoundObject(params);
-    expect(UserConfig.UseTopazV3).toEqual(expectedTopaV3);
-  });
 
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';

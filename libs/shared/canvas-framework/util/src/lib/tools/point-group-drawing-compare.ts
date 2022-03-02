@@ -26,7 +26,9 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
 
     const currentPoints = ActiveCanvas.canvas.getObjects();
-    const pointsForThisStep = currentPoints.filter(point => point.name === ActiveCanvas.manualAlignStep);
+    const pointsForThisStep = currentPoints.filter(point => point.name === ActiveCanvas.manualAlignStep).map((annotation) => {
+      return {name: annotation.name, left: annotation.left, top: annotation.top}
+    });
 
     if (pointsForThisStep.length < 2) {
       let pCoords: { x: number; y: number };
@@ -46,11 +48,11 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
         point.scaleToHeight(25);
         point.name = ActiveCanvas.manualAlignStep;
         ActiveCanvas.canvas.add(point);
-        pointsForThisStep.push(point);
+        pointsForThisStep.push({name: point.name, top: point.top, left: point.left});
         CallbackHandler.invoke({
           name: Constants.CALLBACK.getCurrentRunCallBack,
           type: 'notify',
-          data: { currentRun: this.dataSerializer.serializeAllObjects(pointsForThisStep) },
+          data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
         });
         ActiveCanvas.canvas.requestRenderAll();
       });
