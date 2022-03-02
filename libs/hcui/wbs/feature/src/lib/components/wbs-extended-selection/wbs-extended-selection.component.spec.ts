@@ -1917,16 +1917,4 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(manageExtendedWbsComponent).toBeNull();
     });
   });
-
-  it('onCloseManageWbsSliderClicked should be called when manage wbs slider is closed', () => {
-    const onCloseManageWbsSliderClickedSpy = spyOn(component, 'onCloseManageWbsSliderClicked');
-    const manageExtendedWbsComponent = TestBed.inject(ManageExtendedWbsComponent);
-    manageExtendedWbsComponent.closeManageWbsSlider.emit();
-
-    fixture.detectChanges();
-
-    component.onCloseManageWbsSliderClicked();
-
-    expect(onCloseManageWbsSliderClickedSpy).toHaveBeenCalledTimes(1);
-  });
 });
