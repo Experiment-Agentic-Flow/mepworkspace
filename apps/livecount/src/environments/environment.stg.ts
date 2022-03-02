@@ -18,17 +18,15 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
 
-  productSKUs: [
-    //TODO:
-  ],
-  trialproductSKUs: [
-    //TODO:
-  ],
-  licenseURIv2: '', // TODO:
-
+  licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: '', // TODO
   drawingsURI: '', //TODO
+  drawingCompareSettings: {
+    drawingCompareURI: '',
+    drawingCompareFeatureCount: 5000,
+    drawingCompareFeaturePercent: 40
+  },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',

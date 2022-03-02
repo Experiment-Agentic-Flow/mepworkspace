@@ -3,7 +3,7 @@ import { SharedUserSettingsStateService } from './shared-user-settings-state.ser
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
@@ -196,7 +196,7 @@ describe('SharedSettingsStateService', () => {
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
   });
-  
+
   describe('enableSelectionOutlineFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -204,6 +204,17 @@ describe('SharedSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SelectionOutline: value } });
         const subject = TestBed.inject(SharedUserSettingsStateService);
         expect(subject.enableSelectionOutlineFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('isEUContent$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_SwissLicense: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.isEUContent$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

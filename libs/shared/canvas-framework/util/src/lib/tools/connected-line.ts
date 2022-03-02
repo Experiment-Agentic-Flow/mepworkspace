@@ -99,6 +99,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.options.takeoffItem = ActiveTool.tool.takeoffItem;
     }
 
+    this.options.isIsometric =  ActiveCanvas.isIsoMode;
     this.runStarted = true;
     const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];
@@ -249,12 +250,6 @@ export default class ConnectedLineTool extends AnnotationTool {
       if (ActiveRun.valid) {
         this.endRun({ continueRun: false, notify: false, runEndedFromCanvas: true });
       }
-    } else if (e.which === Constants.KEY_CODES.Escape) {
-      if (this.objectsToSave.length > 1) {
-        this.undoInRun();
-      } else {
-        this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
-      }
     } else if (DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
       this.lineInProgress.counted = false;
@@ -329,40 +324,6 @@ export default class ConnectedLineTool extends AnnotationTool {
       //remove extra line from last circle
       this.objectsToSave[this.objectsToSave.length - 1].removeConnection(this.lineInProgress.id);
       this.removeLineInProgress();
-
-      if (ActiveCanvas.isIsoMode) {
-        let x = 0;
-
-        for (let i = 0; i < this.objectsToSave.length; i++) {
-          if (this.objectsToSave[i].type === 'line') {
-            const result = $.grep(this.isoLengthEntries, function (e) {
-              return e.ordinal === this.objectsToSave[i].ordinal;
-            });
-            if (result.length > 0) {
-              if (isNaN(result[0].value) || result[0].value === 0) {
-                this.lineWithoutLength = true;
-              } else {
-                this.objectsToSave[i].isoLength = result[0].value;
-              }
-            } else {
-              this.lineWithoutLength = true;
-            }
-
-            x++;
-          } else {
-            this.objectsToSave[i].isoLength = 0;
-          }
-        }
-        if (this.lineWithoutLength) {
-          for (let i = 0; i < this.objectsToSave.length; i++) {
-            //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
-
-            this.objectsToSave[i].counted = false;
-            this.utilities.setObjectSpecialStyle(this.objectsToSave[i]);
-          }
-          this.canvas.requestRenderAll();
-        }
-      }
 
       ActiveCanvas.isInAdderMode = false;
       ActiveCanvas.isElevationMode = false;

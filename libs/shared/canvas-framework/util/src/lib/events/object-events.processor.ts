@@ -20,6 +20,8 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import PendingSelectionManager from '../core/pending-selection.manager';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -35,8 +37,9 @@ export class ObjectEventsProcessor {
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private pendingSelectionManager: PendingSelectionManager
-  ) {}
+    private pendingSelectionManager: PendingSelectionManager,
+    private annotationOutlineManager: AnnotationOutlineManager
+  ) { }
 
   onNewObjectAdded(object: any) {
     this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
@@ -161,13 +164,13 @@ export class ObjectEventsProcessor {
       return;
     }
 
-     //this is used for teh second item to confirm that it was a valid selectiopn after merge was clicked
-     if (this.pendingSelectionManager.anyPendingSelection()) {
+    //this is used for teh second item to confirm that it was a valid selectiopn after merge was clicked
+    if (this.pendingSelectionManager.anyPendingSelection()) {
       if (!this.pendingSelectionManager.verifySelection(selObject)) {
-          // discard unwanted selection to prevent unexpected move or delete
-          selObject.canvas.discardActiveObject();
+        // discard unwanted selection to prevent unexpected move or delete
+        selObject.canvas.discardActiveObject();
       }
-      else{
+      else {
         this.pendingSelectionManager.completeSelection(selObject);
       }
       return;
@@ -201,11 +204,8 @@ export class ObjectEventsProcessor {
 
     let toggleCount = false;
     if (e.e !== undefined) {
-      if (
-        ActiveKeys.keys.active &&
-        Config.keybindings['uncount'] &&
-        ActiveKeys.keys.active.toUpperCase() === Config.keybindings['uncount'].toUpperCase()
-      ) {
+      if (UncountUtils.isUncountActive()) 
+      {
         toggleCount = true;
       }
     }
@@ -264,6 +264,7 @@ export class ObjectEventsProcessor {
     }
 
     if (group) {
+      this.annotationOutlineManager.create([group]);
       CallbackHandler.invoke({
         name: Constants.CALLBACK.objectsSelectedCallBack,
         type: 'notify',
@@ -291,6 +292,8 @@ export class ObjectEventsProcessor {
 
     Utilities.clearCanvasTextObjects();
 
+    this.annotationOutlineManager.clear();
+
     CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
   }
 
@@ -302,6 +305,8 @@ export class ObjectEventsProcessor {
     ActiveCanvas.processEvent.added = false;
 
     Utilities.clearCanvasTextObjects();
+
+    this.annotationOutlineManager.clear();
 
     const objects = ObjectUtils.getObjectsOfObject(e.target);
     objects.forEach((o) => this.onObjectMoving(o));
