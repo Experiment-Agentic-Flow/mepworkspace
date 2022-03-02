@@ -93,12 +93,15 @@ describe('ManageExtendedWbsComponent', () => {
     const isManageWbsSliderOpen = [];
     component.isManageWbsSliderOpen$.subscribe((result) => isManageWbsSliderOpen.push(result));
 
+    const closeManageWbsSliderSpy = spyOn(component.closeManageWbsSlider,'emit');
+
     component.onCancel();
 
     expect(selectedRowId[0]).toEqual(null);
     expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     expect(isManageWbsSliderOpen[0]).toEqual(true);
     expect(isManageWbsSliderOpen[1]).toEqual(false);
+    expect(closeManageWbsSliderSpy).toHaveBeenCalledTimes(1);
   });
 
   describe('ngOnInit', () => {

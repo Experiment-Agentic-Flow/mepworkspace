@@ -23,8 +23,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() isSimpleMode = false;
   @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
-  @Input('panelHeight') public panelHeight: string = null;
-  @Input('panelTopPosition') public panelTopPosition: string = null;
 
   @Output() itemSelected = new EventEmitter();
 
@@ -228,6 +226,10 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.dxDropdownBox.value = this.getSelectedNodeKeys();
     }
     this.removeWbsFormControls(removedNode);
+  }
+
+  onCloseManageWbsSliderClicked() {
+    this.isManageWbsVisible = false;
   }
 
   //set selected nodes from active nodes list
