@@ -151,7 +151,7 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
-
+    
     fabric.AnnotationCanvas ||= function () { } as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -303,7 +303,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
-        translocoService
+        translocoService,
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -803,6 +803,13 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.isDrawingMode).toBeFalsy();
       expect(ActiveRun.inProgress).toBeTruthy();
       expect(canvasManager.disableAll).toHaveBeenCalled();
+    });
+
+    it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
+      spyOn(canvasManager,'clearSelection');
+      const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
+      canvasManager.changeTool(command as CanvasCommand);
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
     });
   });
 
@@ -2697,6 +2704,7 @@ describe('CanvasManager', () => {
 
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -2712,6 +2720,7 @@ describe('CanvasManager', () => {
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformValues);
+      expect(resetSpy).toHaveBeenCalled();
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -2789,11 +2798,11 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('resetManualAlignment()', () => {
+  describe('resetDrawingCompare()', () => {
     it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas', () => {
       const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
 
-      canvasManager.resetManualAlignment();
+      canvasManager.resetDrawingCompare();
 
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
