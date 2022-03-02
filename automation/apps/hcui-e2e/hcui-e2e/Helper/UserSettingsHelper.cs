@@ -7,20 +7,19 @@ namespace hcui_e2e.Helper
   [Binding]
   public class UserSettingsHelper
   {
-    WebDriverManager _webDriverContext;
-    public UserSettingsHelper(WebDriverManager webDriverContext)
+    WebDriverManager _webDriverManager;
+    public UserSettingsHelper(WebDriverManager webDriverManager)
     {
-      _webDriverContext = webDriverContext;
+      _webDriverManager = webDriverManager;
     }
-
     public void ClickCancelInSignoutPrompt()
     {
-      UserSettingsPage userSettingsPage = new UserSettingsPage(_webDriverContext);
+      UserSettingsPage userSettingsPage = new UserSettingsPage(_webDriverManager);
       userSettingsPage.ClickCancelSignOutButton();
     }
     public void ClickSignOutInSignoutPrompt()
     {
-      UserSettingsPage userSettingsPage = new UserSettingsPage(_webDriverContext);
+      UserSettingsPage userSettingsPage = new UserSettingsPage(_webDriverManager);
       userSettingsPage.ClickSignOutButton();
       userSettingsPage.ClickConfirmSignOutButton();
     }

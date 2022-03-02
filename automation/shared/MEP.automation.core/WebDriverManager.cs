@@ -5,7 +5,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace MEP.automation.core
 {
@@ -22,7 +21,6 @@ namespace MEP.automation.core
     {
 
     }
-
     public void SetDriverLoggedIn(string featureKey, string driverKey)
     {
       var featureDriverKey = featureKey + driverKey;
@@ -36,12 +34,10 @@ namespace MEP.automation.core
         throw new Exception($"Missing driver for { featureKey } with key { driverKey }");
       }
     }
-
     public void SwitchWebDriver(string driverKey)
     {
       this.StartWebDriver(this.FeatureKey, driverKey);
     }
-
     public void StartWebDriver(string featureKey, string driverKey)
     {
       var featureDriverKey = featureKey + driverKey;
@@ -61,15 +57,12 @@ namespace MEP.automation.core
       }
 
       WebDriver = WebDrivers.GetValueOrDefault(featureDriverKey);
-      Thread.Sleep(2000);
-      }
-
+    }
     public bool IsWebDriverLoggedin(string featureKey, string driverKey)
     {
-      var isLoggedin =  WebDriverLoginStatus.GetValueOrDefault(featureKey + driverKey);
+      var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(featureKey + driverKey);
       return isLoggedin;
     }
-
     public void ReleaseWebDrivers(string featureKey)
     {
       WebDrivers.Keys.ToList().ForEach(key =>

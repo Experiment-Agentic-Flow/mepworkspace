@@ -7,7 +7,7 @@ namespace MEP.automation.project.Pages
 {
   public class ProjectsPage : BasePageModel
   {
-    public ProjectsPage(WebDriverManager webDriverContext) : base(webDriverContext)
+    public ProjectsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
     //Elements

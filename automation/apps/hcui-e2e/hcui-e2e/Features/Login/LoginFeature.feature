@@ -7,10 +7,10 @@ Scenario: Login to application
 
 	Examples:
 		| regionIndustry |
-		#| CAElec         |
-    #| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
 		| UKElec         |
 		| UKMech         |
 		| USElec         |
@@ -25,10 +25,10 @@ Scenario: Signout and cancel
 
 	Examples:
 		| regionIndustry |
-		#| CAElec         |
-	  #| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
+		| CAElec         |
+	  | CAMech         |
+		| CHElec         |
+		| CHMech         |
 		| UKElec         |
 		| UKMech         |
 		| USElec         |

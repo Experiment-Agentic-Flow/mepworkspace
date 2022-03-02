@@ -6,12 +6,12 @@ namespace MEP.automation.core.Helper
 {
   public class WaitHelper
   {
-    private WebDriverManager _webDriverContext;
+    private WebDriverManager _webDriverManager;
     private WebDriverWait _wait;
-    public WaitHelper(WebDriverManager webDriverContext)
+    public WaitHelper(WebDriverManager webDriverManager)
     {
-      _webDriverContext = webDriverContext;
-      _wait = new WebDriverWait(_webDriverContext.WebDriver, TimeSpan.FromSeconds(30));
+      _webDriverManager = webDriverManager;
+      _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
     }
     public void WaitUntilUrlContains(string urlText, int maxWaitMs)
     {
@@ -19,7 +19,6 @@ namespace MEP.automation.core.Helper
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.UrlContains(urlText));
       _wait.Timeout = TimeSpan.FromSeconds(300);
     }
-
     public void WaitUntilElementToBeClickable(IWebElement elementName)
     {
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementToBeClickable(elementName));

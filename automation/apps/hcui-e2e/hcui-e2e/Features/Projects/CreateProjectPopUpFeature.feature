@@ -9,10 +9,10 @@ Scenario: 1 Create Project pop up test
 
 	Examples:
 		| regionIndustry |
-		#| CAElec         |
-    #| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
 		| UKElec         |
 		| UKMech         |
 		| USElec         |
@@ -26,10 +26,10 @@ Scenario: 2 Cancel Create Project pop up test
 
 	Examples:
 		| regionIndustry |
-	  #| CAElec         |
-    #| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
+	  | CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
 		| UKElec         |
 		| UKMech         |
 		| USElec         |
