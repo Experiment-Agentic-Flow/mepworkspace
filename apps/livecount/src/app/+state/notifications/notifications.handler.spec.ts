@@ -509,5 +509,49 @@ describe('NotificationsHandler', () => {
         } as Estimate);
       });
     });
+
+    describe('softDeleteTakeoffsOnDrawings', () => {
+      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['test-takeoffId'],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+          [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['test-takeoffId'],
+            },
+          ],
+          false
+        );
+      });
+
+      [null, undefined].forEach((actionParams) => {
+        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+            actionParams: actionParams
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+        });  
+      })
+
+      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams:  {
+            drawingId: 'test-drawingId',
+            takeoffIds: ['test-takeoffId'],
+          },
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });  
+    });
   });
 });

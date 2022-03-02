@@ -17,7 +17,7 @@ import { AnnotationsEffects } from './annotations.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, CrudOperation, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -37,7 +37,8 @@ describe('AnnotationEffects', () => {
     updateAnnotationsOnScaleChange() { },
     getDrawingsWithAnnotations(estimateId) { },
     saveAnnotationGroups(annotationGroups) { },
-    getMultiPageRunProperties(estimateid, multiPageId) {}
+    getMultiPageRunProperties(estimateid, multiPageId) {},
+    setAnnotationsVisibilityByTakeoffId(payload){}
   };
 
   const drawingCompareService: DrawingCompareService = <any>{
@@ -1308,6 +1309,76 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('setAnnotationsVisibilityByTakeoffId$', () => {
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
+      const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId1',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+        {
+          drawingId: 'drawingId2',
+          takeoffIds: ['takeoffId11', 'takeofId21'],
+        },
+      ];
+
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      const expectedTakeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId1',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+
+      const expectedPayload = {
+        takeOffIdsByDrawingIds: expectedTakeOffIdsByDrawingId,
+        isVisible: false,
+      };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        of(expectedTakeOffIdsByDrawingId)
+      );
+
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(expectedPayload) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch setAnnotationsVisibilityByTakeoffIdError action on failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByTakeoffId').and.returnValue(
+        throwError('error')
+      );
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId: 'drawingId',
+          takeoffIds: ['takeoffId1', 'takeofId2'],
+        },
+      ];
+      const payload = {
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffId(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByTakeoffId$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings');
+    });
+  });
+    
   describe('manualAlignDrawings$', () => {
     it('should dispatch manuallyAlignDrawingsSuccess action on manuallyAlignDrawings success', () => {
       const drawingCompareService = TestBed.inject(DrawingCompareService);

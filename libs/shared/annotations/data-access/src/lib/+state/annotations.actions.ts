@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -217,6 +217,20 @@ export const loadMultiPageRunPropertiesError = createAction(
   '[Annotations] Load MultiPageRun Annotation Properties Error'
 )
 
+export const setAnnotationsVisibilityByTakeoffId = createAction(
+  '[Annotations] Set Visibility By Takeoff Id ',
+  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdSuccess = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Success',
+  (payload: {takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByTakeoffIdError = createAction(
+  '[Annotations] Set Visibility By Takeoff Id Error'
+);
+  
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
@@ -282,6 +296,9 @@ const allAnnotationActions = union({
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
+  setAnnotationsVisibilityByTakeoffId, 
+  setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByTakeoffIdError,
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,
