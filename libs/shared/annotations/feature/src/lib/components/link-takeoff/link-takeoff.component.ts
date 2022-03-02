@@ -35,7 +35,7 @@ export class LinkTakeoffComponent {
     const nextTakeoff = { ...this.activeCanvasService.nextTakeoff };
     nextTakeoff.isLinkToEstimatingStep = true;
 
-    this.canvasManager.cancelRun(false);
+    this.canvasManager.cancelRun(true);
 
     // reset active tool
     Utilities.resetActiveTool();
