@@ -45,11 +45,11 @@ namespace hcui_e2e.Hooks
         if (!webDriverContext.IsWebDriverLoggedin(featureContext.FeatureInfo.Title, scenrioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
+
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenrioRegionIndustry);
           new LoginHelper(webDriverContext).LoginToSite(
           login.UserName,
-          login.Password,
-          login.UserAccountType);
+          login.Password);
 
           webDriverContext.SetDriverLoggedIn(featureContext.FeatureInfo.Title, scenrioRegionIndustry);
         }

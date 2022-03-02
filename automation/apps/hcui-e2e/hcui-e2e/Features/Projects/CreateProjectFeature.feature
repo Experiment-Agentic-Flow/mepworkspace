@@ -1,4 +1,4 @@
-@Projects 
+@Projects
 Feature: Create Project Feature
 
 Scenario: Create Project tests
@@ -10,11 +10,11 @@ Scenario: Create Project tests
 
 	Examples:
 		| regionIndustry |
-		#| CAElec         |
-    #| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
-		#| UKElec         |
-		#| UKMech         |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
 		| USElec         |
 		| USMech         |

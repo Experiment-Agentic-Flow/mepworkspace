@@ -1,4 +1,3 @@
-using MEP.automation.core.Steps.Logon;
 using MEP.automation.project.Pages;
 using Shouldly;
 using TechTalk.SpecFlow;
@@ -8,14 +7,12 @@ namespace hcui_e2e.Steps.Projects
   [Binding]
   public class CreateProjectPopUpFeatureSteps
   {
-    private WebDriverContext _webDriverContext;
-    private ProjectsPage _projectsPage;
+   private ProjectsPage _projectsPage;
     private CreateProjectPopUpPage _createProjectsPopUpPage;
 
-    public CreateProjectPopUpFeatureSteps(WebDriverContext webDriverContext, ProjectsPage projectsPage,
+    public CreateProjectPopUpFeatureSteps(ProjectsPage projectsPage,
       CreateProjectPopUpPage createProjectPopUpPage)
     {
-      _webDriverContext = webDriverContext;
       _projectsPage = projectsPage;
       _createProjectsPopUpPage = createProjectPopUpPage;
     }

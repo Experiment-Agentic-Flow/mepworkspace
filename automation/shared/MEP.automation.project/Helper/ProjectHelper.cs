@@ -1,4 +1,5 @@
 
+using MEP.automation.core.Helper;
 using MEP.automation.core.Steps.Logon;
 using MEP.automation.project.Pages;
 
@@ -13,7 +14,14 @@ namespace MEP.automation.project.Helper
       _webDriverContext = webDriverContext;
       }
 
-    public string GetUrl() => _webDriverContext.WebDriver.Url;
+    public string GetUrl()
+      {
+      WaitHelper waitHelper = new WaitHelper(_webDriverContext);
+
+      waitHelper.WaitUntilUrlContains("projects");
+      return _webDriverContext.WebDriver.Url;
+      }
+
     public void CreateProject(string ProjectName)
       {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverContext);

@@ -1,3 +1,4 @@
+using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Steps.Logon;
 using OpenQA.Selenium;
@@ -7,15 +8,23 @@ namespace MEP.automation.project.Pages
   {
   public class ProjectsPage : PageBase
     {
+    private WebDriverContext _webDriverContext;
     public ProjectsPage(WebDriverContext webDriverContext) : base(webDriverContext)
       {
+      _webDriverContext = webDriverContext;
       }
+    //Elements
     public IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
-
-    public Boolean IsUserProfileIconDisplayed => UserProfileIcon.Displayed;
-
     public IWebElement CreateProjectButton => WebDriver.FindElement(By.Id("createButton"));
-    public IWebElement DeleteProjectIcon => WebDriver.FindElement(By.Id(""));
-    public void ClickCreateProjectButton() => CreateProjectButton.Click();
+    //Methods
+    public Boolean IsUserProfileIconDisplayed => UserProfileIcon.Displayed;
+    public void ClickCreateProjectButton()
+      {
+      ActionsHelper actionsHelper = new ActionsHelper(_webDriverContext);
+      WaitHelper waitHelper = new WaitHelper(_webDriverContext);
+
+      waitHelper.WaitUntilUrlContains("projects");
+      actionsHelper.Click(CreateProjectButton);
+      }
     }
   }
