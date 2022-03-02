@@ -44,6 +44,7 @@ export class FabricExtensionsObject {
           'systemId',
           'styleId',
           'circleStyle',
+          'symbolPointId',
           'takeoffId',
           'userId',
           'userName',

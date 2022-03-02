@@ -1,0 +1,52 @@
+import { Injectable } from '@angular/core';
+import {SymbolPointsFacade} from '@hcworkspace/shared/symbol-points/data-access';
+import { CanvasRenderer } from './canvas-renderer';
+import { SvgRenderer } from './svg-renderer';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SymbolPointRenderer {
+  private ctx: CanvasRenderingContext2D;
+  symbolPoints: any;
+
+  constructor(private canvasRenderer: CanvasRenderer,  private svgRenderer: SvgRenderer,
+              private symbolPointsFacade: SymbolPointsFacade
+  ){
+    symbolPointsFacade.allSymbolPoints$.subscribe(x => this.symbolPoints = x);
+  }
+
+  setCanvasContext = (canvasContext: CanvasRenderingContext2D) => this.ctx = canvasContext;
+
+  render(symbolPointId, size, fill, stroke, cacheMissCallback){
+    try {
+      if (!symbolPointId) {
+        throw 'Invalid symbol point id.';
+      }
+
+      const symbolPoint = this.symbolPoints.find(x => x.id === symbolPointId);
+      if (!symbolPoint) {
+        throw `Symbol id ${symbolPointId} is not cached.`;
+      }
+
+      // Render transparent circle to ensure clickable area.
+      if (this.ctx) {
+        this.canvasRenderer.setCanvasContext(this.ctx);
+        this.canvasRenderer.renderTransparentCircle(size / 2);
+      }
+
+      if (symbolPoint.fileType === 'svg') {
+        this.svgRenderer.setCanvasContext(this.ctx);
+        this.svgRenderer.renderFromCacheByUrl(symbolPoint.url, size, fill, stroke.color, cacheMissCallback);
+      } else {
+        throw `"${JSON.stringify(symbolPoint.fileType)}" is not a known symbol point file type.`;
+      }
+    } catch (err) {
+      //console.silentReject(`Failed to render symbol point: "${err}"`);
+      if (this.ctx) {
+        this.canvasRenderer.setCanvasContext(this.ctx);
+        this.canvasRenderer.renderCircle(size / 2, fill, stroke);
+      }
+    }
+  }
+}
