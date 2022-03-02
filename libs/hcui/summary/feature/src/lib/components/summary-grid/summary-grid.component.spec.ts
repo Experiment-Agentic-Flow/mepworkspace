@@ -1754,7 +1754,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send to procurement button if any rows are selected from the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(true);
     });
@@ -1762,7 +1762,7 @@ describe('SummaryGridComponent', () => {
     it('should not disable send to procurement button if no rows are selected in the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(false);
     });
