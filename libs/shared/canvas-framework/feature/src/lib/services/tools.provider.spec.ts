@@ -91,4 +91,40 @@ describe('ToolsProvider', () => {
       expect(crosshairTool.command).toEqual(COMMAND.toggleCrosshair);
     });
   });
+
+  describe('copy', () => {
+    it('should define COMMAND.copy', () => {
+      const canvasCommand = toolsProvider.copy;
+      expect(canvasCommand.command).toEqual(COMMAND.copy);
+    });
+  });
+
+  describe('paste', () => {
+    it('should define COMMAND.paste', () => {
+      const canvasCommand = toolsProvider.paste;
+      expect(canvasCommand.command).toEqual(COMMAND.paste);
+    });
+  });
+
+  describe('undo', () => {
+    it('should define COMMANDundo', () => {
+      const canvasCommand = toolsProvider.undo;
+      expect(canvasCommand.command).toEqual(COMMAND.undo);
+    });
+  });
+
+  describe('disconnect', () => {
+    it('should define COMMAND.disconnect', () => {
+      const canvasCommand = toolsProvider.disconnect;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleDisconnect);
+    });
+  });
+
+  describe('uncount', () => {
+    it('should define COMMAND.uncount', () => {
+      const canvasCommand = toolsProvider.uncount;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleUncounted);
+    });
+  });
+
 });

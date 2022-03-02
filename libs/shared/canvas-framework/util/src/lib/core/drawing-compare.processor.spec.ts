@@ -108,6 +108,39 @@ describe('DrawingCompareProcessor', () => {
       expect(resultImage.selectable).toBe(false);
       expect(resultImage.name).toBe('revised');
     });
+
+    it('should fetch images and apply image settings, but not apply transform values to the revised image if transformValues are null', async () => {
+      const imageConfig = <any>{
+        url: 'blah://location/of/image2.svg',
+        color: '#012394',
+        transformValues: null,
+        options: {
+          name: 'revised',
+        },
+      };
+      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
+      const setSrcSpy = spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+        (src: any, callback: any, options: any) => {
+          callback();
+          return;
+        }
+      );
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+
+      const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
+
+      expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
+      expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
+      expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
+
+      expect(transformSpy).not.toHaveBeenCalled();
+      ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
+        expect(resultImage[attr]).toBe(true);
+      });
+      expect(resultImage.hasControls).toBe(false);
+      expect(resultImage.selectable).toBe(false);
+      expect(resultImage.name).toBe('revised');
+    });
   });
 
   describe('applyColorToImage()', () => {

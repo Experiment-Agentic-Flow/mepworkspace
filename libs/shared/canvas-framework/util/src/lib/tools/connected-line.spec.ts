@@ -302,6 +302,7 @@ describe('ConnectedLineTool', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
         Config.showSegmentLength = true;
+        ActiveCanvas.isIsoMode = false;
       });
 
       it('should build circle and line as takeoff', () => {
@@ -676,6 +677,7 @@ describe('ConnectedLineTool', () => {
           opacity: 1,
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
+          isIsometric: false
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -703,6 +705,7 @@ describe('ConnectedLineTool', () => {
           elevation: 0,
           opacity: mockRunInfo.opacity,
           multiPageId: mockRunInfo.multiPageId,
+          isIsometric: false
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -871,9 +874,7 @@ describe('ConnectedLineTool', () => {
 
   describe('onKeyDown', () => {
     beforeEach(() => {
-      spyOn(connectedLineTool, 'cancelRun');
       spyOn(connectedLineTool, 'endRun');
-      spyOn(connectedLineTool, 'undoInRun');
     });
 
     it('should end run if key is Enter', () => {
@@ -894,25 +895,9 @@ describe('ConnectedLineTool', () => {
 
     it('should do nothing for other keys', () => {
       connectedLineTool.onKeyDown({ which: 'unknown' });
-      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
       expect(connectedLineTool.endRun).not.toHaveBeenCalled();
     });
 
-    it('should cancel run if key is Escape', () => {
-      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-      expect(connectedLineTool.cancelRun).toHaveBeenCalledWith(false);
-      expect(connectedLineTool.undoInRun).not.toHaveBeenCalled();
-    });
-
-    it('should undo run if key is Escape and are annotations in progress', () => {
-      const event = new MouseEvent('test');
-      connectedLineTool.onMouseUp({ e: event });
-      connectedLineTool.onMouseUp({ e: event });
-      connectedLineTool.onKeyDown({ which: Constants.KEY_CODES.Escape });
-
-      expect(connectedLineTool.undoInRun).toHaveBeenCalled();
-      expect(connectedLineTool.cancelRun).not.toHaveBeenCalled();
-    });
 
     it('should set the line in progress as disconected if DisconnectUtils.isDisconnectActive = true', () => {
       const event = new MouseEvent('test');
