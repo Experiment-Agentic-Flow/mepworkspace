@@ -7,7 +7,7 @@ import { CanvasRenderer } from './canvas-renderer';
 import { SvgRenderer } from './svg-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 
-fdescribe('Symbol Point Renderer', () => {
+describe('Symbol Point Renderer', () => {
   let spyResults, spies;
   const canvasRendererStub = {
     options: null,
