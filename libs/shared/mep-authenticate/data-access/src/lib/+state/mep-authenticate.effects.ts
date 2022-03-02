@@ -18,13 +18,13 @@ import {
   SessionAcquired,
   Login,
   Authorize,
+  UpdateAccessToken,
   LoginIsValid,
   SetToken,
   TokenRefreshSuccess,
   TokenRefreshFailed,
   AuthenticatedLogin,
 } from './mep-authenticate.actions';
-import { SessionToken } from '../models/session-token.model';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +38,6 @@ export class MepAuthenticateEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
-  
   authLogout$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT),
     switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
@@ -47,7 +46,6 @@ export class MepAuthenticateEffects {
     mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   ));
 
-  
   getSession$ = createEffect(() => this.dataPersistence.pessimisticUpdate(MepAuthenticateActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
       return this.mepCredentialService.isSessionValid().pipe(
@@ -61,7 +59,6 @@ export class MepAuthenticateEffects {
     },
   }));
 
-  
   authorize$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Authorize),
     map((action: Authorize) => action.accessToken),
@@ -76,7 +73,23 @@ export class MepAuthenticateEffects {
     })
   ));
 
-  
+  updateAccessToken$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.UpdateAccessToken),
+      map((action: UpdateAccessToken) => action.accessToken),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([accessToken, expiredToken]) => {
+        return this.mepCredentialService.getSession(accessToken).pipe(
+          filter((sessionResponse) => Boolean(sessionResponse)),
+          map((sessionResponse) => {
+            const refreshedToken = this.tokenParser.buildSessionToken(sessionResponse);
+            return new TokenRefreshSuccess({ refreshedToken, expiredToken });
+          })
+        );
+      })
+    )
+  );
+
   login$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Login),
     map((action: Login) => [action.code, action.productId]),
@@ -93,7 +106,6 @@ export class MepAuthenticateEffects {
     })
   ));
 
-  
   automaticTokenRefresh$ = createEffect(() => this.actions$.pipe(
     ofType(
       MepAuthenticateActionTypes.SetToken,

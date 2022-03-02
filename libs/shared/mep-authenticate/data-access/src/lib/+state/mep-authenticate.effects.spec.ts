@@ -15,6 +15,7 @@ import {
   LoginIsValid,
   GetSessionError,
   Authorize,
+  UpdateAccessToken,
   TokenRefreshFailed,
   TokenRefreshSuccess,
 } from './mep-authenticate.actions';
@@ -169,6 +170,48 @@ describe('MepAuthenticateEffects', () => {
       const subject = TestBed.inject(MepAuthenticateEffects);
 
       expect(subject.authorize$).toBeObservable(cold('-'));
+      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(tokenParserService.buildSessionToken).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('authorize$ (Authorize action)', () => {
+    it('should dispatch TokenRefreshSuccess if session response is truthy', () => {
+      const expiredToken ={
+        accessToken: 'old-access-token',
+      } as SessionToken;
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(expiredToken);
+
+      const accessToken = 'test-access-token';
+      const sessionResponse = { accessToken } as SessionResponse;
+
+      const credServiceStub = TestBed.inject(MepCredentialService);
+      spyOn(credServiceStub, 'getSession').and.returnValue(of(sessionResponse));
+
+      const refreshedToken = { accessToken, name: 'Jane Doe' } as SessionToken;
+      (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => refreshedToken);
+
+      actions$ = hot('a', { a: new UpdateAccessToken(accessToken) });
+
+      const subject = TestBed.inject(MepAuthenticateEffects);
+
+      expect(subject.updateAccessToken$).toBeObservable(hot('a', { a: new TokenRefreshSuccess({ refreshedToken, expiredToken }) }));
+      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(tokenParserService.buildSessionToken).toHaveBeenCalledWith(sessionResponse);
+    });
+
+    it('should NOT dispatch anything if session response is falsy', () => {
+      const accessToken = 'test-access-token';
+
+      const credServiceStub = TestBed.inject(MepCredentialService);
+      spyOn(credServiceStub, 'getSession').and.returnValue(of(null));
+
+      actions$ = hot('a', { a: new UpdateAccessToken(accessToken) });
+
+      const subject = TestBed.inject(MepAuthenticateEffects);
+
+      expect(subject.updateAccessToken$).toBeObservable(cold('-'));
       expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
       expect(tokenParserService.buildSessionToken).not.toHaveBeenCalled();
     });
