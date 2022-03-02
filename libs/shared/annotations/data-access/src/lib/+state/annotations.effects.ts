@@ -14,7 +14,7 @@ import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
-import { ActionType, AnnotationGroup, MultiPageRunProperties } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -482,6 +482,28 @@ export class AnnotationsEffects {
           );
         })
       );
+    })
+  ));
+
+  setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
+    concatMap((action) => {      
+      const isVisible = action.isVisible;      
+      return this.annotationsService
+        .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
+        .pipe(
+          map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
+              takeOffIdsByDrawingIds,
+              isVisible
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings'));
+            return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
     })
   ));
 

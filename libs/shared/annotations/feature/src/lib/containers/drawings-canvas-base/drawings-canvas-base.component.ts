@@ -193,6 +193,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible'
   };
 
+  get hasVisibleAnnotations(): boolean {
+    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;;
+  }
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -513,6 +517,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
+   
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -1290,19 +1295,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const newStateUsers = {};
       const newStateLayers = {};
       this.annotationGroups.forEach((group) => {
-        // if unknown user, i18n value for name will be set in filter panel component
-        const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-        const seenUser = foundUsers.some((user) => user.id === tempUser.id);
-        if (!seenUser) {
-          foundUsers.push(tempUser);
-          newStateUsers[tempUser.id] = true;
-        }
+        if (group.annotations.some((annotation) => annotation.hidden !== true)) {
+          // if unknown user, i18n value for name will be set in filter panel component
+          const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
+          const seenUser = foundUsers.some((user) => user.id === tempUser.id);
+          if (!seenUser) {
+            foundUsers.push(tempUser);
+            newStateUsers[tempUser.id] = true;
+          }
 
-        const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
-        const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
-        if (!seenLayer && tempLayer && this.layers) {
-          foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
-          newStateLayers[tempLayer] = true;
+          const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
+          const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
+          if (!seenLayer && tempLayer && this.layers) {
+            foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
+            newStateLayers[tempLayer] = true;
+          }
         }
       });
       this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
@@ -1318,7 +1325,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const usersFiltered = Object.values(state.users).some((val) => !val);
     const layersFiltered = Object.values(state.layers).some((val) => !val);
     const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
-    if (this.annotationGroups?.length > 0) {
+    if (this.hasVisibleAnnotations) {
       return usersFiltered || layersFiltered || othersFiltered;
     }
     return false;
