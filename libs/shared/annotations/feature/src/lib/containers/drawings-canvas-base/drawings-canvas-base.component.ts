@@ -1013,6 +1013,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     line.rawShape = JSON.stringify(shape);
 
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
+    partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
 
     setTimeout(() => {
