@@ -71,6 +71,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { DisconnectUtils } from './core/utilities.disconnect';
+import { UncountUtils } from './core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -78,7 +80,10 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
-    
+
+  private pasteInProgress = false;
+  private copyInProgress = false;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -98,7 +103,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     fabricExtensionsService.initialize();
 
@@ -326,13 +331,9 @@ export class CanvasManager {
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
+
     ActiveCanvas.canvasLock = options.canvasLock;
-
     ActiveCanvas.detached = options.detached;
-
-    //show edit dialog when annotation is selected
-    Config.allowCanvasEdits = options.allowCanvasEdits;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
@@ -373,7 +374,7 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    
+
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -381,6 +382,7 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
 
@@ -389,6 +391,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.resetInitializedCanvasManager();
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();
@@ -601,13 +605,16 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  resetManualAlignment() {
+  resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+    //Remove any existing images or annotations before loading the drawing compare images
+    this.resetDrawingCompare();
+
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
       drawings,
       transformValues
@@ -640,7 +647,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -786,6 +793,10 @@ export class CanvasManager {
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
+    
+    if (command.command === COMMAND.drawAnnotation) {
+      this.clearSelection();
+    }
 
     this.setNextTakeoffOnTool(tool);
 
@@ -1334,7 +1345,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => {},
+          cancelCallback: () => { },
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1643,7 +1654,7 @@ export class CanvasManager {
   toggleCrosshair(showCrosshair: boolean) {
     this.activeCanvasService.toggleCrosshair(showCrosshair);
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1751,7 +1762,6 @@ export class CanvasManager {
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
@@ -2020,5 +2030,53 @@ export class CanvasManager {
 
   toggleDebugTools() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+  }
+
+  public copy() {
+    if (this.copyInProgress) {
+      return;
+    }
+
+    this.copyInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.copyInProgress = false;
+    }, 500);
+  }
+
+  public paste() {
+    if (this.pasteInProgress) {
+      return;
+    }
+
+    this.pasteInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.pasteInProgress = false;
+    }, 500);
+  }
+
+  public undo() {
+    this.undoInRun();
+  }
+
+  toggleDisconnect() {
+    DisconnectUtils.isDisconnectIsActive = true;
+  }
+
+  toggleUncounted() {
+    UncountUtils.isUncountedIsActive = true;
   }
 }

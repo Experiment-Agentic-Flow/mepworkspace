@@ -8,7 +8,7 @@ import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { AbstractControl,FormGroup, FormControl } from '@angular/forms';
+import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 
@@ -101,24 +101,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowPrepared = this.onRowPrepared;
-    this.gridOptions.filterRow = {
-      visible: true,
-      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
-      operationDescriptions: {
-        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
-        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
-        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
-        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
-        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
-        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
-        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
-        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
-        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
-        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
-        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
-      },
-      showAllText: '(' + this.translocoService.translate('allText') + ')',
-    };
+    this.gridOptions.filterRow.visible = true;
   }
 
   updateDataSource() {

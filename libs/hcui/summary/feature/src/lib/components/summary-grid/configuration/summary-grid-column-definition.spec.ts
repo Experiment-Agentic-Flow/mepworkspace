@@ -15,6 +15,7 @@ describe('SummaryGridColumnDefinition', () => {
     const stateServiceStub = {
       currencySymbol$: EMPTY,
       estimateWbsTrees$: of(),
+      isSplitPriceLabourUnitEnabled$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -235,6 +236,32 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'priceUnit',
+        expected: {
+          dataField: 'priceQuantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'summaryPricePerUnitTemplate',
+            component: SummaryPricePerUnitCellTemplateComponent,
+          },
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'laborUnit',
+        expected: {
+          dataField: 'laborQuantity',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'summaryPricePerUnitTemplate',
+            component: SummaryPricePerUnitCellTemplateComponent,
+          },
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
         propertyName: 'priceTotal',
         expected: {
           dataField: 'priceTotal',
@@ -366,6 +393,28 @@ describe('SummaryGridColumnDefinition', () => {
 
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+    });
+
+    it('should show priceUnit and laborUnit and hide priceLaborUnit when split price and labor unit feature flag exists', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.priceUnit.visible).toBeTruthy();
+      expect(definitions.laborUnit.visible).toBeTruthy();
+      expect(definitions.priceLaborUnit.visible).toBeFalsy();
+    });
+
+    it('should show priceLaborUnit and hide priceUnit and laborUnit when split price and labor unit feature flag does not exist', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      const definitions = TestBed.inject(SummaryGridColumnDefinition);
+
+      expect(definitions.priceUnit.visible).toBeFalsy();
+      expect(definitions.laborUnit.visible).toBeFalsy();
+      expect(definitions.priceLaborUnit.visible).toBeTruthy();
     });
   });
 

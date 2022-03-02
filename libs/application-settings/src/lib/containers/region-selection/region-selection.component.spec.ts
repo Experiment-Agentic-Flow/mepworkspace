@@ -48,11 +48,9 @@ describe('RegionSelectionComponent', () => {
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+      customerId$: of('testId123'),
       isIndustryRequired$: of(true),
-      license$: of({
-        productSku: '' // Empty productSku should not restrict the region options at all
-      }),
+      productSku$: of(''), // Empty productSku should not restrict the region options at all
       appUserRoutePath$: of()
     };
 
@@ -209,7 +207,7 @@ describe('RegionSelectionComponent', () => {
 
     it('goToHome() should navigate to /projects when appUserRoutePath has projects', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.appUserRoutePath$ = of('projects');  
+      stateService.appUserRoutePath$ = of('projects');
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -222,7 +220,7 @@ describe('RegionSelectionComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
-  
+
     it('goToHome() should navigate to /estimates when appUserRoutePath has estimates', () => {
       const stateService = TestBed.inject(AppSettingsStateService);
       stateService.appUserRoutePath$ = of('estimates');
@@ -230,12 +228,12 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-  
+
       component.goToHome();
-  
+
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
 
@@ -289,9 +287,7 @@ describe('RegionSelectionComponent', () => {
   describe('Region options', () => {
     it('should not be restricted when SKU does not match any property in skuRegionMappings', () => {
       const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.license$ = of(<any>{
-        productSku: 'TEST-SKU'
-      });
+      appSettingsStateService.productSku$ = of('TEST-SKU');
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -306,9 +302,7 @@ describe('RegionSelectionComponent', () => {
       .cases(['SUB-TRUEST-12M', 'SOF-TRUEST-TRIAL', 'SUB-TRIMMET-BR-12M', 'SOF-TRIMMET-BR-TRIAL'])
       .it('should restrict options for sku', (currentSku) => {
         const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
-        appSettingsStateService.license$ = of(<any>{
-          productSku: currentSku,
-        });
+        appSettingsStateService.productSku$ = of(currentSku);
 
         const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(
           ApplicationSettingsConfigService
