@@ -76,8 +76,9 @@ export class FooterComponent implements OnInit {
             this.userPreferences.tableId,
           ]);
 
-          if (requestResponse === null) {
+          if (requestResponse.result === null) {
             console.log('Distribute hangers has failed');
+            this.store.dispatch(HangersStatusActions.PollDistributionCanceledNoWarnings());
             return;
           }
       
