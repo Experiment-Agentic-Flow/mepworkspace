@@ -217,6 +217,24 @@ export const loadMultiPageRunPropertiesError = createAction(
   '[Annotations] Load MultiPageRun Annotation Properties Error'
 )
 
+export const manuallyAlignDrawings = createAction(
+  '[Annotations] Manual Align Drawings',
+  (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
+);
+
+export const manuallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Manual Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix})
+);
+
+export const manuallyAlignDrawingsError = createAction(
+  '[Annotations] Manual Align Drawings Error'
+)
+
+export const resetDrawingCompareMatrix = createAction(
+  '[Annotations] Reset Drawing Compare Matrix'
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -263,7 +281,11 @@ const allAnnotationActions = union({
   annotationAdderElevationValueChanged,
   loadMultiPageRunProperties,
   loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError
+  loadMultiPageRunPropertiesError,
+  manuallyAlignDrawings,
+  manuallyAlignDrawingsSuccess,
+  manuallyAlignDrawingsError,
+  resetDrawingCompareMatrix
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

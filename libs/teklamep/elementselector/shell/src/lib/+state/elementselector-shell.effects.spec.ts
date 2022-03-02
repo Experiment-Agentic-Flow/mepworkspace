@@ -20,7 +20,6 @@ import {
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
-import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
@@ -155,12 +154,9 @@ describe('ElementSelectorEffects', () => {
         ElementSelectorEffects,
         UtilsService,
         FiltersService,
+        ContentService,
         provideMockStore({ initialState }),
         provideMockActions(() => actions$),
-        {
-          provide: 'msdsApiUrl',
-          useValue: '',
-        },
         {
           provide: 'topazV3ApiUrl',
           useValue: '',
@@ -262,7 +258,7 @@ describe('ElementSelectorEffects', () => {
         actions$ = hot('-a', {
           a: action,
         });
-        const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
+        const service = TestBed.inject(ContentService);
 
         spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
           cold('b|', { b: getManufacturersAndProductLinesResult })
@@ -280,7 +276,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.changeFitting({ newFitting: 'test' }),
     });
 
-    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
+    const service = TestBed.inject(ContentService);
 
     spyOn(service, 'getManufacturersAndProductLines').and.returnValue(cold('#', {}, error));
 
@@ -408,15 +404,7 @@ describe('ElementSelectorEffects', () => {
   });
 
   using
-    .cases(
-      [null, 'Tee'],
-      [
-        UserConfig.UseTopazV3
-          ? { product: { class: 'Elbow', type: '-' } }
-          : { attributeSets: { item: { data: { category: 'BEND' } } } },
-        'bend',
-      ]
-    )
+    .cases([null, 'Tee'], [{ product: { class: 'Elbow', type: '-' } }, 'bend'])
     .it('loadFittings$', (editComponent, expectedNewFitting) => {
       actions$ = hot('-a', {
         a: actions.initializeFilters({ editComponent }),
@@ -485,7 +473,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.loadToBeEditedComponent({ id: 'test' }),
     });
 
-    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
+    const service = TestBed.inject(ContentService);
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 
@@ -511,12 +499,11 @@ describe('ElementSelectorEffects', () => {
         }),
       });
 
-      const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService) : TestBed.inject(DataAccessMsdsService);
+      const service = TestBed.inject(ContentService);
       const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
-      spyOn(utilService, 'getValidEditComponentTopazV3').and.returnValue(of(product));
-      
+
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.loadToBeEditedComponentSuccess({
@@ -533,11 +520,10 @@ describe('ElementSelectorEffects', () => {
       }),
     });
 
-    const service = UserConfig.UseTopazV3 ? TestBed.inject(ContentService): TestBed.inject(DataAccessMsdsService);
+    const service = TestBed.inject(ContentService);
     const utilService = TestBed.inject(UtilsService);
     spyOn(service, 'getProductById').and.returnValue(of(product));
     spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
-    spyOn(utilService, 'getValidEditComponentTopazV3').and.returnValue(of(product));
 
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-a', {
