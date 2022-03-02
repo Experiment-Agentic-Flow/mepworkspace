@@ -7,7 +7,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import * as _ from 'lodash';
 import {
@@ -56,7 +56,7 @@ export class AssembliesContentProvider implements ContentProvider {
       ).pipe(
         switchMap((assembly) => {
           if(assembly[0]) {
-            return of(_.cloneDeep(assembly));
+            return of(_.cloneDeep(assembly[0]));
           } else if(assembly[1]) {
             return of(_.cloneDeep(assembly[1]))
           }
@@ -65,20 +65,39 @@ export class AssembliesContentProvider implements ContentProvider {
         ),
         map((assembly) => {
           const item: ContentItem = {
-            //assemblyType optional;
+            assemblyType: assembly.assemblyType,
             itemId: assembly.assemblyId,
             itemDescription: assembly.name,
             catalogNumber: undefined,
             children: this.mapAssemblyComponentToContentItem(assembly.components),
             laborHours: undefined,
             manufacturerName: undefined,
-            measureType: ItemMeasureType.Count, //it has to be changed right?
+            measureType: undefined,
             priceLaborUnit: 0,
             priceLaborUnitMeasure: '',
             size: undefined,
             unitPrice: undefined,
             catalog: Catalog.Assemblies,
           };
+
+          switch(assembly.assemblyType) {
+            case undefined:
+            case null:
+            case AssemblyType.Count:
+              {
+                item.measureType = ItemMeasureType.Count
+                break;
+              }
+            case AssemblyType.Length:
+              {
+                item.measureType = ItemMeasureType.Length
+                break;
+              }
+            default: {
+              break;
+            }
+          }
+
           return item;
         })
       );
@@ -102,7 +121,7 @@ export class AssembliesContentProvider implements ContentProvider {
           unitPrice: component.traser?.column3Price || 0,
           laborHours: component.accubid?.labor || 0,
           catalog: Catalog.Assemblies,
-          frequency: component.frequency
+          assemblyItemFrequency: component.frequency
         }
     );
     return mappedItems;

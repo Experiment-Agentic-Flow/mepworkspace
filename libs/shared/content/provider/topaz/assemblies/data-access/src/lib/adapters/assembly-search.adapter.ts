@@ -1,4 +1,3 @@
-import { withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import {
@@ -31,7 +30,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
 
-    if(this.isLengthCountAssembliesEnabled) {
+    if(this.isLengthCountAssembliesEnabled && pagedSearchParams.searchTerm.toLowerCase() === "mocked") {
       const assemblySearchResults: PagedSearchResults = {
         totalCount: 0,
         data: [],
@@ -40,7 +39,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
       const mockedAssembliesSerialized = JSON.stringify(mockedAssemblies);
       const mockedAssembliesDeserialized: LengthCountAssemblyDetail[] = [];
       Object.assign(mockedAssembliesDeserialized, JSON.parse(mockedAssembliesSerialized));
-      assemblySearchResults.totalCount = assemblySearchResults.totalCount + mockedAssembliesDeserialized.length;
+      assemblySearchResults.totalCount = mockedAssembliesDeserialized.length;
       const resultsToBeMerged = mockedAssembliesDeserialized.map((assembly) => ({ ...assembly, id: assembly.assemblyId }));
       assemblySearchResults.data = assemblySearchResults.data.concat(resultsToBeMerged);
 

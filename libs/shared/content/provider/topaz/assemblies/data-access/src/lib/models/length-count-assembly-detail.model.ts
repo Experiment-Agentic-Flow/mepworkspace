@@ -1,4 +1,4 @@
-import { LengthCountAssemblyComponent } from "./length-count-assembly-component";
+import { LengthCountAssemblyComponent } from "./length-count-assembly-component.model";
 
 export interface LengthCountAssemblyDetail {
   assemblyId: string;

@@ -1,12 +1,13 @@
 import { ItemMeasureType } from '../content/item-measure-type.enum';
 import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
-import { Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Origin } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
   attachments?: number;
   annotationGroupId?: string;
   annotationId?: string;
+  annotationType?: AssemblyType;
   isAutomaticFitting?: boolean;
   catalog: Catalog;
   catalogNumber?: string;
@@ -15,7 +16,7 @@ export interface EstimateLineItem {
   drawingId?: string;
   drawingName?: string;
   estimateId: string;
-  frequency?: number,
+  assemblyItemFrequency?: number,
   id: string;
   isAssembly: boolean;
   itemDescription: string;
