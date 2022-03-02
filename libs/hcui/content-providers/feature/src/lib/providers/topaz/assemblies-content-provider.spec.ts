@@ -114,7 +114,7 @@ describe('AssembliesContentProvider', () => {
       { assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: undefined },
       { assemblyType: 'default', expectedMeasureType: undefined },
     ].forEach((testCase: any) => {
-    fit('should lookup the details of the selected assembly from cachedLengthCountSearchResults if available and not available into cachedSearchResults', () => {
+    it('should lookup the details of the selected assembly from cachedLengthCountSearchResults if available and not available into cachedSearchResults', () => {
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
         assemblyType: testCase.assemblyType,
