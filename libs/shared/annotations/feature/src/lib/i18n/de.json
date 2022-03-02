@@ -23,7 +23,8 @@
   },
   "linkTakeoff": {
     "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]"
+    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
+    "linkToEstimating": "[Link to Estimating]"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
