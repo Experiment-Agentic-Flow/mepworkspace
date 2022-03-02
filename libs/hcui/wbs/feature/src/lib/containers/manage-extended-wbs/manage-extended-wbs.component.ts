@@ -263,9 +263,9 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     if (rowData.isValid) {
       this.newWbsTagNode = <WbsNode>{
         id: rowData.key,
-        forestId: rowData.oldData.forestId,
+        forestId: rowData.newData.forestId,
         nodeName: rowData.newData.nodeName,
-        treeId: rowData.oldData.treeId,
+        treeId: rowData.newData.treeId,
       };
 
       return true;

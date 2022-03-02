@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
+import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
@@ -15,6 +16,7 @@ describe('FabricExtensionsService', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
   let fabricExtensionsService: FabricExtensionsService;
+  let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
@@ -25,6 +27,9 @@ describe('FabricExtensionsService', () => {
 
     fabricExtensionsCircleStyled = MockService(FabricExtensionsCircleStyled);
     spyOnAllFunctions(fabricExtensionsCircleStyled);
+
+    fabricExtensionsAnnotationOutline = MockService(FabricExtensionsAnnotationOutline);
+    spyOnAllFunctions(fabricExtensionsAnnotationOutline);
 
     spyOn(FabricExtensionsAmorphousVertex, 'initialize');
     spyOn(FabricExtensionsObject, 'initialize');
@@ -37,6 +42,7 @@ describe('FabricExtensionsService', () => {
         { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
         { provide: FabricExtensionsAnnotationCanvas, useValue: fabricExtensionsAnnotationCanvas },
         { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
+        { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
       ],
     }).inject(FabricExtensionsService);
   });
@@ -80,6 +86,11 @@ describe('FabricExtensionsService', () => {
     it('should initialize FabricExtensionsStickyNote', () => {
       fabricExtensionsService.initialize();
       expect(FabricExtensionsStickyNote.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsAnnotationOutline', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsAnnotationOutline.initializeExtension).toHaveBeenCalledWith();
     });
   });
 });

@@ -660,54 +660,78 @@ describe('Utilities', () => {
   });
 
   describe('showAnnotations()', () => {
-    it('should show annotations on canvas', () => {
-      const annotations = [
-        {
-          decorations: [],
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
-        },
-        {
-          decorations: [],
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
-        },
-      ];
+    [null, undefined, false].forEach((value) => {
+      it('should show annotations on canvas for not hidden annoations', () => {
+        const annotations = [
+          {
+            decorations: [],
+            hidden: true,
+            set: jasmine.createSpy('annotation.set'),
+            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          },
+          {
+            decorations: [],
+            hidden: value,
+            set: jasmine.createSpy('annotation.set'),
+            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          },
+        ];
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
-      Utilities.showAnnotations();
+        Utilities.showAnnotations();
 
-      annotations.forEach(annotation=>{
-        expect(annotation.set).toHaveBeenCalledWith({ visible: true, hidden: false });
-        expect(annotation.showDecorations).toHaveBeenCalledWith(true);
-      })
+        const hiddenAnnotations = annotations.filter((annotation) => annotation.hidden === true);
+        const notHiddenAnnotations = annotations.filter((annotation) => annotation.hidden !== true);
 
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        notHiddenAnnotations.forEach((annotation) => {
+          expect(annotation.set).toHaveBeenCalledWith({ visible: true });
+          expect(annotation.showDecorations).toHaveBeenCalledWith(true);
+        });
+
+        hiddenAnnotations.forEach((annotation) => {
+          expect(annotation.set).not.toHaveBeenCalled();
+          expect(annotation.showDecorations).not.toHaveBeenCalled();
+        });
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
     });
 
-    it('should show annotations on canvas without decorations if it are not set', () => {
-      const annotations = [
-        {
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
-        },
-        {
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
-        },
-      ];
+    [null, undefined, false].forEach((value) => {
+      it('should show not hidden annotations on canvas without decorations if it are not set', () => {
+        const annotations = [
+          {
+            hidden: true,
+            set: jasmine.createSpy('annotation.set'),
+            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          },
+          {
+            hidden: value,
+            set: jasmine.createSpy('annotation.set'),
+            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          },
+        ];
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
-      Utilities.showAnnotations();
+        Utilities.showAnnotations();
 
-      annotations.forEach(annotation=>{
-        expect(annotation.set).toHaveBeenCalledWith({ visible: true, hidden: false });
-        expect(annotation.showDecorations).not.toHaveBeenCalled();
-      })
+        const hiddenAnnotations = annotations.filter((annotation) => annotation.hidden === true);
+        const notHiddenAnnotations = annotations.filter((annotation) => annotation.hidden !== true);
 
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        notHiddenAnnotations.forEach((annotation) => {
+          expect(annotation.set).toHaveBeenCalledWith({ visible: true });
+          expect(annotation.showDecorations).not.toHaveBeenCalled();
+        });
+
+        hiddenAnnotations.forEach((annotation) => {
+          expect(annotation.set).not.toHaveBeenCalled();
+          expect(annotation.showDecorations).not.toHaveBeenCalled();
+        });
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
     });
   });
 
@@ -735,7 +759,7 @@ describe('Utilities', () => {
 
       annotations.forEach((annotation) => {
         if (annotation.groupType !== exceptGroupType) {
-          expect(annotation.set).toHaveBeenCalledWith({ visible: false, hidden: true });
+          expect(annotation.set).toHaveBeenCalledWith({ visible: false });
           expect(annotation.showDecorations).toHaveBeenCalledWith(false);
         } else {
           expect(annotation.set).not.toHaveBeenCalled();
@@ -765,7 +789,7 @@ describe('Utilities', () => {
       utilities.hideAnnotations([]);
 
       annotations.forEach((annotation) => {
-        expect(annotation.set).toHaveBeenCalledWith({ visible: false, hidden: true });
+        expect(annotation.set).toHaveBeenCalledWith({ visible: false });
         expect(annotation.showDecorations).not.toHaveBeenCalled();
       });
 

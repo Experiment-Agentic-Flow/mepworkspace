@@ -440,30 +440,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     };
   }
 
-  private setupFilterRow() {
-    return {
-      visible: true,
-      resetOperationText: this.translocoService.translate('newSummary.grid.options.reset'),
-      operationDescriptions: {
-        between: this.translocoService.translate('newSummary.grid.options.between'),
-        contains: this.translocoService.translate('newSummary.grid.options.contains'),
-        endsWith: this.translocoService.translate('newSummary.grid.options.endsWith'),
-        equal: this.translocoService.translate('newSummary.grid.options.equals'),
-        greaterThan: this.translocoService.translate('newSummary.grid.options.greaterThan'),
-        greaterThanOrEqual: this.translocoService.translate('newSummary.grid.options.greaterThanOrEqual'),
-        lessThan: this.translocoService.translate('newSummary.grid.options.lessThan'),
-        lessThanOrEqual: this.translocoService.translate('newSummary.grid.options.lessThanOrEqual'),
-        notContains: this.translocoService.translate('newSummary.grid.options.notContains'),
-        notEqual: this.translocoService.translate('newSummary.grid.options.notEquals'),
-        startsWith: this.translocoService.translate('newSummary.grid.options.startsWith'),
-      },
-    };
-  }
-
   private setupGridOptions() {
     // config
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.filterRow = this.setupFilterRow();
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
