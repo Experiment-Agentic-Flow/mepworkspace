@@ -52,6 +52,7 @@ describe('NotificationsHandler', () => {
     layersFacade.layers$ = NEVER;
 
     stylesFacade = MockService(StylesFacade);
+    stylesFacade.styles$ = NEVER;
     spyOnAllFunctions(stylesFacade);
 
     router = MockService(Router);
