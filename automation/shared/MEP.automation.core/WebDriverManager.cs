@@ -7,9 +7,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace MEP.automation.core.Steps.Logon
+namespace MEP.automation.core
 {
-  public class WebDriverContext
+  public class WebDriverManager
   {
     public string FeatureKey { get; set; }
 
@@ -18,7 +18,7 @@ namespace MEP.automation.core.Steps.Logon
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
     public IWebDriver WebDriver { get; set; }
-    public WebDriverContext()
+    public WebDriverManager()
     {
 
     }

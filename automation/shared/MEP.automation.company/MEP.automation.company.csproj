@@ -20,4 +20,7 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
+  </ItemGroup>
 </Project>

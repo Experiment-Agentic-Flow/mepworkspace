@@ -10,10 +10,10 @@ Scenario: Create Project tests
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
+		#| CAElec         |
+    #| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
 		| UKElec         |
 		| UKMech         |
 		| USElec         |

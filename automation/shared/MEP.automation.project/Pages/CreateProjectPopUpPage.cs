@@ -1,48 +1,42 @@
 using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
-using MEP.automation.core.Steps.Logon;
+using MEP.automation.core;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.project.Pages
+{
+  public class CreateProjectPopUpPage : BasePageModel
   {
-  public class CreateProjectPopUpPage : PageBase
+    public CreateProjectPopUpPage(WebDriverManager webDriverContext) : base(webDriverContext)
     {
-    private WebDriverContext _webDriverContext;
-    public CreateProjectPopUpPage(WebDriverContext webDriverContext) : base(webDriverContext)
-      {
-      _webDriverContext = webDriverContext;
-      }
-    private IWebElement Name => WebDriver.FindElement(By.Id("projectName"));
-    private IWebElement CreateButton => WebDriver.FindElement(By.Id("btnCreateProject"));
-    private IWebElement CancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
-    private IWebElement CreateProjectPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
+    }
+
+    private IWebElement _name => WebDriver.FindElement(By.Id("projectName"));
+    private IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateProject"));
+    private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
+    private IWebElement _createProjectPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     //Methods
     public bool IsCreateProjectPopUpDisplayed()
-      {
-      ActionsHelper actionsHelper = new ActionsHelper(_webDriverContext);
-
-      actionsHelper.MoveToElement(CreateProjectPopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return CreateProjectPopUpTitle.Displayed;
-      }
+    {
+      ActionsHelper.MoveToElement(_createProjectPopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
+      return _createProjectPopUpTitle.Displayed;
+    }
     public string GetCreateProjectPopUpTitle()
-      {
-      return CreateProjectPopUpTitle.Text;
-      }
+    {
+      return _createProjectPopUpTitle.Text;
+    }
     public void EnterProjectName(string ProjectName)
-      {
-      ActionsHelper actionsHelper = new ActionsHelper(_webDriverContext);
-      actionsHelper.SendKeys(Name, ProjectName);
-      }
+    {
+      ActionsHelper.SendKeys(_name, ProjectName);
+    }
     public void ClickCreateButton()
-      {
-      ActionsHelper actionsHelper = new ActionsHelper(_webDriverContext);
-      actionsHelper.Click(CreateButton);
-      }
+    {
+      ActionsHelper.Click(_createButton);
+    }
     public void ClickCancelButton()
-      {
-      ActionsHelper actionsHelper = new ActionsHelper(_webDriverContext);
-      actionsHelper.Click(CancelButton);
-      }
+    {
+      ActionsHelper.Click(_cancelButton);
     }
   }
+}

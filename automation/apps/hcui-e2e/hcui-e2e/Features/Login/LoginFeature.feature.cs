@@ -86,10 +86,6 @@ namespace hcui_e2e.Features.Login
         [Xunit.SkippableTheoryAttribute(DisplayName="Login to application")]
         [Xunit.TraitAttribute("FeatureTitle", "Login")]
         [Xunit.TraitAttribute("Description", "Login to application")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
-        [Xunit.InlineDataAttribute("CAMech", new string[0])]
-        [Xunit.InlineDataAttribute("CHElec", new string[0])]
-        [Xunit.InlineDataAttribute("CHMech", new string[0])]
         [Xunit.InlineDataAttribute("UKElec", new string[0])]
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
@@ -133,10 +129,6 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.SkippableTheoryAttribute(DisplayName="Signout and cancel")]
         [Xunit.TraitAttribute("FeatureTitle", "Login")]
         [Xunit.TraitAttribute("Description", "Signout and cancel")]
-        [Xunit.InlineDataAttribute("CAElec", new string[0])]
-        [Xunit.InlineDataAttribute("CAMech", new string[0])]
-        [Xunit.InlineDataAttribute("CHElec", new string[0])]
-        [Xunit.InlineDataAttribute("CHMech", new string[0])]
         [Xunit.InlineDataAttribute("UKElec", new string[0])]
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
@@ -171,12 +163,15 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 21
- testRunner.When(string.Format("the user for {0} selects to signout", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+  testRunner.And("the projects list page has loaded", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 22
- testRunner.And("then cancels the signout process", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+ testRunner.When(string.Format("the user for {0} selects to signout", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 23
+ testRunner.And("then cancels the signout process", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 24
  testRunner.Then("the user remains on projects list page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
