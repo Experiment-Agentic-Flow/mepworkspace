@@ -696,7 +696,6 @@ describe('DrawingGridComponent', () => {
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
 

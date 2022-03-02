@@ -125,6 +125,9 @@ const getSelectedConnectedLineCircleAnnotation = createSelector(
   }
 );
 
+const getDrawingCompareMatrix = createSelector(getAnnotationsState, (state) => state.currentDrawingCompareMatrix);
+
+
 const getSelectedAnnotationHasAdderOrElevation = createSelector(
   getSelectedConnectedLineCircleAnnotation,
   (annotation) => {
@@ -182,6 +185,22 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
       .map(a => a.adder || a.elevation)) || []);
 });
 
+const getselectedAnnotationSegmentDetails = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (selectedAnnotation, selectedAnnotationId) => {
+    if (
+      selectedAnnotationId &&
+      selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
+    ) {
+      const annotation = selectedAnnotation.annotations.find(
+        (annotation) => annotation.id === selectedAnnotationId && annotation.type === AnnotationsConstants.TYPE.line
+      );
+      const includeInLength = !annotation?.hasOwnProperty('counted') || annotation.counted === null;
+      return { annotation, includeInLength };
+    }
+  }
+);
 
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
@@ -217,4 +236,6 @@ export const annotationsQuery = {
   getIsMultiPageRunAnnotationSelected,
   getActiveMultiRunProperties,
   getSelectedAnnotationGroupWithProperties,
+  getDrawingCompareMatrix,
+  getselectedAnnotationSegmentDetails
 };

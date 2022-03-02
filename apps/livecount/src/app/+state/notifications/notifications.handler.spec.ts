@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -9,19 +12,35 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
+import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsHandler } from './notifications.handler';
+import { Router } from '@angular/router';
 
 describe('NotificationsHandler', () => {
+  let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
-  let notificationsHandler: NotificationsHandler;
+  let canvasManager: CanvasManager;
+  let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
+  let notificationsHandler: NotificationsHandler;
+  let router: Router;
   let stylesFacade: StylesFacade;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+    activeCanvasService.initializedCanvasManager$ = NEVER;
+
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -33,14 +52,30 @@ describe('NotificationsHandler', () => {
     layersFacade.layers$ = NEVER;
 
     stylesFacade = MockService(StylesFacade);
+    stylesFacade.styles$ = NEVER;
     spyOnAllFunctions(stylesFacade);
+
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         {
+          provide: ActiveCanvasService,
+          useValue: activeCanvasService,
+        },
+        {
           provide: AnnotationsFacade,
           useValue: annotationsFacade,
+        },
+        {
+          provide: CanvasManager,
+          useValue: canvasManager,
+        },
+        {
+          provide: DrawingsFacade,
+          useValue: drawingsFacade,
         },
         {
           provide: EstimatesFacade,
@@ -54,12 +89,21 @@ describe('NotificationsHandler', () => {
           provide: StylesFacade,
           useValue: stylesFacade,
         },
+        {
+          provide: Router,
+          useValue: router,
+        },
       ],
     }).inject(NotificationsHandler);
   });
 
   describe('handle', () => {
     describe('addTakeoff', () => {
+      beforeEach(() => {
+        activeCanvasService.initializedCanvasManager$ = of(true);
+        (router.isActive as jasmine.Spy).and.returnValue(true);
+      });
+
       it('should set connectedLine tool if takeoffMode is Length', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -74,8 +118,7 @@ describe('NotificationsHandler', () => {
 
         const toolsProvider = TestBed.inject(ToolsProvider);
         const expectedTool = toolsProvider.connectedLine;
-        expectedTool.tool.takeoffId = 'test-takeoffId';
-        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
       it('should set pointGroup tool if takeoffMode is Count', () => {
@@ -92,24 +135,57 @@ describe('NotificationsHandler', () => {
 
         const toolsProvider = TestBed.inject(ToolsProvider);
         const expectedTool = toolsProvider.pointGroup;
-        expectedTool.tool.takeoffId = 'test-takeoffId';
-        expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalledWith(expectedTool);
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
       it('should throw if takeoffMode is unknown', () => {
-        expect(() => {
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
-            actionParams: {
-              takeoffId: 'test-takeoffId',
-              takeoffMode: 'NotAKnownMode',
-              drawingId: 'test-drawingId',
-              systemId: 'test-layerId',
-              systemName: 'Test Layer Name',
-            },
-          });
-        }).toThrow();
+        spyOn(console, 'error');
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'NotAKnownMode',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        expect(console.error).toHaveBeenCalled();
         expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
+      });
+
+      it('should navigate to drawing canvas page if the actual route is not graphical takeoff', () => {
+        (router.isActive as jasmine.Spy).and.returnValue(false);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Count',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'test-layerName',
+          },
+        });
+
+        expect(router.navigate).toHaveBeenCalledWith(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
+      });
+
+      it('should select drawing and tool after navigate to graphical takeoff page', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Count',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'test-layerName',
+          },
+        });
+
+        expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('test-drawingId');
       });
 
       describe('setOrCreateActiveLayer', () => {
@@ -251,6 +327,37 @@ describe('NotificationsHandler', () => {
             expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
+
+          it('should set active the style with the same name as layer', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = Observable.create((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
         });
       });
@@ -401,6 +508,50 @@ describe('NotificationsHandler', () => {
           measurementSystem: MeasurementSystem.MetricScale.toString(),
         } as Estimate);
       });
+    });
+
+    describe('softDeleteTakeoffsOnDrawings', () => {
+      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['test-takeoffId'],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+          [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['test-takeoffId'],
+            },
+          ],
+          false
+        );
+      });
+
+      [null, undefined].forEach((actionParams) => {
+        it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are ${actionParams}`, () => {
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+            actionParams: actionParams
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+        });  
+      })
+
+      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if actionParamters are not array', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams:  {
+            drawingId: 'test-drawingId',
+            takeoffIds: ['test-takeoffId'],
+          },
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });  
     });
   });
 });
