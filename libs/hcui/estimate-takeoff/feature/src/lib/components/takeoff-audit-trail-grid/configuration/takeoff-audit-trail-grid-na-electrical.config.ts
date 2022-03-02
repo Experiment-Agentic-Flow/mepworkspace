@@ -9,7 +9,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
  * Wrapper class to inject the underlying grid view configuration
  **/
 
- @Injectable()
+@Injectable()
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
 
@@ -33,8 +33,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.size,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
-      this.columnDefinitions.length,
-      this.columnDefinitions.count,
+      this.columnDefinitions.quantityCountLength,
       this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,
       this.columnDefinitions.price,
@@ -42,6 +41,8 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
       this.columnDefinitions.origin,

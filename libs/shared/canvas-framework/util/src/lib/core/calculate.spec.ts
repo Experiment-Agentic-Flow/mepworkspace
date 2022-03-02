@@ -1,4 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ImageName } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -116,7 +117,7 @@ describe('Calculate', () => {
 
       it('should not set area text', () => {
         Calculate.setAndRenderPolygonPerimeter(polygon);
-
+       
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });
@@ -310,6 +311,49 @@ describe('Calculate', () => {
 
       expect(result).toEqual({ x: -218.75, y: 4601.5625 });
     });
+  });
+
+  describe('getCoordinatesWithOriginTopLeft', () => {
+    it('should calculate coordinantes based on top left origin depending on the image name being original ', () => {
+      const originalImage = {       
+        width: 4000,
+        height: 3000,
+        name: ImageName.original
+      } as any as fabric.Image;
+
+      const revisedImage = {       
+        width: 2000,
+        height: 3000,
+        name: ImageName.revised
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.add(originalImage);
+      ActiveCanvas.backgroundCanvas.add(revisedImage);
+
+      const result = Calculate.getCoordinatesWithOriginTopLeft(150,800,ImageName.original);
+
+      expect(result).toEqual({ x: 1850, y: 2300 });
+    });
+    
+    it('should calculate coordinantes based on top left origin depending on the image name being revised ', () => {
+      const originalImage = {       
+        width: 4000,
+        height: 3000,
+        name: ImageName.original
+      } as any as fabric.Image;
+
+      const revisedImage = {       
+        width: 2000,
+        height: 3000,
+        name: ImageName.revised
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.add(originalImage);
+      ActiveCanvas.backgroundCanvas.add(revisedImage);
+
+      const result = Calculate.getCoordinatesWithOriginTopLeft(350,750,ImageName.revised);
+
+      expect(result).toEqual({ x: 650, y: 2250 });
+    });
+    
   });
 
   describe('determineTopLeft', () => {

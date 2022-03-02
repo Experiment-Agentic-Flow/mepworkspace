@@ -18,16 +18,10 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
 
-  productSKUs: [
-    //TODO:
-  ],
-  trialproductSKUs: [
-    //TODO:
-  ],
-  licenseURIv2: 'TODO',
-
+  licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateURI: '', // TODO
+  drawingCompareURI: '',
   drawingsURI: '', //TODO
   drawingConvertURI: '',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',

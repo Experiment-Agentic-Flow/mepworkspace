@@ -1,4 +1,4 @@
-import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -16,9 +16,7 @@ export interface IEnvironment {
   featureFlagURI: string;
   systemURI: string;
 
-  readonly productSKUs: Product[];
-  readonly trialproductSKUs: Product[];
-  readonly licenseURIv2: string;
+  readonly licenseURIv3: string;
   readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
@@ -43,6 +41,7 @@ export interface IEnvironment {
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
   readonly termsURI: string;
+  readonly drawingCompareURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -97,9 +96,7 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   systemURI = null;
 
-  productSKUs = null;
-  trialproductSKUs = null;
-  licenseURIv2 = null;
+  licenseURIv3 = null;
 
   estimateDataURI = null;
   estimateURI = null;
@@ -122,4 +119,5 @@ export class IEnvironmentTest implements IEnvironment {
   logRocketKey = null;
   aptrinsicKey = null;
   termsURI = null;
+  drawingCompareURI = null;
 }
