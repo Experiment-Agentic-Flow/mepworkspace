@@ -1,4 +1,3 @@
-using MEP.automation.core;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 
@@ -6,12 +5,12 @@ namespace MEP.automation.core.Helper
 {
   public class ActionsHelper
   {
-    private WebDriverManager _webDriverContext;
+    private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
-    public ActionsHelper(WebDriverManager webDriverContext)
+    public ActionsHelper(WebDriverManager webDriverManager)
     {
-      _webDriverContext = webDriverContext;
-      _waitHelper = new WaitHelper(_webDriverContext);
+      _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
     public void Click(IWebElement elementName)
     {
@@ -27,7 +26,7 @@ namespace MEP.automation.core.Helper
 
     public void MoveToElement(IWebElement elementName, By locator)
     {
-      Actions actions = new Actions(_webDriverContext.WebDriver);
+      Actions actions = new Actions(_webDriverManager.WebDriver);
 
       _waitHelper.WaitUntilElementIsVisible(locator);
       actions.MoveToElement(elementName);

@@ -6,16 +6,13 @@ namespace MEP.automation.core.Pages
   public abstract class BasePageModel
   {
     public IWebDriver WebDriver { get; set; }
-
     protected ActionsHelper ActionsHelper { get; private set; }
-
     protected WaitHelper WaitHelper { get; private set; }
-
-    public BasePageModel(WebDriverManager webDriverContext)
+    public BasePageModel(WebDriverManager webDriverManager)
     {
-      this.WebDriver = webDriverContext.WebDriver;
-      ActionsHelper = new ActionsHelper(webDriverContext);
-      WaitHelper = new WaitHelper(webDriverContext);
+      this.WebDriver = webDriverManager.WebDriver;
+      ActionsHelper = new ActionsHelper(webDriverManager);
+      WaitHelper = new WaitHelper(webDriverManager);
     }
   }
 }
