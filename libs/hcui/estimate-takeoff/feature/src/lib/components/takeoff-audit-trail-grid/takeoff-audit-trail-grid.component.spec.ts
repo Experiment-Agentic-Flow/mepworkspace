@@ -1479,9 +1479,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', false);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', true);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'count',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'length',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantityCountLength',
+        'showInColumnChooser',
+        false
+      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        true
+      );
     });
 
     it('should display the `count` and `length` and hide `quantity` column when isQuantityColumnEnabled$ is true', () => {
@@ -1496,9 +1513,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'visible', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('length', 'visible', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'visible', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        false
+      );
     });
 
     it('should hide `count` and `length` and display `quantity` field in column chooser when isQuantityColumnEnabled$ is false', () => {
@@ -1530,7 +1549,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       );
     });
 
-    it('should display the `count` and `length` and hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
+    it('should hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isQuantityColumnEnabled$ = of(true);
 
@@ -1542,17 +1561,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('count', 'showInColumnChooser', true);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'length',
-        'showInColumnChooser',
-        true
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantity',
-        'showInColumnChooser',
-        false
-      );
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', false);
     });
   });
 

@@ -503,4 +503,21 @@ export default class Calculate {
   public static is90DegreesRotation(rotation: number): boolean {
     return rotation % 360 !== 0 && rotation % 180 !== 0 && rotation % 90 === 0;
   }
+
+  static getCoordinatesWithOriginTopLeft(left: number, top: number,imageName, ) {
+    const objects = ActiveCanvas.backgroundCanvas.getObjects();
+    const image = objects.find(obj => obj?.name === imageName);
+  
+    const imageWidth = image.width;
+    const imageHeight = image.height;    
+   
+    const halfImageWidth = imageWidth / 2 ;
+    const x = halfImageWidth - left;
+    
+    const halfImageHeight = imageHeight / 2;
+    const y = halfImageHeight + top;
+    
+    return { x, y };
+  }
+
 }

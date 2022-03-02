@@ -538,7 +538,8 @@
     "merge": {
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
