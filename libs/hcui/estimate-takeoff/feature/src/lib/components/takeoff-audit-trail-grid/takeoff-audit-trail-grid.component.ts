@@ -70,7 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLineItemReplaceEnabled: boolean;
-  isLengthCountAssembliesEnabled: boolean;
+  isQuantityColumnEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -119,25 +119,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.addNoDataText(event);
     };
 
-    this.gridOptions.filterRow = {
-      visible: true,
-      resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
-      operationDescriptions: {
-        between: this.translocoService.translate('estimateTakeoff.grid.options.between'),
-        contains: this.translocoService.translate('estimateTakeoff.grid.options.contains'),
-        endsWith: this.translocoService.translate('estimateTakeoff.grid.options.endsWith'),
-        equal: this.translocoService.translate('estimateTakeoff.grid.options.equals'),
-        greaterThan: this.translocoService.translate('estimateTakeoff.grid.options.greaterThan'),
-        greaterThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.greaterThanOrEqual'),
-        lessThan: this.translocoService.translate('estimateTakeoff.grid.options.lessThan'),
-        lessThanOrEqual: this.translocoService.translate('estimateTakeoff.grid.options.lessThanOrEqual'),
-        notContains: this.translocoService.translate('estimateTakeoff.grid.options.notContains'),
-        notEqual: this.translocoService.translate('estimateTakeoff.grid.options.notEquals'),
-        startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
-      },
-      showAllText: '(' + this.translocoService.translate('allText') + ')',
-    };
-
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.loadCellLookupData,
     });
@@ -301,8 +283,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
 
-    this.stateService.isLengthCountAssembliesEnabled$.pipe(take(1)).subscribe((isLengthCountAssembliesEnabled) => {
-      this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
+    this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
+      this.isQuantityColumnEnabled = isQuantityColumnEnabled;
     });
   }
 
@@ -338,17 +320,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    this.stateService.isLengthCountAssembliesEnabled$
+    this.stateService.isQuantityColumnEnabled$
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isLengthCountAssembliesEnabled) => {
-        this.mepGrid?.dxGrid?.instance.columnOption('count', 'visible', isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', isLengthCountAssembliesEnabled);
-
-        this.mepGrid?.dxGrid?.instance.columnOption('length', 'visible', isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', isLengthCountAssembliesEnabled);
-
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'visible', !isLengthCountAssembliesEnabled);
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isLengthCountAssembliesEnabled);
+      .subscribe((isQuantityColumnEnabled) => {
+        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
+        if (!isQuantityColumnEnabled) {
+          this.mepGrid?.dxGrid?.instance.columnOption('quantityCountLength', 'showInColumnChooser', false);
+          this.mepGrid?.dxGrid?.instance.columnOption('count', 'showInColumnChooser', false);
+          this.mepGrid?.dxGrid?.instance.columnOption('length', 'showInColumnChooser', false);
+        }
       });
   }
 
@@ -406,7 +386,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
     const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
 
-    if (e.dataField === 'quantity' && this.isLengthCountAssembliesEnabled && (isLengthColumn || isCountColumn)) {
+    if (e.dataField === 'quantity' && this.isQuantityColumnEnabled && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
   }

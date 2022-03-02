@@ -1,7 +1,8 @@
 import { AssemblyLengthCountItemsGridDefinition } from './assembly-length-count-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyLengthCountItemsGridDefinition', () => {
   beforeEach(() => {
@@ -48,7 +49,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'base',
+          dataField: 'measureType',
           width: '12%',
         },
       },
@@ -79,7 +80,7 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'howOften',
+          dataField: 'assemblyItemFrequency',
           calculateDisplayValue: '',
           width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
@@ -143,6 +144,30 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
 
       expect(assemblyGridDefinition.howOften.customizeText({ value: 1.1234 })).toEqual('1.12');
+    });
+
+    [
+      {
+        measureType: ItemMeasureType.Count,
+        text: 'Count',
+      },
+      {
+        measureType: ItemMeasureType.Length,
+        text: 'Length',
+      },
+    ].forEach((testCase) => {
+      it('baseCalculateDisplayValue should return the translated value for base column', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(testCase.text);
+
+        const lineItem = {
+          measureType: testCase.measureType,
+        };
+
+        const assemblyGridDefinition = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
+
+        expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
+      });
     });
   });
 });

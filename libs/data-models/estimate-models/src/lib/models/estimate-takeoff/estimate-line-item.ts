@@ -4,11 +4,11 @@ import { Catalog } from '../catalog';
 import { AssemblyType, Origin } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
-  attachments?: number;
   annotationGroupId?: string;
   annotationId?: string;
   annotationType?: AssemblyType;
-  isAutomaticFitting?: boolean;
+  assemblyItemFrequency?: number;
+  attachments?: number;
   catalog: Catalog;
   catalogNumber?: string;
   children?: EstimateLineItem[];
@@ -16,9 +16,9 @@ export interface EstimateLineItem {
   drawingId?: string;
   drawingName?: string;
   estimateId: string;
-  assemblyItemFrequency?: number,
   id: string;
   isAssembly: boolean;
+  isAutomaticFitting?: boolean;
   itemDescription: string;
   itemId: string;
   itemType: string;

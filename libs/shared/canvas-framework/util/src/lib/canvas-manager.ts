@@ -9,11 +9,19 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   TransformValues,
 } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { AnnotationCanvas, Canvas, Point } from 'fabric/fabric-impl';
+import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
+import { Subject } from 'rxjs';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -24,11 +32,13 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
+import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
@@ -42,7 +52,6 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import CrosshairMode from './modes/crosshair';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -54,6 +63,7 @@ import LinkedViewTool from './tools/linked-view';
 import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
+import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 import PolygonTool from './tools/polygon';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
 import RectangleTool from './tools/rectangle';
@@ -61,13 +71,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
-import { Subject } from 'rxjs';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { DrawingCompareProcessor } from './core/drawing-compare.processor';
-import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
+import { DisconnectUtils } from './core/utilities.disconnect';
+import { UncountUtils } from './core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -75,6 +80,9 @@ import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 export class CanvasManager {
   private loadedDrawingUrl: Subject<string> = new Subject<string>();
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
+
+  private pasteInProgress = false;
+  private copyInProgress = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -95,7 +103,7 @@ export class CanvasManager {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     fabricExtensionsService.initialize();
 
@@ -323,13 +331,9 @@ export class CanvasManager {
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
+
     ActiveCanvas.canvasLock = options.canvasLock;
-
     ActiveCanvas.detached = options.detached;
-
-    //show edit dialog when annotation is selected
-    Config.allowCanvasEdits = options.allowCanvasEdits;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
@@ -352,7 +356,7 @@ export class CanvasManager {
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
-      new RectangleWorkspaceTool(),
+      new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
@@ -370,8 +374,6 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    //modes
-    CrosshairMode.bindCrosshairMode();
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
@@ -380,6 +382,7 @@ export class CanvasManager {
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
 
+    this.activeCanvasService.setInitializedCanvasManager();
     return true;
   }
 
@@ -388,6 +391,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.activeCanvasService.resetInitializedCanvasManager();
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();
@@ -600,13 +605,16 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  resetManualAlignment() {
+  resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
 
   async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+    //Remove any existing images or annotations before loading the drawing compare images
+    this.resetDrawingCompare();
+
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
       drawings,
       transformValues
@@ -639,7 +647,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -766,9 +774,31 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
   }
 
+  setTakeoffTool(command: CanvasCommand, takeoffId: string) {
+    this.cancelRun(true);
+    this.activeCanvasService.setNextTakeoff({
+      takeoffId,
+      toolName: command.tool.name,
+    });
+    this.changeTool(command);
+  }
+
+  private setNextTakeoffOnTool(tool: CanvasTool) {
+    const nextTakeoff = this.activeCanvasService.nextTakeoff;
+    if (nextTakeoff && tool.name === nextTakeoff.toolName) {
+      tool.takeoffId = nextTakeoff.takeoffId;
+    }
+  }
+
   changeTool(command: CanvasCommand) {
-    const tool = command.tool;
+    const tool = { ...command.tool };
     this.changeMode({ name: MODES.select });
+    
+    if (command.command === COMMAND.drawAnnotation) {
+      this.clearSelection();
+    }
+
+    this.setNextTakeoffOnTool(tool);
 
     if (tool.style) {
       this.changeToolProperties(tool.style);
@@ -790,23 +820,15 @@ export class CanvasManager {
 
       CallbackHandler.invokeToggleForegroundCanvasCallback(false);
     } else {
-      ActiveTool.setTool({ ...tool });
+      ActiveTool.setTool(tool);
 
       const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
       CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
     }
 
-    if (
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine ||
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup ||
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView
-    ) {
-      ActiveRun.inProgress = true;
-    }
-
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool?.name === TOOLS.autoCount) {
+      if (ActiveTool.tool.name === TOOLS.autoCount) {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -828,7 +850,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.foregroundCanvas.clear();
-    this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
@@ -843,8 +864,8 @@ export class CanvasManager {
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation? secondarySearchArea.height:  secondarySearchArea.width;
-    const height = is90DegreesRotation? secondarySearchArea.width:  secondarySearchArea.height;
+    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
+    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
 
     const rectangle = ObjectFactory.buildRectangle(
       options,
@@ -878,8 +899,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
-
     ActiveCanvas.canvas.fire('pan:cancelled');
 
     if (ActiveMode.mode.name === mode.name) {
@@ -1225,6 +1244,32 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateObjectLengthById(properties: { groupId: string; id: string; counted: boolean }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any, i) => {
+      if (obj?.id === properties.id) {
+        obj.set({
+          counted: properties.counted,
+        });
+      }
+
+      this.utilities.setObjectSpecialStyle(obj);
+      obj.dirty = true;
+      objectsToSave.push(obj);
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
   updateObjectLayer(properties: { groupId: string; layerId: string }) {
     let objectGroup: any[];
     const objectsToSave = [];
@@ -1300,7 +1345,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => {},
+          cancelCallback: () => { },
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1606,6 +1651,10 @@ export class CanvasManager {
     }
   }
 
+  toggleCrosshair(showCrosshair: boolean) {
+    this.activeCanvasService.toggleCrosshair(showCrosshair);
+  }
+
   getCurrentRun() {
     return ActiveRun.run;
   }
@@ -1713,7 +1762,6 @@ export class CanvasManager {
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
     const group = this.utilities.selectObjectsByGroup(groupId);
-
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
       name: Constants.CALLBACK.objectsSelectedCallBack,
@@ -1982,5 +2030,53 @@ export class CanvasManager {
 
   toggleDebugTools() {
     CallbackHandler.invokeNotify(Constants.CALLBACK.toggleDebugToolsCallback);
+  }
+
+  public copy() {
+    if (this.copyInProgress) {
+      return;
+    }
+
+    this.copyInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.copyAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.copyInProgress = false;
+    }, 500);
+  }
+
+  public paste() {
+    if (this.pasteInProgress) {
+      return;
+    }
+
+    this.pasteInProgress = true;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.pasteAnnotationsCallback,
+      type: 'keyboard',
+      data: {},
+    });
+
+    window.setTimeout(() => {
+      this.pasteInProgress = false;
+    }, 500);
+  }
+
+  public undo() {
+    this.undoInRun();
+  }
+
+  toggleDisconnect() {
+    DisconnectUtils.isDisconnectIsActive = true;
+  }
+
+  toggleUncounted() {
+    UncountUtils.isUncountedIsActive = true;
   }
 }
