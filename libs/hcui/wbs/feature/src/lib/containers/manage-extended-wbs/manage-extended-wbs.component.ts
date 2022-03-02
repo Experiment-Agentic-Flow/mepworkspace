@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
@@ -32,6 +32,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Output() closeManageWbsSlider = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -183,6 +184,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.selectedRowId.next(null);
     dxGridInstance.clearSelection();
     this.isManageWbsSliderOpen.next(false);
+    this.closeManageWbsSlider.emit();
   }
 
   onCellPrepared = (e: any) => {
@@ -444,5 +446,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   ngOnDestroy() {
     this.unsubscribe.next();
     this.isManageWbsSliderOpen.next(false);
+    this.closeManageWbsSlider.emit();
   }
 }

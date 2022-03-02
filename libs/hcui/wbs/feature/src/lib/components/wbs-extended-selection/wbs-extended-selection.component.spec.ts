@@ -1907,4 +1907,26 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(component.activeWbsNodesExtended).toEqual(expectedActiveNodes);
   });
+
+  describe('ManageExtendedWbsComponent', () => {
+    it('should not be visible if isManageWbsVisible is false', () => {
+      component.onCloseManageWbsSliderClicked();
+      fixture.detectChanges();
+
+      const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
+      expect(manageExtendedWbsComponent).toBeNull();
+    });
+  });
+
+  it('onCloseManageWbsSliderClicked should be called when manage wbs slider is closed', () => {
+    const onCloseManageWbsSliderClickedSpy = spyOn(component, 'onCloseManageWbsSliderClicked');
+    const manageExtendedWbsComponent = TestBed.inject(ManageExtendedWbsComponent);
+    manageExtendedWbsComponent.closeManageWbsSlider.emit();
+
+    fixture.detectChanges();
+
+    component.onCloseManageWbsSliderClicked();
+
+    expect(onCloseManageWbsSliderClickedSpy).toHaveBeenCalledTimes(1);
+  });
 });

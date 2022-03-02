@@ -37,8 +37,7 @@
   <mep-manage-extended-wbs
     *ngIf="isManageWbsVisible"
     [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
+    (closeManageWbsSlider)="onCloseManageWbsSliderClicked()"
     >
   </mep-manage-extended-wbs>
 </div>
