@@ -15,7 +15,7 @@ export class SvgRenderer{
   renderFromCacheByUrl(svgUrl, size = null, fill = null, strokeColor = null, cacheMissCallback = null) {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     if (!svgGroup) {
-      this.cacheByUrl(svgUrl, cacheMissCallback)//.catch(logger.silentReject);
+      this.cacheByUrl(svgUrl, cacheMissCallback).catch(console.warn);
       throw `SVG render of "${svgUrl}" is not cached.`;
     }
 

@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { CanvasRenderer } from './canvas-renderer';
-import {PointStyleRenderer} from './point-style-renderer';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import {  CanvasRenderer  } from './canvas-renderer';
+import { PointStyleRenderer } from './point-style-renderer';
+import { SymbolPointRenderer } from './symbol-point.renderer';
 
 describe('Point Style Renderer', () => {
   const canvasRendererStub = {
@@ -21,6 +25,18 @@ describe('Point Style Renderer', () => {
     renderTransparentTriangle(){},
   };
 
+  const symbolPointRendererStub = {
+    setCanvasContext(){},
+    render(){}
+  };
+  const symbolPointsFacadeStub = {
+    allSymbolPoints$: of(),
+    loadSymbolPoints() { },
+    selectedSymbolPointIds$: of(),
+    loadSelectedSymbolPointIds() { },
+    saveSelectedSymbolPointIds() { }
+  }
+
   const ctx = <any> {
     beginPath(){},
     closePath(){},
@@ -39,7 +55,10 @@ describe('Point Style Renderer', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: CanvasRenderer, useFactory: () => canvasRendererStub },
-        PointStyleRenderer
+        { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub },
+        PointStyleRenderer,
+        { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
+        { provide: Store, useFactory: () => ({ select() {} }) },
       ]
     });
 
@@ -50,6 +69,8 @@ describe('Point Style Renderer', () => {
     const pointStyleRenderer = TestBed.inject(PointStyleRenderer);
     expect(pointStyleRenderer).toBeTruthy();
   });
+
+  it('should call setSymbolPoints')
 
   describe('render',() => {
     let canvasRenderer;
@@ -64,9 +85,19 @@ describe('Point Style Renderer', () => {
     });
 
     it('should call reset options on the canvas renderer', () => {
-        spyOn(canvasRenderer, 'resetOptions');
-        pointStyleRenderer.render(mockCanvas, mockStyle);
-        expect(canvasRenderer.resetOptions).toHaveBeenCalled();
+      spyOn(canvasRenderer, 'resetOptions');
+      pointStyleRenderer.render(mockCanvas, mockStyle);
+      expect(canvasRenderer.resetOptions).toHaveBeenCalled();
+    });
+
+    it('should render a circle if render fails', () =>{
+      spyOn(canvasRenderer, 'renderCircle');
+      spyOn(console,'warn');
+      spyOn(pointStyleRenderer, '_render').and.throwError('something went wrong');
+      pointStyleRenderer.render(mockCanvas, mockStyle);
+
+      expect(console.warn).toHaveBeenCalled();
+      expect(canvasRenderer.renderCircle).toHaveBeenCalled();
     });
   });
 
@@ -74,6 +105,7 @@ describe('Point Style Renderer', () => {
   describe('_render',() => {
     let canvasRenderer;
     let pointStyleRenderer;
+    let symbolPointRender;
     const mockCanvas = <any>{ctx, options: { renderFill: () =>{}, renderStroke: () => {}} };
     let mockStyle = <any>{ circleStyle:'circle' };
 
@@ -81,6 +113,14 @@ describe('Point Style Renderer', () => {
       canvasRenderer = TestBed.inject(CanvasRenderer);
       canvasRenderer.options = {};
       pointStyleRenderer = TestBed.inject(PointStyleRenderer);
+      symbolPointRender = TestBed.inject(SymbolPointRenderer);
+    });
+
+    it('should cann symbolPointRenderer render method for type symbolPoint', () => {
+      spyOn(symbolPointRender, 'render');
+      mockStyle = { circleStyle: CIRCLE_STYLES.symbolPoint, size: 10, fill: 'fill', stroke: 'stroke', symbolPointId: '123'};
+      pointStyleRenderer.render(mockCanvas, mockStyle);
+      expect(symbolPointRender.render).toHaveBeenCalled();
     });
 
     it('should call renderTransparentCircle and renderCircleOutline on the canvas renderer for type circleOutLine', () => {
