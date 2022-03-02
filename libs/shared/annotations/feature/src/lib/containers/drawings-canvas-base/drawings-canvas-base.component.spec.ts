@@ -4032,6 +4032,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
+      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+        annotations: []
+      });
+      
       const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
