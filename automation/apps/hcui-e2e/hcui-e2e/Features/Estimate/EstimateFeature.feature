@@ -3,24 +3,29 @@ Feature: EstimateFeature
 
 Scenario: Create Estimate
 	Given Estimator created a project
-	When Estimator click create estimate,enter the following valid data and click on create button
-  | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
-  | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
+	When Estimator click create estimate,enter valid data and click on create button
 	Then Estimate is created and takeoff options page is shown
   And Estimate details are displayed in estimates overview page grid
+  Examples:
+  | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
+  | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
 
 Scenario: Cancel Create Estimate
 	Given Estimator created a project
-	When Estimator click create estimate,enter the following valid data and click on cancel button
+	When Estimator click create estimate,enter valid data and click on cancel button
+	Then Estimate is not created and remains in estimates overview page
+  Examples:
   | Name          | Estimate ID  | Status | Submit By Date | Content Language     | Labor Units      | Measurement Units      |
   | EstimateName  | Estimate1234 | Draft  | 08/08/2022     | German (Switzerland) | Trimble Labor    | Imperial (feet,inches) |
-	Then Estimate is not created and remains in estimates overview page
 
 Scenario: Open Estimate
   Given Estimator created a project
   And Estimator created an estimate
   When Estimator double click on the estimate in the grid
   Then Estimate is opened and audit trail page grid is displayed
+  Examples:
+  | Name          |
+  | EstimateName  |
 
 Scenario: Edit Estimate
   Given Estimator created a project
