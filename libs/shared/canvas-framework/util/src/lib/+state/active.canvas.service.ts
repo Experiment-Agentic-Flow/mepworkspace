@@ -5,6 +5,7 @@ import { MODES } from '../config/constants';
 export interface NextTakeoff {
   takeoffId: string;
   toolName: string;
+  isLinkToEstimatingStep: boolean
 }
 
 @Injectable({

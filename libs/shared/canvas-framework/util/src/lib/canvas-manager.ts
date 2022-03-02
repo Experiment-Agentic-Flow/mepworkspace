@@ -373,7 +373,6 @@ export class CanvasManager {
       new ArrowLineTool(this.connection, this.dataSerializer),
     ]);
 
-    
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -775,6 +774,7 @@ export class CanvasManager {
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
       toolName: command.tool.name,
+      isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
   }
@@ -1646,7 +1646,7 @@ export class CanvasManager {
   toggleCrosshair(showCrosshair: boolean) {
     this.activeCanvasService.toggleCrosshair(showCrosshair);
   }
- 
+
   getCurrentRun() {
     return ActiveRun.run;
   }
