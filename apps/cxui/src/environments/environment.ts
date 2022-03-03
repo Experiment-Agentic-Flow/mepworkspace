@@ -27,5 +27,5 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/construction-xchange',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project', // http://localhost:35663/extendedprojects/project
+  extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
 };
