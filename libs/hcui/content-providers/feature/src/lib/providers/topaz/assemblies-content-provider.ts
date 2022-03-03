@@ -20,7 +20,6 @@ import {
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = 'assemblies';
   contentSearchConfig: ContentSearchProviderConfig;
-  isLengthCountAssembliesEnabled: boolean;
 
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
