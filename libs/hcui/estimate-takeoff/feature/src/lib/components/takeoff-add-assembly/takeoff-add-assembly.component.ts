@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs/Observable';
 import { Count } from './../../../../../../../shared/autocount/model/src/lib/count.model';
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, of, Subject } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
@@ -32,12 +32,13 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
   isAssemblyItemSearchVisible = false;
-  assemblyItems$: Observable<EstimateLineItem[]>;
+  assemblyType: AssemblyType;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   private unsubscribe = new Subject();
+  assemblyType$: Observable<AssemblyType>;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -117,9 +118,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       this.isImperialMeasurement = measurementSystem === MeasurementSystem.UsScale ? true : false;
     });
 
-    this.assemblyItems$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+    this.assemblyType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((item) => item != null),
-      map((item) => item.children)
+      map((item) => item.assemblyType)
     );
   }
 

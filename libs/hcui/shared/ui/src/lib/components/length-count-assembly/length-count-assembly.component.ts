@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -9,9 +9,7 @@ import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/esti
 })
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
-  @Input() isWithLengthItems: boolean;
-  @Input() isWithCountItems: boolean;
-  @Input() assemblyItems: EstimateLineItem[];
+  @Input() assemblyType: AssemblyType;
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
@@ -22,6 +20,8 @@ export class LengthCountAssemblyComponent implements OnInit {
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;
+  isWithLengthItems: boolean;
+  isWithCountItems: boolean;
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -51,8 +51,8 @@ export class LengthCountAssemblyComponent implements OnInit {
       return;
     }
 
-    if (changes.assemblyItems) {
-      this.updateVisibilityForLengthAndCounth( changes.assemblyItems.currentValue);
+    if (changes.assemblyType) {
+      this.updateVisibilityForLengthAndCounth(changes.assemblyType.currentValue);
     }
   }
 
@@ -60,12 +60,8 @@ export class LengthCountAssemblyComponent implements OnInit {
     return control.value === 0 ? { equalsZero: true } : null;
   }
 
-  private updateVisibilityForLengthAndCounth(items) {
-    this.isWithCountItems = items?.some(
-      (e) => e.measureType === 'Count' || e.measureType === ItemMeasureType.Count
-    );
-    this.isWithLengthItems = items?.some(
-      (e) => e.measureType === 'Length' || e.measureType === ItemMeasureType.Length
-    );
+  private updateVisibilityForLengthAndCounth(assemblyType) {
+    this.isWithCountItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Count;
+    this.isWithLengthItems = assemblyType === AssemblyType.LengthAndCount || assemblyType === AssemblyType.Length;
   }
 }
