@@ -14,7 +14,7 @@ describe('LinkTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
   let toolsProvider: ToolsProvider;
-  let GROUP_TYPE = AnnotationsConstants.GROUP_TYPE;
+  const GROUP_TYPE = AnnotationsConstants.GROUP_TYPE;
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
