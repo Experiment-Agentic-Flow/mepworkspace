@@ -54,23 +54,23 @@ describe('AnnotationObjectInfo', () => {
 
   describe('isCountable', () => {
     [
-      { expected: true, groupType: 'connectedLine' },
-      { expected: true, groupType: 'pointGroup' },
-      { expected: true, groupType: 'searchResults' },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup},
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
 
       { expected: false, groupType: null },
       { expected: false, groupType: undefined },
       { expected: false, groupType: '' },
       { expected: false, groupType: 'nothing' },
-      { expected: false, groupType: 'areaAnnotation' },
-      { expected: false, groupType: 'connectedPolygon' },
-      { expected: false, groupType: 'dimensionLine' },
-      { expected: false, groupType: 'highlighter' },
-      { expected: false, groupType: 'highlighterLine' },
-      { expected: false, groupType: 'linkedView' },
-      { expected: false, groupType: 'rectangle' },
-      { expected: false, groupType: 'rectangleWorkspace' },
-      { expected: false, groupType: 'polygonWorkspace' },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.linkedView },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangle },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
     ].forEach((testCase) =>
       it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, function () {
         const testObject = { groupType: testCase.groupType };
