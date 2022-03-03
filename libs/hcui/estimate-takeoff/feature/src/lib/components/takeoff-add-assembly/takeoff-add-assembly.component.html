@@ -56,7 +56,6 @@
         <mep-wbs-extended-selection
           #wbsExtendedSelection
           [form]="addAssemblyForm"
-          (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
 
@@ -97,11 +96,4 @@
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
   ></mep-takeoff-assembly-item-search>
-
-  <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
-  ></mep-manage-extended-wbs>
 </ng-container>
