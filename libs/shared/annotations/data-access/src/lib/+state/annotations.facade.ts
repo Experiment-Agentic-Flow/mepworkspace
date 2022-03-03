@@ -55,7 +55,7 @@ export class AnnotationsFacade {
       if (this.annotationObjectInfo.isMultiPageRun(group)) {
         return detail.properties?.countDetail;
       } else {
-        if (this.annotationObjectInfo.isTakeoffType(group?.annotations[0])) {
+        if (this.annotationObjectInfo.isCountable(group?.annotations[0])) {
           const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
           return {
             counted: countedCount,
@@ -93,6 +93,8 @@ export class AnnotationsFacade {
   isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
   drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
+  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
+  isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -224,7 +226,15 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
 
+  automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null){
+    this.store.dispatch(AnnotationActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix));
+  }
+
   resetDrawingCompareMatrix(){
     this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
+  }
+
+  cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
+    this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 }

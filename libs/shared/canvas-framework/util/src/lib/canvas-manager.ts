@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, COMMAND, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   Annotation,
   CalibrationKnownLength,
@@ -953,7 +953,7 @@ export class CanvasManager {
         counted: properties.counted,
         elevation: properties.elevation,
         adder: properties.adder,
-        isoLength: properties.isoLength,
+        totalIsoLength: properties.totalIsoLength,
         detailScale: properties.detailScale,
         lineEnding: properties.lineEnding,
         version: ActiveCanvas.annotationVersion,
@@ -1746,6 +1746,7 @@ export class CanvasManager {
     }
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
+    this.setIsoMode(Config.DRAWINGSCALE.scaleType === ScaleType.NoScale)
   }
 
   setDrawingRotation(rotation: number) {

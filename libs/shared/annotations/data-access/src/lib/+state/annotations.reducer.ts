@@ -33,7 +33,11 @@ import {
   loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   manuallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
+  cloneAndUnlinkAnnotations,
+  cloneAndUnlinkAnnotationsError,
+  cloneAndUnlinkAnnotationsSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -58,6 +62,8 @@ export interface AnnotationsState {
     correlationId: string,
   }
   currentDrawingCompareMatrix: any;
+  isCloneAndUnlinkAnnotationsComplete: boolean;
+  isCloneAndUnlinkAnnotationsError: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -77,7 +83,9 @@ export const initialState: AnnotationsState = {
     annotationGroupIds: [],
     correlationId: ''
   },
-  currentDrawingCompareMatrix: null
+  currentDrawingCompareMatrix: null,
+  isCloneAndUnlinkAnnotationsComplete: false,
+  isCloneAndUnlinkAnnotationsError: false
 };
 
 export interface AnnotationsPartialState {
@@ -394,13 +402,53 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       };
       break;
     }
+    case automaticallyAlignDrawingsSuccess.type:{
+
+      const [a,b,tx,c,d,ty] = action.matrix;
+      const matrix = {
+        a: a,
+        b: c,
+        c: b,
+        d: d,
+        tx:tx,
+        ty: ty
+      };
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: matrix
+      };
+      break;
+    }
     case resetDrawingCompareMatrix.type: {
       state = {
         ...state,
         currentDrawingCompareMatrix: null
       };
+      break;
     }
 
+    case cloneAndUnlinkAnnotations.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsComplete: false,
+        isCloneAndUnlinkAnnotationsError: false
+      };
+      break;
+    }
+    case cloneAndUnlinkAnnotationsSuccess.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsComplete: true,
+      };
+      break;
+    }
+    case cloneAndUnlinkAnnotationsError.type: {
+      state = {
+        ...state,
+        isCloneAndUnlinkAnnotationsError: true
+      };
+      break;
+    }
   }
   return state;
 }
