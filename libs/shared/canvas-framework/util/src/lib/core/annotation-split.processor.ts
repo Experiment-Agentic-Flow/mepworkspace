@@ -10,6 +10,7 @@ import CallbackHandler from "./callback-handler";
 import Constants from "../config/constants";
 import PendingSelectionManager from "./pending-selection.manager";
 import { take } from "rxjs/operators";
+import { CANVAS_OBJECT_GROUP_TYPE } from "@hcworkspace/data-models/estimate-models";
 @Injectable({
     providedIn: 'root',
 })
@@ -40,27 +41,84 @@ export class AnnotationSplitProcessor {
       return;
     }
     
-    if (selectedAnnotationGroup.length >= 5) {
+    if (selectedAnnotationGroup.length >= 5 
+      && Boolean(selectedAnnotationGroup[0].takeoffId) 
+      && selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine) {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.activateSplitModeCallback,
         type: 'notify',
       });
   
-      this.startSplit(selectedObject, selectedAnnotationGroup, event);
+      this.startSplit(selectedObject, selectedAnnotationGroup);
+    } else {
+      if (selectedObject.groupType === 'connectedLine') {
+        if (selectedObject.type === 'line') {
+          const clickLocation = event.canvasClickPoint;
+          this.splitConnectedLineAtPointOnLine(selectedObject, selectedAnnotationGroup, clickLocation);
+        }
+        else {
+          this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
+        }
+      }
+      else {
+        const objectsToSplit = event.objects;
+        if (!objectsToSplit || objectsToSplit.length < 1){
+          return;
+        }
+  
+        this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
+      }
     }
-    
   }
+    
 
-
-  startSplit(selectedObject, selectedAnnotationGroup, event): void {
+  startSplit(selectedObject, selectedAnnotationGroup): void {
     this.pendingSelectionManager.annotationsSelected$.pipe(take(1)).subscribe((selections) => {      
-      this.splitAnnotationGroup(selections, selectedAnnotationGroup, event);      
+      this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);      
     });
     this.pendingSelectionManager.startSelection(selectedObject);
   }
 
-  splitAnnotationGroup(selectedObjects, selectedAnnotationGroup, event) {
-    this.splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup);
+  splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
+    
+    //Split into 2 annotation groups
+    const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
+
+    const newGroupId = ObjectUtils.generateGuid();
+    const newGroup = selectedAnnotationGroup.splice(0,indexOfCircleToSplitFrom)
+
+    newGroup.forEach(obj => {
+      this.setNewGroupProperties(obj, newGroupId);
+    });
+
+    selectedAnnotationGroup.forEach( (obj, index) => {
+      obj.ordinal = index + 1; // Fix ordinals for split groups
+    });
+
+    const line = newGroup[newGroup.length - 1];
+
+    //Create new circle
+    const newCircle = this.utilities.cloneDistinct(circleToSplitFrom);
+    this.setNewGroupProperties(newCircle, newGroupId);
+    newGroup.push(newCircle);
+
+    //add a circle to the end of the line before the point to split.
+    this.addCircleToLine(line, newCircle, AttachPoint.end);
+
+    //disconnect new circle from line after split
+    const lineAfterSplit = selectedAnnotationGroup[1];
+    Connection.disconnect(newCircle,lineAfterSplit.id);
+
+    //disconnect existing circle from line
+    Connection.disconnect(circleToSplitFrom,line.id);
+
+    const saveObjects = [{group: selectedAnnotationGroup, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
+
+    //change that lines length to handle the point that was added
+    if (newGroup.length > 0){
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split });
+    }
+
   }
 
   splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
@@ -86,7 +144,7 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup){
+  splitLinkedLengthConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup){
 
     //Split into 2 annotation groups
     const circleToSplitFrom = selectedObjects.firstItemSelected;
