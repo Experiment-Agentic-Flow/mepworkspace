@@ -215,7 +215,7 @@ export const loadMultiPageRunPropertiesSuccess = createAction(
 
 export const loadMultiPageRunPropertiesError = createAction(
   '[Annotations] Load MultiPageRun Annotation Properties Error'
-)
+);
 
 export const setAnnotationsVisibilityByTakeoffId = createAction(
   '[Annotations] Set Visibility By Takeoff Id ',
@@ -245,8 +245,36 @@ export const manuallyAlignDrawingsError = createAction(
   '[Annotations] Manual Align Drawings Error'
 )
 
+export const automaticallyAlignDrawings = createAction(
+  '[Annotations] Automatic Align Drawings',
+  (image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null ) =>
+  ({image1Url, image2Url, features, percent, baseMatrix})
+);
+
+export const automaticallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Automatic Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const automaticallyAlignDrawingsError = createAction(
+  '[Annotations] Automatic Align Drawings Error'
+)
+
 export const resetDrawingCompareMatrix = createAction(
   '[Annotations] Reset Drawing Compare Matrix'
+);
+
+export const cloneAndUnlinkAnnotations = createAction(
+  '[Annotations] Clone And Unlink Annotations',
+  (originalDrawingId: string, revisedDrawingId: string) => ({ originalDrawingId, revisedDrawingId })
+);
+
+export const cloneAndUnlinkAnnotationsSuccess = createAction(
+  '[Annotations] Clone And Unlink Annotations Success'
+);
+
+export const cloneAndUnlinkAnnotationsError = createAction(
+  '[Annotations] Clone And Unlink Annotations Error'
 );
 
 const allAnnotationActions = union({
@@ -302,7 +330,13 @@ const allAnnotationActions = union({
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,
-  resetDrawingCompareMatrix
+  resetDrawingCompareMatrix,
+  automaticallyAlignDrawings,
+  automaticallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsError,
+  cloneAndUnlinkAnnotations,
+  cloneAndUnlinkAnnotationsSuccess,
+  cloneAndUnlinkAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

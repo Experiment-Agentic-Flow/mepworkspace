@@ -456,8 +456,8 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('annotationCount$', () => {
-    it('if selected group is takeoff, should return its counted count and total count', (done) => {
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+    it('if selected group is countable, should return its counted count and total count', (done) => {
+      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(true);
       const group = {
         annotations: [],
       } as AnnotationGroup;
@@ -470,8 +470,8 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    it('if selected group is NOT takeoff, should return undefined', (done) => {
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(false);
+    it('if selected group is NOT countable, should return undefined', (done) => {
+      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(false);
       const group = {
         annotations: [],
       } as AnnotationGroup;
@@ -871,6 +871,17 @@ describe('AnnotationsFacade', () => {
     })
   });
 
+  describe('automaticallyAlignDrawings', () => {
+    it('should dispatch a automaticallyAlignDrawings action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2));
+    })
+  });
+
   describe('resetDrawingCompareMatrix', () => {
     it('should dispatch a resetDrawingCompareMatrix action', () => {
       const storeStub = TestBed.inject(Store);
@@ -880,5 +891,17 @@ describe('AnnotationsFacade', () => {
       facade.resetDrawingCompareMatrix();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
     })
+  });
+
+  describe('cloneAndUnlinkAnnotations', () => {
+    it('should dispatch an action to clone and unlink annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId'));
+    });
   });
 });

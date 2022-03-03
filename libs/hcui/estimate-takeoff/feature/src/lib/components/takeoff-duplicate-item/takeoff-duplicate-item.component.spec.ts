@@ -29,9 +29,7 @@ describe('TakeoffDuplicateItemComponent', () => {
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
-        isManageWbsSliderOpened$: of(undefined),
         customerWbsNodes$: of([]),
-        toggleManageWbsSlider: () => {}
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateAssemblyPriceLabor() {
@@ -1266,18 +1264,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should close ManageWbsSlider and set isAlive to false', () => {
-      const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
-
-      component.ngOnDestroy();
-
-      expect(manageWbsSpy).toHaveBeenCalledWith(false);
-      expect(unsubscribeSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('itemChange$', () => {
     it('should fetch assembly contents if it is not already fetched while duplicating an assembly', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -1356,16 +1342,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
       expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onManageWbsClicked', () => {
-    it('should call toggleManageWbsSlider with true', () => {
-      const manageWbsSpy = spyOn(component, 'toggleManageWbsSlider');
-
-      component.onManageWbsClicked();
-
-      expect(manageWbsSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -1684,7 +1660,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           wbsMetadata: {},
           workBreakdown4: null,
           workBreakdown1: null,
-        }), 
+        }),
         jasmine.objectContaining(expectedWbsNodes)
       );
 
@@ -1792,7 +1768,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           wbsMetadata: {},
           workBreakdown4: null,
           workBreakdown1: null,
-        }), 
+        }),
         jasmine.objectContaining(expectedWbsNodes)
       );
     });

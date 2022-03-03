@@ -78,8 +78,6 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     getWbsReferenceData() {},
-    isManageWbsSliderOpened$: of(),
-    toggleManageWbsSlider() {},
     loadNodes() {},
     getTreeIdColors() {},
   };
@@ -231,18 +229,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should return isManageWbsSliderOpened$ from WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.isManageWbsSliderOpened$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isManageWbsSliderOpened$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('loadNodes() should call WbsFacade loadNodes', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
@@ -257,16 +243,6 @@ describe('EstimateTakeoffStateService', () => {
     service.loadNodes(treesInformation);
 
     expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
-  });
-
-  it('should call toggleManageWbsSlider on the WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOn(wbsFacade, 'toggleManageWbsSlider');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.toggleManageWbsSlider(true);
-
-    expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
   });
 
   it('should return isAttachmentsSliderOpened$ from HcuiEstimatesFacade', () => {
