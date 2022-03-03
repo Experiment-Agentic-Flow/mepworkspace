@@ -1,13 +1,14 @@
 import { ItemMeasureType } from '../content/item-measure-type.enum';
 import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
-import { AssemblyType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '../content/assembly-type.enum';
+import { Origin } from '../origin';
 
 export interface EstimateLineItem {
   annotationGroupId?: string;
   annotationId?: string;
-  annotationType?: AssemblyType;
   assemblyItemFrequency?: number;
+  assemblyType?: AssemblyType;
   attachments?: number;
   catalog: Catalog;
   catalogNumber?: string;
