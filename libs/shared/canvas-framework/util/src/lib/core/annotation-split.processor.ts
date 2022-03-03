@@ -86,7 +86,7 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  splitConnectedLineAtACirclePoint(selectedObjects,selectedAnnotationGroup ){
+  splitConnectedLineAtACirclePoint(selectedObjects, selectedAnnotationGroup){
 
     //Split into 2 annotation groups
     const circleToSplitFrom = selectedObjects.firstItemSelected;
@@ -116,8 +116,8 @@ export class AnnotationSplitProcessor {
       //add a circle to the beginning of the line before the point to split.
       this.addCircleToLine(line, newCircle, AttachPoint.start);
 
-      //disconnect new circle from line after split
-      Connection.disconnect(newCircle,groupOne[1].id);
+      Connection.disconnect(newCircle, groupOne[groupOne.length - 2].id);
+      Connection.disconnect(groupOne[groupOne.length - 1], groupTwo[1].id);
     } else {
       // add a selected point object to beginning of second group
       // add a point to first group
@@ -135,13 +135,10 @@ export class AnnotationSplitProcessor {
       //add a circle to the end of the line before the point to split.
       this.addCircleToLine(line, newCircle, AttachPoint.end);
 
-      //disconnect new circle from line after split
+
       Connection.disconnect(newCircle, groupTwo[1].id);
+      Connection.disconnect(groupTwo[0], line.id);
     }
-
-    //disconnect existing circle from line
-    Connection.disconnect(circleToSplitFrom, line.id);
-
 
     const saveObjects = [{group: groupOne, crudOperation: 'save'},{group: groupTwo, crudOperation: 'save'}];
    
