@@ -231,7 +231,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       setSelectedStyle(style) { },
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
-      toggleManageWbsSlider() { },
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
@@ -1488,7 +1487,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call warningtoast when canDeleteLinkedAnnotations is false ', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
         spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
-    
+
         component.isDeleteTakeoffDialogVisible = false;
 
         component.onNotifyUser(event);
@@ -2273,7 +2272,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         takeoffId = null;
       });
 
-      it(`should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an 
+      it(`should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
           updated linked annotation group when splitting linked annotations`, () => {
         const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'test1' };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: "12346" }];
@@ -2335,7 +2334,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           saveObject2
         ] };
 
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);      
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacadeStub.saveAnnotationGroups).not.toHaveBeenCalled()
       });
 
@@ -2646,7 +2645,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
-      
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -2700,7 +2699,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
-      
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of({id:'1', name: 'subJob 1'});
       component.startSubscriptions();
@@ -3168,20 +3167,19 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('checkFiltersInUse', () => {
       [
-        { userChecked: true, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: false },
-        { userChecked: true, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[], expected: false },
-        { userChecked: false, layerChecked: true, othersChecked: false, groups: undefined, expected: false },
-        { userChecked: true, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: true, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[], expected: false },
-        { userChecked: false, layerChecked: false, othersChecked: false, groups: undefined, expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true , expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
+        { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
+        { userChecked: true, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: true, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, hasVisibleAnnotations: false, expected: false },
       ]
-        .forEach(({ userChecked, layerChecked, othersChecked, groups, expected }) => {
-          it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, () => {
+        .forEach(({ userChecked, layerChecked, othersChecked, hasVisibleAnnotations, expected }) => {
+          it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and drawing has Visible Annotations is ${hasVisibleAnnotations}`, () => {
             component.annotationFilterState = {
               users: { 'abc123': userChecked },
               layers: { 'def456': layerChecked },
@@ -3189,7 +3187,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               showUnlinked: othersChecked,
               showLinked: othersChecked
             };
-            component.annotationGroups = groups;
+            spyOnProperty(component, 'hasVisibleAnnotations','get').and.returnValue(hasVisibleAnnotations); 
 
             const result = component.checkFiltersInUse();
 
@@ -3306,12 +3304,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('updateAnnotationFilterCategories', () => {
       it('should use the current list of annotation groups to populate the list of annotation users', () => {
         component.annotationGroups = [
-          { id: '1', user: { id: 'a1', name: 'Stan' } },
-          { id: '2', user: { id: 'a1', name: 'Stan' } },
-          { id: '3', user: { id: 'b2', name: 'Cartman' } },
-          { id: '4', user: { id: 'b2', name: 'Cartman' } },
-          { id: '5' },
-          { id: '6' }
+          { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
+          { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },          
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '6', annotations: [{ hidden: true }] },
+          { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: true }] },
+          { id: '8', user: { id: 'c1', name: 'Test_User' }, annotations: [{ hidden: true }] },
         ] as AnnotationGroup[];
 
         const expected = [
@@ -3327,10 +3327,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
         component.annotationGroups = [
-          { id: '3', user: { id: 'b2', name: 'Cartman' } },
-          { id: '5' },
-          { id: '7', user: { id: 'c3', name: 'Kyle' } }, // new user
-          { id: '8', user: { id: 'd4', name: 'Kenny' } } // new user
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '7', user: { id: 'c3', name: 'Kyle' }, annotations: [{ hidden: false }] }, // new user
+          { id: '8', user: { id: 'd4', name: 'Kenny' }, annotations: [{ hidden: false }] } // new user
         ] as AnnotationGroup[];
 
         component.annotationFilterState = new AnnotationFilterState();
@@ -3353,12 +3353,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should use the current list of annotation groups to populate the list of annotation layers', () => {
         component.annotationGroups = [
-          { id: '1', annotations: [{ layerId: 'a1' }] },
-          { id: '2', annotations: [{ layerId: 'a1' }] },
-          { id: '3', annotations: [{ layerId: 'b2' }] },
-          { id: '4', annotations: [{ layerId: 'b2' }] },
-          { id: '5' },
-          { id: '6' }
+          { id: '1', annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '2', annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '3', annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '4', annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '6', annotations: [{ hidden: true }] },
+          { id: '7', annotations: [{ layerId: 'b2', hidden: true }] },
+          { id: '8', annotations: [{ layerId: 'c3', hidden: true }] },
         ] as AnnotationGroup[];
 
         component.layers = [
@@ -3380,10 +3382,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
         component.annotationGroups = [
-          { id: '3', annotations: [{ layerId: 'b2' }] },
-          { id: '5' },
-          { id: '7', annotations: [{ layerId: 'c3' }] }, // new layer
-          { id: '8', annotations: [{ layerId: 'd4' }] } // new layer
+          { id: '3', annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '7', annotations: [{ layerId: 'c3', hidden: false }] }, // new layer
+          { id: '8', annotations: [{ layerId: 'd4', hidden: false }] } // new layer
         ] as AnnotationGroup[];
 
         component.annotationFilterState = new AnnotationFilterState();
@@ -4385,6 +4387,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component, 'onSelectedDrawingChanged');
       component.onHoverPanelEvent('invalid-id');
       expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hasVisibleAnnotations', () => {
+    [null, undefined, false].forEach((value) => {
+      it(`should return true for ${value}`, () => {
+        const objects = [{ id: 1, hidden: value }];
+        component.activeAnnotations = { objects };
+
+        expect(component.hasVisibleAnnotations).toEqual(true);
+      });
+
+      it(`should return false if annoation is hidden`, () => {
+        const objects = [{ id: 1, hidden: true }];
+        component.activeAnnotations = { objects };
+
+        expect(component.hasVisibleAnnotations).toEqual(false);
+      });
     });
   });
 });

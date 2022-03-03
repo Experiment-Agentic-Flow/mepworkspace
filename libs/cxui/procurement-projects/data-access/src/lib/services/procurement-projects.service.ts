@@ -26,15 +26,15 @@ export class ProcurementProjectsService {
   }
 
   addUsersToProject(projectId, user) {
-    return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users`, user);
+    return this.httpClient.post<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users`, user);
   }
 
   getUsersForProject(projectId: string) {
-    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users`);
+    return this.httpClient.get<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users`);
   }
 
   removeUserFromProject(projectId: string, userId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}/users/${userId}`);
+    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/${projectId}/users/${userId}`);
   }
 
   deleteProject(projectId: string) {
