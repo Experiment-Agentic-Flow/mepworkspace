@@ -1,13 +1,12 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { HubConnection } from '@microsoft/signalr';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import {
   DistributorPricingFacade,
-  DistributorPricingService,
-  DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingStatusService } from '../../services/pricing-status.service';
 
 @Component({
   selector: 'mep-pricing-status',
@@ -20,27 +19,25 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   @Output() hidden = new EventEmitter<boolean>();
 
   isVisible$: Observable<boolean>;
-  correlationId: string;
-  private hubConnection: HubConnection;
 
   // Messages displayed for a status can also be configured internally
   private pricingStatuses = [
     {
-      methodName: 'DistributorPricesRequested',
+      status: PricingStatuses.DistributorPricesRequested,
       translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
     },
     {
-      methodName: 'DistributorPricesReceived',
+      status: PricingStatuses.DistributorPricesReceived,
       translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
       isSuccess: true,
       isHide: true,
     },
     {
-      methodName: 'AcceptedItemPricesPublished',
+      status: PricingStatuses.AcceptedItemPricesPublished,
       translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
     },
     {
-      methodName: 'ItemPriceUpdatesApplied',
+      status: PricingStatuses.ItemPriceUpdatesApplied,
       translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
       isFinal: true,
       isSuccess: true,
@@ -48,69 +45,51 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     },
   ];
   private isVisibleSubject = new BehaviorSubject(false);
+  private unsubscribe$ = new Subject();
 
   constructor(
-    private distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService,
-    private distributorPricingFacade: DistributorPricingFacade,
-    private distributorPricingService: DistributorPricingService,
-    private translocoService: TranslocoService
-  ) {
-    this.distributorPricingFacade.correlationId$.pipe(take(1)).subscribe((correlationId) => {
-      this.correlationId = correlationId;
-      if (this.correlationId) {
-        this.isVisibleSubject.next(true);
-        this.initializeHubConnection();
-      }
-    });
-  }
-
-  ngOnDestroy() {
-    if (this.hubConnection) {
-      this.pricingStatuses.forEach((status) => {
-        this.hubConnection.off(status.methodName);
-      });
-
-      this.hubConnection.stop();
-    }
-  }
+    private pricingStatusService: PricingStatusService,
+    private translocoService: TranslocoService,
+    private distributorPricingFacade: DistributorPricingFacade
+  ) {}
 
   ngOnInit() {
     this.isVisible$ = this.isVisibleSubject.asObservable();
-  }
-
-  private initializeHubConnection() {
-    this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(this.correlationId);
-    this.hubConnection
-      .start()
-      .then(() => {
-        this.distributorPricingService.notifyDistributorPricingStatus(this.correlationId).subscribe();
-
-        this.pricingStatuses.forEach((status) => {
+    this.pricingStatusService.pricingStatuses$
+      .pipe(
+        map((status) =>
+          status ? this.pricingStatuses.find((pricingStatus) => pricingStatus.status === status) : undefined
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((pricingStatus) => {
+        if (pricingStatus) {
+          this.isVisibleSubject.next(true);
           this.statusHeading = this.translocoService.translate(
-            `distributorPricing.pricingStatus.${status.translation?.headerKey}`
+            `distributorPricing.pricingStatus.${pricingStatus.translation.headerKey}`
           );
           this.statusMessage = this.translocoService.translate(
-            `distributorPricing.pricingStatus.${status.translation?.messageKey}`
+            `distributorPricing.pricingStatus.${pricingStatus.translation.messageKey}`
           );
 
-          this.hubConnection.on(status.methodName, () => {
-            this.isVisibleSubject.next(true);
-            if (status.isFinal) {
-              this.distributorPricingFacade.pricingRequestCompleted();
-            }
-            if (status.isHide) {
-              this.hideStatus(status.isSuccess);
-            }
-          });
-        });
-      })
-      .catch(() => {
-        this.hideStatus(false);
+          if (pricingStatus.isFinal) {
+            this.distributorPricingFacade.pricingRequestCompleted();
+          }
+          if (pricingStatus.isHide) {
+            this.hideStatus(pricingStatus.isSuccess);
+          }
+        } else {
+          this.isVisibleSubject.next(false);
+        }
       });
   }
 
   private hideStatus(isSuccess: boolean) {
     this.isVisibleSubject.next(false);
     this.hidden.emit(isSuccess);
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

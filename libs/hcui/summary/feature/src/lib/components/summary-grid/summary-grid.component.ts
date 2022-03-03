@@ -280,7 +280,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private reloadGridData() {
-    this.mepGrid.dxGrid.instance.refresh();
+    this.mepGrid.dxGrid?.instance.refresh();
   }
 
   private getTreeBywbsDataField(wbsDataField) {
