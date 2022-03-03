@@ -1,6 +1,8 @@
+import { SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -147,5 +149,76 @@ describe('LengthCountAssemblyComponent', () => {
     component.lengthCountForm = formBuilder.group({});
 
     expect(component.count).toEqual(undefined);
+  });
+
+  describe('ngOnChanges', () => {
+    [
+      { expected: false, assemblyType: AssemblyType.Length },
+      { expected: true,  assemblyType: AssemblyType.Count },
+      { expected: true,  assemblyType: AssemblyType.LengthAndCount },
+    ].forEach((testData) => {
+      it(`should set the count input ${testData.expected ? 'enable' : 'disable'} if assemblyType is ${testData.assemblyType.toString()}`, () => {
+        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.assemblyType).toBeUndefined();
+
+        const inputAssemblyType = testData.assemblyType;
+        const newChanges: SimpleChanges = {
+          assemblyType: {
+            currentValue: inputAssemblyType,
+            firstChange: null,
+            previousValue: undefined,
+            isFirstChange: () => false,
+          },
+        };
+
+        component.ngOnChanges(newChanges);
+
+        expect(component.isWithCountItems ).toEqual(testData.expected);
+      });
+    });
+
+    [
+      { expected: false, assemblyType: AssemblyType.Count },
+      { expected: true,  assemblyType: AssemblyType.Length },
+      { expected: true,  assemblyType: AssemblyType.LengthAndCount },
+    ].forEach((testData) => {
+      it(`should set the length input ${testData.expected ? 'enable' : 'disable'} if assemblyType is ${testData.assemblyType.toString()}`, () => {
+        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.assemblyType).toBeUndefined();
+
+        const inputAssemblyType = testData.assemblyType;
+        const newChanges: SimpleChanges = {
+          assemblyType: {
+            currentValue: inputAssemblyType,
+            firstChange: null,
+            previousValue: undefined,
+            isFirstChange: () => false,
+          },
+        };
+
+        component.ngOnChanges(newChanges);
+
+        expect(component.isWithLengthItems ).toEqual(testData.expected);
+      });
+    });
+
+    [undefined, { assemblyType: undefined }].forEach((testCase) => {
+      it(`should disable count and length input when the "changes" are undefined`, () => {
+        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        component = fixture.componentInstance;
+        component.assemblyType = undefined;
+        fixture.detectChanges();
+        component.ngOnChanges(testCase);
+
+        expect(component.isWithCountItems).toBeFalsy();
+        expect(component.isWithLengthItems).toBeFalsy();
+      });
+    });
   });
 });
