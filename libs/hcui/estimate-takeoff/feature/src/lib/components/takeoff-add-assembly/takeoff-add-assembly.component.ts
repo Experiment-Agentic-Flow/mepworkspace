@@ -1,5 +1,7 @@
+import { Observable } from 'rxjs/Observable';
+import { Count } from './../../../../../../../shared/autocount/model/src/lib/count.model';
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, of, Subject } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
@@ -30,6 +32,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
   isAssemblyItemSearchVisible = false;
+  assemblyItems$: Observable<EstimateLineItem[]>;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -99,7 +102,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.updateLaborAndPriceModel();
       });
 
-      this.estimateTakeoffFacade.selectedLineItem$
+    this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
         filter((item) => !!item),
         take(1)
@@ -110,9 +113,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         });
       });
 
-      this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
-        this.isImperialMeasurement = (measurementSystem === MeasurementSystem.UsScale) ? true : false;
-      });
+    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
+      this.isImperialMeasurement = measurementSystem === MeasurementSystem.UsScale ? true : false;
+    });
+
+    this.assemblyItems$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((item) => item != null),
+      map((item) => item.children)
+    );
   }
 
   onAssemblyDescriptionEndEdit() {
