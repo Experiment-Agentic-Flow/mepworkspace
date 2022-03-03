@@ -559,7 +559,7 @@ describe('TakeoffEffects', () => {
       rawLength?: number;
       length?: number;
       locked?: boolean;
-      isoLength?: number;
+      totalIsoLength?: number;
       detailScaleMultiplier?: any;
       isIsometric?: boolean;
       linePattern?: any;
@@ -632,7 +632,7 @@ describe('TakeoffEffects', () => {
       (canvasObjectModelMock1.rawLength = 0),
       (canvasObjectModelMock1.length = 0),
       (canvasObjectModelMock1.locked = false),
-      (canvasObjectModelMock1.isoLength = 0),
+      (canvasObjectModelMock1.totalIsoLength = 0),
       (canvasObjectModelMock1.detailScaleMultiplier = null),
       (canvasObjectModelMock1.isIsometric = false),
       (canvasObjectModelMock1.linePattern = null),
