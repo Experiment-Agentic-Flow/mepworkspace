@@ -892,4 +892,16 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
     })
   });
+
+  describe('cloneAndUnlinkAnnotations', () => {
+    it('should dispatch an action to clone and unlink annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId'));
+    });
+  });
 });
