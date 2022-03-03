@@ -302,6 +302,7 @@ describe('ConnectedLineTool', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
         Config.showSegmentLength = true;
+        ActiveCanvas.isIsoMode = false;
       });
 
       it('should build circle and line as takeoff', () => {
@@ -676,6 +677,7 @@ describe('ConnectedLineTool', () => {
           opacity: 1,
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
+          isIsometric: false
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -703,6 +705,7 @@ describe('ConnectedLineTool', () => {
           elevation: 0,
           opacity: mockRunInfo.opacity,
           multiPageId: mockRunInfo.multiPageId,
+          isIsometric: false
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];

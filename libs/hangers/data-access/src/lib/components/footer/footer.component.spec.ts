@@ -182,7 +182,9 @@ describe('FooterComponent', () => {
 
   it('should send place command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
+      result: null
+    });
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendPlaceRequest();

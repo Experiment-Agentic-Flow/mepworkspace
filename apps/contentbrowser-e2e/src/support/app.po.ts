@@ -98,8 +98,20 @@ export class AppPage {
     return this.getGridContainer().all(by.className('dx-row'));
   }
 
+  getElementFromListContainer(){
+    return this.getListContainer().all(by.className('dx-row'));
+  }
+
   getGroupedProperties() {
     return element.all(by.className('property-row-container'));
+  }
+
+  getSelectedItems() {
+    return element.all(by.className('dx-list-item-selected'));
+  }
+
+  getSelectedProductRow() {
+    return element.all(by.className('dx-row selected-item'));
   }
 
   //BUTTONS
@@ -107,6 +119,11 @@ export class AppPage {
     return element(by.className('ok_button'));
   }
 
+  getEditButtonText()
+  {
+    return element(by.className('dx-button-content')).element(by.tagName('span'));
+  }
+  
   getCancelButton() {
     return element(by.className('cancel_button'));
   }
@@ -116,8 +133,12 @@ export class AppPage {
   }
 
   //DROPDOWNS
-  getDropDowns() {
-    return element.all(by.className('dx-dropdowneditor'));
+  getDropDowns(index:number) {
+    return element.all(by.className('dx-dropdowneditor')).get(index);
+  }
+
+  getElementFromDropDown(dropDownIndex:number, dropDownItemIndex:number){
+    return this.getDropDowns(dropDownIndex).all(by.className('dx-item-content')).get(dropDownItemIndex);
   }
 
   // SELECTION FLOWS
