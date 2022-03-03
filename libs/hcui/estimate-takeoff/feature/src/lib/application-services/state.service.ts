@@ -30,7 +30,6 @@ export abstract class StateService {
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;
   abstract userId$: Observable<string>;
-  abstract isManageWbsSliderOpened$: Observable<boolean>;
   abstract isAttachmentsSliderOpened$: Observable<boolean>;
   abstract featureServerSideCalculations$: Observable<boolean>;
   abstract allDrawings$: Observable<Drawing[]>;
@@ -47,6 +46,5 @@ export abstract class StateService {
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
-  abstract toggleManageWbsSlider(isOpened: boolean);
   abstract toggleAttachmentsSlider(isOpened: boolean);
 }
