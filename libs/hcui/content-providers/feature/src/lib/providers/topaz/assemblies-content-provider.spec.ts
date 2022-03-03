@@ -122,9 +122,9 @@ describe('AssembliesContentProvider', () => {
         name: '100A 480V SERVICE',
         components: [
           <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-            calculationType: ItemMeasureType.Length,
+            productName: 'Test1',
+            componentId: '99',
+            calculationType: testCase.expectedMeasureType,
             frequency: '1'
           },
         ],
@@ -144,6 +144,14 @@ describe('AssembliesContentProvider', () => {
           catalog: Catalog.Assemblies,
           itemDescription: lenghtCountAssemblyDetails.name,
           measureType: testCase.expectedMeasureType,
+            children: [
+              jasmine.objectContaining({
+                itemDescription: 'Test1',
+                itemId: '99',
+                measureType: testCase.expectedMeasureType,
+                assemblyItemFrequency: '1'
+              })
+            ]
         })
       );
     });
