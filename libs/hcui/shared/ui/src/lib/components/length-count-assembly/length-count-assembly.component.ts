@@ -1,14 +1,17 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-length-count-assembly',
   templateUrl: './length-count-assembly.component.html',
-  styleUrls: ['./length-count-assembly.component.scss']
+  styleUrls: ['./length-count-assembly.component.scss'],
 })
 export class LengthCountAssemblyComponent implements OnInit {
-
   @Input() isImperialMeasurement: boolean;
+  @Input() isWithLengthItems: boolean;
+  @Input() isWithCountItems: boolean;
+  @Input() assemblyItems: EstimateLineItem[];
 
   set lengthCountForm(value: FormGroup) {
     this._lengthCountForm = value;
@@ -38,12 +41,31 @@ export class LengthCountAssemblyComponent implements OnInit {
     ];
 
     this.lengthCountForm = this.formBuilder.group({
-      length: [this.lengthNumericRepresentation, validators],
-      count: [this.countNumericRepresentation, validators],
+      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems }, validators],
+      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems }, validators],
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes) {
+      return;
+    }
+
+    if (changes.assemblyItems) {
+      this.updateVisibilityForLengthAndCounth( changes.assemblyItems.currentValue);
+    }
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
     return control.value === 0 ? { equalsZero: true } : null;
+  }
+
+  private updateVisibilityForLengthAndCounth(items) {
+    this.isWithCountItems = items?.some(
+      (e) => e.measureType === 'Count' || e.measureType === ItemMeasureType.Count
+    );
+    this.isWithLengthItems = items?.some(
+      (e) => e.measureType === 'Length' || e.measureType === ItemMeasureType.Length
+    );
   }
 }
