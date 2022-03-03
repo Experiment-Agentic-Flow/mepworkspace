@@ -34,7 +34,6 @@ describe('fabricExtensionsAnnotationOutline', () => {
         it('should call initialize with given points', () => {
             const points = <any>[{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
 
-            //const canvas = FabricCanvasMock.getCanvas();
             const outline = new fabric.AnnotationOutline();
             outline.initialize(points)
             expect(outline.points).toEqual(points);
@@ -62,14 +61,14 @@ describe('fabricExtensionsAnnotationOutline', () => {
 
     describe('render', () => {
         it('should scale strokeWidth with zoom', fakeAsync((done) => {
-            const points = [{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
+            const points = <any>[{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
             const outline = new fabric.AnnotationOutline();
             const canvas = FabricCanvasMock.getCanvas();
             canvas.renderOnAddRemove = false;
             canvas.add(outline);
-            //spyOn(outline, 'callSuper');
 
             outline.initialize(points);
+            outline.canvas = canvas;
 
             outline.dirty = false;
             spyOn(canvas, 'getCanvasPanZoom')
@@ -77,48 +76,30 @@ describe('fabricExtensionsAnnotationOutline', () => {
 
             spyOn(outline, 'callSuper')
                 .and.callFake(methodName1 => {
-                    console.log('MethodName: ', methodName1, ', outline.strokeWidth: ', outline.strokeWidth, ', outline.dirty:', outline.dirty);
-
                     if (methodName1 !== 'render') {
                         return;
                     }
 
                     expect(outline.strokeWidth).toBe(6 / 10);
                     expect(outline.dirty).toBe(true);
-                    done();
+                    outline.dirty = false;
+                    spyOn(outline, 'callSuper').and.callFake(methodName2 => {
+                        if (methodName2 !== 'render') {
+                            return;
+                        }
+
+                        expect(outline.strokeWidth).toBe(6 / 10);
+                        expect(outline.dirty).toBe(false); // should still be false, because zoomValue was unchanged
+                        done();
+                    });
                 });
 
             outline._render(<any>{});
-        }));
-
-        it('should not scale strokeWidth with same zoom', fakeAsync((done) => {
-            const points = [{ x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }];
-            const outline = new fabric.AnnotationOutline();
-            const canvas = FabricCanvasMock.getCanvas();
-            canvas.renderOnAddRemove = false;
-            canvas.add(outline);
-            //spyOn(outline, 'callSuper');
-
-            outline.initialize(points);
-
-            outline.dirty = false;
-            spyOn(canvas, 'getCanvasPanZoom')
-                .and.callFake(() => (<any>{ zoomValue: 6 }));
-
-            spyOn(outline, 'callSuper')
-                .and.callFake(methodName1 => {
-                    console.log('MethodName: ', methodName1, ', outline.strokeWidth: ', outline.strokeWidth, ', outline.dirty:', outline.dirty);
-
-                    if (methodName1 !== 'render') {
-                        return;
-                    }
-
-                    expect(outline.strokeWidth).toBe(6);
-                    expect(outline.dirty).toBe(false);
-                    done()
-                });
             outline._render(<any>{});
+
+            expect(outline.points).toEqual(points);
         }));
+
     });
 
     describe('ngOnDestroy', () => {

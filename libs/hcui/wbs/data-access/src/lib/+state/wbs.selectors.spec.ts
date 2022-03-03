@@ -48,7 +48,6 @@ describe('Wbs Selectors', () => {
         customerTrees: [],
         nodesLoaded: true,
         additionalTreesToCreate: [],
-        isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         lastUsedWorkBreakdowns: [<any>{ nodeName: 'lastUsedNode' }]
@@ -217,14 +216,6 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([]);
   });
 
-  it("getIsManageWbsSliderOpened() should return the current 'isManageWbsSliderOpened' status", () => {
-    const storeState = { workBreakdownStructures: { isManageWbsSliderOpened: true } };
-
-    const result = wbsQuery.getIsManageWbsSliderOpened(storeState);
-
-    expect(result).toBe(true);
-  });
-
   it("getIsWbsUpdateInProgress() should return the current 'isWbsUpdateInProgress' status", () => {
     const storeState = { workBreakdownStructures: { isWbsUpdateInProgress: true } };
 
@@ -264,34 +255,34 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getLastUsedWorkBreakdowns(storeState);
     expect(result).toEqual([<any>{ nodeName: 'lastUsedNode' }]);
   });
-  
+
   it('getTreeIdColors should return a list with the treeId and color', () => {
     const wbsReferenceDataList: WbsReferenceData[] = [
       <any>{
         treeId: '1',
         treeName: 'treeName1',
-        color: 'red',        
+        color: 'red',
       },
       <any>{
         treeId: '2',
         treeName: 'treeName2',
-        color: 'blue',        
+        color: 'blue',
       },
       <any>{
         treeId: '3',
         treeName: 'treeName3',
-        color: 'green',        
+        color: 'green',
       },
     ];
 
     const treeIdColorPairList = [
       <any>{
         treeId: '1',
-        color: 'red',        
+        color: 'red',
       },
       <any>{
         treeId: '2',
-        color: 'blue',        
+        color: 'blue',
       }
     ];
 

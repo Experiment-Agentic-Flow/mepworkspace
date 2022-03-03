@@ -42,7 +42,11 @@ export interface IEnvironment {
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly drawingsURI: string;
-  readonly drawingCompareURI: string;
+  readonly drawingCompareSettings: {
+    drawingCompareURI: string,
+    drawingCompareFeatureCount: number,
+    drawingCompareFeaturePercent: number
+  },
   readonly estimateDataURI: string;
   readonly estimateLineItemURI: string;
   readonly estimateURI: string;
@@ -152,7 +156,7 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleNotificationsURI = null;
   drawingScalesURI = null;
   drawingsURI = null;
-  drawingCompareURI = null;
+  drawingCompareSettings = null;
   estimateDataURI = null;
   estimateLineItemURI = null;
   estimateURI = null;
