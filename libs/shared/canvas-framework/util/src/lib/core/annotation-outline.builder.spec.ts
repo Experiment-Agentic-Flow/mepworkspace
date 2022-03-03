@@ -21,7 +21,7 @@ describe('AnnotationOutlineBuilder', () => {
       },
     };
 
-    fabric.AnnotationOutline ||= function () {
+    fabric.AnnotationOutline = function () {
       this.initialize = spies.AnnotationOutline.initialize;
     } as any;
 

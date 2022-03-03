@@ -110,6 +110,9 @@ const getConversionResults = createSelector(getDrawingsState, (state: DrawingsSt
 
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
+const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
+const getIsDrawingSwapError = createSelector(getDrawingsState, (state) => state.isDrawingSwapError);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -128,6 +131,8 @@ export const drawingsQuery = {
   getAllUoMs,
   getIsDigitalDrawing,
   getLoadedUoMs,
+  getIsDrawingSwapComplete,
+  getIsDrawingSwapError,
 
   // Conversion Serverless
   getPendingConversions,

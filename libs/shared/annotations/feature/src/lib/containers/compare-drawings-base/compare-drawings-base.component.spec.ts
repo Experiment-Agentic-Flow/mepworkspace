@@ -5,29 +5,34 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AnnotationsFacade, resetDrawingCompareMatrix } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsConfig, AnnotationsFacade, resetDrawingCompareMatrix } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AlignmentSuccessToastComponent } from '../../components/alignment-success-toast/alignment-success-toast.component';
 import { StateService } from '../../..';
 import { of } from 'rxjs';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
-import { ComplexOuterSubscriber } from 'rxjs/internal/innerSubscribe';
-import exp from 'constants';
 
 describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
+  let annotationsConfig: AnnotationsConfig;
   let toolsProvider: ToolsProvider;
   let stateServiceMock: StateService;
   let resetMatrixSpy;
-  
+
 
   beforeEach(waitForAsync(() => {
     canvasManager = MockService(CanvasManager);
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsConfig = <any>{
+      drawingCompareSettings: {
+        drawingCompareFeatureCount: 1,
+        drawingCompareFeaturePercent: 2
+      }
+    };
     toolsProvider = MockService(ToolsProvider);
     stateServiceMock = <any>{
       swapDrawings(){}
@@ -36,7 +41,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ 
+      declarations: [
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(AlignmentSuccessToastComponent),
@@ -46,6 +51,7 @@ describe('CompareDrawingsBaseComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: StateService, useFactory: () =>  stateServiceMock}
@@ -67,7 +73,7 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should reset the drawing compare matrix in state', () => {       
+    it('should reset the drawing compare matrix in state', () => {
       expect(resetMatrixSpy).toHaveBeenCalled();
     });
   });
@@ -103,34 +109,27 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
     });
 
-    it('should call loadDrawingsForCompare with a test matrix, when the matrix in state is falsy', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
+    it('should call automaticallyAlignDrawing on annotationsFacade', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(canvasManager, "loadDrawingsForCompare");
-      spyOn(annotationsFacade,"manuallyAlignDrawings");
-
-      const defaultMatrix = {
-        a: 1.451984,
-        b: -0.034095,
-        c: 0.035646,
-        d: 1.448919,
-        tx: 42.748760,
-        ty: 43.631375
+      const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const annotationsConfig = TestBed.inject(AnnotationsConfig);
+      annotationsConfig.drawingCompareSettings = {
+        drawingCompareURI: 'test',
+        drawingCompareFeatureCount: 1,
+        drawingCompareFeaturePercent: 2
+      };
+      component.drawingCompareConfig = {
+        originalDrawing: {
+          pngPath: 'original'
+        } as any,
+        revisedDrawing: {
+          pngPath: 'revised'
+        } as any
       };
 
-      const drawingCompareConfig = <any>{
-        originalDrawing: {id: "123456"},
-        revisedDrawing: {id: "5779877"}
-      }
+      component.ngOnInit();
 
-      annotationsFacade.drawingCompareMatrix$ = of(null);
-      component.drawingCompareConfig = drawingCompareConfig;
-      component.drawingCompareMode = DrawingCompareMode.manual;
-
-      component.ngOnInit()
-
-      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, defaultMatrix);
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto)
+      expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2);
     });
   });
 
@@ -139,7 +138,7 @@ describe('CompareDrawingsBaseComponent', () => {
       spyOn(component.deactivateDrawingCompareMode, 'emit');
 
       component.onDeactivateDrawingCompareMode();
-      
+
       expect(component.deactivateDrawingCompareMode.emit).toHaveBeenCalled();
     });
   });
@@ -188,21 +187,21 @@ describe('CompareDrawingsBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
-  
+
       component.onToolSelected(command);
 
       expect(addCanvasCommandSpy).toHaveBeenCalled();
       expect(component.activeCommand).toEqual(command);
     });
-  
+
     it('should do nothing if the command is falsy', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const oldActiveCommand = <any>{ executeImmediately: true };
       component.activeCommand = oldActiveCommand;
-  
+
       component.onToolSelected(null);
-      
+
       expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(component.activeCommand).toEqual(oldActiveCommand);
     });
@@ -223,7 +222,7 @@ describe('CompareDrawingsBaseComponent', () => {
       [null, {}, { data: undefined }].forEach(event => {
         it(`should do nothing when value for event is ${JSON.stringify(event)}`, () => {
           component.onNotifyUser(event);
-    
+
           expect(component.manualAlignStep1Annotations).toBeFalsy();
           expect(component.manualAlignStep2Annotations).toBeFalsy();
           expect(component.isNextBtnEnabledStep1).toBe(false);
@@ -233,7 +232,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       it(`should do nothing when there is no valid manualAlignStep`, () => {
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.manualAlignStep1Annotations).toBeFalsy();
         expect(component.manualAlignStep2Annotations).toBeFalsy();
         expect(component.isNextBtnEnabledStep1).toBe(false);
@@ -244,9 +243,9 @@ describe('CompareDrawingsBaseComponent', () => {
     describe('when in manual align step 1', () => {
       it('should store the reference point annotations from step 1', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.manualAlignStep1Annotations.length).toBe(2);
         expect(component.manualAlignStep1Annotations).toEqual(eventWithCurrentRunData.data.currentRun);
       });
@@ -254,28 +253,28 @@ describe('CompareDrawingsBaseComponent', () => {
       it('should store an empty array if annotations from step 1 are falsy', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
         eventWithCurrentRunData.data.currentRun = null;
-       
-  
+
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.manualAlignStep1Annotations.length).toBe(0);
         expect(component.manualAlignStep1Annotations).toEqual([]);
       });
 
       it('should enable the next button to proceed to step 2 if there are two annotations', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.isNextBtnEnabledStep1).toBe(true);
       });
 
       it('should NOT enable the next button to proceed to step 2 if there are not two annotations', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step1;
         eventWithCurrentRunData.data = { data: { currentRun: <any>[{id: '1'}] } };
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.isNextBtnEnabledStep1).toBe(false);
       });
     });
@@ -283,9 +282,9 @@ describe('CompareDrawingsBaseComponent', () => {
     describe('when in manual align step 2', () => {
       it('should store the reference point annotations from step 2', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.manualAlignStep2Annotations.length).toBe(2);
         expect(component.manualAlignStep2Annotations).toEqual(eventWithCurrentRunData.data.currentRun);
       });
@@ -293,9 +292,9 @@ describe('CompareDrawingsBaseComponent', () => {
       it('should store an empty array if annotations from step 2 are falsy', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
         eventWithCurrentRunData.data.currentRun = null;
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.manualAlignStep2Annotations.length).toBe(0);
         expect(component.manualAlignStep2Annotations).toEqual([]);
         expect(component.isNextBtnEnabledStep2).toBe(false);
@@ -303,18 +302,18 @@ describe('CompareDrawingsBaseComponent', () => {
 
       it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.isNextBtnEnabledStep2).toBe(true);
       });
 
       it('should NOT enable the next button to proceed beyond step 2 if there are not two annotations', () => {
         eventWithCurrentRunData.data.manualAlignStep = ManualAlignStep.step2;
         eventWithCurrentRunData = { data: { currentRun: <any>[{id: '1'}] } };
-  
+
         component.onNotifyUser(eventWithCurrentRunData);
-  
+
         expect(component.isNextBtnEnabledStep2).toBe(false);
       });
     });
@@ -353,7 +352,7 @@ describe('CompareDrawingsBaseComponent', () => {
         {key: "g", value: 700},
         {key: "h", value: 600}
       ]
-      
+
       component.onManualAlignmentComplete();
 
       expect(component.isInManualAlignMode).toBe(false);
@@ -364,17 +363,49 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onCopyAllAnnotations()', () => {
-    it('should call swapDrawings on the state service with the original drawing id, the revised drawing id and appending Old to the old drawing name', () => {
+    it('should call stateService.swapDrawings() with original drawing id, revised drawing id, and original drawing name with "_OLD" appended', () => {
       const stateService = TestBed.inject(StateService);
       
-      component.drawingCompareConfig = <any>{  originalDrawing: { id: "orig_1234", name: 'Original_Drawing' },  revisedDrawing: {id: "rev_5678" ,name: 'Revised' } };
-      const swapDrawingsSpy = spyOn(stateService,"swapDrawings");
+      component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
+      const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
 
       component.onCopyAllAnnotations();
 
-      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old" )
-      
+      expect(swapDrawingsSpy).toHaveBeenCalledWith("orig_1234", "rev_5678", "Original_Drawing_en.sharedAnnotations.drawingCompare.old" );
     });
+
+    it('should call annotationsFacade.cloneAndUnlinkAnnotations() with original drawing id and revised drawing id', () => {
+      component.drawingCompareConfig = <any>{ originalDrawing: { id: "orig_1234", name: 'Original_Drawing' }, revisedDrawing: {id: "rev_5678", name: 'Revised' } };
+      const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+
+      component.onCopyAllAnnotations();
+
+      expect(cloneUnlinkSpy).toHaveBeenCalledWith("orig_1234", "rev_5678");
+    });
+
+    [
+      { originalDrawingId: null, revisedDrawingId: 'def456', originalDrawingNewName: 'ghi789_OLD' },
+      { originalDrawingId: 'abc123', revisedDrawingId: null, originalDrawingNewName: 'ghi789_OLD' },
+      { originalDrawingId: 'abc123', revisedDrawingId: 'def456', originalDrawingNewName: null },
+    ]
+    .forEach(({originalDrawingId, revisedDrawingId, originalDrawingNewName})=>{
+      it(`should do nothing when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and originalDrawingNewName is ${originalDrawingNewName}`, () => {
+        const stateService = TestBed.inject(StateService);
+      
+        component.drawingCompareConfig = <any>{ 
+          originalDrawing: { id: originalDrawingId, name: originalDrawingNewName }, 
+          revisedDrawing: {id: revisedDrawingId , name: 'Revised' } 
+        };
+        const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
+        const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+  
+        component.onCopyAllAnnotations();
+  
+        expect(swapDrawingsSpy).not.toHaveBeenCalled();
+        expect(cloneUnlinkSpy).not.toHaveBeenCalled();
+      });
+    });
+
   });
 
   describe('ngOnDestroy', () => {
