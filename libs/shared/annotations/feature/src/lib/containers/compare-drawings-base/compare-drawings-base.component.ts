@@ -8,6 +8,7 @@ import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate'
 import { last, skip, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../..';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-compare-drawings-base',
@@ -75,8 +76,22 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   onCopyAllAnnotations() {
     //Append _OLD to original drawing name
-    const originalDrawingNewName = `${this.drawingCompareConfig.originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
-    this.stateService.swapDrawings(this.drawingCompareConfig.originalDrawing.id,this.drawingCompareConfig.revisedDrawing.id, originalDrawingNewName);
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
+    const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
+
+    if (originalDrawing.id && revisedDrawing.id && originalDrawing.name) {
+      this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName);
+      this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+    }
+
+    // // TODO: return user to graphical takeoff
+    // this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$.pipe(
+    //   filter(isComplete => isComplete),
+    //   take(1)
+    // )
+    // .subscribe(isComplete => {
+    //   // TODO: return user to graphical takeoff
+    // });
   }
 
   onManualAlignmentComplete() {

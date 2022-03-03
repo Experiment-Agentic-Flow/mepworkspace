@@ -24,7 +24,7 @@ export class FabricExtensionsObject {
           'hidden',
           'id',
           'isIsometric',
-          'isoLength',
+          'totalIsoLength',
           'layerId',
           'length',
           'line1Id',

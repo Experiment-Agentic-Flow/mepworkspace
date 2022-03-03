@@ -6,7 +6,7 @@
     [panelHeight]="panelHeight"
     [panelTopPosition]="panelTopPosition"
     direction="right"
-    [isOpen]="isOpen && !isManageWbsVisible"
+    [isOpen]="isOpen"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
@@ -124,7 +124,6 @@
         <mep-wbs-extended-selection
           #wbsSelectionPro
           [form]="addTakeoffForm"
-          (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
         <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
@@ -188,11 +187,4 @@
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
   ></mep-takeoff-assembly-item-search>
-
-  <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
-  ></mep-manage-extended-wbs>
 </ng-container>

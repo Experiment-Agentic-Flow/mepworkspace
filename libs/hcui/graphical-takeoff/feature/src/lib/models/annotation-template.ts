@@ -11,7 +11,7 @@
   shadow: null,
   opacity: 1,
   globalCompositeOperation: "source-over",
-  isoLength: 0,
+  totalIsoLength: 0,
   detailScale: null,
   isIsometric: false,
   backgroundColor: "",
