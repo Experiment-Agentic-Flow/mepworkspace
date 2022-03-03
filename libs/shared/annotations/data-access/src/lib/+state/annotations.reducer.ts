@@ -424,6 +424,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         ...state,
         currentDrawingCompareMatrix: null
       };
+      break;
     }
 
     case cloneAndUnlinkAnnotations.type: {
