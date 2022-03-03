@@ -3,7 +3,6 @@ import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import Utilities from 'libs/shared/canvas-framework/util/src/lib/core/utilities';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LinkTakeoffComponent } from './link-takeoff.component';

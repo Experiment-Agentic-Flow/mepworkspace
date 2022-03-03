@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import Utilities from 'libs/shared/canvas-framework/util/src/lib/core/utilities';
 
 @Component({
   selector: 'mep-link-takeoff',
