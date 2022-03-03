@@ -1,4 +1,25 @@
 <div class="assemblies-container grid-container">
-  <div class="grid-child"> <mep-ctui-folder-tree></mep-ctui-folder-tree></div>
-  <div class="grid-child"> <mep-ctui-assemblies></mep-ctui-assemblies></div>
+  <!-- <div class="grid-child"> <mep-ctui-folder-tree></mep-ctui-folder-tree></div>
+  <div class="grid-child"> <mep-ctui-assemblies></mep-ctui-assemblies></div> -->
+  <as-split direction="horizontal">
+		<as-split-area [size]="25" minSize="25">
+			<as-split direction="vertical">
+				<as-split-area>
+          <mep-ctui-folder-tree></mep-ctui-folder-tree>
+
+					<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tiam, quis nostrud
+						exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+						reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+				</as-split-area>
+			</as-split>
+		</as-split-area>
+		<as-split-area [size]="75" minSize="25">
+      <mep-ctui-assemblies></mep-ctui-assemblies>
+
+					<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tiam, quis nostrud
+						exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+						reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+
+		</as-split-area>
+	</as-split>
 </div>
