@@ -33,6 +33,7 @@ import {
   loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   manuallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
@@ -384,6 +385,23 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         a: a,
         b: b,
         c: c,
+        d: d,
+        tx:tx,
+        ty: ty
+      };
+      state = {
+        ...state,
+        currentDrawingCompareMatrix: matrix
+      };
+      break;
+    }
+    case automaticallyAlignDrawingsSuccess.type:{
+
+      const [a,b,tx,c,d,ty] = action.matrix;
+      const matrix = {
+        a: a,
+        b: c,
+        c: b,
         d: d,
         tx:tx,
         ty: ty
