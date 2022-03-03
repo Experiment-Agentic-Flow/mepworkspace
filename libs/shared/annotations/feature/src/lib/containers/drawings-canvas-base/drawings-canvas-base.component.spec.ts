@@ -231,7 +231,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       setSelectedStyle(style) { },
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
-      toggleManageWbsSlider() { },
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
@@ -1488,7 +1487,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call warningtoast when canDeleteLinkedAnnotations is false ', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
         spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
-    
+
         component.isDeleteTakeoffDialogVisible = false;
 
         component.onNotifyUser(event);
@@ -2273,7 +2272,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         takeoffId = null;
       });
 
-      it(`should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an 
+      it(`should emit CANVAS_CALLBACK.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
           updated linked annotation group when splitting linked annotations`, () => {
         const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'test1' };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: "12346" }];
@@ -2335,7 +2334,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           saveObject2
         ] };
 
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);      
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacadeStub.saveAnnotationGroups).not.toHaveBeenCalled()
       });
 
@@ -2646,7 +2645,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
-      
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of(undefined);
       const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
@@ -2700,7 +2699,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
       const groups = <any>[{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }];
       annotationsFacade.annotationGroups$ = of(groups);
-      
+
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedSubJob$ = of({id:'1', name: 'subJob 1'});
       component.startSubscriptions();
