@@ -7,8 +7,8 @@ import { Origin } from '../origin';
 export interface EstimateLineItem {
   annotationGroupId?: string;
   annotationId?: string;
-  annotationType?: AssemblyType;
   assemblyItemFrequency?: number;
+  assemblyType?: AssemblyType;
   attachments?: number;
   catalog: Catalog;
   catalogNumber?: string;

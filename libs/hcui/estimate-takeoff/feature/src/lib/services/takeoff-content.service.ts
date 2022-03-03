@@ -44,6 +44,7 @@ export class TakeoffContentService {
 
   private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
+      assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
