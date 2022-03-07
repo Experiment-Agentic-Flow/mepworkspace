@@ -572,7 +572,6 @@ describe('AnnotationSplitProcessor', () => {
       spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
       annotationSplitProcessor.deactivateSplitMode();
 
-      // expect(annotationSplitProcessor.subscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
     });
