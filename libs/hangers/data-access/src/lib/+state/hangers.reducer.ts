@@ -105,6 +105,15 @@ const reducerHangers = createReducer(
       progressStatus: 'Canceled',
     };
   }),
+  on(HangersStatusActions.PollDistributionCanceledNoWarnings, (state) => {
+    return {
+      ...state,
+      validSelection: true,
+      spinnerVisible: false,
+      warningVisible: false,
+      progressStatus: 'Canceled',
+    };
+  }),
   on(
     HangersInitializeActions.InitPlaceDistributionSuccess,
     (state, { accessToken, sessionId }) => {
