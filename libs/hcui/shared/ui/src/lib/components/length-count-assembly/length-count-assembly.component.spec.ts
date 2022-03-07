@@ -1,6 +1,6 @@
 import { SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -39,6 +39,7 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
 
+    component.isWithLengthItems = true;
     component.ngOnInit();
     component.length.setValue(99999999999999999999999);
 
@@ -49,6 +50,7 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
 
+    component.isWithLengthItems = true;
     component.ngOnInit();
     component.length.setValue(-99999999999999999999999);
 
@@ -62,9 +64,20 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.lengthValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-lengthValidationRangeMessage');
-    component.lengthCountForm.get('length').markAsTouched();
+
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+
+    component.isWithLengthItems = true;
+    component.ngOnInit();
+
     component.length.setValue(-99999999999999999999999);
+    component.lengthCountForm.get('length').markAsTouched();
     fixture.detectChanges();
+
+    var test = fixture.debugElement.query((de) => {
+      return de.nativeElement.id === 'lengthValidationError';
+    });
 
     const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
 
@@ -78,6 +91,7 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
       .and.returnValue('translated-lengthZeroValidationMessage');
+    component.isWithLengthItems = true;
     component.lengthCountForm.get('length').markAsTouched();
     component.length.setValue(0);
     fixture.detectChanges();
@@ -91,6 +105,7 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
 
+    component.isWithCountItems = true;
     component.ngOnInit();
     component.count.setValue(99999999999999999999999);
 
@@ -101,6 +116,7 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
 
+    component.isWithCountItems = true;
     component.ngOnInit();
     component.count.setValue(-99999999999999999999999);
 
@@ -114,6 +130,7 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-countValidationRangeMessage');
+    component.isWithCountItems = true;
     component.lengthCountForm.get('count').markAsTouched();
     component.count.setValue(-99999999999999999999999);
     fixture.detectChanges();
@@ -149,6 +166,13 @@ describe('LengthCountAssemblyComponent', () => {
     component.lengthCountForm = formBuilder.group({});
 
     expect(component.count).toEqual(undefined);
+  });
+
+  it('should return equalsZero error when control value is zero', () => {
+    const control = new FormControl(0);
+    const result = component.notEqualsZeroValidation(control);
+
+    expect(result).toEqual({ equalsZero: true });
   });
 
   describe('ngOnChanges', () => {
