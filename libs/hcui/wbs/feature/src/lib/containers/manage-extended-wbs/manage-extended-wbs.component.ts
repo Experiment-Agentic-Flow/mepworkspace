@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
@@ -32,6 +32,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   @Input() isSliderOpened: boolean;
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Output() closeManageWbsSlider = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -50,6 +51,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
   selectedRowId$ = this.selectedRowId.asObservable();
+  private isManageWbsSliderOpen = new BehaviorSubject<boolean>(true);
+  isManageWbsSliderOpen$ = this.isManageWbsSliderOpen.asObservable();
 
   validationRules: [RequiredRule, CustomRule] = [
     createRequiredRule({
@@ -180,7 +183,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     this.selectedRowId.next(null);
     dxGridInstance.clearSelection();
-    this.wbsFacade.toggleManageWbsSlider(false);
+    this.isManageWbsSliderOpen.next(false);
+    this.closeManageWbsSlider.emit();
   }
 
   onCellPrepared = (e: any) => {
@@ -395,6 +399,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   ngOnDestroy() {
     this.unsubscribe.next();
-    this.wbsFacade.toggleManageWbsSlider(false);
+    this.isManageWbsSliderOpen.next(false);
+    this.closeManageWbsSlider.emit();
   }
 }
