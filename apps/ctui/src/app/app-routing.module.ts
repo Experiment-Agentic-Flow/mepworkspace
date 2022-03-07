@@ -1,5 +1,4 @@
 import { ApierrorComponent } from './apierror/apierror.component';
-import { WelcomeComponent } from './components/welcome.component';
 import { RedirectGuard } from './services/redirect.guard';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { NgModule } from '@angular/core';
@@ -7,16 +6,17 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { AssembliesContainerComponent } from '@hcworkspace/ctui/assemblies/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', redirectTo: 'welcome', pathMatch: 'full' },
+  { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
   {
-    path: 'welcome',
+    path: 'assemblies',
     canActivate: [MepAuthenticateGuard],
-    component: WelcomeComponent,
+    component: AssembliesContainerComponent,
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
