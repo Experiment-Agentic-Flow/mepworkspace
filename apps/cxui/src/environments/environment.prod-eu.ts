@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: '',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
-  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
+  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseURI: '',
   loggerURI: '',
