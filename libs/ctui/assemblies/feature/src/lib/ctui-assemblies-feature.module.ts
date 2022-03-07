@@ -6,8 +6,7 @@ import { AssembliesComponent } from './components/assemblies/assemblies.componen
 import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
-  imports: [CommonModule,
-    AngularSplitModule],
-  declarations:[FolderTreeComponent, AssembliesComponent,AssembliesContainerComponent]
+  imports: [CommonModule, AngularSplitModule],
+  declarations: [FolderTreeComponent, AssembliesComponent, AssembliesContainerComponent],
 })
 export class CtuiAssembliesFeatureModule {}
