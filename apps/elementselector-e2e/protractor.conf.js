@@ -19,17 +19,17 @@ exports.config = {
 
   SELENIUM_PROMISE_MANAGER: false,
   capabilities: {
-    browserName: 'chrome',
-    chromeOptions: {
-      args: ['--no-sandbox', '--headless', '--disable-gpu', '--disable-dev-shm-using', '--remote-debugging-port=9222', '--disable-setuid-sandbox']
-      }
+    browserName: 'firefox',
+    firefoxOptions: {
+      args: ['--no-sandbox', '--headless'],
+    },
   },
   directConnect: true,
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 30000,
-    print: function() {}
+    print: function () {},
   },
 
   baseUrl: 'http://localhost:4200/',
@@ -41,35 +41,44 @@ exports.config = {
       project: require('path').join(__dirname, './tsconfig.e2e.json'),
     });
 
-    jasmine.getEnv().addReporter(new SpecReporter({
-      spec: {
-          displayStacktrace: 'none'
-          }
-    }));
+    jasmine.getEnv().addReporter(
+      new SpecReporter({
+        spec: {
+          displayStacktrace: 'none',
+        },
+      })
+    );
 
-    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({
-      savePath: 'test-reports/reports',
-      screenshotsFolder: 'images',
-      cleanDestination: true,
-      showSummary: true,
-      showQuickLinks: true,
-      showConfiguration: true,
-      takeScreenshots: true,
-      takeScreenshotsOnlyOnFailures: false,
-      consolidate: false
-    }));
+    jasmine.getEnv().addReporter(
+      new Jasmine2HtmlReporter({
+        savePath: 'test-reports/reports',
+        screenshotsFolder: 'images',
+        cleanDestination: true,
+        showSummary: true,
+        showQuickLinks: true,
+        showConfiguration: true,
+        takeScreenshots: true,
+        takeScreenshotsOnlyOnFailures: false,
+        consolidate: false,
+      })
+    );
 
-    jasmine.getEnv().addReporter(new HtmlReporter({
-      preserveDirectory: false,
-      baseDirectory: 'test-reports/html',
-      screenshotsSubfolder: 'images',
-      docTitle: 'HTML Report',
-      docName: 'index.html',
-      displayStacktrace: 'all'
-    }).getJasmine2Reporter());
+    jasmine.getEnv().addReporter(
+      new HtmlReporter({
+        preserveDirectory: false,
+        baseDirectory: 'test-reports/html',
+        screenshotsSubfolder: 'images',
+        docTitle: 'HTML Report',
+        docName: 'index.html',
+        displayStacktrace: 'all',
+      }).getJasmine2Reporter()
+    );
 
-    jasmine.getEnv().addReporter(new jasmineReporters.JUnitXmlReporter({
-      savePath: 'test-reports',
-      filePrefix: "testResults"}));
+    jasmine.getEnv().addReporter(
+      new jasmineReporters.JUnitXmlReporter({
+        savePath: 'test-reports',
+        filePrefix: 'testResults',
+      })
+    );
   },
 };
