@@ -24,8 +24,6 @@ apps/contentbrowser/		   @@DaVinci
 apps/contentbrowser-e2e/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
 apps/elementselector-e2e/	   @@DaVinci
-apps/productselector/		   @@DaVinci
-apps/productselector-e2e/	   @@DaVinci
 apps/systemmanager/			   @@DaVinci
 apps/systemmanager-e2e/		   @@DaVinci
 libs/teklamep/				   @@DaVinci
