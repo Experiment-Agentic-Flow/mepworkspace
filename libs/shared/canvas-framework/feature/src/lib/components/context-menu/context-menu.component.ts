@@ -135,7 +135,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.split'),
         cssStyle: '',
         callback: () => {
-          this.annotationSplitProcessor.activateSplitMode(contextInfo);
+          this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
         },
       });
     }
