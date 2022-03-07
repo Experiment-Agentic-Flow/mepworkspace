@@ -300,19 +300,6 @@ describe('Wbs Reducer', () => {
     expect(newState.additionalTreesToCreate).toEqual([]);
   });
 
-  using
-    .cases([true, false])
-    .it(
-      "should open or hide the manage wbs slider based on toggleManageWbsSlider action's payload",
-      (payload: boolean) => {
-        const action = WbsActions.toggleManageWbsSlider({ isOpened: payload });
-        const newState = wbsReducer(initialState, action);
-
-        expect(newState).toBeDefined();
-        expect(newState.isManageWbsSliderOpened).toBe(payload);
-      }
-    );
-
   it('updateWbsForestAndTrees action should set customerForest, customerTrees and additionalTreesToCreate in state', () => {
     const initialState: WbsState = <any>{
       customerForest: null,
@@ -339,7 +326,7 @@ describe('Wbs Reducer', () => {
     expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
   });
 
-  it('bulkUpdateNodes action should set isManageWbsSliderOpened to true in state ', () => {
+  it('bulkUpdateNodes action should set isWbsUpdateInProgress to true in state ', () => {
     const nodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',

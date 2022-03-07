@@ -539,7 +539,8 @@
     "merge": {
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
-    }
+    },
+    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]"
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
