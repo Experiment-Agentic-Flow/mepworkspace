@@ -190,7 +190,7 @@ describe('Content Browser Basic - details page', async () => {
         const selectedFilter = page.getAllFilters().get(index);
         await browserWaitHelper.waitForElementToBeClickable(selectedFilter);
 
-        const filterDropdown = page.getDropDowns().get(index);
+        const filterDropdown = page.getDropDowns(index);
         await browserWaitHelper.verifyElementVisibility(filterDropdown);
 
         selectedFilter.click();

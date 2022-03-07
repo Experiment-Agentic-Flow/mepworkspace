@@ -224,7 +224,8 @@ describe('AnnotationSerializer', () => {
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         multiPageId: 'test-multipage-id',
-        subJobId: 'test-subjob-id'
+        subJobId: 'test-subjob-id',
+        totalIsoLength: 100
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
@@ -233,7 +234,8 @@ describe('AnnotationSerializer', () => {
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
-        subJobId: 'test-subjob-id'
+        subJobId: 'test-subjob-id',
+        totalIsoLength: 100
       } as any);
 
       expect(result[1]).toEqual({
@@ -242,7 +244,8 @@ describe('AnnotationSerializer', () => {
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
-        subJobId: 'test-subjob-id'
+        subJobId: 'test-subjob-id',
+        totalIsoLength: 100
       } as any);
     });
 
