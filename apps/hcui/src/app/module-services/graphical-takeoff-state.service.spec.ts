@@ -70,8 +70,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const wbsFacadeStub = <any>{
       customerWbsNodes$: of(),
-      isManageWbsSliderOpened$: of(),
-      toggleManageWbsSlider() {},
     };
 
     TestBed.configureTestingModule({

@@ -46,7 +46,7 @@ export class ObjectFactory {
       elevation: ActiveTool.properties.elevation,
       length: 0,
       rawLength: 0,
-      isoLength: 0,
+      totalIsoLength: 0,
       detailScale: ActiveTool.properties.detailScale,
       linePattern: ActiveTool.properties.linePattern,
       strokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
