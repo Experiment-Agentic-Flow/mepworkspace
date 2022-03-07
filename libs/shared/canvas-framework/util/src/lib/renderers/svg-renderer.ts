@@ -8,7 +8,7 @@ export class SvgRenderer{
   private ctx: CanvasRenderingContext2D
   public cachedSVGsByUrl: Map<string,  object> = new Map<string, object>();
 
-  constructor(){}
+  constructor(private requestUtilService: RequestUtils){}
 
   setCanvasContext = (canvasContext) => this.ctx = canvasContext;
 
@@ -23,7 +23,7 @@ export class SvgRenderer{
   }
 
   public cacheByUrl(svgUrl, callback = null): Promise<void>{
-    return RequestUtils.honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`,
+    return this.requestUtilService.honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`,
         () => { return this._cacheByUrl(svgUrl); })
         .then(() => {
       callback && callback();
