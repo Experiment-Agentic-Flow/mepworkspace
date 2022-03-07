@@ -70,7 +70,7 @@ describe('ProcurementProjectsService', () => {
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service/project';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
@@ -78,14 +78,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.addUsersToProject("123456",{email:"test@com", role: "ADMIN"} ).subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/projects/123456/users');
+      const request = httpTestingController.expectOne('http://projects.service/project/123456/users');
       request.flush(invitedUser);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(invitedUser);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://projects.service/projects/123456/users');
+      expect(request.request.url).toEqual('http://projects.service/project/123456/users');
       expect(request.request.body).toEqual({email:"test@com", role: "ADMIN"});
   });
 });
@@ -174,12 +174,12 @@ describe('ProcurementProjectsService', () => {
       const users = <any>[{id: 'abc1'}, {id: 'def2'}, {id: 'ghi3'}];
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service/project';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
       const expectedProjectId = 'asdf42';
-      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users`;
+      const expectedURI = `http://projects.service/project/${expectedProjectId}/users`;
 
       const results = [];
       subject.getUsersForProject(expectedProjectId).subscribe(result => results.push(result));
@@ -224,13 +224,13 @@ describe('ProcurementProjectsService', () => {
   describe('removeUserFromProject', () => {
     it('should remove specified user from specified project', () => {
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service/project';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
       const expectedProjectId = 'asdf42';
       const expectedUserId = 'qwerty43';
-      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users/${expectedUserId}`;
+      const expectedURI = `http://projects.service/project/${expectedProjectId}/users/${expectedUserId}`;
 
       const results = [];
       subject.removeUserFromProject(expectedProjectId, expectedUserId).subscribe(result => results.push(result));

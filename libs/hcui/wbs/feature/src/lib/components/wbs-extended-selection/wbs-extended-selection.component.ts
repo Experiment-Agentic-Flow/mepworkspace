@@ -24,7 +24,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() selectedItems: WbsNode[];
   @Input() form: FormGroup = null;
 
-  @Output() manageWbsOptionClicked = new EventEmitter();
   @Output() itemSelected = new EventEmitter();
 
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
@@ -45,6 +44,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   isRepaint = false;
   openDropDown: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDropDownOpened$ = this.openDropDown.asObservable();
+  isManageWbsVisible = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -145,7 +145,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   onManageWbsClicked() {
     this.openDropDown.next(false);
-    this.manageWbsOptionClicked.emit();
+    this.isManageWbsVisible = true;
   }
 
   onRowClick = (event) => {
@@ -226,6 +226,10 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.dxDropdownBox.value = this.getSelectedNodeKeys();
     }
     this.removeWbsFormControls(removedNode);
+  }
+
+  onCloseManageWbsSliderClicked() {
+    this.isManageWbsVisible = false;
   }
 
   //set selected nodes from active nodes list

@@ -39,7 +39,6 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
-  private static useTopazV3 = true;
   private static isDisciplineGiven: boolean = false;
 
   static get StringEmpty(): string {
@@ -82,10 +81,6 @@ export class UserConfig {
     return UserConfig.isDisciplineGiven;
   }
 
-  static get UseTopazV3(): boolean {
-    return UserConfig.useTopazV3;
-  }
-
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
@@ -109,7 +104,6 @@ export class UserConfig {
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
     const openMode = 'openmode';
-    const topazV3 = 'usetopazv3';
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
 
@@ -142,8 +136,6 @@ export class UserConfig {
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : Discipline.Piping.toLowerCase();
-
-    this.useTopazV3 = params.searchParams.get(topazV3) !== 'false';
   }
 
   /**
@@ -154,7 +146,6 @@ export class UserConfig {
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
-    const wpfUseTopazV3 = 'useTopazV3';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
 
@@ -191,9 +182,6 @@ export class UserConfig {
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
 
-    this.useTopazV3 = window[this.inputObjectName][wpfUseTopazV3]
-      ? !!window[this.inputObjectName][wpfUseTopazV3]
-      : false;
   }
 
   /**

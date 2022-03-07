@@ -1,8 +1,9 @@
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 import * as annotationsActions from './annotations.actions';
-import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, CrudOperation, ActionType, AnnotationGroupSaveObject, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
+import { StateService } from '@hcworkspace/shared/drawings/data-access';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -539,7 +540,7 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
-  
+
     it('should update annotationsSaved', () => {
       spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const saveObjects = [
@@ -762,6 +763,161 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.multiPageRunProperties).toBeNull();
       expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
+    });
+  });
+
+  describe('setAnnotationsVisibilityByTakeoffIdSuccess', () => {
+    let state;
+    beforeEach(() => {
+      state = {
+        annotationGroups: [
+          {
+            id: 'groupId1',
+            drawingId: 'drawingId1',
+            estimateLineItemId: 'estimateLineItemId1',
+            annotations: [
+              { id: 'annotationId1', visible: true, hidden: false },
+              { id: 'annotationId2', visible: true, hidden: false },
+              { id: 'annotationId3', visible: false, hidden: true },
+            ],
+          },
+          {
+            id: 'groupId2',
+            drawingId: 'drawingId1',
+            estimateLineItemId: 'estimateLineItemId1',
+            annotations: [
+              { id: 'annotationId11', visible: true, hidden: false },
+              { id: 'annotationId21', visible: true, hidden: false },
+              { id: 'annotationId31', visible: false, hidden: true },
+            ],
+          },
+          {
+            id: 'groupId2',
+            drawingId: 'drawingId1',
+            estimateLineItemId: 'estimateLineItemId2',
+            annotations: [
+              { id: 'annotationId111', visible: true, hidden: false },
+              { id: 'annotationId211', visible: true, hidden: false },
+              { id: 'annotationId311', visible: false, hidden: true },
+            ],
+          },
+        ],
+        isCanvasRefreshEnabled: true,
+      } as AnnotationsState;
+    });
+
+    it('should change visibility for updated annoations which are in the current drawing', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId1', takeoffIds: ['estimateLineItemId1']}
+      ]
+              
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.visible).toBe(false);
+        expect(annotation.hidden).toBe(true);
+      });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(false);
+    });
+
+    it('should not change visibility for annoations which are in the current drawing if updated annoatations are in other drawing', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId2', takeoffIds: ['estimateLineItemId1']}
+      ]
+
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
+    });
+
+    it('should not change visibility for annoations which are in the current drawing if updated annotations have diffrent takeoff', () => {
+      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+        {drawingId:'drawingId1', takeoffIds: ['estimateLineItemId3']}
+      ]
+
+      const payload = {
+        takeOffIdsByDrawingIds,
+        isVisible: false,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
+    });
+  });
+
+  describe('manuallyAlignDrawingsSuccess', () => {
+    it('should set currentDrawingCompareMatrix', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
+      const action = annotationsActions.manuallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+
+    });
+  });
+
+  describe('automaticallyAlignDrawingsSuccess', () => {
+    it('should set currentDrawingCompareMatrix', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
+      const action = annotationsActions.automaticallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:4, c: 2, d: 5, tx: 3, ty: 6 });
+
+    });
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should reset the DrawingCompareMatrix to null', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 } };
+      const action = annotationsActions.resetDrawingCompareMatrix();
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.currentDrawingCompareMatrix).toBeNull();
+
+    });
+  });
+
+
+  describe('cloneAndUnlinkAnnotations', () => {
+    it('cloneAndUnlinkAnnotations should reset isCloneAndUnlinkAnnotationsComplete and isCloneAndUnlinkAnnotationsError', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
+    });
+
+    it('cloneAndUnlinkAnnotationsSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotationsSuccess();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(true);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
+    });
+
+    it('cloneAndUnlinkAnnotationsError should set isCloneAndUnlinkAnnotationsError to true', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotationsError();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(true);
     });
   });
 });

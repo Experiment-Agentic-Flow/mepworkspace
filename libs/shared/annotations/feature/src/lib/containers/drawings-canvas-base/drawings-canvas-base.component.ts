@@ -193,6 +193,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible'
   };
 
+  get hasVisibleAnnotations(): boolean {
+    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;;
+  }
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     public stateService: StateService,
@@ -253,9 +257,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.multiPageRunInprogress$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([annotations, scales, drawing, isMultiPageRun]) => { 
+      map(([annotations, scales, drawing, isMultiPageRun]) => {
         if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
-          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);    
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
         }
         return scales;
       })
@@ -345,7 +349,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           drawingName: drawing.name,
         });
 
-        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {    
+        if (this.isMultiPageRunInprogress && drawing?.id !== this.currentMultiPageRunInfo?.revisionId && !!drawing.scale) {
           const connectedLineTool = this.toolsProvider.connectedLine;
           connectedLineTool.tool['continuedRun'] = true;
           connectedLineTool.tool['runInfo'] = this.currentMultiPageRunInfo;
@@ -375,6 +379,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
+        this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
@@ -506,12 +511,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.currentMultiPageRunInfo$,
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {    
+      .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId
       });
-    this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
+    
+      this.stateService.keyboardShortcuts$.pipe(takeWhile(() => this.alive)).subscribe(shortcuts => {
       this.keyboardShortcuts = shortcuts;
     });
+   
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -849,10 +856,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         const { object, reason } = event.data as DeletePreventedCallbackData;
         switch (reason) {
           case 'cannotDeleteAnyMoreIndividualPoints':
-            case 'cannotDeleteLastLinkedPoint': {
-              this.deleteAnnotationGroup(object);
-              break
-            }
+          case 'cannotDeleteLastLinkedPoint': {
+            this.deleteAnnotationGroup(object);
+            break
+          }
           case 'cannotDeleteLine': {
             this.deleteAnnotationGroup(object);
             break;
@@ -981,13 +988,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case 'saveGroups': {
         const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(event.data.objects, event.data.options.actionType);
 
-        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))){
-          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects});
+        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
+          this.canvasCallback.emit(<any>{ name: CANVAS_CALLBACK.saveAnnotationGroupsCallBack, data: annotationGroupSaveObjects });
         }
         else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
         }
-        
+
         break;
       }
     }
@@ -1002,11 +1009,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.length = quantity;
+    shape.totalIsoLength = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
     const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
+    partialGroup.totalIsoLength = quantity;
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
 
     setTimeout(() => {
@@ -1053,7 +1061,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (objects?.length < 1) {
         return;
       }
-      
+
       annotationGroupSaveObjects.push({
         annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
         crudOperation: saveObject.crudOperation,
@@ -1079,16 +1087,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       };
     } else {
       annotationGroup = {
+        ...partialGroup,
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId: this.selectedSubJob?.id,
-        ...partialGroup,
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric? JSON.parse(objects[1]?.rawShape).totalIsoLength : null, 
       } as AnnotationGroup;
     }
-
     return annotationGroup;
   }
 
@@ -1262,12 +1270,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onSplitModeActivated(): void {
     this.isSplitToastShown = true;
   }
-  
+
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
     // ToDO: Implement cancel split functionality
     // this.annotationSplitProcessor.cancelSplit();
-  } 
+  }
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
@@ -1289,19 +1297,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const newStateUsers = {};
       const newStateLayers = {};
       this.annotationGroups.forEach((group) => {
-        // if unknown user, i18n value for name will be set in filter panel component
-        const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-        const seenUser = foundUsers.some((user) => user.id === tempUser.id);
-        if (!seenUser) {
-          foundUsers.push(tempUser);
-          newStateUsers[tempUser.id] = true;
-        }
+        if (group.annotations.some((annotation) => annotation.hidden !== true)) {
+          // if unknown user, i18n value for name will be set in filter panel component
+          const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
+          const seenUser = foundUsers.some((user) => user.id === tempUser.id);
+          if (!seenUser) {
+            foundUsers.push(tempUser);
+            newStateUsers[tempUser.id] = true;
+          }
 
-        const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
-        const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
-        if (!seenLayer && tempLayer && this.layers) {
-          foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
-          newStateLayers[tempLayer] = true;
+          const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
+          const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
+          if (!seenLayer && tempLayer && this.layers) {
+            foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
+            newStateLayers[tempLayer] = true;
+          }
         }
       });
       this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
@@ -1317,7 +1327,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const usersFiltered = Object.values(state.users).some((val) => !val);
     const layersFiltered = Object.values(state.layers).some((val) => !val);
     const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
-    if (this.annotationGroups?.length > 0) {
+    if (this.hasVisibleAnnotations) {
       return usersFiltered || layersFiltered || othersFiltered;
     }
     return false;
