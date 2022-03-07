@@ -367,7 +367,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: true,
-          isoLength: 5,
+          totalIsoLength: 5,
           isoText: 'test',
         });
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
@@ -382,7 +382,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: true,
-          isoLength: 5,
+          totalIsoLength: 5,
           isoText: 'test',
         },
         {
@@ -418,7 +418,7 @@ describe('AnnotationMergeProcessor', () => {
               groupType: 'connectedLine',
               type: 'line',
               counted: false,
-              isoLength: 0,
+              totalIsoLength: 0,
               isoText: undefined,
             }),
             jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
@@ -443,7 +443,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: true,
-          isoLength: 5,
+          totalIsoLength: 5,
           isoText: 'test',
         })
       );
@@ -455,7 +455,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: false,
-          isoLength: 0,
+          totalIsoLength: 0,
           isoText: undefined,
         }),
         jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
@@ -489,7 +489,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: true,
-          isoLength: 5,
+          totalIsoLength: 5,
           isoText: 'test',
         });
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
@@ -504,7 +504,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: 'connectedLine',
           type: 'line',
           counted: true,
-          isoLength: 5,
+          totalIsoLength: 5,
           isoText: 'test',
         },
         {
