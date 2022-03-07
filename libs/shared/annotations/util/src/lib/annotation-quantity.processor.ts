@@ -2,14 +2,18 @@ import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from './config/annotation-constants';
 import * as _ from 'lodash';
+import { AnnotationSerializer } from './annotation.serializer';
 const TYPE = AnnotationsConstants.TYPE;
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
+  constructor(private annotationSerializer: AnnotationSerializer) { }
+
   getGroupQuantities(annotationGroup: AnnotationGroup) {
-    return this.getQuantities(annotationGroup.annotations);
+    const annotations = this.annotationSerializer.ungroup(annotationGroup);
+    return this.getQuantities(annotations);
   }
 
   getQuantities(annotations: Annotation[]) {
@@ -100,11 +104,11 @@ export class AnnotationQuantityProcessor {
       }
     }
 
-    if (annotations[1]?.isIsometric && annotations[1]?.groupType === 'connectedLine') {
-      totalLength = annotations[1].length;
-      countedLength = annotations[1].length;
+    if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
+      totalLength = annotations[1].totalIsoLength;
+      countedLength = annotations[1].totalIsoLength;
     }
-    
+
     return {
       totalCount,
       countedCount,
