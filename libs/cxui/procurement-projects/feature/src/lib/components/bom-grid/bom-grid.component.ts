@@ -37,9 +37,5 @@ export class BomGridComponent implements OnInit {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
-
-    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
   }
-
-  private onSelectionChanged = (event) => {};
 }
