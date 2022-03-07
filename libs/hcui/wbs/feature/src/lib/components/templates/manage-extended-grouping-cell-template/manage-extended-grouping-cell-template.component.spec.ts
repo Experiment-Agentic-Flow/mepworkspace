@@ -60,6 +60,8 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
           option: jasmine.createSpy('option').and.returnValue([]),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false)
         },
         data: {
           collapsedItems: [areaNode],
@@ -104,6 +106,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
         key: rowId,
       });
       expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', rowId);
+      expect(groupingInfo.component.cancelEditData).not.toHaveBeenCalled();
     }));
 
     it('should update the row and set it to edit mode for the correct category when is a placeholder row', fakeAsync(() => {
@@ -132,6 +135,8 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           selectRows: jasmine.createSpy('selectRows'),
           refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true)
         },
         data: {
           collapsedItems: [areaNode],
@@ -176,6 +181,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
         key: areaNode.id,
       });
       expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', areaNode.id);
+      expect(groupingInfo.component.cancelEditData).toHaveBeenCalled();
     }));
 
     it('should update the placeholder row for the previous selected category when adding a new node to another empty category', fakeAsync(() => {
@@ -215,6 +221,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
           option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [placeholderAreaCategory],
@@ -301,6 +308,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
               getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
               getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
               option: jasmine.createSpy('option').and.returnValue([]),
+              hasEditData: jasmine.createSpy('hasEditData')
             },
             data: {
               items: [areaNode],
@@ -374,6 +382,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
           option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [placeholderRow],
@@ -453,6 +462,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           deleteRow: jasmine.createSpy('deleteRow'),
           getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedNewRow),
           option: jasmine.createSpy('option').and.returnValue([]),
+          hasEditData: jasmine.createSpy('hasEditData')
         },
         data: {
           items: [areaNode],

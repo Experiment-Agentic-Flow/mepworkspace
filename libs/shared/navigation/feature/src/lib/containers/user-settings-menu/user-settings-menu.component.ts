@@ -42,13 +42,13 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
     this.clickedInside = false;
   }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade
   ) {}
-
-  dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
     this.navigationFacade.isGainsightBotPopoverVisible$
