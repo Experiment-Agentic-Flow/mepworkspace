@@ -953,7 +953,7 @@ export class CanvasManager {
         counted: properties.counted,
         elevation: properties.elevation,
         adder: properties.adder,
-        isoLength: properties.isoLength,
+        totalIsoLength: properties.totalIsoLength,
         detailScale: properties.detailScale,
         lineEnding: properties.lineEnding,
         version: ActiveCanvas.annotationVersion,

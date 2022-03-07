@@ -21,6 +21,8 @@ describe('Annotations Selectors', () => {
         },
         multiPageRunProperties: null,
         isMultiPageRunPropertiesLoading: false,
+        isCloneAndUnlinkAnnotationsComplete: true,
+        isCloneAndUnlinkAnnotationsError: false
       } as AnnotationsState
     };
   });
@@ -99,6 +101,16 @@ describe('Annotations Selectors', () => {
 
       expect(result).toBe(storeState.annotations.annotationGroups)
       expect(result.length).toEqual(1);
+    });
+
+    it('getIsCloneAndUnlinkAnnotationsComplete() should return isCloneAndUnlinkAnnotationsComplete value', () => {
+      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('getIsCloneAndUnlinkAnnotationsError() should return isCloneAndUnlinkAnnotationsError value', () => {
+      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
+      expect(result).toBe(false);
     });
   });
 
@@ -322,7 +334,7 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('should return true when current annotation group is not a multirun annotation', () => {
+    it('should return false when current annotation group is not a multirun annotation', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -331,6 +343,23 @@ describe('Annotations Selectors', () => {
             id: '123',
             user: { id: 'id', name: 'test' },
             annotations: [],
+          }],
+        }
+      }
+
+      const result = annotationsQuery.getIsMultiPageRunAnnotationSelected(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('should return false when current annotation group is falsy', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: '456',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: '123',
+            user: { id: 'id', name: 'test' },
+            annotations: []
           }],
         }
       }

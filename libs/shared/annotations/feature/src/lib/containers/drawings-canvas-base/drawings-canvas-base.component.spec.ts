@@ -2002,6 +2002,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: mockCanvasObjects,
             multiPageId: null,
             subJobId: undefined,
+            totalIsoLength: null
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -2322,8 +2323,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: undefined,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            totalIsoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2429,8 +2431,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            totalIsoLength: null
           },
           crudOperation: "save",
           actionType: "split"
@@ -2446,9 +2449,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it(`should call saveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', isIsometric: true, length: 100, rawShape: JSON.stringify({totalIsoLength: 90}) }];
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
-        const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
+        const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1', isIsometric: true, length: 100, rawShape: JSON.stringify({totalIsoLength: 90}) }];
 
         const commandObject1 = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false, actionType: ActionType.merge } };
         const commandObject2 = { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false, actionType: ActionType.merge } };
@@ -2492,8 +2495,9 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateId: 'b2',
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
-            multiPageId: null,
+            multiPageId: undefined,
             subJobId: undefined,
+            totalIsoLength: 90
           },
           crudOperation: "delete",
           actionType: "merge"
@@ -2653,6 +2657,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
+      component.isSplitToastShown = true;
 
       component.ngOnInit();
 
@@ -2660,6 +2665,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
       expect(component.isMergeToastShown).toEqual(false);
+      expect(component.isSplitToastShown).toEqual(false);
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -4027,6 +4033,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
+      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+        annotations: []
+      });
+      
       const toggleQuantityPopupSpy = spyOn(component, 'toggleQuantityPopup').and.callThrough();
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
