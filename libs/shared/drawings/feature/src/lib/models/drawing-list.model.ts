@@ -48,4 +48,17 @@ export class DrawingListModel {
   get hasAnnotations() {
     return this.drawing.hasAnnotations;
   }
+
+  get transformMatrix() {
+    return this.drawing.transformMatrix;
+  }
+
+  get derivedHeight() {
+    return this.drawing.derivedHeight;
+  }
+
+  get derivedWidth() {
+    return this.drawing.derivedWidth;
+  }
+
 }

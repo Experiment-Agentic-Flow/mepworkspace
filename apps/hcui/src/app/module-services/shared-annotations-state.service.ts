@@ -160,7 +160,7 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName){
-    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName);
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName,revisedDrawingMatrix);
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {

@@ -6,8 +6,7 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
-  TransformValues,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -73,6 +72,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -504,7 +504,7 @@ export class CanvasManager {
     this.fitImageToViewport(backgroundImage);
   }
 
-  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
+  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0, imageHeight = 0, imageWidth = 0) {
     if (!image) {
       return;
     }
@@ -522,8 +522,8 @@ export class CanvasManager {
     const imgAbsRotation = Math.abs(imgRotation);
 
     // use derived values for img width and height in case image has rotation value
-    let derivedImgWidth = image.width;
-    let derivedImgHeight = image.height;
+    let derivedImgWidth = imageWidth ? imageWidth : image.width;
+    let derivedImgHeight = imageHeight ? imageHeight : image.height;
     // looking for values like 90, 270, 450, 630, etc
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
       // transpose width and height
@@ -582,7 +582,7 @@ export class CanvasManager {
   loadDrawing(drawing: any) {
     if (drawing) {
       if (!drawing.rotation) drawing.rotation = 0;
-      this.setBackgroundImage(drawing.imagePath, drawing.rotation);
+      this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
       this.setActiveRevisionId(drawing.id);
       this.setActiveRevisionName(drawing.name);
       this.setDrawingScale(drawing.scale);
@@ -611,13 +611,13 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformValues: TransformValues) {
+  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
       drawings,
-      transformValues
+      transformMatrix
     );
 
     originalImageConfig.image = await this.drawingCompareProcessor.loadImage(originalImageConfig);
@@ -1807,25 +1807,39 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number = 0) {
+  setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
+    
+    const image = new fabric.Image();
+    
+    if (transformMatrix) {
+      const { a, b, c, d, tx, ty } = transformMatrix;
+      (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+    }
+    
+    image.setOptions({
+      top: center.top,
+      left: center.left,
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center'      
+    });
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {
-        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-        this.fitToViewport();
-        this.loadedDrawingUrl.next(imageUrl);
-      },
-      {
-        top: center.top,
-        left: center.left,
-        stroke: 'red',
-        originX: 'center',
-        originY: 'center',
-        angle: rotation,
-      }
-    );
+    
+    image.setSrc(imageUrl, (imageReturned) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundImage(
+        imageReturned,
+        () => {
+          CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+          this.fitImageToViewport(imageReturned,true,0,2304,1728);
+    
+          const dimensionToUse = imageReturned.width > imageReturned.height ? imageReturned.width : imageReturned.height;
+          if (dimensionToUse > fabric.textureSize) {
+            this.setTextureSize(dimensionToUse);
+          }
+          this.loadedDrawingUrl.next(imageUrl);
+        });
+    });
   }
 
   drawPaths(paths: any) {
