@@ -113,6 +113,8 @@ const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
 const getIsDrawingSwapError = createSelector(getDrawingsState, (state) => state.isDrawingSwapError);
 
+const getLoadDrawingsWithAnnotationsSuccess = createSelector(getDrawingsState, (state) => state.isLoadDrawingsWithAnnotationsSuccess);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -133,6 +135,7 @@ export const drawingsQuery = {
   getLoadedUoMs,
   getIsDrawingSwapComplete,
   getIsDrawingSwapError,
+  getLoadDrawingsWithAnnotationsSuccess,
 
   // Conversion Serverless
   getPendingConversions,
