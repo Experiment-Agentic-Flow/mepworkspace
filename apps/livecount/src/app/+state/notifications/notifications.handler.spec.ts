@@ -320,6 +320,7 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
+            stylesFacade.styles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,

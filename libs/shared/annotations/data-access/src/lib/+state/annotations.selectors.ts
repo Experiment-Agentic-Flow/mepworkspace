@@ -202,6 +202,16 @@ const getselectedAnnotationSegmentDetails = createSelector(
   }
 );
 
+const getIsCloneAndUnlinkAnnotationsComplete = createSelector(
+  getAnnotationsState,
+  (state) => state.isCloneAndUnlinkAnnotationsComplete
+);
+
+const getIsCloneAndUnlinkAnnotationsError = createSelector(
+  getAnnotationsState,
+  (state) => state.isCloneAndUnlinkAnnotationsError
+);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -237,5 +247,7 @@ export const annotationsQuery = {
   getActiveMultiRunProperties,
   getSelectedAnnotationGroupWithProperties,
   getDrawingCompareMatrix,
-  getselectedAnnotationSegmentDetails
+  getselectedAnnotationSegmentDetails,
+  getIsCloneAndUnlinkAnnotationsComplete,
+  getIsCloneAndUnlinkAnnotationsError
 };

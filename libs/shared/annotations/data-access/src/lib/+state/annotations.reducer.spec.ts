@@ -540,7 +540,7 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
       expect(result.isCanvasRefreshEnabled).toBe(false);
     });
-  
+
     it('should update annotationsSaved', () => {
       spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const saveObjects = [
@@ -868,11 +868,21 @@ describe('Annotations Reducer', () => {
     it('should set currentDrawingCompareMatrix', () => {
       const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
       const action = annotationsActions.manuallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
-      console.log(action);
       const result: AnnotationsState = annotationsReducer(state, action);
-      
+
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
-      
+
+    });
+  });
+
+  describe('automaticallyAlignDrawingsSuccess', () => {
+    it('should set currentDrawingCompareMatrix', () => {
+      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
+      const action = annotationsActions.automaticallyAlignDrawingsSuccess( [1,2,3,4,5,6]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b:4, c: 2, d: 5, tx: 3, ty: 6 });
+
     });
   });
 
@@ -881,9 +891,33 @@ describe('Annotations Reducer', () => {
       const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 } };
       const action = annotationsActions.resetDrawingCompareMatrix();
       const result: AnnotationsState = annotationsReducer(state, action);
-      
-      expect(result.currentDrawingCompareMatrix).toBeNull();      
+
+      expect(result.currentDrawingCompareMatrix).toBeNull();
+
     });
   });
 
+
+  describe('cloneAndUnlinkAnnotations', () => {
+    it('cloneAndUnlinkAnnotations should reset isCloneAndUnlinkAnnotationsComplete and isCloneAndUnlinkAnnotationsError', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
+    });
+
+    it('cloneAndUnlinkAnnotationsSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotationsSuccess();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(true);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
+    });
+
+    it('cloneAndUnlinkAnnotationsError should set isCloneAndUnlinkAnnotationsError to true', () => {
+      const action = annotationsActions.cloneAndUnlinkAnnotationsError();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(true);
+    });
+  });
 });
