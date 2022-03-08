@@ -1550,6 +1550,8 @@
     "quantityZeroValidationMessage": "Quantity cannot be 0"
   },
   "pricingLabor": {
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit",
     "pricingAndLabor": "Pricing and Labour",
     "price": "Price",
     "priceLaborUnit": "Price / Labour Unit",

@@ -236,6 +236,8 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
         totalLabor: item.laborTotal,
       },
       quantity: item.quantity,
+      priceUnit: item.priceQuantity,
+      laborUnit: item.laborQuantity,
       priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };

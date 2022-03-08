@@ -1,7 +1,7 @@
 import { Component, Input,  Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, of, Subject } from 'rxjs';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
@@ -29,6 +29,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
   isAssemblyItemSearchVisible = false;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -108,6 +109,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
         this.isImperialMeasurement = (measurementSystem === MeasurementSystem.UsScale) ? true : false;
       });
+
+      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   onAssemblyDescriptionEndEdit() {
@@ -164,6 +167,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
+      priceUnit: this.estimateLineItem.priceQuantity,
+      laborUnit: this.estimateLineItem.laborQuantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
@@ -177,6 +182,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
       priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
   }

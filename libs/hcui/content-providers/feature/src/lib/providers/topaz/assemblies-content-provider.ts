@@ -61,6 +61,8 @@ export class AssembliesContentProvider implements ContentProvider {
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: ItemMeasureType.Count,
+          priceQuantity: 0,
+          laborQuantity: 0,
           priceLaborUnit: 0,
           priceLaborUnitMeasure: '',
           size: undefined,

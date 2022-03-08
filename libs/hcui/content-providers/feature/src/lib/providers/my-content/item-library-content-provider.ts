@@ -67,6 +67,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
+          priceQuantity: parseInt(itemLibraryItem.pricePer) || 1,
+          laborQuantity: parseInt(itemLibraryItem.laborPer) || 1,
           priceLaborUnit: parseInt(itemLibraryItem.pricePer) || 1,
           priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
