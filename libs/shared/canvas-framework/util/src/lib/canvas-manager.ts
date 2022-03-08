@@ -522,8 +522,8 @@ export class CanvasManager {
     const imgAbsRotation = Math.abs(imgRotation);
 
     // use derived values for img width and height in case image has rotation value
-    let derivedImgWidth = imageWidth ? imageWidth : image.width;
-    let derivedImgHeight = imageHeight ? imageHeight : image.height;
+    let derivedImgWidth = image.width * image.scaleX;
+    let derivedImgHeight = image.height * image.scaleY;
     // looking for values like 90, 270, 450, 630, etc
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
       // transpose width and height
@@ -1816,23 +1816,26 @@ export class CanvasManager {
       const { a, b, c, d, tx, ty } = transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
     }
-    
-    image.setOptions({
+
+    const defaultOptions =  {
       top: center.top,
       left: center.left,
       stroke: 'red',
       originX: 'center',
-      originY: 'center'      
-    });
+      originY: 'center',
+    };
 
+    const imageOptions = transformMatrix ? defaultOptions : {...defaultOptions, angle: rotation};
+
+    image.setOptions(imageOptions);
     
     image.setSrc(imageUrl, (imageReturned) => {
       ActiveCanvas.backgroundCanvas.setBackgroundImage(
         imageReturned,
         () => {
           CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-          this.fitImageToViewport(imageReturned,true,0,2304,1728);
-    
+          this.fitImageToViewport(imageReturned,true);
+
           const dimensionToUse = imageReturned.width > imageReturned.height ? imageReturned.width : imageReturned.height;
           if (dimensionToUse > fabric.textureSize) {
             this.setTextureSize(dimensionToUse);
