@@ -1550,6 +1550,8 @@
     "quantityZeroValidationMessage": "La quantité ne peut pas être 0"
   },
   "pricingLabor": {
+    "priceUnit": "Prix à l'unité",
+    "laborUnit": "Unité de travail",
     "pricingAndLabor": "Prix et Main-d'œuvre",
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",

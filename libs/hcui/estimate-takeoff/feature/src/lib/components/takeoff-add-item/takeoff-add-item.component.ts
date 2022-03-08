@@ -61,6 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -223,6 +224,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
+
+      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -368,6 +371,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         totalLabor: this.estimateLineItem.laborTotal,
       },
       quantity: this.estimateLineItem.quantity,
+      priceUnit: this.estimateLineItem.priceQuantity,
+      laborUnit: this.estimateLineItem.laborQuantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
@@ -380,6 +385,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       price: { price: 0, totalPrice: 0 },
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };

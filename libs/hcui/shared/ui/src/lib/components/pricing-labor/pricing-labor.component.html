@@ -40,10 +40,10 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnit"
+          dataField="isSplitPriceAndLaborUnitEnabled ? 'priceQuantity' : 'priceLaborUnit'"
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
-          [caption]="t('priceLaborUnit')"
+          [caption]="isSplitPriceAndLaborUnitEnabled ? t('priceUnit') : t('priceLaborUnit')"
           [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
@@ -150,10 +150,10 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnit"
+          dataField="isSplitPriceAndLaborUnitEnabled ? 'laborQuantity' : 'priceLaborUnit'"
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate='priceLaborUnitCellTemplate'
-          [caption]="t('priceLaborUnit')"
+          [caption]="isSplitPriceAndLaborUnitEnabled ? t('laborUnit') : t('priceLaborUnit')"
           [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >

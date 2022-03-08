@@ -13,6 +13,8 @@ export interface ContentItem {
   manufacturerName: string;
   materialName?: string;
   measureType: ItemMeasureType;
+  priceQuantity: number;
+  laborQuantity: number;
   priceLaborUnit: number;
   priceLaborUnitMeasure: string;
   size: string;
