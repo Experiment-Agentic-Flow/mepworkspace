@@ -1,6 +1,6 @@
 import { DateFormatter } from './date-formatter';
 
-describe('EstimateGridColumnDefinition', () => {
+describe('DateFormatter', () => {
   it('should format date', () => {
     const expectedDate = '09/24/2020';
     const date = new Date(2020, 8, 24);
