@@ -74,19 +74,24 @@ export default class HighlighterTool extends AnnotationTool {
     if (e.which === Constants.KEY_CODES.Enter) {
       this.endRun();
     } else if (e.which === Constants.KEY_CODES.Escape) {
-      this.cancelRun(false);
+      this.cancelRun({ isExternal: false });
     }
   }
 
   endRun() {
-    this.dataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
+    this.dataSerializer.saveObjects([...this.objectsToSave], {
+      isNew: true,
+      unCount: false,
+      notify: false,
+      context: null,
+    });
 
     this.resetToolState();
 
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(external?: boolean) {
+  cancelRun(args: { isExternal?: boolean }) {
     this.canvas.remove(...this.objectsToSave);
 
     this.resetToolState();
@@ -96,7 +101,7 @@ export default class HighlighterTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external: external },
+      data: { isExternal: args.isExternal },
     });
   }
 
