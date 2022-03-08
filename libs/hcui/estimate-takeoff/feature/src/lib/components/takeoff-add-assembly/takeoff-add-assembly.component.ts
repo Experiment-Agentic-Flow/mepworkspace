@@ -153,6 +153,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     this.isAssemblyItemSearchVisible = false;
   }
 
+  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
+  }
+
   private updateLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: {
