@@ -48,6 +48,7 @@ describe('Svg Renderer', () => {
 
   let svgRenderer: SvgRenderer;
   let spyResults: any;
+  let requestUtilsService;
 
   beforeEach(() => {
     spyResults = {
@@ -60,11 +61,13 @@ describe('Svg Renderer', () => {
       },
     };
     TestBed.configureTestingModule({
-      providers: [SvgRenderer]
+      providers: [SvgRenderer, RequestUtils]
     });
 
     svgRenderer = TestBed.inject(SvgRenderer);
     svgRenderer.setCanvasContext(ctx);
+    requestUtilsService = TestBed.inject(RequestUtils);
+
     spyOnAllFunctions(ctx);
     spyResults = {
       fabric: {
@@ -84,7 +87,7 @@ describe('Svg Renderer', () => {
     spyOn(fabric.util, 'request')
         .and.callFake((url, options) => spyResults.fabric.util.request_func(url, options));
 
-    spyOn(RequestUtils, 'honorInProgress')
+    spyOn(requestUtilsService, 'honorInProgress')
         .and.callFake((_tag, func) => func());
   });
 
@@ -93,11 +96,11 @@ describe('Svg Renderer', () => {
   });
 
   describe('cacheByUrl()', function (){
-    it('should make use of RequestUtils.honorInProgress and callback', function (){
+    it('should make use of requestUtilsService.honorInProgress and callback', function (){
       const callback = jasmine.createSpy('callback');
 
       svgRenderer.cacheByUrl('test-url', callback);
-      expect(RequestUtils.honorInProgress).toHaveBeenCalledWith(
+      expect(requestUtilsService.honorInProgress).toHaveBeenCalledWith(
           'svgRenderer.cacheByUrl(test-url)',
           jasmine.any(Function),
       );
@@ -107,71 +110,7 @@ describe('Svg Renderer', () => {
       //expect(callback).toHaveBeenCalled();
     });
 
-    // [undefined, null, ''].forEach(url =>
-    //     it(`should resolve with rejection for invalid url (${JSON.stringify(url)})`,  (done) => {
-    //   svgRenderer.cacheByUrl(url).catch(done);
-    // }));
-
-
-    /*Todo */
-
-    // it('should call callback after caching',  fakeAsync((done) => {
-    //   const VALID_CACHE_MISS_CALLBACK = jasmine.createSpy('cacheMissCallback');
-    //
-    //   spyOn(svgRenderer, '_cacheByUrl').and.returnValue(Promise.resolve());
-    //
-    //   svgRenderer.cacheByUrl('test-url',  VALID_CACHE_MISS_CALLBACK).then(done);
-    //
-    //    expect(VALID_CACHE_MISS_CALLBACK).toHaveBeenCalled()
-    //
-    //   // svgRenderer.cacheByUrl('test-url').then(done);
-    //   // expect(fabric.loadSVGFromString).toHaveBeenCalledTimes(1);
-    // }));
-
-    // it(`when caching, should set each resulted fabric.Path's property "objectCaching" to false`, function (done){
-    //   const svgGroup = new MockFabricObject({objectCaching: true});
-    //   spyResults.fabric.Group_func = () => svgGroup;
-    //
-    //   svgRenderer.cacheByUrl('test-url').then(done);
-    //
-    //   expect(svgGroup.objectCaching).toBe(false);
-    // });
-    //
-    // it(`when caching, should set each resulted fabric.Path's property "left" to 0`, function (done){
-    //   const svgGroup = new MockFabricObject({left: 4321});
-    //   spyResults.fabric.Group_func = () => svgGroup;
-    //
-    //   svgRenderer.cacheByUrl('test-url').then(done);
-    //
-    //   expect(svgGroup.left).toBe(0);
-    // });
-    //
-    // it(`when caching, should set each resulted fabric.Path's property "top" to 0`, function (done){
-    //   const svgGroup = new MockFabricObject({top: 1234});
-    //   spyResults.fabric.Group_func = () => svgGroup;
-    //
-    //   svgRenderer.cacheByUrl('test-url').then(done);
-    //
-    //   expect(svgGroup.top).toBe(0);
-    // });
-    //
-    // it(`when caching, should set resulted fabric.Group's property "objectCaching" to false`, function (done){
-    //   spyResults.fabric.loadSVGFromString_func = (url, cb) => {
-    //     const svgObjects = [
-    //       new MockFabricObject({objectCaching: true}),
-    //       new MockFabricObject({objectCaching: true}),
-    //     ];
-    //
-    //     cb(svgObjects);
-    //
-    //     expect(svgObjects[0].objectCaching).toBe(false);
-    //     expect(svgObjects[1].objectCaching).toBe(false);
-    //
-    //     done();
-    //   };
-    //
-    //   svgRenderer.cacheByUrl('test-url');
-    // });
+   
   });
 
   describe('renderFromCacheByUrl()', () =>{
@@ -181,29 +120,12 @@ describe('Svg Renderer', () => {
       });
 
       describe('should cache and', () =>{
-        // it('should be able to render on a future request', () =>{
-        //   expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).toThrow();
-        //   expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).not.toThrow();
-        // });
-
-        // it(`should silent reject if failing to cache (don't use logs with toastrs because this func can be called on render of each object leading to a lot of toastrs)`, () =>{
-        //   spyOn(console, 'warn');
-        //   spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.reject('ooops'));
-        //
-        //   expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).toThrow();
-        //
-        //    expect(console.warn).toHaveBeenCalledWith('ooops');
-        //   // expect(logger.error).not.toHaveBeenCalled();
-        //   // expect(logger.warning).not.toHaveBeenCalled();
-        // });
-        //
         it('should make use of given cacheMissCallback', () =>{
           spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.resolve());
 
           const cacheMissCallback = () => {
           };
           expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially', 1, null, null, cacheMissCallback)).toThrow();
-
           expect(svgRenderer.cacheByUrl).toHaveBeenCalledWith('not-cached-initially', cacheMissCallback)
         });
       });
