@@ -336,7 +336,7 @@ export const mockedAssemblies = [
   "assemblyType": "L&C",
   "group": "Receptacles",
   "subgroup": "Receptacles - Flush Weatherproof",
-  "name": "Counted 20A 125V GFCI Receptacle Flush Weatherproof",
+  "name": "Length and Counted 20A 125V GFCI Receptacle Flush Weatherproof",
   "continent": "NA",
   "tradeDiscipline": "Electrical",
   "components": [{
