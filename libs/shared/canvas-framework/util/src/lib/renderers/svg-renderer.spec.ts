@@ -1,30 +1,36 @@
-﻿import { TestBed } from '@angular/core/testing';
+﻿import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { RequestUtils } from '../utils/request-utils';
 import { SvgRenderer } from './svg-renderer';
 import { fabric } from 'fabric';
 
-class MockFabricObject {
-  private render;
-  private set;
-  private scaleToWidth;
-  private scaleToHeight;
-  private _objects;
-  private type;
-  objectCaching;
-  left;
-  top
-  constructor(type: any, props = null) {
-    this.render = () => undefined;
-    this.set = (propsToSet) => Object.assign(this, propsToSet);
-    this.scaleToWidth = () => undefined;
-    this.scaleToHeight = () => undefined;
-    this._objects = [];
 
-    this.type = type;
-    Object.assign(this, props);
-    return this;
-  }
+const MockFabricObject = function (type, props = null){
+  this.render = () => undefined;
+  this.set = (propsToSet) => Object.assign(this, propsToSet);
+  this.scaleToWidth = () => undefined;
+  this.scaleToHeight = () => undefined;
+  this._objects = [];
+
+  this.type = type;
+  Object.assign(this, props);
 }
+
+const fakeGroupConstructor = function (objects){
+  this.type = 'group';
+  this._objects = objects;
+  this.clone = function (cloneCallback){
+    cloneCallback(Object.assign({}, this));
+  };
+  this.set = function (propertySet){
+    Object.assign(this, propertySet);
+  };
+  this.getObjects = function (){
+    return [...this._objects];
+  };
+  this.ungroupOnCanvas = () => {
+  };
+  return this as fabric.Group;
+};
 
 describe('Svg Renderer', () => {
   const ctx = <any>{
@@ -51,15 +57,6 @@ describe('Svg Renderer', () => {
   let requestUtilsService;
 
   beforeEach(() => {
-    spyResults = {
-      fabric: {
-        loadSVGFromString:() =>{},
-        util: {
-          request: () => {},
-          requestAnimFrame: 100,
-        },
-      },
-    };
     TestBed.configureTestingModule({
       providers: [SvgRenderer, RequestUtils]
     });
@@ -71,16 +68,18 @@ describe('Svg Renderer', () => {
     spyOnAllFunctions(ctx);
     spyResults = {
       fabric: {
-        Group_func: elements => new MockFabricObject('group', { _objects: elements }),
-        loadSVGFromString_func: (_url, cb) => cb([new MockFabricObject('svg')]),
+        loadSVGFromString_func: (_url, cb) => {
+          const x = new MockFabricObject('svg');
+          console.log(x);
+          return cb([x]);
+        },
         util: {
           request_func: (_url, options) => options.onComplete({}),
         },
       },
     };
 
-    spyOn(fabric, 'Group')
-        .and.callFake((elements, options) => spyResults.fabric.Group_func(elements, options));
+    spyOn(fabric, 'Group').and.callFake(fakeGroupConstructor);
     spyOn(fabric, 'loadSVGFromString')
         .and.callFake((url, cb) => spyResults.fabric.loadSVGFromString_func(url, cb));
 
@@ -96,7 +95,7 @@ describe('Svg Renderer', () => {
   });
 
   describe('cacheByUrl()', function (){
-    it('should make use of requestUtilsService.honorInProgress and callback', function (){
+    it('should make use of requestUtilsService.honorInProgress and callback', fakeAsync(function (){
       const callback = jasmine.createSpy('callback');
 
       svgRenderer.cacheByUrl('test-url', callback);
@@ -107,20 +106,40 @@ describe('Svg Renderer', () => {
 
       expect(callback).not.toHaveBeenCalled();
 
-      //expect(callback).toHaveBeenCalled();
-    });
+      flush();
 
-   
+      expect(callback).toHaveBeenCalled();
+    }));
+
+    [undefined, null, ''].forEach(url => it(`should resolve with rejection for invalid url (${JSON.stringify(url)})`, fakeAsync(function (done){
+      svgRenderer.cacheByUrl(url).catch((e) => {
+        expect(e).toEqual('Invalid url.');
+      });
+
+      flush();
+    })));
+
+    it('should not cache if already cached', fakeAsync(function (done){
+      svgRenderer.cacheByUrl('test-url');
+      flush();
+
+      expect(fabric.loadSVGFromString).toHaveBeenCalledTimes(1);
+
+      svgRenderer.cacheByUrl('test-url').then(done);
+      flush();
+
+      expect(fabric.loadSVGFromString).toHaveBeenCalledTimes(1);
+    }));
   });
 
-  describe('renderFromCacheByUrl()', () =>{
-    describe('if given url is not already cached', () =>{
-      it('should throw error', () =>{
+  describe('renderFromCacheByUrl()', () => {
+    describe('if given url is not already cached', () => {
+      it('should throw error', () => {
         expect(() => svgRenderer.renderFromCacheByUrl('not-cached-initially')).toThrow();
       });
 
-      describe('should cache and', () =>{
-        it('should make use of given cacheMissCallback', () =>{
+      describe('should cache and', () => {
+        it('should make use of given cacheMissCallback', () => {
           spyOn(svgRenderer, 'cacheByUrl').and.callFake(() => Promise.resolve());
 
           const cacheMissCallback = () => {
@@ -134,7 +153,7 @@ describe('Svg Renderer', () => {
         spyOn(svgRenderer, 'renderSvgGroup');
         spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue({
           objectCaching: true,
-          left:0,
+          left: 0,
           top: 0
         });
 
@@ -148,39 +167,64 @@ describe('Svg Renderer', () => {
         const mockSvgObject = {
           width: 20,
           height: 10,
-          scaleToWidth(){},
+          scaleToWidth(){
+          },
           _objects: [],
-          render(){}
+          render(){
+          }
         };
-        spyOn(mockSvgObject,'scaleToWidth');
-        svgRenderer.renderSvgGroup(mockSvgObject, '','','');
+        spyOn(mockSvgObject, 'scaleToWidth');
+        svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
         expect(mockSvgObject.scaleToWidth).toHaveBeenCalled();
       });
+
       it('should scale the group to width', () => {
         const mockSvgObject = {
           width: 10,
           height: 20,
-          scaleToHeight(){},
-          _objects: [{fill:'', stroke: ''}],
-          render(){}
+          scaleToHeight(){
+          },
+          _objects: [{fill: '', stroke: ''}],
+          render(){
+          }
         };
 
-        spyOn(mockSvgObject,'scaleToHeight');
-        svgRenderer.renderSvgGroup(mockSvgObject, '','','');
+        spyOn(mockSvgObject, 'scaleToHeight');
+        svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
         expect(mockSvgObject.scaleToHeight).toHaveBeenCalled();
       });
-      it('should return the svg group', () => {
-         const mockSvgObject = {
-           width: 10,
-           height: 20,
-           scaleToHeight(){},
-           _objects: [{fill:'', stroke: ''}],
-           render(){}
-         };
-         const result = svgRenderer.renderSvgGroup(mockSvgObject, '','','');
-         expect(result).toEqual(mockSvgObject);
 
-       });
+      it('should return the svg group', () => {
+        const mockSvgObject = {
+          width: 10,
+          height: 20,
+          scaleToHeight(){
+          },
+          _objects: [{fill: '', stroke: ''}],
+          render(){
+          }
+        };
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, '', '', '');
+        expect(result).toEqual(mockSvgObject);
+
+      });
+
+      it('should set the _objects fill and stroke and return the svg group', () => {
+        const mockSvgObject = {
+          width: 10,
+          height: 20,
+          scaleToHeight(){
+          },
+          _objects: [{fill: 'NOFILL', stroke: 'NOSTROKE'}],
+          render(){
+          }
+        };
+        const result = svgRenderer.renderSvgGroup(mockSvgObject, '', 'FILL', 'STROKE');
+        expect(mockSvgObject._objects[0].fill).toEqual('FILL');
+        expect(mockSvgObject._objects[0].stroke).toEqual('STROKE');
+        expect(result).toEqual(mockSvgObject);
+
+      });
     });
 
   });
