@@ -1,0 +1,12 @@
+@import 'trimbleThemes/hcui/theme.scss';
+.grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 20px;
+  min-height: 100%;
+  padding: 3px;
+  .grid-child {
+    border: 3px solid $col_gray_light;
+     height: 100%;
+  }
+}
