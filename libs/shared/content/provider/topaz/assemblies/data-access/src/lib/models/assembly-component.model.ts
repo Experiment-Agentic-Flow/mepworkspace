@@ -5,13 +5,11 @@ export interface AssemblyComponent {
   accubid?: AccubidData
   componentId: string;
   componentName: string;
-  calculationType?: string;
   catalogNumber: string;
   componentGroup: string;
-  frequency?: number;
   manufacturerName: string;
   material: string;
-  measureType?: string;
+  measureType: string;
   productClass: string;
   productLine: string;
   productName: string;
