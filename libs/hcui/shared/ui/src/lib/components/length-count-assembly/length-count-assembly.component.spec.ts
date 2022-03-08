@@ -9,9 +9,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';
 
 describe('LengthCountAssemblyComponent', () => {
-  let component: LengthCountAssemblyComponent;
-  let fixture: ComponentFixture<LengthCountAssemblyComponent>;
-
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async () => {
@@ -25,13 +22,10 @@ describe('LengthCountAssemblyComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
@@ -67,17 +61,14 @@ describe('LengthCountAssemblyComponent', () => {
 
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
-
     component.isWithLengthItems = true;
-    component.ngOnInit();
-
+    fixture.detectChanges();
     component.length.setValue(-99999999999999999999999);
     component.lengthCountForm.get('length').markAsTouched();
+    component.lengthCountForm.updateValueAndValidity();
     fixture.detectChanges();
 
-    var test = fixture.debugElement.query((de) => {
-      return de.nativeElement.id === 'lengthValidationError';
-    });
+    expect(component.lengthCountForm.valid).toBeFalsy();
 
     const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
 
@@ -91,7 +82,10 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
       .and.returnValue('translated-lengthZeroValidationMessage');
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
     component.isWithLengthItems = true;
+    fixture.detectChanges();
     component.lengthCountForm.get('length').markAsTouched();
     component.length.setValue(0);
     fixture.detectChanges();
@@ -130,7 +124,10 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-countValidationRangeMessage');
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
     component.isWithCountItems = true;
+    fixture.detectChanges();
     component.lengthCountForm.get('count').markAsTouched();
     component.count.setValue(-99999999999999999999999);
     fixture.detectChanges();
@@ -147,6 +144,10 @@ describe('LengthCountAssemblyComponent', () => {
       .and.returnValue('')
       .withArgs('sharedUi.lengthCountAssembly.countZeroValidationMessage', undefined, 'en')
       .and.returnValue('translated-countZeroValidationMessage');
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    component.isWithCountItems = true;
+    fixture.detectChanges();
     component.lengthCountForm.get('count').markAsTouched();
     component.count.setValue(0);
     fixture.detectChanges();
@@ -157,18 +158,27 @@ describe('LengthCountAssemblyComponent', () => {
   });
 
   it('should return undefined if the form does not have a length key', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     component.lengthCountForm = formBuilder.group({});
 
     expect(component.length).toEqual(undefined);
   });
 
   it('should return undefined if the form does not have a count key', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     component.lengthCountForm = formBuilder.group({});
 
     expect(component.count).toEqual(undefined);
   });
 
   it('should return equalsZero error when control value is zero', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
     const control = new FormControl(0);
     const result = component.notEqualsZeroValidation(control);
 
@@ -182,8 +192,8 @@ describe('LengthCountAssemblyComponent', () => {
       { expected: true,  assemblyType: AssemblyType.LengthAndCount },
     ].forEach((testData) => {
       it(`should set the count input ${testData.expected ? 'enable' : 'disable'} if assemblyType is ${testData.assemblyType.toString()}`, () => {
-        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-        component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        const component = fixture.componentInstance;
         fixture.detectChanges();
 
         expect(component.assemblyType).toBeUndefined();
@@ -210,8 +220,8 @@ describe('LengthCountAssemblyComponent', () => {
       { expected: true,  assemblyType: AssemblyType.LengthAndCount },
     ].forEach((testData) => {
       it(`should set the length input ${testData.expected ? 'enable' : 'disable'} if assemblyType is ${testData.assemblyType.toString()}`, () => {
-        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-        component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        const component = fixture.componentInstance;
         fixture.detectChanges();
 
         expect(component.assemblyType).toBeUndefined();
@@ -234,8 +244,8 @@ describe('LengthCountAssemblyComponent', () => {
 
     [undefined, { assemblyType: undefined }].forEach((testCase) => {
       it(`should disable count and length input when the "changes" are undefined`, () => {
-        fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-        component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+        const component = fixture.componentInstance;
         component.assemblyType = undefined;
         fixture.detectChanges();
         component.ngOnChanges(testCase);
