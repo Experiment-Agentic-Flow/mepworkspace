@@ -2657,6 +2657,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
+      component.isSplitToastShown = true;
 
       component.ngOnInit();
 
@@ -2664,6 +2665,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
       expect(component.isMergeToastShown).toEqual(false);
+      expect(component.isSplitToastShown).toEqual(false);
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
