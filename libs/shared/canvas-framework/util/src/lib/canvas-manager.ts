@@ -504,7 +504,7 @@ export class CanvasManager {
     this.fitImageToViewport(backgroundImage);
   }
 
-  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0, imageHeight = 0, imageWidth = 0) {
+  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
     if (!image) {
       return;
     }
@@ -1834,12 +1834,7 @@ export class CanvasManager {
         imageReturned,
         () => {
           CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
-          this.fitImageToViewport(imageReturned,true);
-
-          const dimensionToUse = imageReturned.width > imageReturned.height ? imageReturned.width : imageReturned.height;
-          if (dimensionToUse > fabric.textureSize) {
-            this.setTextureSize(dimensionToUse);
-          }
+          this.fitToViewport();
           this.loadedDrawingUrl.next(imageUrl);
         });
     });
