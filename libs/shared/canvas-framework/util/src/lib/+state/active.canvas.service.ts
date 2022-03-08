@@ -14,8 +14,9 @@ export interface NextTakeoff {
 export class ActiveCanvasService {
   annotationMode = new BehaviorSubject(MODES.select);
   activeTool$ = new BehaviorSubject('');
-
-  cancelRun$ = new Subject();
+  
+  /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
+  cancelRun$ = new Subject<boolean>();
 
   private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
   nextTakeoff$ = this.nextTakeoffSubject.asObservable();
