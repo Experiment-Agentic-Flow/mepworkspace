@@ -23,8 +23,6 @@ export interface Drawing {
   status: StatusType;
   hasAnnotations: boolean;
   transformMatrix?: TransformMatrix;
-  derivedHeight?: number;
-  derivedWidth?: number
 }
 
 export class TransformMatrix {

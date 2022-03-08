@@ -52,13 +52,4 @@ export class DrawingListModel {
   get transformMatrix() {
     return this.drawing.transformMatrix;
   }
-
-  get derivedHeight() {
-    return this.drawing.derivedHeight;
-  }
-
-  get derivedWidth() {
-    return this.drawing.derivedWidth;
-  }
-
 }
