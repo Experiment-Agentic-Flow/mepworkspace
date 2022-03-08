@@ -30,7 +30,7 @@ describe('ProcurementProjectsService', () => {
 
         subject.getAllProjects().subscribe();
 
-        const request = httpTestingController.expectOne('http://projects.service');
+        const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
         expect(request.request.method).toEqual('GET');
     });
 
@@ -50,14 +50,14 @@ describe('ProcurementProjectsService', () => {
         const results = [];
         subject.createProject({name: "new project"}).subscribe(result => results.push(result));
 
-        const request = httpTestingController.expectOne('http://projects.service');
+        const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
         request.flush(createdProject);
 
         expect(results.length).toEqual(1);
         expect(results[0]).toEqual(createdProject);
 
         expect(request.request.method).toEqual('POST');
-        expect(request.request.url).toEqual('http://projects.service');
+        expect(request.request.url).toEqual('http://projects.service/procurementprojects');
         expect(request.request.body).toEqual({name: "new project"});
     });
   });
@@ -70,7 +70,7 @@ describe('ProcurementProjectsService', () => {
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.extendedProjectsURI = 'http://projects.service/project';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
@@ -106,14 +106,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.editProject({name: "edited project", id: "123456"}).subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service');
+      const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
       request.flush(editedProject);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(editedProject);
 
       expect(request.request.method).toEqual('PUT');
-      expect(request.request.url).toEqual('http://projects.service');
+      expect(request.request.url).toEqual('http://projects.service/procurementprojects');
       expect(request.request.body).toEqual({name: "edited project", id: "123456"});
     });
   });
@@ -129,14 +129,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.deleteProject("123456").subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/123456');
+      const request = httpTestingController.expectOne('http://projects.service/procurementprojects/123456');
       request.flush("");
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual("");
 
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual('http://projects.service/123456');
+      expect(request.request.url).toEqual('http://projects.service/procurementprojects/123456');
     });
   });
 
@@ -174,7 +174,7 @@ describe('ProcurementProjectsService', () => {
       const users = <any>[{id: 'abc1'}, {id: 'def2'}, {id: 'ghi3'}];
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.extendedProjectsURI = 'http://projects.service/project';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
@@ -224,7 +224,7 @@ describe('ProcurementProjectsService', () => {
   describe('removeUserFromProject', () => {
     it('should remove specified user from specified project', () => {
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.extendedProjectsURI = 'http://projects.service/project';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
