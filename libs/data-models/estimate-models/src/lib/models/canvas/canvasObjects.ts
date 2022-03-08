@@ -51,7 +51,7 @@ export interface CanvasObject {
   rawLength?: number;
   length?: number;
   locked?: boolean;
-  isoLength?: number;
+  totalIsoLength?: number;
   detailScaleMultiplier?: any;
   isIsometric?: boolean;
   linePattern?: any;

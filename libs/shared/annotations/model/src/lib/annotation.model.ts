@@ -26,7 +26,7 @@ export interface Annotation {
   height?: number;
   hidden?: boolean;
   isIsometric?: boolean;
-  isoLength?: string;
+  totalIsoLength?: number;
   left?: number;
   length?: number;
   linePattern: any;
