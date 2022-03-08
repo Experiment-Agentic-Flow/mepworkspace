@@ -19,9 +19,16 @@ exports.config = {
 
   SELENIUM_PROMISE_MANAGER: false,
   capabilities: {
-    browserName: 'firefox',
-    firefoxOptions: {
-      args: ['--no-sandbox', '--headless'],
+    browserName: 'chrome',
+    chromeOptions: {
+      args: [
+        '--no-sandbox',
+        '--headless',
+        '--disable-gpu',
+        '--disable-dev-shm-using',
+        '--remote-debugging-port=9222',
+        '--disable-setuid-sandbox',
+      ],
     },
   },
   directConnect: true,
