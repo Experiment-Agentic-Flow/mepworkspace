@@ -23,6 +23,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
   @Input() deselectRow: Observable<boolean>;
   @Output() deleteItemClicked = new EventEmitter<EstimateLineItem>();
   @Output() addItemClicked = new EventEmitter<void>();
+  @Output() assemblyItemChanged = new EventEmitter<EstimateLineItem>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -78,6 +79,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   onRowUpdated = (event) => {
     event.data.quantityManuallyChanged = true;
+    this.assemblyItemChanged.emit(event.data);
   };
 
 

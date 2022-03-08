@@ -169,5 +169,32 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
         expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
     });
+
+    it('should show the values for base column', () => {
+      const expectedResult = <any>[
+        {
+          key: 'count',
+          translation: 'Count',
+        },
+        {
+          key: 'length',
+          translation: 'Length',
+        },
+      ];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'takeoffUi.assemblyDetails.count') {
+          return <any>'Count';
+        }
+        if (text === 'takeoffUi.assemblyDetails.length') {
+          return <any>'Length';
+        }
+      };
+
+      const gridConfigFactory = TestBed.inject(AssemblyLengthCountItemsGridDefinition);
+      const result = gridConfigFactory.getBaseValues();
+
+      expect(result).toEqual(expectedResult);
+    });
   });
 });
