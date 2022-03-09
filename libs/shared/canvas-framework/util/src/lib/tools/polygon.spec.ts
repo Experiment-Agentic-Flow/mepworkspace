@@ -154,11 +154,11 @@ describe('PolygonTool', () => {
 
             isKeyDownEscape
               ? CanvasMocks.fireKeyDownEscape(ActiveCanvas.foregroundCanvas)
-              : CanvasMocks.fireCancelRun(ActiveCanvas.foregroundCanvas, isExternal);
+              : CanvasMocks.fireCancelRun(ActiveCanvas.foregroundCanvas, { isExternal });
 
-            const removed = ((ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).calls
-              .all()
-              .map((x) => x.args) as any).flat();
+            const removed = (
+              (ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).calls.all().map((x) => x.args) as any
+            ).flat();
             expect(removed[0]).toEqual(vertex);
             expect(removed[1]).toEqual(line);
             expect(removed[2]).toEqual(ActiveCanvas.line1Text);
@@ -166,9 +166,9 @@ describe('PolygonTool', () => {
             expect(Utilities.resetActiveTool).toHaveBeenCalled();
 
             expect(CallbackHandler.invoke).toHaveBeenCalled();
-            const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.external;
+            const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.isExternal;
             if (isKeyDownEscape) {
-              expect(external).toEqual(false);
+              expect(external).toEqual(undefined);
             } else {
               expect(external).toEqual(isExternal);
             }
@@ -244,12 +244,12 @@ describe('PolygonTool', () => {
         expect(options.opacity).not.toBeDefined();
       });
       it('should do nothing when panMode is active', () => {
-        ActiveMode.mode.name = MODES.pan
-        const pointer = { button: 2 }
+        ActiveMode.mode.name = MODES.pan;
+        const pointer = { button: 2 };
         CanvasMocks.fireMouseUp(ActiveCanvas.foregroundCanvas, pointer);
-        const options = (ObjectFactory.buildPolyVertex as jasmine.Spy)
+        const options = ObjectFactory.buildPolyVertex as jasmine.Spy;
         expect(options).not.toHaveBeenCalled();
-      })
+      });
     });
 
     describe('mouse:move', () => {
