@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, DateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class AssembliesGridColumnDefinition {
     caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: DateFormatter.getDateFormatter(true, this.translocoService.getActiveLang()),
+    format: getDateFormatter(true, this.translocoService.getActiveLang()),
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
@@ -39,7 +39,7 @@ export class AssembliesGridColumnDefinition {
     caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: DateFormatter.getDateFormatter(true, this.translocoService.getActiveLang()),
+    format: getDateFormatter(true, this.translocoService.getActiveLang()),
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
