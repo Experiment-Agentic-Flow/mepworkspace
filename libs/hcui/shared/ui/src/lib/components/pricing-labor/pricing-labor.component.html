@@ -40,7 +40,7 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="isSplitPriceAndLaborUnitEnabled ? 'priceQuantity' : 'priceLaborUnit'"
+          [dataField]="isSplitPriceAndLaborUnitEnabled ? 'priceQuantity' : 'priceLaborUnit'"
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
           [caption]="isSplitPriceAndLaborUnitEnabled ? t('priceUnit') : t('priceLaborUnit')"
@@ -150,7 +150,7 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="isSplitPriceAndLaborUnitEnabled ? 'laborQuantity' : 'priceLaborUnit'"
+          [dataField]="isSplitPriceAndLaborUnitEnabled ? 'laborQuantity' : 'priceLaborUnit'"
           editCellTemplate="priceLaborUnitEditTemplate"
           cellTemplate='priceLaborUnitCellTemplate'
           [caption]="isSplitPriceAndLaborUnitEnabled ? t('laborUnit') : t('priceLaborUnit')"

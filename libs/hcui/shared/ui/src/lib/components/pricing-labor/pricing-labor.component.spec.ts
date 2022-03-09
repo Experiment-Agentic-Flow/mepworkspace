@@ -2,24 +2,27 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { PricingLaborComponent } from './pricing-labor.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule} from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('PricingLaborComponent', () => {
   let component: PricingLaborComponent;
   let fixture: ComponentFixture<PricingLaborComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [PricingLaborComponent],
-      imports: [TranslocoTestingModule, 
-        DevextremeTestDoublesModule, 
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [PricingLaborComponent],
+        imports: [
+          TranslocoTestingModule,
+          DevextremeTestDoublesModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
         ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    }).compileComponents();
-  }));
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PricingLaborComponent);
@@ -28,6 +31,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 12, totalPrice: 11111 },
       labor: { labor: 45, totalLabor: 200 },
       quantity: 1,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -45,6 +50,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -75,6 +82,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -86,7 +95,7 @@ describe('PricingLaborComponent', () => {
       priceLaborQuantity: { currentValue: null },
     });
 
-    expect(component.priceLaborQuantity).toEqual( {
+    expect(component.priceLaborQuantity).toEqual({
       price: {
         price: 0,
         totalPrice: 0,
@@ -96,6 +105,8 @@ describe('PricingLaborComponent', () => {
         totalLabor: 0,
       },
       quantity: 0,
+      priceUnit: 0,
+      laborUnit: 0,
       priceLaborUnit: 0,
       priceLaborUnitDisplayValue: '',
     } as any);
@@ -107,7 +118,7 @@ describe('PricingLaborComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.priceLaborQuantity).toEqual( {
+    expect(component.priceLaborQuantity).toEqual({
       price: {
         price: 0,
         totalPrice: 0,
@@ -117,6 +128,8 @@ describe('PricingLaborComponent', () => {
         totalLabor: 0,
       },
       quantity: 0,
+      priceUnit: 0,
+      laborUnit: 0,
       priceLaborUnit: 0,
       priceLaborUnitDisplayValue: '',
     } as any);
@@ -129,6 +142,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -145,7 +160,7 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
     const setSpy = spyOn(data, 'setValue');
     component.onPriceChanged(data, newPrice);
 
@@ -162,6 +177,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -172,12 +189,12 @@ describe('PricingLaborComponent', () => {
 
     component.pricingGrid = <any>{
       instance: {
-        closeEditCell() { },
+        closeEditCell() {},
       },
     };
 
     fixture.detectChanges();
-    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
     const setSpy = spyOn(data, 'setValue');
     component.onPriceChanged(data, newPrice);
 
@@ -193,6 +210,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -209,7 +228,7 @@ describe('PricingLaborComponent', () => {
     const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
     const setSpy = spyOn(data, 'setValue');
 
     component.onLaborChanged(data, newLabor);
@@ -227,6 +246,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -237,13 +258,13 @@ describe('PricingLaborComponent', () => {
 
     component.laborGrid = <any>{
       instance: {
-        closeEditCell() { },
+        closeEditCell() {},
       },
     };
     const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
-    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => { } };
+    const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
     const setSpy = spyOn(data, 'setValue');
 
     component.onLaborChanged(data, newLabor);
@@ -261,6 +282,8 @@ describe('PricingLaborComponent', () => {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
         quantity: 10,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
@@ -285,6 +308,8 @@ describe('PricingLaborComponent', () => {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
         quantity: 10,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
@@ -309,6 +334,8 @@ describe('PricingLaborComponent', () => {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
         quantity: 10,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
@@ -333,6 +360,8 @@ describe('PricingLaborComponent', () => {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 80 },
         quantity: 10,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
@@ -361,11 +390,13 @@ describe('PricingLaborComponent', () => {
         price: { price: 30, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
         quantity: 4,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
-      const rowData = { price: 30, priceLaborUnit: 6 };
+      const rowData = { price: 30, priceLaborUnit: 6, priceUnit: 6, laborUnit: 6 };
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
@@ -387,11 +418,13 @@ describe('PricingLaborComponent', () => {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
         quantity: 4,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
-      const rowData = { price: 0, priceLaborUnit: 6 };
+      const rowData = { price: 0, priceLaborUnit: 6, priceUnit: 6, laborUnit: 6 };
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
@@ -412,11 +445,13 @@ describe('PricingLaborComponent', () => {
         price: { price: 10, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
         quantity: 4,
+        priceUnit: 0,
+        laborUnit: 0,
         priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
 
-      const rowData = { price: 0, priceLaborUnit: undefined };
+      const rowData = { price: 0, priceLaborUnit: undefined, priceUnit: 0, laborUnit: 0 };
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
@@ -437,11 +472,13 @@ describe('PricingLaborComponent', () => {
         price: { price: 10, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
         quantity: undefined,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
-      const rowData = { price: 2, priceLaborUnit: 1 };
+      const rowData = { price: 2, priceLaborUnit: 1, priceUnit: 1 };
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
@@ -453,6 +490,59 @@ describe('PricingLaborComponent', () => {
       );
     });
 
+    it('should calculate total price when split price and labor unit is enabled and terms are valid', () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.isSplitPriceAndLaborUnitEnabled = true;
+      component.priceLaborQuantity = {
+        price: { price: 0, totalPrice: 20 },
+        labor: { labor: 40, totalLabor: 200 },
+        quantity: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      };
+
+      const rowData = { price: 1, priceLaborUnit: 1, priceUnit: 1 };
+      component.calculateTotalPrice(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          price: jasmine.objectContaining({
+            totalPrice: 1,
+          }),
+        })
+      );
+    });
+
+    it('should NOT calculate total price when split price and labor unit is enabled and terms are NOT valid', () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.isSplitPriceAndLaborUnitEnabled = true;
+      component.priceLaborQuantity = {
+        price: { price: 0, totalPrice: 20 },
+        labor: { labor: 40, totalLabor: 200 },
+        quantity: 0,
+        priceUnit: 0,
+        laborUnit: 0,
+        priceLaborUnit: 0,
+        priceLaborUnitDisplayValue: '0',
+      };
+
+      const rowData = { price: 0, priceLaborUnit: 0, priceUnit: 0 };
+      component.calculateTotalPrice(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          price: jasmine.objectContaining({
+            totalPrice: 0,
+          }),
+        })
+      );
+    });
 
     it('should format the total price to 2dp', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
@@ -497,13 +587,13 @@ describe('PricingLaborComponent', () => {
       component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
 
       component.priceLaborQuantity = <any>{
-        price: { },
+        price: {},
         labor: { labor: undefined, totalLabor: undefined },
         quantity: 10,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
-      const rowData = { labor: 40, priceLaborUnit: 5 };
+      const rowData = { labor: 40, priceLaborUnit: 5, laborUnit: 5 };
 
       component.calculateTotalLabor(rowData);
 
@@ -521,10 +611,10 @@ describe('PricingLaborComponent', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
 
-      const rowData = { labor: 0, priceLaborUnit: 5 };
+      const rowData = { labor: 0, priceLaborUnit: 5, laborUnit: 5 };
 
       component.priceLaborQuantity = <any>{
-        price: { },
+        price: {},
         labor: { labor: 0, totalLabor: undefined },
         quantity: 10,
       };
@@ -546,11 +636,13 @@ describe('PricingLaborComponent', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
 
-      const rowData = { labor: 40, priceLaborUnit: undefined };
+      const rowData = { labor: 40, priceLaborUnit: undefined, laborUnit: 0 };
 
       component.priceLaborQuantity = <any>{
-        price: { },
+        price: {},
         labor: { labor: 0, totalLabor: undefined },
+        priceUnit: 0,
+        laborUnit: 0,
         quantity: 10,
       };
 
@@ -571,13 +663,69 @@ describe('PricingLaborComponent', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
 
-      const rowData = { labor: 40, priceLaborUnit: 1 };
+      const rowData = { labor: 40, priceLaborUnit: 1, laborUnit: 1 };
 
       component.priceLaborQuantity = <any>{
-        price: { },
+        price: {},
         labor: { labor: 40, totalLabor: 40 },
         quantity: undefined,
+        priceUnit: 1,
+        laborUnit: 1,
         priceLaborUnit: 1,
+      };
+
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+
+      component.calculateTotalLabor(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          labor: jasmine.objectContaining({
+            totalLabor: 0,
+          }),
+        })
+      );
+    });
+
+    it('should calculate total labor when split price and labor unit is enabled and terms are valid', () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+      const rowData = { labor: 40, priceLaborUnit: 1, laborUnit: 1 };
+      component.isSplitPriceAndLaborUnitEnabled = true;
+      component.priceLaborQuantity = <any>{
+        price: {},
+        labor: { labor: 40, totalLabor: 40 },
+        quantity: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        priceLaborUnit: 1,
+      };
+
+      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+
+      component.calculateTotalLabor(rowData);
+
+      expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          labor: jasmine.objectContaining({
+            totalLabor: 40,
+          }),
+        })
+      );
+    });
+
+    it('should NOT calculate total labor when split price and labor unit is enabled and terms are NOT valid', () => {
+      const fixture = TestBed.createComponent(PricingLaborComponent);
+      const component = fixture.componentInstance;
+      const rowData = { labor: 0, priceLaborUnit: 0, laborUnit: 0 };
+      component.isSplitPriceAndLaborUnitEnabled = true;
+      component.priceLaborQuantity = <any>{
+        price: {},
+        labor: { labor: 0, totalLabor: 0 },
+        quantity: 0,
+        priceUnit: 0,
+        laborUnit: 0,
+        priceLaborUnit: 0,
       };
 
       component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
@@ -636,6 +784,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -653,6 +803,8 @@ describe('PricingLaborComponent', () => {
       price: { price: undefined },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -667,6 +819,8 @@ describe('PricingLaborComponent', () => {
     component.priceLaborQuantity = {
       price: { price: undefined },
       labor: { labor: undefined },
+      priceUnit: 0,
+      laborUnit: 0,
       priceLaborUnit: 0,
       quantity: 0,
     };
@@ -677,32 +831,42 @@ describe('PricingLaborComponent', () => {
 
   const testCases = [
     { editable: false, expected: 'read-only-cell' },
-    { editable: true,  expected: 'editable-cell' },
+    { editable: true, expected: 'editable-cell' },
   ];
 
   testCases.forEach((testData) => {
-    it(`the priceLaborUnit column should have the css class ${testData.expected ? 'editable-cell' : 'read-only-cell'} if editable is ${testData.editable.toString()}`, () => {
+    it(`the priceLaborUnit column should have the css class ${
+      testData.expected ? 'editable-cell' : 'read-only-cell'
+    } if editable is ${testData.editable.toString()}`, () => {
       let fixture = TestBed.createComponent(PricingLaborComponent);
       let component = fixture.componentInstance;
-      component.priceLaborQuantity = { price: { price: 30, totalPrice: 20 }, labor: { labor: 40, totalLabor: 80 }, quantity: 10, priceLaborUnit: 1, priceLaborUnitDisplayValue: '1' };
+      component.priceLaborQuantity = {
+        price: { price: 30, totalPrice: 20 },
+        labor: { labor: 40, totalLabor: 80 },
+        quantity: 10,
+        priceUnit: 1,
+        laborUnit: 1,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      };
       component.editable = testData.editable;
-      component.showPriceLaborUnitColumn =true;
+      component.showPriceLaborUnitColumn = true;
 
       fixture.detectChanges();
 
       const priceGridColumn = fixture.debugElement
         .query(By.css('#takeoffPricingGrid'))
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
-        .find(c => c.dataField == 'priceLaborUnit');
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
+        .find((c) => c.dataField == 'priceLaborUnit');
 
       expect(priceGridColumn.cssClass).toBe(testData.expected);
 
       const laborGridColumn = fixture.debugElement
         .query(By.css('#takeoffLaborGrid'))
         .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map(e => e.injector.get(DxiColumnTestDoubleComponent))
-        .find(c => c.dataField == 'priceLaborUnit');
+        .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
+        .find((c) => c.dataField == 'priceLaborUnit');
 
       expect(laborGridColumn.cssClass).toBe(testData.expected);
     });
@@ -715,6 +879,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
@@ -748,6 +914,8 @@ describe('PricingLaborComponent', () => {
       price: { price: 30, totalPrice: 20 },
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
+      priceUnit: 1,
+      laborUnit: 1,
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
     };
