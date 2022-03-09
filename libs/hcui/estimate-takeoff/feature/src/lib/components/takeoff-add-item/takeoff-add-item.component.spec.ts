@@ -1291,8 +1291,6 @@ describe('TakeoffAddItemComponent', () => {
 
       const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
 
-      let quantityCleared = false;
-      component.quantityCleared.subscribe(() => (quantityCleared = true));
       componentReadyEventArgs.api.clearItemQuantity();
 
       expect(component.itemQuantity.resetForm).toHaveBeenCalled();

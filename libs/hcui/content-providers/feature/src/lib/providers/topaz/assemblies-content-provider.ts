@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
@@ -6,11 +7,12 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import * as _ from 'lodash';
 import {
   AssemblyComponent,
+  LengthCountAssemblyComponent,
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
@@ -24,6 +26,7 @@ export class AssembliesContentProvider implements ContentProvider {
     private assemblySearchService: AssemblySearchService,
     private translocoService: TranslocoService
   ) {
+
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
@@ -46,35 +49,62 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(assemblyId: string) {
-    return of(
-      this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId)
-    ).pipe(
-      switchMap((assembly) =>
-        assembly ? of(_.cloneDeep(assembly)) : this.assemblySearchService.searchAssembly(assemblyId)
-      ),
-      map((assembly) => {
-        const item: ContentItem = {
-          itemId: assembly.assemblyId,
-          itemDescription: assembly.name,
-          catalogNumber: undefined,
-          children: this.mapAssemblyComponentToContentItem(assembly.components),
-          laborHours: undefined,
-          manufacturerName: undefined,
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 0,
-          laborQuantity: 0,
-          priceLaborUnit: 0,
-          priceLaborUnitMeasure: '',
-          size: undefined,
-          unitPrice: undefined,
-          catalog: Catalog.Assemblies,
-        };
-        return item;
-      })
-    );
+      return of([
+        this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+        this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)]
+      ).pipe(
+        switchMap((assembly) => {
+          if(assembly[0]) {
+            return of(_.cloneDeep(assembly[0]));
+          } else if(assembly[1]) {
+            return of(_.cloneDeep(assembly[1]))
+          }
+          return this.assemblySearchService.searchAssembly(assemblyId);
+        }
+        ),
+        map((assembly) => {
+          const item: ContentItem = {
+            assemblyType: assembly.assemblyType,
+            itemId: assembly.assemblyId,
+            itemDescription: assembly.name,
+            catalogNumber: undefined,
+            children: this.mapAssemblyComponentToContentItem(assembly.components),
+            laborHours: undefined,
+            manufacturerName: undefined,
+            measureType: undefined,
+            priceQuantity: 0,
+            laborQuantity: 0,
+            priceLaborUnit: 0,
+            priceLaborUnitMeasure: '',
+            size: undefined,
+            unitPrice: undefined,
+            catalog: Catalog.Assemblies,
+          };
+
+          switch(assembly.assemblyType) {
+            case undefined:
+            case null:
+            case AssemblyType.Count:
+              {
+                item.measureType = ItemMeasureType.Count
+                break;
+              }
+            case AssemblyType.Length:
+              {
+                item.measureType = ItemMeasureType.Length
+                break;
+              }
+            default: {
+              break;
+            }
+          }
+
+          return item;
+        })
+      );
   }
 
-  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[]): ContentItem[] {
+  private mapAssemblyComponentToContentItem(assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]): ContentItem[] {
     const mappedItems = assemblyComponents.map(
       (component) =>
         <ContentItem>{
@@ -86,12 +116,15 @@ export class AssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: component.measureType,
+          measureType: component.measureType ?? component.calculationType,
+          priceQuantity: this.handlePriceLaborUomVariance(component),
+          laborQuantity: this.handlePriceLaborUomVariance(component),
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
           unitPrice: component.traser?.column3Price || 0,
           laborHours: component.accubid?.labor || 0,
           catalog: Catalog.Assemblies,
+          assemblyItemFrequency: component.frequency
         }
     );
     return mappedItems;
