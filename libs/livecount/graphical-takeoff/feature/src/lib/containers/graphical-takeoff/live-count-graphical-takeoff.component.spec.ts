@@ -81,7 +81,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
     it('should call activeCanvasService.cancelRun when the callback is cancelRunCallBack', () => {
       [undefined, null, '', false, true].forEach((external) => {
-        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack, data: { external } });
+        component.onCanvasCallback({ name: CANVAS_CALLBACK.cancelRunCallBack, data: { isExternal: external } });
 
         expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(Boolean(external));
       });

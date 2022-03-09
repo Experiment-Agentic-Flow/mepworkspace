@@ -411,7 +411,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
-        if (!event.data.external) {
+        if (!event.data.isExternal) {
           this.takeoffFacade.runCancelled();
         }
         break;
