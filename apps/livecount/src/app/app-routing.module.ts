@@ -4,7 +4,7 @@ import { Route, RouterModule, Routes } from '@angular/router';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
-import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
+import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license-v3/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { JobsGuard } from './services/guards/jobs.guard'
 import { ROUTE_PATHS } from './app.constants';

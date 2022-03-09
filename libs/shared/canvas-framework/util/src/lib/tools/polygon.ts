@@ -125,7 +125,7 @@ export default class PolygonTool {
       if (e.which === Constants.KEY_CODES.Enter) {
         endRun();
       } else if (e.which === Constants.KEY_CODES.Escape) {
-        cancelRun();
+        cancelRun({});
       }
     }
 
@@ -170,9 +170,7 @@ export default class PolygonTool {
       canvas.requestRenderAll();
     }
 
-    function cancelRun(external = false) {
-      external = external === true;
-
+    function cancelRun(args: { isExternal?: boolean }) {
       runStarted = false;
       ActiveRun.inProgress = false;
 
@@ -185,7 +183,7 @@ export default class PolygonTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external, groupId: options.groupId },
+        data: { isExternal: args.isExternal, groupId: options.groupId },
       });
     }
 

@@ -55,7 +55,6 @@
         <mep-wbs-extended-selection
           #wbsExtendedSelection
           [form]="addAssemblyForm"
-          (manageWbsOptionClicked)="onManageWbsClicked()"
         >
         </mep-wbs-extended-selection>
 
@@ -64,6 +63,7 @@
           [assemblyQuantity]="priceLaborQuantity?.quantity"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
+          (addItemClicked)="onAddAssemblyItemClicked()"
         ></mep-assembly-length-count-details>
 
         <div *ngIf="isServerSideCalculationsEnabled">
@@ -91,10 +91,8 @@
     <ng-template #panelFooter> </ng-template>
   </mep-slider-panel>
 
-  <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight + '40px'"
-    [panelTopPosition]="panelTopPosition"
-  ></mep-manage-extended-wbs>
+  <mep-takeoff-assembly-item-search
+    *ngIf="isAssemblyItemSearchVisible"
+    (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  ></mep-takeoff-assembly-item-search>
 </ng-container>
