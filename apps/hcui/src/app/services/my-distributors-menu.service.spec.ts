@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   CompanySettingsService,
 } from '@hcworkspace/application-settings';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyDistributorsMenuService } from './my-distributors-menu.service';
@@ -42,6 +42,10 @@ describe('MyDistributorsMenuService', () => {
           provide: LicenseFacade,
           useFactory: () => MockService(LicenseFacade, { featureDistributorManagement$: of(false) }),
         },
+        {
+          provide: CustomerFacade,
+          useFactory: () => MockService(CustomerFacade, { sku$: EMPTY }),
+        },
       ],
     })
   );
@@ -52,26 +56,186 @@ describe('MyDistributorsMenuService', () => {
   });
 
   [
-    { region: 'US', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
-    { region: 'US', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: true },
-    { region: 'US', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: false, expected: false },
-    { region: 'US', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: true, expected: false },
-    { region: 'CA', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
-    { region: 'CA', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: true },
-    { region: 'CA', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: false, expected: false },
-    { region: 'CA', industry: DiscriminatorIndustry.Mechanical, featureDistributorManagement: true, expected: false },
-    { region: 'UK', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
-    { region: 'UK', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: false },
-    { region: 'CH', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: false, expected: false },
-    { region: 'CH', industry: DiscriminatorIndustry.Electrical, featureDistributorManagement: true, expected: false },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: true,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: true,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CH',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'CH',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: false,
+      isTrialUser: true,
+      expected: false,
+    },
+    {
+      region: 'CH',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: false,
+      expected: false,
+    },
+    {
+      region: 'CH',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      isTrialUser: true,
+      expected: false,
+    },
   ].forEach((testCase) =>
     it(`should ${
       testCase.expected ? 'show' : 'hide'
     } My Suppliers menu item when CX_Distributor_Management feature flag is ${
       testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
-    } for ${testCase.region} ${testCase.industry}`, () => {
+    } and ${testCase.isTrialUser ? 'is a trial customer' : 'is not a trial customer'} for ${testCase.region} ${
+      testCase.industry
+    }`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
+      const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
+      customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: testCase.region, industry: testCase.industry };

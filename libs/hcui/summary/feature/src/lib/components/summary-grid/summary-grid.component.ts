@@ -102,6 +102,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
+  disableGetPriceButton$: Observable<boolean>;
+  tooltipTextGetPriceButton$: Observable<string>;
   private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
     map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
   );
@@ -161,19 +163,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       startWith([]),
       map((notifications) => notifications.length === 0)
     );
-
-    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
-      map(([viewType, isSupplierPricingEnabled]) => {
-        switch (viewType) {
-          case ContentViewType.NAElectrical:
-            return !isSupplierPricingEnabled;
-          default:
-            return true;
-        }
-      }),
-      takeUntil(this.unsubscribe$)
-    );
-
+    this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.setupGridOptions();
@@ -529,7 +519,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.disableGetPriceButton$,
         hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
         itemClicked: () => {
@@ -537,13 +527,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         },
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate('newSummary.pricing.getPrice'),
-        tooltipText$: this.selectedRows$.asObservable().pipe(
-          map((rows) => {
-            return this.translocoService.translate(
-              rows.length > 0 ? 'newSummary.pricing.getPrice' : 'newSummary.pricing.selectToGetPrice'
-            );
-          })
-        ),
+        tooltipText$: this.tooltipTextGetPriceButton$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -743,5 +727,45 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         });
       this.mepGrid.dxGrid.instance.endUpdate();
     }
+  }
+
+  private setupGetPriceButtonOptions() {
+    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
+      map(([viewType, isSupplierPricingEnabled]) => {
+        switch (viewType) {
+          case ContentViewType.NAElectrical:
+            return !isSupplierPricingEnabled;
+          default:
+            return true;
+        }
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.disableGetPriceButton$ = combineLatest([
+      this.stateService.isTrialCustomer$,
+      this.selectedRows$.asObservable(),
+    ]).pipe(
+      map(([isTrialCustomer, rows]) => {
+        return !(!isTrialCustomer && rows.length > 0);
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.tooltipTextGetPriceButton$ = combineLatest([
+      this.stateService.isTrialCustomer$,
+      this.selectedRows$.asObservable(),
+    ]).pipe(
+      map(([isTrialCustomer, rows]) => {
+        return this.translocoService.translate(
+          isTrialCustomer
+            ? 'newSummary.pricing.getPriceTrialUserTooltip'
+            : rows.length > 0
+            ? 'newSummary.pricing.getPrice'
+            : 'newSummary.pricing.selectToGetPrice'
+        );
+      }),
+      takeUntil(this.unsubscribe$)
+    );
   }
 }
