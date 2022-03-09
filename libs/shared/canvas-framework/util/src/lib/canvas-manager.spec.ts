@@ -6,13 +6,13 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -70,11 +70,13 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let connection: Connection;
   let canvasManager: CanvasManager;
@@ -106,6 +108,9 @@ describe('CanvasManager', () => {
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
+
+    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
+    spyOnAllFunctions(annotationSplitProcessor);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -151,8 +156,8 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
-    
-    fabric.AnnotationCanvas ||= function () { } as any;
+
+    fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
     });
@@ -178,7 +183,7 @@ describe('CanvasManager', () => {
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => { };
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -246,6 +251,7 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
@@ -288,6 +294,7 @@ describe('CanvasManager', () => {
         activeCanvasService,
         annotationDeleteProcessor,
         annotationMergeProcessor,
+        annotationSplitProcessor,
         annotationObjectInfo,
         annotationQuantityProcessor,
         connection,
@@ -303,7 +310,7 @@ describe('CanvasManager', () => {
         utilities,
         workspaceUtil,
         toastService,
-        translocoService,
+        translocoService
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -805,7 +812,7 @@ describe('CanvasManager', () => {
     });
 
     it('should clear annotation outline on ActiveTool when tool is changed (of drawAnnotation command type)', () => {
-      spyOn(canvasManager,'clearSelection');
+      spyOn(canvasManager, 'clearSelection');
       const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
       canvasManager.changeTool(command as CanvasCommand);
       expect(canvasManager.clearSelection).toHaveBeenCalled();
@@ -1177,8 +1184,10 @@ describe('CanvasManager', () => {
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
         canvasManager.cancelRun(value);
 
-        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
-        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, value);
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: value });
+        expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, {
+          isExternal: value,
+        });
       })
     );
   });
@@ -1190,7 +1199,6 @@ describe('CanvasManager', () => {
 
         const args = {
           continueRun,
-          runEndedFromCanvas: true,
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
@@ -1280,7 +1288,6 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.foregroundCanvas.dispose).toHaveBeenCalled();
     });
 
-    
     it('should reset initialized canvas manager on ActiveCanvasService', () => {
       canvasManager.teardown();
 
@@ -1456,6 +1463,14 @@ describe('CanvasManager', () => {
       canvasManager.cancelMerge();
 
       expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelSplit', () => {
+    it('should call deactivateSplitMode on the annotationSplitProcessor', () => {
+      canvasManager.cancelSplit();
+
+      expect(annotationSplitProcessor.deactivateSplitMode).toHaveBeenCalled();
     });
   });
 
@@ -1958,7 +1973,7 @@ describe('CanvasManager', () => {
             type: 'line',
             id: 6,
             groupType: 'dimensionLine',
-            sendToBack: () => { },
+            sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
           },
@@ -1977,7 +1992,7 @@ describe('CanvasManager', () => {
           objects: {
             type: 'circle',
             id: 6,
-            sendToBack: () => { },
+            sendToBack: () => {},
             showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
             updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
           },
@@ -2817,13 +2832,12 @@ describe('CanvasManager', () => {
   });
 
   describe('toggleCrosshair', () => {
-    [true, false]
-      .forEach((status) =>
-        it(`should set crosshair mode as ${status}`, () => {
-          canvasManager.toggleCrosshair(status);
-          expect(activeCanvasService.toggleCrosshair).toHaveBeenCalledWith(status);
-        })
-      );
+    [true, false].forEach((status) =>
+      it(`should set crosshair mode as ${status}`, () => {
+        canvasManager.toggleCrosshair(status);
+        expect(activeCanvasService.toggleCrosshair).toHaveBeenCalledWith(status);
+      })
+    );
   });
 
   describe('updateObjectLengthById', () => {
@@ -2873,7 +2887,7 @@ describe('CanvasManager', () => {
   });
 
   it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
-    DisconnectUtils.isDisconnectIsActive = true
+    DisconnectUtils.isDisconnectIsActive = true;
     canvasManager.toggleDisconnect();
 
     expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
@@ -2911,5 +2925,4 @@ describe('CanvasManager', () => {
     canvasManager.undo();
     expect(undoInRunSpy).toHaveBeenCalled();
   });
-
 });
