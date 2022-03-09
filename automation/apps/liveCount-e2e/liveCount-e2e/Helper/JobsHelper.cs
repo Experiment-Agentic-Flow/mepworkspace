@@ -1,8 +1,6 @@
 using MEP.automation.core;
-using MEP.automation.core.Helper;
 using liveCount_e2e.Pages;
-using TechTalk.SpecFlow;
-using System.Linq;
+using System.Threading;
 using System;
 
 namespace liveCount_e2e.Helper
@@ -26,9 +24,8 @@ namespace liveCount_e2e.Helper
     {
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       CreateJobPopUpPage createJobPopUpPage = new CreateJobPopUpPage(_webDriverManager);
- 
+
       jobsPage.ClickCreateJobButton();
-      createJobPopUpPage.IsCreateProjectPopUpDisplayed();
       createJobPopUpPage.SendKeysJobName();
       createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       createJobPopUpPage.ClickCreateButton();
@@ -38,17 +35,16 @@ namespace liveCount_e2e.Helper
     {
       JobsPage jobsPage = new JobsPage(_webDriverManager);
       DeleteJobPopUpPage deleteJobPopUpPage = new DeleteJobPopUpPage(_webDriverManager);
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
 
-      waitHelper.WaitUntilUrlContains("jobs", 300);
+      var jobsTable = jobsPage.IsJobsTableDisplayed();
+      var count = jobsPage.CountOfAllJobsDisplayed();
 
-      var count = jobsPage.CountOfAllEstimatesDisplayed();
-
-      if (count != 0)
+      Thread.Sleep(5000);
+      if (jobsTable == true)
       {
         for (var i = 0; i < count; i++)
         {
-          jobsPage.ClickFirstEstimateDisplayed();
+          jobsPage.ClickFirstJobDisplayed();
           jobsPage.ClickDeleteJobButton();
           deleteJobPopUpPage.ClickConfirmJobDelete();
         }

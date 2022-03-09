@@ -21,3 +21,4 @@ Scenario: Create new LC job
     | regionIndustry | unitOfMeasure                |
     | CAElec         | Imperial (feet, inches)      |
     | CAElec         | Metric (centimeters, meters) |
+

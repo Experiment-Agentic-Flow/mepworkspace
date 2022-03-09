@@ -11,33 +11,21 @@ namespace liveCount_e2e.Pages
 
   public class HeaderPage : BasePageModel
     {
-    private IWebElement UserProfileButton => WebDriver.FindElement(By.Id("userSettings"));
-    private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
-    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).Last();
-    private IWebElement signOutPromptCancelButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).First();
     public HeaderPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
-    public void ClickUserProfile()
-    {
-      ActionsHelper.Click(UserProfileButton);
-    }
+    //Elements
+    private IWebElement UserProfileButton => WebDriver.FindElement(By.Id("userSettings"));
+    private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
+    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).Last();
+    private IWebElement signOutPromptCancelButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).First();
 
-    public void ClickSignOutButton()
-    {
-      ActionsHelper.Click(signOutButton);
-    }
-
-    public void ClickConfirmSignOutButton()
-    {
-      ActionsHelper.Click(signOutPromptSignoutButton);
-    }
-
-    public void ClickCancelSignOutButton()
-    {
-      ActionsHelper.Click(signOutPromptCancelButton);
-    }
+    //Methods
+    public void ClickUserProfile() => ActionsHelper.Click(UserProfileButton);
+    public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
+    public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
 
   }
 }

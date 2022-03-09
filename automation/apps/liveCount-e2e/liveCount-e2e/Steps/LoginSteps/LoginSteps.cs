@@ -19,8 +19,12 @@ namespace liveCount_e2e.Steps.Login
     private JobsHelper _jobsHelper;
     private HeaderPage _headerPage;
 
-    public LoginFeatureSteps(WebDriverManager webDriverManager,
-      HeaderPage headerPage, JobsHelper jobsHelper)
+    public LoginFeatureSteps
+      (
+      WebDriverManager webDriverManager,
+      HeaderPage headerPage,
+      JobsHelper jobsHelper
+      )
     {
       _webDriverManager = webDriverManager;
       _jobsHelper = jobsHelper;
