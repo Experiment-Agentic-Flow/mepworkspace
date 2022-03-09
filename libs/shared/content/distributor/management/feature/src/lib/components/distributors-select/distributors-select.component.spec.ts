@@ -63,7 +63,7 @@ describe('DistributorsSelectComponent', () => {
       const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: distributorsMock });
 
       expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
     });
