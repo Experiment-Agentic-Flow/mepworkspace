@@ -379,6 +379,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectedSubJob = selectedSubJob;
         this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
         this.isMergeToastShown = false;
+        this.isSplitToastShown = false;
         this.updateAnnotationFilterCategories();
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
@@ -1272,9 +1273,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
-    // ToDO: Implement cancel split functionality
-    // this.annotationSplitProcessor.cancelSplit();
-  }
+    this.canvasManager.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;

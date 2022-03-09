@@ -44,6 +44,7 @@ export class TakeoffContentService {
 
   private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
+      assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
@@ -69,6 +70,7 @@ export class TakeoffContentService {
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
+      assemblyItemFrequency: contentItem.assemblyItemFrequency,
       // Calculated server side
       laborTotal: 0,
       netPrice: 0,

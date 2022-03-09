@@ -55,6 +55,7 @@ import {
 } from '@hcworkspace/shared/terms-of-service/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
 
 @NgModule({
   declarations: [AppComponent, ApierrorComponent],
@@ -91,6 +92,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
+    CtuiAssembliesFeatureModule
   ],
   providers: [
     {
