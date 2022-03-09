@@ -173,12 +173,12 @@ describe('AssemblyLengthCountItemsGridDefinition', () => {
     it('should show the values for base column', () => {
       const expectedResult = <any>[
         {
-          key: 'count',
-          translation: 'Count',
+          baseKey: 'count',
+          baseTranslation: 'Count',
         },
         {
-          key: 'length',
-          translation: 'Length',
+          baseKey: 'length',
+          baseTranslation: 'Length',
         },
       ];
       const transloco = TestBed.inject(TranslocoService);

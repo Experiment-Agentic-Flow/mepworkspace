@@ -467,4 +467,21 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(addItemClickedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onRowUpdated', () => {
+    it('should emit assemblyItemChanged', () => {
+      const event = {
+        data: {},
+      };
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyAssemblyItemChanged = spyOn(component.assemblyItemChanged, 'emit');
+
+      component.onRowUpdated(event);
+
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith(event.data);
+      expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
+    });
+  });
 });
