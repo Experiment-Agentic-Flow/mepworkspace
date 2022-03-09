@@ -583,27 +583,22 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       if (dialogResult) {
         this.toggleBusySpinner(true);
 
-        this.procurementService.isPublishItemsForContentProcurementSuccess$
-          .pipe(take(1), takeUntil(this.unsubscribe$))
-          .subscribe(() => {
-            this.toastService.success(
-              this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
-            );
-            this.toggleBusySpinner(false);
-          });
-
-        this.procurementService.isPublishItemsForContentProcurementFailure$
-          .pipe(take(1), takeUntil(this.unsubscribe$))
-          .subscribe(() => {
-            this.toastService.error(
-              this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
-            );
-            this.toggleBusySpinner(false);
-          });
-
         this.procurementService
           .publishItemsForContentProcurement(dialogResult.projectId, this.estimate.id, this.estimate.name)
-          .subscribe();
+          .subscribe(
+            (res) => {
+              this.toastService.success(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
+              );
+              this.toggleBusySpinner(false);
+            },
+            (err) => {
+              this.toastService.error(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
+              );
+              this.toggleBusySpinner(false);
+            }
+          );
       }
     });
   }
