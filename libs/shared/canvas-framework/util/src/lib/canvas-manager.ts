@@ -527,8 +527,8 @@ export class CanvasManager {
     // looking for values like 90, 270, 450, 630, etc
     if (imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0) {
       // transpose width and height
-      derivedImgWidth = image.height;
-      derivedImgHeight = image.width;
+      derivedImgWidth = image.height * image.scaleY;
+      derivedImgHeight = image.width * image.scaleX;
     }
     const zoom = this.determineZoom(derivedImgHeight, derivedImgWidth, viewport, 1);
 
@@ -563,7 +563,7 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  private determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
+  determineZoom(derivedImgHeight: number, derivedImgWidth: number, viewport: any, zoom: number) {
     const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
     if (isPortraitOrientation) {
       // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
@@ -1825,7 +1825,7 @@ export class CanvasManager {
       originY: 'center',
     };
 
-    const imageOptions = transformMatrix ? defaultOptions : {...defaultOptions, angle: rotation};
+    const imageOptions = !!transformMatrix ? defaultOptions : {...defaultOptions, angle: rotation};
 
     image.setOptions(imageOptions);
     
