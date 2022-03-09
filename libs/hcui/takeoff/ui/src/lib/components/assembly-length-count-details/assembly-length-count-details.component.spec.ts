@@ -467,4 +467,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(addItemClickedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onRowUpdated', () => {
+    it("should set quantityManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.assemblyItemFrequencyManuallyChanged).toBe(true);
+    });
+  });
 });
