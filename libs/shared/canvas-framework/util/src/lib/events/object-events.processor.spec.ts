@@ -16,6 +16,7 @@ import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
 import PendingSelectionManager from '../core/pending-selection.manager';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
@@ -25,6 +26,7 @@ describe('ObjectEventsProcessor', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let pendingSelectionManager: PendingSelectionManager;
+  let annotationOutlineManager: AnnotationOutlineManager;
 
 
   beforeEach(() => {
@@ -58,10 +60,13 @@ describe('ObjectEventsProcessor', () => {
     spyOnAllFunctions(workspaceUtil);
 
     pendingSelectionManager = <any>{
-      anyPendingSelection(){return false},
-      verifySelection(object){return false},
-      completeSelection(object){return}
+      anyPendingSelection() { return false },
+      verifySelection(object) { return false },
+      completeSelection(object) { return }
     }
+
+    annotationOutlineManager = MockService(AnnotationOutlineManager);
+    spyOnAllFunctions(annotationOutlineManager);
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -71,7 +76,7 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
@@ -105,6 +110,10 @@ describe('ObjectEventsProcessor', () => {
         {
           provide: PendingSelectionManager,
           useValue: pendingSelectionManager
+        },
+        {
+          provide: AnnotationOutlineManager,
+          useValue: annotationOutlineManager
         }
       ],
     }).inject(ObjectEventsProcessor);
@@ -274,33 +283,70 @@ describe('ObjectEventsProcessor', () => {
           length: 10.596,
           area: 45.785,
         };
+          const event = {
+            target: object,
+            e: {
+              offsetX: 10,
+              offsetY: 10,
+            },
+          };
 
-        const event = {
-          target: object,
-          e: {
-            offsetX: 10,
-            offsetY: 10,
-          },
-        };
+          objectEventsProcessor.onObjectSelected(event);
 
-        objectEventsProcessor.onObjectSelected(event);
+          if (testCase.expected) {
+            expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
+            expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
+          } else {
+            expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+            expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
+          }
 
-        if (testCase.expected) {
-          expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
-          expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
-        } else {
-          expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
-          expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
-        }
+          if (testCase.groupType === 'polygonWorkspaceCircle' || testCase.groupType === 'polygonCircle') {
+            expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+          } else {
+            expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+              jasmine.objectContaining({ name: Constants.CALLBACK.objectsSelectedCallBack })
+            );
+          }
+        });
+    });
 
-        if (testCase.groupType === 'polygonWorkspaceCircle' || testCase.groupType === 'polygonCircle') {
-          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-        } else {
-          expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-            jasmine.objectContaining({ name: Constants.CALLBACK.objectsSelectedCallBack })
-          );
-        }
-      });
+    [
+      { groupType: 'connectedLine', type: 'circle', expected: true },
+      { groupType: 'connectedLine', type: 'line', expected: true },
+      { groupType: 'rectangle', type: 'rect', expected: false },
+    ].forEach((testCase) => {
+      it(`should${testCase.expected ? ' ' : ' not'} call annotationOutlineManager.create() for groupType: ${testCase.groupType
+        } and type: ${testCase.type}`, () => {
+          ActiveTool.setTool({ name: '' } as CanvasTool);
+          ActiveCanvas.groupMode = true;
+
+          const object = {
+            groupType: testCase.groupType,
+            type: testCase.type,
+            groupId: 'testGroupId',
+            length: 10.596,
+            area: 45.785,
+          };
+
+          const event = {
+            target: object,
+            e: {
+              offsetX: 10,
+              offsetY: 10,
+            },
+          };
+
+          (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue(testCase.expected ? <any>{ groupid: 'testGroupoid' } : null);
+
+          objectEventsProcessor.onObjectSelected(event);
+
+          if (testCase.expected) {
+            expect(annotationOutlineManager.create).toHaveBeenCalled();
+          } else {
+            expect(annotationOutlineManager.create).not.toHaveBeenCalled();
+          }
+        });
     });
 
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
@@ -377,6 +423,12 @@ describe('ObjectEventsProcessor', () => {
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
+
+    it('should call annotationOutlineManager.clear()', () => {
+      objectEventsProcessor.onSelectionCleared();
+
+      expect(annotationOutlineManager.clear).toHaveBeenCalled();
+    });
   });
 
   describe('onObjectMoving events', () => {
@@ -390,7 +442,13 @@ describe('ObjectEventsProcessor', () => {
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
-    
+
+    it('should call annotationOutlineManager.clear()', () => {
+      objectEventsProcessor.onObjectsMoving(<any>{});
+
+      expect(annotationOutlineManager.clear).toHaveBeenCalled();
+    });
+
     describe('polygon', () => {
       let connectedPolygon,
         connectedPolygonCircle,
@@ -571,10 +629,10 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectSelected', () => {
     it('should call the pendingSelectionManager to see if there is any pending selection and if so verify that selection and if valid call completeSelection', () => {
-      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(true);
-      spyOn(pendingSelectionManager,"verifySelection").and.returnValue(true);
-      spyOn(pendingSelectionManager,"completeSelection").and.returnValue();
-      
+      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(true);
+      spyOn(pendingSelectionManager, "verifySelection").and.returnValue(true);
+      spyOn(pendingSelectionManager, "completeSelection").and.returnValue();
+
       const object = {
         groupType: "pointGroup",
         type: "point",
@@ -599,10 +657,10 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call verify or complete on the pendingSelectionManager if no selection is pending', () => {
-      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(false);
-      spyOn(pendingSelectionManager,"verifySelection")
-      spyOn(pendingSelectionManager,"completeSelection")
-      
+      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(false);
+      spyOn(pendingSelectionManager, "verifySelection")
+      spyOn(pendingSelectionManager, "completeSelection")
+
       const object = {
         groupType: "pointGroup",
         type: "point",
@@ -627,10 +685,10 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should call discardActiveObject on teh canvas if there is a selection pending but verifySelection returned false', () => {
-      spyOn(pendingSelectionManager,"anyPendingSelection").and.returnValue(true);
-      spyOn(pendingSelectionManager,"verifySelection").and.returnValue(false);
-      spyOn(pendingSelectionManager,"completeSelection");
-      
+      spyOn(pendingSelectionManager, "anyPendingSelection").and.returnValue(true);
+      spyOn(pendingSelectionManager, "verifySelection").and.returnValue(false);
+      spyOn(pendingSelectionManager, "completeSelection");
+
       const object = {
         groupType: "pointGroup",
         type: "point",
@@ -638,11 +696,11 @@ describe('ObjectEventsProcessor', () => {
         length: 10.596,
         area: 45.785,
         canvas: {
-          discardActiveObject(){}
+          discardActiveObject() { }
         }
       };
 
-      spyOn(object.canvas,"discardActiveObject");
+      spyOn(object.canvas, "discardActiveObject");
 
       const event = {
         target: object,

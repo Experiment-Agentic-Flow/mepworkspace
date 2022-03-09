@@ -7,7 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { KEY_BINDING_ACTION, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -442,7 +442,7 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
 
-  }); 
+  });
 
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
@@ -480,7 +480,7 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('Swap Drawings', () => {
-    it('Should call drawingsFacade.swapDrawings if original Drawing Id, revised Drawing Id and original Drawing new name are truthy', () => {
+    it('Should call drawingsFacade.swapDrawings', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
 
       const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
@@ -489,41 +489,6 @@ describe('SharedAnnotationStateService', () => {
       subject.swapDrawings("orig_id_1234","rev_id_1234","new Original name");
 
       expect(swapDrawingSpy).toHaveBeenCalledWith("orig_id_1234","rev_id_1234","new Original name");
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if original Drawing Id is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("","rev_id_1234","new Original name");
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if revised Drawing Id is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("orig_id_1234","","new Original name");
-
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
-    });
-
-    it('Should not call drawingsFacade.swapDrawings if original Drawing new name is falsy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;      
-
-      const swapDrawingSpy = spyOn(drawingFacadeStub, 'swapDrawings');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.swapDrawings("orig_id_1234","rev_id_1234","");
-
-
-      expect(swapDrawingSpy).not.toHaveBeenCalled();
     });
   });
 

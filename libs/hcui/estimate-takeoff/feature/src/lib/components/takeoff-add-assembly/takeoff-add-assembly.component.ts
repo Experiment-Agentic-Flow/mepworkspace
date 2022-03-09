@@ -25,10 +25,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
   currencySymbol: string;
   estimateLineItem: EstimateLineItem;
   isImperialMeasurement: boolean;
-  isManageWbsVisible = false;
   isServerSideCalculationsEnabled: boolean;
   priceLaborQuantity: PriceLaborQuantity;
   userId: string = undefined;
+  isAssemblyItemSearchVisible = false;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCancelled = new EventEmitter();
@@ -70,10 +70,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
         this.currencySymbol = currencySymbol;
         this.userId = userId;
       });
-
-    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
-      this.isManageWbsVisible = isManageWbsSliderOpen;
-    });
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
@@ -133,11 +129,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
     );
   }
 
-  onManageWbsClicked() {
-    // Remove wbs specific state change as part of https://jira.trimble.tools/browse/HON-10808
-    this.stateService.toggleManageWbsSlider(true);
-  }
-
   ngOnDestroy() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
@@ -152,6 +143,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy {
 
   onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
     this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchVisible = true;
+  }
+
+  onAssemblyItemSearchClosed() {
+    this.isAssemblyItemSearchVisible = false;
   }
 
   private updateLaborAndPriceModel() {

@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
@@ -419,6 +420,67 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       expect(spyDeleteItemClicked).not.toHaveBeenCalledWith(<any>{ id: 'test' });
       expect(deselectAllSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('add assembly', () => {
+    it('should display the add assembly button in the toolbar', () => {
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultAddToolbarItem })])
+      );
+    });
+
+    it('should provide a translated tooltip for the add assembly button', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine.createSpy('translate').and.callThrough();
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.callFake((key) => (key === 'takeoffUi.assemblyDetails.addAssemblyItem' ? 'translated' : ''));
+
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ tooltipText: 'translated' })])
+      );
+    });
+
+    it('should emit an add assembly event when the add assembly button is clicked', () => {
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      const addItemClickedSpy = spyOn(component.addItemClicked, 'emit');
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const configuredAddAction = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.template === 'addAction'
+      );
+      configuredAddAction.itemClicked(undefined);
+
+      expect(addItemClickedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it("should set quantityManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
   });
 });

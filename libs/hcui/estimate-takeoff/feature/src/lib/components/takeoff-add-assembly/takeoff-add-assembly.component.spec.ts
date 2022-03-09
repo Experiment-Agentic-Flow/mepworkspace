@@ -18,6 +18,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { AssemblyLengthCountDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { By } from '@angular/platform-browser';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
+import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 
 describe('TakeoffAddAssemblyComponent', () => {
   let component: TakeoffAddAssemblyComponent;
@@ -39,12 +40,10 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    isManageWbsSliderOpened$: of(false),
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
     userId$: of(undefined),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-    toggleManageWbsSlider() {}
   });
 
   beforeEach(async () => {
@@ -62,7 +61,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(LengthCountAssemblyComponent),
         MockComponent(AssemblyLengthCountDetailsComponent),
-        MockComponent(PriceAndLaborComponent)
+        MockComponent(PriceAndLaborComponent),
+        MockComponent(TakeoffAssemblyItemSearchComponent),
        ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -277,19 +277,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
-  it('should open manage wbs slider onManageWbsClicked', () => {
-    const stateService = TestBed.inject(StateService);
-    const toggleManageWbsSliderSpy = spyOn(stateService, 'toggleManageWbsSlider');
-
-    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.onManageWbsClicked();
-
-    expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(true);
-  });
-
   it('should trim the description onAssemblyDescriptionEndEdit', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const updateDescriptionSpy = spyOn(estimateTakeoffFacade, 'updateSelectedLineItemDescription');
@@ -383,6 +370,41 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
+    });
+  });
+
+  describe('Assembly Item Search', () => {
+    it('should show the search assembly item panel when the add assembly item option is clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAddAssemblyItemClicked();
+      fixture.detectChanges();
+
+      const asemblyItemSearch = fixture.debugElement
+        .query(By.directive(TakeoffAssemblyItemSearchComponent))
+        .injector.get(TakeoffAssemblyItemSearchComponent);
+
+      expect(asemblyItemSearch).not.toBeNull();
+    });
+
+    it('should hide the search assembly item panel when the user closes the search', () => {
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+      fixture.detectChanges();
+
+      const asemblyItemSearch = fixture.debugElement
+        .query(By.directive(TakeoffAssemblyItemSearchComponent))
+        .injector.get(TakeoffAssemblyItemSearchComponent);
+
+      asemblyItemSearch.closeAssemblyItemSearch.emit();
+      fixture.detectChanges();
+
+      const asemblyItemSearchElement = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
+
+      expect(asemblyItemSearchElement).toBeNull();
     });
   });
 });

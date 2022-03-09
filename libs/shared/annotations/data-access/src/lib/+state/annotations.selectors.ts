@@ -125,6 +125,9 @@ const getSelectedConnectedLineCircleAnnotation = createSelector(
   }
 );
 
+const getDrawingCompareMatrix = createSelector(getAnnotationsState, (state) => state.currentDrawingCompareMatrix);
+
+
 const getSelectedAnnotationHasAdderOrElevation = createSelector(
   getSelectedConnectedLineCircleAnnotation,
   (annotation) => {
@@ -199,6 +202,16 @@ const getselectedAnnotationSegmentDetails = createSelector(
   }
 );
 
+const getIsCloneAndUnlinkAnnotationsComplete = createSelector(
+  getAnnotationsState,
+  (state) => state.isCloneAndUnlinkAnnotationsComplete
+);
+
+const getIsCloneAndUnlinkAnnotationsError = createSelector(
+  getAnnotationsState,
+  (state) => state.isCloneAndUnlinkAnnotationsError
+);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -233,5 +246,8 @@ export const annotationsQuery = {
   getIsMultiPageRunAnnotationSelected,
   getActiveMultiRunProperties,
   getSelectedAnnotationGroupWithProperties,
+  getDrawingCompareMatrix,
   getselectedAnnotationSegmentDetails,
+  getIsCloneAndUnlinkAnnotationsComplete,
+  getIsCloneAndUnlinkAnnotationsError
 };

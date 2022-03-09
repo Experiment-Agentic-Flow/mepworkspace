@@ -11,12 +11,12 @@
     "distributorsGrid": {
       "name": "Supplier",
       "accountId": "Account ID",
-      "deleteEnabledTooltip":"Delete Supplier",
-      "deleteDisabledTooltip":"To delete a supplier, select a row first",
-      "deleteDialogTitleText":"Delete Supplier?",
-      "deleteDialogMessageText":"This will remove this supplier from this project.",
-      "deleteCancelButton":"Cancel",
-      "deleteYesButton":"Yes, Delete"
+      "deleteEnabledTooltip": "Delete Supplier",
+      "deleteDisabledTooltip": "To delete a supplier, select a row first",
+      "deleteDialogTitleText": "Delete Supplier?",
+      "deleteDialogMessageText": "This will remove this supplier from this project.",
+      "deleteCancelButton": "Cancel",
+      "deleteYesButton": "Yes, Delete"
     },
     "bomListGrid": {
       "bomName": "BOM Name",
@@ -27,6 +27,21 @@
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
       "dateFormat": "MM/dd/yyyy"
+    },
+    "bomGrid": {
+      "manufacturer": "Manufacturer",
+      "catalogNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "commodity": "Commodity",
+      "estimatePrice": "Estimate Price",
+      "uom": "UOM",
+      "supplier": "Supplier",
+      "supplierPrice": "Supplier Price",
+      "lastUpdated": "Last Updated",
+      "requiredQuantity": "Required Quantity",
+      "orderedQuantity": "Ordered Quantity",
+      "outstandingQuantity": "Outstanding Quantity",
+      "Order#": "Order #"
     }
   },
   "projects": "Projects",
