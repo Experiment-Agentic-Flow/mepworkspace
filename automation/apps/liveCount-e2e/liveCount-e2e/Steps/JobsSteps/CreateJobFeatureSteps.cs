@@ -1,31 +1,25 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages;
-using MEP.automation.core;
-using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
 using Shouldly;
 using TechTalk.SpecFlow;
-using Xunit;
+using System;
 
-namespace liveCount_e2e.Steps.Login
+namespace liveCount_e2e.Steps.JobsSteps
 {
   [Binding]
   public class CreateJobFeatureSteps
   {
-    private WebDriverManager _webDriverManager;
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
     private CreateJobPopUpPage _createJobPopUpPage;
 
     public CreateJobFeatureSteps
       (
-      WebDriverManager webDriverManager,
       JobsPage jobsPage,
       JobsHelper jobsHelper,
       CreateJobPopUpPage createJobPopUpPage
       )
     {
-      _webDriverManager = webDriverManager;
       _jobsHelper = jobsHelper;
       _jobsPage = jobsPage;
       _createJobPopUpPage = createJobPopUpPage;
@@ -36,7 +30,6 @@ namespace liveCount_e2e.Steps.Login
     {
       _jobsHelper.DeleteAllJobs();
     }
-
 
     [When(@"the user creates a new job without name")]
     public void WhenTheUserCreatesANewJobWithoutName()
@@ -50,7 +43,6 @@ namespace liveCount_e2e.Steps.Login
     public void ThenFailedValidationMessageIsPresented()
     {
       _createJobPopUpPage.ReturnTextJobNameFieldValidationMessage().ShouldBe("Name is required");
-
     }
 
     [When(@"the user creates a new (.*) job")]
@@ -62,16 +54,16 @@ namespace liveCount_e2e.Steps.Login
     [Then(@"the created job is present in jobs list")]
     public void ThenTheCreatedJobIsPresentInJobsList()
     {
- 
+      _jobsPage.IsFirstJobDisplayed().ShouldBe(true);
     }
 
     [Then(@"the created date is defined")]
     public void ThenTheCreatedDateIsDefined()
     {
-    
+      var dateTime = DateTime.Now;
+      string date = dateTime.ToString("MM/dd/yyyy");
+      _jobsPage.ReturnTextCreatedDate().ShouldContain(date);
     }
-
-
 
   }
 }

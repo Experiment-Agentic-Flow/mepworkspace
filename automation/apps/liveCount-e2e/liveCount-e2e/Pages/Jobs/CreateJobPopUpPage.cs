@@ -20,13 +20,9 @@ namespace liveCount_e2e.Pages
     private IWebElement CreateJobPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     private IWebElement JobNameField => WebDriver.FindElement(By.Id("estimateName"));
     private IWebElement JobNameFieldValidationMessage => WebDriver.FindElement(By.ClassName("theme-input-error-message"));
-    private IWebElement ImperialUnitsRadioButton => WebDriver.FindElement(By.XPath("//label[@for='UsScale']"));
-    private IWebElement MetricUnitsRadioButton => WebDriver.FindElement(By.XPath("//label[@for='MetricScale']"));
-    //private IWebElement MetricUnitsRadioButton => WebDriver.FindElement(By.Id("MetricScale"));
+    private IReadOnlyCollection<IWebElement> MeasurementUnitsRadioButtons => WebDriver.FindElements(By.ClassName("theme-radio-label"));
     private IWebElement CreateButton => WebDriver.FindElement(By.Id("btnCreateNewEstimate"));
     private IWebElement CancelButton => WebDriver.FindElement(By.Id("btnCancelNewEstimate"));
-
-    private IReadOnlyCollection<IWebElement> MeasurementUnitsRadioButtons => WebDriver.FindElements(By.ClassName("theme-radio-label"));
 
     //Methods
     public bool IsCreateProjectPopUpDisplayed()
@@ -37,17 +33,15 @@ namespace liveCount_e2e.Pages
 
     public void SendKeysJobName()
     {
-      DateTime localDate = DateTime.Now;
-      ActionsHelper.SendKeys(JobNameField, "LCC " + localDate);
+      DateTime date = DateTime.Now;
+      ActionsHelper.SendKeys(JobNameField, "LCC " + date);
     }
 
     public string ReturnTextJobNameFieldValidationMessage() => JobNameFieldValidationMessage.Text;
-    public void ClickImperialUnitsRadioButton() => ActionsHelper.Click(ImperialUnitsRadioButton);
-    public void ClickMetricUnitsRadioButton() => ActionsHelper.Click(MetricUnitsRadioButton);
+    public void SelectMeasurementUnit(string unitOfMeasure) => MeasurementUnitsRadioButtons.First(x => x.Text == unitOfMeasure).Click();
     public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
     public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
 
-    public void SelectMeasurementUnit(string unitOfMeasure) => MeasurementUnitsRadioButtons.First(x => x.Text == unitOfMeasure).Click();
   }
 }
 

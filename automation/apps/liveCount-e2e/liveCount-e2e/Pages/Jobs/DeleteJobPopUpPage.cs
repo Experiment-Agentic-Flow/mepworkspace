@@ -3,9 +3,6 @@ using MEP.automation.core.Pages;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
-using System;
 
 namespace liveCount_e2e.Pages
 {
