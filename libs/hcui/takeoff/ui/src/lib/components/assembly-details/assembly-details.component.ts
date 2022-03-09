@@ -21,6 +21,7 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/util';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -55,6 +56,8 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
       keyExpr: 'id',
     });
   }
+
+  dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit() {
     this.setupGridOptions();
@@ -159,7 +162,7 @@ export class AssemblyDetailsComponent implements OnInit, OnChanges {
   }
 
   deleteAssembly(estimateLineItem: EstimateLineItem) {
-    const result = custom({
+    const result = this.dialogFns.custom({
       title: this.translocoService.translate('estimateTakeoff.addItem.deleteItemFromAssembly'),
       messageHtml: "<div style='width:320px'></div>",
       buttons: [

@@ -160,7 +160,7 @@ describe('EstimateGridComponent', () => {
       let expected: boolean;
       const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({});
+      component.gridOptions.onSelectionChanged(<any>{});
 
       expect(expected).toBeTruthy();
     });
@@ -179,7 +179,7 @@ describe('EstimateGridComponent', () => {
       let expected: boolean;
       const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toBeFalsy();
     });
@@ -398,7 +398,7 @@ describe('EstimateGridComponent', () => {
 
       testFixture.detectChanges();
 
-      const selectedRows = { selectedRowsData: [expectedViewModel] };
+      const selectedRows = <any>{ selectedRowsData: [expectedViewModel] };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           getRowIndexByKey: (key: string) => 1,

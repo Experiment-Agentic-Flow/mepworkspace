@@ -1,4 +1,4 @@
-import { CompareRule } from 'devextreme/ui/validation_engine';
+import { CompareRule } from 'devextreme/ui/validation_rules';
 
 export const defaultCompareRule: CompareRule = {
   type: 'compare'

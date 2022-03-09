@@ -1,4 +1,3 @@
-import * as dialog from 'devextreme/ui/dialog';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { DomSanitizer, By } from '@angular/platform-browser';
@@ -9,7 +8,6 @@ import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
-const originalCustomDialog = dialog.custom;
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -42,7 +40,6 @@ describe('SystemUpdateComponent', () => {
   let fixture: ComponentFixture<SystemUpdateComponent>;
 
   beforeEach(waitForAsync(() => {
-    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
@@ -237,7 +234,7 @@ describe('SystemUpdateComponent', () => {
 
   describe('removeSystemForEstimate', () => {
     it('should delete the system when click remove from dialog', (done) => {
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);
@@ -280,7 +277,7 @@ describe('SystemUpdateComponent', () => {
     });
 
     it('should not delete the system when click cancel from dialog', (done) => {
-      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(false);
