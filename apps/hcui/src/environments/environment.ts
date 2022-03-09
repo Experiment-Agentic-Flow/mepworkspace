@@ -292,6 +292,6 @@ export const environment: IEnvironment = {
   },
   get contentProcurementManagerURI() {
     //return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    return 'http://localhost:49791/contentprocurementmanager/bom';
+    return 'http://localhost:60100/contentprocurementmanager/bom';
   },
 };

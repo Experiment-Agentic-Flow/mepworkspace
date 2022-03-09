@@ -608,7 +608,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
-      this.estimate.id,
+      this.estimate?.id,
       <PricingItem[]>this.selectedRows$.value.map((item) => ({
         itemId: item.itemId,
         itemDescription: item.itemDescription,
