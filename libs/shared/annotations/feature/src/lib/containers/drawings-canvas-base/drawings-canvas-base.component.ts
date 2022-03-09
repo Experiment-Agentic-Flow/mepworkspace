@@ -1273,9 +1273,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.isSplitToastShown = false;
-    // ToDO: Implement cancel split functionality
-    // this.annotationSplitProcessor.cancelSplit();
-  }
+    this.canvasManager.cancelSplit();
+  } 
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
