@@ -49,8 +49,8 @@ export class AssemblyLengthCountItemsGridDefinition {
           store: this.getBaseValues(),
         };
       },
-      valueExpr: 'key',
-      displayExpr: 'translation',
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
     }
   });
 
@@ -121,12 +121,12 @@ export class AssemblyLengthCountItemsGridDefinition {
   getBaseValues = () => {
     return [
       {
-        key: ItemMeasureType.Count,
-        translation: this.translocoService.translate('takeoffUi.assemblyDetails.count'),
+        baseKey: ItemMeasureType.Count,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.count'),
       },
       {
-        key: ItemMeasureType.Length,
-        translation: this.translocoService.translate('takeoffUi.assemblyDetails.length'),
+        baseKey: ItemMeasureType.Length,
+        baseTranslation: this.translocoService.translate('takeoffUi.assemblyDetails.length'),
       },
     ];
   };

@@ -407,4 +407,19 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(asemblyItemSearchElement).toBeNull();
     });
   });
+
+  it('onAssemblyItemChanged should call updateAssemblyItem from estimateTakeoffFacade', () => {
+    const assemblyItem: EstimateLineItem = <any>{};
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const updateAssemblyItemSpy = spyOn(estimateTakeoffFacade, 'updateAssemblyItem');
+
+    const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onAssemblyItemChanged(assemblyItem);
+
+    expect(updateAssemblyItemSpy).toHaveBeenCalledTimes(1);
+    expect(updateAssemblyItemSpy).toHaveBeenCalledWith(assemblyItem);
+  });
 });
