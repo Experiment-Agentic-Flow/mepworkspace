@@ -170,7 +170,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
-        filter((item) => !!item),
+        filter((item) => !!item?.id),
         take(1)
       )
       .subscribe((lineItem) => {
