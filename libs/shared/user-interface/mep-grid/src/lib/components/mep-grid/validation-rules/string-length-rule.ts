@@ -1,4 +1,4 @@
-import { StringLengthRule } from 'devextreme/ui/validation_engine';
+import { StringLengthRule } from 'devextreme/ui/validation_rules';
 
 export const defaultStringLengthRule: StringLengthRule = {
   type: 'stringLength'

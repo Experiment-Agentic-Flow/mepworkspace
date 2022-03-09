@@ -1,7 +1,7 @@
-import { dxDataGridEditing } from 'devextreme/ui/data_grid';
+import { Editing } from 'devextreme/ui/data_grid';
 import * as _ from 'lodash';
 
-export const defaultEditingOptions: dxDataGridEditing = {
+export const defaultEditingOptions: Editing = {
   allowAdding: false,
   allowDeleting: false,
   allowUpdating: true,
@@ -17,7 +17,7 @@ export const defaultEditingOptions: dxDataGridEditing = {
  * Create default editing options for the MEP Grid.
  * @param options: Grid Editing Options. Overlapping options will override their defaults.
  **/
-export const createEditingOptions = (options?: Partial<dxDataGridEditing>): dxDataGridEditing => {
+export const createEditingOptions = (options?: Partial<Editing>): Editing => {
   const newDefaultEditingOptions = _.cloneDeep(defaultEditingOptions);
   return { ...newDefaultEditingOptions, ...options };
 };
