@@ -53,6 +53,16 @@ describe('SelectProjectComponent', () => {
     expect(dialogRefSpy).toHaveBeenCalled();
   });
 
+  it('should close request connection dialog when the user clicks the Send button', () => {
+    const dialogRefSpy = spyOn(dialogRefStub, 'close');
+    const sendButton = fixture.debugElement.nativeElement.querySelector('#submitButton') as HTMLElement;
+
+    sendButton.click();
+    fixture.detectChanges();
+
+    expect(dialogRefSpy).toHaveBeenCalled();
+  });
+
   it('should translate the title', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
