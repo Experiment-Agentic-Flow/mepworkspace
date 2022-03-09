@@ -259,6 +259,10 @@
       "getPrice": "Get Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing"
+    },
+    "contentProcurement": {
+      "publishItemsSuccessMessage": "Items successfully sent to Supplier Xchange",
+      "publishItemsFailedMessage": "Failed to send items to Supplier Xchange"
     }
   },
   "error": {

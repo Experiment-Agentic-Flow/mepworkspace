@@ -260,6 +260,10 @@
       "getPrice": "Obtenir des prix",
       "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
       "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification"
+    },
+    "contentProcurement": {
+      "publishItemsSuccessMessage": "Articles envoyés avec succès à Supplier Xchange",
+      "publishItemsFailedMessage": "Erreur lors de l'envoi des articles à Supplier Xchange"
     }
   },
   "error": {

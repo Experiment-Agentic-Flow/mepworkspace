@@ -260,6 +260,10 @@
       "getPrice": "Preise erhalten",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
       "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+    },
+    "contentProcurement": {
+      "publishItemsSuccessMessage": "Artikel erfolgreich an Supplier Xchange gesendet",
+      "publishItemsFailedMessage": "Artikel konnten nicht an Supplier Xchanche gesendet werden"
     }
   },
   "error": {
