@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { inject, TestBed } from '@angular/core/testing';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -8,14 +8,17 @@ import { EstimateGridConfig } from './estimate-grid-config';
 describe('Service: EstimateGridConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {},
+      translate() { },
+      getActiveLang(data: boolean, lang: string) { },
     };
     const stateServiceStub = <any>{
-      applicationId$: of('')   
+      applicationId$: of('')
     };
-    
+
     TestBed.configureTestingModule({
-      providers: [EstimateGridConfig, { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      providers: [
+        EstimateGridConfig,
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },],
     });
   });
@@ -36,10 +39,10 @@ describe('Service: EstimateGridConfig', () => {
   it('should provide the right columns to Estimate grid  whene applicationType is Livecount', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.applicationId$ = of(ApplicationType.LiveCount);
-    const dataFields = ['name',  'createdDate', 'lastUpdatedDate'];
+    const dataFields = ['name', 'createdDate', 'lastUpdatedDate'];
     const config = TestBed.inject(EstimateGridConfig);
     config.applicationType = ApplicationType.LiveCount
-    config.options.columns =  <any>['name',  'createdDate', 'lastUpdatedDate'];
+    config.options.columns = <any>['name', 'createdDate', 'lastUpdatedDate'];
     expect(config.options.columns.length).toEqual(dataFields.length);
   });
 
