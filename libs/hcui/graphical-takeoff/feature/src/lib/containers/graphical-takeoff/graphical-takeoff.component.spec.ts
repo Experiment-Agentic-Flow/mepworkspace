@@ -24,7 +24,7 @@ describe('GraphicalTakeoffComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const navigationFacadeStub = MockService(NavigationFacade);
-      
+
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
@@ -884,10 +884,14 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('setQuantityFieldAsReadOnly', () => {
     it('should set quantity field to readonly', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
       component.setQuantityFieldAsReadOnly(true);
       expect(component.isQuantityReadOnly).toBeTruthy();
     })
     it('should set quantity field to NOT readonly', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
       component.setQuantityFieldAsReadOnly(false);
       expect(component.isQuantityReadOnly).toBeFalsy();
     })
