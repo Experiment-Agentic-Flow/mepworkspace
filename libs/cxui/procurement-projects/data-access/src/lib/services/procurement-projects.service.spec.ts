@@ -30,7 +30,7 @@ describe('ProcurementProjectsService', () => {
 
         subject.getAllProjects().subscribe();
 
-        const request = httpTestingController.expectOne('http://projects.service');
+        const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
         expect(request.request.method).toEqual('GET');
     });
 
@@ -50,14 +50,14 @@ describe('ProcurementProjectsService', () => {
         const results = [];
         subject.createProject({name: "new project"}).subscribe(result => results.push(result));
 
-        const request = httpTestingController.expectOne('http://projects.service');
+        const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
         request.flush(createdProject);
 
         expect(results.length).toEqual(1);
         expect(results[0]).toEqual(createdProject);
 
         expect(request.request.method).toEqual('POST');
-        expect(request.request.url).toEqual('http://projects.service');
+        expect(request.request.url).toEqual('http://projects.service/procurementprojects');
         expect(request.request.body).toEqual({name: "new project"});
     });
   });
@@ -70,7 +70,7 @@ describe('ProcurementProjectsService', () => {
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
@@ -78,14 +78,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.addUsersToProject("123456",{email:"test@com", role: "ADMIN"} ).subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/projects/123456/users');
+      const request = httpTestingController.expectOne('http://projects.service/project/123456/users');
       request.flush(invitedUser);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(invitedUser);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://projects.service/projects/123456/users');
+      expect(request.request.url).toEqual('http://projects.service/project/123456/users');
       expect(request.request.body).toEqual({email:"test@com", role: "ADMIN"});
   });
 });
@@ -106,14 +106,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.editProject({name: "edited project", id: "123456"}).subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service');
+      const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
       request.flush(editedProject);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(editedProject);
 
       expect(request.request.method).toEqual('PUT');
-      expect(request.request.url).toEqual('http://projects.service');
+      expect(request.request.url).toEqual('http://projects.service/procurementprojects');
       expect(request.request.body).toEqual({name: "edited project", id: "123456"});
     });
   });
@@ -129,14 +129,14 @@ describe('ProcurementProjectsService', () => {
       const results = [];
       subject.deleteProject("123456").subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/123456');
+      const request = httpTestingController.expectOne('http://projects.service/procurementprojects/123456');
       request.flush("");
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual("");
 
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual('http://projects.service/123456');
+      expect(request.request.url).toEqual('http://projects.service/procurementprojects/123456');
     });
   });
 
@@ -174,12 +174,12 @@ describe('ProcurementProjectsService', () => {
       const users = <any>[{id: 'abc1'}, {id: 'def2'}, {id: 'ghi3'}];
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
       const expectedProjectId = 'asdf42';
-      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users`;
+      const expectedURI = `http://projects.service/project/${expectedProjectId}/users`;
 
       const results = [];
       subject.getUsersForProject(expectedProjectId).subscribe(result => results.push(result));
@@ -224,13 +224,13 @@ describe('ProcurementProjectsService', () => {
   describe('removeUserFromProject', () => {
     it('should remove specified user from specified project', () => {
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
+      config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
       const expectedProjectId = 'asdf42';
       const expectedUserId = 'qwerty43';
-      const expectedURI = `http://projects.service/projects/${expectedProjectId}/users/${expectedUserId}`;
+      const expectedURI = `http://projects.service/project/${expectedProjectId}/users/${expectedUserId}`;
 
       const results = [];
       subject.removeUserFromProject(expectedProjectId, expectedUserId).subscribe(result => results.push(result));

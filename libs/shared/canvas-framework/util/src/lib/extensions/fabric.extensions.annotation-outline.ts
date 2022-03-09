@@ -50,7 +50,6 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
         try {
           const zoomValue = this.canvas.getCanvasPanZoom().zoomValue;
           const scaledStrokeWidth = getOptions().strokeWidth / zoomValue;
-
           if (this.strokeWidth !== scaledStrokeWidth) {
             this.strokeWidth = scaledStrokeWidth;
             this.dirty = true;

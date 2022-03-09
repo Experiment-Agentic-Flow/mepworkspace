@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -24,6 +24,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -38,16 +39,18 @@ describe('AnnotationEffects', () => {
     getDrawingsWithAnnotations(estimateId) { },
     saveAnnotationGroups(annotationGroups) { },
     getMultiPageRunProperties(estimateid, multiPageId) {},
-    setAnnotationsVisibilityByTakeoffId(payload){}
+    setAnnotationsVisibilityByTakeoffId(payload){},
+    cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) {},
   };
 
   const drawingCompareService: DrawingCompareService = <any>{
-    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {}
+    manuallyAlignDrawings(points: Array<{key: string,value: number}>) {},
+    automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null) {}
   }
 
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
-    selectedAnnotationGroup$: of()
+    selectedAnnotationGroup$: of(),
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -101,6 +104,11 @@ describe('AnnotationEffects', () => {
     enabled: true
   };
 
+  const drawingFacadeStub = {
+    isDrawingSwapComplete$: of(),
+    isDrawingSwapError$: of(),
+  }
+
   const stylesFacadeStub = {
     styles$: of(),
     activeStyle$: of({
@@ -133,6 +141,7 @@ describe('AnnotationEffects', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -1407,6 +1416,88 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('automaticAlignDrawings$', () => {
+    it('should dispatch automaticallyAlignDrawingsSuccess action on automaticallyAlignDrawings success', () => {
+      const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(of(<any>[1, 2, 3,4, 5, 6]));
+
+      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsSuccess(<any>[1, 2, 3,4, 5, 6]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch automaticallyAlignDrawingsError action on automaticallyAlignDrawings failure', () => {
+       const drawingCompareService = TestBed.inject(DrawingCompareService);
+      const serviceSpy = spyOn(drawingCompareService, 'automaticallyAlignDrawings').and.returnValue(throwError("Automatic align error"));
+
+      actions$ = hot('a', { a: AnnotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.automaticAlignDrawings$).toBeObservable(
+        hot('a', { a: AnnotationsActions.automaticallyAlignDrawingsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('cloneAndUnlinkAnnotations$', () => {
+    describe('when drawingSwapSuccess$ is true', () => { 
+      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsSuccess when service result is valid', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        drawingFacadeStub.isDrawingSwapError$ = of(false);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(of(null));
+        
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+  
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() }));
+        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
+      });
+
+      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsError when service result is invalid', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
+        drawingFacadeStub.isDrawingSwapError$ = of(false);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(throwError('clone unlink error'));
+
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsError() }));
+        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
+      });
+
+    });
+
+    describe('when drawingSwapSuccess$ is false', () => {
+      it('should do nothing if there is an error during the drawing swap process', () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
+        drawingFacadeStub.isDrawingSwapComplete$ = of(false);
+        drawingFacadeStub.isDrawingSwapError$ = of(true);
+        const originalDrawingId = 'originalId';
+        const revisedDrawingId = 'revisedId';
+        annotationsService = TestBed.inject(AnnotationsService);
+        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations');
+  
+        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
+
+        const annotationsEffects = TestBed.inject(AnnotationsEffects);
+        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(cold(''));
+        expect(serviceSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
 });
 
 
