@@ -99,6 +99,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.options.takeoffItem = ActiveTool.tool.takeoffItem;
     }
 
+    this.options.isIsometric = ActiveCanvas.isIsoMode;
     this.runStarted = true;
     const pointer = this.canvas.getPointer(event.e);
     let points = [pointer.x, pointer.y, pointer.x, pointer.y];
@@ -153,10 +154,9 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink  });
+        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
-
       }
     } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
       const connections: ObjectConnection[] = [
@@ -206,7 +206,9 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     if (ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
-      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? "bottom-right" : "top-right" });
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{
+        position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',
+      });
       this.decoration.attach(circle, pointText, Config.showPointText);
       circle.updateDecorations(false);
       circle.showDecorations(Config.showPointText);
@@ -247,7 +249,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (e.which === Constants.KEY_CODES.Enter) {
       /* end run */
       if (ActiveRun.valid) {
-        this.endRun({ continueRun: false, notify: false, runEndedFromCanvas: true });
+        this.endRun({ continueRun: false, notify: false });
       }
     } else if (DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
@@ -277,7 +279,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         }
         if (Config.showPointText) {
           const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{
-            position: args.elevation ? 'bottom-right' : 'top-right'
+            position: args.elevation ? 'bottom-right' : 'top-right',
           });
           this.decoration.attach(this.objectsToSave[this.objectsToSave.length - 1], pointText, Config.showPointText);
           this.objectsToSave[this.objectsToSave.length - 1].updateDecorations(false);
@@ -300,7 +302,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
+  endRun(args?: { continueRun?: boolean; notify?: boolean; }) {
     if (!args) {
       args = {};
     }
@@ -323,40 +325,6 @@ export default class ConnectedLineTool extends AnnotationTool {
       //remove extra line from last circle
       this.objectsToSave[this.objectsToSave.length - 1].removeConnection(this.lineInProgress.id);
       this.removeLineInProgress();
-
-      if (ActiveCanvas.isIsoMode) {
-        let x = 0;
-
-        for (let i = 0; i < this.objectsToSave.length; i++) {
-          if (this.objectsToSave[i].type === 'line') {
-            const result = $.grep(this.isoLengthEntries, function (e) {
-              return e.ordinal === this.objectsToSave[i].ordinal;
-            });
-            if (result.length > 0) {
-              if (isNaN(result[0].value) || result[0].value === 0) {
-                this.lineWithoutLength = true;
-              } else {
-                this.objectsToSave[i].isoLength = result[0].value;
-              }
-            } else {
-              this.lineWithoutLength = true;
-            }
-
-            x++;
-          } else {
-            this.objectsToSave[i].isoLength = 0;
-          }
-        }
-        if (this.lineWithoutLength) {
-          for (let i = 0; i < this.objectsToSave.length; i++) {
-            //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
-
-            this.objectsToSave[i].counted = false;
-            this.utilities.setObjectSpecialStyle(this.objectsToSave[i]);
-          }
-          this.canvas.requestRenderAll();
-        }
-      }
 
       ActiveCanvas.isInAdderMode = false;
       ActiveCanvas.isElevationMode = false;
@@ -411,7 +379,9 @@ export default class ConnectedLineTool extends AnnotationTool {
       }
 
       if (args.continueRun) {
-        let multiPageGroupId = this.objectsToSave[this.objectsToSave.length - 1].multiPageId ?? this.objectsToSave[this.objectsToSave.length - 1].groupId;
+        let multiPageGroupId =
+          this.objectsToSave[this.objectsToSave.length - 1].multiPageId ??
+          this.objectsToSave[this.objectsToSave.length - 1].groupId;
 
         this.objectsToSave.forEach((obj) => {
           obj.multiPageId = multiPageGroupId;
@@ -473,18 +443,18 @@ export default class ConnectedLineTool extends AnnotationTool {
         unCount: false,
         notify: args.notify,
         context: null,
-        runEnded: args.runEndedFromCanvas,
+        runEnded: true,
       });
 
       this.resetToolState();
       this.canvas.requestRenderAll();
     } else {
-      this.cancelRun();
-      //cant create a single point in a run
+      //can't create a single point in a run
+      this.cancelRun({ isExternal: false });
     }
   }
 
-  cancelRun(external: boolean = false) {
+  cancelRun(args: { isExternal?: boolean }) {
     this.runStarted = false;
 
     this.objectsToSave.forEach((obj, index) => {
@@ -511,7 +481,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external: external, groupId: this.options.groupId },
+      data: { isExternal: args.isExternal, groupId: this.options.groupId },
     });
 
     this.resetToolState();
@@ -519,7 +489,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   undoInRun() {
     if (this.lines.length < 2) {
-      this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
+      this.cancelRun({ isExternal: !Boolean(ActiveTool.tool.takeoffId) });
       return;
     }
 

@@ -100,7 +100,7 @@ export default class ArrowLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(external?: boolean): void {
+  cancelRun(args: { isExternal?: boolean }): void {
     this.objectsToSave.forEach((objectToSave) => {
       this.canvas.remove(objectToSave);
     });
@@ -111,7 +111,7 @@ export default class ArrowLineTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.cancelRunCallBack,
       type: 'notify',
-      data: { external },
+      data: { isExternal: args.isExternal },
     });
   }
 

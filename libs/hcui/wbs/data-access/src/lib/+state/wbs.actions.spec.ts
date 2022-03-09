@@ -112,10 +112,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
   });
 
-  it('should return toggleManageWbsSlider action', () => {
-    expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe('[Wbs] Toggle Manage WBS Slider');
-  });
-
   it('should return checkAndCreateCustomerWbsForest action', () => {
     expect(fromWbs.checkAndCreateCustomerWbsForest({ customerId: '1234', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Check And Create Customer Wbs Forest'

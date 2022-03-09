@@ -117,7 +117,7 @@ describe('Calculate', () => {
 
       it('should not set area text', () => {
         Calculate.setAndRenderPolygonPerimeter(polygon);
-
+       
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });

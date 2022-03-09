@@ -17,7 +17,8 @@ import { BomListComponent } from './containers/projects/bom-list/bom-list.compon
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
-
+import { BomComponent } from './containers/projects/bom/bom.component';
+import { BomGridComponent } from './components/bom-grid/bom-grid.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -30,6 +31,15 @@ export const projectRoutes: Route[] = [
     path: 'bomlist',
     pathMatch: 'full',
     component: BomListComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'bom',
+    pathMatch: 'full',
+    component: BomComponent,
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
@@ -60,6 +70,8 @@ export const projectRoutes: Route[] = [
     CardComponent,
     BomListComponent,
     BomListGridComponent,
+    BomComponent,
+    BomGridComponent,
   ],
   exports: [],
   providers: [
@@ -70,4 +82,4 @@ export const projectRoutes: Route[] = [
     },
   ],
 })
-export class CxuiProcurementProjectsFeatureModule { }
+export class CxuiProcurementProjectsFeatureModule {}

@@ -183,6 +183,24 @@ describe('ReducerTests', () => {
     expect(newState.progressStatus).toBe(progressStatus);
   });
 
+  it('PollDistributionCanceledNoWarnings reducer test', () => {
+    // Arrange
+    const validSelection = true;
+    const spinnerVisible = false;
+    const warningVisible = false;
+    const progressStatus = 'Canceled';
+    const action = statusActions.PollDistributionCanceledNoWarnings();
+
+    // Act
+    const newState = hangersReducer(initialHangersState, action);
+
+    // Assert
+    expect(newState.validSelection).toBe(validSelection);
+    expect(newState.spinnerVisible).toBe(spinnerVisible);
+    expect(newState.warningVisible).toBe(warningVisible);
+    expect(newState.progressStatus).toBe(progressStatus);
+  });
+
   it('PollApplyModel reducer test', () => {
     // Arrange
     const spinnerLabel = 'Dummy-spinnerLabel';
