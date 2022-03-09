@@ -117,7 +117,7 @@ export default class LinkedViewTool {
       if (isLinkedView() && e.which === Constants.KEY_CODES.Enter) {
         endRun();
       } else if (isLinkedView() && e.which === Constants.KEY_CODES.Escape) {
-        cancelRun(false);
+        cancelRun({});
       }
     });
 
@@ -168,7 +168,7 @@ export default class LinkedViewTool {
       resetToolState();
     }
 
-    function cancelRun(external: boolean) {
+    function cancelRun(args: { isExternal?: boolean }) {
       runStarted = false;
 
       for (var obj in objectsToSave) {
@@ -185,7 +185,7 @@ export default class LinkedViewTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.cancelRunCallBack,
         type: 'notify',
-        data: { external: external },
+        data: { isExternal: args.isExternal },
       });
     }
 
