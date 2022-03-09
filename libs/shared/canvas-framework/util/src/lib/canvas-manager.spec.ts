@@ -70,6 +70,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { Image } from 'fabric/fabric-impl';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -1057,7 +1058,7 @@ describe('CanvasManager', () => {
         };
       });
 
-      const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
+      const mockImage = { calcCoords, angle: 0, width: 4032, height: 2880, scaleX: 1, scaleY: 1 } as any as fabric.Image;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
@@ -1074,6 +1075,53 @@ describe('CanvasManager', () => {
       expect(pan.x).toBeCloseTo(expectedPanX);
       expect(pan.y).toBeCloseTo(expectedPanY);
     });
+
+    it(`should multiply the image height and width by their x and y scale factors when determining the image height and width`, () => {
+      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+        return {
+          tl: { x: -1866, y: -1365 },
+          tr: { x: 2166, y: -1365 },
+          bl: { x: -1866, y: 1515 },
+          br: { x: 2166, y: 1515 },
+        };
+      });
+
+      spyOn(canvasManager,"determineZoom");
+
+      const mockImage = { calcCoords, angle: 0, width: 4000, height: 2800, scaleX: 1.5, scaleY: 2 } as any as fabric.Image;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+
+      canvasManager.fitImageToViewport(mockImage);
+
+      expect(canvasManager.determineZoom).toHaveBeenCalledWith(5600,6000,{width:1771, height: 897},1);
+    });
+
+    [90,270,450,630].forEach((angle) =>
+    it(`should set image height to image Width and image with to image height if drawing is rotated `, () => {
+      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+        expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+        (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
+        return {
+          tl: { x: -1866, y: -1365 },
+          tr: { x: 2166, y: -1365 },
+          bl: { x: -1866, y: 1515 },
+          br: { x: 2166, y: 1515 },
+        };
+      });
+
+      spyOn(canvasManager,"determineZoom");
+
+      const mockImage = { calcCoords, angle: angle, width: 4000, height: 2800, scaleX: 1.5, scaleY: 2 } as any as fabric.Image;
+      (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+      (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
+
+      canvasManager.fitImageToViewport(mockImage);
+
+      expect(canvasManager.determineZoom).toHaveBeenCalledWith(6000,5600,{width:1771, height: 897},1);
+    }));
   });
 
   describe('setActualSize', () => {
@@ -1108,10 +1156,17 @@ describe('CanvasManager', () => {
 
     it('should set image given by url as centered canvas background', () => {
       (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
-
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions');
+      spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+        (src: any, callback: any, options: any) => {
+          callback();
+          return;
+        }
+      );
       canvasManager.setBackgroundImage('image-url', 90);
 
-      expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith('image-url', jasmine.anything(), {
+      expect(optionsSpy).toHaveBeenCalledWith({
         top: 75,
         left: 150,
         stroke: 'red',
@@ -1120,6 +1175,39 @@ describe('CanvasManager', () => {
         angle: 90,
       });
     });
+
+    it('should apply the transform matrix to the image if one has been set', () => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+
+      spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+        (src: any, callback: any, options: any) => {
+          callback();
+          return;
+        }
+      );
+      canvasManager.setBackgroundImage('image-url', 90, {a:1,b:2,c:3,d:4,tx:5,ty:6});
+
+      expect(transformSpy).toHaveBeenCalledWith(jasmine.any(fabric.Image),[1,2,3,4,5,6]);
+    });
+
+    it('should not apply a transform matrix to the image if one has not been set', () => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+
+      spyOn(fabric.Image.prototype as any, 'setSrc').and.callFake(
+        (src: any, callback: any, options: any) => {
+          callback();
+          return;
+        }
+      );
+      canvasManager.setBackgroundImage('image-url', 90);
+
+      expect(transformSpy).not.toHaveBeenCalled()
+    });
+
 
     it('should notify drawing loaded after background is set', (done) => {
       (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
@@ -1335,6 +1423,7 @@ describe('CanvasManager', () => {
           isDigitalDrawing: false,
           isNoDrawing: false,
           hasAnnotations: false,
+          transformMatrix: {test:123.45}
         };
 
         spyOn(canvasManager, 'setBackgroundImage');
@@ -1344,7 +1433,7 @@ describe('CanvasManager', () => {
 
         canvasManager.loadDrawing(drawing);
 
-        expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation);
+        expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation,{test:123.45});
         expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
         expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
@@ -2682,14 +2771,14 @@ describe('CanvasManager', () => {
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       };
 
-      const transformValues = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
       const originalImageConfig = new OriginalImageConfig(75, 150, drawingsConfig.originalDrawing.imagePath);
       const revisedImageConfig = new RevisedImageConfig(
         75,
         150,
         drawingsConfig.revisedDrawing.imagePath,
-        transformValues
+        transformMatrix
       );
 
       const originalImg = {
@@ -2720,19 +2809,19 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformValues);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
-      expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformValues);
+      expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
       expect(loadImageSpy.calls.all()[0].args[0].options.opacity).toEqual(1);
       expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
-      expect(loadImageSpy.calls.all()[1].args[0].transformValues).toEqual(transformValues);
+      expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
       expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
       expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
 

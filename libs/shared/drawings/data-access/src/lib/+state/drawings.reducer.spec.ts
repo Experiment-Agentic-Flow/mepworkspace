@@ -953,8 +953,9 @@ describe('Drawings Reducer', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
       const newOriginalName = 'origname_OLD';
+      const transformMatrix = {a:1,b:2,c:3,d:4,tx:5,ty:6};
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName);
+      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName, transformMatrix);
 
       const result: DrawingsState = drawingsReducer(state, action);
 
