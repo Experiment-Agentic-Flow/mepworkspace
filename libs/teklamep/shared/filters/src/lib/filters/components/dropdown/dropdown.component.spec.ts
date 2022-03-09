@@ -106,7 +106,7 @@ describe('DropdownComponent', () => {
     component.assignDataSource(testValues);
 
     expect(component.dataSource._store._array).toEqual(testValues);
-    expect(component.dataSource._storeLoadOptions.group[0].getter).toEqual(group);
+    expect(component.dataSource._storeLoadOptions.group[0].selector).toEqual(group);
     expect(component.dataSource._storeLoadOptions.group[0].desc).toEqual(true);
   });
 
