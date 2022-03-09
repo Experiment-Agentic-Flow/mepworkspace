@@ -73,6 +73,7 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { DisconnectUtils } from './core/utilities.disconnect';
 import { UncountUtils } from './core/utilities.uncount';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -88,6 +89,7 @@ export class CanvasManager {
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
+    private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
@@ -472,6 +474,10 @@ export class CanvasManager {
 
   cancelMerge() {
     this.annotationMergeProcessor.endMerge();
+  }
+
+  cancelSplit() {
+    this.annotationSplitProcessor.deactivateSplitMode();
   }
 
   extractBackground() {

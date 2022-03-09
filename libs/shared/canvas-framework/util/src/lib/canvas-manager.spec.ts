@@ -70,11 +70,13 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { UncountUtils } from './core/utilities.uncount';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let connection: Connection;
   let canvasManager: CanvasManager;
@@ -106,6 +108,9 @@ describe('CanvasManager', () => {
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
+
+    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
+    spyOnAllFunctions(annotationSplitProcessor);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -246,6 +251,7 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
@@ -288,6 +294,7 @@ describe('CanvasManager', () => {
         activeCanvasService,
         annotationDeleteProcessor,
         annotationMergeProcessor,
+        annotationSplitProcessor,
         annotationObjectInfo,
         annotationQuantityProcessor,
         connection,
@@ -1457,6 +1464,14 @@ describe('CanvasManager', () => {
       canvasManager.cancelMerge();
 
       expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelSplit', () => {
+    it('should call deactivateSplitMode on the annotationSplitProcessor', () => {
+      canvasManager.cancelSplit();
+
+      expect(annotationSplitProcessor.deactivateSplitMode).toHaveBeenCalled();
     });
   });
 

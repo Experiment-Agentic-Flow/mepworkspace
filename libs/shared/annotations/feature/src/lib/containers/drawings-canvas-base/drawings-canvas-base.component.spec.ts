@@ -294,7 +294,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
 
-
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = of();
@@ -3963,11 +3962,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onSplitModeCancelled', () => {
     it('should set isSplitToastShown to false', () => {
+
       component.isSplitToastShown = true;
 
       component.onSplitModeCancelled();
-
+      
       expect(component.isSplitToastShown).toBe(false);
+      expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
   });
 
