@@ -294,7 +294,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
 
-
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = of();
@@ -2657,6 +2656,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
       component.isMergeToastShown = true;
+      component.isSplitToastShown = true;
 
       component.ngOnInit();
 
@@ -2664,6 +2664,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
       expect(component.isMergeToastShown).toEqual(false);
+      expect(component.isSplitToastShown).toEqual(false);
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -3961,11 +3962,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onSplitModeCancelled', () => {
     it('should set isSplitToastShown to false', () => {
+
       component.isSplitToastShown = true;
 
       component.onSplitModeCancelled();
-
+      
       expect(component.isSplitToastShown).toBe(false);
+      expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
   });
 
