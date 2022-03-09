@@ -27,6 +27,7 @@ import { SessionToken } from '../models/session-token.model';
 import { SessionResponse } from '../models/session-response.model';
 import { TokenParserService } from '../services/token-parser.service';
 import { catchError } from 'rxjs/operators';
+import { MockService } from 'ng-mocks';
 
 describe('MepAuthenticateEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -70,13 +71,6 @@ describe('MepAuthenticateEffects', () => {
       buildSessionToken: jasmine.createSpy('TokenParserService.buildSessionToken'),
     };
 
-    const mepCredentialServiceStub = <any>{
-      logout() {},
-      getSession() {},
-      isSessionValid() {},
-      loginAuthViaTpaas() {},
-    };
-
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       validAuthentication$: of(),
       setToken() {},
@@ -89,7 +83,7 @@ describe('MepAuthenticateEffects', () => {
         MepAuthenticateEffects,
         DataPersistence,
         provideMockStore({ initialState }),
-        { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
+        { provide: MepCredentialService, useFactory: () => MockService(MepCredentialService) },
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         provideMockActions(() => actions$),
@@ -175,7 +169,7 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
-  describe('authorize$ (Authorize action)', () => {
+  describe('updateAccessToken$', () => {
     it('should dispatch TokenRefreshSuccess if session response is truthy', () => {
       const expiredToken ={
         accessToken: 'old-access-token',
@@ -187,7 +181,7 @@ describe('MepAuthenticateEffects', () => {
       const sessionResponse = { accessToken } as SessionResponse;
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'getSession').and.returnValue(of(sessionResponse));
+      spyOn(credServiceStub, 'refreshAuthorizationSession').and.returnValue(of(sessionResponse));
 
       const refreshedToken = { accessToken, name: 'Jane Doe' } as SessionToken;
       (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => refreshedToken);
@@ -197,22 +191,28 @@ describe('MepAuthenticateEffects', () => {
       const subject = TestBed.inject(MepAuthenticateEffects);
 
       expect(subject.updateAccessToken$).toBeObservable(hot('a', { a: new TokenRefreshSuccess({ refreshedToken, expiredToken }) }));
-      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(credServiceStub.refreshAuthorizationSession).toHaveBeenCalledWith(accessToken, expiredToken.accessToken);
       expect(tokenParserService.buildSessionToken).toHaveBeenCalledWith(sessionResponse);
     });
 
     it('should NOT dispatch anything if session response is falsy', () => {
+      const expiredToken ={
+        accessToken: 'old-access-token',
+      } as SessionToken;
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(expiredToken);
+
       const accessToken = 'test-access-token';
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'getSession').and.returnValue(of(null));
+      spyOn(credServiceStub, 'refreshAuthorizationSession').and.returnValue(of(null));
 
       actions$ = hot('a', { a: new UpdateAccessToken(accessToken) });
 
       const subject = TestBed.inject(MepAuthenticateEffects);
 
       expect(subject.updateAccessToken$).toBeObservable(cold('-'));
-      expect(credServiceStub.getSession).toHaveBeenCalledWith(accessToken);
+      expect(credServiceStub.refreshAuthorizationSession).toHaveBeenCalledWith(accessToken, expiredToken.accessToken);
       expect(tokenParserService.buildSessionToken).not.toHaveBeenCalled();
     });
   });

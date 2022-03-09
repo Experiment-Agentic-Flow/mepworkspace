@@ -78,8 +78,9 @@ export class MepAuthenticateEffects {
       ofType(MepAuthenticateActionTypes.UpdateAccessToken),
       map((action: UpdateAccessToken) => action.accessToken),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
-      switchMap(([accessToken, expiredToken]) => {
-        return this.mepCredentialService.getSession(accessToken).pipe(
+      switchMap(([newAccessToken, expiredToken]) => {
+        const oldAccessToken = expiredToken.accessToken;
+        return this.mepCredentialService.refreshAuthorizationSession(newAccessToken, oldAccessToken).pipe(
           filter((sessionResponse) => Boolean(sessionResponse)),
           map((sessionResponse) => {
             const refreshedToken = this.tokenParser.buildSessionToken(sessionResponse);
