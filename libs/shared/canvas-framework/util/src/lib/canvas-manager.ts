@@ -1667,20 +1667,18 @@ export class CanvasManager {
 
   endRun(continueRun: boolean) {
     this.changeMode({ name: MODES.select });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
   }
 
   endCurrentPageRun(continueRun: boolean) {
     this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
-      runEndedFromCanvas: true,
       isMultiPageRun: true,
     });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
-      runEndedFromCanvas: true,
       isMultiPageRun: true,
     });
   }
@@ -1719,8 +1717,8 @@ export class CanvasManager {
 
   cancelRun(isExternal: boolean) {
     CallbackHandler.invoke({ name: Constants.CALLBACK.closeContextMenuCallBack, type: 'notify', data: {} });
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, isExternal);
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, isExternal);
+    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   setUoMList(uomList: any) {
