@@ -53,12 +53,10 @@ describe('SelectProjectComponent', () => {
     expect(dialogRefSpy).toHaveBeenCalled();
   });
 
-  it('should close request connection dialog when the user clicks the Send button', () => {
+  it('should close request connection dialog when the user submits the form', () => {
     const dialogRefSpy = spyOn(dialogRefStub, 'close');
-    const sendButton = fixture.debugElement.nativeElement.querySelector('#submitButton') as HTMLElement;
 
-    sendButton.click();
-    fixture.detectChanges();
+    component.onSubmitForm();
 
     expect(dialogRefSpy).toHaveBeenCalled();
   });
