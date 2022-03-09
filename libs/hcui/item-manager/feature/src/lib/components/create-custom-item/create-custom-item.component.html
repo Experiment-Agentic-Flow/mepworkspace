@@ -71,7 +71,7 @@
             </div>
           </div>
         </div>
-        <div class="row">
+        <div class="row" *ngIf="!(isPriceAndLaborUnitFeatureEnabled$ | async)">
           <div class="form-group col-md-6">
             <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
             <input
@@ -82,6 +82,30 @@
               formControlName="pricePer"
               [placeholder]="t('pricePerPlaceholder')"
               (change)="formatPricePer()"
+            />
+          </div>
+        </div>
+        <div class="row" *ngIf="isPriceAndLaborUnitFeatureEnabled$ | async">
+          <div class="form-group col-md-6">
+            <label for="txtPriceQuanity">{{ t('priceUnit') }}</label>
+            <input
+              id="txtPriceQuantity"
+              class="theme-input"
+              name="priceQuantity"
+              type="number"
+              formControlName="priceQuantity"
+              (change)="formatPriceQuantity()"
+            />
+          </div>
+          <div class="form-group col-md-6">
+            <label for="txtLaborQuantity">{{ t('laborUnit') }}</label>
+            <input
+              id="txtLaborQuantity"
+              class="theme-input"
+              name="laborQuantity"
+              type="number"
+              formControlName="laborQuantity"
+              (change)="formatLaborQuantity()"
             />
           </div>
         </div>
@@ -121,7 +145,6 @@
           </ng-select>
         </div>
       </div>
-
     </form>
   </ng-template>
 
