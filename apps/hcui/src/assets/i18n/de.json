@@ -259,7 +259,8 @@
     "pricing": {
       "getPrice": "Preise erhalten",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
-      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+      "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
+      "getPriceTrialUserTooltip": "Get Prices is not available to trial users"
     }
   },
   "error": {
