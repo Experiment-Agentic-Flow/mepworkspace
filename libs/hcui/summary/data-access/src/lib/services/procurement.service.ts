@@ -1,5 +1,4 @@
-import { Observable, of, Subject } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SummaryDataAccessConfig } from '../config/summary.config';
@@ -10,9 +9,6 @@ import { PublishItemsForContentProcurementPostModel } from '../models/publish-it
   providedIn: 'root',
 })
 export class ProcurementService {
-  isPublishItemsForContentProcurementSuccess$ = new Subject<void>();
-  isPublishItemsForContentProcurementFailure$ = new Subject<void>();
-
   constructor(private summaryConfig: SummaryDataAccessConfig, private httpClient: HttpClient) {}
 
   publishItemsForContentProcurement(
@@ -25,19 +21,9 @@ export class ProcurementService {
     publishItemsForContentProcurementObject.projectId = projectId;
     publishItemsForContentProcurementObject.estimateId = estimateId;
     publishItemsForContentProcurementObject.estimateName = estimateName;
-    return this.httpClient
-      .post<PublishItemsForContentProcurementResponse>(
-        `${this.summaryConfig.contentProcurementManagerURI}/createbom`,
-        publishItemsForContentProcurementObject
-      )
-      .pipe(
-        tap((_) => {
-          this.isPublishItemsForContentProcurementSuccess$.next();
-        }),
-        catchError(() => {
-          this.isPublishItemsForContentProcurementFailure$.next();
-          return of(<any>{});
-        })
-      );
+    return this.httpClient.post<PublishItemsForContentProcurementResponse>(
+      `${this.summaryConfig.contentProcurementManagerURI}/createbom`,
+      publishItemsForContentProcurementObject
+    );
   }
 }
