@@ -1,3 +1,13 @@
-<p>
-  folder tree
-</p>
+<dx-tree-list
+  id="assembliesTreeList"
+  [dataSource]="assembliesFoldersDataSource"
+  [rootValue]="-1"
+  keyExpr="ID"
+  parentIdExpr="ParentID"
+  [showColumnHeaders]="false"
+  [autoExpandAll]="true"
+>
+  <dxi-column dataField="ID" [visible]="false"></dxi-column>
+  <dxi-column dataField="ParentID" [visible]="false"></dxi-column>
+  <dxi-column dataField="AssemblyFolderName"></dxi-column>
+</dx-tree-list>
