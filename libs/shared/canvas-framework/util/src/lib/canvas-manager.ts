@@ -785,6 +785,7 @@ export class CanvasManager {
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
       toolName: command.tool.name,
+      isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
   }
