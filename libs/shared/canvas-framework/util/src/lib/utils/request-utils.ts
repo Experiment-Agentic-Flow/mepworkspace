@@ -4,9 +4,7 @@
   providedIn: 'root'
 })
 export class RequestUtils {
-  public requestsByTag = {
-    pendingOrBundle: new Map<string, {singlePendingByInput:Map<any,Promise<any>>, pendingBundleRequest:Promise<any[]>, pendingBundleInputs:Set<any>}>(),
-    honorMostRecent: new Map<string,{ inProgress:boolean, func:() => Promise<any> }>(),
+  private requestsByTag = {
     honorInProgress: new Map<string, Promise<any>>(),
   };
 

@@ -70,8 +70,6 @@ describe('Point Style Renderer', () => {
     expect(pointStyleRenderer).toBeTruthy();
   });
 
-  it('should call setSymbolPoints')
-
   describe('render',() => {
     let canvasRenderer;
     let pointStyleRenderer;
@@ -116,7 +114,7 @@ describe('Point Style Renderer', () => {
       symbolPointRender = TestBed.inject(SymbolPointRenderer);
     });
 
-    it('should cann symbolPointRenderer render method for type symbolPoint', () => {
+    it('should call symbolPointRenderer render method for type symbolPoint', () => {
       spyOn(symbolPointRender, 'render');
       mockStyle = { circleStyle: CIRCLE_STYLES.symbolPoint, size: 10, fill: 'fill', stroke: 'stroke', symbolPointId: '123'};
       pointStyleRenderer.render(mockCanvas, mockStyle);

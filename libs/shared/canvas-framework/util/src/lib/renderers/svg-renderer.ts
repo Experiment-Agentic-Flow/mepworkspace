@@ -2,15 +2,15 @@
 import { RequestUtils } from '../utils/request-utils';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class SvgRenderer{
-  private ctx: CanvasRenderingContext2D
-  public cachedSVGsByUrl: Map<string,  object> = new Map<string, object>();
+export class SvgRenderer {
+  private ctx: CanvasRenderingContext2D;
+  public cachedSVGsByUrl: Map<string, object> = new Map<string, object>();
 
-  constructor(private requestUtilService: RequestUtils){}
+  constructor(private requestUtilService: RequestUtils) {}
 
-  setCanvasContext = (canvasContext) => this.ctx = canvasContext;
+  setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
 
   renderFromCacheByUrl(svgUrl, size = null, fill = null, strokeColor = null, cacheMissCallback = null) {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
@@ -22,12 +22,14 @@ export class SvgRenderer{
     return this.renderSvgGroup(svgGroup, size, fill, strokeColor);
   }
 
-  public cacheByUrl(svgUrl, callback = null): Promise<void>{
-    return this.requestUtilService.honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`,
-        () => { return this._cacheByUrl(svgUrl); })
-        .then(() => {
-      callback && callback();
-    });
+  public cacheByUrl(svgUrl, callback = null): Promise<void> {
+    return this.requestUtilService
+      .honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`, () => {
+        return this._cacheByUrl(svgUrl);
+      })
+      .then(() => {
+        callback && callback();
+      });
   }
 
   _cacheByUrl(svgUrl): Promise<void> {
@@ -45,22 +47,19 @@ export class SvgRenderer{
         method: 'get',
         onComplete: (response) => {
           try {
-            fabric.loadSVGFromString(
-                response.response,
-                function (svgObjects) {
-                  svgObjects.forEach((x) => x.set({ objectCaching: false }));
-                  const svgGroup = new fabric.Group(svgObjects);
-                  svgGroup.set({
-                    objectCaching: false,
-                    left: 0,
-                    top: 0,
-                  });
+            fabric.loadSVGFromString(response.response, function (svgObjects) {
+              svgObjects.forEach((x) => x.set({ objectCaching: false }));
+              const svgGroup = new fabric.Group(svgObjects);
+              svgGroup.set({
+                objectCaching: false,
+                left: 0,
+                top: 0,
+              });
 
-                  cache.set(svgUrl, svgGroup);
+              cache.set(svgUrl, svgGroup);
 
-                  resolve();
-                }
-            );
+              resolve();
+            });
           } catch (e) {
             reject(e);
           }
@@ -76,7 +75,7 @@ export class SvgRenderer{
       svgGroup.scaleToHeight(size);
     }
 
-    svgGroup._objects.forEach(x => {
+    svgGroup._objects.forEach((x) => {
       if (fill && x.fill) {
         x.fill = fill;
       }

@@ -178,7 +178,7 @@ describe('Svg Renderer', () => {
         expect(mockSvgObject.scaleToWidth).toHaveBeenCalled();
       });
 
-      it('should scale the group to width', () => {
+      it('should scale the group to height, if svg height is greater than width', () => {
         const mockSvgObject = {
           width: 10,
           height: 20,
