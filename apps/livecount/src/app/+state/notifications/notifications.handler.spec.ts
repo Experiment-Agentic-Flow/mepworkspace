@@ -532,6 +532,19 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('setDrawingActive', () => {
+      it('should update access token', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: {
+            drawingId: 'test-drawingId',
+          },
+        });
+
+        expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('test-drawingId');
+      });
+    });
+
     describe('softDeleteTakeoffsOnDrawings', () => {
       it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade', () => {
         notificationsHandler.handle({
