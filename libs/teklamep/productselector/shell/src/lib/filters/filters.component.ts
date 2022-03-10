@@ -334,7 +334,7 @@ export class FiltersComponent implements OnInit {
         data: diameters,
         key: 'value',
       }),
-      group: [{ getter: 'unit', desc: true }],
+      group: [{ selector: 'unit', desc: true }],
     });
   }
 

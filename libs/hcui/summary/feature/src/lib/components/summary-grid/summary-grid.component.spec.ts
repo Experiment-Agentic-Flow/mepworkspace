@@ -281,12 +281,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 0 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -299,12 +299,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 100 },
         oldData: { netPrice: 0 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toEqual('netPrice');
     });
@@ -317,12 +317,12 @@ describe('SummaryGridComponent', () => {
       let emptyPropertyResult;
       fixture.componentInstance.emptyValueChanged.subscribe((property) => (emptyPropertyResult = property));
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { netPrice: 200 },
         oldData: { netPrice: 100 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
 
       expect(emptyPropertyResult).toBeUndefined();
     });
@@ -460,7 +460,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }, { id: 2 }] });
+      component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
       component.mepGrid.dxGrid = <any>{
         instance: {
           exportToExcel: jasmine.createSpy('exportToExcel'),
@@ -482,7 +482,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const eventArg = {
+      const eventArg = <any>{
         fileName: undefined,
       };
       mepGrid.gridOptions.onExporting(eventArg);
@@ -1390,7 +1390,7 @@ describe('SummaryGridComponent', () => {
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
@@ -1398,7 +1398,7 @@ describe('SummaryGridComponent', () => {
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);
     });
@@ -1407,7 +1407,7 @@ describe('SummaryGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
@@ -1416,7 +1416,7 @@ describe('SummaryGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
     });
@@ -1433,7 +1433,7 @@ describe('SummaryGridComponent', () => {
       it('should publish selected items for distributor pricing while clicking get prices button', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'publishItemsForDistributorPricing');
-        fixture.componentInstance.gridOptions.onSelectionChanged({
+        fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
           selectedRowsData: [
             {
               itemId: '1',
@@ -1560,7 +1560,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(true);
     });
@@ -1568,14 +1568,14 @@ describe('SummaryGridComponent', () => {
     it('should not disable send for quote button if there is a row selected in the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(false);
     });
 
     describe('Item Clicked', () => {
       beforeEach(() => {
-        fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: ['1', '2'] }] });
+        fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: ['1', '2'] }] });
         sendQuoteToolbarItem.itemClicked({});
         fixture.detectChanges();
       });
@@ -1759,7 +1759,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send to procurement button if any rows are selected from the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(emit).toEqual(true);
     });
@@ -1767,7 +1767,7 @@ describe('SummaryGridComponent', () => {
     it('should not disable send to procurement button if no rows are selected in the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
 
       expect(emit).toEqual(false);
     });

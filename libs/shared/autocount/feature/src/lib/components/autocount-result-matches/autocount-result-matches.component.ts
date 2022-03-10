@@ -2,8 +2,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-autocount-result-matches',
@@ -20,17 +18,10 @@ export class AutocountResultMatchesComponent {
   lastState: boolean = false;
   lastClicked: number = 0;
 
-  private confirmationMessageTranslations;
-
   constructor(
     private autocountFacade: AutocountFacade,
-    private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog
-  ) {
-    if (!this.confirmationMessageTranslations) {
-      this.confirmationMessageTranslations = this.buildTranslationObject();
-    }
-  }
+  ) {}
 
   toggleSelected($event, index) {
     $event.preventDefault();
@@ -90,14 +81,5 @@ export class AutocountResultMatchesComponent {
       const indexToDelete = this.matches.findIndex((match) => match.className === className);
       this.matches.splice(indexToDelete, 1);
     });
-  }
-
-  private buildTranslationObject() {
-    return {
-      title: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.title`),
-      content: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.content`),
-      confirmButton: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.confirmButton`),
-      cancelButton: this.translocoService.translate(`${featureScopeName}.deleteConfirmation.cancelButton`),
-    };
   }
 }
