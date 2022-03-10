@@ -66,7 +66,7 @@ export class DropdownComponent implements OnInit {
           data: this.dataSource,
           key: 'id',
         }),
-        group: [{ getter: this.filterData.groupName, desc: this.filterData.sortGroupsDescending }],
+        group: [{ selector: this.filterData.groupName, desc: this.filterData.sortGroupsDescending }],
       });
     }
   }
@@ -80,7 +80,7 @@ export class DropdownComponent implements OnInit {
           data: values,
           key: 'id',
         }),
-        group: [{ getter: this.filterData.groupName, desc: this.filterData.sortGroupsDescending }],
+        group: [{ selector: this.filterData.groupName, desc: this.filterData.sortGroupsDescending }],
       });
     }
   }
