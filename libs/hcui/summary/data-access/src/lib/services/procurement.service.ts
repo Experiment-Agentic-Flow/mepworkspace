@@ -15,7 +15,8 @@ export class ProcurementService {
       new PublishItemsForContentProcurementPostModel();
     publishItemsForContentProcurementObject.projectId = projectId;
     publishItemsForContentProcurementObject.estimateId = estimateId;
-    publishItemsForContentProcurementObject.estimateName = estimateName;
+    publishItemsForContentProcurementObject.name = estimateName;
+    publishItemsForContentProcurementObject.sourceType = 'EstimationMEP';
 
     return this.httpClient.post<string>(
       `${this.summaryConfig.contentProcurementManagerURI}/createbom`,
