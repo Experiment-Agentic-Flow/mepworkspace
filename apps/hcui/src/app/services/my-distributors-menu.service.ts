@@ -58,7 +58,7 @@ export class MyDistributorsMenuService {
   }
 
   private isTrialCustomer(selectedCustomerSku: string): boolean {
-    return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length == 0
+    return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
       ? true
       : false;
   }

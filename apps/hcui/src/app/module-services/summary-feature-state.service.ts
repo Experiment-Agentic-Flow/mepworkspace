@@ -124,7 +124,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isTrialCustomer$ = customerFacade.sku$.pipe(
       take(1),
       map((selectedCustomerSku) => {
-        return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length == 0
+        return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
           ? true
           : false;
       })
