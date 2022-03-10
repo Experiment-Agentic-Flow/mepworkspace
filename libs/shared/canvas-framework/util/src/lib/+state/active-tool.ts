@@ -59,7 +59,7 @@ export default class ActiveTool {
     counted: true,
     adder: 0,
     elevation: 0,
-    isoLength: 0,
+    totalIsoLength: 0,
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },

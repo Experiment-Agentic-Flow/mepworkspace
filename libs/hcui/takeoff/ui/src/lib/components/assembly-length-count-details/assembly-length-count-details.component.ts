@@ -78,6 +78,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges {
 
   onRowUpdated = (event) => {
     event.data.quantityManuallyChanged = true;
+    event.data.assemblyItemFrequencyManuallyChanged = true;
   };
 
 
