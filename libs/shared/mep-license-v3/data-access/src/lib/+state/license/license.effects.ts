@@ -5,7 +5,7 @@ import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchM
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { License } from '@hcworkspace/shared/mep-license-v3/model';
+import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from './../../services/license.service';
@@ -19,11 +19,13 @@ export class LicenseEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
       concatMap((action) => {
+        const  licenseType = LicenseType[action.licenseType as unknown as keyof LicenseType]
+        const featureData = this.config.features.find(x => x .licenseType == licenseType);
         const license: License = {
-          licenseType: this.config.licenseType,
+          licenseType:  licenseType,
           deviceId: '0',
           accountId: action.customerId,
-          coreFeature: this.config.coreFeature,
+          coreFeature: featureData.coreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
           map((license) => {

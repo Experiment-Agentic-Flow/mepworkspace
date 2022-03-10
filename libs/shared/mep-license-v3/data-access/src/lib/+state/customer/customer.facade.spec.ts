@@ -84,8 +84,7 @@ describe('CustomerFacade', () => {
     facade.loadAll();
 
     const expectedLicenseProperties = {
-      coreFeature: configStub.coreFeature,
-      licenseType: configStub.licenseType,
+      features: configStub.features
     };
 
     const action = dispatchSpy.calls.first().args[0];
@@ -95,11 +94,12 @@ describe('CustomerFacade', () => {
   it('selectCustomer() should dispatch a loadLicense action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const customerId = 'CUSTOMER_ID_1';
+    const licenseType = 1;
 
     facade = new CustomerFacade(store, configStub);
-    facade.selectCustomer(customerId);
+    facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(LicenseActions.loadLicense({ customerId }));
+    expect(action).toEqual(LicenseActions.loadLicense({ customerId ,licenseType}));
   });
 });
