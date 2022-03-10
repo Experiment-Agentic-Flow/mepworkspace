@@ -1,4 +1,4 @@
-import { RequiredRule } from 'devextreme/ui/validation_engine';
+import { RequiredRule } from 'devextreme/ui/validation_rules';
 
 export const defaultRequiredRule: RequiredRule = {
   type: 'required'

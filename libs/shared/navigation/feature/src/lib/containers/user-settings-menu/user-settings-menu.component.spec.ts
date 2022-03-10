@@ -3,17 +3,14 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
-import * as dialog from 'devextreme/ui/dialog';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 
-const originalCustomDialog = dialog.custom;
 
 describe('UserSettingsMenuComponent', () => {
   beforeEach(async () => {
-    (dialog as any).custom = originalCustomDialog;
 
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule],
@@ -199,7 +196,7 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.returnValue({
+    const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.returnValue({
       show() {
         return Promise.resolve(true);
       },
@@ -219,7 +216,7 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.returnValue({
+    const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.returnValue({
       show() {
         return Promise.resolve(false);
       },
