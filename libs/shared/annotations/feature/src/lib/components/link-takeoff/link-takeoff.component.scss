@@ -1,0 +1,9 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: $spacing-03;
+
+  padding: $spacing-02;
+}

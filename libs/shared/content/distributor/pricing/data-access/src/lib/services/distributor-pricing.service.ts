@@ -5,6 +5,7 @@ import {
   PricingItem,
   PricingResultsRequestOptions,
   PublishItemsForDistributorPricingResponse,
+  SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Observable } from 'rxjs';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -42,10 +43,7 @@ export class DistributorPricingService {
   }
 
   notifyDistributorPricingStatus(correlationId: string): Observable<void> {
-    return this.httpClient.post<void>(
-      `${this.env.distributorPricingURI}/notifyStatus/${correlationId}`,
-      null
-    );
+    return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${correlationId}`, null);
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
@@ -70,18 +68,12 @@ export class DistributorPricingService {
 
   acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
     const body = { id, distributorId };
-    return this.httpClient.post<boolean>(
-      this.env.distributorPricingURI + '/AcceptDistributorPrice',
-      body
-    );
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', body);
   }
 
   clearAcceptedDistributorPrice(id: string): Observable<boolean> {
     const body = { id };
-    return this.httpClient.post<boolean>(
-      this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice',
-      body
-    );
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body);
   }
 
   applyPricingSelections(correlationId: string) {
@@ -94,9 +86,9 @@ export class DistributorPricingService {
     return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body);
   }
 
-  getPriceAvailableItemsCount(correlationId: string): Observable<number> {
-    return this.httpClient.get<number>(
-      `${this.env.distributorPricingURI}/GetPriceAvailableItemsCount/${correlationId}`
+  getSelectedPriceItemsCount(correlationId: string): Observable<SelectedPriceItemsCountDetails> {
+    return this.httpClient.get<SelectedPriceItemsCountDetails>(
+      `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${correlationId}`
     );
   }
 

@@ -1,14 +1,16 @@
 import { AssemblyLengthCountDetailsComponent } from './assembly-length-count-details.component';
 import { AssemblyLengthCountItemsGridDefinition } from './configuration/assembly-length-count-items-grid-column-definition';
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
@@ -37,6 +39,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           useFactory: () => assemblyLengthCountItemsGridDefinitionStub,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -115,6 +118,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onRowUpdated).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
+    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
+    expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
   it('ngOnChanges should set the gridOptions dataSource', () => {
@@ -246,5 +251,236 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(deselectSpy).not.toHaveBeenCalled();
+  });
+
+  it('onToolbarPreparing should set id and class for toolbar', () => {
+    const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event = <any>{
+      toolbarOptions: {
+        elementAttr: null,
+      },
+    };
+
+    component.gridOptions.onToolbarPreparing(event);
+
+    expect(event.toolbarOptions.elementAttr.id).toEqual('assemblyItemsGridToolbar');
+    expect(event.toolbarOptions.elementAttr.class).toEqual('mep-toolbar-compact');
+  });
+
+  describe('delete assembly', () => {
+    it('should be disabled if no rows are selected', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should be enabled if one row is selected while list has more than one item', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toEqual(false);
+    });
+
+    it('should NOT be enabled if one row is selected while list has only one item', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}];
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should provide a translated tooltip of deleteAssemblyItem while list has more than one item and one is selected', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.deleteAssemblyItem');
+    });
+
+    it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+
+      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.selectRowToDelete');
+    });
+
+    it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}];
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(translateSpy).toHaveBeenCalledWith('takeoffUi.assemblyDetails.listCannotBeEmpty');
+    });
+
+    it('should call deleteAssembly() on the delete assembly button click', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      spyOn(component, 'deleteAssembly');
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(component.deleteAssembly).toHaveBeenCalledWith({ id: '1' });
+    });
+
+    it('should emit deleteItemClicked and deselect row on confirming delete action', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
+      component.deselectRow = of(false);
+
+      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+      const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+      component.deleteAssembly({ id: '1' } as EstimateLineItem);
+      tick();
+
+      expect(spyDeleteItemClicked).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
+      expect(deselectSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should not emit deleteItemClicked and deselect all rows if dialogResult is false', async () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.dataSource = <any>[{}, {}];
+      const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
+      component.deselectRow = of(false);
+
+      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() {} },
+        },
+      };
+      const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      fixture.detectChanges();
+
+      component.deleteAssembly(<any>{ id: 'test' });
+
+      await fixture.whenStable();
+
+      expect(spyDeleteItemClicked).not.toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(deselectAllSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('add assembly', () => {
+    it('should display the add assembly button in the toolbar', () => {
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultAddToolbarItem })])
+      );
+    });
+
+    it('should provide a translated tooltip for the add assembly button', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine.createSpy('translate').and.callThrough();
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.callFake((key) => (key === 'takeoffUi.assemblyDetails.addAssemblyItem' ? 'translated' : ''));
+
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.items).toEqual(
+        jasmine.arrayContaining([jasmine.objectContaining({ tooltipText: 'translated' })])
+      );
+    });
+
+    it('should emit an add assembly event when the add assembly button is clicked', () => {
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      const addItemClickedSpy = spyOn(component.addItemClicked, 'emit');
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const configuredAddAction = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.template === 'addAction'
+      );
+      configuredAddAction.itemClicked(undefined);
+
+      expect(addItemClickedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it("should set quantityManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.quantityManuallyChanged).toBe(true);
+    });
+
+    it("should set assemblyItemFrequencyManuallyChanged as true on event's data", () => {
+      const event = { data: { prop1: "test" } };
+      component.onRowUpdated(event);
+
+      expect((<any>event).data.assemblyItemFrequencyManuallyChanged).toBe(true);
+    });
   });
 });

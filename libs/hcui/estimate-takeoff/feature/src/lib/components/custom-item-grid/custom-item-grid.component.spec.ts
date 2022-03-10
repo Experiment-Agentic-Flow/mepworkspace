@@ -295,7 +295,7 @@ describe('CustomItemGridComponent', () => {
     fixture.detectChanges();
 
     spyOn(component.selectionChanged, 'emit');
-    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] });
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
     expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 }]);
   });
@@ -353,7 +353,7 @@ describe('CustomItemGridComponent', () => {
 
       let expected;
       component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(expected).toBeTruthy();
     });
@@ -369,7 +369,7 @@ describe('CustomItemGridComponent', () => {
 
       let expected;
       component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toBeFalsy();
     });
@@ -384,7 +384,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
       spyOn(component.takeoffSelectedCustomItem, 'emit');
 
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
@@ -511,7 +511,7 @@ describe('CustomItemGridComponent', () => {
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
-        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: testcase.selectedRowsData });
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
@@ -531,7 +531,7 @@ describe('CustomItemGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(true);
@@ -549,7 +549,7 @@ describe('CustomItemGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', isAssembly: false }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(false);
@@ -600,7 +600,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
       fixture.detectChanges();

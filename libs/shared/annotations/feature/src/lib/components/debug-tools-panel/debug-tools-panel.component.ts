@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 export class DebugToolsPanelComponent {
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';
+  layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
 
@@ -29,7 +30,7 @@ export class DebugToolsPanelComponent {
         takeoffMode: this.takeoffMode,
         drawingId: this.drawingId,
         systemId: 'd969e788-1368-4227-ba06-f80a8a422f41',
-        systemName: 'No System',
+        systemName: this.layerName,
       },
     });
   }

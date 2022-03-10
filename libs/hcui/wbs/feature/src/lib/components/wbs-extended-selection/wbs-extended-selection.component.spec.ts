@@ -12,6 +12,7 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-m
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { FormBuilder } from '@angular/forms';
+import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
@@ -54,7 +55,11 @@ describe('WbsExtendedSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
-      declarations: [MockComponent(WbsSelectedTagsViewComponent),  MockDirective(DxTemplateDirective)],
+      declarations: [
+        MockComponent(WbsSelectedTagsViewComponent),
+        MockDirective(DxTemplateDirective),
+        MockComponent(ManageExtendedWbsComponent),
+      ],
       providers: [
         WbsSelectionGridColumnDefinition,
         {
@@ -76,13 +81,6 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   describe('onManageWbsClicked', () => {
-    it('should emit manageWbsOptionClicked', () => {
-      fixture.detectChanges();
-      spyOn(component.manageWbsOptionClicked, 'emit');
-      component.onManageWbsClicked();
-      expect(component.manageWbsOptionClicked.emit).toHaveBeenCalledWith();
-    });
-
     it('should close the dropdown', () => {
       spyOn(component.openDropDown, 'next');
       fixture.detectChanges();
@@ -111,19 +109,6 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       expect(component.gridOptions.filterRow).toBeDefined();
       expect(component.gridOptions.filterRow.visible).toEqual(true);
-      expect(component.gridOptions.filterRow.operationDescriptions.between).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.greaterThan).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.greaterThanOrEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.lessThan).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.lessThanOrEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
-      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
       expect(component.gridOptions.onRowClick).toBeDefined();
       expect(component.gridOptions.onRowPrepared).toBeDefined();
     });
@@ -1496,7 +1481,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowPrepared = (event) => component.onRowPrepared(event);
 
-      const event = {};
+      const event = <any>{};
 
       mepGrid.gridOptions.onRowPrepared(event);
 
@@ -1509,7 +1494,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowPrepared = (event) => component.onRowPrepared(event);
 
-      const event = {
+      const event = <any>{
         data: {
           color: 'green',
         },
@@ -1921,5 +1906,15 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     expect(component.activeWbsNodesExtended).toEqual(expectedActiveNodes);
+  });
+
+  describe('ManageExtendedWbsComponent', () => {
+    it('should not be visible if isManageWbsVisible is false', () => {
+      component.onCloseManageWbsSliderClicked();
+      fixture.detectChanges();
+
+      const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
+      expect(manageExtendedWbsComponent).toBeNull();
+    });
   });
 });

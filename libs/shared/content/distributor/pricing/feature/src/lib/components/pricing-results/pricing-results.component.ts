@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
@@ -20,7 +20,7 @@ import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distri
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Component({
@@ -38,9 +38,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   correlationId$ = this.distributorPricingFacade.correlationId$;
   gridOptions: MEPGridOptions;
   selectedDistributors: Distributor[];
-  priceSelectedCount$: BehaviorSubject<number> = new BehaviorSubject<number>(0);
-  disableGetPricesButton$: Observable<boolean>;
-  priceAvailableItemsCount: number;
+  availablePriceItemsCount = 0;
+  selectedPriceItemsCount = 0;
   isGridLoadPanelDisabled = true;
 
   private isPriceSelectionInProgress = false;
@@ -94,13 +93,12 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
       });
-
-    this.disableGetPricesButton$ = this.priceSelectedCount$.asObservable().pipe(map((value) => value <= 0));
   }
 
   private setupGridOptions() {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
@@ -178,7 +176,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     return summaryConfig;
   }
 
-  private showCellNotification = (cell: { data?: any; column?: dxDataGridColumn }) => {
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
     const notification = createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: 'assets/shared/images/lowest-price.svg',
@@ -195,7 +193,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     if (isSuccess) {
       this.isGridLoadPanelDisabled = false;
       this.mepGrid.dxGrid.instance.refresh();
-      this.setPriceAvailableItemsCount();
+      this.setSelectedPriceItemsCount();
     }
   }
 
@@ -212,14 +210,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
       const distributorSelected = e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected;
 
-      if (distributorSelected) {
-        this.priceSelectedCount$.next(this.priceSelectedCount$.value - 1);
-      } else {
-        if (!e.data.distributors.find((d) => d.isSelected)) {
-          this.priceSelectedCount$.next(this.priceSelectedCount$.value + 1);
-        }
-      }
-
       acceptedPriceSelectionChange$ = distributorSelected
         ? this.distributorPricingService.clearAcceptedDistributorPrice(id)
         : this.distributorPricingService.acceptDistributorPrice(id, selectedDistributorId);
@@ -227,6 +217,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       acceptedPriceSelectionChange$.subscribe((_) => {
         this.mepGrid.dxGrid.instance.refresh();
         this.isPriceSelectionInProgress = false;
+        this.setSelectedPriceItemsCount();
       });
     }
   };
@@ -251,23 +242,25 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.distributorPricingFacade.isSelectLowestPriceSuccess$
       .pipe(
         take(1),
-        takeUntil(this.unsubscribe),
-        map((action) => action.payload)
+        takeUntil(this.unsubscribe)
       )
-      .subscribe((selectedPricesCount) => {
+      .subscribe((_) => {
         this.mepGrid.dxGrid.instance.refresh();
         this.isPriceSelectionInProgress = false;
-        this.priceSelectedCount$.next(selectedPricesCount);
+        this.setSelectedPriceItemsCount();
       });
   }
 
-  private setPriceAvailableItemsCount() {
+  private setSelectedPriceItemsCount() {
     this.correlationId$
       .pipe(
-        switchMap((correlationId) => this.distributorPricingService.getPriceAvailableItemsCount(correlationId)),
+        switchMap((correlationId) => this.distributorPricingService.getSelectedPriceItemsCount(correlationId)),
         take(1)
       )
-      .subscribe((totalCount) => (this.priceAvailableItemsCount = totalCount));
+      .subscribe((count) => {
+        this.availablePriceItemsCount = count.availablePriceItemsCount;
+        this.selectedPriceItemsCount = count.selectedPriceItemsCount;
+      });
   }
 
   ngOnDestroy(): void {

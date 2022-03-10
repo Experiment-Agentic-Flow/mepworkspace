@@ -15,11 +15,9 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import * as dialog from 'devextreme/ui/dialog';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-const originalDialog = dialog.custom;
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -142,8 +140,6 @@ describe('DrawingGridComponent', () => {
       updateEstimateItemsScale() { },
       clearSession() { }
     };
-
-    (dialog as any).custom = originalDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
@@ -423,7 +419,7 @@ describe('DrawingGridComponent', () => {
       });
       fixture.detectChanges();
       const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
-      const args = { toolbarOptions: { items: [seacrhPanelItem] } };
+      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
@@ -442,13 +438,13 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
 
-      const rowUpdateArgs = {
+      const rowUpdateArgs = <any>{
         newData: { name: "drawing name", id: 1 },
         oldData: { name: "old drawing name", id: 3 },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
-      mepGrid.gridOptions.onRowUpdated({ data: rowUpdateArgs.newData });
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
     });
 
@@ -700,7 +696,6 @@ describe('DrawingGridComponent', () => {
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
       expect(editingEvent.editorOptions.searchEnabled).toBe(false);
     });
 
@@ -887,7 +882,7 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);
@@ -913,7 +908,7 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
         return {
           show: () => {
             return Promise.resolve(true);

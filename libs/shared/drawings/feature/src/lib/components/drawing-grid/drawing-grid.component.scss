@@ -14,10 +14,6 @@
   ::ng-deep tr.dx-row.dx-header-row td.dx-editor-cell {
     background-color: $col_gray_half;
   }
-  ::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
-    color: $col_white;
-    background-color: $col_trimble_blue;
-  }
   ::ng-deep .dx-datagrid .dx-column-lines > td {
     border-left: none;
     border-right: none;

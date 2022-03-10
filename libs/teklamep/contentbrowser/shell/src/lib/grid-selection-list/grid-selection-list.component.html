@@ -1,5 +1,5 @@
 <div class="grid-selection-container">
-  <button *ngFor="let filter of filterCategories" class="selection-button" (click)="selectItem(filter.id)">
+  <button *ngFor="let filter of filterCategories; let i = index" class="selection-button" id="selection-list {{ i }}" (click)="selectItem(filter.id)">
     {{ filter.filterHeading }}
   </button>
 </div>
