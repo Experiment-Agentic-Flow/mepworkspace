@@ -117,8 +117,8 @@ export class AssembliesContentProvider implements ContentProvider {
           quantity: component.quantity,
           materialName: component.material,
           measureType: component.measureType ?? component.calculationType,
-          priceQuantity: this.handlePriceLaborUomVariance(component),
-          laborQuantity: this.handlePriceLaborUomVariance(component),
+          priceQuantity: 1,
+          laborQuantity: 1,
           priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
           priceLaborUnitMeasure: '',
           unitPrice: component.traser?.column3Price || 0,
